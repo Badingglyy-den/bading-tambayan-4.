@@ -305,14 +305,27 @@ window.tambayanProgress = {
 
 function toast(msg) {
   const t = $("toast");
-  t.textContent = msg;
+  if (!t) return;
+
+  // Restart the same toast cleanly, even when rewards arrive close together.
+  if (t._btToastTimer) {
+    clearTimeout(t._btToastTimer);
+    t._btToastTimer = null;
+  }
+  t.classList.remove("show");
+  t.setAttribute("aria-hidden", "false");
+  t.textContent = String(msg || "");
+
+  // Reflow restarts the entrance transition when the same toast is reused.
+  void t.offsetWidth;
   t.classList.add("show");
 
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
+  t._btToastTimer = window.setTimeout(() => {
     t.classList.remove("show");
-  }, 2500);
+    t.setAttribute("aria-hidden", "true");
+    t._btToastTimer = null;
+  }, 3800);
+  toastTimer = t._btToastTimer;
 }
 
 function awardXP(n, reason = "") {
