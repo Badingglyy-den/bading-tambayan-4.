@@ -98,3 +98,58 @@
 .dop-focus-extras{display:grid;gap:12px;margin-top:16px}.dop-focus-challenge{padding:14px;border-radius:17px;background:#f2eaff;border:1px solid #e1d3f7}.dop-focus-challenge p{margin:6px 0 12px;color:#5e5275!important;font-size:13px}.dop-focus-extras .dop-focus-actions{display:flex;gap:8px;flex-wrap:wrap}
 .dop-focus-room{touch-action:pan-y}.dop-focus-object{position:absolute;z-index:2;touch-action:none;cursor:grab;user-select:none}.dop-focus-object:active{cursor:grabbing;transform:scale(1.08)}
 @media(max-width:560px){.dop-sensory-bubbles{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.dop-sensory-play-head{align-items:flex-start}.dop-sensory-bubble{min-height:43px}.dop-rhythm-tiles button{height:50px}}
+
+
+/* ADVANCED HUNT LEVELS — themed scenes, progress and clear completion feedback */
+#dopamineDistrict .dop-hunt-progress{margin:12px 0 16px}
+#dopamineDistrict .dop-hunt-progress-track{height:11px;border-radius:99px;background:#e8e1ef;overflow:hidden;box-shadow:inset 0 1px 3px #35254c20}
+#dopamineDistrict .dop-hunt-progress-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b63d7,#ed8bc0,#ffbd72);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+#dopamineDistrict .dop-hunt-progress-meta{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#665b7b;font-size:11px;font-weight:900;letter-spacing:.04em}
+#dopamineDistrict .dop-hunt-scene{position:relative;isolation:isolate;overflow:hidden;transition:background .35s ease}
+#dopamineDistrict .dop-hunt-scene:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.55;pointer-events:none;background:repeating-linear-gradient(135deg,#ffffff25 0 8px,transparent 8px 18px);animation:huntSceneDrift 16s linear infinite}
+#dopamineDistrict .dop-hunt-scene[data-hunt-theme="desk"]{background:linear-gradient(135deg,#f8e4bb,#d7e6c7 60%,#e9d5bb)}
+#dopamineDistrict .dop-hunt-scene[data-hunt-theme="bedroom"]{background:linear-gradient(135deg,#f5d8e8,#d8dff5 55%,#f4e5c9)}
+#dopamineDistrict .dop-hunt-scene[data-hunt-theme="storage"]{background:linear-gradient(135deg,#c9d8d1,#e7d2b4 55%,#d4d5e8)}
+#dopamineDistrict .dop-hunt-scene[data-hunt-theme="attic"]{background:linear-gradient(135deg,#d8c5a8,#e9dfc7 55%,#b9c9b6)}
+#dopamineDistrict .dop-hunt-scene[data-hunt-theme="market"]{background:linear-gradient(135deg,#ffd9b8,#f8e8a8 55%,#cce6d4)}
+#dopamineDistrict .dop-hunt-scene[data-hunt-theme="lost"]{background:linear-gradient(135deg,#c8d9f1,#e8d7ef 55%,#c8e7e1)}
+#dopamineDistrict .dop-hunt-scene[data-hunt-theme="mansion"]{background:linear-gradient(135deg,#d9c8f2,#f1d9e7 55%,#d2d9f1)}
+#dopamineDistrict .dop-hunt-scene[data-hunt-theme="final"]{background:linear-gradient(135deg,#4b426e,#76608f 55%,#a16e91);box-shadow:inset 0 0 35px #24193855}
+#dopamineDistrict .dop-hunt-scene[data-hunt-theme="final"] .dop-hunt-object{background:#ffffffd9;border-color:#ffffff}
+#dopamineDistrict .dop-hunt-object{position:relative;animation:huntItemIn .36s both;animation-delay:calc(var(--hunt-i,0)*12ms);transition:transform .18s ease,background .2s ease,box-shadow .2s ease}
+#dopamineDistrict .dop-hunt-object:not(:disabled):hover{transform:translateY(-3px) rotate(-2deg);box-shadow:0 7px 15px #44315c24}
+#dopamineDistrict .dop-hunt-object.found{animation:huntFoundPop .38s ease both;background:#c8f1d5;opacity:.42}
+#dopamineDistrict .dop-hunt-board.level-cleared{animation:huntBoardWin .65s ease}
+#dopamineDistrict .dop-hunt-board.level-cleared .dop-hunt-progress-track span{background:linear-gradient(90deg,#4fc58a,#a9e77e,#f7d36b)}
+@keyframes huntSceneDrift{to{background-position:180px 180px}}
+@keyframes huntItemIn{from{opacity:0;transform:translateY(9px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes huntFoundPop{35%{transform:scale(1.22) rotate(8deg)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes huntBoardWin{25%{transform:scale(1.012);box-shadow:0 0 0 6px #b9edce}100%{transform:scale(1)}}
+
+/* HYPERFOCUS CREATOR — level progression, unlocks and cozy ambient motion */
+#dopamineDistrict .dop-focus-level-card{padding:15px;border-radius:18px;background:linear-gradient(135deg,#eee4ff,#fff0e9 55%,#e3f6ef);border:1px solid #fff;box-shadow:0 8px 20px #4b346512}
+#dopamineDistrict .dop-focus-level-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:.05em}
+#dopamineDistrict .dop-focus-level-top span{padding:6px 9px;border-radius:99px;background:#6e4d9b;color:#fff!important;font-weight:900}
+#dopamineDistrict .dop-focus-xp-track{height:10px;margin:12px 0 6px;border-radius:99px;background:#ffffffc9;overflow:hidden}
+#dopamineDistrict .dop-focus-xp-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#8c65d5,#f18cbd,#ffbd72);transition:width .55s cubic-bezier(.2,.8,.2,1)}
+#dopamineDistrict .dop-focus-level-card p{margin:0;color:#625775!important;font-size:11px;font-weight:800}
+#dopamineDistrict .dop-focus-unlocks{margin-top:8px;color:#6d4c99;font-size:12px;font-weight:900}
+#dopamineDistrict .dop-focus-challenge{display:grid;gap:9px}
+#dopamineDistrict .dop-focus-challenge .dop-action:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.35)}
+#dopamineDistrict .dop-focus-items button:disabled{opacity:.45;filter:grayscale(.6);border-style:dashed;cursor:not-allowed}
+#dopamineDistrict .dop-focus-room{background-size:160% 160%;animation:focusRoomGlow 16s ease-in-out infinite alternate}
+#dopamineDistrict .dop-focus-room[data-room-level="2"]{box-shadow:0 12px 30px #6cba9c35,inset 0 0 35px #ffffff66}
+#dopamineDistrict .dop-focus-room[data-room-level="3"]{box-shadow:0 12px 30px #a48acb45,inset 0 0 42px #ffffff77}
+#dopamineDistrict .dop-focus-room[data-room-level="4"],#dopamineDistrict .dop-focus-room[data-room-level="5"]{border-color:#fff2d7;box-shadow:0 14px 35px #d69a7440,inset 0 0 45px #ffffff88}
+#dopamineDistrict .dop-focus-room[data-room-level="6"],#dopamineDistrict .dop-focus-room[data-room-level="7"]{border-color:#fff3c6;box-shadow:0 14px 42px #a78bd255,inset 0 0 55px #ffffff99}
+#dopamineDistrict .dop-focus-object{animation:focusDecorFloat 3.8s ease-in-out infinite;animation-delay:var(--decor-delay,0s);transition:left .2s ease,top .2s ease,filter .2s ease}
+#dopamineDistrict .dop-focus-object:hover{filter:drop-shadow(0 7px 7px #55406b44);z-index:5}
+#dopamineDistrict .dop-focus-room.room-sparkle:after{content:"✦  ·  ✧   ✦     ·    ✧  ✦";position:absolute;inset:12% 5%;display:grid;place-items:center;color:#fff;font-size:clamp(24px,5vw,42px);letter-spacing:.2em;text-shadow:0 0 18px #fff,0 0 28px #d39bff;pointer-events:none;animation:focusSparkle .95s ease both}
+#dopamineDistrict .dop-focus-tools.focus-level-up .dop-focus-level-card{animation:focusLevelUp .85s ease}
+#dopamineDistrict .dop-focus-layout{align-items:start}
+@keyframes focusRoomGlow{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes focusDecorFloat{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -6px;rotate:1deg}}
+@keyframes focusSparkle{0%{opacity:0;transform:scale(.65) rotate(-8deg)}35%{opacity:1;transform:scale(1.08) rotate(4deg)}100%{opacity:0;transform:scale(1.25) rotate(10deg)}}
+@keyframes focusLevelUp{0%{transform:scale(1)}35%{transform:scale(1.035);box-shadow:0 0 0 7px #f5d37c88,0 12px 35px #7c5ca344}100%{transform:scale(1)}}
+@media(max-width:560px){#dopamineDistrict .dop-hunt-progress-meta{font-size:10px}#dopamineDistrict .dop-focus-level-top{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){#dopamineDistrict .dop-hunt-scene:before,#dopamineDistrict .dop-hunt-object,#dopamineDistrict .dop-focus-room,#dopamineDistrict .dop-focus-object{animation:none!important;transition:none!important}}
