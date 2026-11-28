@@ -20,6 +20,16 @@
     { q: "I can travel around the world while staying in one corner. What am I?", a: ["stamp", "a stamp"] },
     { q: "What belongs to you but other people use it more?", a: ["your name", "name"] },
     { q: "What has many teeth but cannot bite?", a: ["comb", "a comb"] },
+    { q: "I have cities but no houses, forests but no trees, and rivers but no water. What am I?", a: ["map", "a map"] },
+    { q: "What can fill a room but takes up no space?", a: ["light"] },
+    { q: "What has a neck but no head?", a: ["bottle", "a bottle"] },
+    { q: "What has words but never speaks?", a: ["book", "a book"] },
+    { q: "What gets bigger the more you take away from it?", a: ["hole", "a hole"] },
+    { q: "I am full of holes but still hold water. What am I?", a: ["sponge", "a sponge"] },
+    { q: "What has branches but no fruit, trunk, or leaves?", a: ["bank", "a bank"] },
+    { q: "What has one head, one foot, and four legs?", a: ["bed", "a bed"] },
+    { q: "What begins with T, ends with T, and has T inside?", a: ["teapot", "a teapot"] },
+    { q: "What can you catch but not throw?", a: ["cold", "a cold"] },
     { q: "What goes up but never comes down?", a: ["age", "your age"] }
   ];
   let riddle = null, riddleSolved = false;
@@ -70,6 +80,13 @@
     { q: "Which one is not a shape?", options: ["Triangle", "Circle", "Square", "Velvet"], a: "Velvet" },
     { q: "Which one is not a season?", options: ["Spring", "Summer", "Autumn", "Midnight"], a: "Midnight" },
     { q: "Which one is not a web browser?", options: ["Firefox", "Chrome", "Safari", "Bluetooth"], a: "Bluetooth" },
+    { q: "Which one is not a state of matter?", options: ["Solid", "Liquid", "Gas", "Shadow"], a: "Shadow" },
+    { q: "Which one is not a programming language?", options: ["Python", "Ruby", "Java", "Quartz"], a: "Quartz" },
+    { q: "Which one is not a sense?", options: ["Sight", "Hearing", "Balance", "Magnetism"], a: "Magnetism" },
+    { q: "Which one is not a chess piece?", options: ["Bishop", "Knight", "Rook", "Joker"], a: "Joker" },
+    { q: "Which one is not a renewable energy source?", options: ["Wind", "Solar", "Hydro", "Coal"], a: "Coal" },
+    { q: "Which one is not an ocean?", options: ["Atlantic", "Indian", "Arctic", "Mediterranean"], a: "Mediterranean" },
+    { q: "Which one is not a bird?", options: ["Ostrich", "Penguin", "Bat", "Eagle"], a: "Bat" },
     { q: "Which one is not a type of weather?", options: ["Rain", "Snow", "Fog", "Granite"], a: "Granite" }
   ];
   let odd = null, oddSolved = false;
@@ -86,6 +103,14 @@
     { q: "20 · 18 · 15 · 11 · ?", o: ["8", "7", "6", "5"], a: "6" },
     { q: "1 · 4 · 9 · 16 · ?", o: ["20", "24", "25", "36"], a: "25" },
     { q: "2 · 3 · 5 · 8 · 12 · ?", o: ["15", "16", "17", "18"], a: "17" },
+    { q: "5 · 10 · 20 · 40 · ?", o: ["50", "60", "70", "80"], a: "80" },
+    { q: "100 · 90 · 81 · 73 · ?", o: ["66", "65", "64", "63"], a: "66" },
+    { q: "B · D · G · K · ?", o: ["N", "O", "P", "Q"], a: "P" },
+    { q: "1 · 8 · 27 · 64 · ?", o: ["100", "121", "125", "144"], a: "125" },
+    { q: "2 · 6 · 12 · 20 · ?", o: ["28", "30", "32", "36"], a: "30" },
+    { q: "A · Z · B · Y · C · ?", o: ["X", "W", "D", "V"], a: "X" },
+    { q: "7 · 14 · 12 · 24 · 22 · ?", o: ["40", "42", "44", "46"], a: "44" },
+    { q: "3 · 4 · 7 · 11 · 18 · ?", o: ["25", "27", "29", "31"], a: "29" },
     { q: "Z · X · V · T · ?", o: ["S", "R", "Q", "P"], a: "R" }
   ];
   let pattern = null, patternSolved = false;
@@ -99,6 +124,11 @@
     { story: "A window was found open. The floor is dry, but a wet umbrella is beside the door. What most likely happened?", o: ["Someone came in from rain", "A pipe burst", "The room flooded"], a: "Someone came in from rain" },
     { story: "Three friends were questioned. Ana says she was reading. Bea says she saw the lights go out. Cy says the power never went out. The room is pitch black. Who is contradicting the evidence?", o: ["Ana", "Bea", "Cy"], a: "Cy" },
     { story: "The library book is missing. The librarian saw muddy footprints leading from the shelf to the garden, but none coming back. Where should the search begin?", o: ["The garden", "The roof", "The kitchen"], a: "The garden" },
+    { story: "A painting is missing. The alarm never sounded, but the display case is still locked. A tiny glass chip is on the floor outside the case. What should the detective inspect first?", o: ["The case lock and glass", "The garden", "The guest book"], a: "The case lock and glass" },
+    { story: "A room was locked from inside. The only open vent is too small for a person, but a long ribbon trails through it. What should you investigate?", o: ["Whether the ribbon moved the latch", "Who owns the carpet", "The window color"], a: "Whether the ribbon moved the latch" },
+    { story: "A guest claims they never entered the garden. Fresh green pollen is on their sleeve, and the garden gate is the only place with that pollen. What does the clue support?", o: ["They were near the garden", "They were in the kitchen", "They planted a tree"], a: "They were near the garden" },
+    { story: "A phone disappeared during a meeting. The room log shows no one left, but a delivery trolley passed through. Which lead is most relevant?", o: ["Inspect the trolley and delivery route", "Question the meeting topic", "Check the weather"], a: "Inspect the trolley and delivery route" },
+    { story: "A candle burned down while everyone was outside. The windows are closed, but the fan is running and wax has splashed sideways. What likely affected the flame?", o: ["Airflow from the fan", "The moon", "A cold floor"], a: "Airflow from the fan" },
     { story: "A snowman melted overnight. The door was locked, the heater was on, and the window was closed. What caused it?", o: ["The heater", "A visitor", "Moonlight"], a: "The heater" }
   ];
   let currentCase = null, caseSolved = false;
