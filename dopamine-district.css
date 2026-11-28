@@ -380,3 +380,111 @@
   #dopamineDistrict .hunt-room-object{width:clamp(35px,9.5vw,49px);height:clamp(35px,9.5vw,49px)}
   #dopamineDistrict .hunt-room-prop{width:clamp(25px,7.2vw,36px);height:clamp(25px,7.2vw,36px)}
 }
+
+
+/* DOPAMINE DISTRICT — unified midnight UI and high-contrast light typography */
+#dopamineDistrict{
+  --dd-ink:#f4efff;--dd-muted:#c2b8d8;--dd-panel:#211b35;--dd-panel-2:#2b2342;
+  color:#f4efff!important;
+  background:radial-gradient(ellipse at 12% 0%,#49345f 0,transparent 38%),
+    radial-gradient(ellipse at 90% 12%,#263b59 0,transparent 35%),
+    linear-gradient(145deg,#100f1c,#191529 55%,#111827)!important;
+}
+#dopamineDistrict :is(h2,h3,h4,p,strong,small,em,span,label,output){color:inherit}
+#dopamineDistrict .dopamine-hub,
+#dopamineDistrict .dopamine-attraction,
+#dopamineDistrict .dopamine-section-intro,
+#dopamineDistrict .dop-attraction-head,
+#dopamineDistrict .dopamine-footer,
+#dopamineDistrict .dopamine-progress-line{color:#f4efff!important}
+#dopamineDistrict .dopamine-section-intro p:last-child,
+#dopamineDistrict .dop-attraction-head p:last-child,
+#dopamineDistrict .dopamine-progress-line,
+#dopamineDistrict .dopamine-footer{color:#c2b8d8!important}
+#dopamineDistrict .dopamine-door{
+  color:#f7f2ff!important;border:1px solid #ffffff20;
+  background:linear-gradient(125deg,#29223d,#302746 60%,#243247);
+  box-shadow:0 12px 28px #05040c66;
+}
+#dopamineDistrict .door-arcade{background:linear-gradient(125deg,#38243b,#392b3c 60%,#493044)}
+#dopamineDistrict .door-sensory{background:linear-gradient(125deg,#242744,#26374d 60%,#253e4b)}
+#dopamineDistrict .door-hunt{background:linear-gradient(125deg,#263b3a,#293b39 60%,#403a2b)}
+#dopamineDistrict .door-focus{background:linear-gradient(125deg,#3b293e,#332c4a 60%,#29334b)}
+#dopamineDistrict .dop-door-copy,
+#dopamineDistrict .dop-door-copy strong,
+#dopamineDistrict .dop-door-copy small,
+#dopamineDistrict .dop-door-copy em,
+#dopamineDistrict .dop-door-arrow{color:#f5efff!important}
+#dopamineDistrict .dop-door-copy small{opacity:.72}
+#dopamineDistrict .dop-door-copy em{opacity:.82}
+#dopamineDistrict .dop-door-art{background:#ffffff12;border:1px solid #ffffff20}
+#dopamineDistrict .dopamine-back-hub{
+  color:#f5efff!important;background:#ffffff12;border:1px solid #ffffff35;
+}
+#dopamineDistrict .dop-game-card,
+#dopamineDistrict .dop-hunt-board,
+#dopamineDistrict .dop-focus-tools,
+#dopamineDistrict .dop-sensory-play,
+#dopamineDistrict .dop-decor-tools,
+#dopamineDistrict .dop-focus-challenge{
+  color:#f4efff!important;background:linear-gradient(145deg,#241e36,#1d1a2d)!important;
+  border:1px solid #ffffff1c!important;box-shadow:0 14px 32px #05040b55;
+}
+#dopamineDistrict .dop-game-card :is(h4,p,strong,small,label),
+#dopamineDistrict .dop-hunt-board :is(h3,h4,p,strong,small,label),
+#dopamineDistrict .dop-focus-tools :is(h3,h4,p,strong,small,label),
+#dopamineDistrict .dop-sensory-play :is(h3,h4,p,strong,small,label),
+#dopamineDistrict .dop-decor-tools :is(h3,h4,p,strong,small,label),
+#dopamineDistrict .dop-focus-challenge :is(h3,h4,p,strong,small,label),
+#dopamineDistrict .dop-game-status,
+#dopamineDistrict .dop-hunt-instructions,
+#dopamineDistrict .dop-sensory-play-head p:not(.dopamine-kicker),
+#dopamineDistrict .dop-sensory-rhythm p{color:#d8cfea!important}
+#dopamineDistrict .dopamine-kicker{color:#d8b8ff!important}
+#dopamineDistrict .dop-action{background:linear-gradient(135deg,#8060bd,#644c9b);color:#fff!important;border:1px solid #ffffff24}
+#dopamineDistrict .dop-quiet-action{background:#342b4a;color:#f0eaff!important;border:1px solid #8e7aaa}
+#dopamineDistrict .dop-reaction-light,
+#dopamineDistrict .dop-memory-number,
+#dopamineDistrict .dop-color-prompt,
+#dopamineDistrict .dop-pattern-display{
+  background:#342d48;color:#f7f1ff!important;border:1px solid #ffffff20;
+}
+#dopamineDistrict .dop-inline-controls input,
+#dopamineDistrict .dop-sensory-controls select,
+#dopamineDistrict .dop-focus-tools select,
+#dopamineDistrict .dop-decor-tools select,
+#dopamineDistrict .dop-decor-tools input{
+  background:#171426!important;color:#f5efff!important;border:1px solid #625477!important;
+}
+#dopamineDistrict .dop-inline-controls input::placeholder{color:#a99cbd}
+#dopamineDistrict .dop-sensory-controls label,
+#dopamineDistrict .dop-focus-tools label,
+#dopamineDistrict .dop-decor-tools label{background:#2a2340;color:#eee7fa!important}
+#dopamineDistrict .dop-sensory-controls,
+#dopamineDistrict .dop-sensory-controls *{color:#eee7fa!important}
+#dopamineDistrict .dop-sensory-controls label{border:1px solid #ffffff18}
+#dopamineDistrict .dop-hunt-target{background:#342b49;color:#f5efff!important;border:1px solid #ffffff20}
+#dopamineDistrict .dop-hunt-target.found{background:#244333;color:#d8ffe4!important}
+#dopamineDistrict .dop-hunt-progress-track{background:#39314c}
+#dopamineDistrict .dop-bubble-arena,
+#dopamineDistrict .dop-star-arena{background:linear-gradient(135deg,#302744,#24384a);color:#f6efff;border-color:#74618f}
+#dopamineDistrict .dop-pattern-buttons button{background:#302943;border-color:#77658f}
+#dopamineDistrict .dop-pace-label{color:#e9e1f5!important}
+#dopamineDistrict .dop-sensory-rhythm{border-color:#514565}
+#dopamineDistrict .dop-focus-items button{background:#302943;color:#f3edff;border-color:#625477}
+#dopamineDistrict .dop-decor-roombar{color:#f1eaff!important}
+#dopamineDistrict .dop-decor-catalog .decor-catalog-item{background:#302943;color:#f3edff;border-color:#625477}
+#dopamineDistrict .dop-decor-catalog .decor-catalog-item span{color:#f3edff}
+#dopamineDistrict .dop-hunt-top,
+#dopamineDistrict .dop-hunt-bottom,
+#dopamineDistrict .dop-hunt-top strong,
+#dopamineDistrict .dop-hunt-bottom strong{color:#f4efff!important}
+#dopamineDistrict .dop-hunt-status,
+#dopamineDistrict [id*="dopHuntStatus"],
+#dopamineDistrict [id*="dopDecorStatus"]{color:#e3d9f3!important}
+#dopamineDistrict .dop-focus-room{border-color:#514563}
+#dopamineDistrict .dopamine-hero{box-shadow:0 22px 55px #05040c88}
+#dopamineDistrict :is(button,input,select):focus-visible{outline:3px solid #d7b9ff;outline-offset:3px}
+@media(max-width:600px){
+  #dopamineDistrict .dopamine-door{box-shadow:0 8px 20px #05040c66}
+}
