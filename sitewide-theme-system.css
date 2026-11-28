@@ -671,3 +671,30 @@ html body[data-theme] #onlineTambayan .online-message-content,
 html body[data-theme] #onlineTambayan .online-message-content *{
   color:#fff!important;-webkit-text-fill-color:#fff!important
 }
+
+
+/* OCEAN THEME — distinct aqua typography for the collection, personalization,
+   and achievements sections. Keep readable body copy softer than headings. */
+html body[data-theme="ocean"] #home .collection-panel h3,
+html body[data-theme="ocean"] #home .theme-panel h3,
+html body[data-theme="ocean"] #home .achievements-panel h3,
+html body[data-theme="ocean"] #home .collection-panel .eyebrow,
+html body[data-theme="ocean"] #home .theme-panel .eyebrow,
+html body[data-theme="ocean"] #home .achievements-panel .eyebrow {
+  color:#a9e5ff!important;
+  -webkit-text-fill-color:#a9e5ff!important;
+  text-shadow:0 0 14px rgba(91,190,235,.16);
+}
+html body[data-theme="ocean"] #home .collection-panel :is(p,small,span,li),
+html body[data-theme="ocean"] #home .theme-panel :is(p,small,span,label),
+html body[data-theme="ocean"] #home .achievements-panel :is(p,small,span,li) {
+  color:#c5d9e8!important;
+  -webkit-text-fill-color:#c5d9e8!important;
+}
+html body[data-theme="ocean"] #home .collection-panel .shop-item strong,
+html body[data-theme="ocean"] #home .collection-panel .earned-badge b,
+html body[data-theme="ocean"] #home .collection-panel .collection-pill,
+html body[data-theme="ocean"] #home .achievements-panel .chip {
+  color:#e4f6ff!important;
+  -webkit-text-fill-color:#e4f6ff!important;
+}
