@@ -272,3 +272,87 @@
 #dopamineDistrict .dop-decor-room[data-room-type="studio"] .builtin-one{left:40%;top:12%;width:31%;height:29%;background:#c4b58e;border:7px solid #8e765d}
 #dopamineDistrict .dop-decor-room[data-room-type="studio"] .builtin-two{left:40%;top:49%;width:38%;height:7%;background:#a77a54}
 #dopamineDistrict .dop-decor-room[data-room-type="studio"] .builtin-three{left:43%;top:56%;width:4%;height:18%;background:#77583f}
+
+
+/* WHERE DID I PUT IT? — immersive hidden-object room pass */
+#dopamineDistrict .dop-hunt-board{background:linear-gradient(155deg,#fffdf7,#f4eee5);box-shadow:0 18px 48px #4a38251c}
+#dopamineDistrict .dop-hunt-scene{
+  min-height:clamp(390px,58vw,650px);border:7px solid #fffaf0;border-radius:22px;
+  box-shadow:0 20px 42px #4433232b,inset 0 0 0 1px #ffffffaa;
+  background:#d8c8b0;
+}
+#dopamineDistrict .hunt-room-wall{background:linear-gradient(180deg,#e9dfcf 0%,#dfd0bb 76%,#a98260 76%,#8b6549 100%)}
+#dopamineDistrict .hunt-room-wall:before{
+  inset:0 0 25%;opacity:.7;
+  background:linear-gradient(90deg,#ffffff28,transparent 24%,#00000008 75%,#00000018),
+    repeating-linear-gradient(0deg,transparent 0 78px,#ffffff20 79px 81px),
+    repeating-linear-gradient(90deg,transparent 0 24%,#ffffff0c 24.2% 24.4%);
+}
+#dopamineDistrict .hunt-room-floor{
+  height:25%;background:repeating-linear-gradient(90deg,#684a3422 0 2px,transparent 2px 13%),
+    repeating-linear-gradient(0deg,transparent 0 48px,#65472b22 49px 51px),
+    linear-gradient(180deg,#c6a27c,#9b7352);
+  box-shadow:inset 0 12px 18px #60452a25;
+}
+#dopamineDistrict .hunt-room-trim{position:absolute;z-index:2;left:0;right:0;bottom:25%;height:9px;background:linear-gradient(#f7ead5,#cbb393);box-shadow:0 3px 6px #49332135}
+#dopamineDistrict .hunt-room-light{position:absolute;z-index:1;top:-12%;left:50%;width:70%;height:75%;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#fff8d66b,transparent 68%)}
+#dopamineDistrict .hunt-room-wall-art{position:absolute;z-index:1;right:37%;top:9%;width:13%;height:19%;border:8px solid #876747;background:linear-gradient(145deg,#b7d2c3 0 48%,#e6c18d 49% 100%);box-shadow:0 6px 12px #3b2b1c35}
+#dopamineDistrict .hunt-room-wall-art:before{content:"";position:absolute;left:48%;top:0;bottom:0;border-left:2px solid #ffffff88}
+#dopamineDistrict .hunt-room-wall-art:after{content:"";position:absolute;left:0;right:0;top:52%;border-top:2px solid #ffffff88}
+#dopamineDistrict .hunt-room-details>div{filter:drop-shadow(0 8px 7px #3d2b1d24)}
+#dopamineDistrict .room-window{border-width:10px;border-radius:3px;box-shadow:inset 0 0 0 3px #9aabb0,0 8px 15px #46372c35}
+#dopamineDistrict .room-cabinet{border-radius:4px;box-shadow:inset 0 0 0 3px #e3c49b,0 8px 12px #47311e30}
+#dopamineDistrict .room-cabinet:before{content:"";position:absolute;inset:12% 8%;border:2px solid #e4c59c66;box-shadow:inset 0 0 0 2px #6e4c3025}
+#dopamineDistrict .room-fridge{border-radius:8px;box-shadow:inset 7px 0 10px #ffffff65,8px 12px 18px #3a302526}
+#dopamineDistrict .room-fridge:before{content:"";position:absolute;right:12%;top:12%;height:25%;border-left:4px solid #899b9a}
+#dopamineDistrict .room-table,#dopamineDistrict .room-workbench,#dopamineDistrict .room-coffee-table{box-shadow:0 12px 12px #38251735,inset 0 4px 0 #ffffff38}
+#dopamineDistrict .room-bed{box-shadow:0 13px 18px #38251735,inset 0 5px 0 #ffffff35}
+#dopamineDistrict .room-bed:after{content:"";position:absolute;left:7%;right:7%;bottom:10%;height:20%;border-radius:8px;background:repeating-linear-gradient(90deg,#ffffff22 0 22px,transparent 23px 29px)}
+#dopamineDistrict .room-sofa{box-shadow:0 15px 18px #38251738,inset 0 5px 0 #ffffff3b}
+#dopamineDistrict .room-sofa:before{content:"";position:absolute;left:-5%;right:-5%;bottom:-13%;height:20%;border-radius:8px;background:#465f65;z-index:-1}
+#dopamineDistrict .room-bookcase:before{content:"";position:absolute;left:8%;right:8%;top:31%;height:5px;background:#dfc49e;box-shadow:0 48px #dfc49e,0 96px #dfc49e}
+#dopamineDistrict .room-washer:before,#dopamineDistrict .room-dryer:before{content:"";position:absolute;left:8%;right:8%;top:8%;height:7%;border-radius:3px;background:#a8b7b2}
+#dopamineDistrict .room-shelf{box-shadow:0 7px 10px #3b2a1d35,0 50px #956d4e,0 57px 10px #3b2a1d24,0 100px #956d4e,0 107px 10px #3b2a1d24}
+#dopamineDistrict .hunt-room-objects{position:absolute;inset:0;z-index:5}
+#dopamineDistrict .hunt-room-object{
+  display:grid;place-items:center;position:absolute;left:var(--obj-x);top:var(--obj-y);
+  width:clamp(48px,7.2vw,78px);height:clamp(48px,7.2vw,78px);padding:2px;
+  transform:translate(-50%,-50%) rotate(var(--obj-tilt,0deg));
+  border:0;border-radius:50%;background:transparent;box-shadow:none;cursor:pointer;
+  filter:drop-shadow(0 4px 3px #30231870);touch-action:manipulation;
+}
+#dopamineDistrict .hunt-room-object svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1px #fff8)}
+#dopamineDistrict .hunt-room-object:not(:disabled):hover{transform:translate(-50%,-56%) rotate(0) scale(1.12);filter:drop-shadow(0 7px 5px #30231888)}
+#dopamineDistrict .hunt-room-object:active{transform:translate(-50%,-50%) rotate(0) scale(.88)}
+#dopamineDistrict .hunt-room-object.found{opacity:.13;filter:grayscale(1);transform:translate(-50%,-50%) scale(.72);pointer-events:none}
+#dopamineDistrict .hunt-room-prop{
+  display:grid;place-items:center;position:absolute;left:var(--prop-x);top:var(--prop-y);
+  width:clamp(36px,5.6vw,60px);height:clamp(36px,5.6vw,60px);padding:2px;
+  border:0;border-radius:50%;background:transparent;opacity:.84;cursor:pointer;
+  filter:drop-shadow(0 4px 3px #30231855);touch-action:manipulation;
+}
+#dopamineDistrict .hunt-room-prop svg{width:100%;height:100%;pointer-events:none}
+#dopamineDistrict .hunt-room-prop.wrong-pick{animation:huntDecoyShake .24s linear 2;filter:drop-shadow(0 0 8px #ef7777)}
+#dopamineDistrict .hunt-room-prop:focus-visible,#dopamineDistrict .hunt-room-object:focus-visible{outline:3px solid #7655b5;outline-offset:5px}
+#dopamineDistrict .dop-hunt-target{background:#fffdf9;box-shadow:0 3px 8px #4933210c}
+#dopamineDistrict .dop-hunt-target.found{box-shadow:inset 0 0 0 1px #9ac9a1}
+#dopamineDistrict .dop-hunt-target svg{width:30px;height:30px}
+@keyframes huntDecoyShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#dopamineDistrict .dop-hunt-scene[data-room="kitchen"] .hunt-room-wall{background:linear-gradient(180deg,#f0e4cf 0 75%,#ad825d 75%)}
+#dopamineDistrict .dop-hunt-scene[data-room="kitchen"] .hunt-room-floor{background:repeating-linear-gradient(90deg,#ffffff44 0 2px,transparent 2px 12%),repeating-linear-gradient(0deg,#ffffff28 0 2px,transparent 2px 42px),linear-gradient(#d9c49e,#b58d67)}
+#dopamineDistrict .dop-hunt-scene[data-room="basement"] .hunt-room-wall{background:linear-gradient(180deg,#9c9b91 0 75%,#554f49 75%)}
+#dopamineDistrict .dop-hunt-scene[data-room="basement"] .hunt-room-floor{background:repeating-linear-gradient(90deg,#ffffff12 0 2px,transparent 2px 14%),linear-gradient(#82796d,#51483f)}
+#dopamineDistrict .dop-hunt-scene[data-room="bedroom"] .hunt-room-wall{background:linear-gradient(180deg,#e8d7df 0 75%,#98765f 75%)}
+#dopamineDistrict .dop-hunt-scene[data-room="bedroom"] .hunt-room-floor{background:repeating-linear-gradient(90deg,#ffffff26 0 2px,transparent 2px 13%),linear-gradient(#c59c82,#98705a)}
+#dopamineDistrict .dop-hunt-scene[data-room="garage"] .hunt-room-wall{background:linear-gradient(180deg,#bfc5bd 0 75%,#6f6c62 75%)}
+#dopamineDistrict .dop-hunt-scene[data-room="garage"] .hunt-room-floor{background:repeating-linear-gradient(90deg,#ffffff14 0 2px,transparent 2px 13%),linear-gradient(#99978a,#666258)}
+#dopamineDistrict .dop-hunt-scene[data-room="laundry"] .hunt-room-wall{background:linear-gradient(180deg,#d6e5e1 0 75%,#9a8a75 75%)}
+#dopamineDistrict .dop-hunt-scene[data-room="laundry"] .hunt-room-floor{background:repeating-linear-gradient(90deg,#ffffff55 0 2px,transparent 2px 13%),linear-gradient(#d0c4af,#a18c73)}
+#dopamineDistrict .dop-hunt-scene[data-room="living"] .hunt-room-wall{background:linear-gradient(180deg,#e9d8c5 0 75%,#956e54 75%)}
+#dopamineDistrict .dop-hunt-scene[data-room="living"] .hunt-room-floor{background:repeating-linear-gradient(90deg,#ffffff20 0 2px,transparent 2px 13%),linear-gradient(#c49a78,#91684e)}
+@media(max-width:600px){
+  #dopamineDistrict .dop-hunt-scene{min-height:420px}
+  #dopamineDistrict .hunt-room-object{width:clamp(43px,12vw,58px);height:clamp(43px,12vw,58px)}
+  #dopamineDistrict .hunt-room-prop{width:clamp(32px,9vw,43px);height:clamp(32px,9vw,43px)}
+}
+@media(prefers-reduced-motion:reduce){#dopamineDistrict .hunt-room-prop.wrong-pick{animation:none}}
