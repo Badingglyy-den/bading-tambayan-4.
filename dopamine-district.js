@@ -185,6 +185,28 @@
   $("#dopFocusSave").addEventListener("click",saveRoom);
   renderRoom();
 
+
+  // Bubble Pop: optional 20-second round with adjustable pace.
+  let bubbleTick=null,bubbleScore=0,bubbleEnd=0;
+  const bubbleArena=$("#dopBubbleArena");
+  function bubbleFinish(){clearInterval(bubbleTick);bubbleArena.innerHTML="<span>Round complete! ✨</span>";const old=Number(saved.bubbleBest||0);if(bubbleScore>old){saved.bubbleBest=bubbleScore;write();}setText("#dopBubbleStatus","You popped "+bubbleScore+" bubbles · Best: "+Math.max(old,bubbleScore));$("#dopBubbleStart").disabled=false;}
+  function spawnBubble(){const b=document.createElement("button");b.type="button";b.className="dop-bubble";b.textContent=["🫧","💜","✨","🩵"][Math.floor(Math.random()*4)];b.setAttribute("aria-label","Pop bubble");b.style.left=(5+Math.random()*78)+"%";b.style.top=(8+Math.random()*65)+"%";b.addEventListener("click",()=>{if(!b.isConnected)return;b.remove();bubbleScore++;setText("#dopBubbleStatus","Pops: "+bubbleScore+" · "+Math.max(0,Math.ceil((bubbleEnd-Date.now())/1000))+"s left");});bubbleArena.appendChild(b);}
+  $("#dopBubbleStart").addEventListener("click",()=>{clearInterval(bubbleTick);bubbleScore=0;bubbleEnd=Date.now()+20000;bubbleArena.innerHTML="";$("#dopBubbleStart").disabled=true;const pace=$("#dopBubblePace").value;spawnBubble();bubbleTick=setInterval(()=>{if(Date.now()>=bubbleEnd){bubbleFinish();return;}spawnBubble();},pace==="calm"?1100:550);setTimeout(bubbleFinish,20000);setText("#dopBubbleStatus","Pops: 0 · 20s left");});
+
+  // Pattern Party: repeat an increasingly long sequence.
+  let pattern=[],patternInput=[],patternBest=Number(saved.patternBest||0),patternBusy=false;
+  const patternButtons=$("#dopPatternButtons [data-pattern]");
+  function flashPattern(){patternBusy=true;setText("#dopPatternDisplay","Watch the pattern…");let n=0;const show=()=>{if(n>=pattern.length){patternBusy=false;patternInput=[];setText("#dopPatternDisplay","Your turn! Repeat it.");return;}const b=patternButtons[pattern[n++]];b.classList.add("is-lit");setTimeout(()=>{b.classList.remove("is-lit");setTimeout(show,180);},420);};setTimeout(show,350);}
+  $("#dopPatternStart").addEventListener("click",()=>{pattern=[Math.floor(Math.random()*4)];setText("#dopPatternStatus","Level 1 · Best: "+patternBest);flashPattern();});
+  $("#dopPatternButtons").addEventListener("click",e=>{const b=e.target.closest("[data-pattern]");if(!b||patternBusy||!pattern.length)return;const chosen=Number(b.dataset.pattern);patternInput.push(chosen);if(chosen!==pattern[patternInput.length-1]){setText("#dopPatternDisplay","Almost! Start a new pattern.");pattern=[];setText("#dopPatternStatus","Best: "+patternBest);return;}if(patternInput.length===pattern.length){patternBest=Math.max(patternBest,pattern.length);saved.patternBest=patternBest;write();setText("#dopPatternStatus","Level "+pattern.length+" · Best: "+patternBest);pattern.push(Math.floor(Math.random()*4));setTimeout(flashPattern,550);}});
+  
+  // Star Catcher: catch a target that relocates around the arena.
+  let starScore=0,starActive=false;
+  const starTarget=$("#dopStarTarget");
+  function moveStar(){starTarget.style.left=(5+Math.random()*78)+"%";starTarget.style.top=(5+Math.random()*70)+"%";}
+  starTarget.addEventListener("click",()=>{if(!starActive)return;starScore++;setText("#dopStarStatus","Stars caught: "+starScore);moveStar();});
+  $("#dopStarStart").addEventListener("click",()=>{starScore=0;starActive=true;starTarget.hidden=false;moveStar();setText("#dopStarStatus","Stars caught: 0 · Go!");$("#dopStarStart").disabled=true;setTimeout(()=>{starActive=false;starTarget.hidden=true;$("#dopStarStart").disabled=false;const old=Number(saved.starBest||0);if(starScore>old){saved.starBest=starScore;write();}setText("#dopStarStatus","Round complete: "+starScore+" · Best: "+Math.max(old,starScore));},20000);});
+
   // Respect the site's existing sound system; use a soft UI confirmation if available.
   root.addEventListener("click",e=>{
     if(e.target.closest(".dopamine-door,.dop-action,.dop-quiet-action")){
