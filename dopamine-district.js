@@ -205,7 +205,7 @@
     const cfg=huntRooms[huntLevel-1],scene=$("#dopHuntScene");
     huntTargets=cfg.targets.slice();huntFound=0;huntLocked=false;
     scene.dataset.room=cfg.room;
-    scene.innerHTML='<div class="hunt-room-wall"><div class="hunt-room-details">'+huntRoomDecor[cfg.room]+'</div><div class="hunt-room-floor"></div></div><div class="hunt-room-objects">'+cfg.targets.map((item,i)=>'<button type="button" class="hunt-room-object" data-hunt-object="'+item+'" style="--obj-x:'+cfg.positions[i][0]+'%;--obj-y:'+cfg.positions[i][1]+'%" aria-label="Find the '+item+'">'+huntSvg(item)+'</button>').join("")+shuffle(["mug","apple","book","sock","candle","remote","plant","soap","key","wallet","spoon","headphones"].filter(item=>!cfg.targets.includes(item))).slice(0,7).map((item,i)=>'<span class="hunt-room-prop prop-'+i+'">'+huntSvg(item)+'</span>').join("")+'</div>';
+    scene.innerHTML='<div class="hunt-room-wall"><div class="hunt-room-details">'+huntRoomDecor[cfg.room]+'</div><div class="hunt-room-floor"></div><div class="hunt-room-light"></div><div class="hunt-room-wall-art"></div><div class="hunt-room-trim"></div></div><div class="hunt-room-objects">'+cfg.targets.map((item,i)=>'<button type="button" class="hunt-room-object" data-hunt-object="'+item+'" style="--obj-x:'+cfg.positions[i][0]+'%;--obj-y:'+cfg.positions[i][1]+'%;--obj-tilt:'+([-8,5,-4,7,-6,3,9,-3][i%8])+'deg" aria-label="Find the '+item+'">'+huntSvg(item)+'</button>').join("")+shuffle(["mug","apple","book","sock","candle","remote","plant","soap","key","wallet","spoon","headphones"].filter(item=>!cfg.targets.includes(item))).slice(0,7).map((item,i)=>'<button type="button" class="hunt-room-prop prop-'+i+'" data-hunt-decoy="'+item+'" style="--prop-x:'+([17,39,66,84,24,51,76][i])+'%;--prop-y:'+([24,17,22,57,82,84,78][i])+'%" aria-label="Decorative '+item+'">'+huntSvg(item)+'</button>').join("")+'</div>';
     $("#dopHuntTargets").innerHTML=cfg.targets.map((item,i)=>'<span class="dop-hunt-target" data-target-index="'+i+'">'+huntSvg(item)+'<b>'+item+'</b></span>').join("");
     setText("#dopHuntLevel","ROOM "+huntLevel+" · "+cfg.name);
     setText("#dopHuntDifficulty",cfg.subtitle);
@@ -220,7 +220,16 @@
   }
   $("#dopHuntNew").addEventListener("click",renderHuntRoom);
   $("#dopHuntScene").addEventListener("click",e=>{
-    const b=e.target.closest("[data-hunt-object]");if(!b||b.classList.contains("found")||huntLocked)return;
+    if(huntLocked)return;
+    const decoy=e.target.closest("[data-hunt-decoy]");
+    if(decoy){
+      if(decoy.dataset.missed==="true")return;
+      decoy.dataset.missed="true";decoy.classList.add("wrong-pick");
+      setText("#dopHuntStatus","That's just room clutter — keep looking for an item on your list.");
+      window.setTimeout(()=>decoy.classList.remove("wrong-pick"),520);
+      return;
+    }
+    const b=e.target.closest("[data-hunt-object]");if(!b||b.classList.contains("found"))return;
     b.classList.add("found");b.disabled=true;
     const idx=huntTargets.indexOf(b.dataset.huntObject),tag=$("#dopHuntTargets").querySelector('[data-target-index="'+idx+'"]');
     if(tag)tag.classList.add("found");
