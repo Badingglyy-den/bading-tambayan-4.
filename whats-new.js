@@ -7,8 +7,9 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-11-29-collection-upgrade";
+const UPDATE_ID="2026-11-29-game-content-expansion";
 const notes=[
+{icon:"🧩",title:"More puzzles, riddles, and detective rounds",text:"The Arcade now has a much larger mix of riddles, odd-one-out questions, number and letter patterns, and evidence-based mini cases. The Tambayan game corner also has more roleplay mysteries, plot starters, hot takes, and courtroom debates."},
 {icon:"🏅",title:"The Badge & Collection system has grown",text:"Explore new world-themed badges, track collection completion, claim bonus stars and collector badges for completed sets, and view earned badges in one showcase. Existing progress is preserved."},
 {icon:"🕶️",title:"Public Tambayan has an Anonymous Corner",text:"Choose to post anonymously, comment anonymously, and browse a dedicated anonymous feed. Your account remains attached privately for community moderation."},
 {icon:"📊",title:"Polls, questions, and community activities",text:"Start a poll with up to four choices, open a discussion, or share a community activity. Members can vote and see live totals in the feed."},
