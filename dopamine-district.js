@@ -277,7 +277,7 @@
       const locked=focusLevel<req;
       return '<button type="button" data-focus-item="'+item[0]+'" '+(locked?'disabled title="Unlock at Creator Level '+req+'"':'')+'>'+item[0]+' '+item[1]+(locked?' · L'+req:'')+'</button>';
     }).join("");
-    $("#dopFocusClaimChallenge").disabled=challengeClaimed||!focusChallenges[focusChallengeIndex].test();
+    $("#dopClaimChallenge").disabled=challengeClaimed||!focusChallenges[focusChallengeIndex].test();
   }
   function saveRoom(){
     saved.room=roomState;saved.focusXP=focusXP;saved.focusLevel=focusLevel;write();
@@ -287,7 +287,7 @@
   }
   function updateChallenge(){
     setText("#dopFocusChallenge",focusChallenges[focusChallengeIndex].label);
-    $("#dopFocusClaimChallenge").disabled=challengeClaimed||!focusChallenges[focusChallengeIndex].test();
+    $("#dopClaimChallenge").disabled=challengeClaimed||!focusChallenges[focusChallengeIndex].test();
   }
   $("#dopNewChallenge").addEventListener("click",()=>{
     focusChallengeIndex=(focusChallengeIndex+1)%focusChallenges.length;challengeClaimed=false;updateChallenge();
