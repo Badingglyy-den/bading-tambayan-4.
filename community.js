@@ -413,6 +413,9 @@
   let allCommunityPosts = [];
   let allCommunityComments = [];
   let allCommunityReactions = [];
+  let myCommunityPostIds = new Set();
+  let myCommunityVotes = [];
+  let myCommunityReactions = [];
   let activeCommunityFilter = "all";
   const SAVED_POSTS_KEY = "bt_public_tambayan_saved_v1";
   const readSavedPosts = () => { try { return JSON.parse(localStorage.getItem(SAVED_POSTS_KEY) || "[]"); } catch (_) { return []; } };
@@ -557,7 +560,7 @@
 
   async function loadFeed() {
     const { data: posts, error } = await client.from("community_posts")
-      .select("id,user_id,author_name,author_avatar,content,created_at")
+      .select("id,author_name,author_avatar,content,created_at")
       .order("created_at", { ascending: false }).limit(60);
     if (error) throw error;
     if (!posts.length) {
@@ -567,10 +570,19 @@
     }
     const ids=posts.map(post=>post.id);
     const [cr,rr]=await Promise.all([
-      client.from("community_comments").select("id,post_id,user_id,author_name,author_avatar,content,created_at").in("post_id",ids).order("created_at",{ascending:true}),
-      client.from("community_reactions").select("id,post_id,user_id,reaction").in("post_id",ids)
+      client.from("community_comments").select("id,post_id,author_name,author_avatar,content,created_at").in("post_id",ids).order("created_at",{ascending:true}),
+      client.from("community_reactions").select("id,post_id,reaction").in("post_id",ids)
     ]);
     if(cr.error)throw cr.error;if(rr.error)throw rr.error;
+    const [ownPosts,ownVotes,ownReactions]=currentUser?await Promise.all([
+      client.from("community_posts").select("id").eq("user_id",currentUser.id).in("id",ids),
+      client.from("community_comments").select("post_id,content").eq("user_id",currentUser.id).in("post_id",ids),
+      client.from("community_reactions").select("post_id,reaction").eq("user_id",currentUser.id).in("post_id",ids)
+    ]):[{data:[]},{data:[]},{data:[]}];
+    if(ownPosts.error)throw ownPosts.error;if(ownVotes.error)throw ownVotes.error;if(ownReactions.error)throw ownReactions.error;
+    myCommunityPostIds=new Set((ownPosts.data||[]).map(item=>String(item.id)));
+    myCommunityVotes=ownVotes.data||[];
+    myCommunityReactions=ownReactions.data||[];
     allCommunityPosts=posts;allCommunityComments=cr.data||[];allCommunityReactions=rr.data||[];
     renderCommunityFeed();
   }
@@ -587,12 +599,12 @@
       const votes=allCommunityComments.filter(item=>item.post_id===post.id&&isPollVote(item));
       const postReactions=allCommunityReactions.filter(item=>item.post_id===post.id);
       const reactionCounts=REACTIONS.map(emoji=>{const count=postReactions.filter(item=>item.reaction===emoji).length;return count?'<span>'+emoji+' '+count+'</span>':"";}).filter(Boolean).join(" ");
-      const myReaction=postReactions.find(item=>item.user_id===currentUser?.id);
-      const myVote=votes.find(item=>item.user_id===currentUser?.id);
+      const myReaction=myCommunityReactions.find(item=>item.post_id===post.id);
+      const myVote=myCommunityVotes.find(item=>item.post_id===post.id&&isPollVote(item));
       const author=meta.anonymous?"Anonymous":(post.author_name||"Tambayan member");
       const avatar=meta.anonymous?"🕶️":(post.author_avatar||"💜");
       const kindLabels={question:"QUESTION / DISCUSSION",activity:"COMMUNITY ACTIVITY",poll:"COMMUNITY POLL",prompt:"DAILY PROMPT",general:"COMMUNITY POST"};
-      const deleteButton=post.user_id===currentUser?.id?'<button class="secondary" data-delete-post="'+post.id+'" type="button">Delete</button>':"";
+      const deleteButton=myCommunityPostIds.has(String(post.id))?'<button class="secondary" data-delete-post="'+post.id+'" type="button">Delete</button>':"";
       const saved=savedPostIds.includes(String(post.id));
       const commentsMarkup=postComments.map(comment=>{
         const anon=comment.author_name==="Anonymous";
@@ -825,11 +837,11 @@
     if(voteButton){
       if(!currentUser||!membership||busy)return;
       const postId=Number(voteButton.dataset.pollVote),option=Number(voteButton.dataset.pollOption);
-      const already=allCommunityComments.some(item=>item.post_id===postId&&isPollVote(item)&&item.user_id===currentUser.id);
+      const already=myCommunityVotes.some(item=>item.post_id===postId&&isPollVote(item));
       if(already)return status("You've already voted in this poll.",true);
       busy=true;
       try{
-        const {error}=await client.from("community_comments").insert({post_id:postId,user_id:currentUser.id,author_name:"",author_avatar:"",content:"__BT_POLL_VOTE__:"+option});
+        const {error}=await client.from("community_comments").insert({post_id:postId,user_id:currentUser.id,author_name:"Anonymous",author_avatar:"🕶️",content:"__BT_POLL_VOTE__:"+option});
         if(error)throw error;
         status("Vote counted! 💜");await refreshAll();
       }catch(error){status(error.message||"Couldn't save your vote.",true);}
