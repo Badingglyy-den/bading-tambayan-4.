@@ -172,12 +172,12 @@
     {name:"THE LIVING ROOM",subtitle:"Look around the sofa, TV, shelves, and side tables for eight living-room things.",targets:["cushion","vase","game controller","coaster","photo frame","speaker","magazine","blanket"],room:"living",positions:[[8,68],[20,42],[33,72],[45,45],[58,68],[70,43],[82,70],[92,43]]}
   ];
   const huntRoomClutter={
-    kitchen:["tea tin","rolling pin","colander","whisk","measuring cup","napkin holder","salt shaker","oven tray","grater","spatula","saucepan","dish rack"],
-    basement:["storage crate","extension cord","old camera","hand saw","paint brush","folding chair","lantern","watering can","old shoe","rope coil","wood plank","dustpan"],
-    bedroom:["hairbrush","hand mirror","laundry hamper","bedside lamp","notebook","water glass","eye mask","shoe box","belt","hair clip","hand cream","tissue box"],
-    garage:["car sponge","wheel chock","socket set","level tool","hose nozzle","dust mask","scraper","work apron","car brush","fuse box","rag","sprinkler head"],
-    laundry:["washing bag","fabric softener","drying rack","safety pins","folded shirt","socks pair","spray starch","measuring scoop","laundry tag","washcloth","dryer sheet","sewing kit"],
-    living:["throw pillow","remote holder","candle holder","plant pot","coaster stack","photo album","board game","knitting basket","floor cushion","table runner","decorative bowl","wall clock"]
+    kitchen:["flashlight","wrench","candle","key","book","remote","wallet","headphones","teddy","sock","glasses","scarf"],
+    basement:["mug","apple","spoon","soap","plant","teddy","headphones","wallet","pillow","perfume","slippers","comb"],
+    bedroom:["toaster","kettle","plate","fork","oven mitt","bowl","bottle","toolbox","paint can","helmet","rope","radio"],
+    garage:["alarm clock","perfume","comb","slippers","glasses","scarf","jewelry box","detergent","hanger","iron","towel","lint roller"],
+    laundry:["tire","oil can","jumper cables","funnel","shovel","spray can","tape measure","work gloves","toolbox","helmet","boots","radio"],
+    living:["detergent","hanger","iron","clothespin","towel","laundry basket","bleach bottle","lint roller","toaster","kettle","plate","cutting board"]
   };
   const huntArt={
     mug:'<path d="M20 22h42v45a12 12 0 0 1-12 12H32a12 12 0 0 1-12-12z" fill="#f5eee4" stroke="#705b4b" stroke-width="4"/><path d="M62 32h9a12 12 0 0 1 0 24h-9" fill="none" stroke="#705b4b" stroke-width="5"/><path d="M31 14q-8-10 0-15M47 14q-8-10 0-15" fill="none" stroke="#b18b6b" stroke-width="4" stroke-linecap="round"/>',
