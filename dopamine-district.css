@@ -61,3 +61,17 @@
 #dopamineDistrict .dop-sensory-controls,
 #dopamineDistrict .dop-sensory-controls *{color:#554a68!important}
 #dopamineDistrict .dop-sensory-controls input[type=checkbox]{accent-color:#7959ad}
+
+
+/* Dopamine District: real mini-game arenas */
+#dopamineDistrict .dop-bubble-arena,#dopamineDistrict .dop-star-arena{position:relative;min-height:190px;border-radius:18px;background:linear-gradient(135deg,#f1eaff,#dff7f2);overflow:hidden;border:2px dashed #b9a6dc;display:flex;align-items:center;justify-content:center;color:#30264a;font-weight:800}
+#dopamineDistrict .dop-bubble{position:absolute;border:0;border-radius:50%;width:48px;height:48px;background:#fff9;box-shadow:0 5px 16px #6c559933;font-size:25px;touch-action:manipulation;animation:dopBubbleFloat 1.8s ease-in-out infinite alternate}
+@keyframes dopBubbleFloat{from{transform:translateY(5px) scale(.92)}to{transform:translateY(-8px) scale(1.08)}}
+#dopamineDistrict .dop-pattern-display{min-height:62px;border-radius:14px;background:#f2edff;display:grid;place-items:center;text-align:center;font-weight:800;color:#30264a;padding:12px;margin:12px 0}
+#dopamineDistrict .dop-pattern-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#dopamineDistrict .dop-pattern-buttons button{min-height:62px;border:2px solid #d8c9f1;border-radius:15px;background:#fff;font-size:25px;touch-action:manipulation}
+#dopamineDistrict .dop-pattern-buttons button.is-lit{background:#ffe58a;transform:scale(.96);box-shadow:0 0 0 5px #ffe58a66}
+#dopamineDistrict .dop-star-arena button{position:absolute;left:40%;top:35%;border:0;background:transparent;font-size:36px;min-width:58px;min-height:58px;touch-action:manipulation}
+#dopamineDistrict .dop-pace-label{display:flex;align-items:center;gap:6px;font-size:13px;color:#30264a}
+#dopamineDistrict .dop-pace-label select{max-width:110px}
+@media(max-width:600px){#dopamineDistrict .dop-bubble-arena,#dopamineDistrict .dop-star-arena{min-height:170px}#dopamineDistrict .dop-pattern-buttons button{min-height:68px}}
