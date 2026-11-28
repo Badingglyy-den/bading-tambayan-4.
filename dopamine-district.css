@@ -153,3 +153,105 @@
 @keyframes focusLevelUp{0%{transform:scale(1)}35%{transform:scale(1.035);box-shadow:0 0 0 7px #f5d37c88,0 12px 35px #7c5ca344}100%{transform:scale(1)}}
 @media(max-width:560px){#dopamineDistrict .dop-hunt-progress-meta{font-size:10px}#dopamineDistrict .dop-focus-level-top{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){#dopamineDistrict .dop-hunt-scene:before,#dopamineDistrict .dop-hunt-object,#dopamineDistrict .dop-focus-room,#dopamineDistrict .dop-focus-object{animation:none!important;transition:none!important}}
+
+
+/* ROOM EXPLORER — illustrated furnished rooms with individually clickable objects */
+#dopamineDistrict .dop-hunt-board{background:#fffaf1;border:1px solid #e4d5bd;padding:clamp(12px,2.5vw,22px)}
+#dopamineDistrict .dop-hunt-targets{display:flex;gap:8px;flex-wrap:wrap}
+#dopamineDistrict .dop-hunt-target{display:flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #e1d4c4;background:#fff;border-radius:12px;text-decoration:none}
+#dopamineDistrict .dop-hunt-target svg{width:27px;height:27px}
+#dopamineDistrict .dop-hunt-target b{font-size:12px;text-transform:capitalize;color:#514337}
+#dopamineDistrict .dop-hunt-target.found{background:#e0f1e2;border-color:#9fc9a4;opacity:.65}
+#dopamineDistrict .dop-hunt-target.found b{text-decoration:line-through}
+#dopamineDistrict .dop-hunt-scene{position:relative;display:block;min-height:clamp(340px,55vw,570px);padding:0;overflow:hidden;border:5px solid #fff;border-radius:20px;background:#d7c8b2;box-shadow:0 12px 30px #57442b20;isolation:isolate}
+#dopamineDistrict .hunt-room-wall{position:absolute;inset:0;background:linear-gradient(180deg,#e8dfd0 0 73%,#b78e69 73% 100%);overflow:hidden}
+#dopamineDistrict .hunt-room-wall:before{content:"";position:absolute;inset:0 0 27%;background:repeating-linear-gradient(0deg,transparent 0 85px,#ffffff22 86px 88px),linear-gradient(90deg,#ffffff18,transparent 40%,#00000008)}
+#dopamineDistrict .hunt-room-floor{position:absolute;bottom:0;left:0;right:0;height:27%;background:repeating-linear-gradient(90deg,#00000008 0 2px,transparent 2px 110px),linear-gradient(180deg,#c5a17b,#9d7657)}
+#dopamineDistrict .hunt-room-details>div{position:absolute}
+#dopamineDistrict .room-window{left:8%;top:9%;width:20%;height:32%;border:9px solid #f5eee2;background:linear-gradient(135deg,#b8dce7,#e6f4ed);box-shadow:inset 0 0 0 3px #9aabb0,0 5px 12px #46372c22}
+#dopamineDistrict .room-window:before,#dopamineDistrict .room-window:after{content:"";position:absolute;background:#f8f1e6}
+#dopamineDistrict .room-window:before{width:5px;top:0;bottom:0;left:50%}
+#dopamineDistrict .room-window:after{height:5px;left:0;right:0;top:50%}
+#dopamineDistrict .room-cabinet{width:31%;height:18%;background:linear-gradient(135deg,#c99d71,#a87951);border:5px solid #8e6849;box-shadow:inset 0 0 0 3px #e3c49b}
+#dopamineDistrict .room-cabinet.upper{top:8%;right:8%}
+#dopamineDistrict .room-cabinet.lower{bottom:27%;right:8%;height:24%}
+#dopamineDistrict .room-counter{right:4%;bottom:48%;width:42%;height:6%;background:#ded2bd;border:4px solid #9c8168}
+#dopamineDistrict .room-fridge{right:5%;top:17%;width:15%;height:58%;background:linear-gradient(90deg,#d4dfdf,#f1f3ed,#bccbc9);border:5px solid #899b9a;border-radius:5px}
+#dopamineDistrict .room-fridge:after{content:"";position:absolute;top:45%;left:0;right:0;border-top:4px solid #899b9a}
+#dopamineDistrict .room-table{left:32%;bottom:25%;width:34%;height:8%;background:#9c6847;border:5px solid #724b36;border-radius:8px}
+#dopamineDistrict .room-table:after{content:"";position:absolute;left:10%;right:10%;top:100%;height:55px;border-left:7px solid #724b36;border-right:7px solid #724b36}
+#dopamineDistrict .room-stool{left:40%;bottom:7%;width:18%;height:10%;background:#8a6247;border-radius:50% 50% 8px 8px}
+#dopamineDistrict .room-sink{right:22%;bottom:49%;width:15%;height:7%;border:5px solid #879b9a;border-radius:4px 4px 16px 16px;background:#c5dedc}
+#dopamineDistrict .room-pipe{top:0;left:12%;right:12%;height:8px;background:#8d9a99;box-shadow:0 16px #aab2ad}
+#dopamineDistrict .room-shelf{top:16%;right:8%;width:43%;height:5%;background:#956d4e;box-shadow:0 50px #956d4e,0 100px #956d4e}
+#dopamineDistrict .room-box{width:18%;height:19%;background:#b78c5e;border:4px solid #8b6745;bottom:27%}
+#dopamineDistrict .room-box:after{content:"";position:absolute;top:0;bottom:0;left:45%;border-left:3px solid #d5b181}
+#dopamineDistrict .room-box.box-a{left:12%}
+#dopamineDistrict .room-box.box-b{left:31%;bottom:27%;transform:scale(.8)}
+#dopamineDistrict .room-workbench{left:9%;bottom:28%;width:45%;height:7%;background:#8f6648;border:4px solid #624832}
+#dopamineDistrict .room-toolboard{left:12%;top:13%;width:35%;height:25%;background:#a5a08a;border:6px solid #786d5a}
+#dopamineDistrict .room-lamp{right:15%;top:8%;width:7px;height:22%;background:#71604c}
+#dopamineDistrict .room-lamp:after{content:"";position:absolute;top:0;left:-25px;width:55px;height:35px;background:#d8bb78;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+#dopamineDistrict .room-bed{left:8%;bottom:26%;width:55%;height:28%;background:#947b8d;border:6px solid #705d70;border-radius:10px}
+#dopamineDistrict .room-bed span{position:absolute;left:5%;top:8%;width:90%;height:45%;background:#f2e9e5;border-radius:8px}
+#dopamineDistrict .room-bedside{right:12%;bottom:27%;width:18%;height:17%;background:#9c765b;border:4px solid #72533e}
+#dopamineDistrict .room-dresser{right:8%;top:14%;width:23%;height:27%;background:#a87959;border:5px solid #79553f}
+#dopamineDistrict .room-rug{left:25%;bottom:5%;width:52%;height:20%;border-radius:50%;background:#c78d86;border:6px solid #e5c6ad}
+#dopamineDistrict .room-wardrobe{right:5%;top:8%;width:23%;height:66%;background:#9b755b;border:6px solid #76553f}
+#dopamineDistrict .room-garage-door{left:8%;top:7%;width:42%;height:67%;background:repeating-linear-gradient(180deg,#c9c9c0 0 23px,#9d9f98 24px 27px);border:7px solid #767c78}
+#dopamineDistrict .room-bike{right:13%;bottom:29%;width:25%;height:30%;border:5px solid #536c69;border-radius:50%;opacity:.85}
+#dopamineDistrict .room-bike:after{content:"";position:absolute;left:48%;top:15%;height:70%;border-left:5px solid #536c69;transform:rotate(35deg)}
+#dopamineDistrict .room-washer,#dopamineDistrict .room-dryer{bottom:27%;width:22%;height:43%;border:6px solid #82928f;border-radius:9px;background:linear-gradient(90deg,#cbd7d3,#f0f1e9,#c0ceca)}
+#dopamineDistrict .room-washer{left:10%}
+#dopamineDistrict .room-dryer{left:35%}
+#dopamineDistrict .room-washer:after,#dopamineDistrict .room-dryer:after{content:"";position:absolute;left:12%;right:12%;bottom:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#8eb7c1 0 45%,#758e92 47% 55%,#e7eeea 57%)}
+#dopamineDistrict .room-basket{right:12%;bottom:27%;width:25%;height:20%;border:5px solid #987a59;border-top:0;background:repeating-linear-gradient(90deg,#c5a77e 0 7px,#a98a62 8px 11px)}
+#dopamineDistrict .room-sofa{left:8%;bottom:27%;width:48%;height:27%;background:#78939b;border:6px solid #536e76;border-radius:18px}
+#dopamineDistrict .room-sofa:after{content:"";position:absolute;inset:12% 7%;border-radius:12px;background:linear-gradient(90deg,#a9c0c1 0 48%,#718e96 49% 51%,#a9c0c1 52%)}
+#dopamineDistrict .room-coffee-table{left:39%;bottom:13%;width:34%;height:7%;background:#a77752;border:4px solid #755039;border-radius:50%}
+#dopamineDistrict .room-tv{right:8%;top:13%;width:28%;height:24%;background:#333c43;border:8px solid #8e765f;border-radius:8px}
+#dopamineDistrict .room-bookcase{right:5%;bottom:27%;width:19%;height:38%;background:#986c4c;border:5px solid #704d37}
+#dopamineDistrict .room-side-table{right:10%;bottom:27%;width:16%;height:16%;background:#a57956;border:4px solid #755039}
+#dopamineDistrict .hunt-room-objects{position:absolute;inset:0}
+#dopamineDistrict .hunt-room-object{position:absolute;left:var(--obj-x);top:var(--obj-y);width:clamp(43px,7vw,76px);height:clamp(43px,7vw,76px);padding:3px;transform:translate(-50%,-50%);border:2px solid #ffffffd9;border-radius:13px;background:#fff8;box-shadow:0 5px 12px #3d302322;cursor:pointer;transition:transform .18s,opacity .25s,filter .2s;touch-action:manipulation}
+#dopamineDistrict .hunt-room-object svg{width:100%;height:100%;filter:drop-shadow(0 2px 1px #493b3028)}
+#dopamineDistrict .hunt-room-object:active{transform:translate(-50%,-50%) scale(.9)}
+#dopamineDistrict .hunt-room-object.found{opacity:.16;filter:grayscale(1);transform:translate(-50%,-50%) scale(.72);pointer-events:none}
+#dopamineDistrict .hunt-room-object:focus-visible{outline:3px solid #7a5ca9;outline-offset:3px}
+#dopamineDistrict .hunt-room-prop{position:absolute;width:clamp(34px,5vw,55px);height:clamp(34px,5vw,55px);opacity:.78;pointer-events:none}
+#dopamineDistrict .hunt-room-prop svg{width:100%;height:100%}
+#dopamineDistrict .hunt-room-prop.prop-0{left:34%;top:14%}#dopamineDistrict .hunt-room-prop.prop-1{left:58%;top:58%}#dopamineDistrict .hunt-room-prop.prop-2{left:78%;top:15%}#dopamineDistrict .hunt-room-prop.prop-3{left:20%;top:55%}#dopamineDistrict .hunt-room-prop.prop-4{left:48%;top:32%}#dopamineDistrict .hunt-room-prop.prop-5{left:85%;top:58%}#dopamineDistrict .hunt-room-prop.prop-6{left:7%;top:35%}
+#dopamineDistrict .hunt-room-object{animation:roomObjectAppear .5s both;animation-delay:calc(var(--obj-y,0%)*.001)}
+@keyframes roomObjectAppear{from{opacity:0;scale:.8}to{opacity:1;scale:1}}
+
+/* INTERIOR STUDIO — a furnished room canvas, not floating emoji decorations */
+#dopamineDistrict .dop-decor-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,.8fr);gap:16px;align-items:start}
+#dopamineDistrict .dop-decor-main,#dopamineDistrict .dop-decor-tools{min-width:0}
+#dopamineDistrict .dop-decor-roombar{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px;color:#514338}
+#dopamineDistrict .dop-decor-roombar strong{font-size:16px}#dopamineDistrict .dop-decor-roombar span{font-size:11px;font-weight:800}
+#dopamineDistrict .dop-decor-room{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(350px,48vw,550px);border:8px solid #fff;border-radius:18px;background:linear-gradient(180deg,var(--wall-color,#eadfcf) 0 70%,var(--floor-color,#b98d6c) 70%);box-shadow:0 14px 32px #4d3b2b22;touch-action:pan-y}
+#dopamineDistrict .dop-decor-room:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:69%;height:4px;background:#fff8;box-shadow:0 5px 0 #6d513b20}
+#dopamineDistrict .decor-window{position:absolute;left:9%;top:9%;width:24%;height:35%;border:9px solid #fff8ed;background:linear-gradient(135deg,#a9d9e8,#dff2e9);box-shadow:inset 0 0 0 3px #94a9a6,0 6px 14px #4b3c3022}
+#dopamineDistrict .decor-window:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;background:#fff8ed}
+#dopamineDistrict .decor-window:after{content:"";position:absolute;left:0;right:0;top:50%;height:5px;background:#fff8ed}
+#dopamineDistrict .decor-door{position:absolute;right:7%;top:19%;width:15%;height:51%;background:linear-gradient(90deg,#9c7253,#c19570);border:6px solid #77563f;border-bottom:0;border-radius:5px 5px 0 0}
+#dopamineDistrict .decor-door:after{content:"";position:absolute;right:13%;top:52%;width:7px;height:7px;border-radius:50%;background:#e9d19a}
+#dopamineDistrict .decor-baseboard{position:absolute;left:0;right:0;top:69%;height:8px;background:#f4e8d9;box-shadow:0 3px 4px #4a352322}
+#dopamineDistrict .decor-floor{position:absolute;z-index:-1;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,transparent 0 24%,#684a331c 24.2% 24.6%),repeating-linear-gradient(0deg,transparent 0 45px,#684a3322 46px 48px)}
+#dopamineDistrict .decor-rug-base{position:absolute;left:28%;bottom:5%;width:47%;height:18%;border-radius:50%;background:#c58c91;border:7px solid #e8c9b7;box-shadow:inset 0 0 0 3px #ffffff77}
+#dopamineDistrict .decor-piece{position:absolute;z-index:3;width:clamp(65px,11vw,112px);height:clamp(65px,11vw,112px);padding:3px;border:0;background:transparent;cursor:grab;touch-action:none;filter:drop-shadow(0 6px 4px #49362d35);transition:filter .2s,scale .2s}
+#dopamineDistrict .decor-piece svg{width:100%;height:82%;overflow:visible}
+#dopamineDistrict .decor-piece span{display:block;margin-top:-4px;padding:2px 4px;border-radius:5px;background:#fffD;color:#493a30;font-size:9px;font-weight:900;text-align:center;white-space:nowrap}
+#dopamineDistrict .decor-piece.selected{filter:drop-shadow(0 0 8px #6c4fb8);scale:1.08;z-index:8}
+#dopamineDistrict .decor-piece:active{cursor:grabbing}
+#dopamineDistrict .dop-decor-tools{display:grid;gap:10px;padding:16px;border:1px solid #e6dcd0;border-radius:18px;background:#fffdf9}
+#dopamineDistrict .dop-decor-tools label{display:grid;gap:5px;color:#574b42;font-size:12px;font-weight:800}
+#dopamineDistrict .dop-decor-tools select{width:100%;min-height:40px;padding:8px;border:1px solid #d8cbbb;border-radius:9px;background:white;color:#46392f}
+#dopamineDistrict .dop-decor-catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:360px;overflow:auto;padding:2px}
+#dopamineDistrict .decor-catalog-item{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:82px;padding:5px;border:1px solid #e6d9c9;border-radius:10px;background:#fff;color:#493c32}
+#dopamineDistrict .decor-catalog-item svg{width:46px;height:46px}
+#dopamineDistrict .decor-catalog-item span{font-size:10px;font-weight:800;text-align:center}
+#dopamineDistrict .decor-catalog-item:active{transform:scale(.96)}
+@media(max-width:760px){#dopamineDistrict .dop-decor-layout{grid-template-columns:1fr}#dopamineDistrict .dop-decor-room{min-height:380px}#dopamineDistrict .dop-decor-catalog{grid-template-columns:repeat(4,minmax(0,1fr));max-height:none}#dopamineDistrict .hunt-room-object{width:clamp(40px,10vw,62px);height:clamp(40px,10vw,62px)}}
+@media(max-width:420px){#dopamineDistrict .dop-decor-room{min-height:330px}#dopamineDistrict .decor-piece{width:76px;height:76px}#dopamineDistrict .hunt-room-object{width:43px;height:43px}#dopamineDistrict .hunt-room-prop{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){#dopamineDistrict .hunt-room-object,#dopamineDistrict .decor-piece{animation:none!important;transition:none!important}}
