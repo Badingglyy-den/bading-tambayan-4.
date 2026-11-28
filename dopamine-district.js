@@ -129,32 +129,55 @@
   ["#dopMood","#dopGlow","#dopMotion","#dopBreathing"].forEach(sel=>$(sel).addEventListener("change",applySensory));
   applySensory();
 
-  // Hidden object hunt.
-  const huntPool=["🔑","🍓","🧸","⭐","🪴","📎","🧦","🎧","🕯️","🐸","📚","🪙","🧁","🧩","🪄","🌼","🧢","🫧","🖊️","🐱"];
-  let huntTargets=[];
+  // Hard-mode hidden object hunt with progressive levels and persistent best level.
+  const huntPool=["🔑","🍓","🧸","⭐","🪴","📎","🧦","🎧","🕯️","🐸","📚","🪙","🧁","🧩","🪄","🌼","🧢","🫧","🖊️","🐱","🍋","🧤","🪥","🧵","🎲","🪶","🧸","🥝","🧷","🧃","🪴","🧼","🪙","🪭","🪇","🪁","🍄","🦋","🧿","🪻","🧯","🧺","🪴","🥨","🪫","🧩","🪞","🪬","🧸","🪙","🧦","🧢","🧃","🪄","🧵","🪥","🧤","🎀","🪇","🧁"];
+  const huntLevels=[
+    {name:"CLUTTERED DESK",targets:6,total:30},
+    {name:"MESSY BEDROOM",targets:7,total:36},
+    {name:"CHAOTIC STORAGE",targets:8,total:42},
+    {name:"THE ULTIMATE MESS",targets:9,total:48}
+  ];
+  let huntLevel=Math.max(1,Math.min(4,Number(saved.huntLevel||1))),huntTargets=[],huntFound=0,huntLocked=false;
+  const huntNext=$("#dopHuntNext");
   function newHunt(){
-    huntTargets=shuffle(huntPool).slice(0,4);
-    const decoys=shuffle(huntPool.filter(x=>!huntTargets.includes(x))).slice(0,16);
-    const objects=shuffle([...huntTargets,...decoys]);
-    const found=[];
-    $("#dopHuntTargets").innerHTML=huntTargets.map(x=>'<span class="dop-hunt-target" data-target="'+x+'">'+x+'</span>').join("");
-    $("#dopHuntScene").innerHTML=objects.map((x,n)=>'<button class="dop-hunt-object" type="button" data-object="'+x+'" aria-label="Inspect object '+(n+1)+'">'+x+'</button>').join("");
-    setText("#dopHuntStatus","0 / 4 found");
+    const cfg=huntLevels[huntLevel-1];
+    const pool=shuffle(huntPool).slice(0,cfg.total);
+    huntTargets=shuffle(pool).slice(0,cfg.targets);
+    huntFound=0;huntLocked=false;
+    const objects=shuffle(pool);
+    $("#dopHuntTargets").innerHTML=huntTargets.map((x,i)=>'<span class="dop-hunt-target" data-target-index="'+i+'">'+x+'</span>').join("");
+    $("#dopHuntScene").innerHTML=objects.map((x,n)=>'<button class="dop-hunt-object" type="button" data-object-index="'+n+'" data-object="'+x+'" aria-label="Inspect clutter item '+(n+1)+'">'+x+'</button>').join("");
+    setText("#dopHuntLevel","LEVEL "+huntLevel+" · "+cfg.name);
+    setText("#dopHuntDifficulty","Find all "+cfg.targets+" objects hidden among "+cfg.total+" items.");
+    setText("#dopHuntStatus","0 / "+cfg.targets+" found · Level "+huntLevel);
+    huntNext.hidden=true;
   }
   $("#dopHuntNew").addEventListener("click",newHunt);
   $("#dopHuntScene").addEventListener("click",e=>{
-    const b=e.target.closest("[data-object]");if(!b||b.classList.contains("found"))return;
+    const b=e.target.closest("[data-object-index]");if(!b||b.classList.contains("found")||huntLocked)return;
     const item=b.dataset.object;
-    if(huntTargets.includes(item)){
+    const targetIndex=huntTargets.indexOf(item);
+    if(targetIndex!==-1){
       b.classList.add("found");b.disabled=true;
-      const tag=$("#dopHuntTargets").querySelector('[data-target="'+item+'"]');if(tag)tag.classList.add("found");
-      const count=$("#dopHuntTargets .found").length;
-      setText("#dopHuntStatus",count+" / 4 found"+(count===4?" · Hunt complete! 🎉":""));
-      if(count===4){saved.hunts=(saved.hunts||0)+1;write();}
+      const tag=$("#dopHuntTargets").querySelector('[data-target-index="'+targetIndex+'"]');
+      if(tag&&!tag.classList.contains("found")){tag.classList.add("found");huntFound++;}
+      const needed=huntLevels[huntLevel-1].targets;
+      setText("#dopHuntStatus",huntFound+" / "+needed+" found · Level "+huntLevel);
+      if(huntFound===needed){
+        huntLocked=true;
+        setText("#dopHuntStatus","LEVEL "+huntLevel+" CLEARED! 🎉");
+        saved.huntLevel=Math.max(Number(saved.huntLevel||1),Math.min(4,huntLevel+1));
+        saved.hunts=(saved.hunts||0)+1;write();
+        if(huntLevel<4){huntNext.hidden=false;setText("#dopHuntNext","Unlock level "+(huntLevel+1)+" →");}
+        else setText("#dopHuntDifficulty","You conquered the ultimate mess. Restart to play again!");
+      }
     } else {
-      b.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:180});
+      b.classList.add("wrong-pick");
+      setTimeout(()=>b.classList.remove("wrong-pick"),380);
+      setText("#dopHuntStatus",huntFound+" / "+huntLevels[huntLevel-1].targets+" found · Not a target—keep searching!");
     }
   });
+  huntNext.addEventListener("click",()=>{if(huntLevel>=4)return;huntLevel++;saved.huntLevel=Math.max(Number(saved.huntLevel||1),huntLevel);write();newHunt();});
   newHunt();
 
   // Hyperfocus room builder.
