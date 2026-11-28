@@ -86,3 +86,15 @@
 #dopamineDistrict .dop-hunt-target{font-size:16px;min-width:42px;text-align:center}
 @keyframes dopWrongPick{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media(max-width:600px){#dopamineDistrict .dop-hunt-scene{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:9px}#dopamineDistrict .dop-hunt-object{min-height:60px;font-size:25px}#dopamineDistrict .dop-hunt-actions{width:100%}#dopamineDistrict .dop-hunt-actions button{flex:1}}
+
+
+/* Sensory playground + draggable Hyperfocus design studio */
+.dop-sensory-play{margin:20px 0;padding:clamp(15px,3vw,24px);border:1px solid #ffffffaa;border-radius:24px;background:#ffffffb8;box-shadow:0 12px 30px #37245b12}
+.dop-sensory-play-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.dop-sensory-play h4{margin:3px 0;font-size:23px}.dop-sensory-play-head p:not(.dopamine-kicker),.dop-sensory-rhythm p{margin:5px 0;color:#655b7d!important;font-size:13px}
+.dop-sensory-bubbles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:9px;margin:18px 0}
+.dop-sensory-bubble{aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff 0 8%,#d9c8ff 18%,#a88be7 78%);color:#fff;font-size:clamp(17px,3vw,25px);box-shadow:inset -4px -5px 10px #7053a455,0 4px 9px #7554a522;cursor:pointer;touch-action:manipulation}
+.dop-sensory-bubble[data-popped=true]{background:#e8e1f2;box-shadow:inset 0 2px 6px #8d7ba533;color:#9d8ab9}
+.dop-sensory-rhythm{margin-top:20px;padding-top:18px;border-top:1px solid #e9e0f5}.dop-rhythm-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.dop-rhythm-tiles button{height:54px;border:0;border-radius:15px;background:#cdb9f4;cursor:pointer}.dop-rhythm-tiles button:nth-child(2){background:#ffd0b9}.dop-rhythm-tiles button:nth-child(3){background:#bfe8ce}.dop-rhythm-tiles button:nth-child(4){background:#b9dff3}.dop-rhythm-tiles button.is-selected{outline:4px solid #4e3a76;outline-offset:2px;transform:translateY(-2px)}
+.dop-focus-extras{display:grid;gap:12px;margin-top:16px}.dop-focus-challenge{padding:14px;border-radius:17px;background:#f2eaff;border:1px solid #e1d3f7}.dop-focus-challenge p{margin:6px 0 12px;color:#5e5275!important;font-size:13px}.dop-focus-extras .dop-focus-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dop-focus-room{touch-action:pan-y}.dop-focus-object{position:absolute;z-index:2;touch-action:none;cursor:grab;user-select:none}.dop-focus-object:active{cursor:grabbing;transform:scale(1.08)}
+@media(max-width:560px){.dop-sensory-bubbles{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.dop-sensory-play-head{align-items:flex-start}.dop-sensory-bubble{min-height:43px}.dop-rhythm-tiles button{height:50px}}
