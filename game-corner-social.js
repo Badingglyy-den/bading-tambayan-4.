@@ -45,6 +45,15 @@
     { title: "The Missing Left Slipper", scene: "A single left slipper disappeared during movie night. The right slipper was found sitting neatly on the sofa like it knew something.", evidence: "Clue: Someone heard a dramatic squeak near the front door.", role: "You hid the slipper to prank everyone. You insist you spent the whole night on the sofa." },
     { title: "The Case of the Vanishing Plant", scene: "The lounge plant was moved from the sunny window to the bathroom. It now has a tiny paper crown.", evidence: "Clue: A trail of soil leads to the snack shelf.", role: "You relocated the plant because you thought it looked lonely. You deny giving it the crown." },
     { title: "The Suspiciously Early Goodbye", scene: "Someone said “I'm going to sleep” at 9 PM, but was spotted online at 2:43 AM. The group demands an explanation.", evidence: "Clue: Their status changed twice, but no message was sent.", role: "You were secretly binge-watching a show. Your alibi is that you were doing a very long meditation." },
+    { title: "The Case of the Switched Playlist", scene: "The party playlist suddenly changed to whale sounds during the chorus of the biggest song.", evidence: "Clue: The speaker was paired to a device named 'Definitely Not Me'.", role: "You changed the playlist to test whether anyone was actually listening. You claim the speaker glitched." },
+    { title: "The Disappearing Birthday Candle", scene: "The cake arrived with twelve candles, but the birthday person counted only eleven.", evidence: "Clue: A tiny wax drip is stuck to the sleeve of the person who brought the cake.", role: "You removed one candle because you thought the number was unlucky. You insist the cake came that way." },
+    { title: "Who Left the Mysterious Sticky Note?", scene: "A note saying 'I KNOW WHAT YOU DID' appeared on the fridge. Nobody knows who wrote it.", evidence: "Clue: The marker ink matches the one beside the shared grocery list.", role: "You wrote it to remind everyone to wash their dishes. You claim it was a dramatic warning." },
+    { title: "The Midnight Balcony Picnic", scene: "A full picnic appeared on the balcony overnight, complete with tiny plates and one strawberry.", evidence: "Clue: The blanket has cat fur, but the snack wrappers are folded neatly.", role: "You hosted a tiny picnic for the neighborhood cat. You deny everything." },
+    { title: "The Mystery of the Missing Charger", scene: "Three chargers look identical, but one now reaches the sofa from the wall socket.", evidence: "Clue: A fresh strip of tape marks the cable that was moved.", role: "You moved the charger to your favorite seat and forgot to tell anyone." },
+    { title: "The Great Screenshot Leak", scene: "A private group meme appeared in the public chat, but nobody admits sharing it.", evidence: "Clue: The screenshot includes a notification bar from a tablet, not a phone.", role: "You shared it accidentally while showing someone a different photo." },
+    { title: "The Suspiciously Clean Kitchen", scene: "The kitchen is spotless, but the sink contains one spoon covered in chocolate.", evidence: "Clue: A chair has been pulled close to the top shelf where the cocoa is stored.", role: "You made a midnight snack and cleaned up everything except the spoon." },
+    { title: "The Case of the Borrowed Hoodie", scene: "A hoodie vanished from the coat rack and appeared on a garden statue.", evidence: "Clue: The sleeves are tucked in as if someone dressed the statue carefully.", role: "You dressed the statue because it looked cold. You claim you were nowhere near the garden." },
+    { title: "Who Replied From the Wrong Account?", scene: "A message in the group chat was sent from the shared tablet with an oddly formal sign-off.", evidence: "Clue: The tablet's autocorrect changed 'lol' to 'LOL'.", role: "You borrowed the tablet to reply and forgot to switch accounts." },
     { title: "Operation: Stolen Fries", scene: "A plate of fries was left unattended for exactly two minutes. When the owner returned, only one fry remained—and it had been cut in half.", evidence: "Clue: There is ketchup on a notebook belonging to someone nearby.", role: "You took the fries to “quality check” them. You claim you were nowhere near the plate." }
   ];
 
@@ -157,6 +166,11 @@
     "At exactly midnight, every phone displayed the same message: “Don't open the fridge.”",
     "We accidentally adopted a dragon, and nobody knows who is responsible...",
     "The new neighbor seemed ordinary, except they knew everyone's nickname...",
+    "The elevator stopped on a floor that does not exist...",
+    "A stranger returned a library book that nobody remembers borrowing...",
+    "Every mirror in the house showed the room five minutes in the future...",
+    "A voice message arrived from the group chat dated ten years from now...",
+    "The neighborhood cat delivered a key with a handwritten map...",
     "A tiny door appeared in the lounge wall, and something knocked from the other side..."
   ];
   const opinionPrompts = [
@@ -169,6 +183,12 @@
     "The last bite of food should always be offered to someone else.",
     "Rainy days are better when you have absolutely no plans.",
     "A good playlist can fix at least 37% of a bad day.",
+    "A nap is a valid weekend plan, not a failure to make plans.",
+    "Voice notes over two minutes should include chapter titles.",
+    "The best conversations happen when nobody planned to stay up late.",
+    "A clean room can wait; a good playlist cannot.",
+    "The first person to say goodbye in a group chat never actually leaves.",
+    "Every friend group has one unofficial weather reporter.",
     "The group chat is a form of community service."
   ];
   const courtCases = [
@@ -177,6 +197,10 @@
     { case: "A person watches the next episode without waiting for the group.", question: "Is this an unforgivable spoiler-adjacent crime?" },
     { case: "Someone borrows a charger and returns it with the cable wrapped in a different way.", question: "Is the charger still legally the same charger?" },
     { case: "A friend says “one last game” and then starts five more rounds.", question: "Should the court sentence them to host the next game night?" },
+    { case: "A person says they are saving money, then buys a drink because the cup is cute.", question: "Is this a budget violation or an investment in joy?" },
+    { case: "Someone starts a story with “long story short” and talks for forty minutes.", question: "Should the court award them a podcast?" },
+    { case: "A friend borrows your favorite pen and returns a different pen that writes better.", question: "Is replacement quality a valid defense?" },
+    { case: "Someone leaves the group chat to make a dramatic point, then asks for the latest update.", question: "Can the court accept a re-entry without an apology?" },
     { case: "Someone reacts to a message but never replies to the actual question.", question: "Is a reaction a valid legal response?" },
     { case: "A person takes a bite of your food after asking “Can I try?” and takes half.", question: "Was consent obtained under misleading portion expectations?" },
     { case: "Someone says they are five minutes away but has not left the house.", question: "Is this optimism, fiction, or a punishable offense?" }
