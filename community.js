@@ -227,6 +227,7 @@
     }
 
     #publicCommunity .community-join-box {
+      display:none !important;
       border: 1px dashed var(--line, #ffffff35);
       border-radius: 14px;
       padding: 15px;
@@ -273,6 +274,22 @@
       color: var(--muted, #b9aecb);
     }
 
+    #publicCommunity .community-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+    #publicCommunity .community-tabs button[aria-pressed="true"]{background:var(--accent,#c6a5ff);color:#1b1231}
+    #publicCommunity .community-compose-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+    #publicCommunity .community-compose-tools label{font-size:11px;color:var(--muted,#b9aecb);display:flex;gap:6px;align-items:center}
+    #publicCommunity .community-compose-tools input[type=checkbox]{width:auto;margin:0;accent-color:#c6a5ff}
+    #publicCommunity .community-poll-builder{display:grid;gap:5px;margin:8px 0}
+    #publicCommunity .community-poll-builder input{margin:2px 0}
+    #publicCommunity .community-poll-option{display:block;width:100%;text-align:left;background:rgba(255,255,255,.07);color:inherit;border:1px solid var(--line,#ffffff25);margin:7px 0}
+    #publicCommunity .community-poll-option:disabled{opacity:.8}
+    #publicCommunity .community-poll-option b{float:right}
+    #publicCommunity .community-kind{display:inline-block;padding:4px 8px;border-radius:99px;background:#bd91ff20;color:#d9c4ff;font-size:10px;font-weight:800;margin-bottom:8px}
+    #publicCommunity .community-prompt{padding:12px;border:1px dashed #c6a5ff55;border-radius:13px;margin:10px 0;background:#bd91ff0c}
+    #publicCommunity .community-prompt button{margin-top:6px}
+    #publicCommunity .community-save[aria-pressed=true]{background:#bd91ff30;border-color:#d6aaff}
+    #publicCommunity .community-comment-form{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+    #publicCommunity .community-comment-form input[name=comment]{flex:1;min-width:140px}
     @media(max-width:700px) {
       #publicCommunity .community-columns { grid-template-columns: 1fr; }
       #publicCommunity .community-panel { padding: 16px; }
@@ -340,10 +357,35 @@
         </div>
 
         <div id="communityComposer" hidden>
-          <textarea id="communityPostText" maxlength="1000" placeholder="What's on your mind, sis? (1,000 characters max)"></textarea>
+          <div class="community-prompt"><strong>☀️ Today's tambay prompt</strong><p id="communityDailyPrompt" class="community-muted"></p><button class="secondary" id="communityUsePrompt" type="button">Use this prompt</button></div>
+          <div class="community-compose-tools">
+            <label for="communityPostKind">Post type</label>
+            <select id="communityPostKind">
+              <option value="general">💬 General post</option>
+              <option value="question">❔ Question / discussion</option>
+              <option value="activity">🎯 Community activity</option>
+              <option value="poll">📊 Poll</option>
+            </select>
+            <label><input id="communityAnonymous" type="checkbox"> Post anonymously</label>
+          </div>
+          <div id="communityPollBuilder" class="community-poll-builder" hidden>
+            <input id="communityPollQuestion" maxlength="180" placeholder="Poll question">
+            <input class="community-poll-choice" maxlength="70" placeholder="Option 1">
+            <input class="community-poll-choice" maxlength="70" placeholder="Option 2">
+            <input class="community-poll-choice" maxlength="70" placeholder="Option 3 (optional)">
+            <input class="community-poll-choice" maxlength="70" placeholder="Option 4 (optional)">
+          </div>
+          <textarea id="communityPostText" maxlength="850" placeholder="What's on your mind, sis?"></textarea>
           <button id="communityPostButton" type="button">Share with the community ✦</button>
         </div>
 
+        <nav class="community-tabs" aria-label="Community feed filters">
+          <button class="secondary" type="button" data-community-filter="all" aria-pressed="true">All posts</button>
+          <button class="secondary" type="button" data-community-filter="anonymous" aria-pressed="false">🕶️ Anonymous Corner</button>
+          <button class="secondary" type="button" data-community-filter="polls" aria-pressed="false">📊 Polls & Questions</button>
+          <button class="secondary" type="button" data-community-filter="activities" aria-pressed="false">🎯 Activities</button>
+          <button class="secondary" type="button" data-community-filter="saved" aria-pressed="false">🔖 Saved</button>
+        </nav>
         <div id="communityFeed"><p class="community-empty">Loading public posts...</p></div>
       </div>
 
@@ -368,6 +410,23 @@
   let membership = null;
   let busy = false;
   let editingProfile = false;
+  let allCommunityPosts = [];
+  let allCommunityComments = [];
+  let allCommunityReactions = [];
+  let activeCommunityFilter = "all";
+  const SAVED_POSTS_KEY = "bt_public_tambayan_saved_v1";
+  const readSavedPosts = () => { try { return JSON.parse(localStorage.getItem(SAVED_POSTS_KEY) || "[]"); } catch (_) { return []; } };
+  let savedPostIds = readSavedPosts();
+  const dailyPrompts = [
+    "What's one tiny thing that made you smile today?",
+    "If you could teleport anywhere for one hour, where would you go?",
+    "What's a comfort show, song, or food you always return to?",
+    "Share one small win you want the tambayan to celebrate.",
+    "What's something you wish more people understood?",
+    "What would your perfect slow day look like?",
+    "Drop a recommendation: something everyone should try once."
+  ];
+  const dailyPrompt = dailyPrompts[Math.floor(Date.now()/86400000)%dailyPrompts.length];
 
   function status(message, isError = false) {
     $("communityStatus").textContent = message || "";
@@ -386,10 +445,29 @@
 
   function formatDate(value) {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "" : date.toLocaleString([], {
-      dateStyle: "medium",
-      timeStyle: "short"
-    });
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function encodePost(meta, body) {
+    return "BTMETA1:" + JSON.stringify(meta) + "\\n" + body;
+  }
+  function decodePost(raw) {
+    const value = String(raw || "");
+    if (!value.startsWith("BTMETA1:")) return { meta: { kind: "general", anonymous: false }, body: value };
+    const split = value.indexOf("\\n");
+    if (split < 0) return { meta: { kind: "general", anonymous: false }, body: value };
+    try { return { meta: JSON.parse(value.slice(8, split)), body: value.slice(split + 1) }; }
+    catch (_) { return { meta: { kind: "general", anonymous: false }, body: value }; }
+  }
+  const isPollVote = comment => String(comment.content || "").startsWith("__BT_POLL_VOTE__:");
+  const pollVoteIndex = comment => Number(String(comment.content).split(":")[1]);
+  function persistSavedPosts() { try { localStorage.setItem(SAVED_POSTS_KEY, JSON.stringify(savedPostIds)); } catch (_) {} }
+  function postMatchesFilter(post, meta) {
+    if (activeCommunityFilter === "anonymous") return !!meta.anonymous;
+    if (activeCommunityFilter === "polls") return meta.kind === "poll" || meta.kind === "question";
+    if (activeCommunityFilter === "activities") return meta.kind === "activity";
+    if (activeCommunityFilter === "saved") return savedPostIds.includes(String(post.id));
+    return true;
   }
 
   function renderEmojiPickers() {
@@ -478,120 +556,58 @@
   }
 
   async function loadFeed() {
-    const { data: posts, error } = await client
-      .from("community_posts")
+    const { data: posts, error } = await client.from("community_posts")
       .select("id,user_id,author_name,author_avatar,content,created_at")
-      .order("created_at", { ascending: false })
-      .limit(40);
-
+      .order("created_at", { ascending: false }).limit(60);
     if (error) throw error;
-
     if (!posts.length) {
-      $("communityFeed").innerHTML =
-        '<p class="community-empty">No posts yet. The first tambay thought is waiting to be shared.</p>';
+      allCommunityPosts=[]; allCommunityComments=[]; allCommunityReactions=[];
+      $("communityFeed").innerHTML='<p class="community-empty">No posts yet. Start the first conversation.</p>';
       return;
     }
-
-    const ids = posts.map(post => post.id);
-
-    const [commentsResult, reactionsResult] = await Promise.all([
-      client.from("community_comments")
-        .select("id,post_id,user_id,author_name,author_avatar,content,created_at")
-        .in("post_id", ids)
-        .order("created_at", { ascending: true }),
-
-      client.from("community_reactions")
-        .select("id,post_id,user_id,reaction")
-        .in("post_id", ids)
+    const ids=posts.map(post=>post.id);
+    const [cr,rr]=await Promise.all([
+      client.from("community_comments").select("id,post_id,user_id,author_name,author_avatar,content,created_at").in("post_id",ids).order("created_at",{ascending:true}),
+      client.from("community_reactions").select("id,post_id,user_id,reaction").in("post_id",ids)
     ]);
+    if(cr.error)throw cr.error;if(rr.error)throw rr.error;
+    allCommunityPosts=posts;allCommunityComments=cr.data||[];allCommunityReactions=rr.data||[];
+    renderCommunityFeed();
+  }
 
-    if (commentsResult.error) throw commentsResult.error;
-    if (reactionsResult.error) throw reactionsResult.error;
-
-    const comments = commentsResult.data || [];
-    const reactions = reactionsResult.data || [];
-
-    $("communityFeed").innerHTML = posts.map(post => {
-      const postComments = comments.filter(item => item.post_id === post.id);
-      const postReactions = reactions.filter(item => item.post_id === post.id);
-
-      const reactionCounts = REACTIONS.map(emoji => {
-        const count = postReactions.filter(item => item.reaction === emoji).length;
-        return count ? `<span>${emoji} ${count}</span>` : "";
-      }).filter(Boolean).join(" ");
-
-      const myReaction = postReactions.find(
-        item => item.user_id === currentUser?.id
-      );
-
-      const deleteButton = post.user_id === currentUser?.id
-        ? `<button class="secondary" data-delete-post="${post.id}" type="button">Delete</button>`
-        : "";
-
-      const commentMarkup = postComments.map(comment => `
-        <div class="community-comment">
-          <b>${escapeText(comment.author_avatar || "💜")} ${escapeText(comment.author_name)}</b>
-          ${escapeText(comment.content)}
-          <small>${escapeText(formatDate(comment.created_at))}</small>
-        </div>
-      `).join("");
-
-      return `
-        <article class="community-post">
-          <div class="community-author">
-            <span class="community-avatar">${escapeText(post.author_avatar || "💜")}</span>
-            <span>
-              <b>${escapeText(post.author_name)}</b>
-              <small>${escapeText(formatDate(post.created_at))}</small>
-            </span>
-          </div>
-
-          <div class="community-post-content">${escapeText(post.content)}</div>
-
-          <div class="community-actions">
-            <button
-              class="secondary"
-              data-react-picker="${post.id}"
-              type="button"
-              aria-expanded="false">
-              ${myReaction
-                ? escapeText(myReaction.reaction) + " My reaction"
-                : "💜 React"}
-            </button>
-
-            <span class="community-muted">${reactionCounts}</span>
-            ${deleteButton}
-          </div>
-
-          <div
-            class="community-reaction-picker"
-            data-reaction-picker="${post.id}"
-            hidden>
-            ${REACTIONS.map(emoji => `
-              <button
-                type="button"
-                data-react-post="${post.id}"
-                data-reaction="${emoji}"
-                class="${myReaction?.reaction === emoji ? "selected" : ""}"
-                aria-label="React with ${emoji}"
-                aria-pressed="${myReaction?.reaction === emoji}">
-                ${emoji}
-              </button>
-            `).join("")}
-          </div>
-
-          <div class="community-comments">
-            ${commentMarkup || '<p class="community-muted">No comments yet.</p>'}
-          </div>
-
-          ${membership ? `
-            <form class="community-comment-form" data-comment-form="${post.id}">
-              <input maxlength="500" name="comment" placeholder="Write a comment..." required>
-              <button type="submit">Comment</button>
-            </form>
-          ` : ""}
-        </article>
-      `;
+  function renderCommunityFeed() {
+    const posts=allCommunityPosts.filter(post=>postMatchesFilter(post,decodePost(post.content).meta));
+    if(!posts.length){
+      const empty=activeCommunityFilter==="saved"?"You haven't saved any posts yet.":"Nothing here yet. Be the first to start this corner.";
+      $("communityFeed").innerHTML='<p class="community-empty">'+empty+'</p>';return;
+    }
+    $("communityFeed").innerHTML=posts.map(post=>{
+      const decoded=decodePost(post.content),meta=decoded.meta||{},body=decoded.body;
+      const postComments=allCommunityComments.filter(item=>item.post_id===post.id&&!isPollVote(item));
+      const votes=allCommunityComments.filter(item=>item.post_id===post.id&&isPollVote(item));
+      const postReactions=allCommunityReactions.filter(item=>item.post_id===post.id);
+      const reactionCounts=REACTIONS.map(emoji=>{const count=postReactions.filter(item=>item.reaction===emoji).length;return count?'<span>'+emoji+' '+count+'</span>':"";}).filter(Boolean).join(" ");
+      const myReaction=postReactions.find(item=>item.user_id===currentUser?.id);
+      const myVote=votes.find(item=>item.user_id===currentUser?.id);
+      const author=meta.anonymous?"Anonymous":(post.author_name||"Tambayan member");
+      const avatar=meta.anonymous?"🕶️":(post.author_avatar||"💜");
+      const kindLabels={question:"QUESTION / DISCUSSION",activity:"COMMUNITY ACTIVITY",poll:"COMMUNITY POLL",prompt:"DAILY PROMPT",general:"COMMUNITY POST"};
+      const deleteButton=post.user_id===currentUser?.id?'<button class="secondary" data-delete-post="'+post.id+'" type="button">Delete</button>':"";
+      const saved=savedPostIds.includes(String(post.id));
+      const commentsMarkup=postComments.map(comment=>{
+        const anon=comment.author_name==="Anonymous";
+        return '<div class="community-comment"><b>'+(anon?"🕶️ Anonymous":escapeText((comment.author_avatar||"💜")+" "+comment.author_name))+'</b> '+escapeText(comment.content)+'<small>'+escapeText(formatDate(comment.created_at))+'</small></div>';
+      }).join("");
+      let pollMarkup="";
+      if(meta.kind==="poll"&&Array.isArray(meta.options)){
+        const total=votes.length;
+        pollMarkup='<div class="community-poll">'+meta.options.map((option,index)=>{
+          const count=votes.filter(v=>pollVoteIndex(v)===index).length;
+          const pct=total?Math.round(count/total*100):0;
+          return '<button class="community-poll-option" type="button" data-poll-vote="'+post.id+'" data-poll-option="'+index+'" '+(myVote?'disabled':'')+'><span>'+escapeText(option)+'</span><b>'+count+' · '+pct+'%</b></button>';
+        }).join("")+'<p class="community-muted">'+total+' vote'+(total===1?"":"s")+(myVote?" · You voted":"")+'</p></div>';
+      }
+      return '<article class="community-post" data-post-id="'+post.id+'"><div class="community-author"><span class="community-avatar">'+escapeText(avatar)+'</span><span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+'</small></span></div><span class="community-kind">'+escapeText(kindLabels[meta.kind]||"COMMUNITY POST")+'</span><div class="community-post-content">'+escapeText(body)+'</div>'+pollMarkup+'<div class="community-actions"><button class="secondary" data-react-picker="'+post.id+'" type="button" aria-expanded="false">'+(myReaction?escapeText(myReaction.reaction)+" My reaction":"💜 React")+'</button><span class="community-muted">'+reactionCounts+'</span><button class="secondary community-save" data-save-post="'+post.id+'" type="button" aria-pressed="'+saved+'">'+(saved?"🔖 Saved":"🔖 Save")+'</button>'+deleteButton+'</div><div class="community-reaction-picker" data-reaction-picker="'+post.id+'" hidden>'+REACTIONS.map(emoji=>'<button type="button" data-react-post="'+post.id+'" data-reaction="'+emoji+'" class="'+(myReaction?.reaction===emoji?"selected":"")+'" aria-label="React with '+emoji+'" aria-pressed="'+(myReaction?.reaction===emoji)+'">'+emoji+'</button>').join("")+'</div><div class="community-comments">'+(commentsMarkup||'<p class="community-muted">No comments yet.</p>')+'</div>'+(membership?'<form class="community-comment-form" data-comment-form="'+post.id+'"><input maxlength="500" name="comment" placeholder="Write a comment..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Comment anonymously</label><button type="submit">Comment</button></form>':"")+'</article>';
     }).join("");
   }
 
@@ -610,7 +626,7 @@
     }
   }
 
-  $("communityNicknamePicker").addEventListener("click", event => {
+  if ($("communityNicknamePicker")) $("communityNicknamePicker").addEventListener("click", event => {
     const button = event.target.closest("[data-nickname-emoji]");
     if (!button) return;
 
@@ -633,7 +649,7 @@
     input.setSelectionRange(cursor, cursor);
   });
 
-  $("communityAvatarPicker").addEventListener("click", event => {
+  if ($("communityAvatarPicker")) $("communityAvatarPicker").addEventListener("click", event => {
     const button = event.target.closest("[data-avatar-emoji]");
     if (!button) return;
 
@@ -724,33 +740,55 @@
     }
   });
 
+  $("communityDailyPrompt").textContent=dailyPrompt;
+  $("communityUsePrompt").addEventListener("click",()=>{
+    $("communityPostKind").value="prompt";
+    $("communityPostText").value=dailyPrompt+"\\n\\n";
+    $("communityPostText").focus();
+  });
+  $("communityPostKind").addEventListener("change",()=>{
+    $("communityPollBuilder").hidden=$("communityPostKind").value!=="poll";
+    if($("communityPostKind").value==="poll")$("communityPostText").placeholder="Add a little context (optional)...";
+    else $("communityPostText").placeholder="What's on your mind, sis?";
+  });
+  $("publicCommunity").querySelector(".community-tabs").addEventListener("click",event=>{
+    const button=event.target.closest("[data-community-filter]");if(!button)return;
+    activeCommunityFilter=button.dataset.communityFilter;
+    $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+    renderCommunityFeed();
+  });
   $("communityPostButton").addEventListener("click", async () => {
-    const content = $("communityPostText").value.trim();
-
-    if (!membership || !currentUser || !content || busy) return;
-
-    busy = true;
-    $("communityPostButton").disabled = true;
-
-    try {
-      const { error } = await client.from("community_posts").insert({
-        user_id: currentUser.id,
-        author_name: membership.display_name,
-        author_avatar: membership.avatar || "💜",
-        content
-      });
-
-      if (error) throw error;
-
-      $("communityPostText").value = "";
-      status("Your post is live! ✨");
-      await refreshAll();
-    } catch (error) {
-      status(error.message || "Couldn't publish your post.", true);
-    } finally {
-      busy = false;
-      $("communityPostButton").disabled = false;
+    if (!membership || !currentUser || busy) return;
+    const kind=$("communityPostKind").value;
+    let body=$("communityPostText").value.trim();
+    let meta={kind,anonymous:$("communityAnonymous").checked};
+    if(kind==="poll"){
+      const question=$("communityPollQuestion").value.trim();
+      const options=[...$("communityPollBuilder").querySelectorAll(".community-poll-choice")].map(input=>input.value.trim()).filter(Boolean);
+      if(!question||options.length<2)return status("Add a poll question and at least two options.",true);
+      if(new Set(options.map(x=>x.toLowerCase())).size!==options.length)return status("Poll options must be different.",true);
+      meta.options=options.slice(0,4);body=question+(body?"\\n\\n"+body:"");
     }
+    if(!body)return status("Write something before sharing.",true);
+    if(body.length>850)return status("Please keep the post under 850 characters.",true);
+    busy=true;$("communityPostButton").disabled=true;
+    try{
+      const anonymous=meta.anonymous;
+      const {error}=await client.from("community_posts").insert({
+        user_id:currentUser.id,
+        author_name:anonymous?"Anonymous":membership.display_name,
+        author_avatar:anonymous?"🕶️":(membership.avatar||"💜"),
+        content:encodePost(meta,body)
+      });
+      if(error)throw error;
+      $("communityPostText").value="";$("communityPollQuestion").value="";
+      $("communityPollBuilder").querySelectorAll("input").forEach(input=>input.value="");
+      $("communityAnonymous").checked=false;$("communityPostKind").value="general";$("communityPollBuilder").hidden=true;
+      status("Your post is live! ✨");activeCommunityFilter="all";
+      $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item.dataset.communityFilter==="all")));
+      await refreshAll();
+    }catch(error){status(error.message||"Couldn't publish your post.",true);}
+    finally{busy=false;$("communityPostButton").disabled=false;}
   });
 
   // Community post reactions and deletion
@@ -758,6 +796,8 @@
     const pickerToggle = event.target.closest("[data-react-picker]");
     const reactionButton = event.target.closest("[data-react-post]");
     const deleteButton = event.target.closest("[data-delete-post]");
+    const saveButton = event.target.closest("[data-save-post]");
+    const voteButton = event.target.closest("[data-poll-vote]");
 
     // Open or close the reaction picker
     if (pickerToggle) {
@@ -777,6 +817,25 @@
       return;
     }
 
+    if(saveButton){
+      const id=String(saveButton.dataset.savePost);
+      savedPostIds=savedPostIds.includes(id)?savedPostIds.filter(item=>item!==id):[...savedPostIds,id];
+      persistSavedPosts();renderCommunityFeed();return;
+    }
+    if(voteButton){
+      if(!currentUser||!membership||busy)return;
+      const postId=Number(voteButton.dataset.pollVote),option=Number(voteButton.dataset.pollOption);
+      const already=allCommunityComments.some(item=>item.post_id===postId&&isPollVote(item)&&item.user_id===currentUser.id);
+      if(already)return status("You've already voted in this poll.",true);
+      busy=true;
+      try{
+        const {error}=await client.from("community_comments").insert({post_id:postId,user_id:currentUser.id,author_name:"",author_avatar:"",content:"__BT_POLL_VOTE__:"+option});
+        if(error)throw error;
+        status("Vote counted! 💜");await refreshAll();
+      }catch(error){status(error.message||"Couldn't save your vote.",true);}
+      finally{busy=false;}
+      return;
+    }
     if (!reactionButton && !deleteButton) return;
     if (!currentUser || !membership || busy) return;
 
@@ -874,10 +933,11 @@
 
     try {
       const { error } = await client.from("community_comments").insert({
-        post_id: Number(form.dataset.commentForm),
+        const anonymous=!!form.elements.anonymous?.checked;
+      post_id: Number(form.dataset.commentForm),
         user_id: currentUser.id,
-        author_name: membership.display_name,
-        author_avatar: membership.avatar || "💜",
+        author_name: anonymous ? "Anonymous" : membership.display_name,
+        author_avatar: anonymous ? "🕶️" : (membership.avatar || "💜"),
         content
       });
 
@@ -915,7 +975,8 @@
     }
   }
 
-  renderEmojiPickers();
+  // The old public-profile emoji picker and large join panel stay tucked away.
+  // Existing memberships remain valid; signed-in members retain posting access.
 
   client.auth.onAuthStateChange((_event, session) => {
     if (session?.user) {
