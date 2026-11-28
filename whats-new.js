@@ -7,8 +7,9 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-11-29-public-tambayan-dopamine-expansion";
+const UPDATE_ID="2026-11-29-collection-upgrade";
 const notes=[
+{icon:"🏅",title:"The Badge & Collection system has grown",text:"Explore new world-themed badges, track collection completion, claim bonus stars and collector badges for completed sets, and view earned badges in one showcase. Existing progress is preserved."},
 {icon:"🕶️",title:"Public Tambayan has an Anonymous Corner",text:"Choose to post anonymously, comment anonymously, and browse a dedicated anonymous feed. Your account remains attached privately for community moderation."},
 {icon:"📊",title:"Polls, questions, and community activities",text:"Start a poll with up to four choices, open a discussion, or share a community activity. Members can vote and see live totals in the feed."},
 {icon:"☀️",title:"A daily tambay prompt",text:"A fresh conversation starter gives everyone an easy way to join in. Save posts you want to come back to, react, and comment."},
