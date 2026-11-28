@@ -162,88 +162,159 @@
   });
   buildSensoryBubbles();
 
-  // Hard-mode hidden object hunt with progressive levels and persistent best level.
-  const huntPool=[...new Set(["🔑","🍓","🧸","⭐","🪴","📎","🧦","🎧","🕯️","🐸","📚","🪙","🧁","🧩","🪄","🌼","🧢","🫧","🖊️","🐱","🍋","🧤","🪥","🧵","🎲","🪶","🧸","🥝","🧷","🧃","🪴","🧼","🪙","🪭","🪇","🪁","🍄","🦋","🧿","🪻","🧯","🧺","🪴","🥨","🪫","🧩","🪞","🪬","🧸","🪙","🧦","🧢","🧃","🪄","🧵","🪥","🧤","🎀","🪇","🧁"] )];
+  // Progressive hidden-object adventure: 8 themed levels, animated feedback and saved unlocks.
+  const huntPool=[...new Set(["🔑","🍓","🧸","⭐","🪴","📎","🧦","🎧","🕯️","🐸","📚","🪙","🧁","🧩","🪄","🌼","🧢","🫧","🖊️","🐱","🍋","🧤","🪥","🧵","🎲","🪶","🥝","🧷","🧃","🧼","🪭","🪇","🪁","🍄","🦋","🧿","🪻","🧯","🧺","🥨","🪫","🪞","🪬","🎀","🧸","🪴","🪙","🧦","🧢","🧃","🪄","🧵","🪥","🧤","🎈","🧸","🧊","🪵","🪻","🪇","🧴","🪆","🧶","🪬","🪺","🧸","🧿","🧫","🧽","🪣","🪴","🪄","🪙","🧩","🧷","🪭","🪇","🧁","🪞","🪻","🧦","🎒","🧸","🪴","🧴","🧯","🪫","🪆","🧺","🪁","🪇","🧿","🪶","🧵","🧼","🪄","🧸","🪙","🧊","🎀","🪷","🧃","🪩","🪴","🪻","🧤","🪥","🧩","🧁","🧸","🪬","🧶","🧽","🪣","🪺","🧫","🪵","🪆","🎐","🧷","🪭","🪇","🧺","🧴","🧿","🪻","🪙","🧸","🪴","🪄","🧁","🧦","🪞","🧵","🧊","🎒","🧯","🪫","🪩","🪷","🪺","🧶","🧽","🪣","🧫","🪵","🎐","🧷","🪭","🪆","🧴","🧿","🪻","🪙","🧸","🪴","🪄","🧁","🧦","🪞","🧵","🧊","🎒","🧯","🪫","🪩","🪷","🪺","🧶","🧽","🪣","🧫","🪵","🎐","🧷","🪭","🪆","🧴","🧿","🪻","🪙"])];
   const huntLevels=[
-    {name:"CLUTTERED DESK",targets:6,total:30},
-    {name:"MESSY BEDROOM",targets:7,total:36},
-    {name:"CHAOTIC STORAGE",targets:8,total:42},
-    {name:"THE ULTIMATE MESS",targets:9,total:48}
+    {name:"CLUTTERED DESK",targets:5,total:24,theme:"desk",tag:"A little messy"},
+    {name:"MESSY BEDROOM",targets:6,total:28,theme:"bedroom",tag:"Getting tricky"},
+    {name:"CHAOTIC STORAGE",targets:7,total:32,theme:"storage",tag:"Crowded chaos"},
+    {name:"THE ATTIC MAZE",targets:8,total:36,theme:"attic",tag:"Expert eyes"},
+    {name:"MARKET MAYHEM",targets:8,total:40,theme:"market",tag:"A lot to scan"},
+    {name:"THE LOST-AND-FOUND",targets:9,total:44,theme:"lost",tag:"Sharp eyes only"},
+    {name:"MYSTERY MANSION",targets:10,total:46,theme:"mansion",tag:"Master searcher"},
+    {name:"THE IMPOSSIBLE PILE",targets:10,total:48,theme:"final",tag:"Legendary clutter"}
   ];
-  let huntLevel=Math.max(1,Math.min(4,Number(saved.huntLevel||1))),huntTargets=[],huntFound=0,huntLocked=false;
+  let huntLevel=Math.max(1,Math.min(8,Number(saved.huntLevel||1))),huntTargets=[],huntFound=0,huntLocked=false;
   const huntNext=$("#dopHuntNext");
+  const huntBoard=$(".dop-hunt-board");
+  const huntProgress=document.createElement("div");
+  huntProgress.className="dop-hunt-progress";
+  huntProgress.innerHTML='<div class="dop-hunt-progress-track"><span id="dopHuntProgressFill"></span></div><div class="dop-hunt-progress-meta"><span id="dopHuntProgressText">0% complete</span><span id="dopHuntLevelCount">1 / 8</span></div>';
+  $("#dopHuntDifficulty").after(huntProgress);
+  function updateHuntProgress(){
+    const needed=huntLevels[huntLevel-1].targets,percent=Math.round(huntFound/needed*100);
+    $("#dopHuntProgressFill").style.width=percent+"%";
+    setText("#dopHuntProgressText",percent+"% complete");
+    setText("#dopHuntLevelCount","LEVEL "+huntLevel+" / 8");
+  }
   function newHunt(){
     const cfg=huntLevels[huntLevel-1];
     const pool=shuffle(huntPool).slice(0,cfg.total);
     huntTargets=shuffle(pool).slice(0,cfg.targets);
     huntFound=0;huntLocked=false;
     const objects=shuffle(pool);
+    $("#dopHuntScene").dataset.huntTheme=cfg.theme;
     $("#dopHuntTargets").innerHTML=huntTargets.map((x,i)=>'<span class="dop-hunt-target" data-target-index="'+i+'">'+x+'</span>').join("");
-    $("#dopHuntScene").innerHTML=objects.map((x,n)=>'<button class="dop-hunt-object" type="button" data-object-index="'+n+'" data-object="'+x+'" aria-label="Inspect clutter item '+(n+1)+'">'+x+'</button>').join("");
+    $("#dopHuntScene").innerHTML=objects.map((x,n)=>'<button class="dop-hunt-object" style="--hunt-i:'+n+'" type="button" data-object-index="'+n+'" data-object="'+x+'" aria-label="Inspect clutter item '+(n+1)+'">'+x+'</button>').join("");
     setText("#dopHuntLevel","LEVEL "+huntLevel+" · "+cfg.name);
-    setText("#dopHuntDifficulty","Find all "+cfg.targets+" objects hidden among "+cfg.total+" items.");
-    setText("#dopHuntStatus","0 / "+cfg.targets+" found · Level "+huntLevel);
+    setText("#dopHuntDifficulty",cfg.tag+" — find "+cfg.targets+" objects hidden among "+cfg.total+" items.");
+    setText("#dopHuntStatus","0 / "+cfg.targets+" found · Take your time.");
     huntNext.hidden=true;
+    updateHuntProgress();
   }
   $("#dopHuntNew").addEventListener("click",newHunt);
   $("#dopHuntScene").addEventListener("click",e=>{
     const b=e.target.closest("[data-object-index]");if(!b||b.classList.contains("found")||huntLocked)return;
-    const item=b.dataset.object;
-    const targetIndex=huntTargets.indexOf(item);
+    const targetIndex=huntTargets.indexOf(b.dataset.object);
     if(targetIndex!==-1){
       b.classList.add("found");b.disabled=true;
       const tag=$("#dopHuntTargets").querySelector('[data-target-index="'+targetIndex+'"]');
       if(tag&&!tag.classList.contains("found")){tag.classList.add("found");huntFound++;}
       const needed=huntLevels[huntLevel-1].targets;
-      setText("#dopHuntStatus",huntFound+" / "+needed+" found · Level "+huntLevel);
+      updateHuntProgress();
+      setText("#dopHuntStatus",huntFound+" / "+needed+" found · Nice spotting!");
       if(huntFound===needed){
         huntLocked=true;
-        setText("#dopHuntStatus","LEVEL "+huntLevel+" CLEARED! 🎉");
-        saved.huntLevel=Math.max(Number(saved.huntLevel||1),Math.min(4,huntLevel+1));
+        huntBoard.classList.remove("level-cleared");void huntBoard.offsetWidth;huntBoard.classList.add("level-cleared");
+        setText("#dopHuntStatus","LEVEL "+huntLevel+" CLEARED! ✨🎉");
+        saved.huntLevel=Math.max(Number(saved.huntLevel||1),Math.min(8,huntLevel+1));
         saved.hunts=(saved.hunts||0)+1;write();
-        if(huntLevel<4){huntNext.hidden=false;setText("#dopHuntNext","Unlock level "+(huntLevel+1)+" →");}
-        else setText("#dopHuntDifficulty","You conquered the ultimate mess. Restart to play again!");
+        if(huntLevel<8){huntNext.hidden=false;setText("#dopHuntNext","Unlock level "+(huntLevel+1)+" →");}
+        else setText("#dopHuntDifficulty","You conquered all 8 stages. You're a legendary finder!");
       }
-    } else {
+    }else{
       b.classList.add("wrong-pick");
-      setTimeout(()=>b.classList.remove("wrong-pick"),380);
-      setText("#dopHuntStatus",huntFound+" / "+huntLevels[huntLevel-1].targets+" found · Not a target—keep searching!");
+      setTimeout(()=>b.classList.remove("wrong-pick"),420);
+      setText("#dopHuntStatus",huntFound+" / "+huntLevels[huntLevel-1].targets+" found · Not this one. Keep looking!");
     }
   });
-  huntNext.addEventListener("click",()=>{if(huntLevel>=4)return;huntLevel++;saved.huntLevel=Math.max(Number(saved.huntLevel||1),huntLevel);write();newHunt();});
+  huntNext.addEventListener("click",()=>{if(huntLevel>=8)return;huntLevel++;saved.huntLevel=Math.max(Number(saved.huntLevel||1),huntLevel);write();newHunt();});
   newHunt();
 
-  // Hyperfocus room builder.
+  // Hyperfocus studio: room XP, level unlocks, creative challenges and ambient animations.
   const roomItems=["🪴","🧸","💡","📚","🖼️","🐈","🪩","🍓"];
   let roomState=saved.room||{color:"lilac",items:[]};
-  // Add a design studio toolbar with rotating challenges and layout controls.
+  roomState.items=roomState.items||[];
+  let focusXP=Number(saved.focusXP||0),focusLevel=Number(saved.focusLevel||1);
+  const focusThresholds=[0,5,12,22,35,52,72];
   const focusTools=$(".dop-focus-tools");
   const focusExtras=document.createElement("div");
   focusExtras.className="dop-focus-extras";
-  focusExtras.innerHTML='<div class="dop-focus-challenge"><strong>✨ Design challenge</strong><p id="dopFocusChallenge">Create a cozy reading nook with at least 3 objects.</p><button type="button" class="dop-quiet-action" id="dopNewChallenge">New challenge ↻</button></div><div class="dop-focus-actions"><button type="button" class="dop-quiet-action" id="dopFocusShuffle">Rearrange room</button><button type="button" class="dop-quiet-action" id="dopFocusUndo">Undo last move</button></div><p class="dop-game-status" id="dopFocusCount">0 decorations placed</p>';
+  focusExtras.innerHTML='<div class="dop-focus-level-card"><div class="dop-focus-level-top"><strong>✨ YOUR CREATOR LEVEL</strong><span id="dopFocusLevel">LEVEL 1</span></div><div class="dop-focus-xp-track"><span id="dopFocusXPFill"></span></div><p id="dopFocusXPText">0 / 5 creativity points to Level 2</p><div class="dop-focus-unlocks" id="dopFocusUnlocks">Next unlock: new room decorations</div></div><div class="dop-focus-challenge"><strong>🎯 Design challenge</strong><p id="dopFocusChallenge">Create a cozy reading nook with at least 3 objects.</p><button type="button" class="dop-quiet-action" id="dopNewChallenge">New challenge ↻</button><button type="button" class="dop-action" id="dopClaimChallenge" disabled>Complete challenge · +5 XP</button></div><div class="dop-focus-actions"><button type="button" class="dop-quiet-action" id="dopFocusShuffle">✨ Rearrange room</button><button type="button" class="dop-quiet-action" id="dopFocusUndo">↶ Undo last move</button><button type="button" class="dop-quiet-action" id="dopFocusSparkle">✦ Room sparkle</button></div><p class="dop-game-status" id="dopFocusCount">0 decorations placed</p>';
   focusTools.appendChild(focusExtras);
-  const focusChallenges=["Create a cozy reading nook with at least 3 objects.","Build a plant corner: add 3 or more plants.","Make a playful space with 5 different decorations.","Create a calm night corner with a lamp and plushie.","Make a tiny celebration room with 4 decorations."];
-  let focusChallengeIndex=0, roomUndo=null, dragMoved=false;
-  function saveRoom(){saved.room=roomState;write();setText("#dopFocusStatus","Room saved on this device. ✨");setText("#dopFocusCount",(roomState.items||[]).length+" decorations placed");}
+  const focusChallenges=[
+    {label:"Create a cozy reading nook with at least 3 objects.",test:()=>roomState.items.length>=3},
+    {label:"Build a plant corner: add at least 3 plants.",test:()=>roomState.items.filter(x=>x.emoji==="🪴").length>=3},
+    {label:"Make a playful space with 5 decorations.",test:()=>roomState.items.length>=5},
+    {label:"Create a calm night corner with a lamp and plushie.",test:()=>roomState.items.some(x=>x.emoji==="💡")&&roomState.items.some(x=>x.emoji==="🧸")},
+    {label:"Make a tiny celebration room with 6 decorations.",test:()=>roomState.items.length>=6},
+    {label:"Make a pet-friendly hideaway with a cat and a plant.",test:()=>roomState.items.some(x=>x.emoji==="🐈")&&roomState.items.some(x=>x.emoji==="🪴")}
+  ];
+  let focusChallengeIndex=0,challengeClaimed=false,roomUndo=null;
+  const focusUnlocks=[
+    {level:2,items:["🪴","🧸","💡","📚","🖼️","🐈","🪩","🍓","🦋","🪷"]},
+    {level:3,items:["🎹","🪴","🧶","🪞"]},
+    {level:4,items:["🛋️","🕯️","🪴","🎨"]},
+    {level:5,items:["🌈","🪐","🦄","🎠"]},
+    {level:6,items:["🏆","💎","🪄","🪽"]},
+    {level:7,items:["👑","🌟","🪩","🦚"]}
+  ];
+  const allDecor=[["🪴","Plant"],["🧸","Plushie"],["💡","Lamp"],["📚","Books"],["🖼️","Art"],["🐈","Cat"],["🪩","Disco"],["🍓","Treat"],["🦋","Butterfly"],["🪷","Lotus"],["🎹","Piano"],["🧶","Yarn"],["🪞","Mirror"],["🛋️","Sofa"],["🕯️","Candle"],["🎨","Palette"],["🌈","Rainbow"],["🪐","Planet"],["🦄","Unicorn"],["🎠","Carousel"],["🏆","Trophy"],["💎","Gem"],["🪄","Magic wand"],["🪽","Wings"],["👑","Crown"],["🌟","Star"],["🦚","Peacock"]];
+  function currentFocusLevel(){let level=1;focusThresholds.forEach((xp,i)=>{if(focusXP>=xp)level=i+1;});return Math.min(7,level);}
+  function addFocusXP(amount){focusXP+=amount;focusLevel=currentFocusLevel();saved.focusXP=focusXP;saved.focusLevel=focusLevel;write();updateFocusProgress();if(focusLevel>Number(saved.focusLevelAnnounced||1)){saved.focusLevelAnnounced=focusLevel;write();focusTools.classList.remove("focus-level-up");void focusTools.offsetWidth;focusTools.classList.add("focus-level-up");setText("#dopFocusStatus","LEVEL UP! You're now Creator Level "+focusLevel+" 🎉");}}
+  function updateFocusProgress(){
+    focusLevel=currentFocusLevel();
+    const start=focusThresholds[focusLevel-1]||0,next=focusThresholds[focusLevel]||start;
+    const pct=focusLevel>=7?100:Math.round((focusXP-start)/(next-start)*100);
+    setText("#dopFocusLevel","LEVEL "+focusLevel);
+    $("#dopFocusXPFill").style.width=pct+"%";
+    setText("#dopFocusXPText",focusLevel>=7?focusXP+" creativity points · MAX LEVEL!":(focusXP-start)+" / "+(next-start)+" creativity points to Level "+(focusLevel+1));
+    const unlock=focusLevel<7?allDecor.filter((_,i)=>i===[9,13,17,21,25,26][focusLevel-1])[0]:null;
+    setText("#dopFocusUnlocks",focusLevel>=7?"All decorations unlocked · Creator legend!":"Next unlock at Level "+(focusLevel+1)+": "+(unlock?unlock[0]+" "+unlock[1]:"new decorations and room styles"));
+    const itemHost=$("#dopFocusItems");
+    itemHost.innerHTML=allDecor.map((item,i)=>{
+      const req=i<8?1:i<10?2:i<14?3:i<17?4:i<21?5:i<25?6:7;
+      const locked=focusLevel<req;
+      return '<button type="button" data-focus-item="'+item[0]+'" '+(locked?'disabled title="Unlock at Creator Level '+req+'"':'')+'>'+item[0]+' '+item[1]+(locked?' · L'+req:'')+'</button>';
+    }).join("");
+    $("#dopFocusClaimChallenge").disabled=challengeClaimed||!focusChallenges[focusChallengeIndex].test();
+  }
+  function saveRoom(){
+    saved.room=roomState;saved.focusXP=focusXP;saved.focusLevel=focusLevel;write();
+    setText("#dopFocusStatus","Room saved on this device. ✨");
+    setText("#dopFocusCount",(roomState.items||[]).length+" decorations placed");
+    updateFocusProgress();
+  }
+  function updateChallenge(){
+    setText("#dopFocusChallenge",focusChallenges[focusChallengeIndex].label);
+    $("#dopFocusClaimChallenge").disabled=challengeClaimed||!focusChallenges[focusChallengeIndex].test();
+  }
   $("#dopNewChallenge").addEventListener("click",()=>{
-    focusChallengeIndex=(focusChallengeIndex+1)%focusChallenges.length;
-    setText("#dopFocusChallenge",focusChallenges[focusChallengeIndex]);
+    focusChallengeIndex=(focusChallengeIndex+1)%focusChallenges.length;challengeClaimed=false;updateChallenge();
+  });
+  $("#dopClaimChallenge").addEventListener("click",()=>{
+    if(challengeClaimed||!focusChallenges[focusChallengeIndex].test())return;
+    challengeClaimed=true;addFocusXP(5);setText("#dopFocusStatus","Challenge complete! +5 creativity points 🌟");updateChallenge();
   });
   $("#dopFocusShuffle").addEventListener("click",()=>{
     roomUndo=JSON.parse(JSON.stringify(roomState));
-    roomState.items=(roomState.items||[]).map(x=>typeof x==="string"?{emoji:x,x:8+Math.random()*76,y:12+Math.random()*65}:({...x,x:8+Math.random()*76,y:12+Math.random()*65}));
-    saveRoom();renderRoom();
+    roomState.items=roomState.items.map(x=>({...x,x:8+Math.random()*76,y:12+Math.random()*65}));
+    saveRoom();renderRoom();addFocusXP(1);
   });
   $("#dopFocusUndo").addEventListener("click",()=>{
     if(!roomUndo){setText("#dopFocusStatus","Nothing to undo yet.");return;}
     roomState=roomUndo;roomUndo=null;saveRoom();renderRoom();
   });
+  $("#dopFocusSparkle").addEventListener("click",()=>{
+    const room=$("#dopFocusRoom");room.classList.remove("room-sparkle");void room.offsetWidth;room.classList.add("room-sparkle");
+    setText("#dopFocusStatus","A little sparkle for your space ✨");
+  });
   function renderRoom(){
-    const room=$("#dopFocusRoom");room.dataset.roomColor=roomState.color||"lilac";
+    const room=$("#dopFocusRoom");room.dataset.roomColor=roomState.color||"lilac";room.dataset.roomLevel=focusLevel;
     room.querySelectorAll(".dop-focus-object").forEach(x=>x.remove());
-    roomState.items=(roomState.items||[]).map(x=>typeof x==="string"?{emoji:x,x:10+Math.random()*72,y:15+Math.random()*55}:x);
+    roomState.items=roomState.items.map(x=>typeof x==="string"?{emoji:x,x:10+Math.random()*72,y:15+Math.random()*55}:x);
     roomState.items.forEach((item,index)=>{
-      const b=document.createElement("button");b.type="button";b.className="dop-focus-object";b.textContent=item.emoji;b.setAttribute("aria-label","Move "+item.emoji+" or tap to remove");b.title="Drag to arrange · tap to remove";
+      const b=document.createElement("button");b.type="button";b.className="dop-focus-object";b.textContent=item.emoji;b.dataset.decorIndex=index;b.style.setProperty("--decor-delay",(index%7)*-.35+"s");b.setAttribute("aria-label","Move "+item.emoji+" or tap to remove");b.title="Drag to arrange · tap to remove";
       b.style.left=(item.x||10)+"%";b.style.top=(item.y||15)+"%";
       let startX=0,startY=0,originX=0,originY=0,moved=false;
       b.addEventListener("pointerdown",e=>{startX=e.clientX;startY=e.clientY;originX=parseFloat(b.style.left);originY=parseFloat(b.style.top);moved=false;b.setPointerCapture(e.pointerId);});
@@ -253,17 +324,17 @@
     });
     $("#dopRoomColor").value=roomState.color||"lilac";
     setText("#dopFocusCount",(roomState.items||[]).length+" decorations placed");
+    updateChallenge();
   }
-  function saveRoom(){saved.room=roomState;write();setText("#dopFocusStatus","Room saved on this device. ✨");}
   $("#dopFocusItems").addEventListener("click",e=>{
-    const b=e.target.closest("[data-focus-item]");if(!b)return;
-    roomUndo=JSON.parse(JSON.stringify(roomState));roomState.items.push({emoji:b.dataset.focusItem,x:12+Math.random()*70,y:15+Math.random()*55});saveRoom();renderRoom();
+    const b=e.target.closest("[data-focus-item]");if(!b||b.disabled)return;
+    roomUndo=JSON.parse(JSON.stringify(roomState));roomState.items.push({emoji:b.dataset.focusItem,x:12+Math.random()*70,y:15+Math.random()*55});
+    saveRoom();renderRoom();addFocusXP(1);
   });
-  $("#dopRoomColor").addEventListener("change",e=>{roomState.color=e.target.value;saveRoom();renderRoom();});
+  $("#dopRoomColor").addEventListener("change",e=>{roomUndo=JSON.parse(JSON.stringify(roomState));roomState.color=e.target.value;saveRoom();renderRoom();addFocusXP(1);});
   $("#dopFocusClear").addEventListener("click",()=>{roomUndo=JSON.parse(JSON.stringify(roomState));roomState.items=[];saveRoom();renderRoom();});
   $("#dopFocusSave").addEventListener("click",saveRoom);
-  renderRoom();
-
+  updateFocusProgress();updateChallenge();renderRoom();
 
   // Bubble Pop: optional 20-second round with adjustable pace.
   let bubbleTick=null,bubbleScore=0,bubbleEnd=0;
