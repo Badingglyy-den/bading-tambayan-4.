@@ -164,13 +164,21 @@
 
   // Real-room hidden-object exploration. Objects are illustrated SVGs, not emoji tiles.
   const huntRooms=[
-    {name:"THE KITCHEN",subtitle:"Find the everyday things hiding around the kitchen.",targets:["mug","apple","spoon","key","book"],room:"kitchen",positions:[[9,67],[31,48],[55,72],[76,39],[88,72]]},
-    {name:"THE BASEMENT",subtitle:"It's dusty down here. Search the shelves and workbench.",targets:["flashlight","wrench","sock","candle","remote","key"],room:"basement",positions:[[12,65],[34,73],[53,47],[70,68],[88,42],[62,28]]},
-    {name:"THE BEDROOM",subtitle:"Look around the bed, dresser, and bedside table.",targets:["teddy","book","headphones","wallet","mug","plant"],room:"bedroom",positions:[[14,66],[32,44],[51,69],[72,48],[88,68],[63,25]]},
-    {name:"THE GARAGE",subtitle:"Tools, boxes, and forgotten things are everywhere.",targets:["wrench","flashlight","key","apple","sock","remote","candle"],room:"garage",positions:[[10,69],[27,45],[43,73],[59,49],[76,68],[89,43],[69,26]]},
-    {name:"THE LAUNDRY ROOM",subtitle:"Check the baskets, shelves, and washing machine.",targets:["sock","mug","soap","key","book","apple","headphones"],room:"laundry",positions:[[12,68],[29,45],[47,71],[64,43],[84,68],[73,25],[40,25]]},
-    {name:"THE LIVING ROOM",subtitle:"One last search. Can you spot everything in the living room?",targets:["remote","book","plant","mug","teddy","wallet","flashlight","key"],room:"living",positions:[[10,68],[27,43],[45,69],[62,45],[83,69],[91,34],[55,24],[34,25]]}
+    {name:"THE KITCHEN",subtitle:"Find everyday kitchen things among the counters, cupboards, and table clutter.",targets:["mug","apple","spoon","soap","plant"],room:"kitchen",positions:[[9,67],[31,48],[55,72],[76,39],[88,72]]},
+    {name:"THE BASEMENT",subtitle:"Search among stored boxes, old tools, and things left on the workbench.",targets:["flashlight","wrench","candle","key","book"],room:"basement",positions:[[12,65],[34,73],[53,47],[70,68],[88,42]]},
+    {name:"THE BEDROOM",subtitle:"Look around the bed, bedside table, dresser, and personal belongings.",targets:["teddy","book","headphones","wallet","plant","candle"],room:"bedroom",positions:[[14,66],[32,44],[51,69],[72,48],[88,68],[63,25]]},
+    {name:"THE GARAGE",subtitle:"Find the tools and useful bits hidden around the workbench and storage.",targets:["wrench","flashlight","key","candle","wallet","book"],room:"garage",positions:[[10,69],[27,45],[43,73],[59,49],[76,68],[89,43]]},
+    {name:"THE LAUNDRY ROOM",subtitle:"Check around the washer, dryer, baskets, and laundry supplies.",targets:["sock","soap","mug","teddy","plant"],room:"laundry",positions:[[12,68],[29,45],[47,71],[64,43],[84,68]]},
+    {name:"THE LIVING ROOM",subtitle:"Look around the sofa, TV, shelves, and things people leave behind.",targets:["remote","book","plant","mug","teddy","wallet"],room:"living",positions:[[10,68],[27,43],[45,69],[62,45],[83,69],[91,34]]}
   ];
+  const huntRoomClutter={
+    kitchen:["mug","apple","spoon","soap","plant","book","candle","key","wallet","mug","apple","spoon","soap","plant","book","candle","key"],
+    basement:["flashlight","wrench","candle","key","book","remote","wallet","mug","headphones","flashlight","wrench","candle","key","book","remote","wallet","mug"],
+    bedroom:["teddy","book","headphones","wallet","plant","candle","mug","soap","key","teddy","book","headphones","wallet","plant","candle","mug","soap"],
+    garage:["wrench","flashlight","key","candle","wallet","book","remote","mug","spoon","wrench","flashlight","key","candle","wallet","book","remote","mug"],
+    laundry:["sock","soap","mug","teddy","plant","book","wallet","key","headphones","sock","soap","mug","teddy","plant","book","wallet","key"],
+    living:["remote","book","plant","mug","teddy","wallet","headphones","candle","key","remote","book","plant","mug","teddy","wallet","headphones","candle"]
+  };
   const huntArt={
     mug:'<path d="M20 22h42v45a12 12 0 0 1-12 12H32a12 12 0 0 1-12-12z" fill="#f5eee4" stroke="#705b4b" stroke-width="4"/><path d="M62 32h9a12 12 0 0 1 0 24h-9" fill="none" stroke="#705b4b" stroke-width="5"/><path d="M31 14q-8-10 0-15M47 14q-8-10 0-15" fill="none" stroke="#b18b6b" stroke-width="4" stroke-linecap="round"/>',
     apple:'<path d="M45 22C13 7 7 43 20 68c12 24 30 18 26 8 3 10 21 16 34-7 14-27 1-57-28-47-4-2-5-2-7 0z" fill="#e85b52" stroke="#873c36" stroke-width="4"/><path d="M46 24q-1-18 13-23" fill="none" stroke="#65472f" stroke-width="6"/><path d="M51 13q19-16 30-3-10 14-30 3" fill="#6f9d62"/>',
@@ -205,7 +213,7 @@
     const cfg=huntRooms[huntLevel-1],scene=$("#dopHuntScene");
     huntTargets=cfg.targets.slice();huntFound=0;huntLocked=false;
     scene.dataset.room=cfg.room;
-    scene.innerHTML='<div class="hunt-room-wall"><div class="hunt-room-details">'+huntRoomDecor[cfg.room]+'</div><div class="hunt-room-floor"></div><div class="hunt-room-light"></div><div class="hunt-room-wall-art"></div><div class="hunt-room-trim"></div></div><div class="hunt-room-objects">'+cfg.targets.map((item,i)=>'<button type="button" class="hunt-room-object" data-hunt-object="'+item+'" style="--obj-x:'+cfg.positions[i][0]+'%;--obj-y:'+cfg.positions[i][1]+'%;--obj-tilt:'+([-8,5,-4,7,-6,3,9,-3][i%8])+'deg" aria-label="Find the '+item+'">'+huntSvg(item)+'</button>').join("")+shuffle(["mug","apple","book","sock","candle","remote","plant","soap","key","wallet","spoon","headphones","flashlight","wrench","teddy","mug","book","plant","key","soap","apple","wallet","candle","remote","sock","spoon","headphones","flashlight"].filter(item=>!cfg.targets.includes(item))).slice(0,17).map((item,i)=>'<button type="button" class="hunt-room-prop prop-'+i+'" data-hunt-decoy="'+item+'" style="--prop-x:'+([17,39,66,84,24,51,76,11,31,58,72,91,45,6,82,63,28][i])+'%;--prop-y:'+([24,17,22,57,82,84,78,47,62,35,11,73,91,89,43,56,7][i])+'%;--prop-turn:'+([-12,8,4,-7,11,-5,14,-3,6,-10,3,9,-8,5,-4,12,-6][i])+'deg" aria-label="Decorative '+item+'">'+huntSvg(item)+'</button>').join("")+'</div>';
+    scene.innerHTML='<div class="hunt-room-wall"><div class="hunt-room-details">'+huntRoomDecor[cfg.room]+'</div><div class="hunt-room-floor"></div><div class="hunt-room-light"></div><div class="hunt-room-wall-art"></div><div class="hunt-room-trim"></div></div><div class="hunt-room-objects">'+cfg.targets.map((item,i)=>'<button type="button" class="hunt-room-object" data-hunt-object="'+item+'" style="--obj-x:'+cfg.positions[i][0]+'%;--obj-y:'+cfg.positions[i][1]+'%;--obj-tilt:'+([-8,5,-4,7,-6,3,9,-3][i%8])+'deg" aria-label="Find the '+item+'">'+huntSvg(item)+'</button>').join("")+shuffle(huntRoomClutter[cfg.room].filter(item=>!cfg.targets.includes(item))).slice(0,12).map((item,i)=>'<button type="button" class="hunt-room-prop prop-'+i+'" data-hunt-decoy="'+item+'" style="--prop-x:'+([17,39,66,84,24,51,76,11,31,58,72,91,45,6,82,63,28][i])+'%;--prop-y:'+([24,17,22,57,82,84,78,47,62,35,11,73,91,89,43,56,7][i])+'%;--prop-turn:'+([-12,8,4,-7,11,-5,14,-3,6,-10,3,9,-8,5,-4,12,-6][i])+'deg" aria-label="Decorative '+item+'">'+huntSvg(item)+'</button>').join("")+'</div>';
     $("#dopHuntTargets").innerHTML=cfg.targets.map((item,i)=>'<span class="dop-hunt-target" data-target-index="'+i+'">'+huntSvg(item)+'<b>'+item+'</b></span>').join("");
     setText("#dopHuntLevel","ROOM "+huntLevel+" · "+cfg.name);
     setText("#dopHuntDifficulty",cfg.subtitle);
