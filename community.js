@@ -449,12 +449,12 @@
   }
 
   function encodePost(meta, body) {
-    return "BTMETA1:" + JSON.stringify(meta) + "\\n" + body;
+    return "BTMETA1:" + JSON.stringify(meta) + "\n" + body;
   }
   function decodePost(raw) {
     const value = String(raw || "");
     if (!value.startsWith("BTMETA1:")) return { meta: { kind: "general", anonymous: false }, body: value };
-    const split = value.indexOf("\\n");
+    const split = value.indexOf("\n");
     if (split < 0) return { meta: { kind: "general", anonymous: false }, body: value };
     try { return { meta: JSON.parse(value.slice(8, split)), body: value.slice(split + 1) }; }
     catch (_) { return { meta: { kind: "general", anonymous: false }, body: value }; }
@@ -743,7 +743,7 @@
   $("communityDailyPrompt").textContent=dailyPrompt;
   $("communityUsePrompt").addEventListener("click",()=>{
     $("communityPostKind").value="prompt";
-    $("communityPostText").value=dailyPrompt+"\\n\\n";
+    $("communityPostText").value=dailyPrompt+"\n\n";
     $("communityPostText").focus();
   });
   $("communityPostKind").addEventListener("change",()=>{
@@ -767,7 +767,7 @@
       const options=[...$("communityPollBuilder").querySelectorAll(".community-poll-choice")].map(input=>input.value.trim()).filter(Boolean);
       if(!question||options.length<2)return status("Add a poll question and at least two options.",true);
       if(new Set(options.map(x=>x.toLowerCase())).size!==options.length)return status("Poll options must be different.",true);
-      meta.options=options.slice(0,4);body=question+(body?"\\n\\n"+body:"");
+      meta.options=options.slice(0,4);body=question+(body?"\n\n"+body:"");
     }
     if(!body)return status("Write something before sharing.",true);
     if(body.length>850)return status("Please keep the post under 850 characters.",true);
@@ -932,9 +932,9 @@
     busy = true;
 
     try {
+      const anonymous=!!form.elements.anonymous?.checked;
       const { error } = await client.from("community_comments").insert({
-        const anonymous=!!form.elements.anonymous?.checked;
-      post_id: Number(form.dataset.commentForm),
+        post_id: Number(form.dataset.commentForm),
         user_id: currentUser.id,
         author_name: anonymous ? "Anonymous" : membership.display_name,
         author_avatar: anonymous ? "🕶️" : (membership.avatar || "💜"),
