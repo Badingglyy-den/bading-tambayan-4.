@@ -641,6 +641,9 @@ const shopItems = [
   { id:"title_soft", icon:"🧸", name:"Softie Supreme Title", desc:"Gentle heart, legendary presence.", cost:60, rarity:"Common", category:"Titles" },
   { id:"badge_frog", icon:"🐸", name:"Frog Bestie Badge", desc:"Official confidante of the pond.", cost:100, rarity:"Rare", category:"Badges" },
   { id:"badge_chaos", icon:"🪩", name:"Chaos Icon Badge", desc:"Proof that you are the plot twist.", cost:120, rarity:"Rare", category:"Badges" },
+  { id:"badge_arcade", icon:"🕹️", name:"Arcade Ace Badge", desc:"For the players who keep coming back for one more round.", cost:150, rarity:"Rare", category:"Badges" },
+  { id:"badge_garden", icon:"🌱", name:"Garden Guardian Badge", desc:"A little mark for nurturing your corner of the Tambayanverse.", cost:180, rarity:"Epic", category:"Badges" },
+  { id:"badge_cosmic", icon:"🪐", name:"Cosmic Explorer Badge", desc:"For those who collect wonders across the worlds.", cost:240, rarity:"Epic", category:"Badges" },
   { id:"charm_lucky", icon:"🍀", name:"Lucky Little Charm", desc:"A pocket-sized reminder that luck finds you.", cost:90, rarity:"Rare", category:"Charms" },
   { id:"key_mystery", icon:"🗝️", name:"Mystery Library Key", desc:"A keepsake from the shelves that whisper.", cost:120, rarity:"Rare", category:"Charms" },
   { id:"avatar_aurora", icon:"🦋", name:"Aurora Butterfly", desc:"A dreamy profile collectible in shifting colors.", cost:130, rarity:"Rare", category:"Avatars" },
@@ -653,9 +656,9 @@ const shopItems = [
 ];
 
 const shopSets = [
-  { id:"celestial", name:"Celestial Dreamer Set", icon:"🌙", items:["title_star","avatar_moonhalo","frame_galaxy"], reward:"A complete moon-to-stars collection." },
-  { id:"chaos", name:"Certified Chaos Set", icon:"🪩", items:["title_delulu","badge_frog","badge_chaos"], reward:"A collection for the wonderfully chaotic." },
-  { id:"soft", name:"Soft Hours Set", icon:"🧸", items:["title_soft","avatar_aurora","frame_cloud"], reward:"A little collection of gentle things." }
+  { id:"celestial", name:"Celestial Dreamer Set", icon:"🌙", items:["title_star","avatar_moonhalo","frame_galaxy"], reward:"A complete moon-to-stars collection.", rewardStars:100, badgeReward:"collector_celestial" },
+  { id:"chaos", name:"Certified Chaos Set", icon:"🪩", items:["title_delulu","badge_frog","badge_chaos"], reward:"A collection for the wonderfully chaotic.", rewardStars:100, badgeReward:"collector_chaos" },
+  { id:"soft", name:"Soft Hours Set", icon:"🧸", items:["title_soft","avatar_aurora","frame_cloud"], reward:"A little collection of gentle things.", rewardStars:100, badgeReward:"collector_soft" }
 ];
 
 let shopFilter = "All";
@@ -681,6 +684,11 @@ function renderShop() {
     button.classList.toggle("active", button.dataset.shopFilter === shopFilter);
   });
 
+  const ownedCount = state.ownedItems.filter(id => shopItems.some(item => item.id === id)).length;
+  const totalCount = shopItems.length;
+  const statsRoot = $("collectionStats");
+  if (statsRoot) statsRoot.innerHTML = `<div class="collection-progress-head"><strong>${ownedCount} / ${totalCount} treasures</strong><b>${Math.round(ownedCount / totalCount * 100)}% complete</b></div><div class="collection-progress-track"><i style="width:${ownedCount / totalCount * 100}%"></i></div><small>${totalCount - ownedCount} still waiting to be discovered</small>`;
+
   $("collectionList").innerHTML = state.ownedItems.length
     ? state.ownedItems.map(id => {
         const shopItem = shopItems.find(x => x.id === id);
@@ -689,6 +697,17 @@ function renderShop() {
         return item ? `<span class="collection-pill">${item.icon} ${item.name}</span>` : "";
       }).join("")
     : '<span class="empty-state">Your collection starts here. Pick a treasure!</span>';
+
+  const badgeRoot = $("badgeShowcase");
+  if (badgeRoot) {
+    const badgeInfo = {
+      first_world:["🌍","First World"], forbidden:["🗝️","Forbidden Secret"], first_entry:["📖","First Entry"],
+      first_favorite:["💜","First Favorite"], shopper:["🛍️","First Purchase"],
+      collector_celestial:["🌙","Celestial Collector"], collector_chaos:["🪩","Chaos Collector"], collector_soft:["🧸","Soft Hours Collector"]
+    };
+    const earned = state.badges.map(id => ({id,info:badgeInfo[id] || ["🏅",id.replaceAll("_"," ")]}));
+    badgeRoot.innerHTML = earned.length ? earned.map(({info}) => `<article class="earned-badge"><span>${info[0]}</span><b>${escapeHTML(info[1])}</b><small>UNLOCKED</small></article>`).join("") : '<p class="empty-state">Your earned badges will appear here as you explore.</p>';
+  }
 
   const setsRoot = $("collectionSets");
   if (setsRoot) {
@@ -704,7 +723,7 @@ function renderShop() {
           <div class="shop-set-head"><span>${set.icon}</span><strong>${set.name}</strong><b>${count}/${set.items.length}</b></div>
           <p>${set.reward}</p><small>${names}</small>
           <div class="shop-set-track"><i style="width:${count / set.items.length * 100}%"></i></div>
-          <em>${complete ? "✦ SET COMPLETE" : "Collect all three to complete this set"}</em>
+          <em>${complete ? (state.completedCollections.includes(set.id) ? "✦ REWARD CLAIMED" : "✦ SET COMPLETE · REWARD READY") : "Collect all three to complete this set"}</em>${complete && !state.completedCollections.includes(set.id) ? `<button class="small-btn collection-claim" type="button" data-claim-set="${set.id}">Claim ⭐ ${set.rewardStars} + badge</button>` : ""}
         </article>
       `;
     }).join("");
@@ -1735,6 +1754,18 @@ $("shopGrid").onclick = e => {
   save();
   toast(`${item.name} unlocked! ✨`);
 };
+
+$("collectionSets").addEventListener("click", e => {
+  const button = e.target.closest("[data-claim-set]");
+  if (!button) return;
+  const set = shopSets.find(item => item.id === button.dataset.claimSet);
+  if (!set || state.completedCollections.includes(set.id) || !set.items.every(id => state.ownedItems.includes(id))) return;
+  state.completedCollections.push(set.id);
+  state.stars += set.rewardStars;
+  addBadge(set.badgeReward);
+  save();
+  toast(`${set.name} completed! +${set.rewardStars} stars and a collector badge! ✨`);
+});
 
 $("themeOptions").onclick = e => {
   const b = e.target.closest("[data-theme]");
