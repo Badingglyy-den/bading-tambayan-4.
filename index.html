@@ -277,6 +277,10 @@
   <link rel="stylesheet" href="mystery-library-expansion.css?v=1">
   <link rel="stylesheet" href="diary-keepsakes.css?v=2">
   <link rel="stylesheet" href="whats-new.css?v=1">
+  <style id="collection-upgrade-styles">
+.collection-stats{padding:13px 0 17px}.collection-progress-head{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;margin-bottom:8px}.collection-progress-track{height:9px;border-radius:99px;background:rgba(150,130,180,.18);overflow:hidden}.collection-progress-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a58bff,#70d9c4)}.collection-stats>small{display:block;margin-top:7px;opacity:.72}.badge-showcase-wrap{margin-top:22px}.badge-showcase{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}.earned-badge{display:grid;justify-items:center;gap:5px;padding:13px 8px;border:1px solid rgba(170,140,220,.25);border-radius:15px;background:rgba(145,115,190,.08);text-align:center}.earned-badge>span{font-size:27px}.earned-badge b{font-size:.82rem}.earned-badge small{font-size:.63rem;letter-spacing:.08em;opacity:.7}.collection-claim{margin-top:10px}.shop-set em{display:block;margin-top:8px}
+@media(max-width:520px){.collection-progress-head{font-size:.8rem}.badge-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
   <link rel="stylesheet" href="pwa-install-guide.css?v=1">
   <link rel="stylesheet" href="desktop-layout-fix.css?v=20261128-touchmobile2">
   <link rel="stylesheet" href="sitewide-theme-system.css?v=20261128-theme2">
@@ -1740,7 +1744,7 @@ body .verse-map-panel .map-location:hover{
     </section>
 
     <section class="section-heading"><div><p class="eyebrow">YOUR LITTLE REWARDS</p><h2>Star Shop & collectibles</h2></div><span class="section-note">Spend stars to unlock goodies.</span></section>
-    <section class="shop-layout"><div class="panel shop-panel"><div class="shop-heading"><div><p class="eyebrow">THE CELESTIAL BOUTIQUE</p><h3>Star Shop</h3></div><span class="currency">⭐ <b id="shopStars">0</b></span></div><p class="shop-season-note">Collect profile treasures, rare badges, frames, and limited-feel keepsakes. Your stars stay yours until you choose to spend them.</p><div class="shop-filters" id="shopFilters"><button class="shop-filter active" data-shop-filter="All">All treasures</button><button class="shop-filter" data-shop-filter="Common">Common</button><button class="shop-filter" data-shop-filter="Rare">Rare</button><button class="shop-filter" data-shop-filter="Epic">Epic</button><button class="shop-filter" data-shop-filter="Legendary">Legendary</button></div><div id="shopGrid" class="shop-grid"></div></div><div class="panel collection-panel"><p class="eyebrow">YOUR COLLECTION</p><h3>Unlocked goodies</h3><div id="collectionList" class="collection-list"></div><div class="collection-sets-wrap"><p class="eyebrow">COLLECTOR'S QUESTS</p><h3>Complete a collection</h3><div id="collectionSets" class="collection-sets"></div></div></div></section>
+    <section class="shop-layout"><div class="panel shop-panel"><div class="shop-heading"><div><p class="eyebrow">THE CELESTIAL BOUTIQUE</p><h3>Star Shop</h3></div><span class="currency">⭐ <b id="shopStars">0</b></span></div><p class="shop-season-note">Collect profile treasures, rare badges, frames, and limited-feel keepsakes. Your stars stay yours until you choose to spend them.</p><div class="shop-filters" id="shopFilters"><button class="shop-filter active" data-shop-filter="All">All treasures</button><button class="shop-filter" data-shop-filter="Common">Common</button><button class="shop-filter" data-shop-filter="Rare">Rare</button><button class="shop-filter" data-shop-filter="Epic">Epic</button><button class="shop-filter" data-shop-filter="Legendary">Legendary</button></div><div id="shopGrid" class="shop-grid"></div></div><div class="panel collection-panel"><p class="eyebrow">YOUR COLLECTION</p><h3>Unlocked goodies</h3><div id="collectionStats" class="collection-stats"></div><div id="collectionList" class="collection-list"></div><div class="collection-sets-wrap"><p class="eyebrow">COLLECTOR'S QUESTS</p><h3>Complete a collection</h3><div id="collectionSets" class="collection-sets"></div></div><div class="badge-showcase-wrap"><p class="eyebrow">YOUR EARNED BADGES</p><h3>Badges you have unlocked</h3><div id="badgeShowcase" class="badge-showcase"></div></div></div></section>
 
     <section class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Personalize your universe</h2></div></section>
     <section class="panel theme-panel"><div><div><h3>Choose your atmosphere</h3><p>Pick a mood for your little universe. Your choice is saved on this device.</p></div><div class="theme-options" id="themeOptions"><button data-theme="violet" class="theme-choice active">💜 Violet</button><button data-theme="rose" class="theme-choice">🌸 Rose</button><button data-theme="ocean" class="theme-choice">🌊 Ocean</button><button data-theme="midnight" class="theme-choice">🌙 Midnight</button><button data-theme="cloud" class="theme-choice">☁️ Cloud</button><button data-theme="peach" class="theme-choice">🍑 Peach</button><button data-theme="matcha" class="theme-choice">🍵 Matcha</button></div></div></section>
@@ -1881,7 +1885,7 @@ body .verse-map-panel .map-location:hover{
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Existing Bading Tambayan features -->
-  <script src="script.js?v=20261129-toastfix1"></script>
+  <script src="script.js?v=20261129-collectionupgrade1"></script>
   <script src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1912,7 +1916,7 @@ body .verse-map-panel .map-location:hover{
 <script src="mystery-mailbox.js?v=1"></script>
 <script src="mystery-library-expansion.js?v=1"></script>
 <script src="diary-keepsakes.js?v=2"></script>
-<script src="whats-new.js?v=20261129-release2"></script>
+<script src="whats-new.js?v=20261129-collectionupgrade1"></script>
 
 <!-- Automatic dark/light text contrast based on each element background -->
 <script src="background-aware-contrast.js?v=20261128-5"></script>
