@@ -129,6 +129,39 @@
   ["#dopMood","#dopGlow","#dopMotion","#dopBreathing"].forEach(sel=>$(sel).addEventListener("change",applySensory));
   applySensory();
 
+  // Interactive sensory playground: tactile bubble board and a repeatable color rhythm.
+  const sensoryPanel=$('[data-dop-panel="sensory"]');
+  const sensoryPlay=document.createElement("div");
+  sensoryPlay.className="dop-sensory-play";
+  sensoryPlay.innerHTML='<div class="dop-sensory-play-head"><div><p class="dopamine-kicker">HANDS-ON RESET</p><h4>Bubble Garden</h4><p>Pop, reset, and make your own little pattern. No timer and no score pressure.</p></div><button type="button" class="dop-quiet-action" id="dopBubbleReset">Reset garden ↻</button></div><div class="dop-sensory-bubbles" id="dopSensoryBubbles" aria-label="Interactive bubble garden"></div><p class="dop-game-status" id="dopSensoryPlayStatus" aria-live="polite">0 bubbles popped · Take your time.</p><div class="dop-sensory-rhythm"><div><strong>Color rhythm</strong><p>Tap the tiles in any order to create a pattern. Tap Clear to start over.</p></div><div class="dop-rhythm-tiles" id="dopRhythmTiles"><button type="button" data-rhythm="0" aria-label="Lilac tile"></button><button type="button" data-rhythm="1" aria-label="Peach tile"></button><button type="button" data-rhythm="2" aria-label="Mint tile"></button><button type="button" data-rhythm="3" aria-label="Blue tile"></button></div><button type="button" class="dop-quiet-action" id="dopRhythmClear">Clear pattern</button><p class="dop-game-status" id="dopRhythmStatus" aria-live="polite">Your pattern: empty</p></div>';
+  const sensoryStatus=$('#dopSensoryStatus');
+  if(sensoryStatus) sensoryPanel.insertBefore(sensoryPlay,sensoryStatus);
+  const bubbleHost=$('#dopSensoryBubbles');
+  let poppedBubbles=0, rhythm=[];
+  function buildSensoryBubbles(){
+    poppedBubbles=0;
+    bubbleHost.innerHTML=Array.from({length:20},(_,i)=>'<button type="button" class="dop-sensory-bubble" aria-label="Pop bubble '+(i+1)+'" data-popped="false">●</button>').join("");
+    setText("#dopSensoryPlayStatus","0 bubbles popped · Take your time.");
+  }
+  bubbleHost.addEventListener("click",e=>{
+    const b=e.target.closest(".dop-sensory-bubble");
+    if(!b||b.dataset.popped==="true")return;
+    b.dataset.popped="true";b.textContent="✦";poppedBubbles++;
+    setText("#dopSensoryPlayStatus",poppedBubbles+" / 20 bubbles popped"+(poppedBubbles===20?" · Garden cleared! ✨":" · Keep going at your pace."));
+    try{if(window.btSound&&typeof window.btSound.play==="function")window.btSound.play("tap");}catch(_){}
+  });
+  $("#dopBubbleReset").addEventListener("click",buildSensoryBubbles);
+  $("#dopRhythmTiles").addEventListener("click",e=>{
+    const b=e.target.closest("[data-rhythm]");if(!b)return;
+    rhythm.push(Number(b.dataset.rhythm));b.classList.add("is-selected");
+    setText("#dopRhythmStatus","Your pattern: "+rhythm.map(n=>["💜","🍑","🌿","💧"][n]).join(" "));
+  });
+  $("#dopRhythmClear").addEventListener("click",()=>{
+    rhythm=[];$("#dopRhythmTiles").querySelectorAll("button").forEach(b=>b.classList.remove("is-selected"));
+    setText("#dopRhythmStatus","Your pattern: empty");
+  });
+  buildSensoryBubbles();
+
   // Hard-mode hidden object hunt with progressive levels and persistent best level.
   const huntPool=[...new Set(["🔑","🍓","🧸","⭐","🪴","📎","🧦","🎧","🕯️","🐸","📚","🪙","🧁","🧩","🪄","🌼","🧢","🫧","🖊️","🐱","🍋","🧤","🪥","🧵","🎲","🪶","🧸","🥝","🧷","🧃","🪴","🧼","🪙","🪭","🪇","🪁","🍄","🦋","🧿","🪻","🧯","🧺","🪴","🥨","🪫","🧩","🪞","🪬","🧸","🪙","🧦","🧢","🧃","🪄","🧵","🪥","🧤","🎀","🪇","🧁"] )];
   const huntLevels=[
@@ -183,28 +216,51 @@
   // Hyperfocus room builder.
   const roomItems=["🪴","🧸","💡","📚","🖼️","🐈","🪩","🍓"];
   let roomState=saved.room||{color:"lilac",items:[]};
+  // Add a design studio toolbar with rotating challenges and layout controls.
+  const focusTools=$(".dop-focus-tools");
+  const focusExtras=document.createElement("div");
+  focusExtras.className="dop-focus-extras";
+  focusExtras.innerHTML='<div class="dop-focus-challenge"><strong>✨ Design challenge</strong><p id="dopFocusChallenge">Create a cozy reading nook with at least 3 objects.</p><button type="button" class="dop-quiet-action" id="dopNewChallenge">New challenge ↻</button></div><div class="dop-focus-actions"><button type="button" class="dop-quiet-action" id="dopFocusShuffle">Rearrange room</button><button type="button" class="dop-quiet-action" id="dopFocusUndo">Undo last move</button></div><p class="dop-game-status" id="dopFocusCount">0 decorations placed</p>';
+  focusTools.appendChild(focusExtras);
+  const focusChallenges=["Create a cozy reading nook with at least 3 objects.","Build a plant corner: add 3 or more plants.","Make a playful space with 5 different decorations.","Create a calm night corner with a lamp and plushie.","Make a tiny celebration room with 4 decorations."];
+  let focusChallengeIndex=0, roomUndo=null, dragMoved=false;
+  function saveRoom(){saved.room=roomState;write();setText("#dopFocusStatus","Room saved on this device. ✨");setText("#dopFocusCount",(roomState.items||[]).length+" decorations placed");}
+  $("#dopNewChallenge").addEventListener("click",()=>{
+    focusChallengeIndex=(focusChallengeIndex+1)%focusChallenges.length;
+    setText("#dopFocusChallenge",focusChallenges[focusChallengeIndex]);
+  });
+  $("#dopFocusShuffle").addEventListener("click",()=>{
+    roomUndo=JSON.parse(JSON.stringify(roomState));
+    roomState.items=(roomState.items||[]).map(x=>typeof x==="string"?{emoji:x,x:8+Math.random()*76,y:12+Math.random()*65}:({...x,x:8+Math.random()*76,y:12+Math.random()*65}));
+    saveRoom();renderRoom();
+  });
+  $("#dopFocusUndo").addEventListener("click",()=>{
+    if(!roomUndo){setText("#dopFocusStatus","Nothing to undo yet.");return;}
+    roomState=roomUndo;roomUndo=null;saveRoom();renderRoom();
+  });
   function renderRoom(){
     const room=$("#dopFocusRoom");room.dataset.roomColor=roomState.color||"lilac";
     room.querySelectorAll(".dop-focus-object").forEach(x=>x.remove());
-    roomItems.forEach((item,index)=>{
-      if((roomState.items||[]).filter(x=>x===item).length){
-        // Each saved object is represented individually below.
-      }
-    });
-    (roomState.items||[]).forEach((item,index)=>{
-      const b=document.createElement("button");b.type="button";b.className="dop-focus-object";b.textContent=item;b.setAttribute("aria-label","Remove "+item+" from room");b.title="Tap to remove";
-      b.addEventListener("click",()=>{roomState.items.splice(index,1);saveRoom();renderRoom();});
+    roomState.items=(roomState.items||[]).map(x=>typeof x==="string"?{emoji:x,x:10+Math.random()*72,y:15+Math.random()*55}:x);
+    roomState.items.forEach((item,index)=>{
+      const b=document.createElement("button");b.type="button";b.className="dop-focus-object";b.textContent=item.emoji;b.setAttribute("aria-label","Move "+item.emoji+" or tap to remove");b.title="Drag to arrange · tap to remove";
+      b.style.left=(item.x||10)+"%";b.style.top=(item.y||15)+"%";
+      let startX=0,startY=0,originX=0,originY=0,moved=false;
+      b.addEventListener("pointerdown",e=>{startX=e.clientX;startY=e.clientY;originX=parseFloat(b.style.left);originY=parseFloat(b.style.top);moved=false;b.setPointerCapture(e.pointerId);});
+      b.addEventListener("pointermove",e=>{if(!b.hasPointerCapture(e.pointerId))return;const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){const rect=room.getBoundingClientRect();b.style.left=Math.max(2,Math.min(88,originX+dx/rect.width*100))+"%";b.style.top=Math.max(5,Math.min(78,originY+dy/rect.height*100))+"%";}});
+      b.addEventListener("pointerup",()=>{if(moved){roomUndo=JSON.parse(JSON.stringify(roomState));item.x=parseFloat(b.style.left);item.y=parseFloat(b.style.top);saveRoom();}else{roomUndo=JSON.parse(JSON.stringify(roomState));roomState.items.splice(index,1);saveRoom();renderRoom();}});
       room.appendChild(b);
     });
     $("#dopRoomColor").value=roomState.color||"lilac";
+    setText("#dopFocusCount",(roomState.items||[]).length+" decorations placed");
   }
   function saveRoom(){saved.room=roomState;write();setText("#dopFocusStatus","Room saved on this device. ✨");}
   $("#dopFocusItems").addEventListener("click",e=>{
     const b=e.target.closest("[data-focus-item]");if(!b)return;
-    roomState.items.push(b.dataset.focusItem);saveRoom();renderRoom();
+    roomUndo=JSON.parse(JSON.stringify(roomState));roomState.items.push({emoji:b.dataset.focusItem,x:12+Math.random()*70,y:15+Math.random()*55});saveRoom();renderRoom();
   });
   $("#dopRoomColor").addEventListener("change",e=>{roomState.color=e.target.value;saveRoom();renderRoom();});
-  $("#dopFocusClear").addEventListener("click",()=>{roomState.items=[];saveRoom();renderRoom();});
+  $("#dopFocusClear").addEventListener("click",()=>{roomUndo=JSON.parse(JSON.stringify(roomState));roomState.items=[];saveRoom();renderRoom();});
   $("#dopFocusSave").addEventListener("click",saveRoom);
   renderRoom();
 
