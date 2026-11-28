@@ -356,3 +356,27 @@
   #dopamineDistrict .hunt-room-prop{width:clamp(32px,9vw,43px);height:clamp(32px,9vw,43px)}
 }
 @media(prefers-reduced-motion:reduce){#dopamineDistrict .hunt-room-prop.wrong-pick{animation:none}}
+
+
+/* Make the search genuinely challenging: smaller, naturally blended finds and busy room clutter. */
+#dopamineDistrict .hunt-room-objects{z-index:6}
+#dopamineDistrict .hunt-room-object{
+  width:clamp(38px,5.4vw,59px);height:clamp(38px,5.4vw,59px);
+  opacity:.84;filter:saturate(.72) brightness(.91) drop-shadow(0 2px 2px #30231838);
+}
+#dopamineDistrict .hunt-room-object svg{filter:saturate(.78) contrast(.94);opacity:.94}
+#dopamineDistrict .hunt-room-object:not(:disabled):hover{opacity:1;filter:saturate(1) brightness(1.04) drop-shadow(0 5px 4px #30231866)}
+#dopamineDistrict .hunt-room-prop{
+  z-index:5;width:clamp(27px,4.2vw,46px);height:clamp(27px,4.2vw,46px);
+  opacity:.7;transform:rotate(var(--prop-turn,0deg));
+  filter:saturate(.72) brightness(.88) drop-shadow(0 2px 2px #30231838);
+}
+#dopamineDistrict .hunt-room-prop svg{opacity:.9;filter:saturate(.75)}
+#dopamineDistrict .hunt-room-prop:nth-child(3n){opacity:.58;transform:rotate(var(--prop-turn,0deg)) scale(.82)}
+#dopamineDistrict .hunt-room-prop:nth-child(4n){opacity:.78;transform:rotate(var(--prop-turn,0deg)) scale(1.08)}
+#dopamineDistrict .hunt-room-prop:nth-child(5n){filter:saturate(.55) brightness(.82) drop-shadow(0 1px 1px #30231830)}
+#dopamineDistrict .hunt-room-prop.wrong-pick{opacity:1;filter:saturate(1) brightness(1.08) drop-shadow(0 0 7px #ef7777)}
+@media(max-width:600px){
+  #dopamineDistrict .hunt-room-object{width:clamp(35px,9.5vw,49px);height:clamp(35px,9.5vw,49px)}
+  #dopamineDistrict .hunt-room-prop{width:clamp(25px,7.2vw,36px);height:clamp(25px,7.2vw,36px)}
+}
