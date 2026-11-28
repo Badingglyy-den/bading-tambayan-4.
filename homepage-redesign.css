@@ -1173,8 +1173,15 @@
   transition: opacity .25s ease, transform .25s ease !important;
 }
 
+.toast:not(.show) {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 .toast.show {
+  visibility: visible !important;
   opacity: 1 !important;
+  pointer-events: none !important;
   transform: translate(-50%, -50%) !important;
 }
 /* ==========================================
