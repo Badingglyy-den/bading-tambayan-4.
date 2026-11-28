@@ -1703,14 +1703,37 @@ body .verse-map-panel .map-location:hover{
 
         <section class="dopamine-attraction" data-dop-panel="hunt" hidden>
           <button class="dopamine-back-hub" type="button" data-dop-back>← Back to Dopamine District</button>
-          <div class="dop-attraction-head"><p class="dopamine-kicker">WHERE DID I PUT IT? · HARD MODE</p><h3>Welcome to the clutter challenge.</h3><p>Search a crowded scene, spot the exact objects, and unlock tougher levels. No hints. No countdown. Take your time—but the targets get harder to find.</p></div>
-          <div class="dop-hunt-board"><div class="dop-hunt-top"><strong id="dopHuntLevel">LEVEL 1 · CLUTTERED DESK</strong><div class="dop-hunt-actions"><button class="dop-quiet-action" id="dopHuntNew" type="button">Restart level ↻</button><button class="dop-action" id="dopHuntNext" type="button" hidden>Next level →</button></div></div><p class="dop-hunt-instructions" id="dopHuntDifficulty">Find all 6 objects hidden among 30 items.</p><div class="dop-hunt-targets" id="dopHuntTargets"></div><div class="dop-hunt-scene" id="dopHuntScene" aria-label="Hard mode hidden object scene"></div><p class="dop-game-status" id="dopHuntStatus" aria-live="polite">0 / 6 found · Level 1</p></div>
+          <div class="dop-attraction-head"><p class="dopamine-kicker">WHERE DID I PUT IT? · ROOM EXPLORER</p><h3>Step inside. Look around. Find what’s missing.</h3><p>Explore furnished rooms and search for real objects hidden in the scene. Each room has a different layout and its own little story.</p></div>
+          <div class="dop-hunt-board">
+            <div class="dop-hunt-top"><strong id="dopHuntLevel">ROOM 1 · THE KITCHEN</strong><div class="dop-hunt-actions"><button class="dop-quiet-action" id="dopHuntNew" type="button">Restart room ↻</button><button class="dop-action" id="dopHuntNext" type="button" hidden>Next room →</button></div></div>
+            <p class="dop-hunt-instructions" id="dopHuntDifficulty">Find the objects around this room.</p>
+            <div class="dop-hunt-progress"><div class="dop-hunt-progress-track"><span id="dopHuntProgressFill"></span></div><div class="dop-hunt-progress-meta"><span id="dopHuntProgressText">0 found</span><span id="dopHuntLevelCount">ROOM 1 / 6</span></div></div>
+            <div class="dop-hunt-targets" id="dopHuntTargets"></div>
+            <div class="dop-hunt-scene" id="dopHuntScene" aria-label="Illustrated room with hidden objects"></div>
+            <p class="dop-game-status" id="dopHuntStatus" aria-live="polite">Look around the room and tap an object from your list.</p>
+          </div>
         </section>
 
         <section class="dopamine-attraction" data-dop-panel="focus" hidden>
           <button class="dopamine-back-hub" type="button" data-dop-back>← Back to Dopamine District</button>
-          <div class="dop-attraction-head"><p class="dopamine-kicker">HYPERFOCUS CORNER</p><h3>Build your own cozy corner.</h3><p>Add decorations to the room. Tap any item in the room to remove it. Your arrangement saves automatically.</p></div>
-          <div class="dop-focus-layout"><div class="dop-focus-room" id="dopFocusRoom" data-room-color="lilac"><span class="dop-focus-window">☀️</span><span class="dop-focus-floor"></span></div><aside class="dop-focus-tools"><strong>Pick something to add</strong><div class="dop-focus-items" id="dopFocusItems"><button type="button" data-focus-item="🪴">🪴 Plant</button><button type="button" data-focus-item="🧸">🧸 Plushie</button><button type="button" data-focus-item="💡">💡 Lamp</button><button type="button" data-focus-item="📚">📚 Books</button><button type="button" data-focus-item="🖼️">🖼️ Art</button><button type="button" data-focus-item="🐈">🐈 Cat</button><button type="button" data-focus-item="🪩">🪩 Disco</button><button type="button" data-focus-item="🍓">🍓 Treat</button></div><label>Room color<select id="dopRoomColor"><option value="lilac">Lilac</option><option value="mint">Mint</option><option value="peach">Peach</option><option value="blue">Sky blue</option></select></label><div class="dop-focus-actions"><button class="dop-quiet-action" id="dopFocusClear" type="button">Clear room</button><button class="dop-action" id="dopFocusSave" type="button">Save room</button></div><p class="dop-game-status" id="dopFocusStatus" aria-live="polite">Your room saves on this device.</p></aside></div>
+          <div class="dop-attraction-head"><p class="dopamine-kicker">HYPERFOCUS INTERIOR STUDIO</p><h3>Design and furnish a room of your own.</h3><p>Choose a room, change its walls and flooring, then add real furniture and decor. Drag pieces to arrange your layout.</p></div>
+          <div class="dop-decor-layout">
+            <div class="dop-decor-main">
+              <div class="dop-decor-roombar"><strong id="dopDecorRoomTitle">Living room</strong><span id="dopDecorCount">0 pieces in your room</span></div>
+              <div class="dop-decor-room" id="dopDecorRoom" data-room-type="living"><div class="decor-window"><i></i></div><div class="decor-door"></div><div class="decor-baseboard"></div><div class="decor-floor"></div><div class="decor-rug-base"></div></div>
+              <p class="dop-game-status" id="dopDecorStatus" aria-live="polite">Your room is saved on this device.</p>
+            </div>
+            <aside class="dop-decor-tools">
+              <strong>Room design</strong>
+              <label>Choose a room<select id="dopDecorRoomType"><option value="living">Living room</option><option value="bedroom">Bedroom</option><option value="kitchen">Kitchen</option><option value="studio">Creative studio</option></select></label>
+              <label>Wall color<select id="dopDecorWall"><option value="0">Warm cream</option><option value="1">Soft lavender</option><option value="2">Sage green</option><option value="3">Peach blush</option><option value="4">Sky blue</option><option value="5">Warm taupe</option></select></label>
+              <label>Flooring<select id="dopDecorFloor"><option value="0">Natural oak</option><option value="1">Honey wood</option><option value="2">Walnut</option><option value="3">Stone grey</option><option value="4">Light wood</option></select></label>
+              <strong>Furniture & decor</strong>
+              <select id="dopDecorCategory"><option>All</option><option>Seating</option><option>Tables</option><option>Storage</option><option>Lighting</option><option>Decor</option><option>Wall</option><option>Kitchen</option><option>Window</option></select>
+              <div class="dop-decor-catalog" id="dopDecorCatalog"></div>
+              <div class="dop-focus-actions"><button class="dop-quiet-action" type="button" id="dopDecorUndo">Undo</button><button class="dop-quiet-action" type="button" id="dopDecorClear">Clear room</button><button class="dop-action" type="button" id="dopDecorSave">Save design</button></div>
+            </aside>
+          </div>
         </section>
         <p class="dopamine-footer">A little play, a little pause, a little space to be yourself. 💜</p>
       </div>
