@@ -7,13 +7,19 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-11-28-pwa-launch";
+const UPDATE_ID="2026-11-29-public-tambayan-dopamine-expansion";
 const notes=[
+{icon:"🕶️",title:"Public Tambayan has an Anonymous Corner",text:"Choose to post anonymously, comment anonymously, and browse a dedicated anonymous feed. Your account remains attached privately for community moderation."},
+{icon:"📊",title:"Polls, questions, and community activities",text:"Start a poll with up to four choices, open a discussion, or share a community activity. Members can vote and see live totals in the feed."},
+{icon:"☀️",title:"A daily tambay prompt",text:"A fresh conversation starter gives everyone an easy way to join in. Save posts you want to come back to, react, and comment."},
+{icon:"🧠",title:"Dopamine District is here",text:"Explore the Quick Dopamine Arcade, Sensory Reset Room, Where Did I Put It?, and Hyperfocus Interior Studio—interactive spaces designed for different moods and play styles."},
+{icon:"🔎",title:"Where Did I Put It? has six detailed rooms",text:"Search the Kitchen, Basement, Bedroom, Garage, Laundry Room, and Living Room, each with eight unique target objects and room-specific clutter."},
+{icon:"🌙",title:"Dopamine District now has a dark midnight look",text:"The world now uses a darker interface with brighter, easier-to-read text while keeping each attraction's colorful personality."},
 {icon:"📲",title:"Bading Tambayan can now live on your home screen",text:"Install the website as an app-like shortcut on your phone. It still opens the same Tambayanverse, with the same account and features."},
 {icon:"🌱",title:"The Community Garden has more places to explore",text:"Visit the Wish Tree, Little Acts, Big Blooms, Garden Notes, Firefly Moments, and Seasonal Greenhouse."},
 {icon:"📖",title:"The Diary has new keepsake rooms",text:"Try the Random Drawer, unsent letters, Message in a Bottle, Museum of Me, Red Thread, and hidden page notes."},
 {icon:"🎵",title:"The Forgotten Attic Music Box can play melodies",text:"Listen to its original little music-box tunes, then replay or stop the sound whenever you like."}
-];
+];;
 let seen="";
 try{seen=localStorage.getItem(STORAGE_KEY)||"";}catch(_){}
 if(seen===UPDATE_ID)dot.hidden=true;
