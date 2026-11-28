@@ -75,3 +75,14 @@
 #dopamineDistrict .dop-pace-label{display:flex;align-items:center;gap:6px;font-size:13px;color:#30264a}
 #dopamineDistrict .dop-pace-label select{max-width:110px}
 @media(max-width:600px){#dopamineDistrict .dop-bubble-arena,#dopamineDistrict .dop-star-arena{min-height:170px}#dopamineDistrict .dop-pattern-buttons button{min-height:68px}}
+
+/* Hard-mode hunt: denser scenes, larger touch targets, clear level progression */
+#dopamineDistrict .dop-hunt-actions{display:flex;gap:8px;flex-wrap:wrap}
+#dopamineDistrict .dop-hunt-instructions{font-weight:750;color:#392b54;margin:10px 0}
+#dopamineDistrict .dop-hunt-scene{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:12px}
+#dopamineDistrict .dop-hunt-object{min-width:0;min-height:66px;font-size:clamp(22px,4vw,31px);padding:2px}
+#dopamineDistrict .dop-hunt-object.wrong-pick{background:#ffd9d9;animation:dopWrongPick .18s linear 2}
+#dopamineDistrict .dop-hunt-object.found{background:#d8f3df;opacity:.38}
+#dopamineDistrict .dop-hunt-target{font-size:16px;min-width:42px;text-align:center}
+@keyframes dopWrongPick{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media(max-width:600px){#dopamineDistrict .dop-hunt-scene{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:9px}#dopamineDistrict .dop-hunt-object{min-height:60px;font-size:25px}#dopamineDistrict .dop-hunt-actions{width:100%}#dopamineDistrict .dop-hunt-actions button{flex:1}}
