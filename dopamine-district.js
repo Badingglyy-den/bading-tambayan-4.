@@ -16,8 +16,8 @@
     activePanel = id;
     $("#dopamineHub").hidden = true;
     $$(".dopamine-attraction").forEach(panel => { panel.hidden = panel.dataset.dopPanel !== id; });
-    if (id === "hunt" && !huntTargets.length) newHunt();
-    if (id === "focus") renderRoom();
+    if (id === "hunt" && !huntTargets.length) renderHuntRoom();
+    if (id === "focus") renderDecorRoom();
     if (id === "sensory") applySensory();
   }
   function showHub() {
