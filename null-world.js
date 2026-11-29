@@ -252,7 +252,7 @@
     if(id==="mirror"&&!state.flags.panelSolved){notify("The emergency exit is still sealed.");return;}
     if(id==="archive"&&!state.flags.archiveUnlocked){notify("The archive has not recognized your first decision.");return;}
     if(id==="chamber"&&!state.flags.chamberUnlocked){notify("The final chamber is still sealed. Complete your record in the archive first.");return;}
-    state.room=id; state.started=true; state.player={x:2,y:3}; save(); renderRoom();
+    closeInspect(); state.room=id; state.started=true; state.player={x:2,y:3}; save(); renderRoom();
     notify(id==="threshold"?"You return to the Threshold.":"The building shifts around you.");
     window.scrollTo({top:ROOT.offsetTop,behavior:"smooth"});
   }
