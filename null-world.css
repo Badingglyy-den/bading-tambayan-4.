@@ -73,3 +73,26 @@ body .verse-map-panel .map-destinations>a.map-location.map-null{top:82%!importan
 @keyframes nullSignal{0%,92%,100%{filter:none}93%{filter:brightness(2)}95%{filter:brightness(.55)}97%{filter:brightness(1.7)}}
 @media(max-width:760px){#nullWorld .null-object{min-height:60px;width:19%;padding:4px}#nullWorld .null-object span{font-size:23px}#nullWorld .null-watcher{transform:scale(.88);transform-origin:top left}}
 @media(max-width:430px){#nullWorld .null-object{min-height:55px}#nullWorld .null-object span{font-size:21px}#nullWorld .null-object small{font-size:6.5px}#nullWorld .null-scene:before{border-width:7px}}
+
+/* Phase 3 · reactive Watcher presence and encounter states. */
+#nullWorld .null-watcher{pointer-events:none;transition:left .7s ease,top .7s ease,opacity .35s,filter .35s}
+#nullWorld .null-watcher b{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;padding:5px 7px;border:1px solid #8c4b43;background:#09090bdc;color:#e58b7d;font:800 7px system-ui;letter-spacing:.16em;box-shadow:0 0 16px #c43e3433}
+#nullWorld .null-watcher i{position:absolute;z-index:2;top:23px;left:9px;width:4px;height:3px;background:#c5aaa0;box-shadow:9px 0 #c5aaa0,0 0 8px #e99b8c,9px 0 8px #e99b8c;opacity:0;animation:nullEyes 5s infinite}
+#nullWorld .null-watcher-stage-1{left:78%;top:25%;opacity:.5;transform:scale(.78);animation:nullWatcher 7s ease-in-out infinite}
+#nullWorld .null-watcher-stage-1 b{opacity:.45}
+#nullWorld .null-watcher-stage-2{left:66%;top:35%;opacity:.82;transform:scale(.95);animation:nullWatcher 4.8s ease-in-out infinite}
+#nullWorld .null-watcher-stage-2 i{opacity:.8}
+#nullWorld .null-watcher-stage-3{left:48%;top:17%;opacity:.95;transform:scale(1.18);animation:nullWatcher 3.4s steps(2,end) infinite}
+#nullWorld .null-watcher-stage-3 i{opacity:1}
+#nullWorld .null-watcher-stage-3 b{color:#ffaaa0;box-shadow:0 0 20px #d43c3c66}
+#nullWorld .null-watcher-stage-4{left:50%;top:9%;opacity:1;transform:scale(1.34);animation:nullWatcher 2.2s steps(2,end) infinite}
+#nullWorld .null-watcher-stage-4:after{content:"";position:absolute;inset:-35px;background:radial-gradient(ellipse,#b52e2e30,transparent 68%);z-index:-1}
+#nullWorld .null-watcher-stage-4 i{opacity:1;animation:nullEyes 1.4s infinite}
+#nullWorld .null-watcher-mall{left:82%;top:18%}
+#nullWorld .null-watcher-near{left:42%;top:19%}
+#nullWorld .null-watcher-close{left:68%;top:23%}
+#nullWorld .null-scene.is-moving .null-watcher{animation-duration:1.3s;filter:blur(1px) contrast(1.8)}
+#nullWorld .null-scene-security .null-watcher-stage-3{left:76%;top:15%}
+@keyframes nullEyes{0%,35%,40%,100%{opacity:.05}36%,39%{opacity:1}}
+@media(max-width:600px){#nullWorld .null-watcher b{font-size:6px;letter-spacing:.1em}#nullWorld .null-watcher-stage-3{transform:scale(.95)}#nullWorld .null-watcher-stage-4{transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){#nullWorld .null-watcher i{animation:none}}
