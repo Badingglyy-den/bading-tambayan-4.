@@ -12,15 +12,16 @@
     style.id = "btVisitCounterStyles";
     style.textContent = `
       .bt-visit-counter {
-        position: fixed;
-        right: max(12px, env(safe-area-inset-right));
-        bottom: max(12px, env(safe-area-inset-bottom));
+        position: static;
+        right: auto;
+        bottom: auto;
+        flex: 0 0 auto;
         z-index: 90;
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        max-width: calc(100vw - 24px);
-        padding: 8px 11px;
+        max-width: 112px;
+        padding: 7px 9px;
         border: 1px solid rgba(190,170,230,.28);
         border-radius: 999px;
         background: rgba(17,13,29,.88);
@@ -35,14 +36,12 @@
       .bt-visit-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #8de5bb; box-shadow: 0 0 8px rgba(141,229,187,.7); }
       .bt-visit-label { opacity: .78; }
       .bt-visit-number { font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-      /* Keep the counter above the fixed mobile bottom-navigation bar. */
+      .top-actions .bt-visit-counter { position: static; }
       @media (max-width: 768px) {
-        .bt-visit-counter {
-          right: 9px;
-          bottom: calc(88px + env(safe-area-inset-bottom));
-          padding: 7px 9px;
-          gap: 6px;
-        }
+        .top-actions { gap: 6px; }
+        .top-actions .bt-visit-counter { padding: 6px 7px; gap: 4px; }
+        .top-actions .bt-visit-label { display: none; }
+        .top-actions .bt-visit-number { font-size: 11px; }
       }
     `;
     document.head.appendChild(style);
@@ -55,7 +54,12 @@
     corner.className = "bt-visit-counter";
     corner.setAttribute("aria-label", "Website visit count");
     corner.innerHTML = '<span class="bt-visit-dot" aria-hidden="true"></span><span class="bt-visit-label">VISITS</span><strong class="bt-visit-number" aria-live="polite">—</strong>';
-    document.body.appendChild(corner);
+    const headerActions = document.querySelector(".topbar .top-actions");
+    if (headerActions) {
+      headerActions.appendChild(corner);
+    } else {
+      document.body.appendChild(corner);
+    }
   }
 
   async function updateCount() {
