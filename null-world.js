@@ -7,7 +7,7 @@
   const SAVE_KEY = "bt_null_world_v1";
   const fresh = () => ({
     version: 1, room: "threshold", items: [], inspected: [], opened: [],
-    clues: [], flags: { mallUnlocked: false, securityUnlocked: false, watcherSeen: false, watcherAlerted: false, selectedFeed: "", selectedFrequency: 0, surveillanceSolved: false, audioSolved: false, serviceUnlocked: false, panelSolved: false, panelAttempts: 0, mirrorUnlocked: false, ending: "", archiveUnlocked: false, finalEnding: "", chamberUnlocked: false, chamberSolved: false },
+    clues: [], difficultyMode: "medium", hintUses: 0, hintCounts: {}, cleanRunEligible: true, flags: { mallUnlocked: false, securityUnlocked: false, watcherSeen: false, watcherAlerted: false, selectedFeed: "", selectedFrequency: 0, surveillanceSolved: false, audioSolved: false, serviceUnlocked: false, panelSolved: false, panelAttempts: 0, caseSolved: false, clockSolved: false, mirrorUnlocked: false, ending: "", archiveUnlocked: false, finalEnding: "", chamberUnlocked: false, chamberSolved: false },
     player: { x: 2, y: 3 }, started: false
   });
   const readSave = () => {
@@ -110,6 +110,32 @@
     renderStatus();
   }
   function notify(message) { const el=$("nullToast"); if(!el)return; el.textContent=message; el.classList.add("show"); clearTimeout(notify.timer); notify.timer=setTimeout(()=>el.classList.remove("show"),2400); }
+  function effectiveDifficulty() { return state.difficultyMode === "nightmare" ? "nightmare" : state.flags.caseSolved ? "hard" : "medium"; }
+  function hintLimit() { return ({ medium: 3, hard: 2, nightmare: 1 })[effectiveDifficulty()]; }
+  const hintText = {
+    threshold: ["The directory points to the only surviving location: Level 0.", "Inspect the dark monitor. Its reflection may reveal more than the corridor."],
+    mall: ["The photograph, stopped clock, and incident log all refer to the same night.", "The keycard opens Office B. Set the clock to the time repeated in the evidence."],
+    security: ["Camera 04 is the feed that shows the Threshold.", "The tape asks you to cross-reference 03:17. Try the matching frequency."],
+    service: ["The panel says time is the way out. Look for a four-digit time already established.", "The clock and camera both point to 03:17."],
+    mirror: ["The final doorway asks you to choose between resisting the figure and following it.", "There is no correct choice; each route changes the archive and ending."],
+    archive: ["Your first decision is already recorded. Now decide whether the archive keeps your name.", "Preserving and erasing lead to different versions of the final record."],
+    chamber: ["Three memory anchors must be inspected: the clock, the black glass, and the ledger.", "Once all three anchors are recorded, return to the central mechanism."]
+  };
+  function showHint() {
+    const limit = hintLimit();
+    if (state.hintUses >= limit) { notify("No hints remain at this difficulty."); return; }
+    const context = activeObject ? activeObject.id : state.room;
+    const count = state.hintCounts[context] || 0;
+    const options = hintText[state.room] || ["Explore the room and inspect anything that looks out of place."];
+    const message = options[Math.min(count, options.length - 1)];
+    state.hintCounts[context] = count + 1;
+    state.hintUses += 1;
+    state.cleanRunEligible = false;
+    save();
+    const output = $("nullHintText");
+    if (output) { output.textContent = "HINT " + state.hintUses + "/" + limit + " · " + message; output.hidden = false; }
+    notify("Hint used. The no-hint bonus is now forfeited.");
+  }
   function renderStatus() {
     $("nullItemCount").textContent = state.items.length;
     $("nullClueCount").textContent = state.clues.length;
@@ -119,6 +145,11 @@
     if ($("nullEvidenceBoard")) $("nullEvidenceBoard").innerHTML = renderEvidenceBoard();
     $("nullContinue").hidden = !state.started;
     $("nullNewGame").textContent = state.started ? "RESET INVESTIGATION" : "BEGIN INVESTIGATION";
+    const diffLabel = $("nullDifficultyValue"); if (diffLabel) diffLabel.textContent = effectiveDifficulty().toUpperCase();
+    const hintCount = $("nullHintCount"); if (hintCount) hintCount.textContent = Math.max(0, hintLimit() - state.hintUses) + " / " + hintLimit();
+    const medium = $("nullDifficultyMedium"), nightmare = $("nullDifficultyNightmare");
+    if (medium) medium.classList.toggle("active", state.difficultyMode !== "nightmare");
+    if (nightmare) nightmare.classList.toggle("active", state.difficultyMode === "nightmare");
   }
   function renderEvidenceBoard() {
     const ids = ["security-photo","wall-clock","incident-log"];
@@ -211,7 +242,7 @@
   }
   function renderMirrorPanel(){const panel=$("nullMirrorPanel");if(!panel)return;panel.innerHTML='<div class="null-mirror-choice"><span>FINAL RECORD · CHOICE REQUIRED</span><h3>WHICH SIDE WILL YOU TRUST?</h3><p>The puddle ripples. Your reflection does not.</p><button type="button" class="null-btn" data-ending="refuse">BREAK THE REFLECTION</button><button type="button" class="null-btn" data-ending="follow">FOLLOW THE FIGURE</button><small>Both decisions change what the building remembers.</small></div>';}
   function renderArchivePanel(){const panel=$("nullArchivePanel");if(!panel)return;panel.innerHTML='<div class="null-archive-choice"><span>ARCHIVE TERMINAL · FINAL DECISION</span><h3>WHAT SHOULD THE ARCHIVE REMEMBER?</h3><p>Preserve the record and risk becoming part of its loop, or erase it and leave without your past.</p><button type="button" class="null-btn" data-final="preserve">PRESERVE MY NAME</button><button type="button" class="null-btn null-btn-secondary" data-final="erase">ERASE MY RECORD</button><small>Your first decision still shapes this outcome.</small></div>';}
-  function renderChamberPanel(){const panel=$("nullChamberPanel");if(!panel)return;const anchors=["chamber-clock","chamber-reflection","chamber-ledger"];const count=anchors.filter(id=>state.inspected.includes(id)).length;const endings={"refuse-preserve":["OPEN THE EXIT","You shattered the reflection and kept your name. The chamber releases its hold. The Watcher remains behind the glass, no longer able to follow."],"refuse-erase":["LEAVE NO TRACE","You erased your record after breaking the reflection. The chamber forgets your shape. The exit opens onto a world that has no memory of you."],"follow-preserve":["TAKE THE WATCHER’S PLACE","You followed the figure and preserved your name. The chamber accepts the record and gives the Watcher a new place to stand: yours."],"follow-erase":["CLOSE THE LOOP","You followed the figure and erased your record. The chamber closes around an empty name. Somewhere, the elevator begins its descent again."]};const ending=endings[state.flags.finalEnding]||["SEAL THE RECORD","The chamber waits for the archive to finish its sentence."];if(state.flags.chamberSolved){panel.innerHTML='<div class="null-chamber-console null-chamber-complete"><span>THE NULL · INVESTIGATION COMPLETE</span><h3>'+ending[0]+'</h3><p>'+ending[1]+'</p><strong>THE CHAMBER REMEMBERS.</strong><small>Your ending has been recorded in the case journal. The investigation is complete.</small></div>';return;}panel.innerHTML='<div class="null-chamber-console"><span>THE NULL · FINAL SEQUENCE</span><h3>RECONSTRUCT WHAT BROUGHT YOU HERE</h3><p>Three memories hold the chamber in place. Inspect each anchor in the room before choosing what happens next.</p><div class="null-anchor-progress"><b>'+count+' / 3 MEMORY ANCHORS</b><div><i style="width:'+(count/3*100)+'%"></i></div></div><button type="button" class="null-btn" data-seal-chamber '+(count<3?"disabled":"")+' >'+ending[0]+'</button><small>'+(count<3?"The mechanism is incomplete. Find the clock, the glass, and the ledger.":"All memories are aligned. This choice cannot be undone.")+'</small></div>';}
+  function renderChamberPanel(){const panel=$("nullChamberPanel");if(!panel)return;const anchors=["chamber-clock","chamber-reflection","chamber-ledger"];const count=anchors.filter(id=>state.inspected.includes(id)).length;const endings={"refuse-preserve":["OPEN THE EXIT","You shattered the reflection and kept your name. The chamber releases its hold. The Watcher remains behind the glass, no longer able to follow."],"refuse-erase":["LEAVE NO TRACE","You erased your record after breaking the reflection. The chamber forgets your shape. The exit opens onto a world that has no memory of you."],"follow-preserve":["TAKE THE WATCHER’S PLACE","You followed the figure and preserved your name. The chamber accepts the record and gives the Watcher a new place to stand: yours."],"follow-erase":["CLOSE THE LOOP","You followed the figure and erased your record. The chamber closes around an empty name. Somewhere, the elevator begins its descent again."]};const ending=endings[state.flags.finalEnding]||["SEAL THE RECORD","The chamber waits for the archive to finish its sentence."];if(state.flags.chamberSolved){panel.innerHTML='<div class="null-chamber-console null-chamber-complete"><span>THE NULL · INVESTIGATION COMPLETE · '+effectiveDifficulty().toUpperCase()+'</span><h3>'+ending[0]+'</h3><p>'+ending[1]+'</p><strong>THE CHAMBER REMEMBERS.</strong><small>Your ending has been recorded in the case journal. The investigation is complete.</small><div class="null-bonus-reward">'+(state.cleanRunEligible?'✦ NO-HINT SEAL EARNED · OPTIONAL BONUS REWARD':'OPTIONAL NO-HINT SEAL: NOT EARNED · HINTS WERE USED')+'</div></div>';return;}panel.innerHTML='<div class="null-chamber-console"><span>THE NULL · FINAL SEQUENCE</span><h3>RECONSTRUCT WHAT BROUGHT YOU HERE</h3><p>Three memories hold the chamber in place. Inspect each anchor in the room before choosing what happens next.</p><div class="null-anchor-progress"><b>'+count+' / 3 MEMORY ANCHORS</b><div><i style="width:'+(count/3*100)+'%"></i></div></div><button type="button" class="null-btn" data-seal-chamber '+(count<3?"disabled":"")+' >'+ending[0]+'</button><small>'+(count<3?"The mechanism is incomplete. Find the clock, the glass, and the ledger.":"All memories are aligned. This choice cannot be undone.")+'</small></div>';}
   function changeRoom(id) {
     if(!rooms[id])return;
     if(id==="security"&&!state.flags.securityUnlocked){notify("The security office is still locked.");return;}
@@ -242,6 +273,8 @@
     scene.classList.add("is-moving"); clearTimeout(moveTimer); moveTimer=setTimeout(()=>scene.classList.remove("is-moving"),520);
   }
   ROOT.addEventListener("click",event=>{
+    if(event.target.closest("#nullHintButton")){showHint();return;}
+    const difficulty=event.target.closest("[data-null-difficulty]"); if(difficulty){state.difficultyMode=difficulty.dataset.nullDifficulty==="nightmare"?"nightmare":"medium";save();renderStatus();notify(state.difficultyMode==="nightmare"?"NIGHTMARE MODE SELECTED · ONE HINT ONLY":"MEDIUM MODE SELECTED · HARD MODE UNLOCKS AS YOU PROGRESS");return;}
     const obj=event.target.closest("[data-object]"); if(obj){inspect(obj.dataset.object);return;}
     const exit=event.target.closest("[data-room]"); if(exit){changeRoom(exit.dataset.room);return;}
     const map=event.target.closest("[data-map-room]"); if(map){changeRoom(map.dataset.mapRoom);return;}
@@ -285,6 +318,7 @@
   $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullArchivePanel\" class=\"null-archive-panel\" hidden></div>");
   $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullChamberPanel\" class=\"null-chamber-panel\" hidden></div>");
   $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullPuzzlePanel\" class=\"null-puzzle-panel\" hidden><strong>RECONSTRUCT THE CLOCK</strong><p>The photograph and stopped mechanism show the same time. Restore the hands.</p><div class=\"null-clock-inputs\"><label>HOUR<select id=\"nullClockHour\"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>MINUTE<select id=\"nullClockMinute\"><option>00</option><option>05</option><option>10</option><option>15</option><option selected>17</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option></select></label></div><button type=\"button\" class=\"null-btn\" id=\"nullClockSubmit\">Set the clock</button></div>");
+  const hintOutput = $("nullHintText"); if (hintOutput) hintOutput.hidden = true;
   $("nullInspectDialog").hidden=true;
   $("nullGame").hidden=true;
   if(state.started){$("nullLanding").hidden=false;$("nullContinue").hidden=false;}
