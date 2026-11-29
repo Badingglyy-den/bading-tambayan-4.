@@ -105,7 +105,7 @@
     }
   }
   function updateOne(el) {
-    if (!(el instanceof Element) || SKIP_TAGS.has(el.tagName) || el.closest(CHAT_SELECTOR)) return;
+    if (!(el instanceof Element) || SKIP_TAGS.has(el.tagName) || el.closest(`${CHAT_SELECTOR}, #enchantedAtlasOverlay, #home .verse-map-panel, #home .hidden-entrance`)) return;
     if (el.isContentEditable || el.closest("[contenteditable='true']")) return;
     if (!hasOwnText(el)) return;
 
