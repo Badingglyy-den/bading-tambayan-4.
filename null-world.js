@@ -7,7 +7,7 @@
   const SAVE_KEY = "bt_null_world_v1";
   const fresh = () => ({
     version: 1, room: "threshold", items: [], inspected: [], opened: [],
-    clues: [], flags: { mallUnlocked: false, securityUnlocked: false },
+    clues: [], flags: { mallUnlocked: false, securityUnlocked: false, watcherSeen: false, watcherAlerted: false },
     player: { x: 2, y: 3 }, started: false
   });
   const readSave = () => {
@@ -86,6 +86,24 @@
     const locked = obj.requires && !state.items.includes(obj.requires);
     return '<button type="button" class="null-object '+(found?'is-inspected':'')+(locked?' is-locked':'')+'" data-object="'+obj.id+'" style="--obj-x:'+obj.x+';--obj-y:'+obj.y+'" aria-label="Inspect '+escapeHTML(obj.name)+'"><span>'+obj.icon+'</span><small>'+escapeHTML(obj.name)+'</small>'+(found?'<i>✓</i>':'')+'</button>';
   }
+  function watcherStage() {
+    if (state.flags.caseSolved) return 4;
+    if (state.inspected.includes("camera-feed")) return 3;
+    if (state.flags.securityUnlocked) return 2;
+    if (state.flags.watcherSeen || state.inspected.includes("monitor")) return 1;
+    return 0;
+  }
+  function watcherMarkup() {
+    const stage = watcherStage();
+    if (!stage) return "";
+    const positions = {
+      threshold: stage >= 3 ? "null-watcher-near" : "",
+      mall: stage >= 2 ? "null-watcher-mall" : "",
+      security: stage >= 3 ? "null-watcher-close" : ""
+    };
+    const message = stage === 4 ? "IT KNOWS YOU SOLVED IT" : stage === 3 ? "SUBJECT OUT OF FRAME" : stage === 2 ? "MOTION DETECTED" : "UNIDENTIFIED SHAPE";
+    return '<div class="null-watcher null-watcher-stage-' + stage + ' ' + positions[state.room] + '" aria-label="The Watcher is present"><span></span><i></i><b>' + message + '</b></div>';
+  }
   function renderRoom() {
     const room=rooms[state.room] || rooms.threshold;
     $("nullRoomTitle").textContent=room.title;
@@ -97,7 +115,7 @@
       '<div class="null-scene-label null-label-a">CAM 0'+(state.room==="threshold"?"1":"4")+'</div>'+
       '<div class="null-scene-label null-label-b">NO SIGNAL</div>'+
       '<div class="null-player" aria-label="Your position" style="--player-x:'+state.player.x+';--player-y:'+state.player.y+'"><span></span></div>'+
-      ((state.inspected.includes("monitor") || state.inspected.includes("camera-feed")) ? '<div class="null-watcher" aria-label="A distant figure is watching"><span></span></div>' : '')+
+      watcherMarkup()+
       room.objects.map(objectMarkup).join("")+
       room.exits.map(exit=>'<button type="button" class="null-exit" data-room="'+exit.room+'" style="--exit-x:'+exit.x+';--exit-y:'+exit.y+'">'+escapeHTML(exit.label)+' <b>↗</b></button>').join("")+
       '<div class="null-scene-vignette" aria-hidden="true"></div>';
@@ -115,7 +133,15 @@
     $("nullCollectObject").hidden=!obj.item || state.items.includes(obj.item);
     $("nullUseObject").hidden=!obj.requires || state.flags.securityUnlocked;
     $("nullInspectDialog").hidden=false;
-    state.inspected.push(id);
+    if (!state.inspected.includes(id)) state.inspected.push(id);
+    if (id === "monitor" && !state.flags.watcherSeen) {
+      state.flags.watcherSeen = true;
+      notify("The reflection moves after you do.");
+    }
+    if (id === "camera-feed" && !state.flags.watcherAlerted) {
+      state.flags.watcherAlerted = true;
+      notify("The figure is no longer on the recording. It is here.");
+    }
     if(obj.clue && !state.clues.includes(obj.clue)) state.clues.push(obj.clue);
     save(); renderRoom();
   }
@@ -148,14 +174,14 @@
       notify(activeObject.item+" added to inventory."); closeInspect(); save(); renderRoom(); return;
     }
     if(event.target.closest("#nullUseObject")&&activeObject?.requires){
-      if(state.items.includes(activeObject.requires)){state.flags.securityUnlocked=true;notify("Security office unlocked.");closeInspect();save();renderRoom();}
+      if(state.items.includes(activeObject.requires)){state.flags.securityUnlocked=true;notify("Security office unlocked. Something shifts behind the glass.");closeInspect();save();renderRoom();}
       else notify("You need the correct item.");
       return;
     }
 
     if(event.target.closest("#nullClockSubmit")){const h=Number($("nullClockHour").value),m=Number($("nullClockMinute").value);if(h===3&&m===17){state.flags.clockSolved=true;const c="The clock mechanism confirms 03:17 was manually set, not a power failure.";if(!state.clues.includes(c))state.clues.push(c);notify("The clock locks into place. Something clicks behind the wall.");save();$("nullPuzzlePanel").hidden=true;}else notify("The hands resist. Check the photograph and incident log.");return;}
     const evidenceChoice = event.target.closest("[data-evidence]"); if(evidenceChoice){const id=evidenceChoice.dataset.evidence;state.opened=state.opened.includes(id)?state.opened.filter(x=>x!==id):state.opened.concat(id);save();return;}
-    if(event.target.closest("[data-check-case]")){const ids=["security-photo","wall-clock","incident-log"];if(ids.every(id=>state.opened.includes(id))){state.flags.caseSolved=true;const c="CASE 01 SOLVED: the mall incident was staged around a deliberate 03:17 event.";if(!state.clues.includes(c))state.clues.push(c);notify("Deduction confirmed. The incident log reveals a hidden entry.");save();}else notify("The evidence chain is incomplete. Select all three connected records.");return;}
+    if(event.target.closest("[data-check-case]")){const ids=["security-photo","wall-clock","incident-log"];if(ids.every(id=>state.opened.includes(id))){state.flags.caseSolved=true;notify("The screens go black. Then one turns back on.");const c="CASE 01 SOLVED: the mall incident was staged around a deliberate 03:17 event.";if(!state.clues.includes(c))state.clues.push(c);notify("Deduction confirmed. The incident log reveals a hidden entry.");save();}else notify("The evidence chain is incomplete. Select all three connected records.");return;}
     if(event.target.closest("#nullCloseInspect")||event.target.id==="nullInspectDialog")closeInspect();
     if(event.target.closest("#nullNewGame, #nullResetGame")){
       if(state.started&&!window.confirm("Reset The Null investigation? Your collected evidence and room progress will be erased."))return;
