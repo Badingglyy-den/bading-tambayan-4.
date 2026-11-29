@@ -15,7 +15,7 @@
   } catch (_) {}
   if (!save.player || !Number.isFinite(save.player.x) || !Number.isFinite(save.player.y)) save.player = {x:480,y:430};
   if (!Array.isArray(save.discoveries)) save.discoveries = [];
-  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory();renderFamiliars(); }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory();renderFamiliars();renderRealmTrials(); }
   let questJournal=null,questJournalBody=null;
 
 
@@ -273,6 +273,95 @@
   buildQuestJournal();
   buildAtlasInventory();
   buildFamiliarPanel();
+  buildRealmTrials();
+  // PHASE 6 · FIVE REALM TRIALS
+  let realmTrialsPanel=null,realmTrialRun=null;
+  const realmTrialDefs=[
+    {id:"fairywilds",title:"The Bloomkeeper's Riddle",emoji:"🌸",prefix:"petal",realm:"The Fairywilds",intro:"The forest flowers bloom by an ancient rhythm. Read each clue and choose the living symbol that completes it.",questions:[
+      {q:"The first flower wakes when morning arrives. Which light calls it?",opts:["🌙 Moonlight","☀️ Sunlight","❄️ Frost"],a:1,why:"The Sunbeam Petal wakes with the first sunlight."},
+      {q:"A quiet pool mirrors the night. Which petal belongs to its reflection?",opts:["🪷 Moonlit Petal","🔥 Ember Petal","🌼 Sunbeam Petal"],a:0,why:"The Moonlit Petal carries the pond's silver reflection."},
+      {q:"The final bloom listens rather than shines. What guides it?",opts:["A loud bell","A whispered breeze","A falling stone"],a:1,why:"The Whisper Petal answers the softest voice."}
+    ]},
+    {id:"moonveil",title:"The Veilwitch's Cipher",emoji:"🌙",prefix:"seal",realm:"The Moonveil Kingdom",intro:"The moon changes in a repeating cycle. Follow the phases to restore the kingdom's lunar order.",questions:[
+      {q:"A new moon is followed by which growing phase?",opts:["🌕 Full moon","🌒 Waxing crescent","🌘 Waning crescent"],a:1,why:"The waxing crescent is the first visible growing phase."},
+      {q:"After the first quarter, the moon continues toward…",opts:["🌔 Waxing gibbous","🌑 New moon","🌘 Waning crescent"],a:0,why:"The waxing gibbous grows brighter before the full moon."},
+      {q:"After the full moon, the light begins to…",opts:["Grow again","Wane","Disappear forever"],a:1,why:"The moon wanes after fullness, beginning the return."}
+    ]},
+    {id:"abyssal",title:"The Tidecaller’s Resonance",emoji:"🫧",prefix:"pearl",realm:"The Abyssal Kingdom",intro:"Three shell chimes carry the tide's message. Listen to each clue and choose the sound that belongs.",questions:[
+      {q:"Which sound would call a gentle incoming tide?",opts:["🐚 A soft, rising chime","⚡ A sharp crack","🪨 A heavy thud"],a:0,why:"A gentle rising chime mirrors the incoming tide."},
+      {q:"The deep trench answers with a low voice. Which shell responds?",opts:["A tiny bright shell","A deep conch","A dry leaf"],a:1,why:"The conch carries a low resonance through deep water."},
+      {q:"When the three currents meet, what completes the harmony?",opts:["Silence and still water","A fourth storm","A fading flame"],a:0,why:"Still water lets the three currents settle into harmony."}
+    ]},
+    {id:"draconic",title:"The Dragonkeeper's Trial",emoji:"🔥",prefix:"ember",realm:"The Draconic Dominion",intro:"The elemental crest tests judgment, not strength. Choose the force that keeps each element in balance.",questions:[
+      {q:"A wildfire races toward the ancient grove. What calms it?",opts:["More flame","A controlled stream of water","A lightning strike"],a:1,why:"Water checks flame and protects the grove."},
+      {q:"A frozen pass blocks the dragon's path. What safely opens it?",opts:["A measured warmth","More frost","A violent storm"],a:0,why:"Measured warmth melts the pass without breaking it."},
+      {q:"The final crest needs strength without destruction. Which element steadies it?",opts:["Unrestrained fire","Balanced earth","Endless lightning"],a:1,why:"Earth anchors the crest and steadies its power."}
+    ]},
+    {id:"celestial",title:"The Starweaver's Alignment",emoji:"🌌",prefix:"star",realm:"The Celestial Expanse",intro:"The observatory has lost its constellation map. Follow the starweaver's clues to align the final pattern.",questions:[
+      {q:"The first star marks the beginning of every journey. Which direction does it point?",opts:["Toward the known and safe","Toward wonder and discovery","Away from every light"],a:1,why:"The Atlas begins wherever a traveler chooses wonder."},
+      {q:"A constellation connects distant lights. What makes it meaningful?",opts:["The lines between them","The darkness alone","The brightest star only"],a:0,why:"The connections turn separate lights into a shared story."},
+      {q:"The final star can only shine when the realms are…",opts:["Kept apart","Forgotten","Connected"],a:2,why:"The Atlas was made to keep its worlds connected."}
+    ]}
+  ];
+  function realmTrialSave(){if(!save.realmTrials||typeof save.realmTrials!=="object")save.realmTrials={};return save.realmTrials;}
+  function realmTrialProgress(def){const realm=save[def.id],found=(realm&&realm.discoveries||[]).filter(id=>id.startsWith(def.prefix)).length;return {found,unlocked:found>=3,done:!!realmTrialSave()[def.id]};}
+  function buildRealmTrials(){
+    if(realmTrialsPanel)return;
+    realmTrialsPanel=document.createElement("section");realmTrialsPanel.className="atlas-realm-trials";
+    realmTrialsPanel.innerHTML='<div class="atlas-realm-trials-head"><div><span class="atlas-kicker">SIDE STORIES · PUZZLES · SECRET REWARDS</span><h3>🗝️ The Five Realm Trials</h3><p>Every realm hides a trial. Find three of its relics to earn the right to solve its puzzle.</p></div><span class="atlas-trial-count" id="atlasTrialCount">0 / 5 solved</span></div><div class="atlas-trial-grid" id="atlasTrialGrid"></div><div class="atlas-trial-play" id="atlasTrialPlay" hidden><div class="atlas-trial-play-head"><strong id="atlasTrialTitle">Realm Trial</strong><button type="button" class="atlas-secondary" id="atlasTrialClose">Close ×</button></div><p id="atlasTrialIntro"></p><div class="atlas-trial-question" id="atlasTrialQuestion"></div><div class="atlas-trial-choices" id="atlasTrialChoices"></div><div class="atlas-trial-feedback" id="atlasTrialFeedback" aria-live="polite"></div></div>';
+    familiarPanel.insertAdjacentElement("afterend",realmTrialsPanel);
+    realmTrialsPanel.querySelector("#atlasTrialClose").addEventListener("click",()=>{realmTrialRun=null;realmTrialsPanel.querySelector("#atlasTrialPlay").hidden=true;});
+    renderRealmTrials();
+  }
+  function renderRealmTrials(){
+    if(!realmTrialsPanel)return;
+    const done=realmTrialDefs.filter(d=>realmTrialProgress(d).done).length;
+    realmTrialsPanel.querySelector("#atlasTrialCount").textContent=done+" / 5 solved";
+    realmTrialsPanel.querySelector("#atlasTrialGrid").innerHTML=realmTrialDefs.map(d=>{
+      const p=realmTrialProgress(d),status=p.done?"✦ TRIAL COMPLETE":p.unlocked?"READY TO BEGIN":p.found+"/3 RELICS";
+      return '<article class="atlas-trial-card '+(p.done?"is-complete":p.unlocked?"is-ready":"is-locked")+'"><div class="atlas-trial-card-icon">'+d.emoji+'</div><div class="atlas-trial-card-copy"><strong>'+d.title+'</strong><small>'+d.realm+'</small><span>'+status+'</span></div><button type="button" class="atlas-secondary" data-trial="'+d.id+'" '+(!p.unlocked||p.done?"disabled":"")+'>'+(p.done?"Solved ✓":p.unlocked?"Begin trial":"Locked")+'</button></article>';
+    }).join("");
+    realmTrialsPanel.querySelectorAll("[data-trial]").forEach(btn=>btn.addEventListener("click",()=>startRealmTrial(btn.dataset.trial)));
+  }
+  function startRealmTrial(id){
+    const def=realmTrialDefs.find(d=>d.id===id),p=def&&realmTrialProgress(def);if(!def||!p||!p.unlocked||p.done)return;
+    realmTrialRun={id,index:0,lives:3};
+    const panel=realmTrialsPanel.querySelector("#atlasTrialPlay");panel.hidden=false;
+    realmTrialsPanel.querySelector("#atlasTrialTitle").textContent=def.emoji+" "+def.title;
+    realmTrialsPanel.querySelector("#atlasTrialIntro").textContent=def.intro;
+    renderRealmTrialQuestion();
+    panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  function renderRealmTrialQuestion(){
+    if(!realmTrialRun)return;
+    const def=realmTrialDefs.find(d=>d.id===realmTrialRun.id),q=def.questions[realmTrialRun.index],panel=realmTrialsPanel;
+    panel.querySelector("#atlasTrialQuestion").textContent="Riddle "+(realmTrialRun.index+1)+" / 3  ·  "+q.q;
+    panel.querySelector("#atlasTrialFeedback").textContent="✦ Chances remaining: "+"♥ ".repeat(realmTrialRun.lives);
+    panel.querySelector("#atlasTrialChoices").innerHTML=q.opts.map((o,i)=>'<button type="button" class="atlas-trial-choice" data-trial-answer="'+i+'">'+o+'</button>').join("");
+    panel.querySelectorAll("[data-trial-answer]").forEach(btn=>btn.addEventListener("click",()=>answerRealmTrial(Number(btn.dataset.trialAnswer))));
+  }
+  function answerRealmTrial(choice){
+    if(!realmTrialRun)return;
+    const def=realmTrialDefs.find(d=>d.id===realmTrialRun.id),q=def.questions[realmTrialRun.index],feedback=realmTrialsPanel.querySelector("#atlasTrialFeedback");
+    if(choice!==q.a){
+      realmTrialRun.lives--;feedback.textContent="Not quite. "+q.why+" · Chances left: "+"♥ ".repeat(realmTrialRun.lives);
+      if(realmTrialRun.lives<=0){feedback.textContent="The trial resets, but the clues remain. Take a breath and try again.";realmTrialRun=null;realmTrialsPanel.querySelector("#atlasTrialChoices").innerHTML='<button type="button" class="atlas-secondary" id="atlasTrialRetry">Retry trial</button>';realmTrialsPanel.querySelector("#atlasTrialRetry").addEventListener("click",()=>startRealmTrial(def.id));}
+      return;
+    }
+    realmTrialRun.index++;
+    if(realmTrialRun.index>=3){
+      realmTrialSave()[def.id]=true;realmTrialRun=null;persist();
+      feedback.textContent="✦ TRIAL SOLVED! "+def.realm+" has revealed a hidden Atlas memory. "+(save.activeFamiliar?"Your companion shares the joy.":"Choose a familiar to share future discoveries.");
+      realmTrialsPanel.querySelector("#atlasTrialQuestion").textContent="✧ "+def.title+" — Complete";
+      realmTrialsPanel.querySelector("#atlasTrialChoices").innerHTML='<span class="atlas-trial-reward">✦ Hidden Atlas Memory restored · +3 Bond XP</span>';
+      if(save.activeFamiliar)grantFamiliarBond(save.activeFamiliar,3,"The realm trial brought you closer! +3 Bond XP.");
+      renderRealmTrials();
+      return;
+    }
+    feedback.textContent="Correct! "+q.why;
+    renderRealmTrialQuestion();
+    realmTrialsPanel.querySelector("#atlasTrialFeedback").textContent="Correct! "+q.why+" · Chances: "+"♥ ".repeat(realmTrialRun.lives);
+  }
   function travelerName() {
     const profile = document.getElementById("profileHeroName");
     return (profile && profile.textContent.trim()) || save.travelerName || "Wandering Traveler";
