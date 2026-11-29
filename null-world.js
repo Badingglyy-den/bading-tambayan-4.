@@ -184,10 +184,21 @@
       threshold: stage >= 3 ? "null-watcher-near" : "",
       mall: stage >= 2 ? "null-watcher-mall" : "",
       security: stage >= 3 ? "null-watcher-close" : "",
-      service: stage >= 5 ? "null-watcher-corridor" : "", mirror: "null-watcher-mirror", archive: "null-watcher-archive"
+      service: stage >= 5 ? "null-watcher-corridor" : "",
+      mirror: "null-watcher-mirror", archive: "null-watcher-archive",
+      chamber: "null-watcher-chamber"
     };
-    const message = stage === 7 ? "THE FILE IS STILL OPEN" : stage === 6 ? (state.flags.ending==="refuse"?"YOU BROKE THE WRONG MIRROR":"YOU LET IT IN") : stage === 5 ? "THE EXIT IS NOT FOR YOU" : stage === 4 ? "IT KNOWS YOU SOLVED IT" : stage === 3 ? "SUBJECT OUT OF FRAME" : stage === 2 ? "MOTION DETECTED" : "UNIDENTIFIED SHAPE";
-    return '<div class="null-watcher null-watcher-stage-' + stage + ' ' + positions[state.room] + '" aria-label="The Watcher is present"><span></span><i></i><b>' + message + '</b></div>';
+    const messages = {
+      threshold: ["", "YOU MISSED THE ELEVATOR", "IT CAME BACK WITH YOU", "THE DOORS OPENED TWICE", "YOU ARE IN THE WRONG FLOOR", "THE EXIT IS NOT FOR YOU", "YOU BROKE THE WRONG MIRROR", "THE FILE IS STILL OPEN"],
+      mall: ["", "STAY WITH THE LIGHTS", "MOTION DETECTED BEHIND YOU", "CAMERA 04 IS EMPTY", "IT KNOWS YOU SOLVED IT", "THE EXIT IS NOT FOR YOU", "YOU LET IT IN", "THE FILE IS STILL OPEN"],
+      security: ["", "SIGNAL FOUND", "MOTION DETECTED", "SUBJECT OUT OF FRAME", "IT KNOWS YOU SOLVED IT", "THE EXIT IS NOT FOR YOU", "YOU LET IT IN", "THE FILE IS STILL OPEN"],
+      service: ["", "DO NOT TURN AROUND", "THE PIPE IS LISTENING", "IT IS IN THE WALL", "IT KNOWS YOU SOLVED IT", "THE EXIT IS NOT FOR YOU", "YOU LET IT IN", "THE FILE IS STILL OPEN"],
+      mirror: ["", "YOUR REFLECTION IS LATE", "THE STREET IS NOT EMPTY", "IT CROSSED THE GLASS", "IT KNOWS YOU SOLVED IT", "THE EXIT IS NOT FOR YOU", "YOU BROKE THE WRONG MIRROR", "THE FILE IS STILL OPEN"],
+      archive: ["", "A FILE WAS OPENED", "YOUR NAME IS INDEXED", "THE RECORD IS WATCHING", "IT KNOWS YOU SOLVED IT", "THE EXIT IS NOT FOR YOU", "YOU LET IT IN", "THE FILE IS STILL OPEN"],
+      chamber: ["", "THE ROOM IS COUNTING", "ONE SHADOW TOO MANY", "IT IS WAITING AT THE DOOR", "IT KNOWS YOU SOLVED IT", "THE EXIT IS NOT FOR YOU", "YOU LET IT IN", "THE FILE IS STILL OPEN"]
+    };
+    const message = (messages[state.room] || messages.threshold)[stage] || "UNIDENTIFIED SHAPE";
+    return '<div class="null-watcher null-watcher-stage-' + stage + ' null-watcher-room-' + state.room + ' ' + positions[state.room] + '" data-watcher-stage="' + stage + '" aria-label="The Watcher is present"><span></span><i></i><b>' + message + '</b></div>';
   }
   function environmentMarkup() {
     const dressing = {
@@ -266,11 +277,11 @@
   let sceneEffectTimer = null;
   function sceneEffect(name) {
     const scene = $("nullScene"); if (!scene) return;
-    scene.classList.remove("null-effect-inspecting","null-effect-solved","null-effect-alert");
+    scene.classList.remove("null-effect-inspecting","null-effect-solved","null-effect-alert","null-effect-watcher");
     void scene.offsetWidth;
     scene.classList.add(name);
     clearTimeout(sceneEffectTimer);
-    sceneEffectTimer = setTimeout(() => scene.classList.remove(name), name === "null-effect-alert" ? 1500 : 1050);
+    sceneEffectTimer = setTimeout(() => scene.classList.remove(name), name === "null-effect-alert" ? 1500 : name === "null-effect-watcher" ? 1900 : 1050);
   }
   function inspect(id) {
     const obj=rooms[state.room].objects.find(x=>x.id===id); if(!obj)return;
@@ -317,6 +328,7 @@
     if(id==="archive"&&!state.flags.archiveUnlocked){notify("The archive has not recognized your first decision.");return;}
     if(id==="chamber"&&!state.flags.chamberUnlocked){notify("The final chamber is still sealed. Complete your record in the archive first.");return;}
     closeInspect(); state.room=id; state.started=true; state.player={x:2,y:3}; save(); renderRoom();
+    if (watcherStage() >= 2) sceneEffect("null-effect-watcher");
     notify(id==="threshold"?"You return to the Threshold.":"The building shifts around you.");
     window.scrollTo({top:ROOT.offsetTop,behavior:"smooth"});
   }
