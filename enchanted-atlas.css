@@ -92,3 +92,31 @@
 .atlas-discovery-panel small{display:block;margin-top:12px;color:#f0d59c;font-size:.68rem;font-weight:900;letter-spacing:.08em}
 @media(max-width:600px){.atlas-game-wrap{padding:10px;border-radius:18px}.atlas-game-heading{align-items:flex-start;flex-direction:column}.atlas-game-heading strong{font-size:1.2rem}.atlas-game-bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px}.atlas-dpad{grid-row:span 2}.atlas-dpad button{width:48px;height:42px}.atlas-interact{width:100%;align-self:center;padding:12px 8px;font-size:.78rem}.atlas-control-hint{grid-column:2;text-align:center;font-size:.6rem}.atlas-game-prompt{font-size:.68rem;left:7px;bottom:7px;padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){.atlas-game-wrap *{scroll-behavior:auto!important;transition:none!important}}
+
+/* THE FAIRYWILDS · Realm exploration presentation */
+.atlas-realm-screen{padding:clamp(14px,3vw,28px);margin:0 0 24px;border:1px solid rgba(203,242,190,.2);border-radius:25px;background:radial-gradient(ellipse at 50% 0%,rgba(111,190,130,.18),transparent 42%),linear-gradient(155deg,rgba(19,57,48,.96),rgba(17,42,48,.97));box-shadow:0 20px 55px rgba(0,0,0,.22)}
+.atlas-realm-screen[hidden]{display:none!important}
+.atlas-realm-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;margin-bottom:16px}
+.atlas-realm-top>div>span{font-size:.62rem;font-weight:900;letter-spacing:.18em;color:#b9e7ae}
+.atlas-realm-top h2{margin:5px 0 3px;font-family:Georgia,serif;font-size:clamp(1.65rem,4vw,2.6rem);color:#f3f6d9}
+.atlas-realm-top p{margin:0;color:#c6d9c2;font-size:.82rem}
+.atlas-realm-progress{white-space:nowrap;padding:9px 12px;border:1px solid rgba(223,245,181,.28);border-radius:999px;color:#f0e4a8;font-size:.72rem;font-weight:900}
+.atlas-realm-story{margin:12px 0 16px;padding:13px 16px;border-left:3px solid #b5d99b;border-radius:0 13px 13px 0;background:rgba(223,244,202,.07)}
+.atlas-realm-story strong{font-family:Georgia,serif;color:#f1e9bf;font-size:1rem}
+.atlas-realm-story p{margin:5px 0 0;color:#d0dfc8;font-size:.84rem;line-height:1.55}
+.atlas-realm-canvas-wrap{position:relative;overflow:hidden;border:1px solid rgba(207,241,191,.25);border-radius:19px;background:#173e3d;box-shadow:inset 0 0 45px rgba(190,255,185,.08)}
+#fairyCanvas{display:block;width:100%;height:auto;aspect-ratio:12/7;touch-action:pan-y}
+.atlas-realm-screen .atlas-game-bottom{margin-top:13px}
+.atlas-realm-screen .atlas-dpad button{border-color:rgba(207,239,186,.3);background:rgba(210,242,197,.09)}
+.atlas-realm-screen .atlas-interact{background:linear-gradient(135deg,#f1edb2,#b7e0a6 55%,#92d7c6);border-color:#e8f2c1}
+.atlas-realm-footer{display:flex;justify-content:space-between;gap:12px;margin-top:17px;padding-top:12px;border-top:1px solid rgba(215,241,200,.14);color:#b9d6b5;font-size:.63rem;font-weight:900;letter-spacing:.12em}
+.atlas-realm-footer b{color:#f2e5a8}
+@media(max-width:650px){
+ .atlas-realm-screen{padding:11px;border-radius:18px}
+ .atlas-realm-top{grid-template-columns:1fr auto;gap:10px}
+ .atlas-realm-top>.atlas-secondary{grid-column:1/-1;justify-self:start}
+ .atlas-realm-top>div{grid-column:1;grid-row:2}
+ .atlas-realm-progress{grid-column:2;grid-row:2}
+ .atlas-realm-story{padding:11px 12px}
+ .atlas-realm-footer{flex-direction:column;gap:6px;font-size:.57rem}
+}
