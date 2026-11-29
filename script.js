@@ -1038,11 +1038,11 @@ function renderReactionRound(message) {
   $("reactionProgressFill").style.width = `${((reactionLevel - 1) * 3 + reactionRound) / 30 * 100}%`;
   const targetDisplay = $("reactionTarget");
   targetDisplay.textContent = reactionTarget.name;
-  targetDisplay.style.backgroundColor = reactionTarget.hex;
-  targetDisplay.style.color = ["YELLOW", "WHITE"].includes(reactionTarget.name) ? "#20232b" : "#ffffff";
-  targetDisplay.style.border = `3px solid ${reactionTarget.border || reactionTarget.hex}`;
-  targetDisplay.style.boxShadow = "0 7px 20px #0003, inset 0 0 0 1px #ffffff40";
-  targetDisplay.style.textShadow = ["YELLOW", "WHITE"].includes(reactionTarget.name) ? "none" : "0 1px 3px #0008";
+  targetDisplay.style.removeProperty("background-color");
+  targetDisplay.style.removeProperty("border");
+  targetDisplay.style.removeProperty("box-shadow");
+  targetDisplay.style.removeProperty("text-shadow");
+  targetDisplay.style.color = "var(--text, #fff)";
   board.innerHTML = choices.map((color, index) =>
     `<button type="button" class="color-reaction-tile" data-color="${color.name}" aria-label="Tap ${color.name}" style="--tile-color:${color.hex};--tile-border:${color.border || color.hex}"><span>${color.name}</span></button>`
   ).join("");
