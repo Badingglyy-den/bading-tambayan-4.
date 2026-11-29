@@ -1,0 +1,148 @@
+(() => {
+  "use strict";
+  const ROOT = document.getElementById("nullWorld");
+  if (!ROOT || ROOT.dataset.ready === "1") return;
+  ROOT.dataset.ready = "1";
+
+  const SAVE_KEY = "bt_null_world_v1";
+  const fresh = () => ({
+    version: 1, room: "threshold", items: [], inspected: [], opened: [],
+    clues: [], flags: { mallUnlocked: false, securityUnlocked: false },
+    player: { x: 2, y: 3 }, started: false
+  });
+  const readSave = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+      return data && data.version === 1 ? { ...fresh(), ...data, flags: { ...fresh().flags, ...(data.flags || {}) } } : fresh();
+    } catch (_) { return fresh(); }
+  };
+  let state = readSave();
+  let activeObject = null;
+  let moveTimer = null;
+  const $ = id => ROOT.querySelector("#" + id);
+  const rooms = {
+    threshold: {
+      title: "THE THRESHOLD", subtitle: "A place between places",
+      description: "The elevator has no floor indicator. Dust covers the directory, except for one freshly disturbed line.",
+      exits: [{ label: "THE EMPTY MALL", room: "mall", x: 4, y: 2, condition: () => true }],
+      objects: [
+        { id:"directory", name:"Damaged directory", type:"DOCUMENT", x:1,y:1, icon:"▤", detail:"A directory lists five locations. Four names have been scratched away. The remaining entry reads: MALL — LEVEL 0.", clue:"The mall is the first surviving location." },
+        { id:"monitor", name:"Dead security monitor", type:"DEVICE", x:4,y:1, icon:"▣", detail:"The monitor is black. A faint reflection shows a tall figure standing behind you. When you turn around, the corridor is empty.", clue:"A reflection recorded something the room itself did not contain." },
+        { id:"elevator", name:"Elevator panel", type:"MECHANISM", x:2,y:2, icon:"▦", detail:"The floor buttons have been removed. One narrow slot is labelled RETURN. It is sealed shut.", clue:"The elevator is not operational yet." }
+      ]
+    },
+    mall: {
+      title:"THE EMPTY MALL", subtitle:"Investigation 01 · The missing record",
+      description:"A shopping mall sealed in darkness. Emergency lights still pulse, though the building has no power. Something has moved the furniture since the last time you were here.",
+      exits:[{label:"RETURN TO THE THRESHOLD",room:"threshold",x:0,y:3}],
+      objects:[
+        {id:"security-photo",name:"Security photograph",type:"EVIDENCE",x:1,y:1,icon:"▧",detail:"A grainy photograph shows the mall corridor at 03:17. Every storefront is dark. At the far end, a person-shaped absence interrupts the light.",clue:"The first recorded anomaly appears at 03:17."},
+        {id:"incident-log",name:"Incident log",type:"DOCUMENT",x:3,y:1,icon:"▤",detail:"Night shift entry: 'No visitors after closing.' A second line has been written in different ink: 'Do not count the person in the reflection.'",clue:"The night shift knew about the reflection."},
+        {id:"keycard",name:"Cracked keycard",type:"ITEM",x:4,y:3,icon:"▰",detail:"A security keycard with the label OFFICE B. Its magnetic strip is damaged but still readable.",item:"Security keycard"},
+        {id:"wall-clock",name:"Stopped wall clock",type:"MECHANISM",x:2,y:2,icon:"◷",detail:"The clock is stopped at 03:17. Its minute hand is loose. The time matches the security photograph.",clue:"03:17 is a recurring time, not a coincidence."},
+        {id:"security-door",name:"Security office door",type:"LOCKED",x:5,y:2,icon:"▣",detail:"A card reader flashes amber. It needs a security keycard.",requires:"Security keycard",opens:"securityUnlocked"}
+      ]
+    },
+    security: {
+      title:"SECURITY OFFICE", subtitle:"The first room remembers you",
+      description:"The security office smells of wet paper and overheated wiring. The monitor wall is active now. One screen displays this room from an angle that should not exist.",
+      exits:[{label:"BACK TO THE MALL",room:"mall",x:5,y:2}],
+      objects:[
+        {id:"tape-17",name:"Audio log #17",type:"RECORDING",x:1,y:1,icon:"▣",detail:"A voice whispers: 'If the photograph changes, leave the building. If the figure is facing the camera, it has already seen you.' Then three knocks. Then silence.",clue:"The Watcher is linked to photographs and surveillance."},
+        {id:"visitor-register",name:"Visitor register",type:"DOCUMENT",x:3,y:1,icon:"▤",detail:"The register lists zero visitors on the night of the incident. A torn carbon copy underneath shows one additional entry: YOUR NAME — ARRIVAL TIME: NOT RECORDED.",clue:"The player appears in a record that predates their arrival."},
+        {id:"camera-feed",name:"Camera feed 04",type:"ANOMALY",x:4,y:3,icon:"▥",detail:"The feed shows the Threshold. The elevator doors open. A silhouette stands inside, facing the wall. The feed timestamp is tomorrow.",clue:"The Threshold and mall surveillance are connected across time."}
+      ]
+    }
+  };
+
+  const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+    renderStatus();
+  }
+  function notify(message) { const el=$("nullToast"); if(!el)return; el.textContent=message; el.classList.add("show"); clearTimeout(notify.timer); notify.timer=setTimeout(()=>el.classList.remove("show"),2400); }
+  function renderStatus() {
+    $("nullItemCount").textContent = state.items.length;
+    $("nullClueCount").textContent = state.clues.length;
+    $("nullRoomStatus").textContent = state.room === "threshold" ? "SIGNAL UNSTABLE" : "INVESTIGATION ACTIVE";
+    $("nullInventoryList").innerHTML = state.items.length ? state.items.map(x=>'<span class="null-inventory-chip">'+escapeHTML(x)+'</span>').join("") : '<span class="null-empty">No collected items</span>';
+    $("nullClueList").innerHTML = state.clues.length ? state.clues.map(x=>'<li>'+escapeHTML(x)+'</li>').join("") : '<li>No evidence recorded yet.</li>';
+    $("nullContinue").hidden = !state.started;
+    $("nullNewGame").textContent = state.started ? "RESET INVESTIGATION" : "BEGIN INVESTIGATION";
+  }
+  function objectMarkup(obj) {
+    const found = state.inspected.includes(obj.id) || state.items.includes(obj.item);
+    const locked = obj.requires && !state.items.includes(obj.requires);
+    return '<button type="button" class="null-object '+(found?'is-inspected':'')+(locked?' is-locked':'')+'" data-object="'+obj.id+'" style="--obj-x:'+obj.x+';--obj-y:'+obj.y+'" aria-label="Inspect '+escapeHTML(obj.name)+'"><span>'+obj.icon+'</span><small>'+escapeHTML(obj.name)+'</small>'+(found?'<i>✓</i>':'')+'</button>';
+  }
+  function renderRoom() {
+    const room=rooms[state.room] || rooms.threshold;
+    $("nullRoomTitle").textContent=room.title;
+    $("nullRoomSubtitle").textContent=room.subtitle;
+    $("nullRoomDescription").textContent=room.description;
+    $("nullScene").className="null-scene null-scene-"+state.room;
+    $("nullScene").innerHTML =
+      '<div class="null-scene-grid" aria-hidden="true"></div>'+
+      '<div class="null-scene-label null-label-a">CAM 0'+(state.room==="threshold"?"1":"4")+'</div>'+
+      '<div class="null-scene-label null-label-b">NO SIGNAL</div>'+
+      '<div class="null-player" aria-label="Your position" style="--player-x:'+state.player.x+';--player-y:'+state.player.y+'"><span></span></div>'+
+      room.objects.map(objectMarkup).join("")+
+      room.exits.map(exit=>'<button type="button" class="null-exit" data-room="'+exit.room+'" style="--exit-x:'+exit.x+';--exit-y:'+exit.y+'">'+escapeHTML(exit.label)+' <b>↗</b></button>').join("")+
+      '<div class="null-scene-vignette" aria-hidden="true"></div>';
+    $("nullRoomMap").innerHTML=Object.keys(rooms).filter(id=>id!=="security" || state.flags.securityUnlocked).map(id=>'<button type="button" data-map-room="'+id+'" class="'+(state.room===id?'active':'')+'" '+(id==="security"&&!state.flags.securityUnlocked?'disabled':'')+'>'+escapeHTML(rooms[id].title)+'</button>').join("");
+    renderStatus();
+  }
+  function inspect(id) {
+    const obj=rooms[state.room].objects.find(x=>x.id===id); if(!obj)return;
+    activeObject=obj;
+    $("nullInspectType").textContent=obj.type;
+    $("nullInspectTitle").textContent=obj.name;
+    $("nullInspectDescription").textContent=obj.detail;
+    $("nullInspectClue").textContent=state.inspected.includes(id)?"Already recorded in your journal.": "Inspect carefully. Important details may be added to your case notes.";
+    $("nullCollectObject").hidden=!obj.item || state.items.includes(obj.item);
+    $("nullUseObject").hidden=!obj.requires || state.flags.securityUnlocked;
+    $("nullInspectDialog").hidden=false;
+    state.inspected.push(id);
+    if(obj.clue && !state.clues.includes(obj.clue)) state.clues.push(obj.clue);
+    save(); renderRoom();
+  }
+  function closeInspect(){ $("nullInspectDialog").hidden=true; activeObject=null; }
+  function changeRoom(id) {
+    if(!rooms[id])return;
+    if(id==="security"&&!state.flags.securityUnlocked){notify("The security office is still locked.");return;}
+    state.room=id; state.started=true; state.player={x:2,y:3}; save(); renderRoom();
+    notify(id==="threshold"?"You return to the Threshold.":"The building shifts around you.");
+    window.scrollTo({top:ROOT.offsetTop,behavior:"smooth"});
+  }
+  ROOT.addEventListener("click",event=>{
+    const obj=event.target.closest("[data-object]"); if(obj){inspect(obj.dataset.object);return;}
+    const exit=event.target.closest("[data-room]"); if(exit){changeRoom(exit.dataset.room);return;}
+    const map=event.target.closest("[data-map-room]"); if(map){changeRoom(map.dataset.mapRoom);return;}
+    if(event.target.closest("#nullCollectObject")&&activeObject?.item){
+      if(!state.items.includes(activeObject.item))state.items.push(activeObject.item);
+      notify(activeObject.item+" added to inventory."); closeInspect(); save(); renderRoom(); return;
+    }
+    if(event.target.closest("#nullUseObject")&&activeObject?.requires){
+      if(state.items.includes(activeObject.requires)){state.flags.securityUnlocked=true;notify("Security office unlocked.");closeInspect();save();renderRoom();}
+      else notify("You need the correct item.");
+      return;
+    }
+    if(event.target.closest("#nullCloseInspect")||event.target.id==="nullInspectDialog")closeInspect();
+    if(event.target.closest("#nullNewGame")){
+      if(state.started&&!window.confirm("Reset The Null investigation? Your collected evidence and room progress will be erased."))return;
+      state=fresh(); save(); renderRoom(); $("nullLanding").hidden=false; $("nullGame").hidden=true; return;
+    }
+    if(event.target.closest("#nullStart")||event.target.closest("#nullContinue")){
+      state.started=true; save(); $("nullLanding").hidden=true; $("nullGame").hidden=false; renderRoom(); return;
+    }
+    if(event.target.closest("#nullBackToTitle")){$("nullLanding").hidden=false;$("nullGame").hidden=true;return;}
+  });
+  ROOT.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&!$("nullInspectDialog").hidden)closeInspect();
+  });
+  $("nullInspectDialog").hidden=true;
+  $("nullGame").hidden=true;
+  if(state.started){$("nullLanding").hidden=false;$("nullContinue").hidden=false;}
+  renderStatus();
+  if(state.started)renderRoom();
+})();
