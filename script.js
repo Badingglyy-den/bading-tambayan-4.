@@ -994,42 +994,96 @@ $("guessBtn").onclick = () => {
   }
 };
 
-$("reactionBtn").onclick = () => {
-  if (reactionMode === "waiting") {
-    clearTimeout(reactionTimer);
-    reactionMode = "idle";
-
-    $("reactionBtn").textContent = "Start reaction test";
-    $("reactionResult").textContent = "Too early! Hala, excited?";
-
+// COLOR REACTION: ten progressive levels, unlocking one color at a time.
+const reactionPalette = [
+  { name: "RED", hex: "#ef5350" },
+  { name: "BLUE", hex: "#4285f4" },
+  { name: "YELLOW", hex: "#f4c542" },
+  { name: "GREEN", hex: "#35b86b" },
+  { name: "PURPLE", hex: "#9b65d6" },
+  { name: "ORANGE", hex: "#f28b35" },
+  { name: "PINK", hex: "#ec78ad" },
+  { name: "CYAN", hex: "#31b8c7" },
+  { name: "WHITE", hex: "#f4f5f7", border: "#9aa3b2" },
+  { name: "BLACK", hex: "#252936", border: "#687083" }
+];
+let reactionLevel = 1;
+let reactionRound = 0;
+let reactionLocked = false;
+let reactionTarget = null;
+const reactionCard = $("reactionBtn").closest(".game-card");
+reactionCard.innerHTML = `
+  <div class="game-emoji">🎨</div>
+  <h3>Color Reaction Test</h3>
+  <p>Ten levels. One new color unlocked at every level. Read the color name, then tap its matching tile.</p>
+  <div class="color-reaction-progress" aria-live="polite">
+    <strong id="reactionLevelLabel">LEVEL 1 / 10</strong>
+    <span id="reactionRoundLabel">ROUND 1 / 3</span>
+    <div class="color-reaction-track"><i id="reactionProgressFill"></i></div>
+  </div>
+  <p class="color-reaction-instruction" id="reactionPrompt">TAP THE COLOR</p>
+  <div class="color-reaction-target" id="reactionTarget">RED</div>
+  <div class="color-reaction-board" id="reactionBoard" aria-label="Color choices"></div>
+  <p class="game-result" id="reactionResult" aria-live="polite">Level 1 begins with one color. Ready?</p>
+  <button class="small-btn" id="reactionStart">Start Color Test</button>
+`;
+function renderReactionRound(message) {
+  reactionLocked = false;
+  const unlocked = reactionPalette.slice(0, reactionLevel);
+  reactionTarget = unlocked[Math.floor(Math.random() * unlocked.length)];
+  const board = $("reactionBoard");
+  const choices = [...unlocked].sort(() => Math.random() - 0.5);
+  $("reactionLevelLabel").textContent = `LEVEL ${reactionLevel} / 10`;
+  $("reactionRoundLabel").textContent = `ROUND ${reactionRound + 1} / 3`;
+  $("reactionProgressFill").style.width = `${((reactionLevel - 1) * 3 + reactionRound) / 30 * 100}%`;
+  $("reactionTarget").textContent = reactionTarget.name;
+  board.innerHTML = choices.map((color, index) =>
+    `<button type="button" class="color-reaction-tile" data-color="${color.name}" aria-label="Tap ${color.name}" style="--tile-color:${color.hex};--tile-border:${color.border || color.hex}"><span>${color.name}</span></button>`
+  ).join("");
+  $("reactionResult").textContent = message || "Find the matching color tile!";
+}
+function startReactionTest() {
+  reactionLevel = 1;
+  reactionRound = 0;
+  $("reactionStart").hidden = true;
+  renderReactionRound("Find the color named above. Three correct taps clear each level.");
+}
+$("reactionStart").addEventListener("click", startReactionTest);
+$("reactionBoard").addEventListener("click", event => {
+  const tile = event.target.closest("[data-color]");
+  if (!tile || reactionLocked) return;
+  reactionLocked = true;
+  if (tile.dataset.color !== reactionTarget.name) {
+    $("reactionResult").textContent = `Not quite! The target was ${reactionTarget.name}. Try this round again.`;
+    tile.classList.add("color-reaction-wrong");
+    window.setTimeout(() => {
+      tile.classList.remove("color-reaction-wrong");
+      renderReactionRound("New target! Take another look.");
+    }, 650);
     return;
   }
-
-  if (reactionMode === "ready") {
-    const ms = Date.now() - reactionStart;
-
-    reactionMode = "idle";
-    $("reactionBtn").textContent = "Start reaction test";
-    $("reactionResult").textContent =
-      `${ms} ms! ${ms < 300 ? "Ang bilis!" : "Not bad, sis."}`;
-
+  tile.classList.add("color-reaction-correct");
+  reactionRound++;
+  if (reactionRound >= 3 && reactionLevel >= 10) {
+    $("reactionProgressFill").style.width = "100%";
+    $("reactionLevelLabel").textContent = "ALL 10 LEVELS CLEARED";
+    $("reactionRoundLabel").textContent = "30 / 30";
+    $("reactionTarget").textContent = "PERFECT!";
+    $("reactionBoard").innerHTML = "";
+    $("reactionResult").textContent = "You mastered all ten colors! +XP";
+    $("reactionStart").textContent = "Play Again";
+    $("reactionStart").hidden = false;
     played();
     return;
   }
-
-  reactionMode = "waiting";
-  $("reactionBtn").textContent = "Wait for green...";
-  $("reactionResult").textContent = "Don't tap yet!";
-  $("reactionBtn").style.background = "#e5a0a0";
-
-  reactionTimer = setTimeout(() => {
-    reactionMode = "ready";
-    reactionStart = Date.now();
-
-    $("reactionBtn").textContent = "TAP NOW!";
-    $("reactionBtn").style.background = "#75d7a0";
-  }, 1000 + Math.random() * 2500);
-};
+  if (reactionRound >= 3) {
+    reactionLevel++;
+    reactionRound = 0;
+    window.setTimeout(() => renderReactionRound(`Level ${reactionLevel} unlocked! ${reactionPalette[reactionLevel - 1].name} joins the color set.`), 500);
+  } else {
+    window.setTimeout(() => renderReactionRound("Correct! Next color…"), 450);
+  }
+});
 
 function setupMemory() {
   const icons = [
