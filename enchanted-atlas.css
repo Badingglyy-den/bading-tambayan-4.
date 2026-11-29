@@ -381,3 +381,38 @@
 .atlas-trial-feedback{min-height:34px;padding-top:11px;color:#e9d7a5;font-size:12px;font-weight:800;line-height:1.5}
 .atlas-trial-reward{display:block;padding:12px;border-radius:12px;background:rgba(84,155,127,.2);color:#baffdf;font-weight:900;text-align:center}
 @media(max-width:650px){.atlas-realm-trials{padding:13px}.atlas-realm-trials-head{align-items:flex-start;flex-direction:column}.atlas-trial-grid{grid-template-columns:1fr}.atlas-trial-play{padding:12px}}
+
+
+/* PHASE · THE FORGOTTEN CHAMBERS — hidden-room exploration and guardian puzzle styling */
+.atlas-secret-chambers{position:relative;overflow:hidden;margin:22px auto;padding:clamp(15px,2.4vw,25px);width:min(1180px,calc(100% - 28px));border:1px solid rgba(207,181,255,.28);border-radius:24px;background:radial-gradient(ellipse at 12% 0%,rgba(111,75,159,.28),transparent 45%),radial-gradient(ellipse at 95% 100%,rgba(40,124,139,.2),transparent 42%),linear-gradient(145deg,rgba(18,18,47,.96),rgba(13,30,48,.96));box-shadow:0 22px 65px rgba(3,5,20,.28)}
+.atlas-secret-chambers:before{content:"✧  ·  ✦      ·       ✧       ·  ✦";position:absolute;right:20px;top:14px;color:rgba(237,218,255,.2);letter-spacing:.8em;pointer-events:none}
+.atlas-secret-head{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:17px}
+.atlas-secret-head h3{margin:5px 0 7px;color:#fff1d1;font-size:clamp(20px,3vw,27px)}
+.atlas-secret-head p{max-width:690px;margin:0;color:#d0c9e5;font-size:13px;line-height:1.6}
+.atlas-secret-count{flex:none;padding:9px 12px;border:1px solid rgba(233,211,255,.22);border-radius:999px;background:rgba(100,77,139,.24);color:#f4e4b9;font-size:11px;font-weight:900}
+.atlas-secret-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.atlas-secret-card{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;padding:13px;border:1px solid rgba(205,190,239,.2);border-radius:17px;background:linear-gradient(135deg,rgba(63,53,91,.48),rgba(14,47,61,.42));transition:transform .2s,border-color .2s,background .2s}
+.atlas-secret-card.is-ready{border-color:rgba(240,211,151,.5);background:linear-gradient(135deg,rgba(101,74,105,.5),rgba(30,74,77,.46));box-shadow:inset 0 0 28px rgba(227,196,133,.07)}
+.atlas-secret-card.is-open{border-color:rgba(142,239,198,.38);background:linear-gradient(135deg,rgba(43,91,82,.46),rgba(28,55,82,.45))}
+.atlas-secret-card.is-hidden{opacity:.76}
+.atlas-secret-art{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:radial-gradient(circle,rgba(219,193,255,.22),rgba(96,74,130,.16));font-size:24px;box-shadow:inset 0 0 16px rgba(226,203,255,.12)}
+.atlas-secret-copy{display:grid;gap:4px;min-width:0}
+.atlas-secret-copy strong{color:#fff;font-size:13px;line-height:1.3}
+.atlas-secret-copy small{color:#c9c1df;font-size:10px}
+.atlas-secret-copy span{color:#e8d39f;font-size:9px;font-weight:900;letter-spacing:.055em}
+.atlas-secret-card.is-open .atlas-secret-copy span{color:#a9f2d0}
+.atlas-secret-card button{grid-column:1/-1;width:100%;min-height:39px}
+.atlas-secret-play{margin-top:16px;padding:clamp(13px,2.4vw,20px);border:1px solid rgba(227,205,255,.32);border-radius:19px;background:radial-gradient(ellipse at 50% 0%,rgba(127,93,172,.22),transparent 65%),linear-gradient(145deg,rgba(10,17,39,.94),rgba(14,44,57,.94));box-shadow:inset 0 0 35px rgba(169,143,220,.08)}
+.atlas-secret-play-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.atlas-secret-play-head>div{display:grid;gap:5px}
+.atlas-secret-play-head small{color:#d9c2ff;font-size:9px;font-weight:900;letter-spacing:.14em}
+.atlas-secret-play-head strong{color:#fff0c9;font-size:clamp(16px,2.4vw,21px)}
+.atlas-secret-story{color:#d6d2e7}
+.atlas-secret-play>p{color:#d5cee7;font-size:13px;line-height:1.6}
+.atlas-secret-stage{margin:14px 0 10px;padding:12px 14px;border-left:3px solid #c7a9ff;border-radius:8px;background:rgba(120,91,164,.18);color:#f5e8c7;font-size:11px;font-weight:950;letter-spacing:.09em}
+.atlas-secret-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.atlas-secret-choice{min-height:70px;padding:12px;border:1px solid rgba(205,190,239,.28);border-radius:13px;background:linear-gradient(145deg,rgba(91,72,129,.34),rgba(20,66,78,.38));color:#fff;text-align:left;font-size:12px;font-weight:750;line-height:1.45;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.atlas-secret-choice:hover,.atlas-secret-choice:focus-visible{transform:translateY(-2px);border-color:rgba(255,226,167,.72);background:rgba(112,88,151,.48);outline:none}
+.atlas-secret-feedback{min-height:38px;padding-top:12px;color:#e8d5a5;font-size:12px;font-weight:750;line-height:1.55}
+.atlas-secret-complete{display:block;padding:18px;border:1px solid rgba(153,244,202,.36);border-radius:14px;background:radial-gradient(ellipse at center,rgba(98,196,152,.22),rgba(36,88,82,.12));color:#c5ffe1;text-align:center;font-weight:950;letter-spacing:.12em;box-shadow:0 0 28px rgba(123,241,187,.12)}
+@media(max-width:700px){.atlas-secret-chambers{width:calc(100% - 20px);padding:14px;border-radius:19px}.atlas-secret-head{align-items:flex-start;flex-direction:column}.atlas-secret-grid{grid-template-columns:1fr}.atlas-secret-choices{grid-template-columns:1fr}.atlas-secret-choice{min-height:48px}.atlas-secret-play-head{align-items:flex-start}.atlas-secret-play-head .atlas-secondary{flex:none}}
