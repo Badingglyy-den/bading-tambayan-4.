@@ -162,7 +162,7 @@
     if (!m) return;
     const avatar = $("ownerProfileAvatar");
     avatar.innerHTML = "";
-    if (m.avatar && /^https?:\\/\\//i.test(m.avatar)) {
+    if (m.avatar && (m.avatar.startsWith("https://") || m.avatar.startsWith("http://"))) {
       const img = document.createElement("img");
       img.src = m.avatar;
       img.alt = "";
