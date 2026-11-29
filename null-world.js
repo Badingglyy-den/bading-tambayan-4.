@@ -22,6 +22,11 @@
   let activeObject = null;
   let moveTimer = null;
   const $ = id => ROOT.querySelector("#" + id);
+  function closeInspect() {
+    const dialog = $("nullInspectDialog");
+    if (dialog) dialog.hidden = true;
+    activeObject = null;
+  }
   const rooms = {
     threshold: {
       title: "THE THRESHOLD", subtitle: "A place between places",
