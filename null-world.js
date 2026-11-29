@@ -7,7 +7,7 @@
   const SAVE_KEY = "bt_null_world_v1";
   const fresh = () => ({
     version: 1, room: "threshold", items: [], inspected: [], opened: [],
-    clues: [], flags: { mallUnlocked: false, securityUnlocked: false, watcherSeen: false, watcherAlerted: false, selectedFeed: "", selectedFrequency: 0, surveillanceSolved: false, audioSolved: false, serviceUnlocked: false, panelSolved: false, panelAttempts: 0, mirrorUnlocked: false, ending: "" },
+    clues: [], flags: { mallUnlocked: false, securityUnlocked: false, watcherSeen: false, watcherAlerted: false, selectedFeed: "", selectedFrequency: 0, surveillanceSolved: false, audioSolved: false, serviceUnlocked: false, panelSolved: false, panelAttempts: 0, mirrorUnlocked: false, ending: "", archiveUnlocked: false, finalEnding: "" },
     player: { x: 2, y: 3 }, started: false
   });
   const readSave = () => {
@@ -67,11 +67,21 @@
     mirror: {
       title:"THE OUTSIDE", subtitle:"CASE 03 · A street with no sky",
       description:"Cold air moves through the doorway. Beyond it is a deserted street, wet with rain. The buildings have no windows, and the streetlights all point inward. Behind you, the service door has vanished.",
-      exits:[{label:"BACK TO THE SERVICE CORRIDOR",room:"service",x:0,y:4}],
+      exits:[{label:"BACK TO THE SERVICE CORRIDOR",room:"service",x:0,y:4},{label:"THE RECORDS ARCHIVE",room:"archive",x:6,y:4,condition:()=>state.flags.archiveUnlocked}],
       objects:[
         {id:"street-sign",name:"Street sign",type:"EVIDENCE",x:1,y:1,icon:"▤",detail:"The sign names this street after the mall. The lettering is identical to the directory inside, including the same scratched-out locations.",clue:"The outside is built from the same directory as the interior."},
         {id:"rain-puddle",name:"Rain puddle",type:"ANOMALY",x:3,y:3,icon:"◌",detail:"The puddle reflects the mall ceiling instead of the sky. A tall figure stands behind your reflection, but the street itself is empty.",clue:"The Watcher appears in reflections even where no physical space connects."},
         {id:"exit-door",name:"The final doorway",type:"DECISION",x:5,y:1,icon:"▣",detail:"A door stands alone in the street. Two handprints stain the surface: one on the inside, one on the outside. A message appears beneath them: CHOOSE WHICH SIDE REMEMBERS YOU.",puzzle:"mirror-choice",clue:"The exit offers two choices, but neither promises escape."}
+      ]
+    },
+    archive: {
+      title:"THE RECORDS ARCHIVE", subtitle:"CASE 04 · Every name has been here before",
+      description:"Rows of filing cabinets disappear into darkness. Each drawer is labelled with a date that has not happened yet. One cabinet is already open. Inside is a file bearing your name.",
+      exits:[{label:"RETURN TO THE FALSE EXIT",room:"mirror",x:0,y:4}],
+      objects:[
+        {id:"name-ledger",name:"The name ledger",type:"DOCUMENT",x:1,y:1,icon:"▤",detail:"Every page lists the same sequence of arrivals. Your name appears at the bottom of every page, followed by a different departure date. The oldest entry is dated tomorrow.",clue:"The archive records repeated versions of your arrival."},
+        {id:"empty-drawer",name:"The empty drawer",type:"ANOMALY",x:4,y:1,icon:"▣",detail:"A drawer is labelled with your name, but it contains only a warm indentation, as if a file was removed moments ago. On the back: THE WATCHER WAS THE FIRST PERSON WHO LEFT.",clue:"The Watcher may be a previous visitor who failed to escape."},
+        {id:"archive-terminal",name:"Archive terminal",type:"FINAL DECISION",x:3,y:3,icon:"⌘",detail:"A terminal asks what should happen to your record. The screen offers two commands: PRESERVE the name, or ERASE it. The cursor blinks in time with the stopped clock.",puzzle:"archive-choice",clue:"Your final decision will determine what remains of you in The Null."}
       ]
     }
   };
@@ -85,7 +95,7 @@
   function renderStatus() {
     $("nullItemCount").textContent = state.items.length;
     $("nullClueCount").textContent = state.clues.length;
-    $("nullRoomStatus").textContent = state.flags.ending ? "ENDING RECORDED" : state.room === "threshold" ? "SIGNAL UNSTABLE" : "INVESTIGATION ACTIVE";
+    $("nullRoomStatus").textContent = state.flags.finalEnding ? "FINAL RECORD SEALED" : state.flags.ending ? "ENDING PATH CHOSEN" : state.room === "threshold" ? "SIGNAL UNSTABLE" : "INVESTIGATION ACTIVE";
     $("nullInventoryList").innerHTML = state.items.length ? state.items.map(x=>'<span class="null-inventory-chip">'+escapeHTML(x)+'</span>').join("") : '<span class="null-empty">No collected items</span>';
     $("nullClueList").innerHTML = state.clues.length ? state.clues.map(x=>'<li>'+escapeHTML(x)+'</li>').join("") : '<li>No evidence recorded yet.</li>';
     if ($("nullEvidenceBoard")) $("nullEvidenceBoard").innerHTML = renderEvidenceBoard();
@@ -108,6 +118,7 @@
     return '<button type="button" class="null-object '+(found?'is-inspected':'')+(locked?' is-locked':'')+'" data-object="'+obj.id+'" style="--obj-x:'+obj.x+';--obj-y:'+obj.y+'" aria-label="Inspect '+escapeHTML(obj.name)+'"><span>'+obj.icon+'</span><small>'+escapeHTML(obj.name)+'</small>'+(found?'<i>✓</i>':'')+'</button>';
   }
   function watcherStage() {
+    if (state.flags.finalEnding) return 7;
     if (state.flags.ending) return 6;
     if (state.flags.panelSolved) return 5;
     if (state.flags.caseSolved) return 4;
@@ -123,9 +134,9 @@
       threshold: stage >= 3 ? "null-watcher-near" : "",
       mall: stage >= 2 ? "null-watcher-mall" : "",
       security: stage >= 3 ? "null-watcher-close" : "",
-      service: stage >= 5 ? "null-watcher-corridor" : "", mirror: "null-watcher-mirror"
+      service: stage >= 5 ? "null-watcher-corridor" : "", mirror: "null-watcher-mirror", archive: "null-watcher-archive"
     };
-    const message = stage === 6 ? (state.flags.ending==="refuse"?"YOU BROKE THE WRONG MIRROR":"YOU LET IT IN") : stage === 5 ? "THE EXIT IS NOT FOR YOU" : stage === 4 ? "IT KNOWS YOU SOLVED IT" : stage === 3 ? "SUBJECT OUT OF FRAME" : stage === 2 ? "MOTION DETECTED" : "UNIDENTIFIED SHAPE";
+    const message = stage === 7 ? "THE FILE IS STILL OPEN" : stage === 6 ? (state.flags.ending==="refuse"?"YOU BROKE THE WRONG MIRROR":"YOU LET IT IN") : stage === 5 ? "THE EXIT IS NOT FOR YOU" : stage === 4 ? "IT KNOWS YOU SOLVED IT" : stage === 3 ? "SUBJECT OUT OF FRAME" : stage === 2 ? "MOTION DETECTED" : "UNIDENTIFIED SHAPE";
     return '<div class="null-watcher null-watcher-stage-' + stage + ' ' + positions[state.room] + '" aria-label="The Watcher is present"><span></span><i></i><b>' + message + '</b></div>';
   }
   function renderRoom() {
@@ -141,9 +152,9 @@
       '<div class="null-player" aria-label="Your position" style="--player-x:'+state.player.x+';--player-y:'+state.player.y+'"><span></span></div>'+
       watcherMarkup()+
       room.objects.map(objectMarkup).join("")+
-      room.exits.map(exit=>'<button type="button" class="null-exit" data-room="'+exit.room+'" style="--exit-x:'+exit.x+';--exit-y:'+exit.y+'">'+escapeHTML(exit.label)+' <b>↗</b></button>').join("")+
+      room.exits.filter(exit=>!exit.condition||exit.condition()).map(exit=>'<button type="button" class="null-exit" data-room="'+exit.room+'" style="--exit-x:'+exit.x+';--exit-y:'+exit.y+'">'+escapeHTML(exit.label)+' <b>↗</b></button>').join("")+
       '<div class="null-scene-vignette" aria-hidden="true"></div>';
-    $("nullRoomMap").innerHTML=Object.keys(rooms).filter(id=>(id!=="security" || state.flags.securityUnlocked) && (id!=="service" || state.flags.serviceUnlocked) && (id!=="mirror" || state.flags.panelSolved)).map(id=>'<button type="button" data-map-room="'+id+'" class="'+(state.room===id?'active':'')+'" '+(id==="security"&&!state.flags.securityUnlocked?'disabled':'')+'>'+escapeHTML(rooms[id].title)+'</button>').join("");
+    $("nullRoomMap").innerHTML=Object.keys(rooms).filter(id=>(id!=="security" || state.flags.securityUnlocked) && (id!=="service" || state.flags.serviceUnlocked) && (id!=="mirror" || state.flags.panelSolved) && (id!=="archive" || state.flags.archiveUnlocked)).map(id=>'<button type="button" data-map-room="'+id+'" class="'+(state.room===id?'active':'')+'" '+(id==="security"&&!state.flags.securityUnlocked?'disabled':'')+'>'+escapeHTML(rooms[id].title)+'</button>').join("");
     renderStatus();
   }
   function inspect(id) {
@@ -154,7 +165,7 @@
     $("nullInspectDescription").textContent=obj.detail;
     $("nullInspectClue").textContent=state.inspected.includes(id)?"Already recorded in your journal.": "Inspect carefully. Important details may be added to your case notes.";
     $("nullPuzzlePanel").hidden = obj.puzzle !== "clock" || state.flags.clockSolved;
-    const servicePanel=$("nullServicePanel"); if(servicePanel){servicePanel.hidden=obj.puzzle!=="service-code"||state.flags.panelSolved;renderServicePanel();} const mirrorPanel=$("nullMirrorPanel"); if(mirrorPanel){mirrorPanel.hidden=obj.puzzle!=="mirror-choice"||!!state.flags.ending;renderMirrorPanel();}
+    const servicePanel=$("nullServicePanel"); if(servicePanel){servicePanel.hidden=obj.puzzle!=="service-code"||state.flags.panelSolved;renderServicePanel();} const mirrorPanel=$("nullMirrorPanel"); if(mirrorPanel){mirrorPanel.hidden=obj.puzzle!=="mirror-choice"||!!state.flags.ending;renderMirrorPanel();} const archivePanel=$("nullArchivePanel"); if(archivePanel){archivePanel.hidden=obj.puzzle!=="archive-choice"||!!state.flags.finalEnding;renderArchivePanel();}
     const securityPanel = $("nullSecurityPanel"); if (securityPanel) { securityPanel.hidden = id !== "camera-feed"; renderSecurityPanel(); }
     $("nullCollectObject").hidden=!obj.item || state.items.includes(obj.item);
     $("nullUseObject").hidden=!obj.requires || state.flags.securityUnlocked;
@@ -181,11 +192,13 @@
     panel.innerHTML='<div class="null-service-lock"><span>EMERGENCY EXIT · ACCESS CONTROL</span><strong>ENTER FOUR-DIGIT TIME CODE</strong><p>The display repeats: TIME IS THE WAY OUT.</p><label for="nullServiceCode">ACCESS CODE</label><input id="nullServiceCode" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" autocomplete="off"><button type="button" class="null-btn" id="nullServiceSubmit">UNLOCK EXIT</button><small>'+(state.flags.panelAttempts>=3?'The repeated time in your evidence may be the key.':'The keypad has four digits. The corridor is listening.')+'</small></div>';
   }
   function renderMirrorPanel(){const panel=$("nullMirrorPanel");if(!panel)return;panel.innerHTML='<div class="null-mirror-choice"><span>FINAL RECORD · CHOICE REQUIRED</span><h3>WHICH SIDE WILL YOU TRUST?</h3><p>The puddle ripples. Your reflection does not.</p><button type="button" class="null-btn" data-ending="refuse">BREAK THE REFLECTION</button><button type="button" class="null-btn" data-ending="follow">FOLLOW THE FIGURE</button><small>Both decisions change what the building remembers.</small></div>';}
-  function closeInspect(){ $("nullInspectDialog").hidden=true; activeObject=null; }
+  function renderArchivePanel(){const panel=$("nullArchivePanel");if(!panel)return;panel.innerHTML='<div class="null-archive-choice"><span>ARCHIVE TERMINAL · FINAL DECISION</span><h3>WHAT SHOULD THE ARCHIVE REMEMBER?</h3><p>Preserve the record and risk becoming part of its loop, or erase it and leave without your past.</p><button type="button" class="null-btn" data-final="preserve">PRESERVE MY NAME</button><button type="button" class="null-btn null-btn-secondary" data-final="erase">ERASE MY RECORD</button><small>Your first decision still shapes this outcome.</small></div>';}
   function changeRoom(id) {
     if(!rooms[id])return;
     if(id==="security"&&!state.flags.securityUnlocked){notify("The security office is still locked.");return;}
     if(id==="service"&&!state.flags.serviceUnlocked){notify("The service corridor remains sealed. Decode Tape 17 first.");return;}
+    if(id==="mirror"&&!state.flags.panelSolved){notify("The emergency exit is still sealed.");return;}
+    if(id==="archive"&&!state.flags.archiveUnlocked){notify("The archive has not recognized your first decision.");return;}
     state.room=id; state.started=true; state.player={x:2,y:3}; save(); renderRoom();
     notify(id==="threshold"?"You return to the Threshold.":"The building shifts around you.");
     window.scrollTo({top:ROOT.offsetTop,behavior:"smooth"});
@@ -220,6 +233,7 @@
     const frequency=event.target.closest("[data-frequency]"); if(frequency){state.flags.selectedFrequency=Number(frequency.dataset.frequency);renderSecurityPanel();return;}
     if(event.target.closest("[data-tune-audio]")){if(!state.flags.clockSolved){notify("The signal needs the corrected 03:17 clock reference.");return;}if(state.flags.selectedFeed!=="04"){notify("Cross-reference the Threshold recording first.");return;}if(state.flags.selectedFrequency===317){state.flags.audioSolved=true;const c="Tape 17 decoded: “Do not let it see the exit.” The voice is recorded after the tape ends.";if(!state.clues.includes(c))state.clues.push(c);notify("Signal decoded. A second voice answers from the room.");save();renderSecurityPanel();}else notify("The frequency is wrong. The signal fractures into static.");return;}
     const endingChoice=event.target.closest("[data-ending]"); if(endingChoice){state.flags.ending=endingChoice.dataset.ending;const clue=state.flags.ending==="refuse"?"ENDING PATH: You shattered the reflection. The street folded back into the mall, but the Watcher lost your outline.":"ENDING PATH: You followed the figure. It opened a door into the Threshold, where your name was already waiting.";if(!state.clues.includes(clue))state.clues.push(clue);notify(state.flags.ending==="refuse"?"The street fractures. You are back inside.":"The figure turns. For the first time, it has a face.");save();renderMirrorPanel();renderRoom();return;}
+    const finalChoice=event.target.closest("[data-final]"); if(finalChoice){const choice=finalChoice.dataset.final;const first=state.flags.ending;state.flags.finalEnding=first+"-"+choice;const outcomes={"refuse-preserve":"You broke the reflection and preserved your name. The loop releases its hold, but the Watcher remains outside the glass.","refuse-erase":"You broke the reflection and erased your record. The street forgets you; the Watcher loses the only trail it could follow.","follow-preserve":"You followed the figure and preserved your name. The archive assigns you a new file: WATCHER — CURRENT OCCUPANT.","follow-erase":"You followed the figure and erased your record. The archive closes around an empty name. The loop continues without knowing who it holds."};const clue="FINAL ENDING: "+outcomes[state.flags.finalEnding];if(!state.clues.includes(clue))state.clues.push(clue);notify("FINAL RECORD SEALED · "+choice.toUpperCase());save();renderArchivePanel();renderRoom();return;}
     if(event.target.closest("#nullServiceSubmit")){const code=($("nullServiceCode")?.value||"").replace(/\D/g,"");if(code==="0317"){state.flags.panelSolved=true;state.flags.serviceUnlocked=true;const c="CASE 02: The emergency panel accepted 0317. The exit route opens, but the corridor does not lead outside.";if(!state.clues.includes(c))state.clues.push(c);notify("ACCESS GRANTED. Something is waiting beyond the door.");save();renderServicePanel();renderRoom();}else{state.flags.panelAttempts=(state.flags.panelAttempts||0)+1;notify("ACCESS DENIED. The panel rejects the sequence.");save();renderServicePanel();}return;}
     if(event.target.closest("#nullClockSubmit")){const h=Number($("nullClockHour").value),m=Number($("nullClockMinute").value);if(h===3&&m===17){state.flags.clockSolved=true;const c="The clock mechanism confirms 03:17 was manually set, not a power failure.";if(!state.clues.includes(c))state.clues.push(c);notify("The clock locks into place. Something clicks behind the wall.");save();$("nullPuzzlePanel").hidden=true;}else notify("The hands resist. Check the photograph and incident log.");return;}
     const evidenceChoice = event.target.closest("[data-evidence]"); if(evidenceChoice){const id=evidenceChoice.dataset.evidence;state.opened=state.opened.includes(id)?state.opened.filter(x=>x!==id):state.opened.concat(id);save();return;}
@@ -240,6 +254,7 @@
   $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullSecurityPanel\" class=\"null-security-panel\" hidden></div>");
   $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullServicePanel\" class=\"null-service-panel\" hidden></div>");
   $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullMirrorPanel\" class=\"null-mirror-panel\" hidden></div>");
+  $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullArchivePanel\" class=\"null-archive-panel\" hidden></div>");
   $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullPuzzlePanel\" class=\"null-puzzle-panel\" hidden><strong>RECONSTRUCT THE CLOCK</strong><p>The photograph and stopped mechanism show the same time. Restore the hands.</p><div class=\"null-clock-inputs\"><label>HOUR<select id=\"nullClockHour\"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>MINUTE<select id=\"nullClockMinute\"><option>00</option><option>05</option><option>10</option><option>15</option><option selected>17</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option></select></label></div><button type=\"button\" class=\"null-btn\" id=\"nullClockSubmit\">Set the clock</button></div>");
   $("nullInspectDialog").hidden=true;
   $("nullGame").hidden=true;
