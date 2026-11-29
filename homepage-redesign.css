@@ -5988,3 +5988,55 @@ body[data-theme="ocean"] #home .collection-panel .eyebrow{
   color:#8edcff!important;
   -webkit-text-fill-color:#8edcff!important;
 }
+
+
+/* My Space theme palettes — Midnight Rose and Violet. Keep the collectible
+   exchange surfaces rich and dark, with accents matching each theme. */
+body[data-theme="rose"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel){
+  color:#ffe8f1!important;
+  border-color:#ef9cbd55!important;
+}
+body[data-theme="rose"] #home .shop-panel{
+  background:radial-gradient(ellipse at 90% 5%,#f28bbd22,transparent 38%),linear-gradient(145deg,#32172b,#51233f 58%,#3d1d35)!important;
+}
+body[data-theme="rose"] #home :is(.collection-panel,.theme-panel,.achievements-panel){
+  background:radial-gradient(ellipse at 10% 0%,#f8b8d51b,transparent 45%),linear-gradient(150deg,#351a30,#512542 58%,#40203b)!important;
+}
+body[data-theme="rose"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(h1,h2,h3,h4,h5,h6){
+  color:#ffc5dc!important;-webkit-text-fill-color:#ffc5dc!important;
+}
+body[data-theme="rose"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(p,span,small,label,li,.muted,.eyebrow,.equipment-help,.shop-season-note,.collection-empty,.shop-empty){
+  color:#f0cbdc!important;-webkit-text-fill-color:#f0cbdc!important;
+}
+body[data-theme="rose"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(b,strong,.currency,.shop-price,.collection-count,.chip,.equipped-profile-title){
+  color:#ffe8f1!important;-webkit-text-fill-color:#ffe8f1!important;
+}
+body[data-theme="rose"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(button,select,input){color:#fff0f6!important}
+body[data-theme="rose"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(.shop-item,.collection-item,.shop-set,.collection-set,.equipment-slot,.theme-choice,.chip){
+  color:#ffe8f1!important;background-color:#ffffff0d!important;border-color:#f4a9ca55!important;
+}
+body[data-theme="rose"] #home :is(.shop-panel,.collection-panel) .eyebrow{color:#ff9fc7!important;-webkit-text-fill-color:#ff9fc7!important}
+
+body[data-theme="violet"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel){
+  color:#eee5ff!important;border-color:#b99aff55!important;
+}
+body[data-theme="violet"] #home .shop-panel{
+  background:radial-gradient(ellipse at 90% 5%,#b995ff25,transparent 38%),linear-gradient(145deg,#211735,#35234f 58%,#291d43)!important;
+}
+body[data-theme="violet"] #home :is(.collection-panel,.theme-panel,.achievements-panel){
+  background:radial-gradient(ellipse at 10% 0%,#c7aaff1b,transparent 45%),linear-gradient(150deg,#211832,#35234e 58%,#2a1d42)!important;
+}
+body[data-theme="violet"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(h1,h2,h3,h4,h5,h6){
+  color:#d7bdff!important;-webkit-text-fill-color:#d7bdff!important;
+}
+body[data-theme="violet"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(p,span,small,label,li,.muted,.eyebrow,.equipment-help,.shop-season-note,.collection-empty,.shop-empty){
+  color:#d8c9f2!important;-webkit-text-fill-color:#d8c9f2!important;
+}
+body[data-theme="violet"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(b,strong,.currency,.shop-price,.collection-count,.chip,.equipped-profile-title){
+  color:#f0e8ff!important;-webkit-text-fill-color:#f0e8ff!important;
+}
+body[data-theme="violet"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(button,select,input){color:#f4edff!important}
+body[data-theme="violet"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(.shop-item,.collection-item,.shop-set,.collection-set,.equipment-slot,.theme-choice,.chip){
+  color:#f0e8ff!important;background-color:#ffffff0d!important;border-color:#c1a5ff55!important;
+}
+body[data-theme="violet"] #home :is(.shop-panel,.collection-panel) .eyebrow{color:#c5a1ff!important;-webkit-text-fill-color:#c5a1ff!important}
