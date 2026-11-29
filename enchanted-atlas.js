@@ -178,9 +178,15 @@
     {id:"star5",realm:"The Celestial Expanse",kind:"relic",name:"The Heart of the Cosmos",emoji:"🌟",detail:"The fifth fragment completes the constellation above the temple."},
     {id:"observatory",realm:"The Celestial Expanse",kind:"lore",name:"The Starwatch Observatory",emoji:"🔭",detail:"An ancient observatory that mapped paths between worlds."},
     {id:"archive",realm:"The Celestial Expanse",kind:"lore",name:"The Constellation Archive",emoji:"📖",detail:"A library of living star maps, each one a traveler's story."},
-    {id:"sanctum",realm:"The Celestial Expanse",kind:"lore",name:"The Quiet of the Void",emoji:"🪐",detail:"A still pool of cosmic light where silence becomes a kind of answer."}
+    {id:"sanctum",realm:"The Celestial Expanse",kind:"lore",name:"The Quiet of the Void",emoji:"🪐",detail:"A still pool of cosmic light where silence becomes a kind of answer."},
+    {id:"fairywilds",realm:"The Fairywilds",kind:"secret",name:"Heartseed of the First Grove",emoji:"🌱",detail:"A seed from the first living tree. It glows whenever someone chooses to protect a smaller life."},
+    {id:"moonveil",realm:"The Moonveil Kingdom",kind:"secret",name:"The Witchglass Diadem",emoji:"👑",detail:"A mirror-silver crown that reveals the truth behind illusions."},
+    {id:"abyssal",realm:"The Abyssal Kingdom",kind:"secret",name:"The Pearl of Tidesong",emoji:"🐚",detail:"A pearl carrying the first song ever heard beneath the sea."},
+    {id:"draconic",realm:"The Draconic Dominion",kind:"secret",name:"The Ember Crown Scale",emoji:"🔥",detail:"An ancient scale that holds the warmth of a guardian dragon."},
+    {id:"celestial",realm:"The Celestial Expanse",kind:"secret",name:"The Chronostar Astrolabe",emoji:"⌛",detail:"A star-forged instrument that remembers paths through time."}
   ];
   function inventoryHas(item){
+    if(item.kind==="secret")return !!(save.secretRewards&&save.secretRewards.includes(item.id));
     if(item.realm==="Astral Sanctuary")return save.discoveries.includes(item.id);
     const key=item.realm==="The Fairywilds"?"fairywilds":item.realm==="The Moonveil Kingdom"?"moonveil":item.realm==="The Abyssal Kingdom"?"abyssal":item.realm==="The Draconic Dominion"?"draconic":"celestial";
     return !!(save[key]&&Array.isArray(save[key].discoveries)&&save[key].discoveries.includes(item.id));
@@ -212,7 +218,7 @@
     atlasInventory.querySelector("#atlasInventoryRelics").textContent=relics+" relics · "+lore+" lore entries · "+found.filter(x=>x.kind==="landmark").length+" landmarks";
     const visible=atlasInventoryItems.filter(x=>inventoryFilter==="all"||x.kind===inventoryFilter);
     atlasInventory.querySelector("#atlasInventoryGrid").innerHTML=visible.map(item=>{
-      const yes=inventoryHas(item),kind=item.kind==="relic"?"RELIC":item.kind==="lore"?"LORE":"LANDMARK";
+      const yes=inventoryHas(item),kind=item.kind==="relic"?"RELIC":item.kind==="lore"?"LORE":item.kind==="secret"?"SECRET RELIC":"LANDMARK";
       return '<button type="button" class="atlas-inventory-item '+(yes?"is-found":"is-unknown")+'" data-inventory-id="'+item.realm+'|'+item.id+'"><span class="atlas-inventory-icon">'+(yes?item.emoji:"✧")+'</span><span class="atlas-inventory-item-name">'+(yes?item.name:"Undiscovered")+'</span><small>'+item.realm+'</small><em>'+(yes?kind:"NOT YET FOUND")+'</em></button>';
     }).join("");
     atlasInventory.querySelectorAll("[data-inventory-id]").forEach(btn=>btn.addEventListener("click",()=>{
