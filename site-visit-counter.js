@@ -35,8 +35,14 @@
       .bt-visit-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #8de5bb; box-shadow: 0 0 8px rgba(141,229,187,.7); }
       .bt-visit-label { opacity: .78; }
       .bt-visit-number { font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-      @media (max-width: 420px) {
-        .bt-visit-counter { right: 9px; bottom: max(9px, env(safe-area-inset-bottom)); padding: 7px 9px; gap: 6px; }
+      /* Keep the counter above the fixed mobile bottom-navigation bar. */
+      @media (max-width: 768px) {
+        .bt-visit-counter {
+          right: 9px;
+          bottom: calc(88px + env(safe-area-inset-bottom));
+          padding: 7px 9px;
+          gap: 6px;
+        }
       }
     `;
     document.head.appendChild(style);
