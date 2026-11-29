@@ -463,7 +463,6 @@
   }
   buildRealmTrials();
   buildSecretChambers();
-  buildGuardianSanctum();
 
   // PHASE 8 · FIVE REALM GUARDIANS
   let guardianPanel=null,guardianRun=null,guardianRaf=0,guardianTick=0;
@@ -555,6 +554,7 @@
     if(r.shield){x.strokeStyle="#fff0a8";x.lineWidth=4;x.beginPath();x.arc(w*.28,h*.68,32,0,Math.PI*2);x.stroke();}
   }
   function animateGuardianArena(ts){if(!guardianRun||guardianPanel.querySelector("#atlasGuardianBattle").hidden)return;guardianTick=ts||guardianTick+16;drawGuardianArena();guardianRaf=requestAnimationFrame(animateGuardianArena);}
+  buildGuardianSanctum();
 
   function travelerName() {
     const profile = document.getElementById("profileHeroName");
