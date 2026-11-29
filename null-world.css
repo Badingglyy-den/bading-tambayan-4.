@@ -433,3 +433,18 @@ body .verse-map-panel .map-destinations>a.map-location.map-null{top:82%!importan
  #nullWorld .null-frequency-options button{min-height:48px}
  #nullWorld .null-feed-card{min-height:44px}
 }
+
+
+/* THE NULL · difficulty and limited hint interface */
+.null-difficulty-picker{max-width:560px;margin:8px 0 2px;padding:14px;border:1px solid #59463e;background:linear-gradient(135deg,#17191d,#100f10)}
+.null-difficulty-picker>span{display:block;margin-bottom:9px;color:#d6ad91;font:800 9px system-ui;letter-spacing:.18em}
+.null-difficulty-picker>div{display:flex;flex-wrap:wrap;gap:8px}
+.null-difficulty-choice{min-height:44px;padding:10px 13px;border:1px solid #625650;background:#111418;color:#bdb2a7;font:800 9px system-ui;letter-spacing:.08em}
+.null-difficulty-choice.active{border-color:#c07862;background:linear-gradient(135deg,#49201e,#241517);color:#fff}
+.null-difficulty-picker small{display:block;margin-top:9px;color:#9f9388;font:10px/1.5 system-ui}
+.null-hint-block p{margin:0 0 9px}
+.null-hint-block .null-btn{width:100%;margin:3px 0 8px}
+.null-hint-block>small{display:block;color:#c6a88f;font:800 9px system-ui;letter-spacing:.1em}
+.null-hint-text{padding:10px;border-left:2px solid #b46a58;background:#211817;color:#ead7c7!important;font:11px/1.6 system-ui!important}
+.null-bonus-reward{margin-top:12px;padding:10px;border:1px solid #98734d;background:#292015;color:#f1d4a5;font:800 10px/1.5 system-ui;letter-spacing:.08em}
+@media(max-width:430px){.null-difficulty-picker{padding:11px}.null-difficulty-choice{flex:1 1 100%;min-height:48px}.null-hint-block .null-btn{min-height:48px}}
