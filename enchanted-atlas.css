@@ -160,18 +160,18 @@
 
 /* ABYSSAL KINGDOM · silver moonlight, violet glass and gothic atmosphere */
 .atlas-abyssal-screen{background:radial-gradient(ellipse at 16% 12%,rgba(65,211,199,.2),transparent 34%),radial-gradient(ellipse at 86% 78%,rgba(37,144,173,.16),transparent 38%),linear-gradient(155deg,rgba(7,45,65,.99),rgba(5,34,53,.99));border-color:rgba(128,239,220,.36);box-shadow:0 24px 70px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.07)}
-.atlas-abyssal-screen .atlas-realm-top>div>span{color:#c9c2f6}
-.atlas-abyssal-screen .atlas-realm-top h2{color:#f0edff;text-shadow:0 0 24px rgba(182,169,255,.28)}
-.atlas-abyssal-screen .atlas-realm-top p{color:#c7c9e4}
-.atlas-abyssal-screen .atlas-realm-progress{border-color:rgba(206,198,255,.36);color:#e3dcff;background:rgba(177,164,240,.08);box-shadow:0 0 22px rgba(170,154,255,.1)}
-.atlas-abyssal-screen .atlas-realm-story{border-left-color:#c7c1f3;background:linear-gradient(110deg,rgba(190,180,255,.12),rgba(147,178,224,.035));box-shadow:inset 0 1px rgba(255,255,255,.05)}
-.atlas-abyssal-screen .atlas-realm-story strong{color:#f0eaff}
+.atlas-abyssal-screen .atlas-realm-top>div>span{color:#a5f2e7}
+.atlas-abyssal-screen .atlas-realm-top h2{color:#e6fff7;text-shadow:0 0 24px rgba(182,169,255,.28)}
+.atlas-abyssal-screen .atlas-realm-top p{color:#b7e8e8}
+.atlas-abyssal-screen .atlas-realm-progress{border-color:rgba(206,198,255,.36);color:#d8fff7;background:rgba(177,164,240,.08);box-shadow:0 0 22px rgba(170,154,255,.1)}
+.atlas-abyssal-screen .atlas-realm-story{border-left-color:#8ce4d9;background:linear-gradient(110deg,rgba(190,180,255,.12),rgba(147,178,224,.035));box-shadow:inset 0 1px rgba(255,255,255,.05)}
+.atlas-abyssal-screen .atlas-realm-story strong{color:#d9fff4}
 .atlas-abyssal-screen .atlas-realm-story p{color:#d0d1ec}
 .atlas-abyssal-screen .atlas-realm-canvas-wrap{border-color:rgba(119,226,218,.42);box-shadow:0 12px 38px rgba(0,0,0,.34),inset 0 0 55px rgba(185,175,255,.13),0 0 28px rgba(152,151,230,.1)}
 #abyssCanvas{display:block;width:100%;height:auto;aspect-ratio:12/7;touch-action:pan-y;filter:saturate(1.06) contrast(1.04)}
 .atlas-abyssal-screen .atlas-dpad button{border-color:rgba(207,202,255,.34);background:rgba(190,184,255,.1);box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 14px rgba(0,0,0,.2)}
 .atlas-abyssal-screen .atlas-dpad button:active{background:rgba(185,177,255,.28);border-color:rgba(230,224,255,.75)}
-.atlas-abyssal-screen .atlas-interact{background:linear-gradient(135deg,#f0eaff,#c7c4f2 55%,#a9cde8);border-color:#f0edff;box-shadow:0 8px 24px rgba(90,218,206,.24),inset 0 1px rgba(255,255,255,.65)}
+.atlas-abyssal-screen .atlas-interact{background:linear-gradient(135deg,#d9fff4,#8adbd5 55%,#85e9dc);border-color:#e6fff7;box-shadow:0 8px 24px rgba(90,218,206,.24),inset 0 1px rgba(255,255,255,.65)}
 .atlas-abyssal-screen .atlas-discovery-panel{border-color:rgba(202,195,255,.38);background:linear-gradient(145deg,rgba(23,22,53,.98),rgba(22,37,65,.98));box-shadow:0 16px 42px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.06)}
 .atlas-abyssal-screen .atlas-discovery-panel h3{color:#f1ecff;text-shadow:0 0 18px rgba(189,178,255,.24)}
 .atlas-abyssal-screen .atlas-realm-footer{border-color:rgba(204,198,255,.22);color:#c4c6e7}
