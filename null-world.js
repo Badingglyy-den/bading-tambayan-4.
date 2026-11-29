@@ -259,7 +259,7 @@
     $("nullRoomSubtitle").textContent=room.subtitle;
     $("nullRoomDescription").textContent=room.description;
     const hintOutput = $("nullHintText"); if (hintOutput) { hintOutput.hidden = true; hintOutput.textContent = ""; }
-    $("nullScene").className="null-scene null-scene-"+state.room;
+    const chamberAnchors=["chamber-clock","chamber-reflection","chamber-ledger"]; const chamberCount=chamberAnchors.filter(id=>state.inspected.includes(id)).length; $("nullScene").className="null-scene null-scene-"+state.room+(state.room==="chamber"?" null-chamber-phase-"+chamberCount+(state.flags.chamberSolved?" null-chamber-ended":""):"");
     $("nullScene").innerHTML =
       '<div class="null-scene-grid" aria-hidden="true"></div>'+
       environmentMarkup()+
@@ -306,7 +306,7 @@
       notify("The figure is no longer on the recording. It is here.");
     }
     if(obj.clue && !state.clues.includes(obj.clue)) state.clues.push(obj.clue);
-    save(); renderRoom(); sceneEffect("null-effect-inspecting");
+    save(); renderRoom(); sceneEffect(state.room==="chamber"?"null-effect-alert":"null-effect-inspecting");
   }
   function renderSecurityPanel() {
     const panel=$("nullSecurityPanel"); if(!panel)return;
@@ -319,7 +319,28 @@
   }
   function renderMirrorPanel(){const panel=$("nullMirrorPanel");if(!panel)return;panel.innerHTML='<div class="null-mirror-choice"><span>FINAL RECORD · CHOICE REQUIRED</span><h3>WHICH SIDE WILL YOU TRUST?</h3><p>The puddle ripples. Your reflection does not.</p><button type="button" class="null-btn" data-ending="refuse">BREAK THE REFLECTION</button><button type="button" class="null-btn" data-ending="follow">FOLLOW THE FIGURE</button><small>Both decisions change what the building remembers.</small></div>';}
   function renderArchivePanel(){const panel=$("nullArchivePanel");if(!panel)return;panel.innerHTML='<div class="null-archive-choice"><span>ARCHIVE TERMINAL · FINAL DECISION</span><h3>WHAT SHOULD THE ARCHIVE REMEMBER?</h3><p>Preserve the record and risk becoming part of its loop, or erase it and leave without your past.</p><button type="button" class="null-btn" data-final="preserve">PRESERVE MY NAME</button><button type="button" class="null-btn null-btn-secondary" data-final="erase">ERASE MY RECORD</button><small>Your first decision still shapes this outcome.</small></div>';}
-  function renderChamberPanel(){const panel=$("nullChamberPanel");if(!panel)return;const anchors=["chamber-clock","chamber-reflection","chamber-ledger"];const count=anchors.filter(id=>state.inspected.includes(id)).length;const endings={"refuse-preserve":["OPEN THE EXIT","You shattered the reflection and kept your name. The chamber releases its hold. The Watcher remains behind the glass, no longer able to follow."],"refuse-erase":["LEAVE NO TRACE","You erased your record after breaking the reflection. The chamber forgets your shape. The exit opens onto a world that has no memory of you."],"follow-preserve":["TAKE THE WATCHER’S PLACE","You followed the figure and preserved your name. The chamber accepts the record and gives the Watcher a new place to stand: yours."],"follow-erase":["CLOSE THE LOOP","You followed the figure and erased your record. The chamber closes around an empty name. Somewhere, the elevator begins its descent again."]};const ending=endings[state.flags.finalEnding]||["SEAL THE RECORD","The chamber waits for the archive to finish its sentence."];if(state.flags.chamberSolved){panel.innerHTML='<div class="null-chamber-console null-chamber-complete"><span>THE NULL · INVESTIGATION COMPLETE · '+effectiveDifficulty().toUpperCase()+'</span><h3>'+ending[0]+'</h3><p>'+ending[1]+'</p><strong>THE CHAMBER REMEMBERS.</strong><small>Your ending has been recorded in the case journal. The investigation is complete.</small><div class="null-bonus-reward">'+(state.cleanRunEligible?'✦ NO-HINT SEAL EARNED · OPTIONAL BONUS REWARD':'OPTIONAL NO-HINT SEAL: NOT EARNED · HINTS WERE USED')+'</div></div>';return;}panel.innerHTML='<div class="null-chamber-console"><span>THE NULL · FINAL SEQUENCE</span><h3>RECONSTRUCT WHAT BROUGHT YOU HERE</h3><p>Three memories hold the chamber in place. Inspect each anchor in the room before choosing what happens next.</p><div class="null-anchor-progress"><b>'+count+' / 3 MEMORY ANCHORS</b><div><i style="width:'+(count/3*100)+'%"></i></div></div><button type="button" class="null-btn" data-seal-chamber '+(count<3?"disabled":"")+' >'+ending[0]+'</button><small>'+(count<3?"The mechanism is incomplete. Find the clock, the glass, and the ledger.":"All memories are aligned. This choice cannot be undone.")+'</small></div>';}
+  function renderChamberPanel(){
+    const panel=$("nullChamberPanel"); if(!panel)return;
+    const anchors=[
+      ["chamber-clock","01 · THE TIME","The stopped clock"],
+      ["chamber-reflection","02 · THE GLASS","The black reflection"],
+      ["chamber-ledger","03 · THE NAME","The open ledger"]
+    ];
+    const count=anchors.filter(([id])=>state.inspected.includes(id)).length;
+    const endings={
+      "refuse-preserve":["OPEN THE EXIT","You shattered the reflection and kept your name. The chamber releases its hold. The Watcher remains behind the glass, no longer able to follow."],
+      "refuse-erase":["LEAVE NO TRACE","You erased your record after breaking the reflection. The chamber forgets your shape. The exit opens onto a world that has no memory of you."],
+      "follow-preserve":["TAKE THE WATCHER’S PLACE","You followed the figure and preserved your name. The chamber accepts the record and gives the Watcher a new place to stand: yours."],
+      "follow-erase":["CLOSE THE LOOP","You followed the figure and erased your record. The chamber closes around an empty name. Somewhere, the elevator begins its descent again."]
+    };
+    const ending=endings[state.flags.finalEnding]||["SEAL THE RECORD","The chamber waits for the archive to finish its sentence."];
+    if(state.flags.chamberSolved){
+      panel.innerHTML='<div class="null-chamber-console null-chamber-complete"><span>THE NULL · INVESTIGATION COMPLETE · '+effectiveDifficulty().toUpperCase()+'</span><div class="null-finale-stamp">FINAL RECORD · '+String(state.flags.finalEnding||"SEALED").replace("-"," / ").toUpperCase()+'</div><h3>'+ending[0]+'</h3><p>'+ending[1]+'</p><strong>THE CHAMBER REMEMBERS.</strong><small>Your ending has been recorded in the case journal. The investigation is complete.</small><div class="null-bonus-reward">'+(state.cleanRunEligible?'✦ NO-HINT SEAL EARNED · OPTIONAL BONUS REWARD':'OPTIONAL NO-HINT SEAL: NOT EARNED · HINTS WERE USED')+'</div></div>';
+      return;
+    }
+    const sequence=count===0?"The clock is waiting for its time.":count===1?"One memory has answered. The glass is beginning to move.":count===2?"The chamber is almost whole. The ledger is writing by itself.":"All memories are aligned.";
+    panel.innerHTML='<div class="null-chamber-console null-chamber-sequence"><span>THE NULL · FINAL SEQUENCE</span><div class="null-finale-kicker">A ROOM OUTSIDE THE BUILDING</div><h3>RECONSTRUCT WHAT BROUGHT YOU HERE</h3><p>Three memories hold the chamber in place. Inspect each anchor in the room before choosing what happens next.</p><div class="null-finale-anchors">'+anchors.map(([id,label,name],i)=>'<div class="null-finale-anchor '+(state.inspected.includes(id)?"is-aligned":"")+'"><b>'+(state.inspected.includes(id)?"✦":String(i+1).padStart(2,"0"))+'</b><span>'+label+'</span><small>'+name+'</small></div>').join("")+'</div><div class="null-anchor-progress"><b>'+count+' / 3 MEMORY ANCHORS</b><div><i style="width:'+(count/3*100)+'%"></i></div></div><p class="null-finale-whisper">'+sequence+'</p><button type="button" class="null-btn" data-seal-chamber '+(count<3?"disabled":"")+' >'+(count===3?"SEAL THE FINAL RECORD":"ALIGN THE MEMORIES")+'</button><small>'+(count<3?"The mechanism is incomplete. Find the clock, the glass, and the ledger.":"All memories are aligned. This choice cannot be undone.")+'</small></div>';
+  }
   function changeRoom(id) {
     if(!rooms[id])return;
     if(id==="security"&&!state.flags.securityUnlocked){notify("The security office is still locked.");return;}
