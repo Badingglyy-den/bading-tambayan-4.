@@ -464,21 +464,30 @@
   buildRealmTrials();
   buildSecretChambers();
 
-  // PHASE 8 · FIVE REALM GUARDIANS
+  // PHASE 8 · FIVE REALM GUARDIANS — expanded multi-phase boss encounters
   let guardianPanel=null,guardianRun=null,guardianRaf=0,guardianTick=0;
   const guardianDefs=[
-    {id:"fairywilds",name:"The Ancient Bloomkeeper",realm:"The Fairywilds",emoji:"🌿",tone:"#9be6a0",attack:"Thornwake",arena:"Heartroot Glade",reward:"Bloomkeeper's Verdant Crown",story:"A guardian grown from the first seed tests whether you protect the wild or merely claim its treasures."},
-    {id:"moonveil",name:"The Veiled Oracle",realm:"The Moonveil Kingdom",emoji:"🌙",tone:"#c5b5ff",attack:"Eclipse Veil",arena:"Hall of Seven Moons",reward:"Oracle's Silver Omen",story:"The Oracle bends moonlight into false paths. Slip past the veil, then strike its true form."},
-    {id:"abyssal",name:"The Drowned Sovereign",realm:"The Abyssal Kingdom",emoji:"🫧",tone:"#79e8ed",attack:"Riptide Crown",arena:"Sunken Throne",reward:"Sovereign's Tidal Heart",story:"The Sovereign commands crushing tides. Keep your footing through the surge."},
-    {id:"draconic",name:"The First Flame",realm:"The Draconic Dominion",emoji:"🔥",tone:"#ffad72",attack:"Cataclysm Breath",arena:"Caldera of Ages",reward:"First Flame's Scale",story:"The First Flame tests your courage with volcanic bursts. Dodge the flare and punish its cooling core."},
-    {id:"celestial",name:"The Last Astral Keeper",realm:"The Celestial Expanse",emoji:"🌌",tone:"#d4c3ff",attack:"Eventide Nova",arena:"Observatory at Time's Edge",reward:"Keeper's Chronostar",story:"The Keeper folds starlight into a collapsing constellation. Strike between cosmic waves."}
+    {id:"fairywilds",name:"The Ancient Bloomkeeper",realm:"The Fairywilds",emoji:"🌿",tone:"#9be6a0",attack:"Thornwake",arena:"Heartroot Glade",reward:"Bloomkeeper's Verdant Crown",story:"A guardian grown from the first seed tests whether you protect the wild or merely claim its treasures.",scene:"A cathedral of ancient roots, luminous blossoms and drifting pollen."},
+    {id:"moonveil",name:"The Veiled Oracle",realm:"The Moonveil Kingdom",emoji:"🌙",tone:"#c5b5ff",attack:"Eclipse Veil",arena:"Hall of Seven Moons",reward:"Oracle's Silver Omen",story:"The Oracle bends moonlight into false paths. Slip past the veil, then strike its true form.",scene:"A moonlit court of silver pillars, floating mirrors and violet mist."},
+    {id:"abyssal",name:"The Drowned Sovereign",realm:"The Abyssal Kingdom",emoji:"🫧",tone:"#79e8ed",attack:"Riptide Crown",arena:"Sunken Throne",reward:"Sovereign's Tidal Heart",story:"The Sovereign commands crushing tides. Read the current and move with the surge.",scene:"A sunken palace surrounded by coral towers and deep ocean light."},
+    {id:"draconic",name:"The First Flame",realm:"The Draconic Dominion",emoji:"🔥",tone:"#ffad72",attack:"Cataclysm Breath",arena:"Caldera of Ages",reward:"First Flame's Scale",story:"The First Flame tests your courage with volcanic bursts. Dodge the flare and punish its cooling core.",scene:"A volcanic throne ringed by molten rivers and black obsidian spires."},
+    {id:"celestial",name:"The Last Astral Keeper",realm:"The Celestial Expanse",emoji:"🌌",tone:"#d4c3ff",attack:"Eventide Nova",arena:"Observatory at Time's Edge",reward:"Keeper's Chronostar",story:"The Keeper folds starlight into a collapsing constellation. Find the true opening between cosmic waves.",scene:"A broken observatory floating above a swirling nebula."}
   ];
   function guardianSave(){if(!save.guardians||typeof save.guardians!=="object")save.guardians={};return save.guardians;}
   function guardianUnlocked(d){return !!(save.secretChambers&&save.secretChambers[d.id]&&save.secretChambers[d.id].complete);}
+  function guardianComboFor(r){
+    if(r.phase===1)return 1;
+    if(r.phase===2)return r.id==="celestial"||r.id==="draconic"?2:1;
+    return r.id==="celestial"?3:2;
+  }
+  function prepareGuardianAttack(r){
+    r.warning=true;r.exposed=false;r.comboRemaining=guardianComboFor(r);
+    r.attackName=r.phase===1?"Opening strike":r.phase===2?"Rising combo":"Final tempest";
+  }
   function buildGuardianSanctum(){
     if(guardianPanel)return;
     guardianPanel=document.createElement("section");guardianPanel.className="atlas-guardians";
-    guardianPanel.innerHTML='<div class="atlas-guardian-head"><div><span class="atlas-kicker">BOSS ENCOUNTERS · DODGE · STRIKE · MASTER THE REALMS</span><h3>⚔️ The Five Realm Guardians</h3><p>Beyond each Forgotten Chamber waits its guardian. Read attack tells, dodge at the right moment, strike during openings, and call on your familiar when the battle turns.</p></div><span class="atlas-guardian-count" id="atlasGuardianCount">0 / 5 defeated</span></div><div class="atlas-guardian-grid" id="atlasGuardianGrid"></div><div class="atlas-guardian-battle" id="atlasGuardianBattle" hidden><div class="atlas-guardian-battle-head"><div><small id="atlasGuardianRealm"></small><strong id="atlasGuardianName"></strong></div><button type="button" class="atlas-secondary" id="atlasGuardianClose">Leave arena ×</button></div><canvas id="atlasGuardianCanvas" width="900" height="360" aria-label="Animated guardian battle arena"></canvas><div class="atlas-guardian-bars"><div><span>GUARDIAN</span><div class="atlas-guardian-bar"><i id="atlasBossBar"></i></div><b id="atlasBossHp">100 / 100</b></div><div><span>TRAVELER</span><div class="atlas-guardian-bar player"><i id="atlasPlayerBar"></i></div><b id="atlasPlayerHp">♥ ♥ ♥ ♥</b></div></div><div class="atlas-guardian-phase" id="atlasGuardianPhase">PHASE I</div><div class="atlas-guardian-log" id="atlasGuardianLog" aria-live="polite"></div><div class="atlas-guardian-actions"><button type="button" data-guardian-action="dodge">↗ DODGE</button><button type="button" data-guardian-action="attack">⚔ STRIKE</button><button type="button" data-guardian-action="familiar">✦ FAMILIAR ASSIST</button></div><small class="atlas-guardian-tip">Dodge during the warning to expose the guardian. Strike while exposed. Familiar assist protects you and creates an opening.</small></div>';
+    guardianPanel.innerHTML='<div class="atlas-guardian-head"><div><span class="atlas-kicker">BOSS ENCOUNTERS · READ THE TELLS · MASTER THE REALMS</span><h3>⚔️ The Five Realm Guardians</h3><p>Each guardian has three battle phases, unique arena effects and escalating attack patterns. Dodge every wave in a combo, strike only when the core opens, and call your familiar when you need help.</p></div><span class="atlas-guardian-count" id="atlasGuardianCount">0 / 5 defeated</span></div><div class="atlas-guardian-grid" id="atlasGuardianGrid"></div><div class="atlas-guardian-battle" id="atlasGuardianBattle" hidden><div class="atlas-guardian-battle-head"><div><small id="atlasGuardianRealm"></small><strong id="atlasGuardianName"></strong></div><button type="button" class="atlas-secondary" id="atlasGuardianClose">Leave arena ×</button></div><canvas id="atlasGuardianCanvas" width="900" height="360" aria-label="Animated realm guardian battle arena"></canvas><div class="atlas-guardian-bars"><div><span>GUARDIAN</span><div class="atlas-guardian-bar"><i id="atlasBossBar"></i></div><b id="atlasBossHp">100 / 100</b></div><div><span>TRAVELER</span><div class="atlas-guardian-bar player"><i id="atlasPlayerBar"></i></div><b id="atlasPlayerHp">♥ ♥ ♥ ♥</b></div></div><div class="atlas-guardian-phase" id="atlasGuardianPhase">PHASE I · AWAKENING</div><div class="atlas-guardian-combo" id="atlasGuardianCombo">INCOMING ATTACK · 1 WAVE</div><div class="atlas-guardian-log" id="atlasGuardianLog" aria-live="polite"></div><div class="atlas-guardian-actions"><button type="button" data-guardian-action="dodge">↗ DODGE</button><button type="button" data-guardian-action="attack">⚔ STRIKE</button><button type="button" data-guardian-action="familiar">✦ FAMILIAR ASSIST</button></div><small class="atlas-guardian-tip">Dodge every wave shown in the attack tell. A perfect sequence exposes the core. Strike during that opening. A missed strike costs a heart; familiar assist shields you, restores one heart and exposes the core once per battle.</small></div>';
     secretChambersPanel.insertAdjacentElement("afterend",guardianPanel);
     guardianPanel.querySelector("#atlasGuardianClose").addEventListener("click",closeGuardianBattle);
     guardianPanel.querySelectorAll("[data-guardian-action]").forEach(b=>b.addEventListener("click",()=>guardianAction(b.dataset.guardianAction)));
@@ -490,17 +499,18 @@
     guardianPanel.querySelector("#atlasGuardianCount").textContent=done+" / 5 defeated";
     guardianPanel.querySelector("#atlasGuardianGrid").innerHTML=guardianDefs.map(d=>{
       const unlocked=guardianUnlocked(d),won=!!(guardianSave()[d.id]&&guardianSave()[d.id].defeated);
-      return '<article class="atlas-guardian-card '+(won?"is-won":unlocked?"is-ready":"is-locked")+'"><div class="atlas-guardian-art" style="--guardian-tone:'+d.tone+'">'+(won?"✦":unlocked?d.emoji:"🔒")+'</div><div class="atlas-guardian-copy"><strong>'+(unlocked||won?d.name:"Unawakened Guardian")+'</strong><small>'+d.realm+'</small><span>'+(won?"GUARDIAN DEFEATED":unlocked?"ARENA OPEN":"Restore this realm's Forgotten Chamber")+'</span></div><button type="button" class="atlas-secondary" data-guardian-start="'+d.id+'" '+(!unlocked?"disabled":"")+'>'+(won?"Challenge again":unlocked?"Enter arena":"Locked")+'</button></article>';
+      return '<article class="atlas-guardian-card '+(won?"is-won":unlocked?"is-ready":"is-locked")+'"><div class="atlas-guardian-art" style="--guardian-tone:'+d.tone+'">'+(won?"✦":unlocked?d.emoji:"🔒")+'</div><div class="atlas-guardian-copy"><strong>'+(unlocked||won?d.name:"Unawakened Guardian")+'</strong><small>'+d.realm+'</small><span>'+(won?"GUARDIAN DEFEATED":unlocked?"THREE-PHASE ARENA OPEN":"Restore this realm’s Forgotten Chamber")+'</span></div><button type="button" class="atlas-secondary" data-guardian-start="'+d.id+'" '+(!unlocked?"disabled":"")+'>'+(won?"Challenge again":unlocked?"Enter arena":"Locked")+'</button></article>';
     }).join("");
     guardianPanel.querySelectorAll("[data-guardian-start]").forEach(b=>b.addEventListener("click",()=>startGuardianBattle(b.dataset.guardianStart)));
   }
   function startGuardianBattle(id){
     const d=guardianDefs.find(x=>x.id===id);if(!d||!guardianUnlocked(d))return;
-    guardianRun={id:id,boss:100,hp:4,exposed:false,warning:true,shield:false,familiarUsed:false,phase:1,won:false};
+    guardianRun={id:id,boss:100,hp:4,exposed:false,warning:true,shield:false,familiarUsed:false,phase:1,won:false,comboRemaining:1,perfectDodges:0,impact:0,playerFlash:0};
+    prepareGuardianAttack(guardianRun);
     guardianPanel.querySelector("#atlasGuardianBattle").hidden=false;
     guardianPanel.querySelector("#atlasGuardianRealm").textContent=d.realm.toUpperCase()+" · "+d.arena.toUpperCase();
     guardianPanel.querySelector("#atlasGuardianName").textContent=d.name;
-    guardianPanel.querySelector("#atlasGuardianLog").textContent=d.story+" "+d.attack+" is gathering — dodge now!";
+    guardianPanel.querySelector("#atlasGuardianLog").textContent=d.story+" "+d.attack+" is gathering. Watch the glowing tell, then dodge!";
     guardianPanel.scrollIntoView({behavior:"smooth",block:"nearest"});
     updateGuardianHud();cancelAnimationFrame(guardianRaf);guardianRaf=requestAnimationFrame(animateGuardianArena);
   }
@@ -512,6 +522,9 @@
     p.querySelector("#atlasBossHp").textContent=Math.max(0,r.boss)+" / 100";
     p.querySelector("#atlasPlayerHp").textContent=Array.from({length:4},(_,i)=>i<r.hp?"♥":"♡").join(" ");
     p.querySelector("#atlasGuardianPhase").textContent="PHASE "+["I · AWAKENING","II · RISING FURY","III · FINAL TEMPEST"][r.phase-1];
+    const combo=p.querySelector("#atlasGuardianCombo");
+    combo.textContent=r.exposed?"✧ CORE EXPOSED · STRIKE NOW":r.warning?"⚠ "+r.attackName.toUpperCase()+" · "+r.comboRemaining+" WAVE"+(r.comboRemaining===1?"":"S")+" LEFT":"THE GUARDIAN WATCHES";
+    combo.classList.toggle("is-danger",r.warning);combo.classList.toggle("is-open",r.exposed);
     p.querySelectorAll("[data-guardian-action]").forEach(b=>b.disabled=r.won||r.hp<=0||(b.dataset.guardianAction==="familiar"&&r.familiarUsed));
     p.querySelector('[data-guardian-action="familiar"]').textContent=r.familiarUsed?"✦ FAMILIAR SPENT":"✦ FAMILIAR ASSIST";
   }
@@ -519,14 +532,26 @@
     const r=guardianRun;if(!r||r.won||r.hp<=0)return;
     const d=guardianDefs.find(x=>x.id===r.id),log=guardianPanel.querySelector("#atlasGuardianLog");
     if(action==="dodge"){
-      if(r.warning){r.warning=false;r.exposed=true;log.textContent="Perfect dodge! "+d.attack+" crashes past you. The guardian's core is exposed — STRIKE!";}
-      else{r.warning=true;r.exposed=false;log.textContent="You reposition. "+d.attack+" begins charging again.";}
+      if(!r.warning){log.textContent="There is no incoming wave to dodge. The guardian is exposed — strike now!";return;}
+      r.perfectDodges++;r.impact=0;r.playerFlash=0;
+      r.comboRemaining=Math.max(0,r.comboRemaining-1);
+      if(r.comboRemaining>0){log.textContent="Perfect dodge! You slipped through the first wave. The combo continues — dodge the next surge!";}
+      else{r.warning=false;r.exposed=true;log.textContent="✧ PERFECT SEQUENCE! "+d.attack+" tears past you. "+d.name+"'s core is exposed — STRIKE!";}
     }else if(action==="attack"){
-      if(r.exposed){const dmg=r.phase===3?30:34;r.boss=Math.max(0,r.boss-dmg);r.exposed=false;r.warning=true;log.textContent="Clean strike! "+dmg+" damage. "+d.attack+" is gathering again.";}
-      else{r.boss=Math.max(0,r.boss-10);if(r.shield)r.shield=false;else r.hp=Math.max(0,r.hp-1);r.exposed=true;r.warning=false;log.textContent="A guarded hit deals 10 damage, but the counterattack catches you. The core is exposed!";}
+      if(r.exposed){
+        const dmg=r.phase===3?27:r.phase===2?30:34;
+        r.boss=Math.max(0,r.boss-dmg);r.exposed=false;r.impact=1;
+        log.textContent="Direct hit! "+dmg+" damage. The arena trembles as "+d.name+" prepares its next pattern.";
+        r.phase=r.boss<=33?3:r.boss<=66?2:1;
+        if(r.boss>0)prepareGuardianAttack(r);
+      }else{
+        if(r.shield){r.shield=false;log.textContent="Your familiar’s ward absorbs the counterblow. The weak point flickers — finish the opening with a dodge sequence!";}
+        else{r.hp=Math.max(0,r.hp-1);r.playerFlash=1;log.textContent="The strike was deflected! "+d.attack+" catches you for one heart. Wait for the tell, then dodge.";}
+        r.impact=1;
+      }
     }else if(action==="familiar"){
-      r.familiarUsed=true;r.shield=true;r.warning=false;r.exposed=true;
-      const f=activeFamiliarData();log.textContent=(f?f.name:"Your familiar")+" shields you and reveals the guardian's weak point. Strike while it shines!";
+      r.familiarUsed=true;r.shield=true;r.hp=Math.min(4,r.hp+1);r.warning=false;r.exposed=true;r.comboRemaining=0;
+      const f=activeFamiliarData();log.textContent=(f?f.name:"Your familiar")+" bursts into light, restoring one heart and revealing the guardian’s weak point. Strike while it shines!";
     }
     if(r.boss<=0){
       r.won=true;log.textContent="✦ VICTORY! "+d.name+" bows before the Atlas Traveler. "+d.reward+" is yours.";
@@ -534,24 +559,59 @@
       save.guardianRewards=save.guardianRewards||[];if(!save.guardianRewards.includes(r.id))save.guardianRewards.push(r.id);
       const f=activeFamiliarData();if(f)grantFamiliarBond(f.id,6,"Guardian defeated! +6 Bond XP.");
       persist();renderGuardians();
-    }else if(r.hp<=0){r.won=true;log.textContent="The guardian overwhelms you. Your discoveries are safe — retry and learn its attack rhythm.";}
-    else if(action!=="familiar"&&r.warning)log.textContent+=" Watch the tell and dodge next.";
+    }else if(r.hp<=0){r.won=true;log.textContent="The guardian overwhelms you. Your discoveries are safe. Retry the encounter and learn its attack rhythm.";}
     updateGuardianHud();
   }
   function closeGuardianBattle(){cancelAnimationFrame(guardianRaf);guardianRaf=0;guardianRun=null;guardianPanel.querySelector("#atlasGuardianBattle").hidden=true;renderGuardians();}
   function drawGuardianArena(){
-    if(!guardianRun)return;const c=guardianPanel.querySelector("#atlasGuardianCanvas"),x=c.getContext("2d"),d=guardianDefs.find(v=>v.id===guardianRun.id),r=guardianRun,w=c.width,h=c.height;
-    const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#171936");g.addColorStop(1,"#081725");x.fillStyle=g;x.fillRect(0,0,w,h);
-    for(let i=0;i<75;i++){x.globalAlpha=.12+(Math.sin(guardianTick*.025+i)*.08);x.fillStyle=d.tone;x.beginPath();x.arc((i*137)%w,(i*71)%h,1+i%3,0,Math.PI*2);x.fill();}x.globalAlpha=1;
-    x.strokeStyle=d.tone;x.globalAlpha=.3;x.lineWidth=4;x.beginPath();x.ellipse(w/2,h*.8,260,48,0,0,Math.PI*2);x.stroke();x.globalAlpha=1;
-    const pulse=1+Math.sin(guardianTick*.05)*.04;x.save();x.translate(w*.68,h*.49);x.scale(pulse,pulse);x.shadowColor=d.tone;x.shadowBlur=r.warning?40:20;x.fillStyle=d.tone;
-    if(r.id==="draconic"){x.beginPath();x.moveTo(-70,25);x.lineTo(-40,-48);x.lineTo(0,-20);x.lineTo(38,-60);x.lineTo(75,10);x.lineTo(40,52);x.lineTo(-50,52);x.closePath();x.fill();}
-    else if(r.id==="celestial"){x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?34:78;x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}x.closePath();x.fill();}
-    else{x.beginPath();x.arc(0,0,55,0,Math.PI*2);x.fill();for(let i=0;i<7;i++){const a=i*Math.PI*2/7;x.beginPath();x.ellipse(Math.cos(a)*55,Math.sin(a)*55,12,30,a,0,Math.PI*2);x.fill();}}
-    x.shadowBlur=0;x.fillStyle="#fff4d9";x.beginPath();x.arc(-18,-10,5,0,Math.PI*2);x.arc(18,-10,5,0,Math.PI*2);x.fill();x.restore();
-    x.fillStyle="#fff";x.font="bold 16px system-ui";x.fillText(d.arena,24,30);x.fillStyle=d.tone;x.font="bold 12px system-ui";x.fillText(r.warning?d.attack+" · INCOMING":r.exposed?"CORE EXPOSED · STRIKE":"THE GUARDIAN WATCHES",24,h-20);
-    x.fillStyle="#9fdcff";x.shadowColor="#8ddcff";x.shadowBlur=18;x.beginPath();x.arc(w*.28,h*.68,17,0,Math.PI*2);x.fill();x.shadowBlur=0;x.fillStyle="#fff";x.beginPath();x.arc(w*.28,h*.68-23,10,0,Math.PI*2);x.fill();
-    if(r.shield){x.strokeStyle="#fff0a8";x.lineWidth=4;x.beginPath();x.arc(w*.28,h*.68,32,0,Math.PI*2);x.stroke();}
+    if(!guardianRun)return;
+    const c=guardianPanel.querySelector("#atlasGuardianCanvas"),x=c.getContext("2d"),d=guardianDefs.find(v=>v.id===guardianRun.id),r=guardianRun,w=c.width,h=c.height,t=guardianTick*.016;
+    const palettes={
+      fairy:["#102d2b","#183d35","#9be6a0"],moon:["#17152f","#30204b","#c5b5ff"],abyss:["#082b3e","#075267","#79e8ed"],draconic:["#351a20","#622b22","#ffad72"],celestial:["#111b43","#34265c","#d4c3ff"]
+    },key={fairywilds:"fairy",moonveil:"moon",abyssal:"abyss",draconic:"draconic",celestial:"celestial"}[r.id],pal=palettes[key];
+    const bg=x.createLinearGradient(0,0,0,h);bg.addColorStop(0,pal[0]);bg.addColorStop(.62,pal[1]);bg.addColorStop(1,"#07121f");x.fillStyle=bg;x.fillRect(0,0,w,h);
+    // Distant silhouettes and realm-specific atmosphere.
+    for(let i=0;i<9;i++){const px=i*118-20,ph=55+(i*37%85);x.globalAlpha=.18;x.fillStyle=pal[2];x.beginPath();x.moveTo(px,h*.67);x.lineTo(px+35,h*.67-ph);x.lineTo(px+80,h*.67);x.closePath();x.fill();}x.globalAlpha=1;
+    for(let i=0;i<95;i++){const px=(i*137+Math.sin(t*1.3+i)*13)%w,py=(i*71+t*(r.id==="abyssal"?-12:8)+h*4)%h;x.globalAlpha=.1+(Math.sin(t*2+i)*.08+.08);x.fillStyle=pal[2];x.beginPath();x.arc(px,py,1+i%3,0,Math.PI*2);x.fill();}x.globalAlpha=1;
+    // Glowing arena floor and layered rune circles.
+    const floor=x.createRadialGradient(w*.52,h*.79,8,w*.52,h*.79,310);floor.addColorStop(0,pal[2]+"55");floor.addColorStop(1,"rgba(2,8,20,0)");x.fillStyle=floor;x.fillRect(0,h*.43,w,h*.57);
+    for(let i=0;i<4;i++){x.strokeStyle=pal[2];x.globalAlpha=.15-i*.025;x.lineWidth=i===0?3:1.4;x.beginPath();x.ellipse(w*.51,h*.81,145+i*36,25+i*7,0,0,Math.PI*2);x.stroke();}x.globalAlpha=1;
+    // A unique silhouette for each realm guardian.
+    const pulse=1+Math.sin(t*2.8)*.035,shake=r.impact?Math.sin(t*38)*5:0;
+    x.save();x.translate(w*.69+shake,h*.48);x.scale(pulse,pulse);x.shadowColor=pal[2];x.shadowBlur=r.warning?42:24;
+    const body=x.createRadialGradient(-18,-25,5,0,0,95);body.addColorStop(0,"#fff7df");body.addColorStop(.22,pal[2]);body.addColorStop(1,pal[0]);x.fillStyle=body;
+    if(r.id==="fairywilds"){
+      x.beginPath();x.moveTo(-52,55);x.quadraticCurveTo(-62,0,-28,-28);x.quadraticCurveTo(-10,-78,18,-28);x.quadraticCurveTo(65,-2,52,55);x.closePath();x.fill();
+      for(let i=0;i<7;i++){const a=i*Math.PI*2/7;x.save();x.rotate(a);x.fillStyle="#c8ffb0";x.beginPath();x.ellipse(0,-68,16,38,0,0,Math.PI*2);x.fill();x.restore();}
+      x.strokeStyle="#8a593f";x.lineWidth=9;x.beginPath();x.moveTo(-24,35);x.quadraticCurveTo(-48,68,-70,75);x.moveTo(22,35);x.quadraticCurveTo(45,68,68,75);x.stroke();
+    }else if(r.id==="moonveil"){
+      x.beginPath();x.arc(0,0,66,0,Math.PI*2);x.fill();x.fillStyle=pal[0];x.beginPath();x.arc(27,-19,58,0,Math.PI*2);x.fill();
+      x.strokeStyle="#f3e6ff";x.lineWidth=5;x.beginPath();x.arc(0,0,82,-1.2,1.7);x.stroke();
+      for(let i=0;i<5;i++){x.fillStyle="#d9c5ff";x.beginPath();x.arc(Math.cos(i*1.25)*88,Math.sin(i*1.25)*65,7,0,Math.PI*2);x.fill();}
+    }else if(r.id==="abyssal"){
+      x.beginPath();x.ellipse(0,-8,57,69,0,0,Math.PI*2);x.fill();
+      for(let i=0;i<6;i++){x.strokeStyle="#a8fff3";x.lineWidth=8;x.beginPath();x.moveTo(-35+i*14,38);x.bezierCurveTo(-70+i*18,72,-65+i*18,96,-30+i*18,104);x.stroke();}
+      x.fillStyle="#b9fff6";x.beginPath();x.moveTo(-48,-45);x.lineTo(-25,-95);x.lineTo(-8,-44);x.lineTo(15,-102);x.lineTo(35,-42);x.closePath();x.fill();
+    }else if(r.id==="draconic"){
+      x.beginPath();x.moveTo(-62,38);x.lineTo(-42,-25);x.lineTo(-93,-82);x.lineTo(-16,-55);x.lineTo(0,-100);x.lineTo(23,-54);x.lineTo(91,-85);x.lineTo(53,-20);x.lineTo(68,43);x.closePath();x.fill();
+      x.fillStyle="#ffcf86";x.beginPath();x.moveTo(-30,-34);x.lineTo(-85,-91);x.lineTo(-12,-66);x.moveTo(30,-34);x.lineTo(85,-91);x.lineTo(12,-66);x.fill();
+      x.strokeStyle="#ff8c56";x.lineWidth=12;x.beginPath();x.moveTo(0,42);x.quadraticCurveTo(72,84,96,36);x.stroke();
+    }else{
+      x.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,rr=i%2?39:91;x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}x.closePath();x.fill();
+      x.strokeStyle="#fff0b8";x.lineWidth=4;x.beginPath();x.arc(0,0,105,t,-t+Math.PI*1.4);x.stroke();
+      for(let i=0;i<4;i++){const a=t+i*Math.PI/2;x.fillStyle="#fff0b8";x.beginPath();x.arc(Math.cos(a)*108,Math.sin(a)*108,6,0,Math.PI*2);x.fill();}
+    }
+    x.shadowBlur=0;x.fillStyle="#fff8e7";x.beginPath();x.arc(-19,-8,6,0,Math.PI*2);x.arc(19,-8,6,0,Math.PI*2);x.fill();x.fillStyle="#1a1732";x.beginPath();x.arc(-19,-8,2.5,0,Math.PI*2);x.arc(19,-8,2.5,0,Math.PI*2);x.fill();x.restore();
+    // Telegraph waves: each visible ring represents one dodge still required.
+    if(r.warning){for(let i=0;i<r.comboRemaining;i++){const rr=80+(guardianTick*.7+i*48)%170;x.strokeStyle=pal[2];x.globalAlpha=.65-i*.12;x.lineWidth=4-i*.5;x.beginPath();x.ellipse(w*.69,h*.51,rr,rr*.42,0,0,Math.PI*2);x.stroke();}x.globalAlpha=1;}
+    if(r.exposed){x.strokeStyle="#fff4a8";x.lineWidth=5;x.shadowColor="#fff4a8";x.shadowBlur=24;x.beginPath();x.arc(w*.69,h*.48,103+Math.sin(t*9)*8,0,Math.PI*2);x.stroke();x.shadowBlur=0;}
+    // Traveler, cloak and active familiar light.
+    const px=w*.27,py=h*.69+Math.sin(t*5)*3;x.fillStyle="rgba(0,0,0,.38)";x.beginPath();x.ellipse(px,py+15,28,8,0,0,Math.PI*2);x.fill();
+    x.fillStyle="#7c6bc1";x.beginPath();x.moveTo(px-20,py+5);x.lineTo(px,py-32);x.lineTo(px+20,py+5);x.lineTo(px+12,py+17);x.lineTo(px-12,py+17);x.closePath();x.fill();
+    x.fillStyle="#ffe5c4";x.beginPath();x.arc(px,py-31,11,0,Math.PI*2);x.fill();x.fillStyle="#d7c5ff";x.beginPath();x.arc(px,py-35,12,Math.PI,Math.PI*2);x.fill();
+    if(r.shield){x.strokeStyle="#fff0a8";x.lineWidth=4;x.shadowColor="#fff0a8";x.shadowBlur=20;x.beginPath();x.arc(px,py-12,42,0,Math.PI*2);x.stroke();x.shadowBlur=0;}
+    if(r.playerFlash){x.fillStyle="rgba(255,95,110,.22)";x.fillRect(0,0,w,h);}
+    x.fillStyle="#fff";x.font="bold 16px system-ui";x.fillText(d.arena,24,30);x.fillStyle=pal[2];x.font="bold 12px system-ui";x.fillText(r.warning?d.attack+" · INCOMING":r.exposed?"WEAK POINT REVEALED · STRIKE":"THE GUARDIAN WATCHES",24,h-20);
   }
   function animateGuardianArena(ts){if(!guardianRun||guardianPanel.querySelector("#atlasGuardianBattle").hidden)return;guardianTick=ts||guardianTick+16;drawGuardianArena();guardianRaf=requestAnimationFrame(animateGuardianArena);}
   buildGuardianSanctum();
