@@ -465,3 +465,77 @@
 #atlasGuardianCanvas{box-shadow:inset 0 0 35px rgba(0,0,0,.38),0 12px 28px rgba(0,0,0,.2)}
 .atlas-guardian-log{border-bottom:1px solid rgba(220,210,255,.1);margin-bottom:12px}
 @media(max-width:700px){.atlas-guardian-combo{font-size:9px;line-height:1.5;padding:12px 8px}.atlas-guardian-actions{grid-template-columns:1fr 1fr}.atlas-guardian-actions button[data-guardian-action="familiar"]{grid-column:1/-1}}
+
+
+/* Phase 9 · The Unwritten Reach — spacious, one-room-at-a-time finale */
+.atlas-sixth-realm{position:relative;margin:24px auto 10px;padding:clamp(16px,3vw,28px);width:min(100%,1120px);overflow:hidden;border:1px solid rgba(193,178,255,.23);border-radius:25px;background:radial-gradient(ellipse at 82% 8%,rgba(103,91,171,.22),transparent 38%),linear-gradient(155deg,rgba(16,25,55,.97),rgba(8,24,39,.98));box-shadow:0 22px 60px rgba(0,0,0,.2)}
+.atlas-sixth-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.atlas-sixth-head h3{margin:7px 0;color:#f7e9ff;font-size:clamp(21px,3vw,29px)}
+.atlas-sixth-head p{max-width:620px;margin:0;color:#c7c5df;font-size:12px;line-height:1.7}
+.atlas-sixth-lock{flex:none;padding:9px 12px;border:1px solid rgba(206,190,255,.24);border-radius:99px;color:#d4c8ef;background:rgba(111,91,159,.16);font-size:9px;font-weight:950;letter-spacing:.08em}
+.atlas-sixth-lock.is-open{border-color:rgba(162,235,201,.4);color:#c4f3d9;background:rgba(61,139,111,.18)}
+.atlas-sixth-progress{display:flex;align-items:center;gap:9px;margin:22px 0 16px;color:#777f9e;font-size:9px;font-weight:950;letter-spacing:.08em}
+.atlas-sixth-progress i{height:1px;min-width:12px;flex:1;background:rgba(193,178,255,.18)}
+.atlas-sixth-progress span.is-current{color:#f1dcff}
+.atlas-sixth-progress span.is-done{color:#a8e5c6}
+.atlas-sixth-landing{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);align-items:center;gap:clamp(18px,4vw,42px);padding:clamp(16px,3vw,28px);border:1px solid rgba(198,184,255,.16);border-radius:20px;background:linear-gradient(125deg,rgba(42,43,86,.48),rgba(13,43,59,.38))}
+.atlas-sixth-art{position:relative;display:grid;place-items:center;min-height:185px;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse,rgba(113,102,193,.22),rgba(11,21,47,.05) 68%,transparent)}
+.sixth-core{z-index:2;display:grid;place-items:center;width:74px;height:74px;border:1px solid rgba(255,234,190,.7);border-radius:50%;color:#fff1c7;background:radial-gradient(circle,rgba(255,235,185,.34),rgba(116,105,191,.22) 60%,transparent);box-shadow:0 0 35px rgba(199,178,255,.42);font-size:36px;animation:sixthCorePulse 3.5s ease-in-out infinite}
+.sixth-orbit{position:absolute;width:145px;height:64px;border:1px solid rgba(196,183,255,.38);border-radius:50%;transform:rotate(-28deg);animation:sixthOrbit 14s linear infinite}
+.sixth-orbit.orbit-two{width:175px;height:90px;transform:rotate(48deg);animation-direction:reverse;border-color:rgba(161,222,220,.28)}
+.sixth-star{position:absolute;color:#f7e7b9;text-shadow:0 0 13px #c6b4ff;animation:sixthStar 2.5s ease-in-out infinite alternate}
+.sixth-star.star-a{top:22%;left:23%}.sixth-star.star-b{right:21%;top:26%;animation-delay:.6s}.sixth-star.star-c{bottom:19%;left:31%;animation-delay:1.2s}
+@keyframes sixthCorePulse{50%{transform:scale(1.07);filter:brightness(1.25)}}
+@keyframes sixthOrbit{to{transform:rotate(332deg)}}
+@keyframes sixthStar{to{opacity:.35;transform:translateY(-7px) scale(.8)}}
+.atlas-sixth-landing-copy{max-width:510px}
+.atlas-sixth-landing-copy strong{display:block;margin-bottom:9px;color:#fff0d0;font-size:clamp(17px,2.5vw,22px)}
+.atlas-sixth-landing-copy p{margin:0 0 17px;color:#c9c5df;font-size:12px;line-height:1.8}
+.atlas-sixth-landing-copy button{min-height:43px;padding:0 18px}
+.atlas-sixth-landing-copy button:disabled{opacity:.48;cursor:not-allowed}
+.atlas-sixth-room{margin-top:15px;padding:clamp(17px,3vw,30px);border:1px solid rgba(202,188,255,.2);border-radius:20px;background:linear-gradient(145deg,rgba(34,39,77,.55),rgba(8,31,45,.72))}
+.atlas-sixth-room-head{max-width:720px;margin:0 auto 20px;text-align:center}
+.atlas-sixth-room-head small,.atlas-sixth-ending small{color:#c9b7ee;font-size:9px;font-weight:950;letter-spacing:.16em}
+.atlas-sixth-room-head h4{margin:9px 0;color:#fff0d0;font-size:clamp(20px,3vw,27px)}
+.atlas-sixth-room-head p,.atlas-sixth-ending p{margin:0 auto;color:#d0cde0;font-size:12px;line-height:1.85}
+.atlas-sixth-riddle{display:flex;justify-content:center;gap:clamp(22px,6vw,64px);padding:25px 10px;color:#fff0c5;font-size:clamp(36px,7vw,58px);text-shadow:0 0 22px rgba(197,180,255,.65)}
+.atlas-sixth-choices{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:16px auto;max-width:720px}
+.atlas-sixth-choices button,.atlas-sixth-ending-choices button{min-height:48px;padding:10px 18px;border:1px solid rgba(210,195,255,.27);border-radius:13px;color:#f6edff;background:linear-gradient(140deg,rgba(100,82,151,.36),rgba(30,82,91,.34));font-size:11px;font-weight:900;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.atlas-sixth-choices button:active,.atlas-sixth-ending-choices button:active{transform:scale(.98)}
+.atlas-sixth-choices button:disabled{opacity:.4}
+.atlas-sixth-feedback{min-height:28px;margin:13px auto;text-align:center;color:#c7e8dc;font-size:11px;line-height:1.65}
+.atlas-sixth-sequence{display:flex;justify-content:center;gap:12px;margin:23px auto}
+.atlas-sixth-sequence span{display:grid;place-items:center;width:48px;height:48px;border:1px solid rgba(209,194,255,.3);border-radius:13px;color:#fff0c7;background:rgba(9,17,39,.4);font-size:24px}
+.atlas-sixth-back{display:block;margin:18px auto 0}
+.atlas-sixth-boss-art{position:relative;display:grid;place-items:center;min-height:165px;overflow:hidden;border-radius:17px;background:radial-gradient(ellipse at center,rgba(128,111,199,.23),rgba(9,17,43,.12) 64%,transparent)}
+.sixth-boss-halo{position:absolute;width:135px;height:135px;border:1px solid rgba(230,215,255,.5);border-radius:50%;box-shadow:0 0 45px rgba(187,161,255,.35),inset 0 0 35px rgba(173,147,255,.2);animation:sixthOrbit 18s linear infinite}
+.sixth-boss-sigil{z-index:1;color:#fff1cb;font-size:70px;text-shadow:0 0 30px #c8b5ff;animation:sixthCorePulse 2.5s ease-in-out infinite}
+.atlas-sixth-boss-art span{position:absolute;bottom:12px;color:#cfc1ef;font-size:8px;font-weight:950;letter-spacing:.18em}
+.atlas-sixth-boss-bars{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px auto;max-width:740px}
+.atlas-sixth-boss-bars label{display:grid;grid-template-columns:1fr auto;gap:7px;color:#ded8ef;font-size:9px;font-weight:950;letter-spacing:.08em}
+.atlas-sixth-boss-bars label i{grid-column:1/-1;height:9px;overflow:hidden;border-radius:99px;background:rgba(0,0,0,.35)}
+.atlas-sixth-boss-bars label em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#bd879e,#f5d29a);transition:width .25s}
+.atlas-sixth-boss-bars label+label em{background:linear-gradient(90deg,#61c9ad,#b3f2d2)}
+.atlas-sixth-boss-phase{margin:13px auto;padding:10px;text-align:center;border-radius:10px;background:rgba(139,117,192,.16);color:#f1dda9;font-size:10px;font-weight:950;letter-spacing:.12em}
+.atlas-sixth-ending{margin-top:15px;padding:clamp(20px,4vw,36px);text-align:center;border:1px solid rgba(211,193,255,.22);border-radius:20px;background:radial-gradient(ellipse at 50% 0,rgba(127,104,193,.25),transparent 65%),rgba(12,25,48,.65)}
+.atlas-sixth-ending-mark{margin:0 auto 10px;color:#fff0c5;font-size:42px;text-shadow:0 0 25px #c9b7ff}
+.atlas-sixth-ending h4{margin:8px 0 12px;color:#fff0d0;font-size:clamp(21px,3vw,28px)}
+.atlas-sixth-ending p{max-width:650px}
+.atlas-sixth-ending-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;max-width:850px;margin:22px auto 0}
+.atlas-sixth-ending-choices button{display:grid;align-content:center;gap:7px;min-height:105px;text-align:left}
+.atlas-sixth-ending-choices strong{color:#fff0d0;font-size:12px}
+.atlas-sixth-ending-choices span{color:#cbc5df;font-size:10px;line-height:1.55;font-weight:500}
+@media(max-width:700px){
+ .atlas-sixth-realm{margin:18px 0;padding:14px;border-radius:19px}
+ .atlas-sixth-head{flex-direction:column;gap:10px}
+ .atlas-sixth-progress{gap:5px;font-size:7px;letter-spacing:.02em}
+ .atlas-sixth-landing{grid-template-columns:1fr;gap:12px;padding:13px}
+ .atlas-sixth-art{min-height:140px}
+ .atlas-sixth-landing-copy{padding:3px 4px 5px}
+ .atlas-sixth-room{padding:15px 12px}
+ .atlas-sixth-choices{display:grid;grid-template-columns:1fr}
+ .atlas-sixth-choices button{width:100%;min-height:46px}
+ .atlas-sixth-boss-bars{gap:9px}
+ .atlas-sixth-ending-choices{grid-template-columns:1fr}
+ .atlas-sixth-ending-choices button{min-height:70px;text-align:center}
+}
