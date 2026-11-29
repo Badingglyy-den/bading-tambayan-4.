@@ -303,6 +303,7 @@
   <link rel="stylesheet" href="sitewide-theme-system.css?v=20261129-ocean-text2">
   <link rel="stylesheet" href="adaptive-screen-fit.css?v=20261128-1">
   <link rel="stylesheet" href="rage-room.css?v=2">
+  <link rel="stylesheet" href="null-world.css?v=1">
 
 <style id="cosmic-frontier-map-position">
 /* Keep World 08 on the same row as Rage Room without extending the map. */
@@ -738,6 +739,7 @@ body .verse-map-panel .map-location:hover{
       <a class="world-card rage" href="#rageRoom"><span class="world-icon">🔥</span><span class="world-kicker">WORLD 07</span><h3>The Rage Room</h3><p>Smash virtual plates, pin the doll, punch it out, and release the pressure.</p><b>Enter world ↗</b></a>
       <a class="world-card cosmic" href="#cosmicFrontier"><span class="world-icon">🚀</span><span class="world-kicker">WORLD 08</span><h3>The Cosmic Frontier</h3><p>Explore distant planets, discover alien life and begin your cosmic missions.</p><b>Launch expedition ↗</b></a>
       <a class="world-card dopamine" href="#dopamineDistrict"><span class="world-icon">🪩</span><span class="world-kicker">WORLD 09</span><h3>Dopamine District</h3><p>Quick games, sensory resets, little hunts, and a room to make your own.</p><b>Explore World 09 ↗</b></a>
+      <a class="world-card null-world-card" href="#nullWorld"><span class="world-icon">◉</span><span class="world-kicker">WORLD 10 · FINAL DIMENSION</span><h3>The Null</h3><p>Explore the forgotten dimension. Investigate what should not exist.</p><b>Enter the final world ↗</b></a>
     </section>
     
     <section class="section-heading" id="verse-map">
@@ -803,6 +805,7 @@ body .verse-map-panel .map-location:hover{
           <a class="map-location map-rage" href="#rageRoom"><span>🔥</span><strong>Rage Room</strong><small>World 07</small></a>
           <a class="map-location map-cosmic" href="#cosmicFrontier"><span>🚀</span><strong>Cosmic Frontier</strong><small>World 08</small></a>
           <a class="map-location map-dopamine" href="#dopamineDistrict"><span>🪩</span><strong>Dopamine District</strong><small>World 09</small></a>
+          <a class="map-location map-null" href="#nullWorld"><span>◉</span><strong>The Null</strong><small>World 10 · Final</small></a>
         </div>
       </div>
       <p class="map-caption">Every little world has a story. Which one will you visit?</p>
@@ -1784,6 +1787,28 @@ body .verse-map-panel .map-location:hover{
       </div>
     </section>
 
+
+    <section id="nullWorld" aria-labelledby="nullWorldTitle">
+      <div class="null-shell">
+        <div class="null-topline"><span>WORLD 10 · THE FINAL INVESTIGATION</span><span class="null-signal">● <b id="nullRoomStatus">SIGNAL UNSTABLE</b></span></div>
+        <section id="nullLanding" class="null-hero">
+          <p class="null-eyebrow">A DIMENSION THAT REMEMBERS YOU</p>
+          <h2 id="nullWorldTitle">THE<br>NULL</h2>
+          <p>You were not supposed to find this place. It has already noticed you. Explore the Threshold, enter the abandoned mall, and begin the first investigation.</p>
+          <div class="null-actions"><button type="button" class="null-btn" id="nullStart">Begin investigation</button><button type="button" class="null-btn secondary" id="nullContinue" hidden>Continue investigation</button><button type="button" class="null-btn secondary" id="nullNewGame">New investigation</button></div>
+          <span class="null-footnote">AUTOSAVE ENABLED · MEDIUM DIFFICULTY · LIMITED HINTS</span>
+        </section>
+        <div class="null-statusbar"><div><small>COLLECTED ITEMS</small><strong id="nullItemCount">0</strong></div><div><small>CASE CLUES</small><strong id="nullClueCount">0</strong></div><div><small>DIFFICULTY</small><strong>MEDIUM</strong></div></div>
+        <section id="nullGame" hidden>
+          <header class="null-game-head"><div><p class="null-eyebrow">CURRENT INVESTIGATION</p><h3 id="nullRoomTitle">THE THRESHOLD</h3><p id="nullRoomSubtitle">A place between places</p></div><button type="button" class="null-btn secondary" id="nullBackToTitle">Title screen</button></header>
+          <div class="null-game-layout"><section class="null-main-panel"><div class="null-room-meta"><strong>ROOM EXPLORATION · INTERACTIVE SCENE</strong><span>Tap objects to inspect</span></div><div id="nullScene" class="null-scene" aria-label="Interactive top-down room"></div><p id="nullRoomDescription" class="null-room-description"></p><div id="nullInspectDialog" class="null-inspect" role="region" aria-live="polite" hidden><span class="null-inspect-type" id="nullInspectType">EVIDENCE</span><h4 id="nullInspectTitle">Object</h4><p id="nullInspectDescription"></p><p id="nullInspectClue"></p><div class="null-inspect-actions"><button type="button" class="null-btn" id="nullCollectObject" hidden>Collect item</button><button type="button" class="null-btn" id="nullUseObject" hidden>Use item</button><button type="button" class="null-btn secondary" id="nullCloseInspect">Close inspection</button></div></div></section>
+          <aside class="null-side-panel"><div class="null-side-block"><h4>LOCATION DIRECTORY</h4><div id="nullRoomMap" class="null-map-list"></div></div><div class="null-side-block"><h4>FIELD INVENTORY</h4><div id="nullInventoryList"><span class="null-empty">No collected items</span></div></div><div class="null-side-block"><h4>CASE NOTES</h4><ul id="nullClueList"><li>No evidence recorded yet.</li></ul></div></aside></div>
+          <div class="null-actions"><button type="button" class="null-btn secondary" id="nullNewGame">Reset investigation</button></div>
+        </section>
+        <div id="nullToast" class="null-toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
     <section class="section-heading"><div><p class="eyebrow">YOUR LITTLE REWARDS</p><h2>Star Shop & collectibles</h2></div><span class="section-note">Spend stars to unlock goodies.</span></section>
     <section class="shop-layout"><div class="panel shop-panel"><div class="shop-heading"><div><p class="eyebrow">THE CELESTIAL BOUTIQUE</p><h3>Star Shop</h3></div><span class="currency">⭐ <b id="shopStars">0</b></span></div><p class="shop-season-note">Collect profile treasures, rare badges, frames, and limited-feel keepsakes. Your stars stay yours until you choose to spend them.</p><div class="shop-filters" id="shopFilters"><button class="shop-filter active" data-shop-filter="All">All treasures</button><button class="shop-filter" data-shop-filter="Common">Common</button><button class="shop-filter" data-shop-filter="Rare">Rare</button><button class="shop-filter" data-shop-filter="Epic">Epic</button><button class="shop-filter" data-shop-filter="Legendary">Legendary</button></div><div id="shopGrid" class="shop-grid"></div></div><div class="panel collection-panel"><p class="eyebrow">YOUR COLLECTION</p><h3>Unlocked goodies</h3><div id="collectionStats" class="collection-stats"></div><div id="collectionList" class="collection-list"></div><div class="collection-sets-wrap"><p class="eyebrow">COLLECTOR'S QUESTS</p><h3>Complete a collection</h3><div id="collectionSets" class="collection-sets"></div></div><div class="badge-showcase-wrap"><p class="eyebrow">YOUR EARNED BADGES</p><h3>Badges you have unlocked</h3><div id="badgeShowcase" class="badge-showcase"></div></div></div></section>
 
@@ -2002,6 +2027,7 @@ body .verse-map-panel .map-location:hover{
   }
 </script>
 
+  <script src="null-world.js?v=1"></script>
   <script src="site-visit-counter.js?v=20261129-unique-device1"></script>
 
 </body>                                                       </html>
