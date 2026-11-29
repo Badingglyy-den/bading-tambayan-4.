@@ -488,11 +488,29 @@ function render() {
   const heroEquipped = $("profileHeroEquipped");
   if (heroEquipped) {
     heroEquipped.replaceChildren();
-    ["title", "badge"].forEach(slot => {
-      const item = shopItems.find(x => x.id === (state.equippedItems || {})[slot]);
-      if (!item) return;
+    const titleItem = shopItems.find(x => x.id === (state.equippedItems || {}).title);
+    if (titleItem) {
       const chip = document.createElement("span"); chip.className = "profile-hero-chip";
-      chip.textContent = item.icon; chip.title = item.name; chip.setAttribute("aria-label", item.name); heroEquipped.appendChild(chip);
+      chip.textContent = titleItem.icon; chip.title = titleItem.name; chip.setAttribute("aria-label", titleItem.name); heroEquipped.appendChild(chip);
+    }
+    const badgeInfo = {
+      first_world:["🌍","First World"], forbidden:["🗝️","Forbidden Secret"], first_entry:["📖","First Entry"],
+      first_favorite:["💜","First Favorite"], shopper:["🛍️","First Purchase"],
+      collector_celestial:["🌙","Celestial Collector"], collector_chaos:["🪩","Chaos Collector"], collector_soft:["🧸","Soft Hours Collector"]
+    };
+    const earnedBadges = (state.badges || []).map(id => {
+      const info = badgeInfo[id] || ["🏅", id.replaceAll("_", " ")];
+      return { id, icon: info[0], name: info[1] };
+    });
+    const ownedShopBadges = (state.ownedItems || [])
+      .map(id => shopItems.find(item => item.id === id && item.category === "Badges"))
+      .filter(Boolean)
+      .map(item => ({ id: item.id, icon: item.icon, name: item.name }));
+    [...earnedBadges, ...ownedShopBadges].forEach(item => {
+      const chip = document.createElement("span"); chip.className = "profile-hero-chip";
+      chip.textContent = item.icon; chip.title = item.name; chip.setAttribute("aria-label", item.name);
+      chip.dataset.badgeId = item.id;
+      heroEquipped.appendChild(chip);
     });
     if (!heroEquipped.childElementCount) {
       const hint = document.createElement("span"); hint.className = "profile-hero-chip profile-hero-chip-empty";
