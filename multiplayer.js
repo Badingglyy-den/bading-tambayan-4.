@@ -4158,8 +4158,6 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     #btDmUnread{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#ff557d;color:white;font:bold 10px/17px sans-serif}
     #btDmUnread[hidden]{display:none!important}
     @media(max-width:600px){#btDmLauncher{min-width:38px;padding:0 8px;gap:4px}.bt-dm-top-label{display:none!important}}
-    #btDmWelcomeLauncher{display:inline-flex;align-items:center;gap:9px;margin:16px auto 0;padding:11px 17px;border:1px solid #d8bfff;border-radius:999px;background:linear-gradient(135deg,#bd8cff,#8055d8);color:#211331;font-weight:800;font-size:14px;font-family:inherit;box-shadow:0 8px 24px #12091e55;cursor:pointer}
-    #btDmWelcomeBadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#ff557d;color:#fff;font:bold 11px/20px sans-serif}
     .bt-dm-contact{position:relative}
     .bt-dm-preview{display:block!important;max-width:210px;color:#c6b5d7;font-size:12px;font-weight:400}
     .bt-dm-unread{margin-left:auto;flex:0 0 auto;display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:20px;background:#ff557d;color:#fff;font:bold 11px/21px sans-serif}
@@ -4272,20 +4270,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       </section>
     `;
     document.body.appendChild(dock);
-    const welcomeContent = $("welcomeUniverse")?.querySelector(".welcome-universe-content");
-    if (welcomeContent && !$("btDmWelcomeLauncher")) {
-      const welcomeButton = document.createElement("button");
-      welcomeButton.type = "button";
-      welcomeButton.id = "btDmWelcomeLauncher";
-      welcomeButton.innerHTML = '💬 Open inbox <span id="btDmWelcomeBadge" hidden>0</span>';
-      welcomeButton.addEventListener("click", () => {
-        $("btDmPanel").hidden = false;
-        loadDmDirectory();
-      });
-      const enterButton = $("enterUniverseButton");
-      if (enterButton) enterButton.insertAdjacentElement("afterend", welcomeButton);
-      else welcomeContent.appendChild(welcomeButton);
-    }
+
 
     const win = document.createElement("section");
     win.id = "btDmWindow";
@@ -4798,11 +4783,6 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     if(unread) {
       const count=[...dmUnreadCounts.values()].reduce((sum,value)=>sum+value,0);
       unread.hidden=!count; unread.textContent=count>99?"99+":String(count);
-    }
-    const welcomeBadge=$("btDmWelcomeBadge");
-    if(welcomeBadge) {
-      const count=[...dmUnreadCounts.values()].reduce((sum,value)=>sum+value,0);
-      welcomeBadge.hidden=!count; welcomeBadge.textContent=count>99?"99+":String(count);
     }
   }
 
