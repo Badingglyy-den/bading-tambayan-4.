@@ -237,3 +237,9 @@
 .atlas-celestial-screen .atlas-realm-footer{letter-spacing:.055em}
 @media(max-width:650px){.atlas-celestial-screen .atlas-realm-canvas-wrap{border-radius:15px}.atlas-celestial-screen #celestialCanvas{border-radius:14px}.atlas-celestial-screen .atlas-dpad button{min-width:42px;min-height:40px}}
 @media(prefers-reduced-motion:reduce){.atlas-celestial-screen:before{opacity:.12}}
+
+
+/* CELESTIAL EXPANSE · expanded exploration frame to match the other realm presentations */
+.atlas-celestial-screen{width:min(1320px,calc(100vw - 28px));max-width:none;margin-left:50%;transform:translateX(-50%)}
+.atlas-celestial-screen .atlas-realm-canvas-wrap{width:100%;}
+@media(max-width:650px){.atlas-celestial-screen{width:calc(100vw - 26px);padding:11px}.atlas-celestial-screen .atlas-realm-canvas-wrap{width:100%}}
