@@ -243,3 +243,33 @@
 .atlas-celestial-screen{width:min(1320px,calc(100vw - 28px));max-width:none;margin-left:50%;transform:translateX(-50%)}
 .atlas-celestial-screen .atlas-realm-canvas-wrap{width:100%;}
 @media(max-width:650px){.atlas-celestial-screen{width:calc(100vw - 26px);padding:11px}.atlas-celestial-screen .atlas-realm-canvas-wrap{width:100%}}
+
+
+/* ATLAS QUEST JOURNAL · connected story, readable objectives and mobile-first progress */
+.atlas-quest-journal{margin:22px 0 18px;padding:18px;border:1px solid rgba(194,177,255,.28);border-radius:20px;background:linear-gradient(135deg,rgba(38,35,75,.88),rgba(22,48,66,.9));box-shadow:0 14px 36px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.08);color:#f7f2ff}
+.atlas-quest-journal-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.atlas-quest-journal-head h3{margin:5px 0;color:#fff1d2;font-size:clamp(1.12rem,2.5vw,1.55rem)}
+.atlas-quest-journal-head p{margin:0;color:#d4d5ed;font-size:.9rem}
+.atlas-quest-journal-head .atlas-kicker{color:#c8baff}
+.atlas-quest-journal-body{padding-top:16px}
+.atlas-quest-main{padding:17px;border:1px solid rgba(222,207,255,.24);border-radius:16px;background:linear-gradient(120deg,rgba(121,95,176,.22),rgba(65,135,157,.14))}
+.atlas-quest-kicker{font-size:.7rem;font-weight:900;letter-spacing:.12em;color:#e6d5ff}
+.atlas-quest-main h4{margin:8px 0 6px;color:#fff2d8;font-size:1.12rem}
+.atlas-quest-main p{margin:0 0 12px;color:#e2e1f4;line-height:1.55;font-size:.9rem}
+.atlas-quest-progress{height:8px;margin:10px 0 7px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.12)}
+.atlas-quest-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b9a7ff,#8ce5d5,#ffe1a0);box-shadow:0 0 14px rgba(176,207,255,.3);transition:width .35s ease}
+.atlas-quest-main>small{color:#e4dff7;font-size:.78rem}
+.atlas-quest-total{display:flex;justify-content:space-between;gap:10px;margin-top:15px;color:#e5e1f5;font-size:.82rem}
+.atlas-quest-total strong{color:#fff0c9}
+.atlas-quest-total-bar{height:6px;margin-bottom:0}
+.atlas-quest-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.atlas-quest-card{padding:13px;border:1px solid rgba(210,202,255,.18);border-radius:14px;background:rgba(9,20,44,.32)}
+.atlas-quest-card.is-complete{border-color:rgba(154,231,202,.42);background:rgba(39,104,87,.2)}
+.atlas-quest-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.atlas-quest-card-top strong{font-size:.88rem;color:#fff}
+.atlas-quest-card-top span{font-size:.62rem;font-weight:900;letter-spacing:.06em;color:#d9ccff;white-space:nowrap}
+.atlas-quest-card.is-complete .atlas-quest-card-top span{color:#a8f0d4}
+.atlas-quest-card p{margin:7px 0 0;color:#d2d5ea;font-size:.78rem}
+.atlas-quest-card .atlas-quest-progress{height:6px;margin-bottom:0}
+.atlas-quest-save-note{margin:12px 2px 0;color:#c9cbe2;font-size:.74rem}
+@media(max-width:650px){.atlas-quest-journal{padding:14px;margin:16px 0;border-radius:16px}.atlas-quest-journal-head{align-items:flex-start;flex-direction:column}.atlas-quest-journal-head .atlas-secondary{width:100%}.atlas-quest-list{grid-template-columns:1fr}.atlas-quest-main{padding:14px}.atlas-quest-card{padding:12px}}
