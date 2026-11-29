@@ -3613,3 +3613,72 @@ img, video, canvas, svg {
 .spot-difference-card{grid-column:span 2}.spot-difference-card .difference-heading{grid-template-columns:1fr;gap:7px}.spot-difference-card .difference-panels{grid-template-columns:minmax(0,1fr);gap:14px}.spot-difference-card .difference-image{width:100%;border-radius:14px;border-width:2px}.spot-difference-card .difference-image svg{width:100%;max-height:none;aspect-ratio:16/9}.spot-difference-card .difference-puzzle{padding:14px!important}
 @media(max-width:850px){.spot-difference-card{grid-column:1/-1}}
 @media(max-width:560px){.spot-difference-card{grid-column:1/-1}.spot-difference-card .difference-panels{gap:12px}.spot-difference-card .difference-image{border-radius:12px}.spot-difference-card .difference-puzzle{padding:9px!important}}
+
+/* COMFORT CORNER — theme-aware contrast for the main reassurance card */
+body[data-theme="violet"] .comfort-panel{
+  background:linear-gradient(135deg,#211432 0%,#34204d 58%,#241638 100%)!important;
+  border:1px solid #b995e966!important;
+  box-shadow:0 14px 34px #10071f66,inset 0 1px 0 #ffffff12!important;
+  color:#fbf7ff!important;
+}
+body[data-theme="midnight"] .comfort-panel{
+  background:linear-gradient(135deg,#111a32 0%,#1b2948 58%,#131d38 100%)!important;
+  border:1px solid #8fa9e866!important;
+  box-shadow:0 14px 34px #050a18a6,inset 0 1px 0 #ffffff12!important;
+  color:#f5f7ff!important;
+}
+body[data-theme="ocean"] .comfort-panel{
+  background:linear-gradient(135deg,#102b3a 0%,#174456 58%,#123344 100%)!important;
+  border:1px solid #83d4e866!important;
+  box-shadow:0 14px 34px #061a25a6,inset 0 1px 0 #ffffff12!important;
+  color:#f1fbff!important;
+}
+body[data-theme="rose"] .comfort-panel{
+  background:linear-gradient(135deg,#351827 0%,#51243b 58%,#3b1b30 100%)!important;
+  border:1px solid #f0a8c766!important;
+  box-shadow:0 14px 34px #1b0812a6,inset 0 1px 0 #ffffff12!important;
+  color:#fff6fa!important;
+}
+body[data-theme="violet"] .comfort-panel h3,
+body[data-theme="midnight"] .comfort-panel h3,
+body[data-theme="ocean"] .comfort-panel h3,
+body[data-theme="rose"] .comfort-panel h3{
+  color:#fff!important;
+  text-shadow:0 2px 12px #0008!important;
+}
+body[data-theme="violet"] .comfort-panel p:not(.eyebrow),
+body[data-theme="midnight"] .comfort-panel p:not(.eyebrow),
+body[data-theme="ocean"] .comfort-panel p:not(.eyebrow),
+body[data-theme="rose"] .comfort-panel p:not(.eyebrow){
+  color:#e8e5f0!important;
+  opacity:1!important;
+}
+body[data-theme="violet"] .comfort-panel .eyebrow{color:#d9baff!important}
+body[data-theme="midnight"] .comfort-panel .eyebrow{color:#c3d3ff!important}
+body[data-theme="ocean"] .comfort-panel .eyebrow{color:#aeeaff!important}
+body[data-theme="rose"] .comfort-panel .eyebrow{color:#ffc2dc!important}
+body[data-theme="violet"] .comfort-panel .comfort-art{
+  background:radial-gradient(circle,#67458b,#37204f)!important;border-color:#d0aaff88!important;
+}
+body[data-theme="midnight"] .comfort-panel .comfort-art{
+  background:radial-gradient(circle,#405b91,#1b2948)!important;border-color:#a9c2ff88!important;
+}
+body[data-theme="ocean"] .comfort-panel .comfort-art{
+  background:radial-gradient(circle,#287b91,#164456)!important;border-color:#9cecff88!important;
+}
+body[data-theme="rose"] .comfort-panel .comfort-art{
+  background:radial-gradient(circle,#a34d77,#54243d)!important;border-color:#ffc0dc88!important;
+}
+body[data-theme="violet"] .comfort-panel .soft-btn,
+body[data-theme="midnight"] .comfort-panel .soft-btn,
+body[data-theme="ocean"] .comfort-panel .soft-btn,
+body[data-theme="rose"] .comfort-panel .soft-btn{
+  background:#ffffff12!important;
+  border:1px solid currentColor!important;
+  color:#fff!important;
+  box-shadow:0 5px 16px #0003!important;
+}
+body[data-theme="violet"] .comfort-panel .soft-btn{border-color:#d8baff88!important}
+body[data-theme="midnight"] .comfort-panel .soft-btn{border-color:#b9ccff88!important}
+body[data-theme="ocean"] .comfort-panel .soft-btn{border-color:#a7eaff88!important}
+body[data-theme="rose"] .comfort-panel .soft-btn{border-color:#ffc0dc88!important}
