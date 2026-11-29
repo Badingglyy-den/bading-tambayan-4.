@@ -1,0 +1,14 @@
+/* THE NULL · PHASE 04 · EMPTY MALL EXPLORATION */
+#nullWorld .null-environment-mall .env-kiosk{left:39%;top:17%;width:22%;height:13%;border:2px solid #b28d6855;background:linear-gradient(180deg,#554433aa,#151719);box-shadow:0 8px 18px #0009,inset 0 0 16px #000}
+#nullWorld .null-environment-mall .env-kiosk:after{content:"INFORMATION";position:absolute;left:0;right:0;top:28%;text-align:center;color:#d8b58b;font:7px/1 monospace;letter-spacing:.16em}
+#nullWorld .null-environment-mall .env-bench{left:11%;bottom:16%;width:18%;height:4px;background:#80664f;box-shadow:0 -8px #59483b,0 5px 0 #171719,0 0 12px #000}
+#nullWorld .null-environment-mall .env-sign{left:43%;top:6%;width:14%;height:2px;background:#a68a6b77;box-shadow:0 0 12px #d3a66a33}
+#nullWorld .null-discovery{position:absolute;z-index:6;left:calc((var(--discovery-x) + .5)*100%/7);top:calc((var(--discovery-y) + .5)*100%/6);transform:translate(-50%,-50%);width:clamp(42px,8vw,54px);height:clamp(42px,8vw,54px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;border:1px solid #d6b17b99;border-radius:50%;background:radial-gradient(circle,#302a23f2,#111317f2 72%);color:#f2d7ad;box-shadow:0 0 0 4px #090b0c99,0 0 18px #d8a56a44;cursor:pointer;animation:nullDiscoveryPulse 2.8s ease-in-out infinite}
+#nullWorld .null-discovery span{font-size:20px;line-height:1;text-shadow:0 0 12px #f3c78b}
+#nullWorld .null-discovery small{font:6px/1.2 monospace;letter-spacing:.08em;color:#e2c6a4}
+#nullWorld .null-discovery:focus-visible{outline:2px solid #f6d9a8;outline-offset:4px}
+#nullWorld .null-discovery.is-found{border-color:#8da58d;background:radial-gradient(circle,#25362cf2,#101513f2 72%);color:#c7e0c4;animation:none;box-shadow:0 0 0 3px #090b0c99,0 0 14px #8ebd8c44}
+#nullWorld .null-discovery.is-found small{color:#b9d3b4}
+@keyframes nullDiscoveryPulse{0%,100%{opacity:.72;box-shadow:0 0 0 3px #090b0c99,0 0 12px #d8a56a33}50%{opacity:1;box-shadow:0 0 0 5px #090b0c99,0 0 24px #e9b87888}}
+@media(max-width:430px){#nullWorld .null-discovery{width:42px;height:42px}#nullWorld .null-discovery span{font-size:17px}#nullWorld .null-discovery small{font-size:5px}}
+@media(prefers-reduced-motion:reduce){#nullWorld .null-discovery{animation:none}}
