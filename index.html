@@ -310,6 +310,7 @@
   <link rel="stylesheet" href="null-world-watcher-encounters.css?v=1">
   <link rel="stylesheet" href="null-world-finale.css?v=1">
   <link rel="stylesheet" href="null-world-mall-exploration.css?v=2">
+  <link rel="stylesheet" href="enchanted-atlas.css?v=1">
 
 <style id="cosmic-frontier-map-position">
 /* Keep World 08 on the same row as Rage Room without extending the map. */
@@ -747,6 +748,7 @@ body .verse-map-panel .map-location:hover{
       <a class="world-card cosmic" href="#cosmicFrontier"><span class="world-icon">🚀</span><span class="world-kicker">WORLD 08</span><h3>The Cosmic Frontier</h3><p>Explore distant planets, discover alien life and begin your cosmic missions.</p><b>Launch expedition ↗</b></a>
       <a class="world-card dopamine" href="#dopamineDistrict"><span class="world-icon">🪩</span><span class="world-kicker">WORLD 09</span><h3>Dopamine District</h3><p>Quick games, sensory resets, little hunts, and a room to make your own.</p><b>Explore World 09 ↗</b></a>
       <a class="world-card null-world-card" href="#nullWorld"><span class="world-icon">◉</span><span class="world-kicker">WORLD 10 · FINAL DIMENSION</span><h3>The Null</h3><p>Explore a forgotten dimension that keeps expanding. New rooms, hidden levels, and deeper cases unlock as you investigate and solve its mysteries.</p><b>Enter the final world ↗</b></a>
+      <a class="world-card enchanted-atlas-card" href="#enchantedAtlasOverlay" data-open-enchanted-atlas><span class="world-icon">✨</span><span class="world-kicker">WORLD 11 · THE FORGOTTEN REALMS</span><h3>The Enchanted Atlas</h3><p>Become an Atlas Traveler. Discover five magical realms, ancient spells, hidden wonders and enchanted companions.</p><b>Open the Atlas ↗</b></a>
     </section>
     
     <section class="section-heading" id="verse-map">
@@ -1977,6 +1979,49 @@ body .verse-map-panel .map-location:hover{
   <dialog id="settingsDialog" class="modal"><form method="dialog" class="modal-close"><button aria-label="Close">✕</button></form><p class="eyebrow">TAKE CARE OF YOUR DATA</p><h2>Backup & settings</h2><p>Export a JSON backup before clearing browser data or moving devices. When signed in, imported progress also syncs to your account.</p><div class="settings-actions"><button class="primary-btn" id="exportBtn" type="button">⬇ Export backup</button><label class="soft-btn file-label">⬆ Import backup<input type="file" id="importFile" accept=".json,application/json" hidden></label><button class="soft-btn" id="resetBtn" type="button">Reset all progress</button></div><p class="form-note" id="backupStatus" role="status" aria-live="polite"></p><p class="form-note">Your progress is saved on this device and synced to your account when signed in. Importing or resetting replaces the current account progress too. Export a backup first.</p></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <section id="enchantedAtlasOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="atlasTitle">
+    <div class="atlas-shell">
+      <header class="atlas-topbar">
+        <div class="atlas-brand"><span class="atlas-brand-mark">✧</span><span>THE ENCHANTED ATLAS<small style="display:block;font-size:.55rem;letter-spacing:.16em;color:#bfb1d4">A BADING TAMBAYAN WORLD</small></span></div>
+        <button class="atlas-close" id="atlasClose" type="button">✕ Close Atlas</button>
+      </header>
+      <section class="atlas-screen atlas-entrance" id="atlasEntrance">
+        <p class="atlas-kicker">A NEW WORLD IS CALLING</p>
+        <h1 id="atlasTitle"><span>Welcome, traveler</span>The Enchanted Atlas</h1>
+        <p class="atlas-lede">Beyond the familiar places lies a world that has been waiting to be found. Five realms. Forgotten magic. Countless little wonders. Your story begins when you open the Atlas.</p>
+        <div class="atlas-art-stage" aria-label="An enchanted floating sanctuary beneath a moonlit sky">
+          <div class="atlas-art-moon"></div><div class="atlas-art-island"></div><div class="atlas-art-castle"></div><div class="atlas-art-tree"></div><div class="atlas-art-water"></div><div class="atlas-art-portal"></div>
+          <span class="atlas-floating f1">✦</span><span class="atlas-floating f2">✧</span><span class="atlas-floating f3">✦</span>
+        </div>
+        <div class="atlas-entrance-actions">
+          <button class="atlas-primary" id="atlasBegin" type="button">✧ Begin your journey</button>
+          <button class="atlas-secondary" id="atlasContinue" type="button" hidden>Continue journey ↗</button>
+        </div>
+        <small class="atlas-footnote">YOUR STORY IS YOURS TO DISCOVER · AUTOSAVE ENABLED</small>
+      </section>
+      <section class="atlas-screen" id="atlasHub" hidden>
+        <div class="atlas-hub-head">
+          <div><p class="atlas-kicker">THE FIRST PLACE BETWEEN WORLDS</p><h2>The Astral Sanctuary</h2><p class="atlas-lede">The Atlas has awakened. Its pathways are quiet for now, but the magic is returning.</p></div>
+          <div class="atlas-traveler-card"><span class="atlas-traveler-emblem">🧭</span><span><small>YOUR IDENTITY</small><strong id="atlasTravelerName">Atlas Traveler</strong></span></div>
+        </div>
+        <div class="atlas-sanctuary-scene" role="img" aria-label="The Astral Sanctuary, with a glowing crystal at its heart">
+          <div class="atlas-hub-label"><strong>The Crystal Heart</strong><small>THE SANCTUARY IS WAKING</small></div>
+          <div class="atlas-hub-crystal"></div><div class="atlas-hub-ring"></div><div class="atlas-hub-path"></div><div class="atlas-hub-island"></div>
+        </div>
+        <div class="atlas-realm-heading"><div><p class="atlas-kicker">CHOOSE A PATH TO DISCOVER</p><h3>The Five Realms</h3></div><span class="atlas-kicker">01 / 05 AWAKENING</span></div>
+        <div class="atlas-realm-grid">
+          <button class="atlas-realm-card fairy" type="button" data-atlas-realm="fairywilds"><span class="atlas-realm-icon">🧚</span><strong>The Fairywilds</strong><small>Enchanted forests · Nature spirits</small><span class="atlas-realm-status">FIRST TO AWAKEN</span></button>
+          <button class="atlas-realm-card moon" type="button" data-atlas-realm="moonveil"><span class="atlas-realm-icon">🌙</span><strong>Moonveil Kingdom</strong><small>Witches · Ancient secrets</small><span class="atlas-realm-status">DORMANT GATE</span></button>
+          <button class="atlas-realm-card abyss" type="button" data-atlas-realm="abyssal"><span class="atlas-realm-icon">🧜</span><strong>Abyssal Kingdom</strong><small>Merfolk · Ocean mysteries</small><span class="atlas-realm-status">DORMANT GATE</span></button>
+          <button class="atlas-realm-card dragon" type="button" data-atlas-realm="draconic"><span class="atlas-realm-icon">🐉</span><strong>Draconic Dominion</strong><small>Dragons · Elemental trials</small><span class="atlas-realm-status">DORMANT GATE</span></button>
+          <button class="atlas-realm-card celestial" type="button" data-atlas-realm="celestial"><span class="atlas-realm-icon">🌌</span><strong>Celestial Expanse</strong><small>Star guardians · Cosmic magic</small><span class="atlas-realm-status">DORMANT GATE</span></button>
+        </div>
+        <div class="atlas-notice" id="atlasNotice" role="status" aria-live="polite"><strong>The Atlas is listening.</strong> Select a realm to read its first whisper. The Fairywilds will be our first fully playable realm.</div>
+        <div class="atlas-hub-actions"><button class="atlas-secondary" id="atlasBackToEntrance" type="button">← Return to entrance</button><span class="atlas-footnote">PHASE 1 · THE SANCTUARY HAS AWAKENED</span></div>
+      </section>
+    </div>
+  </section>
+
   <!-- Existing Bading Tambayan features -->
   <script src="script.js?v=20261129-color-tiles-background1"></script>
   <script src="sound-engine.js?v=20261128-ui-foley2"></script>
@@ -2036,6 +2081,7 @@ body .verse-map-panel .map-location:hover{
   }
 </script>
 
+  <script src="enchanted-atlas.js?v=1"></script>
   <script src="null-world.js?v=28"></script>
   <script src="site-visit-counter.js?v=20261129-unique-device1"></script>
 
