@@ -82,12 +82,17 @@
     return (lighter+0.05)/(darker+0.05);
   }
   function chooseForeground(el) {
-    // Pick the foreground from the element's actual rendered background,
-    // not the theme name. This also handles mixed light/dark panels.
+    // Preserve intentional accent/status colors when they already have
+    // accessible contrast. Only repair text that is genuinely hard to read.
     const bg=luminance(backgroundColor(el));
-    const dark=luminance({r:33,g:27,b:39});
-    const light=1;
-    return contrastRatio(dark,bg) >= contrastRatio(light,bg) ? DARK_TEXT : LIGHT_TEXT;
+    const current=colorParts(getComputedStyle(el).color)[0];
+    if (current && contrastRatio(luminance(current),bg) >= 4.5) {
+      return getComputedStyle(el).color;
+    }
+
+    // Use a conservative boundary for mixed gradients and tinted panels:
+    // medium-dark surfaces get light text; light surfaces get dark text.
+    return bg < 0.34 ? LIGHT_TEXT : DARK_TEXT;
   }
   function hasOwnText(el) {
     if (el.matches("input,textarea,select,option,button")) return true;
