@@ -115,6 +115,17 @@
     notify(id==="threshold"?"You return to the Threshold.":"The building shifts around you.");
     window.scrollTo({top:ROOT.offsetTop,behavior:"smooth"});
   }
+  function movePlayer(event) {
+    const scene=$("nullScene"), rect=scene.getBoundingClientRect();
+    const x=Math.max(0,Math.min(6,Math.floor((event.clientX-rect.left)/rect.width*7)));
+    const y=Math.max(0,Math.min(5,Math.floor((event.clientY-rect.top)/rect.height*6)));
+    const room=rooms[state.room];
+    if(room.objects.some(o=>o.x===x&&o.y===y)||room.exits.some(o=>o.x===x&&o.y===y)){notify("Something blocks that path.");return;}
+    state.player={x,y}; save();
+    const player=scene.querySelector(".null-player");
+    if(player){player.style.setProperty("--player-x",x);player.style.setProperty("--player-y",y);}
+    scene.classList.add("is-moving"); clearTimeout(moveTimer); moveTimer=setTimeout(()=>scene.classList.remove("is-moving"),420);
+  }
   ROOT.addEventListener("click",event=>{
     const obj=event.target.closest("[data-object]"); if(obj){inspect(obj.dataset.object);return;}
     const exit=event.target.closest("[data-room]"); if(exit){changeRoom(exit.dataset.room);return;}
