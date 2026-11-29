@@ -416,3 +416,39 @@
 .atlas-secret-feedback{min-height:38px;padding-top:12px;color:#e8d5a5;font-size:12px;font-weight:750;line-height:1.55}
 .atlas-secret-complete{display:block;padding:18px;border:1px solid rgba(153,244,202,.36);border-radius:14px;background:radial-gradient(ellipse at center,rgba(98,196,152,.22),rgba(36,88,82,.12));color:#c5ffe1;text-align:center;font-weight:950;letter-spacing:.12em;box-shadow:0 0 28px rgba(123,241,187,.12)}
 @media(max-width:700px){.atlas-secret-chambers{width:calc(100% - 20px);padding:14px;border-radius:19px}.atlas-secret-head{align-items:flex-start;flex-direction:column}.atlas-secret-grid{grid-template-columns:1fr}.atlas-secret-choices{grid-template-columns:1fr}.atlas-secret-choice{min-height:48px}.atlas-secret-play-head{align-items:flex-start}.atlas-secret-play-head .atlas-secondary{flex:none}}
+
+/* PHASE 8 · FIVE REALM GUARDIANS */
+.atlas-guardians{width:min(1180px,calc(100% - 28px));margin:24px auto;padding:clamp(16px,3vw,26px);border:1px solid rgba(180,163,255,.3);border-radius:24px;background:radial-gradient(ellipse at 12% 0%,rgba(111,91,172,.24),transparent 48%),linear-gradient(145deg,rgba(18,24,49,.97),rgba(11,22,38,.96));box-shadow:0 22px 70px rgba(0,0,0,.28);color:#f4efff}
+.atlas-guardian-head{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px}
+.atlas-guardian-head h3{margin:7px 0;color:#fff0cb;font-size:clamp(22px,3vw,30px)}
+.atlas-guardian-head p{max-width:720px;color:#d1cce5;font-size:13px;line-height:1.65}
+.atlas-guardian-count{flex:none;padding:10px 13px;border:1px solid rgba(220,205,255,.25);border-radius:99px;background:rgba(124,102,177,.17);font-size:11px;font-weight:900;color:#f4e6b7}
+.atlas-guardian-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.atlas-guardian-card{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;padding:14px;border:1px solid rgba(195,185,232,.2);border-radius:17px;background:linear-gradient(130deg,rgba(52,55,91,.5),rgba(20,47,60,.42))}
+.atlas-guardian-card.is-won{border-color:rgba(155,235,191,.42);background:linear-gradient(130deg,rgba(52,105,89,.28),rgba(24,50,63,.5))}
+.atlas-guardian-art{display:grid;place-items:center;width:60px;height:60px;border-radius:16px;background:radial-gradient(circle,var(--guardian-tone),rgba(25,30,58,.25) 70%);font-size:29px;filter:drop-shadow(0 0 12px var(--guardian-tone))}
+.atlas-guardian-copy{display:grid;gap:4px;min-width:0}
+.atlas-guardian-copy strong{font-size:13px;color:#fff2d4}
+.atlas-guardian-copy small{font-size:11px;color:#c8c3df}
+.atlas-guardian-copy span{font-size:9px;font-weight:950;letter-spacing:.08em;color:#b8d8d5}
+.atlas-guardian-card button{font-size:10px;white-space:nowrap}
+.atlas-guardian-battle{margin-top:18px;padding:16px;border:1px solid rgba(211,194,255,.28);border-radius:20px;background:linear-gradient(150deg,rgba(27,31,67,.94),rgba(9,27,42,.97))}
+.atlas-guardian-battle-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.atlas-guardian-battle-head div{display:grid;gap:4px}
+.atlas-guardian-battle-head small{font-size:9px;letter-spacing:.12em;color:#c3b8e9}
+.atlas-guardian-battle-head strong{font-size:clamp(17px,2.5vw,23px);color:#fff0c8}
+#atlasGuardianCanvas{display:block;width:100%;height:auto;aspect-ratio:2.5/1;border:1px solid rgba(201,187,255,.25);border-radius:15px;background:#10152c}
+.atlas-guardian-bars{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+.atlas-guardian-bars>div{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.atlas-guardian-bars span{font-size:9px;font-weight:950;letter-spacing:.1em;color:#d8d0ed}
+.atlas-guardian-bars b{font-size:10px;color:#fff0d2}
+.atlas-guardian-bar{grid-column:1/-1;height:11px;overflow:hidden;border-radius:99px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.13)}
+.atlas-guardian-bar i{display:block;width:100%;height:100%;border-radius:99px;background:linear-gradient(90deg,#d47a89,#ffc48a);transition:width .25s}
+.atlas-guardian-bar.player i{background:linear-gradient(90deg,#62cbb7,#b3f2d2)}
+.atlas-guardian-phase{padding:10px;border-radius:10px;background:rgba(152,124,205,.17);text-align:center;color:#f4dba6;font-size:10px;font-weight:950;letter-spacing:.12em}
+.atlas-guardian-log{min-height:52px;padding:13px 4px;color:#e1def0;font-size:12px;line-height:1.6}
+.atlas-guardian-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.atlas-guardian-actions button{min-height:48px;border:1px solid rgba(215,202,255,.3);border-radius:13px;background:linear-gradient(140deg,rgba(110,90,158,.48),rgba(35,84,91,.48));color:#fff2d2;font-size:11px;font-weight:950;letter-spacing:.04em;cursor:pointer}
+.atlas-guardian-actions button:disabled{opacity:.42;cursor:not-allowed}
+.atlas-guardian-tip{display:block;margin-top:12px;color:#bcb6d4;font-size:10px;line-height:1.5}
+@media(max-width:700px){.atlas-guardians{width:calc(100% - 20px);padding:14px;border-radius:19px}.atlas-guardian-head{align-items:flex-start;flex-direction:column}.atlas-guardian-grid{grid-template-columns:1fr}.atlas-guardian-card{grid-template-columns:52px 1fr;gap:10px}.atlas-guardian-art{width:50px;height:50px;font-size:24px}.atlas-guardian-card button{grid-column:1/-1;width:100%;min-height:40px}.atlas-guardian-battle-head{align-items:flex-start}.atlas-guardian-bars{gap:10px}.atlas-guardian-actions{grid-template-columns:1fr}.atlas-guardian-actions button{min-height:46px}#atlasGuardianCanvas{aspect-ratio:1.65/1}}
