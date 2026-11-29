@@ -39,7 +39,7 @@
     if(abyssMode){abyssMode=false;abyssTarget=null;if(abyssScreen)abyssScreen.hidden=true;}
     if(dragonMode){dragonMode=false;dragonTarget=null;if(dragonScreen)dragonScreen.hidden=true;}
     keys.clear();
-    [...hub.children].forEach(el=>{if(el!==realmScreen&&el!==moonScreen&&el!==abyssScreen)el.hidden=false;});
+    [...hub.children].forEach(el=>{if(el!==realmScreen&&el!==moonScreen&&el!==abyssScreen&&el!==dragonScreen)el.hidden=false;});
     overlay.hidden = true; document.body.classList.remove("atlas-open"); document.documentElement.style.overflow = "";
     save.lastScreen = hub.hidden ? "entrance" : "sanctuary"; persist();
   }
@@ -313,8 +313,8 @@
   let moonMode=false,moonScreen=null,moonCanvas=null,moonCtx=null,moonPrompt=null,moonPanel=null;
   const moonPoints=[
     {id:"seal1",kind:"seal",name:"Waning Moon Sigil",x:155,y:145,emoji:"🌘",detail:"A silver rune shaped like the fading moon. Its light is cool and quiet, as if it remembers a secret."},
-    {id:"seal2",kind:"seal",name:"Crescent Moon Sigil",x:800,y:145,emoji:"🌙",detail:"A crescent carved into the old stone. It hums when you hold your hand above it."},
-    {id:"seal3",kind:"seal",name:"Veiled Moon Sigil",x:155,y:420,emoji:"☾",detail:"A dark crescent surrounded by tiny stars. The veil magic is beginning to recognize you."},
+    {id:"seal2",kind:"seal",name:"Crescent Moon Sigil",x:800,y:145,emoji:"🌙",detail:"A scale-shaped ember glows inside a volcanic geode. A faint rumble follows your touch."},
+    {id:"seal3",kind:"seal",name:"Veiled Moon Sigil",x:155,y:420,emoji:"☾",detail:"A shard of fireglass flickers with a storm trapped inside. It crackles when you draw near."},
     {id:"seal4",kind:"seal",name:"Blood Moon Sigil",x:805,y:420,emoji:"🌑",detail:"A rare red shimmer glows inside this rune. Even the oldest witches speak of its power in whispers."},
     {id:"seal5",kind:"seal",name:"Eclipse Moon Sigil",x:480,y:285,emoji:"🌕",detail:"The final sigil completes the lunar sequence. Five lights now orbit your journal."},
     {id:"bell",kind:"lore",name:"The Bell Tower",x:300,y:180,emoji:"🔔",detail:"The bell rings only when the moon is hidden. Its sound travels through the kingdom as a warning that the veil is thinning."},
@@ -476,14 +476,14 @@
   /* DRACONIC DOMINION · Realm 04 */
   let dragonMode=false,dragonScreen=null,dragonCanvas=null,dragonCtx=null,dragonPrompt=null,dragonPanel=null,dragonPlayer={x:480,y:500},dragonTarget=null;
   const dragonPoints=[
-    {id:"ember1",kind:"ember",name:"Cinderheart Ember",x:155,y:145,emoji:"🔥",detail:"A ember rune shaped like the fading flame. Its light is cool and quiet, as if it remembers a secret."},
-    {id:"ember2",kind:"ember",name:"Volcanicheart Ember",x:800,y:145,emoji:"🐲",detail:"A crescent carved into the old stone. It hums when you hold your hand above it."},
+    {id:"ember1",kind:"ember",name:"Cinderheart Ember",x:155,y:145,emoji:"🔥",detail:"A living coal rests inside a black crystal. Its warmth answers the pulse of an ancient dragon."},
+    {id:"ember2",kind:"ember",name:"Stormscale Ember",x:800,y:145,emoji:"🐲",detail:"A crescent carved into the old stone. It hums when you hold your hand above it."},
     {id:"ember3",kind:"ember",name:"Draconic Ember",x:155,y:420,emoji:"🛡️",detail:"A dark crescent surrounded by tiny stars. The veil magic is beginning to recognize you."},
-    {id:"ember4",kind:"ember",name:"Frostfire Ember",x:805,y:420,emoji:"⚡",detail:"A rare red shimmer glows inside this rune. Even the oldest dragonkin speak of its power in whispers."},
-    {id:"ember5",kind:"ember",name:"Dragonheart Ember",x:480,y:285,emoji:"❤️‍🔥",detail:"The final ember completes the elemental sequence. Five lights now orbit your journal."},
-    {id:"bell",kind:"lore",name:"The Singing Mountain",x:300,y:180,emoji:"🗻",detail:"The bell rings only when the flame is hidden. Its sound travels through the kingdom as a warning that the veil is thinning."},
-    {id:"archive",kind:"lore",name:"The Ember Archive",x:665,y:180,emoji:"📜",detail:"Witch-librarians once stored memories here in ember thread. One page writes your name, then fades before you can read the rest."},
-    {id:"well",kind:"lore",name:"The Molten Heart",x:300,y:455,emoji:"🔥",detail:"A molten spring that reflects a sky from another hour. It is said to show the path your heart is afraid to take."},
+    {id:"ember4",kind:"ember",name:"Frostfire Ember",x:805,y:420,emoji:"⚡",detail:"A blue-white flame burns without consuming its crystal. The oldest dragonkeepers call it a sign of balance."},
+    {id:"ember5",kind:"ember",name:"Dragonheart Ember",x:480,y:285,emoji:"❤️‍🔥",detail:"The final ember completes the elemental crest. Five ancient lights now answer your call."},
+    {id:"bell",kind:"lore",name:"The Wyrmwatch Spire",x:300,y:180,emoji:"🐉",detail:"A watchtower carved into the basalt cliffs. Dragon sentinels once watched the skies from its highest ledge."},
+    {id:"archive",kind:"lore",name:"The Ember Archive",x:665,y:180,emoji:"📜",detail:"Dragon scribes etched the first elemental oaths into obsidian tablets. One inscription glows with a name not yet spoken."},
+    {id:"well",kind:"lore",name:"The Molten Heart",x:300,y:455,emoji:"🔥",detail:"A living magma heart pulses beneath a clear shell of volcanic glass. Its rhythm matches the oldest dragon songs."},
     {id:"flameGate",kind:"gate",name:"The Dragonheart Gate",x:480,y:85,emoji:"🐲",detail:"A towering arch of black stone and ember filigree. Five elemental embers are needed to reveal its hidden passage."}
   ];
   const dragonRocks=[{x:70,y:70,r:30},{x:890,y:70,r:30},{x:70,y:490,r:32},{x:890,y:490,r:32},{x:480,y:185,r:24},{x:480,y:410,r:24},{x:220,y:300,r:23},{x:740,y:300,r:23}];
@@ -491,7 +491,7 @@
   function buildDraconic(){
     if(dragonScreen)return;
     dragonScreen=document.createElement("section");dragonScreen.className="atlas-realm-screen atlas-draconic-screen";dragonScreen.hidden=true;
-    dragonScreen.innerHTML='<div class="atlas-realm-top"><button type="button" class="atlas-secondary" id="flameReturn">← Astral Sanctuary</button><div><span>REALM 04 · THE DRACONIC DOMINION</span><h2>🐲 The Draconic Kingdom</h2><p>Where ember flamelight remembers every spell.</p></div><span class="atlas-realm-progress" id="flameProgress">0 / 5 embers</span></div><div class="atlas-realm-story"><strong>The dominion beyond the fire mountains</strong><p>The ancient dragon clans sealed the Dragonheart Gate. Five elemental embers are scattered through the mountain palace grounds. Explore the silent volcanic gardens, uncover its forgotten places, and restore the flame\'s hidden sequence.</p></div><div class="atlas-realm-canvas-wrap"><canvas id="dragonCanvas" width="960" height="560" aria-label="Top-down explorable map of the Draconic Kingdom"></canvas><div class="atlas-game-prompt" id="dragonPrompt">✦ Listen for the ember chimes</div></div><div class="atlas-game-bottom"><div class="atlas-dpad" aria-label="Draconic movement controls"><button type="button" data-flame-dir="up">▲</button><div><button type="button" data-flame-dir="left">◀</button><button type="button" data-flame-dir="down">▼</button><button type="button" data-flame-dir="right">▶</button></div></div><button class="atlas-interact" id="flameInteract" type="button" disabled>✧ INTERACT</button><span class="atlas-control-hint">WASD / arrows · E to interact</span></div><div class="atlas-discovery-panel" id="dragonPanel" hidden><div><span class="atlas-panel-kicker">DRACONIC FIELD JOURNAL</span><button type="button" id="dragonPanelClose" aria-label="Close discovery">✕</button></div><h3 id="dragonPanelTitle"></h3><p id="dragonPanelText"></p><small id="dragonPanelStatus"></small></div><div class="atlas-realm-footer"><span>✦ ELEMENTAL EMBERS: <b id="flameEmberCount">0 / 5</b></span><span>YOUR PROGRESS SAVES AUTOMATICALLY</span></div>';
+    dragonScreen.innerHTML='<div class="atlas-realm-top"><button type="button" class="atlas-secondary" id="flameReturn">← Astral Sanctuary</button><div><span>REALM 04 · THE DRACONIC DOMINION</span><h2>🐲 The Draconic Kingdom</h2><p>Where ancient fire and storm answer the call of dragons.</p></div><span class="atlas-realm-progress" id="flameProgress">0 / 5 embers</span></div><div class="atlas-realm-story"><strong>The dominion beyond the fire mountains</strong><p>The ancient dragon clans sealed the Dragonheart Gate. Five elemental embers lie scattered across the volcanic citadel. Explore the fire mountains, uncover the lost dragon lore, and awaken the elemental crest.</p></div><div class="atlas-realm-canvas-wrap"><canvas id="dragonCanvas" width="960" height="560" aria-label="Top-down explorable map of the Draconic Kingdom"></canvas><div class="atlas-game-prompt" id="dragonPrompt">✦ Listen for the ember chimes</div></div><div class="atlas-game-bottom"><div class="atlas-dpad" aria-label="Draconic movement controls"><button type="button" data-flame-dir="up">▲</button><div><button type="button" data-flame-dir="left">◀</button><button type="button" data-flame-dir="down">▼</button><button type="button" data-flame-dir="right">▶</button></div></div><button class="atlas-interact" id="flameInteract" type="button" disabled>✧ INTERACT</button><span class="atlas-control-hint">WASD / arrows · E to interact</span></div><div class="atlas-discovery-panel" id="dragonPanel" hidden><div><span class="atlas-panel-kicker">DRACONIC FIELD JOURNAL</span><button type="button" id="dragonPanelClose" aria-label="Close discovery">✕</button></div><h3 id="dragonPanelTitle"></h3><p id="dragonPanelText"></p><small id="dragonPanelStatus"></small></div><div class="atlas-realm-footer"><span>✦ ELEMENTAL EMBERS: <b id="flameEmberCount">0 / 5</b></span><span>YOUR PROGRESS SAVES AUTOMATICALLY</span></div>';
     hub.appendChild(dragonScreen);dragonCanvas=dragonScreen.querySelector("#dragonCanvas");dragonCtx=dragonCanvas.getContext("2d");
     dragonPrompt=dragonScreen.querySelector("#dragonPrompt");dragonPanel=dragonScreen.querySelector("#dragonPanel");
     dragonScreen.querySelector("#flameReturn").addEventListener("click",closeDraconic);
@@ -553,5 +553,5 @@
       notice.innerHTML=messages[realm]||"A new mystery is waiting beyond this portal.";
     });
   });
-  window.EnchantedAtlas={open:openAtlas,close:closeAtlas,getSave:()=>({...save,player:{...save.player},discoveries:[...save.discoveries],fairywilds:save.fairywilds?{...save.fairywilds,discoveries:[...save.fairywilds.discoveries]}:null,moonveil:save.moonveil?{...save.moonveil,discoveries:[...save.moonveil.discoveries]}:null,abyssal:save.abyssal?{...save.abyssal,discoveries:[...save.abyssal.discoveries]}:null})};
+  window.EnchantedAtlas={open:openAtlas,close:closeAtlas,getSave:()=>({...save,player:{...save.player},discoveries:[...save.discoveries],fairywilds:save.fairywilds?{...save.fairywilds,discoveries:[...save.fairywilds.discoveries]}:null,moonveil:save.moonveil?{...save.moonveil,discoveries:[...save.moonveil.discoveries]}:null,abyssal:save.abyssal?{...save.abyssal,discoveries:[...save.abyssal.discoveries]}:null,draconic:save.draconic?{...save.draconic,discoveries:[...save.draconic.discoveries]}:null})};
 })();
