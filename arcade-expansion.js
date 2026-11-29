@@ -59,13 +59,13 @@
   // SPOT THE DIFFERENCE — illustrated scene mode
   const diffScenes = [
     { name:"The Cozy Living Room", bg:"#d9c4a6", wall:"#f2dfc6", floor:"#b77d55", features:[
-      {x:90,y:92,r:34,label:"window"},{x:500,y:72,r:29,label:"clock"},{x:310,y:238,r:28,label:"cushion"},{x:555,y:270,r:31,label:"plant"},{x:320,y:320,r:30,label:"rug"}
+      {x:100,y:68,r:28,label:"window"},{x:510,y:71,r:24,label:"clock"},{x:312,y:222,r:25,label:"cushion"},{x:555,y:236,r:24,label:"plant"},{x:320,y:324,r:24,label:"rug"}
     ]},
     { name:"The Sunny Garden", bg:"#a9d7e9", wall:"#d8edc7", floor:"#77a85f", features:[
-      {x:105,y:90,r:34,label:"sun"},{x:285,y:245,r:28,label:"flower"},{x:505,y:115,r:30,label:"birdhouse"},{x:535,y:285,r:30,label:"watering can"},{x:315,y:325,r:30,label:"path"}
+      {x:105,y:65,r:28,label:"sun"},{x:285,y:207,r:23,label:"flower"},{x:506,y:88,r:22,label:"birdhouse"},{x:526,y:290,r:24,label:"watering can"},{x:320,y:330,r:25,label:"path"}
     ]},
     { name:"The Busy Kitchen", bg:"#b9d4df", wall:"#e8edf0", floor:"#a9b6bd", features:[
-      {x:105,y:90,r:32,label:"cabinet"},{x:300,y:115,r:30,label:"clock"},{x:500,y:215,r:30,label:"fruit bowl"},{x:150,y:285,r:30,label:"stool"},{x:430,y:320,r:30,label:"tiles"}
+      {x:107,y:98,r:24,label:"cabinet"},{x:310,y:92,r:23,label:"clock"},{x:399,y:132,r:24,label:"fruit bowl"},{x:150,y:285,r:24,label:"stool"},{x:430,y:320,r:24,label:"tiles"}
     ]}
   ];
   let diffSceneIndex=0, diffStageIndex=-1, diffFound=new Set(), diffMistakes=0, diffSolved=false, diffSeconds=60, diffTimer=null;
@@ -91,7 +91,7 @@
       art='<rect width="640" height="360" fill="#77a85f"/><rect width="640" height="260" fill="#d8edc7"/><path d="M0 260Q150 230 300 265T640 255V360H0Z" fill="#83b86a"/>'+
       (altered?'<path d="M72 83q-16-18 4-28q8-20 26-7q17-11 25 10q20 8 6 25Z" fill="#fff"/>':'<circle cx="105" cy="90" r="31" fill="#f6cf55"/>')+
       '<path d="M285 260V220" stroke="#4f7840" stroke-width="8"/><circle cx="285" cy="207" r="20" fill="'+(altered?'#e9a4b5':'#f4c85a')+'"/><circle cx="285" cy="207" r="7" fill="#805b45"/>'+
-      '<rect x="485" y="78" width="44" height="75" rx="7" fill="#a76e45"/><path d="M480 88L507 55L534 88" fill="#8a573a"/><circle cx="506" cy="113" r="7" fill="#e9d5a4"/>'+
+      '<rect x="485" y="78" width="44" height="75" rx="7" fill="#a76e45"/><path d="M480 88L507 55L534 88" fill="#8a573a"/><circle cx="506" cy="113" r="7" fill="'+(altered?'#e56d55':'#e9d5a4')+'"/>'+
       '<path d="M525 270q-20-30 0-44q25 14 0 44M525 270q25-32 43-15q-5 25-43 15" fill="#4e884b"/><path d="M500 270H552L545 310H508Z" fill="'+(altered?'#d26c55':'#6b8ea0')+'"/>'+
       '<path d="M270 360Q320 300 370 360" fill="none" stroke="'+(altered?'#d9c59a':'#e8d8ae')+'" stroke-width="28"/>'+
       '<path d="M30 260q10-45 38-42q20 7 22 42M50 260q-5-42-34-38" fill="#568c4e"/><path d="M570 260q10-45 38-42" fill="none" stroke="#568c4e" stroke-width="16"/>';
@@ -101,7 +101,7 @@
       '<circle cx="300" cy="92" r="34" fill="#fff" stroke="#7d8c91" stroke-width="6"/><path d="M300 92L300 '+(altered?'65':'70')+' M300 92L'+(altered?'322':'320')+' 104" stroke="#43545c" stroke-width="4"/>'+
       '<rect x="205" y="155" width="350" height="18" rx="6" fill="#7d8e96"/><rect x="235" y="174" width="15" height="92" fill="#71838a"/><rect x="520" y="174" width="15" height="92" fill="#71838a"/>'+
       '<ellipse cx="395" cy="145" rx="55" ry="19" fill="#fff"/><circle cx="370" cy="132" r="16" fill="#d95d4f"/><circle cx="399" cy="128" r="17" fill="'+(altered?'#e6c44d':'#6fa45d')+'"/><circle cx="425" cy="135" r="14" fill="#e6c44d"/>'+
-      '<rect x="95" y="260" width="110" height="15" fill="#755b4a"/><path d="M110 275V335M190 275V335" stroke="#755b4a" stroke-width="9"/><rect x="125" y="238" width="50" height="24" rx="5" fill="#c68d62"/>'+
+      '<rect x="95" y="260" width="110" height="15" fill="#755b4a"/><path d="M110 275V335M190 275V335" stroke="#755b4a" stroke-width="9"/><rect x="125" y="238" width="50" height="24" rx="5" fill="'+(altered?'#4f748d':'#c68d62')+'"/>'+
       '<path d="M0 315H640M0 345H640" stroke="'+(altered?'#d9b7a1':'#f7f7f1')+'" stroke-width="5"/><path d="M80 270V360M210 270V360M340 270V360M470 270V360M600 270V360" stroke="#f7f7f1" stroke-width="4"/>';
     }
     const markers=[...diffFound].map(i=>{const p=s.features[i];return '<circle cx="'+p.x+'" cy="'+p.y+'" r="24" fill="none" stroke="#57e3b2" stroke-width="5"/><path d="M'+(p.x-8)+' '+p.y+'l6 7 14-17" fill="none" stroke="#57e3b2" stroke-width="5" stroke-linecap="round"/>';}).join("");
