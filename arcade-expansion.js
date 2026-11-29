@@ -68,8 +68,14 @@
       {x:105,y:90,r:32,label:"cabinet"},{x:300,y:115,r:30,label:"clock"},{x:500,y:215,r:30,label:"fruit bowl"},{x:150,y:285,r:30,label:"stool"},{x:430,y:320,r:30,label:"tiles"}
     ]}
   ];
-  let diffSceneIndex=0, diffFound=new Set(), diffMistakes=0, diffSolved=false, diffSeconds=45, diffTimer=null;
+  let diffSceneIndex=0, diffStageIndex=-1, diffFound=new Set(), diffMistakes=0, diffSolved=false, diffSeconds=60, diffTimer=null;
   const diffTotal=5;
+  const diffLevels=[
+    {name:"WARM-UP",seconds:60,maxMistakes:7,radius:42,xp:8},
+    {name:"FOCUSED",seconds:45,maxMistakes:5,radius:30,xp:12},
+    {name:"EXPERT",seconds:32,maxMistakes:3,radius:22,xp:18}
+  ];
+  let diffDifficulty=diffLevels[0];
   function sceneSvg(sceneIndex, altered) {
     const s=diffScenes[sceneIndex];
     let art="";
@@ -106,22 +112,25 @@
     $("differencePuzzle").innerHTML='<div class="difference-heading"><strong>ORIGINAL</strong><strong>CHANGED</strong></div><div class="difference-panels">'+
       '<button class="difference-image" type="button" data-diff-panel="0" aria-label="Find a difference in the original picture">'+sceneSvg(diffSceneIndex,false)+'</button>'+
       '<button class="difference-image" type="button" data-diff-panel="1" aria-label="Find a difference in the changed picture">'+sceneSvg(diffSceneIndex,true)+'</button></div>';
-    $("differenceResult").textContent=s.name+" · Tap the changed area in either picture. Find all 5 differences.";
+    $("differenceStage").textContent="STAGE "+(diffStageIndex+1)+"/9 · "+diffDifficulty.name;
+    $("differenceResult").textContent=s.name+" · "+diffDifficulty.name+": find all 5 changes. Tap either picture."; 
     $("differenceProgress").textContent=diffFound.size+" / 5 found";
-    $("differenceMistakes").textContent=diffMistakes+" / 5 mistakes";
+    $("differenceMistakes").textContent=diffMistakes+" / "+diffDifficulty.maxMistakes+" mistakes";
     $("differenceTimer").textContent=diffSeconds+"s";
   }
   function stopDifferenceTimer(){if(diffTimer){clearInterval(diffTimer);diffTimer=null;}}
   function nextDifference() {
     stopDifferenceTimer();
-    diffSceneIndex=(diffSceneIndex+1)%diffScenes.length;
-    diffFound=new Set(); diffMistakes=0; diffSolved=false; diffSeconds=45;
+    diffStageIndex=(diffStageIndex+1)%9;
+    diffSceneIndex=diffStageIndex%diffScenes.length;
+    diffDifficulty=diffLevels[Math.floor(diffStageIndex/diffScenes.length)];
+    diffFound=new Set(); diffMistakes=0; diffSolved=false; diffSeconds=diffDifficulty.seconds;
     renderDifference();
     diffTimer=setInterval(()=>{
       if(diffSolved)return;
       diffSeconds=Math.max(0,diffSeconds-1);
       $("differenceTimer").textContent=diffSeconds+"s";
-      if(diffSeconds===0){stopDifferenceTimer();$("differenceResult").textContent="Time's up! You found "+diffFound.size+" of 5. Try this scene again.";diffSolved=true;}
+      if(diffSeconds===0){stopDifferenceTimer();$("differenceResult").textContent="Time is up! You found "+diffFound.size+" of 5. Tap Next Stage to try again.";diffSolved=true;}
     },1000);
   }
   $("differencePuzzle").addEventListener("click",e=>{
@@ -131,14 +140,14 @@
     const x=(e.clientX-rect.left)/rect.width*640, y=(e.clientY-rect.top)/rect.height*360;
     const feature=diffScenes[diffSceneIndex].features;
     let hit=-1, distance=Infinity;
-    feature.forEach((p,i)=>{const d=Math.hypot(x-p.x,y-p.y);if(d<Math.max(34,p.r)&&d<distance){hit=i;distance=d;}});
+    feature.forEach((p,i)=>{const d=Math.hypot(x-p.x,y-p.y);if(d<Math.max(diffDifficulty.radius,p.r*0.62)&&d<distance){hit=i;distance=d;}});
     if(hit>=0&&!diffFound.has(hit)){
       diffFound.add(hit);
       renderDifference();
       if(diffFound.size===diffTotal){
         diffSolved=true;stopDifferenceTimer();
-        $("differenceResult").textContent="Scene cleared! All 5 differences found. +8 XP";
-        reward("Illustrated Spot the Difference cleared!");
+        $("differenceResult").textContent="Stage cleared! All 5 differences found with "+diffSeconds+"s left. +"+diffDifficulty.xp+" XP";
+        reward("Spot the Difference "+diffDifficulty.name+" stage cleared!");
       }
     } else if(hit<0){
       diffMistakes++; $("differenceMistakes").textContent=diffMistakes+" / 5 mistakes";
