@@ -1883,8 +1883,7 @@ if (accountEmailDisplay) {
       if (notificationDmId) {
         // Remove the one-time deep link so refreshes do not reopen the same chat.
         window.history.replaceState({}, "", window.location.pathname + window.location.hash);
-        // Refresh the participant list before deciding that this conversation is unavailable.
-        await loadDmConversations();
+        // initializeDirectMessages already loads the inbox; open directly from its warm cache.
         const dmPeer = dmConversations.get(notificationDmId);
         if (dmPeer) {
           const welcomeScreen = $("welcomeUniverse");
@@ -4225,6 +4224,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   let dmClosedHeads = new Set();
   let dmClosedHeadsLoadedFor = null;
   let dmLoadVersion = 0;
+  let dmOpenVersion = 0;
   let dmUnreadConversations = new Set();
   let dmUnreadCounts = new Map();
   let dmLatestMessages = new Map();
@@ -4531,33 +4531,58 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   }
 
   async function openDmConversation(conversationId) {
-    const record=dmConversations.get(conversationId);
-    if(!record) { await loadDmConversations(); }
-    const peer=dmConversations.get(conversationId);
-    if(!peer) return;
-    dmActiveConversation=conversationId;
-    dmActivePeer=peer;
-    $("btDmTitle").textContent=(peer.profile.avatar||"💜")+" "+(peer.profile.display_name||"Tambay");
-    $("btDmWindow").hidden=false;
+    const openVersion=++dmOpenVersion;
+    // Reveal the chat immediately; resolve missing peer details and history after it is visible.
     $("btDmPanel").hidden=true;
-    $("btDmMessages").innerHTML='<p style="color:#c6b5d7">Loading messages…</p>';
-    const {data,error}=await client.from("dm_messages").select("id,conversation_id,sender_id,content,created_at,reply_to")
-      .eq("conversation_id",conversationId).order("created_at",{ascending:true}).limit(100);
-    if(error) { $("btDmMessages").textContent=error.message; return; }
-    const {data: peerReadRows}=await client.from("dm_participants").select("last_read_at")
-      .eq("conversation_id",conversationId).eq("user_id",peer.peerId).limit(1);
-    dmPeerLastReadAt=peerReadRows?.[0]?.last_read_at||null;
-    $("btDmMessages").innerHTML="";
-    for(const message of data||[]) await appendDmMessage(message);
-    $("btDmMessages").scrollTop=$("btDmMessages").scrollHeight;
-    markDmRead(conversationId);
-    dmUnreadConversations.delete(conversationId);
-    dmUnreadCounts.delete(conversationId);
-    dmHeads.delete(conversationId);
-    dmClosedHeads.delete(conversationId);
-    saveDmClosedHeads();
-    renderDmHeads();
+    $("btDmWindow").hidden=false;
+    $("btDmMessages").innerHTML='<p class="bt-dm-loading" role="status">Opening conversation…</p>';
+    $("btDmTitle").textContent="Private chat";
+    const peer=dmConversations.get(conversationId);
+    if(peer) {
+      dmActiveConversation=conversationId;
+      dmActivePeer=peer;
+      $("btDmTitle").textContent=(peer.profile.avatar||"💜")+" "+(peer.profile.display_name||"Tambay");
+    }
+    if(!peer) {
+      try { await loadDmConversations(); } catch(error) {
+        if(openVersion===dmOpenVersion) $("btDmMessages").textContent=error.message||"Could not load this conversation.";
+        return;
+      }
+    }
+    const resolvedPeer=dmConversations.get(conversationId);
+    if(!resolvedPeer) {
+      if(openVersion===dmOpenVersion) $("btDmMessages").textContent="This conversation is not available. Please reopen your inbox.";
+      return;
+    }
+    dmActiveConversation=conversationId;
+    dmActivePeer=resolvedPeer;
+    $("btDmTitle").textContent=(resolvedPeer.profile.avatar||"💜")+" "+(resolvedPeer.profile.display_name||"Tambay");
     $("btDmInput").focus({preventScroll:true});
+    try {
+      // Fetch history and read status together instead of waiting on two network round trips.
+      const [messagesResult,readResult]=await Promise.all([
+        client.from("dm_messages").select("id,conversation_id,sender_id,content,created_at,reply_to")
+          .eq("conversation_id",conversationId).order("created_at",{ascending:true}).limit(100),
+        client.from("dm_participants").select("last_read_at")
+          .eq("conversation_id",conversationId).eq("user_id",resolvedPeer.peerId).limit(1)
+      ]);
+      if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
+      if(messagesResult.error) throw messagesResult.error;
+      dmPeerLastReadAt=readResult.data?.[0]?.last_read_at||null;
+      $("btDmMessages").innerHTML="";
+      for(const message of messagesResult.data||[]) await appendDmMessage(message);
+      if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
+      $("btDmMessages").scrollTop=$("btDmMessages").scrollHeight;
+      markDmRead(conversationId);
+      dmUnreadConversations.delete(conversationId);
+      dmUnreadCounts.delete(conversationId);
+      dmHeads.delete(conversationId);
+      dmClosedHeads.delete(conversationId);
+      saveDmClosedHeads();
+      renderDmHeads();
+    } catch(error) {
+      if(openVersion===dmOpenVersion) $("btDmMessages").textContent=error.message||"Could not load messages. Please try again.";
+    }
   }
 
   async function appendDmMessage(message) {
