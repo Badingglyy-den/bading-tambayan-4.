@@ -1874,11 +1874,12 @@ if (accountEmailDisplay) {
       // Only create a profile when this account does not already have one.
       if (!savedProfile) await saveProfile(false);
 
-      await refreshRoomList();
-      await initializeDirectMessages();
       const notificationParams = new URLSearchParams(window.location.search);
       const notificationDmId = notificationParams.get("openDm");
       const notificationRoomId = notificationParams.get("openRoom");
+      // Restore the DM inbox before any room-list work so notification taps can be handled promptly.
+      await initializeDirectMessages();
+      if (!notificationDmId) await refreshRoomList();
 
       if (notificationDmId) {
         // Remove the one-time deep link so refreshes do not reopen the same chat.
