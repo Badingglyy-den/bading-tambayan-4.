@@ -273,3 +273,35 @@
 .atlas-quest-card .atlas-quest-progress{height:6px;margin-bottom:0}
 .atlas-quest-save-note{margin:12px 2px 0;color:#c9cbe2;font-size:.74rem}
 @media(max-width:650px){.atlas-quest-journal{padding:14px;margin:16px 0;border-radius:16px}.atlas-quest-journal-head{align-items:flex-start;flex-direction:column}.atlas-quest-journal-head .atlas-secondary{width:100%}.atlas-quest-list{grid-template-columns:1fr}.atlas-quest-main{padding:14px}.atlas-quest-card{padding:12px}}
+
+
+/* TRAVELER'S INVENTORY · relic cabinet and discovery archive */
+.atlas-inventory{margin:16px 0 24px;padding:18px;border:1px solid rgba(160,211,222,.28);border-radius:20px;color:#f4f8ff;background:linear-gradient(140deg,rgba(19,55,75,.94),rgba(35,35,77,.94));box-shadow:0 14px 38px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08)}
+.atlas-inventory-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.atlas-inventory-head h3{margin:5px 0;color:#e7f7ff;font-size:clamp(1.12rem,2.5vw,1.55rem)}
+.atlas-inventory-head p{margin:0;color:#c8d9eb;font-size:.9rem}
+.atlas-inventory-head .atlas-kicker{color:#a9e7e8}
+.atlas-inventory-body{padding-top:16px}
+.atlas-inventory-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(179,226,240,.2);border-radius:13px;background:rgba(5,20,42,.3)}
+.atlas-inventory-summary strong{color:#eaf9ff;font-size:.96rem}
+.atlas-inventory-summary span{color:#c5d9ec;font-size:.78rem;text-align:right}
+.atlas-inventory-filters{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}
+.atlas-inventory-filters button{min-height:38px;padding:8px 15px;border:1px solid rgba(192,220,255,.24);border-radius:999px;color:#dbeaff;background:rgba(255,255,255,.06);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
+.atlas-inventory-filters button.is-active{border-color:rgba(178,237,231,.75);color:#102f42;background:linear-gradient(120deg,#c4f1e7,#c9d8ff);box-shadow:0 4px 18px rgba(145,218,222,.18)}
+.atlas-inventory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.atlas-inventory-item{display:flex;min-width:0;min-height:132px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:11px 7px;border:1px solid rgba(190,220,255,.22);border-radius:14px;color:#eef8ff;background:linear-gradient(155deg,rgba(110,147,180,.16),rgba(14,34,62,.48));text-align:center;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.atlas-inventory-item.is-found{border-color:rgba(163,226,215,.36);background:linear-gradient(155deg,rgba(100,174,174,.2),rgba(25,44,77,.56))}
+.atlas-inventory-item.is-unknown{opacity:.58;border-style:dashed}
+.atlas-inventory-item.is-selected{outline:2px solid rgba(180,237,231,.78);outline-offset:1px;background:rgba(102,158,177,.28)}
+.atlas-inventory-item:active{transform:scale(.97)}
+.atlas-inventory-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:23px;background:radial-gradient(circle,rgba(192,231,255,.18),rgba(255,255,255,.025));text-shadow:0 0 18px rgba(170,220,255,.5)}
+.atlas-inventory-item-name{max-width:100%;font-size:.78rem;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
+.atlas-inventory-item small{max-width:100%;color:#c0d3e6;font-size:.65rem;line-height:1.2}
+.atlas-inventory-item em{font-size:.58rem;font-style:normal;font-weight:900;letter-spacing:.08em;color:#aee5df}
+.atlas-inventory-item.is-unknown em{color:#b4bbd1}
+.atlas-inventory-detail{min-height:82px;margin-top:13px;padding:14px;border:1px solid rgba(180,215,255,.25);border-radius:14px;background:linear-gradient(110deg,rgba(113,151,190,.16),rgba(94,126,164,.08))}
+.atlas-inventory-detail strong{display:block;color:#f1f8ff;font-size:.98rem}
+.atlas-inventory-detail span{display:block;margin-top:3px;color:#aee3e4;font-size:.7rem;font-weight:800;letter-spacing:.04em}
+.atlas-inventory-detail p{margin:8px 0 0;color:#d3e1ef;font-size:.84rem;line-height:1.5}
+.atlas-inventory-note{margin:12px 2px 0;color:#bdcfe1;font-size:.74rem}
+@media(max-width:650px){.atlas-inventory{padding:14px;margin:14px 0 20px;border-radius:16px}.atlas-inventory-head{align-items:flex-start;flex-direction:column}.atlas-inventory-head .atlas-secondary{width:100%}.atlas-inventory-summary{align-items:flex-start;flex-direction:column;gap:4px}.atlas-inventory-summary span{text-align:left}.atlas-inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.atlas-inventory-item{min-height:122px}.atlas-inventory-filters{gap:6px}.atlas-inventory-filters button{padding:8px 12px}}
