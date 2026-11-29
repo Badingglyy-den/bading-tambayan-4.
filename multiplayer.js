@@ -4359,19 +4359,37 @@ $("onlinePhotoInput").addEventListener("change", async event => {
 
   function showDmBrowserNotification(message) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    const peer = dmConversations.get(message.conversation_id);
+    const conversationId = String(message.conversation_id || "");
+    if (!conversationId) return;
+    const peer = dmConversations.get(conversationId);
     const name = peer?.profile?.display_name || "Tambay";
-    try {
-      const notice = new Notification("New private message from " + name, {
-        body: message.content || "You received a private message.",
-        tag: "bt-dm-" + message.conversation_id
-      });
+    const title = "New private message from " + name;
+    const options = {
+      body: message.content || "You received a private message.",
+      tag: "bt-dm-" + conversationId,
+      renotify: true,
+      timestamp: Date.now(),
+      data: { conversationId, url: "./" }
+    };
+
+    // Use the service worker notification path so Android PWA taps reach
+    // the notificationclick handler even when the app is fully backgrounded.
+    notificationQueue = notificationQueue.then(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      if (registration?.showNotification) {
+        await registration.showNotification(title, options);
+        return;
+      }
+      // Browser fallback for environments without a usable service worker.
+      const notice = new Notification(title, options);
       notice.onclick = () => {
         window.focus();
-        openDmConversation(message.conversation_id);
+        openDmConversation(conversationId);
         notice.close();
       };
-    } catch (_) {}
+    }).catch(error => {
+      console.warn("Could not show private-message notification:", error);
+    });
   }
 
   async function initializeDirectMessages() {
