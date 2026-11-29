@@ -15,3 +15,21 @@
 body .verse-map-panel .map-destinations>a.map-location.map-null{top:82%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:7!important}
 @media(max-width:600px){body .verse-map-panel .map-sky{min-height:820px!important;height:820px!important}body .verse-map-panel .map-destinations>a.map-location.map-null{top:83%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important}}
 #nullWorld .null-room-description{margin:12px 3px 2px;color:#bcb0a5;font:12px/1.7 system-ui}
+
+/* Phase 2A: movement, ambient atmosphere and first Watcher observation. */
+#nullWorld .null-scene{cursor:crosshair;touch-action:manipulation}
+#nullWorld .null-player{transition:left .34s ease,top .34s ease;filter:drop-shadow(0 0 8px #d6c3a888)}
+#nullWorld .null-player span{animation:nullBreath 2.4s ease-in-out infinite}
+#nullWorld .null-scene:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 38%,#0007 100%);animation:nullAtmosphere 7s ease-in-out infinite alternate}
+#nullWorld .null-watcher{position:absolute;z-index:3;left:76%;top:29%;width:25px;height:78px;opacity:.72;filter:blur(.3px);animation:nullWatcher 6s ease-in-out infinite}
+#nullWorld .null-watcher:before{content:"";position:absolute;left:5px;top:0;width:16px;height:18px;border-radius:50%;background:#070708;box-shadow:0 0 13px #d3c6b533}
+#nullWorld .null-watcher span{position:absolute;left:1px;top:15px;width:24px;height:61px;background:linear-gradient(90deg,#080809,#242021 48%,#080809);clip-path:polygon(24% 0,76% 0,100% 100%,0 100%);box-shadow:0 0 20px #000}
+#nullWorld .null-scene-threshold .null-watcher{left:79%;top:24%}
+#nullWorld .null-scene-security .null-watcher{left:18%;top:24%;animation-delay:-2s}
+#nullWorld .null-scene.is-moving .null-player span{animation:nullStep .18s linear infinite alternate}
+#nullWorld .null-room-meta span:after{content:" · TAP FLOOR TO MOVE";color:#c18d78}
+@keyframes nullBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes nullStep{from{transform:translateY(-1px) scaleY(.94)}to{transform:translateY(1px) scaleY(1.04)}}
+@keyframes nullAtmosphere{from{opacity:.35}to{opacity:.8}}
+@keyframes nullWatcher{0%,70%,100%{opacity:.08;transform:translateX(0)}74%{opacity:.8;transform:translateX(-3px)}78%{opacity:.2;transform:translateX(2px)}84%{opacity:.65}}
+@media(prefers-reduced-motion:reduce){#nullWorld .null-watcher,#nullWorld .null-player span{animation:none!important}}
