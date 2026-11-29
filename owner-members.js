@@ -1,0 +1,137 @@
+(() => {
+  "use strict";
+  const OWNER = "glydelarat@gmail.com";
+  const FUNCTION_URL = "https://lieisalrqexbqvgjwekv.supabase.co/functions/v1/owner-members-directory";
+  const $ = (id) => document.getElementById(id);
+  let members = [];
+
+  function addStyles() {
+    if ($("ownerMembersStyles")) return;
+    const style = document.createElement("style");
+    style.id = "ownerMembersStyles";
+    style.textContent = `
+      #ownerMembersLaunch{position:fixed;right:14px;bottom:86px;z-index:9990;border:1px solid #bca3ed;background:linear-gradient(135deg,#30204f,#674b91);color:#fff;border-radius:999px;padding:11px 16px;font-weight:800;box-shadow:0 8px 28px #24153c55;display:none}
+      #ownerMembersModal{position:fixed;inset:0;z-index:10000;background:#100b1dcc;backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}
+      #ownerMembersModal.open{display:flex}
+      .owner-members-card{width:min(960px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(150deg,#211833,#302247);color:#f8f2ff;border:1px solid #9277b8;border-radius:22px;padding:20px;box-shadow:0 24px 90px #0009}
+      .owner-members-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+      .owner-members-head h2{margin:0;font-size:1.35rem}.owner-members-sub{color:#c8b9dc;margin:6px 0 16px}
+      .owner-members-tools{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+      .owner-members-tools input{flex:1;min-width:180px;background:#171125;color:white;border:1px solid #78628f;border-radius:12px;padding:11px}
+      .owner-members-tools button,.owner-members-close{border:1px solid #9a83ba;background:#4a3565;color:#fff;border-radius:12px;padding:10px 13px;font-weight:700}
+      .owner-members-stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+      .owner-members-stat{background:#ffffff12;border:1px solid #ffffff20;border-radius:14px;padding:10px 14px;min-width:110px}
+      .owner-members-stat strong{display:block;font-size:1.35rem}
+      .owner-members-table-wrap{overflow:auto;border:1px solid #ffffff22;border-radius:14px}
+      .owner-members-table{border-collapse:collapse;width:100%;min-width:620px;font-size:.9rem}
+      .owner-members-table th,.owner-members-table td{padding:11px;text-align:left;border-bottom:1px solid #ffffff18}
+      .owner-members-table th{background:#ffffff12;color:#ddcafa;position:sticky;top:0}
+      .owner-members-table tr:last-child td{border-bottom:0}
+      .owner-members-status{font-size:.78rem;border-radius:99px;padding:4px 8px;background:#254c3e;color:#b9f6d5}
+      .owner-members-status.pending{background:#59451e;color:#ffe2a0}
+      #ownerMembersMessage{color:#d8c9e8;padding:12px 2px}
+      @media(max-width:600px){#ownerMembersLaunch{bottom:78px;right:10px}.owner-members-card{padding:15px;border-radius:17px}.owner-members-head h2{font-size:1.15rem}}
+    `;
+    document.head.appendChild(style);
+  }
+
+  function ensureUI() {
+    if ($("ownerMembersModal")) return;
+    addStyles();
+    const launch = document.createElement("button");
+    launch.id = "ownerMembersLaunch";
+    launch.type = "button";
+    launch.textContent = "👑 All Members";
+    launch.addEventListener("click", openDirectory);
+    document.body.appendChild(launch);
+
+    const modal = document.createElement("div");
+    modal.id = "ownerMembersModal";
+    modal.innerHTML = `
+      <section class="owner-members-card" role="dialog" aria-modal="true" aria-labelledby="ownerMembersTitle">
+        <div class="owner-members-head"><h2 id="ownerMembersTitle">👑 Overall Members</h2><button class="owner-members-close" id="ownerMembersClose" type="button">Close ✕</button></div>
+        <p class="owner-members-sub">Private owner directory · All registered Bading Tambayan accounts</p>
+        <div class="owner-members-stats">
+          <div class="owner-members-stat"><strong id="ownerMembersTotal">—</strong><span>Total accounts</span></div>
+          <div class="owner-members-stat"><strong id="ownerMembersConfirmed">—</strong><span>Email confirmed</span></div>
+        </div>
+        <div class="owner-members-tools"><input id="ownerMembersSearch" type="search" placeholder="Search email or account ID…"><button id="ownerMembersRefresh" type="button">↻ Refresh</button></div>
+        <div id="ownerMembersMessage" role="status">Loading member records…</div>
+        <div class="owner-members-table-wrap"><table class="owner-members-table"><thead><tr><th>Email</th><th>Registered</th><th>Last login</th><th>Verification</th></tr></thead><tbody id="ownerMembersRows"></tbody></table></div>
+      </section>`;
+    modal.addEventListener("click", e => { if (e.target === modal) closeDirectory(); });
+    document.body.appendChild(modal);
+    $("ownerMembersClose").addEventListener("click", closeDirectory);
+    $("ownerMembersRefresh").addEventListener("click", loadMembers);
+    $("ownerMembersSearch").addEventListener("input", renderMembers);
+  }
+
+  function date(value) {
+    if (!value) return "Never";
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString();
+  }
+
+  function renderMembers() {
+    const q = ($("ownerMembersSearch")?.value || "").trim().toLowerCase();
+    const rows = $("ownerMembersRows");
+    if (!rows) return;
+    const filtered = members.filter(m => (m.email + " " + m.id).toLowerCase().includes(q));
+    rows.innerHTML = filtered.map(m => `<tr><td>${escapeHtml(m.email || "No email")}</td><td>${date(m.created_at)}</td><td>${date(m.last_login_at)}</td><td><span class="owner-members-status ${m.email_confirmed_at ? "" : "pending"}">${m.email_confirmed_at ? "Confirmed" : "Pending"}</span></td></tr>`).join("");
+    if (!filtered.length) rows.innerHTML = '<tr><td colspan="4">No matching accounts.</td></tr>';
+    $("ownerMembersMessage").textContent = filtered.length + " account(s) shown.";
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+
+  async function loadMembers() {
+    const msg = $("ownerMembersMessage");
+    const client = window.tambayanSupabaseClient;
+    if (!client) { msg.textContent = "Account connection is not ready. Please reload and try again."; return; }
+    msg.textContent = "Loading all registered accounts…";
+    $("ownerMembersRows").innerHTML = "";
+    try {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Please sign in again.");
+      const response = await fetch(FUNCTION_URL, {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + token, "apikey": "sb_publishable_sDPQI0S05ykOaMye6_CrzA_zMOskR0P", "Content-Type": "application/json" },
+        body: "{}"
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not load member records.");
+      members = Array.isArray(result.members) ? result.members : [];
+      $("ownerMembersTotal").textContent = result.total ?? members.length;
+      $("ownerMembersConfirmed").textContent = members.filter(m => m.email_confirmed_at).length;
+      renderMembers();
+    } catch (error) {
+      msg.textContent = error.message || "Could not load member records.";
+    }
+  }
+
+  function openDirectory() {
+    $("ownerMembersModal").classList.add("open");
+    loadMembers();
+  }
+  function closeDirectory() { $("ownerMembersModal")?.classList.remove("open"); }
+
+  function init() {
+    const email = (window.tambayanSupabaseClient?.auth ? "" : "");
+    const client = window.tambayanSupabaseClient;
+    if (!client) return;
+    client.auth.getUser().then(({ data }) => {
+      if ((data.user?.email || "").toLowerCase() === OWNER) {
+        ensureUI();
+        $("ownerMembersLaunch").style.display = "block";
+      }
+    }).catch(() => {});
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(init, 700));
+  else setTimeout(init, 700);
+  window.addEventListener("load", () => setTimeout(init, 1000));
+})();
