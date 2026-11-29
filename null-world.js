@@ -86,6 +86,7 @@
       '<div class="null-scene-label null-label-a">CAM 0'+(state.room==="threshold"?"1":"4")+'</div>'+
       '<div class="null-scene-label null-label-b">NO SIGNAL</div>'+
       '<div class="null-player" aria-label="Your position" style="--player-x:'+state.player.x+';--player-y:'+state.player.y+'"><span></span></div>'+
+      ((state.inspected.includes("monitor") || state.inspected.includes("camera-feed")) ? '<div class="null-watcher" aria-label="A distant figure is watching"><span></span></div>' : '')+
       room.objects.map(objectMarkup).join("")+
       room.exits.map(exit=>'<button type="button" class="null-exit" data-room="'+exit.room+'" style="--exit-x:'+exit.x+';--exit-y:'+exit.y+'">'+escapeHTML(exit.label)+' <b>↗</b></button>').join("")+
       '<div class="null-scene-vignette" aria-hidden="true"></div>';
@@ -117,7 +118,7 @@
   ROOT.addEventListener("click",event=>{
     const obj=event.target.closest("[data-object]"); if(obj){inspect(obj.dataset.object);return;}
     const exit=event.target.closest("[data-room]"); if(exit){changeRoom(exit.dataset.room);return;}
-    const map=event.target.closest("[data-map-room]"); if(map){changeRoom(map.dataset.mapRoom);return;}
+    const map=event.target.closest("[data-map-room]"); if(map){changeRoom(map.dataset.mapRoom);return;}\n    if(event.target.closest("#nullScene") && !event.target.closest(".null-object,.null-exit")){movePlayer(event);return;}
     if(event.target.closest("#nullCollectObject")&&activeObject?.item){
       if(!state.items.includes(activeObject.item))state.items.push(activeObject.item);
       notify(activeObject.item+" added to inventory."); closeInspect(); save(); renderRoom(); return;
