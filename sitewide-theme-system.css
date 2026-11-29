@@ -721,3 +721,45 @@ html body[data-theme="ocean"] #home .achievements-panel h3 {
   color:#a9e5ff!important;
   -webkit-text-fill-color:#a9e5ff!important;
 }
+
+
+/* Cosmic Frontier: readable ocean-theme typography (keeps the space artwork intact). */
+body[data-theme="ocean"] #cosmicFrontier{
+  --cf-text:#e8f7ff;
+  --cf-muted:#bfd8e8;
+  --cf-blue:#9fe3ff;
+  --cf-violet:#a8cfff;
+}
+body[data-theme="ocean"] #cosmicFrontier :is(h1,h2,h3,h4,h5,h6){
+  color:#a9e1ff!important;
+  -webkit-text-fill-color:#a9e1ff!important;
+  text-shadow:0 0 16px #398eb955;
+}
+body[data-theme="ocean"] #cosmicFrontier :is(p,li,label,.cosmic-briefing-foot,.cosmic-selection-status,.cosmic-footer){
+  color:#c5ddec!important;
+  -webkit-text-fill-color:#c5ddec!important;
+}
+body[data-theme="ocean"] #cosmicFrontier :is(.cosmic-kicker,.cosmic-planet-tag,.cosmic-destination-count,.cosmic-label){
+  color:#8edcff!important;
+  -webkit-text-fill-color:#8edcff!important;
+}
+body[data-theme="ocean"] #cosmicFrontier :is(.cosmic-hero-stats small,.cosmic-window small,.cosmic-planet-card small,.cosmic-find small,.cosmic-log-entry small,.cosmic-progress-card small,.cosmic-log-heading>span){
+  color:#b5d2e5!important;
+  -webkit-text-fill-color:#b5d2e5!important;
+}
+body[data-theme="ocean"] #cosmicFrontier :is(.cosmic-command h3,.cosmic-section-heading h3,.cosmic-briefing h4,.cosmic-log-heading h4){
+  color:#a9e1ff!important;
+  -webkit-text-fill-color:#a9e1ff!important;
+}
+body[data-theme="ocean"] #cosmicFrontier .cosmic-hero h2{
+  color:#d0f1ff!important;
+  -webkit-text-fill-color:#d0f1ff!important;
+}
+body[data-theme="ocean"] #cosmicFrontier :is(.cosmic-planet-card,.cosmic-find,.cosmic-back,.cosmic-action-button){
+  color:#e2f5ff!important;
+  -webkit-text-fill-color:#e2f5ff!important;
+}
+body[data-theme="ocean"] #cosmicFrontier :is(.cosmic-planet-card b,.cosmic-inventory-items b,.cosmic-log-entry>b){
+  color:#9fe3ff!important;
+  -webkit-text-fill-color:#9fe3ff!important;
+}
