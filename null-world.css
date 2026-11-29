@@ -384,3 +384,28 @@ body .verse-map-panel .map-destinations>a.map-location.map-null{top:82%!importan
 #nullWorld .null-object:hover{filter:brightness(1.18) drop-shadow(0 0 8px #c68b6c77);}
 @keyframes nullStepRipple{0%{opacity:.85;transform:translate(-50%,-50%) scale(.35)}75%{opacity:.4}100%{opacity:0;transform:translate(-50%,-50%) scale(4.8)}}
 @media(prefers-reduced-motion:reduce){#nullWorld .null-step-ripple{animation:none!important;opacity:0!important}}
+
+
+/* PHASE 12 · THE FINAL CHAMBER — a distinct endgame environment */
+#nullWorld .null-scene-chamber{background:radial-gradient(ellipse at 50% 47%,#b28c6030 0 8%,transparent 35%),radial-gradient(ellipse at 50% 100%,#9c40301c,transparent 48%),repeating-linear-gradient(90deg,transparent 0 13%,#c6a47b14 13.2% 13.7%,transparent 14% 26%),linear-gradient(180deg,#111218 0%,#20191b 43%,#08090d 100%)}
+#nullWorld .null-scene-chamber:before{inset:2.5%;border:2px solid #8b7562;background:linear-gradient(90deg,#07090d 0 8%,transparent 8.5% 91.5%,#07090d 92%),repeating-linear-gradient(90deg,transparent 0 18%,#b69a7822 18.3% 19%,transparent 19.3% 38%),linear-gradient(180deg,#2b292b,#111217 65%,#08090b);box-shadow:inset 0 0 0 5px #08090b,inset 0 0 90px #000,0 0 38px #9c6d4930}
+#nullWorld .null-scene-chamber .null-scene-grid{background:radial-gradient(ellipse at 50% 46%,transparent 8%,#d6a87512 34%,transparent 62%),linear-gradient(90deg,transparent 49.7%,#c4a17a33 50%,transparent 50.3%),linear-gradient(transparent 49.7%,#c4a17a20 50%,transparent 50.3%)}
+#nullWorld .null-scene-chamber .null-scene-grid:before{left:34%;right:34%;top:12%;height:58%;border:3px double #9a8069;background:repeating-linear-gradient(90deg,transparent 0 28%,#c3a17b22 28.5% 30%,transparent 30.5% 58%),linear-gradient(180deg,#292126,#090a0e);box-shadow:0 0 0 10px #08090b,0 0 45px #c18a5833,inset 0 0 40px #000}
+#nullWorld .null-scene-chamber .null-scene-grid:after{left:8%;right:8%;bottom:4%;height:32%;border-top:1px solid #c5a17a55;background:repeating-linear-gradient(0deg,transparent 0 18%,#c8a77d18 18.5% 19.5%,transparent 20% 39%),linear-gradient(180deg,#0000,#050609cc);transform:perspective(260px) rotateX(17deg)}
+#nullWorld .null-scene-chamber .null-scene-label{color:#e0b98e;border-color:#a27d5b;background:#100e12e8}
+#nullWorld .null-scene-chamber .null-object{background:linear-gradient(145deg,#80634d,#302326 48%,#111218);border-color:#d0a47b;box-shadow:0 12px 28px #000e,inset 0 0 18px #e4c39a20,0 0 16px #bd865533}
+#nullWorld .null-scene-chamber .null-object[data-object="null-core"]{background:radial-gradient(circle at 50% 40%,#b58a6344,#20171c 68%);border-color:#e0b18a;box-shadow:0 0 22px #d48c5b66,inset 0 0 22px #d48c5b33;animation:nullCorePulse 3s ease-in-out infinite}
+#nullWorld .null-scene-chamber .null-watcher{left:47%!important;top:38%!important;transform:scale(1.8)!important;filter:drop-shadow(0 0 26px #b84c43)!important}
+#nullWorld .null-chamber-panel{margin:16px 0}
+#nullWorld .null-chamber-console{padding:20px;background:radial-gradient(ellipse at 50% 0%,#71452d44,transparent 65%),linear-gradient(145deg,#21191a,#090b10);border:1px solid #a77c60;box-shadow:inset 0 0 40px #b77b4b18,0 12px 28px #0008;text-align:center}
+#nullWorld .null-chamber-console>span{font:800 9px system-ui;letter-spacing:.2em;color:#d3a77f}
+#nullWorld .null-chamber-console h3{font:700 21px Georgia;color:#f0dfcd;margin:12px 0}
+#nullWorld .null-chamber-console p,#nullWorld .null-chamber-console small{font:12px/1.65 system-ui;color:#c4b6aa}
+#nullWorld .null-anchor-progress{margin:18px 0;text-align:left;font:800 10px system-ui;letter-spacing:.08em;color:#e1c09d}
+#nullWorld .null-anchor-progress>div{height:7px;margin-top:8px;border-radius:20px;background:#ffffff18;overflow:hidden}
+#nullWorld .null-anchor-progress i{display:block;height:100%;background:linear-gradient(90deg,#9a5b42,#e4bb8c);transition:width .35s ease}
+#nullWorld .null-chamber-console button{width:100%;padding:14px;margin:6px 0}
+#nullWorld .null-chamber-console button:disabled{opacity:.38;cursor:not-allowed}
+@keyframes nullCorePulse{0%,100%{filter:brightness(.85);box-shadow:0 0 14px #d48c5b44,inset 0 0 18px #d48c5b22}50%{filter:brightness(1.25);box-shadow:0 0 32px #d48c5b99,inset 0 0 28px #d48c5b55}}
+@media(max-width:760px){#nullWorld .null-scene-chamber .null-scene-grid:before{left:26%;right:26%;height:48%;top:16%}#nullWorld .null-scene-chamber .null-scene-grid:after{height:24%}#nullWorld .null-scene-chamber .null-watcher{top:35%!important;transform:scale(1.35)!important}#nullWorld .null-chamber-console{padding:15px}}
+@media(prefers-reduced-motion:reduce){#nullWorld .null-scene-chamber .null-object[data-object="null-core"]{animation:none}}
