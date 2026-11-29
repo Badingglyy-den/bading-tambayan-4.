@@ -100,6 +100,7 @@
     $("nullInspectTitle").textContent=obj.name;
     $("nullInspectDescription").textContent=obj.detail;
     $("nullInspectClue").textContent=state.inspected.includes(id)?"Already recorded in your journal.": "Inspect carefully. Important details may be added to your case notes.";
+    $("nullPuzzlePanel").hidden = obj.puzzle !== "clock" || state.flags.clockSolved;
     $("nullCollectObject").hidden=!obj.item || state.items.includes(obj.item);
     $("nullUseObject").hidden=!obj.requires || state.flags.securityUnlocked;
     $("nullInspectDialog").hidden=false;
@@ -140,6 +141,9 @@
       else notify("You need the correct item.");
       return;
     }
+
+    if(event.target.closest("#nullClockSubmit")){const h=Number($("nullClockHour").value),m=Number($("nullClockMinute").value);if(h===3&&m===17){state.flags.clockSolved=true;const c="The clock mechanism confirms 03:17 was manually set, not a power failure.";if(!state.clues.includes(c))state.clues.push(c);notify("The clock locks into place. Something clicks behind the wall.");save();$("nullPuzzlePanel").hidden=true;}else notify("The hands resist. Check the photograph and incident log.");return;}
+    if(event.target.closest("[data-check-case]")){const ids=["security-photo","wall-clock","incident-log"];if(ids.every(id=>state.opened.includes(id))){state.flags.caseSolved=true;const c="CASE 01 SOLVED: the mall incident was staged around a deliberate 03:17 event.";if(!state.clues.includes(c))state.clues.push(c);notify("Deduction confirmed. The incident log reveals a hidden entry.");save();}else notify("The evidence chain is incomplete. Select all three connected records.");return;}
     if(event.target.closest("#nullCloseInspect")||event.target.id==="nullInspectDialog")closeInspect();
     if(event.target.closest("#nullNewGame, #nullResetGame")){
       if(state.started&&!window.confirm("Reset The Null investigation? Your collected evidence and room progress will be erased."))return;
@@ -153,6 +157,7 @@
   ROOT.addEventListener("keydown",event=>{
     if(event.key==="Escape"&&!$("nullInspectDialog").hidden)closeInspect();
   });
+  $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullPuzzlePanel\" class=\"null-puzzle-panel\" hidden><strong>RECONSTRUCT THE CLOCK</strong><p>The photograph and stopped mechanism show the same time. Restore the hands.</p><div class=\"null-clock-inputs\"><label>HOUR<select id=\"nullClockHour\"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>MINUTE<select id=\"nullClockMinute\"><option>00</option><option>05</option><option>10</option><option>15</option><option selected>17</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option></select></label></div><button type=\"button\" class=\"null-btn\" id=\"nullClockSubmit\">Set the clock</button></div>");
   $("nullInspectDialog").hidden=true;
   $("nullGame").hidden=true;
   if(state.started){$("nullLanding").hidden=false;$("nullContinue").hidden=false;}
