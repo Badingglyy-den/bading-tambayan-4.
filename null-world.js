@@ -269,12 +269,12 @@
     if(event.target.closest("#nullCloseInspect")||event.target.id==="nullInspectDialog")closeInspect();
     if(event.target.closest("#nullNewGame, #nullResetGame")){
       if(state.started&&!window.confirm("Reset The Null investigation? Your collected evidence and room progress will be erased."))return;
-      state=fresh(); save(); renderRoom(); $("nullLanding").hidden=false; $("nullGame").hidden=true; return;
+      closeInspect(); state=fresh(); save(); renderRoom(); $("nullLanding").hidden=false; $("nullGame").hidden=true; return;
     }
     if(event.target.closest("#nullStart")||event.target.closest("#nullContinue")){
       state.started=true; save(); $("nullLanding").hidden=true; $("nullGame").hidden=false; renderRoom(); return;
     }
-    if(event.target.closest("#nullBackToTitle")){$("nullLanding").hidden=false;$("nullGame").hidden=true;return;}
+    if(event.target.closest("#nullBackToTitle")){closeInspect();$("nullLanding").hidden=false;$("nullGame").hidden=true;return;}
   });
   ROOT.addEventListener("keydown",event=>{
     if(event.key==="Escape"&&!$("nullInspectDialog").hidden)closeInspect();
