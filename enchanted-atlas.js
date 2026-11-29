@@ -15,8 +15,46 @@
   } catch (_) {}
   if (!save.player || !Number.isFinite(save.player.x) || !Number.isFinite(save.player.y)) save.player = {x:480,y:430};
   if (!Array.isArray(save.discoveries)) save.discoveries = [];
-  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory(); }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory();renderFamiliars(); }
   let questJournal=null,questJournalBody=null;
+
+
+  // PHASE 3 · FAMILIAR COMPANIONS
+  let familiarPanel=null;
+  const familiarRoster=[
+    {id:"mossling",name:"Mossling",realm:"The Fairywilds",emoji:"🧚",title:"The Petal Sprite",ability:"Verdant Glimmer",desc:"A gentle forest spirit whose glow helps you notice the small wonders hidden along woodland paths.",unlock:"Discover your first Fairywilds relic."},
+    {id:"lunelle",name:"Lunelle",realm:"The Moonveil Kingdom",emoji:"🦉",title:"The Moonlit Owl",ability:"Moonwise Insight",desc:"A quiet keeper of silver secrets. Lunelle offers a little guidance when the old kingdom's mysteries feel tangled.",unlock:"Discover your first Moonveil sigil."},
+    {id:"coralie",name:"Coralie",realm:"The Abyssal Kingdom",emoji:"🐬",title:"The Tide Dancer",ability:"Tidal Grace",desc:"A playful sea companion whose calm song helps the traveler feel at home beneath the waves.",unlock:"Discover your first Abyssal pearl."},
+    {id:"emberkin",name:"Emberkin",realm:"The Draconic Dominion",emoji:"🐲",title:"The Cinder Whelp",ability:"Emberheart",desc:"A brave little dragon with a warm heart. Its sparks remind the traveler to keep going through difficult trials.",unlock:"Discover your first Draconic ember."},
+    {id:"stella",name:"Stella",realm:"The Celestial Expanse",emoji:"🦊",title:"The Starfox",ability:"Stardrift",desc:"A curious fox born from a fallen constellation. Stella senses distant lights and the paths that connect them.",unlock:"Discover your first Celestial star fragment."}
+  ];
+  function familiarUnlocked(f){
+    const p=save[{fairywilds:"fairywilds","The Moonveil Kingdom":"moonveil","The Abyssal Kingdom":"abyssal","The Draconic Dominion":"draconic","The Celestial Expanse":"celestial"}[f.realm]]||{};
+    const prefixes={mossling:"petal",lunelle:"seal",coralie:"pearl",emberkin:"ember",stella:"star"};
+    return Array.isArray(p.discoveries)&&p.discoveries.some(id=>id.startsWith(prefixes[f.id]));
+  }
+  function buildFamiliarPanel(){
+    if(familiarPanel)return;
+    familiarPanel=document.createElement("section");familiarPanel.className="atlas-familiar-panel";
+    familiarPanel.innerHTML='<div class="atlas-familiar-head"><div><span class="atlas-kicker">YOUR MAGICAL TRAVEL PARTNERS</span><h3>🐾 Familiar Garden</h3><p>Meet the companions who can join your journey across the realms.</p></div><span class="atlas-familiar-active" id="atlasFamiliarActive">No companion selected</span></div><div class="atlas-familiar-grid" id="atlasFamiliarGrid"></div><p class="atlas-familiar-note">Discover at least one relic in a realm to befriend its familiar. Your chosen companion is saved on this device and stays selected between visits.</p>';
+    const inv=hub.querySelector(".atlas-inventory");if(inv)inv.insertAdjacentElement("afterend",familiarPanel);else hub.appendChild(familiarPanel);
+    renderFamiliars();
+  }
+  function renderFamiliars(){
+    if(!familiarPanel)return;
+    const active=save.activeFamiliar||"";
+    familiarPanel.querySelector("#atlasFamiliarActive").textContent=active?"Traveling with "+(familiarRoster.find(f=>f.id===active)?.name||"a familiar"):"No companion selected";
+    familiarPanel.querySelector("#atlasFamiliarGrid").innerHTML=familiarRoster.map(f=>{
+      const unlocked=familiarUnlocked(f),chosen=active===f.id;
+      return '<article class="atlas-familiar-card '+(unlocked?"is-unlocked":"is-locked")+(chosen?" is-active":"")+'"><div class="atlas-familiar-art">'+(unlocked?f.emoji:"✧")+'</div><div class="atlas-familiar-info"><span>'+(unlocked?f.title:"MYSTERY COMPANION")+'</span><strong>'+(unlocked?f.name:"Not yet discovered")+'</strong><small>'+f.realm+'</small><p>'+(unlocked?f.desc:f.unlock)+'</p>'+(unlocked?'<em>✦ '+f.ability+'</em>':'<em>🔒 Explore to befriend</em>')+'</div><button type="button" class="atlas-secondary" data-familiar="'+f.id+'" '+(!unlocked?"disabled":"")+'>'+(chosen?"Traveling with you ✓":unlocked?"Choose companion":"Locked")+'</button></article>';
+    }).join("");
+    familiarPanel.querySelectorAll("[data-familiar]").forEach(btn=>btn.addEventListener("click",()=>{
+      const f=familiarRoster.find(x=>x.id===btn.dataset.familiar);
+      if(!f||!familiarUnlocked(f))return;
+      save.activeFamiliar=save.activeFamiliar===f.id?"":f.id;
+      renderFamiliars();persist();
+    }));
+  }
 
   let atlasInventory=null,atlasInventoryBody=null,inventoryFilter="all",inventorySelected=null;
   const atlasInventoryItems=[
@@ -160,6 +198,7 @@
 
   buildQuestJournal();
   buildAtlasInventory();
+  buildFamiliarPanel();
   function travelerName() {
     const profile = document.getElementById("profileHeroName");
     return (profile && profile.textContent.trim()) || save.travelerName || "Wandering Traveler";
