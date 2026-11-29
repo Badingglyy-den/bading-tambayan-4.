@@ -11,6 +11,13 @@
     style.id = "ownerMembersStyles";
     style.textContent = `
       #ownerMembersLaunch{position:fixed;right:14px;bottom:86px;z-index:9990;border:1px solid #bca3ed;background:linear-gradient(135deg,#30204f,#674b91);color:#fff;border-radius:999px;padding:11px 16px;font-weight:800;box-shadow:0 8px 28px #24153c55;display:none}
+      .owner-settings-modal{position:fixed;inset:0;z-index:10000;background:#100b1dcc;backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}
+      .owner-settings-modal.open{display:flex}
+      .owner-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+      .owner-settings-tile{display:grid;grid-template-columns:42px 1fr;gap:5px 12px;align-items:center;text-align:left;padding:16px;border:1px solid #9277b8;border-radius:15px;background:#ffffff10;color:#fff;cursor:pointer}
+      .owner-settings-tile>span{grid-row:span 2;font-size:28px}
+      .owner-settings-tile strong{font-size:14px}
+      .owner-settings-tile small{color:#c8b9dc;line-height:1.45}
       #ownerMembersModal{position:fixed;inset:0;z-index:10000;background:#100b1dcc;backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}
       #ownerMembersModal.open{display:flex}
       .owner-members-card{width:min(960px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(150deg,#211833,#302247);color:#f8f2ff;border:1px solid #9277b8;border-radius:22px;padding:20px;box-shadow:0 24px 90px #0009}
@@ -41,9 +48,26 @@
     const launch = document.createElement("button");
     launch.id = "ownerMembersLaunch";
     launch.type = "button";
-    launch.textContent = "👑 All Members";
-    launch.addEventListener("click", openDirectory);
+    launch.textContent = "⚙️ Owner Settings";
+    launch.setAttribute("aria-label", "Open owner settings");
+    launch.addEventListener("click", openOwnerSettings);
     document.body.appendChild(launch);
+
+    const settings = document.createElement("div");
+    settings.id = "ownerSettingsModal";
+    settings.innerHTML = `
+      <section class="owner-members-card owner-settings-card" role="dialog" aria-modal="true" aria-labelledby="ownerSettingsTitle">
+        <div class="owner-members-head"><h2 id="ownerSettingsTitle">⚙️ Owner Settings</h2><button class="owner-members-close" id="ownerSettingsClose" type="button">Close ✕</button></div>
+        <p class="owner-members-sub">Private controls for the site owner only.</p>
+        <div class="owner-settings-grid">
+          <button class="owner-settings-tile" id="ownerOpenMembers" type="button"><span>👑</span><strong>Overall Members</strong><small>View registered accounts, edited profiles, email addresses and login details.</small></button>
+        </div>
+      </section>`;
+    settings.className = "owner-settings-modal";
+    document.body.appendChild(settings);
+    settings.addEventListener("click", e => { if (e.target === settings) closeOwnerSettings(); });
+    $("ownerSettingsClose").addEventListener("click", closeOwnerSettings);
+    $("ownerOpenMembers").addEventListener("click", () => { closeOwnerSettings(); openDirectory(); });
 
     const modal = document.createElement("div");
     modal.id = "ownerMembersModal";
@@ -112,6 +136,9 @@
       msg.textContent = error.message || "Could not load member records.";
     }
   }
+
+  function openOwnerSettings() { $("ownerSettingsModal")?.classList.add("open"); }
+  function closeOwnerSettings() { $("ownerSettingsModal")?.classList.remove("open"); }
 
   function openDirectory() {
     $("ownerMembersModal").classList.add("open");
