@@ -33,6 +33,54 @@
     const prefixes={mossling:"petal",lunelle:"seal",coralie:"pearl",emberkin:"ember",stella:"star"};
     return Array.isArray(p.discoveries)&&p.discoveries.some(id=>id.startsWith(prefixes[f.id]));
   }
+
+  // PHASE 4 · LIVING COMPANIONS: animated canvas followers and usable abilities.
+  let familiarAbilityUntil=0,familiarAbilityReadyAt=0,familiarAbilityMessage="";
+  function activeFamiliarData(){return familiarRoster.find(f=>f.id===(save.activeFamiliar||"")&&familiarUnlocked(f))||null;}
+  function drawFamiliarFollower(c,x,y,t){
+    const f=activeFamiliarData();if(!f)return;
+    const bob=Math.sin(t*4.2)*3,fx=x-34,fy=y+13+bob,boost=performance.now()<familiarAbilityUntil;
+    c.save();c.translate(fx,fy);
+    const aura=c.createRadialGradient(0,0,2,0,0,boost?42:27);aura.addColorStop(0,boost?"rgba(255,238,174,.48)":"rgba(183,166,255,.26)");aura.addColorStop(1,"rgba(150,180,255,0)");
+    c.fillStyle=aura;c.beginPath();c.arc(0,0,boost?42:27,0,Math.PI*2);c.fill();
+    c.shadowColor=boost?"#fff0a8":"#b8a4ff";c.shadowBlur=boost?30:16;
+    // Soft shadow and a polished, layered companion medallion.
+    c.fillStyle="rgba(5,10,28,.42)";c.beginPath();c.ellipse(0,13,15,5,0,0,Math.PI*2);c.fill();
+    const orb=c.createRadialGradient(-6,-8,2,0,0,20);orb.addColorStop(0,"#fff8e8");orb.addColorStop(.32,f.id==="emberkin"?"#ffb477":f.id==="coralie"?"#9ff8ee":f.id==="lunelle"?"#e4d7ff":f.id==="mossling"?"#d7ffc1":"#d8d8ff");orb.addColorStop(1,"#625d9d");
+    c.fillStyle=orb;c.beginPath();c.arc(0,0,15,0,Math.PI*2);c.fill();c.shadowBlur=0;
+    c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=1.5;c.beginPath();c.arc(0,0,17,0,Math.PI*2);c.stroke();
+    // Animated wings / elemental fins / star wisps.
+    if(f.id==="mossling"){for(let side of [-1,1]){c.save();c.translate(side*10,-7);c.rotate(side*(.35+Math.sin(t*9)*.22));c.fillStyle="rgba(220,255,211,.78)";c.beginPath();c.ellipse(side*5,-3,7,12,side*.5,0,Math.PI*2);c.fill();c.restore();}}
+    if(f.id==="lunelle"){for(let side of [-1,1]){c.fillStyle="#f0e7ff";c.beginPath();c.moveTo(side*6,-10);c.lineTo(side*13,-24);c.lineTo(side*15,-6);c.closePath();c.fill();}}
+    if(f.id==="coralie"){c.strokeStyle="#a8fff2";c.lineWidth=3;c.beginPath();c.moveTo(-12,5);c.quadraticCurveTo(-25,0,-18,-12);c.moveTo(12,5);c.quadraticCurveTo(25,0,18,-12);c.stroke();}
+    if(f.id==="emberkin"){c.fillStyle="#ffcf86";c.beginPath();c.moveTo(-7,-11);c.lineTo(-12,-24);c.lineTo(-1,-15);c.moveTo(7,-11);c.lineTo(12,-24);c.lineTo(1,-15);c.fill();}
+    if(f.id==="stella"){c.strokeStyle="#fff1b5";c.lineWidth=2;c.beginPath();c.arc(0,0,22,t*1.7,t*1.7+Math.PI*1.5);c.stroke();for(let i=0;i<3;i++){const a=t*1.8+i*2.1;c.fillStyle="#fff3b8";c.beginPath();c.arc(Math.cos(a)*23,Math.sin(a)*23,2,0,Math.PI*2);c.fill();}}
+    c.font="21px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(f.emoji,0,1);
+    c.fillStyle="#fff";c.font="bold 10px sans-serif";c.fillText(f.name,0,-29);
+    if(boost){c.strokeStyle="rgba(255,244,190,.9)";c.lineWidth=2;c.beginPath();c.arc(0,0,29+Math.sin(t*12)*4,0,Math.PI*2);c.stroke();}
+    c.restore();
+  }
+  function attachFamiliarAbility(screen,prompt,points){
+    if(!screen||screen.querySelector(".atlas-familiar-action"))return;
+    const bottom=screen.querySelector(".atlas-game-bottom");if(!bottom)return;
+    const wrap=document.createElement("div");wrap.className="atlas-familiar-action";
+    const btn=document.createElement("button");btn.type="button";btn.className="atlas-familiar-cast";btn.innerHTML="✧ Use Familiar Ability";
+    const status=document.createElement("span");status.className="atlas-familiar-cast-status";status.textContent="Choose a companion in the Familiar Garden.";
+    btn.addEventListener("click",()=>{
+      const f=activeFamiliarData();
+      if(!f){status.textContent="Befriend and select a familiar in the Astral Sanctuary first.";return;}
+      const now=performance.now();
+      if(now<familiarAbilityReadyAt){status.textContent="✧ Ability recharging · "+Math.ceil((familiarAbilityReadyAt-now)/1000)+"s";return;}
+      familiarAbilityUntil=now+6500;familiarAbilityReadyAt=now+18000;
+      const found=(points||[]).filter(p=>!p.kind.includes("lore")&&p.kind!=="gate"&&!((save[screen===realmScreen?"fairywilds":screen===moonScreen?"moonveil":screen===abyssScreen?"abyssal":screen===dragonScreen?"draconic":"celestial"]||{}).discoveries||[]).includes(p.id)).sort((a,b)=>Math.hypot(a.x-(window.__atlasPlayerX||480),a.y-(window.__atlasPlayerY||450))-Math.hypot(b.x-(window.__atlasPlayerX||480),b.y-(window.__atlasPlayerY||450)))[0];
+      const lines={mossling:"Verdant Glimmer scatters petal-light along the path.",lunelle:"Moonwise Insight reveals a faint rune trail.",coralie:"Tidal Grace sends a guiding ripple through the water.",emberkin:"Emberheart flares, illuminating the next hidden treasure.",stella:"Stardrift traces a constellation toward a lost star."};
+      status.textContent="✦ "+lines[f.id]+" "+(found?"Nearest glow: "+found.name+".":"Explore to find another secret.");
+      if(prompt)prompt.textContent=status.textContent;
+      btn.classList.add("is-casting");setTimeout(()=>btn.classList.remove("is-casting"),650);
+    });
+    wrap.append(btn,status);bottom.appendChild(wrap);
+  }
+
   function buildFamiliarPanel(){
     if(familiarPanel)return;
     familiarPanel=document.createElement("section");familiarPanel.className="atlas-familiar-panel";
@@ -330,7 +378,7 @@
       if(discovered){ctx.fillStyle="#f5d58c";ctx.font="bold 13px sans-serif";ctx.fillText("✦",p.x+25,p.y-23);}
       ctx.restore();
     });
-    ctx.save();ctx.shadowColor="#f4d89b";ctx.shadowBlur=22;ctx.fillStyle="#f8dca5";ctx.beginPath();ctx.arc(player.x,player.y,15,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#44345d";ctx.beginPath();ctx.arc(player.x,player.y,7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.fillText("YOU",player.x,player.y-24);ctx.restore();
+    ctx.save();ctx.shadowColor="#f4d89b";ctx.shadowBlur=22;ctx.fillStyle="#f8dca5";ctx.beginPath();ctx.arc(player.x,player.y,15,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#44345d";ctx.beginPath();ctx.arc(player.x,player.y,7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.fillText("YOU",player.x,player.y-24);ctx.restore();drawFamiliarFollower(ctx,player.x,player.y,performance.now()/1000);
   }
   function loop(time) {
     if(!running)return;
@@ -395,6 +443,7 @@
     });
   }
   function openFairywilds(){
+    attachFamiliarAbility(realmScreen,realmPrompt,fairyPoints);
     buildFairywilds();const progress=fairySave();
     realmPlayer={x:Math.max(28,Math.min(932,progress.x||480)),y:Math.max(30,Math.min(530,progress.y||470))};
     [...hub.children].forEach(el=>{if(el!==realmScreen)el.hidden=true;});
@@ -419,7 +468,7 @@
     return false;
   }
   function fairyMove(dx,dy,dt){
-    const speed=2.5*dt/16,nx=realmPlayer.x+dx*speed,ny=realmPlayer.y+dy*speed;
+    const speed=(performance.now()<familiarAbilityUntil?3.65:2.5)*dt/16,nx=realmPlayer.x+dx*speed,ny=realmPlayer.y+dy*speed;
     if(!fairyBlocked(nx,realmPlayer.y))realmPlayer.x=nx;
     if(!fairyBlocked(realmPlayer.x,ny))realmPlayer.y=ny;
     const p=fairySave();p.x=Math.round(realmPlayer.x);p.y=Math.round(realmPlayer.y);
@@ -474,7 +523,7 @@
     // Fireflies drift through the glade; deterministic positions keep rendering light.
     for(let i=0;i<22;i++){const x=(i*137+Math.sin(t*.7+i)*18+960)%960,y=(i*83+Math.cos(t*.9+i)*13+560)%560;c.save();c.globalAlpha=.45+.4*(.5+.5*Math.sin(t*3+i));c.shadowColor="#eaff9b";c.shadowBlur=10;c.fillStyle="#efffae";c.beginPath();c.arc(x,y,1.5+(i%3)*.5,0,Math.PI*2);c.fill();c.restore();}
     // Traveler shadow and glowing, layered silhouette.
-    c.save();c.fillStyle="rgba(5,24,25,.4)";c.beginPath();c.ellipse(realmPlayer.x,realmPlayer.y+11,13,6,0,0,Math.PI*2);c.fill();c.shadowColor="#fff0ad";c.shadowBlur=24;c.fillStyle="#fff0ad";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#47775b";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,8,0,Math.PI*2);c.fill();c.fillStyle="#f8e8c1";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y-2,4,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.shadowColor="#18382f";c.shadowBlur=5;c.fillText("YOU",realmPlayer.x,realmPlayer.y-23);c.restore();
+    c.save();c.fillStyle="rgba(5,24,25,.4)";c.beginPath();c.ellipse(realmPlayer.x,realmPlayer.y+11,13,6,0,0,Math.PI*2);c.fill();c.shadowColor="#fff0ad";c.shadowBlur=24;c.fillStyle="#fff0ad";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#47775b";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,8,0,Math.PI*2);c.fill();c.fillStyle="#f8e8c1";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y-2,4,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.shadowColor="#18382f";c.shadowBlur=5;c.fillText("YOU",realmPlayer.x,realmPlayer.y-23);c.restore();drawFamiliarFollower(c,realmPlayer.x,realmPlayer.y,t);drawFamiliarFollower(c,realmPlayer.x,realmPlayer.y,t);
     // Gentle vignette frames the scene like an illustrated storybook map.
     const vignette=c.createRadialGradient(480,280,220,480,280,610);vignette.addColorStop(0,"rgba(4,18,20,0)");vignette.addColorStop(1,"rgba(3,17,21,.43)");c.fillStyle=vignette;c.fillRect(0,0,960,560);
   }
@@ -522,13 +571,14 @@
     moonCanvas.addEventListener("pointerdown",e=>{const r=moonCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*560/r.height;const p=moonPoints.filter(q=>Math.hypot(q.x-x,q.y-y)<50).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(p){realmPlayer.x=p.x;realmPlayer.y=Math.min(520,p.y+48);realmTarget=null;interactMoon();}else realmTarget={x,y};});
   }
   function openMoonveil(){
+    attachFamiliarAbility(moonScreen,moonPrompt,moonPoints);
     buildMoonveil();const p=moonSave();realmPlayer={x:Math.max(28,Math.min(932,p.x||480)),y:Math.max(30,Math.min(530,p.y||500))};
     [...hub.children].forEach(el=>{if(el!==moonScreen)el.hidden=true;});moonScreen.hidden=false;moonMode=true;realmTarget=null;moonPanel.hidden=true;updateMoonProgress();drawMoonveil();
   }
   function closeMoonveil(){moonMode=false;realmTarget=null;keys.clear();if(moonScreen)moonScreen.hidden=true;[...hub.children].forEach(el=>{if(el!==moonScreen&&el!==abyssScreen)el.hidden=false;});save.lastScreen="sanctuary";persist();}
   function updateMoonProgress(){const p=moonSave(),n=p.discoveries.filter(id=>id.startsWith("seal")).length;const a=moonScreen.querySelector("#moonProgress"),b=moonScreen.querySelector("#moonSigilCount");if(a)a.textContent=n+" / 5 sigils";if(b)b.textContent=n+" / 5";const g=moonPoints.find(x=>x.id==="moonGate");if(g)g.detail=n===5?"All five lunar sigils resonate together. The silver arch unfolds, revealing a staircase beneath the kingdom.":"The Moonveil Gate remains sealed. Gather all five lunar sigils to reveal the hidden stair."; }
   function moonBlocked(x,y){if(x<24||x>936||y<24||y>536)return true;if(moonPillars.some(p=>Math.hypot(x-p.x,y-p.y)<p.r*.8))return true;if(x>390&&x<570&&y>125&&y<220)return true;if(x>575&&x<755&&y>245&&y<355)return true;return false;}
-  function moonMove(dx,dy,dt){const speed=2.5*dt/16,nx=realmPlayer.x+dx*speed,ny=realmPlayer.y+dy*speed;if(!moonBlocked(nx,realmPlayer.y))realmPlayer.x=nx;if(!moonBlocked(realmPlayer.x,ny))realmPlayer.y=ny;const p=moonSave();p.x=Math.round(realmPlayer.x);p.y=Math.round(realmPlayer.y);}
+  function moonMove(dx,dy,dt){const speed=(performance.now()<familiarAbilityUntil?3.65:2.5)*dt/16,nx=realmPlayer.x+dx*speed,ny=realmPlayer.y+dy*speed;if(!moonBlocked(nx,realmPlayer.y))realmPlayer.x=nx;if(!moonBlocked(realmPlayer.x,ny))realmPlayer.y=ny;const p=moonSave();p.x=Math.round(realmPlayer.x);p.y=Math.round(realmPlayer.y);}
   function nearestMoonPoint(){let best=null,distance=68;moonPoints.forEach(p=>{const d=Math.hypot(p.x-realmPlayer.x,p.y-realmPlayer.y);if(d<distance){best=p;distance=d;}});return best;}
   function interactMoon(){const p=nearestMoonPoint();if(!p){moonPrompt.textContent="✦ Move closer to a moonlit landmark";return;}const s=moonSave(),already=s.discoveries.includes(p.id);if((p.kind==="seal"||p.kind==="lore")&&!already)s.discoveries.push(p.id);if(p.kind==="gate"&&s.discoveries.filter(id=>id.startsWith("seal")).length===5)s.awakened=true;updateMoonProgress();persist();moonScreen.querySelector("#moonPanelTitle").textContent=p.emoji+" "+p.name;moonScreen.querySelector("#moonPanelText").textContent=p.detail;moonScreen.querySelector("#moonPanelStatus").textContent=p.kind==="seal"?(already?"✧ This sigil is already recorded":"✦ OCEAN PEARL RECORDED · "+s.discoveries.filter(id=>id.startsWith("seal")).length+"/5"):p.kind==="gate"?(s.awakened?"✦ THE TIDAL GATE HAS AWAKENED":"✧ GATE SEALED · "+(5-s.discoveries.filter(id=>id.startsWith("seal")).length)+" sigils remain"):(already?"✧ Already written in your field journal":"✦ NEW FIELD JOURNAL ENTRY");moonPanel.hidden=false;drawMoonveil();}
   function drawMoonveil(){
@@ -588,13 +638,14 @@
     abyssCanvas.addEventListener("pointerdown",e=>{const r=abyssCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*560/r.height;const p=abyssPoints.filter(q=>Math.hypot(q.x-x,q.y-y)<50).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(p){abyssPlayer.x=p.x;abyssPlayer.y=Math.min(520,p.y+48);abyssTarget=null;interactAbyss();}else abyssTarget={x,y};});
   }
   function openAbyssal(){
+    attachFamiliarAbility(abyssScreen,abyssPrompt,abyssPoints);
     buildAbyssal();const p=abyssSave();abyssPlayer={x:Math.max(28,Math.min(932,p.x||480)),y:Math.max(30,Math.min(530,p.y||500))};
     [...hub.children].forEach(el=>{if(el!==abyssScreen)el.hidden=true;});abyssScreen.hidden=false;abyssMode=true;abyssTarget=null;abyssPanel.hidden=true;updateAbyssProgress();drawAbyssal();
   }
   function closeAbyssal(){abyssMode=false;abyssTarget=null;keys.clear();if(abyssScreen)abyssScreen.hidden=true;[...hub.children].forEach(el=>{if(el!==abyssScreen)el.hidden=false;});save.lastScreen="sanctuary";persist();}
   function updateAbyssProgress(){const p=abyssSave(),n=p.discoveries.filter(id=>id.startsWith("pearl")).length;const a=abyssScreen.querySelector("#abyssProgress"),b=abyssScreen.querySelector("#abyssPearlCount");if(a)a.textContent=n+" / 5 pearls";if(b)b.textContent=n+" / 5";const g=abyssPoints.find(x=>x.id==="abyssGate");if(g)g.detail=n===5?"All five ocean pearls resonate together. The pearl arch unfolds, revealing a staircase beneath the kingdom.":"The Tidal Gate remains pearled. Gather all five ocean pearls to reveal the hidden stair."; }
   function abyssBlocked(x,y){if(x<24||x>936||y<24||y>536)return true;if(abyssCoral.some(p=>Math.hypot(x-p.x,y-p.y)<p.r*.8))return true;if(x>390&&x<570&&y>125&&y<220)return true;if(x>575&&x<755&&y>245&&y<355)return true;return false;}
-  function abyssMove(dx,dy,dt){const speed=2.5*dt/16,nx=abyssPlayer.x+dx*speed,ny=abyssPlayer.y+dy*speed;if(!abyssBlocked(nx,abyssPlayer.y))abyssPlayer.x=nx;if(!abyssBlocked(abyssPlayer.x,ny))abyssPlayer.y=ny;const p=abyssSave();p.x=Math.round(abyssPlayer.x);p.y=Math.round(abyssPlayer.y);}
+  function abyssMove(dx,dy,dt){const speed=(performance.now()<familiarAbilityUntil?3.65:2.5)*dt/16,nx=abyssPlayer.x+dx*speed,ny=abyssPlayer.y+dy*speed;if(!abyssBlocked(nx,abyssPlayer.y))abyssPlayer.x=nx;if(!abyssBlocked(abyssPlayer.x,ny))abyssPlayer.y=ny;const p=abyssSave();p.x=Math.round(abyssPlayer.x);p.y=Math.round(abyssPlayer.y);}
   function nearestAbyssPoint(){let best=null,distance=68;abyssPoints.forEach(p=>{const d=Math.hypot(p.x-abyssPlayer.x,p.y-abyssPlayer.y);if(d<distance){best=p;distance=d;}});return best;}
   function interactAbyss(){const p=nearestAbyssPoint();if(!p){abyssPrompt.textContent="✦ Move closer to an underwater landmark";return;}const s=abyssSave(),already=s.discoveries.includes(p.id);if((p.kind==="pearl"||p.kind==="lore")&&!already)s.discoveries.push(p.id);if(p.kind==="gate"&&s.discoveries.filter(id=>id.startsWith("pearl")).length===5)s.awakened=true;updateAbyssProgress();persist();abyssScreen.querySelector("#abyssPanelTitle").textContent=p.emoji+" "+p.name;abyssScreen.querySelector("#abyssPanelText").textContent=p.detail;abyssScreen.querySelector("#abyssPanelStatus").textContent=p.kind==="pearl"?(already?"✧ This pearl is already recorded":"✦ OCEAN PEARL RECORDED · "+s.discoveries.filter(id=>id.startsWith("pearl")).length+"/5"):p.kind==="gate"?(s.awakened?"✦ THE TIDAL GATE HAS AWAKENED":"✧ GATE SEALED · "+(5-s.discoveries.filter(id=>id.startsWith("pearl")).length)+" pearls remain"):(already?"✧ Already written in your field journal":"✦ NEW FIELD JOURNAL ENTRY");abyssPanel.hidden=false;drawAbyssal();}
   function drawAbyssal(){
@@ -652,7 +703,7 @@
     c.save();c.fillStyle="rgba(0,20,36,.42)";c.beginPath();c.ellipse(abyssPlayer.x,abyssPlayer.y+12,14,6,0,0,Math.PI*2);c.fill();
     c.shadowColor="#a6fff0";c.shadowBlur=25;c.fillStyle="#c5fff1";c.beginPath();c.arc(abyssPlayer.x,abyssPlayer.y,14,0,Math.PI*2);c.fill();
     c.shadowBlur=0;c.fillStyle="#17617a";c.beginPath();c.arc(abyssPlayer.x,abyssPlayer.y,8,0,Math.PI*2);c.fill();
-    c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",abyssPlayer.x,abyssPlayer.y-23);c.restore();
+    c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",abyssPlayer.x,abyssPlayer.y-23);c.restore();drawFamiliarFollower(c,abyssPlayer.x,abyssPlayer.y,t);
     const v=c.createRadialGradient(480,280,220,480,280,620);v.addColorStop(0,"rgba(0,20,38,0)");v.addColorStop(1,"rgba(0,20,38,.48)");c.fillStyle=v;c.fillRect(0,0,960,560);
   }
   function abyssTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("abyss-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("abyss-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("abyss-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("abyss-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){abyssTarget=null;abyssMove(dx,dy,dt);}else if(abyssTarget){const ax=abyssTarget.x-abyssPlayer.x,ay=abyssTarget.y-abyssPlayer.y,d=Math.hypot(ax,ay);if(d>5)abyssMove(ax/d,ay/d,dt);else abyssTarget=null;}abyssNearby=nearestAbyssPoint();abyssPrompt.textContent=abyssNearby?"✧ "+abyssNearby.name+" · Tap INTERACT":"✦ Listen for the pearl chimes";abyssScreen.querySelector("#abyssInteract").disabled=!abyssNearby;drawAbyssal();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
@@ -686,13 +737,14 @@
     dragonCanvas.addEventListener("pointerdown",e=>{const r=dragonCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*560/r.height;const p=dragonPoints.filter(q=>Math.hypot(q.x-x,q.y-y)<50).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(p){dragonPlayer.x=p.x;dragonPlayer.y=Math.min(520,p.y+48);dragonTarget=null;interactDragon();}else dragonTarget={x,y};});
   }
   function openDraconic(){
+    attachFamiliarAbility(dragonScreen,dragonPrompt,dragonPoints);
     buildDraconic();const p=dragonSave();dragonPlayer={x:Math.max(28,Math.min(932,p.x||480)),y:Math.max(30,Math.min(530,p.y||500))};
     [...hub.children].forEach(el=>{if(el!==dragonScreen)el.hidden=true;});dragonScreen.hidden=false;dragonMode=true;dragonTarget=null;dragonPanel.hidden=true;updateDragonProgress();drawDraconic();
   }
   function closeDraconic(){dragonMode=false;dragonTarget=null;keys.clear();if(dragonScreen)dragonScreen.hidden=true;[...hub.children].forEach(el=>{if(el!==dragonScreen)el.hidden=false;});save.lastScreen="sanctuary";persist();}
   function updateDragonProgress(){const p=dragonSave(),n=p.discoveries.filter(id=>id.startsWith("ember")).length;const a=dragonScreen.querySelector("#flameProgress"),b=dragonScreen.querySelector("#flameEmberCount");if(a)a.textContent=n+" / 5 embers";if(b)b.textContent=n+" / 5";const g=dragonPoints.find(x=>x.id==="flameGate");if(g)g.detail=n===5?"All five elemental embers resonate together. The Dragonheart Gate unfolds, revealing the ancient dragon sanctuary.":"The Dragonheart Gate remains sealed. Gather all five elemental embers to awaken the ancient passage."; }
   function dragonBlocked(x,y){if(x<24||x>936||y<24||y>536)return true;if(dragonRocks.some(p=>Math.hypot(x-p.x,y-p.y)<p.r*.8))return true;if(x>390&&x<570&&y>125&&y<220)return true;if(x>575&&x<755&&y>245&&y<355)return true;return false;}
-  function dragonMove(dx,dy,dt){const speed=2.5*dt/16,nx=dragonPlayer.x+dx*speed,ny=dragonPlayer.y+dy*speed;if(!dragonBlocked(nx,dragonPlayer.y))dragonPlayer.x=nx;if(!dragonBlocked(dragonPlayer.x,ny))dragonPlayer.y=ny;const p=dragonSave();p.x=Math.round(dragonPlayer.x);p.y=Math.round(dragonPlayer.y);}
+  function dragonMove(dx,dy,dt){const speed=(performance.now()<familiarAbilityUntil?3.65:2.5)*dt/16,nx=dragonPlayer.x+dx*speed,ny=dragonPlayer.y+dy*speed;if(!dragonBlocked(nx,dragonPlayer.y))dragonPlayer.x=nx;if(!dragonBlocked(dragonPlayer.x,ny))dragonPlayer.y=ny;const p=dragonSave();p.x=Math.round(dragonPlayer.x);p.y=Math.round(dragonPlayer.y);}
   function nearestDragonPoint(){let best=null,distance=68;dragonPoints.forEach(p=>{const d=Math.hypot(p.x-dragonPlayer.x,p.y-dragonPlayer.y);if(d<distance){best=p;distance=d;}});return best;}
   function interactDragon(){const p=nearestDragonPoint();if(!p){dragonPrompt.textContent="✦ Move closer to an mountain landmark";return;}const s=dragonSave(),already=s.discoveries.includes(p.id);if((p.kind==="ember"||p.kind==="lore")&&!already)s.discoveries.push(p.id);if(p.kind==="gate"&&s.discoveries.filter(id=>id.startsWith("ember")).length===5)s.awakened=true;updateDragonProgress();persist();dragonScreen.querySelector("#dragonPanelTitle").textContent=p.emoji+" "+p.name;dragonScreen.querySelector("#dragonPanelText").textContent=p.detail;dragonScreen.querySelector("#dragonPanelStatus").textContent=p.kind==="ember"?(already?"✧ This ember is already recorded":"✦ OCEAN PEARL RECORDED · "+s.discoveries.filter(id=>id.startsWith("ember")).length+"/5"):p.kind==="gate"?(s.awakened?"✦ THE TIDAL GATE HAS AWAKENED":"✧ GATE SEALED · "+(5-s.discoveries.filter(id=>id.startsWith("ember")).length)+" embers remain"):(already?"✧ Already written in your field journal":"✦ NEW FIELD JOURNAL ENTRY");dragonPanel.hidden=false;drawDraconic();}
   function drawDraconic(){
@@ -714,7 +766,7 @@
     for(let i=0;i<36;i++){const x=(i*79+Math.sin(t*.5+i)*18+960)%960,y=560-((t*23+i*43)%620);c.globalAlpha=.2+.6*(.5+.5*Math.sin(t*1.6+i));c.fillStyle=i%3?"#ffb46c":"#fff0a2";c.shadowColor="#ff8c4b";c.shadowBlur=12;c.beginPath();c.arc(x,y,1.5+i%3,0,Math.PI*2);c.fill();}
     c.globalAlpha=1;c.shadowBlur=0;
     const progress=dragonSave();dragonPoints.forEach(p=>{if(p.kind==="ember"&&progress.discoveries.includes(p.id))return;const near=dragonNearby&&dragonNearby.id===p.id,pulse=1+Math.sin(t*2+p.x*.02)*.1;c.save();c.translate(p.x,p.y);c.scale(pulse,pulse);c.shadowColor=p.kind==="gate"?"#ffe9a7":"#ff9a53";c.shadowBlur=near?38:23;c.fillStyle=p.kind==="gate"?(progress.awakened?"#fff1bf":"#8e5148"):p.kind==="ember"?"#ffbc72":"#e6a16a";c.beginPath();c.arc(0,0,near?23:17,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle="rgba(255,236,198,.85)";c.lineWidth=2;c.beginPath();c.arc(0,0,near?28:22,0,Math.PI*2);c.stroke();c.font="22px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,0,0);c.fillStyle="#fff1d9";c.font="bold 13px sans-serif";c.fillText(p.name,0,34);c.restore();});
-    c.save();c.fillStyle="rgba(0,0,0,.42)";c.beginPath();c.ellipse(dragonPlayer.x,dragonPlayer.y+12,14,6,0,0,Math.PI*2);c.fill();c.shadowColor="#ffc17c";c.shadowBlur=26;c.fillStyle="#ffe0ad";c.beginPath();c.arc(dragonPlayer.x,dragonPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#8d493c";c.beginPath();c.arc(dragonPlayer.x,dragonPlayer.y,8,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",dragonPlayer.x,dragonPlayer.y-23);c.restore();
+    c.save();c.fillStyle="rgba(0,0,0,.42)";c.beginPath();c.ellipse(dragonPlayer.x,dragonPlayer.y+12,14,6,0,0,Math.PI*2);c.fill();c.shadowColor="#ffc17c";c.shadowBlur=26;c.fillStyle="#ffe0ad";c.beginPath();c.arc(dragonPlayer.x,dragonPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#8d493c";c.beginPath();c.arc(dragonPlayer.x,dragonPlayer.y,8,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",dragonPlayer.x,dragonPlayer.y-23);c.restore();drawFamiliarFollower(c,dragonPlayer.x,dragonPlayer.y,t);
     const v=c.createRadialGradient(480,280,220,480,280,620);v.addColorStop(0,"rgba(20,8,20,0)");v.addColorStop(1,"rgba(20,8,20,.5)");c.fillStyle=v;c.fillRect(0,0,960,560);
   }
   function dragonTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("flame-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("flame-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("flame-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("flame-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){dragonTarget=null;dragonMove(dx,dy,dt);}else if(dragonTarget){const ax=dragonTarget.x-dragonPlayer.x,ay=dragonTarget.y-dragonPlayer.y,d=Math.hypot(ax,ay);if(d>5)dragonMove(ax/d,ay/d,dt);else dragonTarget=null;}dragonNearby=nearestDragonPoint();dragonPrompt.textContent=dragonNearby?"✧ "+dragonNearby.name+" · Tap INTERACT":"✦ Listen for the ember chimes";dragonScreen.querySelector("#flameInteract").disabled=!dragonNearby;drawDraconic();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
@@ -745,10 +797,11 @@
     celestialCanvas.addEventListener("pointerdown",e=>{const r=celestialCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*560/r.height;const p=celestialPoints.filter(q=>Math.hypot(q.x-x,q.y-y)<52).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(p){celestialPlayer.x=p.x;celestialPlayer.y=Math.min(520,p.y+48);celestialTarget=null;interactCelestial();}else celestialTarget={x,y};});
   }
   function openCelestial(){buildCelestial();const p=celestialSave();celestialPlayer={x:Math.max(28,Math.min(932,p.x||480)),y:Math.max(30,Math.min(530,p.y||510))};[...hub.children].forEach(el=>{if(el!==celestialScreen)el.hidden=true;});celestialScreen.hidden=false;celestialMode=true;celestialTarget=null;celestialPanel.hidden=true;updateCelestialProgress();drawCelestial();}
+    attachFamiliarAbility(celestialScreen,celestialPrompt,celestialPoints);
   function closeCelestial(){celestialMode=false;celestialTarget=null;keys.clear();if(celestialScreen)celestialScreen.hidden=true;[...hub.children].forEach(el=>{if(el!==celestialScreen)el.hidden=false;});save.lastScreen="sanctuary";persist();}
   function updateCelestialProgress(){const p=celestialSave(),n=p.discoveries.filter(id=>id.startsWith("star")).length,a=celestialScreen.querySelector("#celestialProgress"),b=celestialScreen.querySelector("#celestialStarCount");if(a)a.textContent=n+" / 5 stars";if(b)b.textContent=n+" / 5";const g=celestialPoints.find(x=>x.id==="gate");if(g)g.detail=n===5?"All five fragments join the crown constellation. The Astral Crown Gate unfolds, revealing the Atlas’s final secret.":"The Astral Crown Gate remains sealed. Gather all five star fragments to restore the crown constellation.";}
   function celestialBlocked(x,y){return x<24||x>936||y<24||y>536;}
-  function celestialMove(dx,dy,dt){const speed=2.5*dt/16,nx=celestialPlayer.x+dx*speed,ny=celestialPlayer.y+dy*speed;if(!celestialBlocked(nx,celestialPlayer.y))celestialPlayer.x=nx;if(!celestialBlocked(celestialPlayer.x,ny))celestialPlayer.y=ny;const p=celestialSave();p.x=Math.round(celestialPlayer.x);p.y=Math.round(celestialPlayer.y);}
+  function celestialMove(dx,dy,dt){const speed=(performance.now()<familiarAbilityUntil?3.65:2.5)*dt/16,nx=celestialPlayer.x+dx*speed,ny=celestialPlayer.y+dy*speed;if(!celestialBlocked(nx,celestialPlayer.y))celestialPlayer.x=nx;if(!celestialBlocked(celestialPlayer.x,ny))celestialPlayer.y=ny;const p=celestialSave();p.x=Math.round(celestialPlayer.x);p.y=Math.round(celestialPlayer.y);}
   function nearestCelestialPoint(){let best=null,distance=70;celestialPoints.forEach(p=>{const d=Math.hypot(p.x-celestialPlayer.x,p.y-celestialPlayer.y);if(d<distance){best=p;distance=d;}});return best;}
   function interactCelestial(){const p=nearestCelestialPoint();if(!p){celestialPrompt.textContent="✦ Move closer to a celestial landmark";return;}const s=celestialSave(),already=s.discoveries.includes(p.id);if((p.kind==="star"||p.kind==="lore")&&!already)s.discoveries.push(p.id);if(p.kind==="gate"&&s.discoveries.filter(id=>id.startsWith("star")).length===5)s.awakened=true;updateCelestialProgress();persist();celestialScreen.querySelector("#celestialPanelTitle").textContent=p.emoji+" "+p.name;celestialScreen.querySelector("#celestialPanelText").textContent=p.detail;celestialScreen.querySelector("#celestialPanelStatus").textContent=p.kind==="star"?(already?"✧ This fragment is already recorded":"✦ STAR FRAGMENT RECORDED · "+s.discoveries.filter(id=>id.startsWith("star")).length+"/5"):p.kind==="gate"?(s.awakened?"✦ THE ASTRAL CROWN GATE HAS AWAKENED":"✧ GATE SEALED · "+(5-s.discoveries.filter(id=>id.startsWith("star")).length)+" fragments remain"):(already?"✧ Already written in your field journal":"✦ NEW FIELD JOURNAL ENTRY");celestialPanel.hidden=false;drawCelestial();}
   function drawCelestial(){
@@ -802,7 +855,7 @@
     // Interactive discoveries are luminous, layered sigil beacons.
     const progress=celestialSave();celestialPoints.forEach(p=>{if(p.kind==="star"&&progress.discoveries.includes(p.id))return;const near=celestialNearby&&celestialNearby.id===p.id,pulse=1+Math.sin(t*2+p.x*.02)*.1;c.save();c.translate(p.x,p.y);c.scale(pulse,pulse);glow(0,0,near?58:43,p.kind==="gate"?"rgba(255,219,157,.34)":"rgba(135,194,255,.3)");c.shadowColor=p.kind==="gate"?"#ffe7ad":"#b8dfff";c.shadowBlur=near?34:22;c.fillStyle=p.kind==="gate"?(progress.awakened?"#fff0c2":"#a6a6e8"):p.kind==="star"?"#e6e5ff":"#b8c9ff";c.beginPath();c.arc(0,0,near?21:16,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=2;c.beginPath();c.arc(0,0,near?29:23,0,Math.PI*2);c.stroke();c.strokeStyle="rgba(255,224,171,.72)";c.beginPath();c.arc(0,0,near?35:29,t*.6,t*.6+Math.PI*1.25);c.stroke();c.font="22px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,0,0);c.fillStyle="#f2efff";c.font="bold 13px sans-serif";c.shadowColor="#11183e";c.shadowBlur=5;c.fillText(p.name,0,42);c.shadowBlur=0;c.restore();});
     // Traveler: shadow, aura, cloak silhouette, head and orbiting spark.
-    c.save();c.translate(celestialPlayer.x,celestialPlayer.y);c.fillStyle="rgba(0,0,0,.42)";c.beginPath();c.ellipse(0,14,17,7,0,0,Math.PI*2);c.fill();glow(0,0,42,"rgba(173,191,255,.26)");c.shadowColor="#fff0bd";c.shadowBlur=25;c.fillStyle="#e8dfff";c.beginPath();c.moveTo(0,-10);c.lineTo(13,7);c.lineTo(8,17);c.lineTo(-8,17);c.lineTo(-13,7);c.closePath();c.fill();c.shadowBlur=0;c.fillStyle="#7369b8";c.beginPath();c.arc(0,-3,7,0,Math.PI*2);c.fill();c.fillStyle="#fff4d2";c.beginPath();c.arc(0,-5,4,0,Math.PI*2);c.fill();c.strokeStyle="rgba(210,224,255,.8)";c.lineWidth=2;c.beginPath();c.arc(0,2,19,Math.sin(t*2),Math.sin(t*2)+Math.PI*1.15);c.stroke();c.fillStyle="#fff0b7";c.shadowColor="#ffe6a5";c.shadowBlur=12;rr(17*Math.cos(t*1.8),2+17*Math.sin(t*1.8),2.5);c.fill();c.shadowBlur=0;c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",0,-25);c.restore();
+    c.save();c.translate(celestialPlayer.x,celestialPlayer.y);c.fillStyle="rgba(0,0,0,.42)";c.beginPath();c.ellipse(0,14,17,7,0,0,Math.PI*2);c.fill();glow(0,0,42,"rgba(173,191,255,.26)");c.shadowColor="#fff0bd";c.shadowBlur=25;c.fillStyle="#e8dfff";c.beginPath();c.moveTo(0,-10);c.lineTo(13,7);c.lineTo(8,17);c.lineTo(-8,17);c.lineTo(-13,7);c.closePath();c.fill();c.shadowBlur=0;c.fillStyle="#7369b8";c.beginPath();c.arc(0,-3,7,0,Math.PI*2);c.fill();c.fillStyle="#fff4d2";c.beginPath();c.arc(0,-5,4,0,Math.PI*2);c.fill();c.strokeStyle="rgba(210,224,255,.8)";c.lineWidth=2;c.beginPath();c.arc(0,2,19,Math.sin(t*2),Math.sin(t*2)+Math.PI*1.15);c.stroke();c.fillStyle="#fff0b7";c.shadowColor="#ffe6a5";c.shadowBlur=12;rr(17*Math.cos(t*1.8),2+17*Math.sin(t*1.8),2.5);c.fill();c.shadowBlur=0;c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",0,-25);c.restore();drawFamiliarFollower(c,celestialPlayer.x,celestialPlayer.y,t);
     const vignette=c.createRadialGradient(480,280,230,480,280,650);vignette.addColorStop(0,"rgba(5,8,30,0)");vignette.addColorStop(1,"rgba(5,8,30,.55)");c.fillStyle=vignette;c.fillRect(0,0,960,560);
   }
   function celestialTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("celestial-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("celestial-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("celestial-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("celestial-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){celestialTarget=null;celestialMove(dx,dy,dt);}else if(celestialTarget){const ax=celestialTarget.x-celestialPlayer.x,ay=celestialTarget.y-celestialPlayer.y,d=Math.hypot(ax,ay);if(d>5)celestialMove(ax/d,ay/d,dt);else celestialTarget=null;}celestialNearby=nearestCelestialPoint();celestialPrompt.textContent=celestialNearby?"✧ "+celestialNearby.name+" · Tap INTERACT":"✦ Follow the constellation bridges";celestialScreen.querySelector("#celestialInteract").disabled=!celestialNearby;drawCelestial();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
