@@ -452,3 +452,16 @@
 .atlas-guardian-actions button:disabled{opacity:.42;cursor:not-allowed}
 .atlas-guardian-tip{display:block;margin-top:12px;color:#bcb6d4;font-size:10px;line-height:1.5}
 @media(max-width:700px){.atlas-guardians{width:calc(100% - 20px);padding:14px;border-radius:19px}.atlas-guardian-head{align-items:flex-start;flex-direction:column}.atlas-guardian-grid{grid-template-columns:1fr}.atlas-guardian-card{grid-template-columns:52px 1fr;gap:10px}.atlas-guardian-art{width:50px;height:50px;font-size:24px}.atlas-guardian-card button{grid-column:1/-1;width:100%;min-height:40px}.atlas-guardian-battle-head{align-items:flex-start}.atlas-guardian-bars{gap:10px}.atlas-guardian-actions{grid-template-columns:1fr}.atlas-guardian-actions button{min-height:46px}#atlasGuardianCanvas{aspect-ratio:1.65/1}}
+
+
+/* Guardian battle upgrade · phase tells, combo indicator and cinematic arena */
+.atlas-guardian-combo{padding:11px 13px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:linear-gradient(100deg,rgba(74,56,111,.48),rgba(28,63,78,.48));color:#e8e0ff;text-align:center;font-size:10px;font-weight:950;letter-spacing:.11em;text-shadow:0 0 12px rgba(220,205,255,.35);transition:background .2s,border-color .2s}
+.atlas-guardian-combo.is-danger{border-color:rgba(255,150,126,.55);background:linear-gradient(100deg,rgba(132,48,56,.55),rgba(92,48,73,.5));color:#ffe0c8;animation:guardianTellPulse .9s ease-in-out infinite alternate}
+.atlas-guardian-combo.is-open{border-color:rgba(255,236,157,.65);background:linear-gradient(100deg,rgba(119,103,53,.5),rgba(45,94,78,.5));color:#fff2b8;box-shadow:0 0 22px rgba(255,224,143,.12)}
+@keyframes guardianTellPulse{from{filter:brightness(.9);transform:scale(1)}to{filter:brightness(1.22);transform:scale(1.008)}}
+.atlas-guardian-actions button[data-guardian-action="dodge"]{background:linear-gradient(135deg,rgba(45,118,128,.78),rgba(39,75,111,.8));border-color:rgba(132,232,232,.5)}
+.atlas-guardian-actions button[data-guardian-action="attack"]{background:linear-gradient(135deg,rgba(139,77,73,.78),rgba(105,59,91,.8));border-color:rgba(255,177,151,.5)}
+.atlas-guardian-actions button[data-guardian-action="familiar"]{background:linear-gradient(135deg,rgba(113,87,157,.8),rgba(69,86,128,.8));border-color:rgba(222,202,255,.5)}
+#atlasGuardianCanvas{box-shadow:inset 0 0 35px rgba(0,0,0,.38),0 12px 28px rgba(0,0,0,.2)}
+.atlas-guardian-log{border-bottom:1px solid rgba(220,210,255,.1);margin-bottom:12px}
+@media(max-width:700px){.atlas-guardian-combo{font-size:9px;line-height:1.5;padding:12px 8px}.atlas-guardian-actions{grid-template-columns:1fr 1fr}.atlas-guardian-actions button[data-guardian-action="familiar"]{grid-column:1/-1}}
