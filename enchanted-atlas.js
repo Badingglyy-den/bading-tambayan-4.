@@ -540,7 +540,7 @@
     }else if(action==="attack"){
       if(r.exposed){
         const dmg=r.phase===3?27:r.phase===2?30:34;
-        r.boss=Math.max(0,r.boss-dmg);r.exposed=false;r.impact=1;
+        r.boss=Math.max(0,r.boss-dmg);r.exposed=false;r.impact=performance.now()+360;
         log.textContent="Direct hit! "+dmg+" damage. The arena trembles as "+d.name+" prepares its next pattern.";
         r.phase=r.boss<=33?3:r.boss<=66?2:1;
         if(r.boss>0)prepareGuardianAttack(r);
@@ -577,7 +577,7 @@
     const floor=x.createRadialGradient(w*.52,h*.79,8,w*.52,h*.79,310);floor.addColorStop(0,pal[2]+"55");floor.addColorStop(1,"rgba(2,8,20,0)");x.fillStyle=floor;x.fillRect(0,h*.43,w,h*.57);
     for(let i=0;i<4;i++){x.strokeStyle=pal[2];x.globalAlpha=.15-i*.025;x.lineWidth=i===0?3:1.4;x.beginPath();x.ellipse(w*.51,h*.81,145+i*36,25+i*7,0,0,Math.PI*2);x.stroke();}x.globalAlpha=1;
     // A unique silhouette for each realm guardian.
-    const pulse=1+Math.sin(t*2.8)*.035,shake=r.impact?Math.sin(t*38)*5:0;
+    const pulse=1+Math.sin(t*2.8)*.035,shake=r.impact>performance.now()?Math.sin(t*38)*5:0;
     x.save();x.translate(w*.69+shake,h*.48);x.scale(pulse,pulse);x.shadowColor=pal[2];x.shadowBlur=r.warning?42:24;
     const body=x.createRadialGradient(-18,-25,5,0,0,95);body.addColorStop(0,"#fff7df");body.addColorStop(.22,pal[2]);body.addColorStop(1,pal[0]);x.fillStyle=body;
     if(r.id==="fairywilds"){
@@ -610,7 +610,7 @@
     x.fillStyle="#7c6bc1";x.beginPath();x.moveTo(px-20,py+5);x.lineTo(px,py-32);x.lineTo(px+20,py+5);x.lineTo(px+12,py+17);x.lineTo(px-12,py+17);x.closePath();x.fill();
     x.fillStyle="#ffe5c4";x.beginPath();x.arc(px,py-31,11,0,Math.PI*2);x.fill();x.fillStyle="#d7c5ff";x.beginPath();x.arc(px,py-35,12,Math.PI,Math.PI*2);x.fill();
     if(r.shield){x.strokeStyle="#fff0a8";x.lineWidth=4;x.shadowColor="#fff0a8";x.shadowBlur=20;x.beginPath();x.arc(px,py-12,42,0,Math.PI*2);x.stroke();x.shadowBlur=0;}
-    if(r.playerFlash){x.fillStyle="rgba(255,95,110,.22)";x.fillRect(0,0,w,h);}
+    if(r.playerFlash>performance.now()){x.fillStyle="rgba(255,95,110,.22)";x.fillRect(0,0,w,h);}
     x.fillStyle="#fff";x.font="bold 16px system-ui";x.fillText(d.arena,24,30);x.fillStyle=pal[2];x.font="bold 12px system-ui";x.fillText(r.warning?d.attack+" · INCOMING":r.exposed?"WEAK POINT REVEALED · STRIKE":"THE GUARDIAN WATCHES",24,h-20);
   }
   function animateGuardianArena(ts){if(!guardianRun||guardianPanel.querySelector("#atlasGuardianBattle").hidden)return;guardianTick=ts||guardianTick+16;drawGuardianArena();guardianRaf=requestAnimationFrame(animateGuardianArena);}
