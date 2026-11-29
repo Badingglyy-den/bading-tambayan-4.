@@ -698,3 +698,26 @@ html body[data-theme="ocean"] #home .achievements-panel .chip {
   color:#e4f6ff!important;
   -webkit-text-fill-color:#e4f6ff!important;
 }
+
+
+/* Ocean theme: section titles sit OUTSIDE their content panels, so style the
+   adjacent headings as well as the panels themselves. */
+html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.collection-panel) h2,
+html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.theme-panel) h2,
+html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.achievements-panel) h2 {
+  color:#a9e5ff!important;
+  -webkit-text-fill-color:#a9e5ff!important;
+  text-shadow:0 0 16px rgba(91,190,235,.2)!important;
+}
+html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.collection-panel) .eyebrow,
+html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.theme-panel) .eyebrow,
+html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.achievements-panel) .eyebrow {
+  color:#70c9ef!important;
+  -webkit-text-fill-color:#70c9ef!important;
+}
+html body[data-theme="ocean"] #home .collection-panel h3,
+html body[data-theme="ocean"] #home .theme-panel h3,
+html body[data-theme="ocean"] #home .achievements-panel h3 {
+  color:#a9e5ff!important;
+  -webkit-text-fill-color:#a9e5ff!important;
+}
