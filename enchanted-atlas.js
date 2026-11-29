@@ -83,7 +83,7 @@
       const player=getPlayer(),discovered=progress.discoveries||[];
       const found=(points||[]).filter(p=>foundKinds.includes(p.kind)&&!discovered.includes(p.id)).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
       if(!found){status.textContent="✧ "+f.name+" has no unseen "+(f.id==="lunelle"?"lore clue":"relic")+" to reveal in this realm. Keep exploring!";return;}
-      familiarAbilityUntil=now+6500;familiarAbilityReadyAt=now+18000;familiarGuideTarget=found;familiarGuideUntil=now+12000;familiarGuideType=f.id;
+      const bond=bondLevel(f.id);familiarAbilityUntil=now+6500+(bond-1)*800;familiarAbilityReadyAt=now+18000-(bond-1)*1500;familiarGuideTarget=found;familiarGuideUntil=now+12000+(bond-1)*3000;familiarGuideType=f.id;
       const lines={mossling:"Verdant Glimmer reveals a hidden petal trail.",lunelle:"Moonwise Insight uncovers a forgotten lore inscription.",coralie:"Tidal Grace sends a living current toward an ocean pearl.",emberkin:"Emberheart lights a fiery trail to an elemental ember.",stella:"Stardrift draws a constellation path to a lost star."};
       status.textContent="✦ "+lines[f.id]+" Follow the glowing trail to "+found.name+".";
       if(prompt)prompt.textContent=status.textContent;
