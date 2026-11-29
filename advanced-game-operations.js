@@ -66,9 +66,70 @@
     '<div class="op-brief"><b>SIMULATION MODEL</b><p>Pressure score = (temperature × 2) + (reactant units × 3) − (coolant units × 4). Stable range: 18–24 inclusive. Do not exceed temperature 10 or reactant 8.</p></div><div class="op-controls"><label>Temperature <input id="opTemp" type="range" min="4" max="10" value="7"><output id="opTempOut">7</output></label><label>Reactant units <input id="opReact" type="range" min="1" max="8" value="4"><output id="opReactOut">4</output></label><label>Coolant units <input id="opCool" type="range" min="1" max="6" value="2"><output id="opCoolOut">2</output></label><button type="button" class="advanced-op-button" id="opRunTrial">Run trial & record</button><div class="op-reading" id="opReading" aria-live="polite">No trial recorded.</div><div class="op-trial-log" id="opTrialLog">Trial log: empty</div><p class="advanced-op-feedback" id="opLabFeedback">Goal: record three different trials and identify a stable mix without exceeding safety limits.</p></div>');
   if(lab){const fields=["opTemp","opReact","opCool"];fields.forEach(id=>$("#"+id,lab).addEventListener("input",e=>$("#"+id+"Out",lab).textContent=e.target.value));let trials=Array.isArray(saved.labTrials)?saved.labTrials:[];const draw=()=>$("#opTrialLog",lab).textContent="Trial log: "+(trials.length?trials.map((t,i)=>"#"+(i+1)+" "+t.values.join("/")+" → "+t.score+(t.stable?" STABLE":"")).join(" · "):"empty");draw();$("#opRunTrial",lab).addEventListener("click",()=>{const t=Number($("#opTemp",lab).value),r=Number($("#opReact",lab).value),c=Number($("#opCool",lab).value),score=t*2+r*3-c*4,stable=score>=18&&score<=24;trials.push({values:[t,r,c],score,stable});trials=trials.slice(-8);saved.labTrials=trials;if(stable)saved.labStable=true;persist();$("#opReading",lab).textContent="Measured pressure: "+score+" units · "+(stable?"WITHIN STABLE RANGE":"OUTSIDE STABLE RANGE");$("#opLabFeedback",lab).textContent=stable?"Stable trial recorded. Now vary one control and compare the result.":"Unstable reading. Change one variable at a time so you can tell what caused the shift.";draw();});if(saved.labStable)$("#opLabFeedback",lab).textContent="A stable operating mix has been recorded. Keep experimenting to compare your trials.";}
 
-  // DOPAMINE DISTRICT — increasingly difficult working-memory sequence.
-  const dop=make($("#dopamineDistrict")?.querySelector('[data-dop-panel="arcade"]'),"advancedWorkingMemory","Working Memory: Dual-Rule Sequence",
-    "Remember the sequence, then reproduce it while applying the rule shown. Each round adds one item and may reverse the input order.",
-    '<div class="op-memory-display" id="opMemoryDisplay">Press Start when ready.</div><div class="op-memory-controls"><button type="button" class="advanced-op-button" id="opMemoryStart">Start challenge</button><div class="op-memory-keys" id="opMemoryKeys"><button type="button" data-mem="A">A</button><button type="button" data-mem="B">B</button><button type="button" data-mem="C">C</button><button type="button" data-mem="D">D</button></div><button type="button" class="advanced-op-button" id="opMemorySubmit">Submit sequence</button></div><p class="advanced-op-feedback" id="opMemoryFeedback" aria-live="polite">Round 1 · Watch carefully.</p>');
-  if(dop){let seq=[],answer=[],round=0,accept=false;const display=$("#opMemoryDisplay",dop),feedback=$("#opMemoryFeedback",dop);const keys=$("#opMemoryKeys",dop);const show=async()=>{accept=false;display.textContent="Memorize: "+seq.join(" · ");await new Promise(r=>setTimeout(r,Math.max(900,2100-round*130)));display.textContent=round%2?"Rule: enter in REVERSE order":"Rule: enter in FORWARD order";accept=true;answer=[];};$("#opMemoryStart",dop).addEventListener("click",()=>{round=1;seq=Array.from({length:3},()=> "ABCD"[Math.floor(Math.random()*4)]);feedback.textContent="Round 1 · Memorize the sequence.";show();});keys.addEventListener("click",e=>{const b=e.target.closest("[data-mem]");if(!b||!accept)return;answer.push(b.dataset.mem);display.textContent="Your input: "+answer.join(" · ");});$("#opMemorySubmit",dop).addEventListener("click",()=>{if(!accept||!seq.length)return;accept=false;const expected=round%2?seq.slice().reverse():seq; if(answer.join("")===expected.join("")){if(round>=6){saved.memoryMaster=true;persist();feedback.textContent="MASTER CLEAR · Six rounds completed, including reverse-order rounds. Your result is saved.";display.textContent="Challenge completed." ;seq=[];return;}round++;seq.push("ABCD"[Math.floor(Math.random()*4)]);feedback.textContent="Correct. Round "+round+" begins; the sequence is longer.";show();}else{feedback.textContent="Sequence mismatch. Challenge reset; start again and watch the rule.";display.textContent="Round failed.";seq=[];}});if(saved.memoryMaster)feedback.textContent="MASTER CLEAR already recorded on this device. Replay to improve your consistency.";}
+  // DOPAMINE DISTRICT — rapid-glimpse working-memory challenge.
+  const dop=make($("#dopamineDistrict")?.querySelector('[data-dop-panel="arcade"]'),"advancedWorkingMemory","Working Memory: Flash Recall",
+    "A sequence flashes for only a moment. Memorize it before it vanishes, then reproduce it under pressure. Later rounds are faster, longer, and may reverse the order.",
+    '<div class="op-memory-display" id="opMemoryDisplay" aria-live="polite">Press Start when you are ready.</div><div class="op-memory-controls"><button type="button" class="advanced-op-button" id="opMemoryStart">Start challenge</button><div class="op-memory-keys" id="opMemoryKeys"><button type="button" data-mem="A">A</button><button type="button" data-mem="B">B</button><button type="button" data-mem="C">C</button><button type="button" data-mem="D">D</button></div><button type="button" class="advanced-op-button" id="opMemorySubmit">Lock in answer</button></div><p class="advanced-op-feedback" id="opMemoryFeedback" aria-live="polite">Six rounds · One mistake ends the run. Can you keep your focus?</p>');
+  if(dop){
+    let seq=[],answer=[],round=0,accept=false,runToken=0;
+    const display=$("#opMemoryDisplay",dop),feedback=$("#opMemoryFeedback",dop),keys=$("#opMemoryKeys",dop),startBtn=$("#opMemoryStart",dop),submit=$("#opMemorySubmit",dop);
+    const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    const flashRound=async(token)=>{
+      accept=false;answer=[];keys.hidden=true;submit.disabled=true;
+      display.textContent="GET READY";
+      await sleep(450);
+      if(token!==runToken)return;
+      for(let i=0;i<seq.length;i++){
+        display.textContent=""+seq[i];
+        display.dataset.flash="on";
+        await sleep(Math.max(260,620-round*48));
+        if(token!==runToken)return;
+        display.textContent="·";
+        display.dataset.flash="off";
+        await sleep(Math.max(130,260-round*18));
+        if(token!==runToken)return;
+      }
+      display.textContent="SEQUENCE LOCKED";
+      await sleep(420);
+      if(token!==runToken)return;
+      display.textContent="YOUR TURN";
+      keys.hidden=false;submit.disabled=false;accept=true;
+      feedback.textContent="Round "+round+" · "+seq.length+" symbols · "+(round%2===0?"Enter in reverse order.":"Enter in the order shown.");
+    };
+    startBtn.addEventListener("click",()=>{
+      runToken++;const token=runToken;round=1;
+      seq=Array.from({length:3},()=>"ABCD"[Math.floor(Math.random()*4)]);
+      feedback.textContent="Eyes on the screen. The flashes are quick.";
+      flashRound(token);
+    });
+    keys.addEventListener("click",e=>{
+      const b=e.target.closest("[data-mem]");
+      if(!b||!accept||answer.length>=seq.length)return;
+      answer.push(b.dataset.mem);
+      display.textContent=answer.map(()=> "●").join("  ")+"   "+answer.length+"/"+seq.length;
+      if(answer.length===seq.length)feedback.textContent="All symbols entered. Lock in your answer.";
+    });
+    submit.addEventListener("click",()=>{
+      if(!accept||!seq.length)return;
+      if(answer.length!==seq.length){feedback.textContent="Not yet — enter all "+seq.length+" symbols before locking in.";return;}
+      accept=false;submit.disabled=true;keys.hidden=true;
+      const expected=round%2===0?seq.slice().reverse():seq.slice();
+      if(answer.join("")===expected.join("")){
+        if(round>=6){
+          saved.memoryMaster=true;saved.memoryBest=Math.max(Number(saved.memoryBest)||0,round);persist();
+          feedback.textContent="PERFECT RUN · Six rounds cleared. Your memory record is saved on this device.";
+          display.textContent="CHALLENGE CLEARED";seq=[];return;
+        }
+        round++;
+        seq.push("ABCD"[Math.floor(Math.random()*4)]);
+        feedback.textContent="Correct. Next flash is faster — stay sharp.";
+        flashRound(runToken);
+      }else{
+        feedback.textContent="MISSED · The sequence broke at Round "+round+". Take a breath and try a fresh run.";
+        display.textContent="RUN OVER";seq=[];answer=[];
+      }
+    });
+    keys.hidden=true;submit.disabled=true;
+    if(saved.memoryMaster)feedback.textContent="PERSONAL BEST · Six rounds cleared. Replay to beat your own focus record.";
+  }
 })();
