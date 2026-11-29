@@ -66,10 +66,17 @@
     for(let i=layers.length-1;i>=0;i--) base=composite(layers[i],base);
     return base;
   }
+  function contrastRatio(a,b) {
+    const lighter=Math.max(a,b), darker=Math.min(a,b);
+    return (lighter+0.05)/(darker+0.05);
+  }
   function chooseForeground(el) {
-    const theme = document.body?.dataset?.theme || "violet";
-    const lightTheme = ["cloud","peach","matcha"].includes(theme);
-    return lightTheme ? "#292431" : "#ffffff";
+    // Pick the foreground from the element's actual rendered background,
+    // not the theme name. This also handles mixed light/dark panels.
+    const bg=luminance(backgroundColor(el));
+    const dark=luminance({r:33,g:27,b:39});
+    const light=1;
+    return contrastRatio(dark,bg) >= contrastRatio(light,bg) ? DARK_TEXT : LIGHT_TEXT;
   }
   function hasOwnText(el) {
     if (el.matches("input,textarea,select,option,button")) return true;
@@ -87,12 +94,7 @@
     if (!hasOwnText(el)) return;
 
     // Use the selected palette's accessible foreground consistently.
-    if (el.closest(".map-location")) {
-      const lightTheme = ["cloud","peach","matcha"].includes(document.body?.dataset?.theme);
-      const mapColor = lightTheme ? "#292431" : (el.matches("small") ? "#f0e8ff" : "#ffffff");
-      setImportant(el,"color",mapColor);
-      setImportant(el,"-webkit-text-fill-color",mapColor);
-    } else if (el.matches("#starCount, #shopStars, .star-wallet b")) {
+    if (el.matches("#starCount, #shopStars, .star-wallet b")) {
       const hudColor = "#ffe8a3";
       setImportant(el,"color",hudColor);
       setImportant(el,"-webkit-text-fill-color",hudColor);
