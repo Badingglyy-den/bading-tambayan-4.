@@ -31,42 +31,6 @@
     if (event.target.closest("[data-dop-back]")) showHub();
   });
 
-  // Quick arcade: reaction test.
-  let reactionTimer = null, reactionStarted = 0, reactionState = "idle";
-  let best = Number(saved.reactionBest || 0);
-  const reactionLight = $("#dopReactionLight");
-  function resetReaction(message) {
-    clearTimeout(reactionTimer); reactionState = "idle";
-    reactionLight.classList.remove("is-wait","is-go");
-    reactionLight.textContent = "WAIT FOR GREEN";
-    $("#dopReactionStart").disabled = false;
-    setText("#dopReactionStatus", message || (best ? "Best: "+best+" ms" : "Best: —"));
-  }
-  $("#dopReactionStart").addEventListener("click", () => {
-    if (reactionState === "waiting" || reactionState === "ready") return;
-    reactionState = "waiting";
-    reactionLight.classList.add("is-wait"); reactionLight.classList.remove("is-go");
-    reactionLight.textContent = "WAIT…";
-    $("#dopReactionStart").disabled = true;
-    setText("#dopReactionStatus","Wait for green. Don't tap early!");
-    reactionTimer = setTimeout(() => {
-      if (reactionState !== "waiting") return;
-      reactionState = "ready"; reactionStarted = performance.now();
-      reactionLight.classList.remove("is-wait"); reactionLight.classList.add("is-go");
-      reactionLight.textContent = "TAP NOW!";
-    }, 1200 + Math.random()*2600);
-  });
-  function hitReaction() {
-    if (reactionState === "waiting") { resetReaction("Too early! Try another round."); return; }
-    if (reactionState === "ready") {
-      const elapsed = Math.round(performance.now()-reactionStarted);
-      if (!best || elapsed < best) { best=elapsed; saved.reactionBest=best; write(); }
-      resetReaction("Your time: "+elapsed+" ms · Best: "+best+" ms");
-    }
-  }
-  reactionLight.addEventListener("click", hitReaction);
-  reactionLight.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){e.preventDefault();hitReaction();} });
-
   // Number blink.
   let memoryAnswer = "";
   $("#dopMemoryStart").addEventListener("click", () => {
@@ -83,25 +47,6 @@
     if(ok){saved.memoryWins=(saved.memoryWins||0)+1;write();}
     memoryAnswer="";
   });
-
-  // Color match.
-  const colors=["coral","mint","lilac","sun"]; let colorTarget="coral", colorScore=0;
-  function nextColor(){
-    colorTarget=colors[Math.floor(Math.random()*colors.length)];
-    setText("#dopColorPrompt","Find: "+colorTarget);
-    const host=$("#dopColorOptions");
-    shuffle(colors).forEach(color=>{
-      const b=host.querySelector('[data-dop-color="'+color+'"]');
-      host.appendChild(b);
-    });
-  }
-  $("#dopColorOptions").addEventListener("click",e=>{
-    const b=e.target.closest("[data-dop-color]"); if(!b)return;
-    if(b.dataset.dopColor===colorTarget){colorScore++;setText("#dopColorStatus","Correct! Score: "+colorScore);}
-    else setText("#dopColorStatus","Not that one. Score: "+colorScore);
-    nextColor();
-  });
-  nextColor();
 
   // Sensory room preferences.
   const moods={
