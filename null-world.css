@@ -121,3 +121,49 @@ body .verse-map-panel .map-destinations>a.map-location.map-null{top:82%!importan
 #nullWorld .null-watcher-archive{left:74%!important;top:14%!important;transform:scale(1.55)!important;opacity:1!important;filter:drop-shadow(0 0 22px #b33b3b)!important}
 .null-archive-panel{margin:16px 0}.null-archive-choice{padding:18px;background:linear-gradient(145deg,#21191b,#0b0b10);border:1px solid #86635d;box-shadow:inset 0 0 36px #9b39321c;text-align:center}.null-archive-choice>span{font:800 9px system-ui;letter-spacing:.16em;color:#c79b8c}.null-archive-choice h3{font:700 20px Georgia;color:#eee0d5;margin:12px 0}.null-archive-choice p,.null-archive-choice small{font:11px/1.6 system-ui;color:#b9aaa2}.null-archive-choice button{display:block;width:100%;margin:10px 0;padding:13px}.null-archive-choice button+button{background:#17181d;border-color:#9b8a86;color:#e2d8d1}
 #nullWorld .null-watcher-stage-7 b{color:#fff0d9;background:#311b18;border-color:#d28a6d;box-shadow:0 0 24px #d15d4266}
+
+
+/* PHASE 8 · ENVIRONMENT REBUILD — larger playable spaces and architectural depth */
+#nullWorld .null-game-layout{grid-template-columns:minmax(0,1fr) 250px;gap:18px}
+#nullWorld .null-main-panel{padding:16px;background:linear-gradient(155deg,#201d1a,#0a0d10 72%);box-shadow:inset 0 0 35px #0009,0 16px 40px #0007}
+#nullWorld .null-scene{min-height:570px;aspect-ratio:1.28/1;border:1px solid #92735e;background-size:100% 100%;box-shadow:inset 0 0 0 3px #08090b,inset 0 0 100px #000d,0 18px 42px #000c}
+#nullWorld .null-scene:before{inset:3.5%;border-width:14px;box-shadow:inset 0 0 0 2px #a58a70,inset 0 0 55px #000e,0 0 0 3px #08090b,0 0 30px #000}
+#nullWorld .null-scene-grid{inset:4%;opacity:.72;background:linear-gradient(90deg,transparent 49.7%,#d7b99419 50%,transparent 50.3%),linear-gradient(transparent 49.7%,#d7b99419 50%,transparent 50.3%),radial-gradient(ellipse at 50% 45%,transparent 20%,#0007 100%)}
+#nullWorld .null-scene-grid:before{content:"";position:absolute;left:8%;right:8%;top:5%;height:17%;border:2px solid #a58b6c55;border-bottom:5px solid #0b0c0e;background:repeating-linear-gradient(90deg,transparent 0 23%,#c6a27a22 23.3% 24%,transparent 24.3% 48%),linear-gradient(180deg,#b28b5b22,#08090a77);box-shadow:0 9px 24px #0009,inset 0 -8px 15px #0009}
+#nullWorld .null-scene-grid:after{content:"";position:absolute;left:4%;right:4%;bottom:3%;height:27%;border-top:2px solid #b08c6b44;background:repeating-linear-gradient(0deg,transparent 0 18%,#bda48612 18.3% 18.8%,transparent 19.1% 37%),linear-gradient(180deg,#0000,#05060788);transform:perspective(180px) rotateX(12deg);transform-origin:bottom;pointer-events:none}
+#nullWorld .null-scene-label{padding:7px 10px;font-size:9px;backdrop-filter:blur(5px);border-color:#a47b5b;background:#08090bdc}
+#nullWorld .null-object{width:clamp(72px,11%,104px);min-height:82px;padding:8px;background:linear-gradient(145deg,#79634d 0%,#3a3028 25%,#17191a 72%);border:1px solid #c09a73;box-shadow:0 12px 22px #000d,inset 0 1px #f1d9b344,inset 0 -8px 15px #000b}
+#nullWorld .null-object span{font-size:32px}
+#nullWorld .null-object small{font-size:9px;line-height:1.3}
+#nullWorld .null-player{transform:translate(-50%,-50%) scale(1.15)}
+#nullWorld .null-exit{min-height:48px;max-width:170px;padding:9px 12px;font-size:9px;box-shadow:0 8px 22px #000c,0 0 20px #a4433933}
+#nullWorld .null-room-description{margin-top:15px;padding:13px 15px;font-size:13px;background:linear-gradient(90deg,#8c48321f,#111316);border-left-width:3px}
+#nullWorld .null-room-meta{margin-bottom:14px}
+#nullWorld .null-room-meta strong{font-size:11px}
+#nullWorld .null-side-panel{padding:17px}
+#nullWorld .null-inspect{padding:19px}
+#nullWorld .null-inspect h4{font-size:25px}
+#nullWorld .null-scene-threshold .null-scene-grid:before{border-color:#8e78644d;background:repeating-linear-gradient(90deg,transparent 0 18%,#d5c3a51b 18.5% 19%,transparent 19.5% 38%),linear-gradient(180deg,#b5a28a18,#08090a99)}
+#nullWorld .null-scene-mall .null-scene-grid:before{height:23%;border-color:#c28c554d;background:repeating-linear-gradient(90deg,#d2a36b10 0 1px,transparent 2px 22%),linear-gradient(180deg,#bd8a4b24,#08090a99);box-shadow:0 0 25px #c88b4a18,0 12px 28px #000b}
+#nullWorld .null-scene-security .null-scene-grid:before{border-color:#75a69c55;background:repeating-linear-gradient(90deg,transparent 0 18%,#8cc8b51b 18.5% 19%,transparent 19.5% 38%),linear-gradient(180deg,#1c4a4933,#080d10cc)}
+#nullWorld .null-scene-service .null-scene-grid:before{border-color:#9b5a4b66;background:repeating-linear-gradient(90deg,transparent 0 14%,#b34a3d22 14.5% 15%,transparent 15.5% 29%),linear-gradient(180deg,#55251f44,#08090bcc)}
+#nullWorld .null-scene-mirror .null-scene-grid:before{border-color:#829aaa66;background:repeating-linear-gradient(90deg,transparent 0 23%,#b8d1e322 23.5% 24%,transparent 24.5% 48%),linear-gradient(180deg,#7792a522,#080b10cc)}
+#nullWorld .null-scene-archive .null-scene-grid:before{border-color:#9d766866;background:repeating-linear-gradient(90deg,transparent 0 12%,#b47b7122 12.5% 13%,transparent 13.5% 25%),linear-gradient(180deg,#6a373733,#09090dcc)}
+@media(max-width:760px){
+ #nullWorld .null-game-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ #nullWorld .null-main-panel{padding:10px}
+ #nullWorld .null-scene{min-height:500px;aspect-ratio:1/1.08}
+ #nullWorld .null-object{width:19%;min-height:66px;padding:5px}
+ #nullWorld .null-object span{font-size:25px}
+ #nullWorld .null-object small{font-size:7px}
+ #nullWorld .null-exit{max-width:135px;min-height:44px;font-size:8px}
+ #nullWorld .null-scene:before{inset:3%;border-width:9px}
+}
+@media(max-width:430px){
+ #nullWorld .null-scene{min-height:460px;aspect-ratio:1/1.12}
+ #nullWorld .null-object{min-height:58px;width:19%;padding:4px}
+ #nullWorld .null-object span{font-size:22px}
+ #nullWorld .null-object small{font-size:6.5px}
+ #nullWorld .null-exit{max-width:112px;padding:7px;font-size:7px}
+ #nullWorld .null-scene-grid:before{height:15%}
+}
