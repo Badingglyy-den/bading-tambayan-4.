@@ -38,6 +38,7 @@
     if(moonMode){moonMode=false;realmTarget=null;if(moonScreen)moonScreen.hidden=true;}
     if(abyssMode){abyssMode=false;abyssTarget=null;if(abyssScreen)abyssScreen.hidden=true;}
     if(dragonMode){dragonMode=false;dragonTarget=null;if(dragonScreen)dragonScreen.hidden=true;}
+    if(celestialMode){celestialMode=false;celestialTarget=null;if(celestialScreen)celestialScreen.hidden=true;}
     keys.clear();
     [...hub.children].forEach(el=>{if(el!==realmScreen&&el!==moonScreen&&el!==abyssScreen&&el!==dragonScreen)el.hidden=false;});
     overlay.hidden = true; document.body.classList.remove("atlas-open"); document.documentElement.style.overflow = "";
@@ -54,7 +55,7 @@
     if (!overlay.hidden && !hub.hidden) {
       const k = event.key.toLowerCase();
       if (["arrowup","w","arrowdown","s","arrowleft","a","arrowright","d"].includes(k)) { event.preventDefault(); keys.add(k); }
-      if (k === " " || k === "e" || k === "enter") { event.preventDefault(); if(realmMode)interactFairy();else if(moonMode)interactMoon();else if(abyssMode)interactAbyss();else if(dragonMode)interactDragon();else interact(); }
+      if (k === " " || k === "e" || k === "enter") { event.preventDefault(); if(realmMode)interactFairy();else if(moonMode)interactMoon();else if(abyssMode)interactAbyss();else if(dragonMode)interactDragon();else if(celestialMode)interactCelestial();else interact(); }
     }
   });
   document.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
@@ -156,6 +157,7 @@
       if(moonMode){moonTick(dt);raf=requestAnimationFrame(loop);return;}
       if(abyssMode){abyssTick(dt);raf=requestAnimationFrame(loop);return;}
       if(dragonMode){dragonTick(dt);raf=requestAnimationFrame(loop);return;}
+      if(celestialMode){celestialTick(dt);raf=requestAnimationFrame(loop);return;}
       let dx=0,dy=0;
       if(keys.has("arrowup")||keys.has("w")||keys.has("up"))dy--;
       if(keys.has("arrowdown")||keys.has("s")||keys.has("down"))dy++;
@@ -535,6 +537,67 @@
   function dragonTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("flame-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("flame-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("flame-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("flame-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){dragonTarget=null;dragonMove(dx,dy,dt);}else if(dragonTarget){const ax=dragonTarget.x-dragonPlayer.x,ay=dragonTarget.y-dragonPlayer.y,d=Math.hypot(ax,ay);if(d>5)dragonMove(ax/d,ay/d,dt);else dragonTarget=null;}dragonNearby=nearestDragonPoint();dragonPrompt.textContent=dragonNearby?"✧ "+dragonNearby.name+" · Tap INTERACT":"✦ Listen for the ember chimes";dragonScreen.querySelector("#flameInteract").disabled=!dragonNearby;drawDraconic();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
   let dragonNearby=null;
 
+
+  /* CELESTIAL EXPANSE · Realm 05, the final Atlas realm */
+  let celestialMode=false,celestialScreen=null,celestialCanvas=null,celestialCtx=null,celestialPrompt=null,celestialPanel=null,celestialPlayer={x:480,y:510},celestialTarget=null,celestialNearby=null;
+  const celestialPoints=[
+    {id:"star1",kind:"star",name:"The First Starlight",x:150,y:145,emoji:"✦",detail:"A bright fragment of the first star rests in your palm. It remembers the moment the night sky learned to shine."},
+    {id:"star2",kind:"star",name:"The Nebula Shard",x:810,y:145,emoji:"💠",detail:"A prism of violet and rose light, condensed from a distant nebula. Colors shift inside it like a tiny living universe."},
+    {id:"star3",kind:"star",name:"The Comet's Wish",x:150,y:420,emoji:"☄️",detail:"A trail of silver dust curls around this fragment. Somewhere, a forgotten wish is still traveling between stars."},
+    {id:"star4",kind:"star",name:"The Lunar Spark",x:810,y:420,emoji:"🌙",detail:"A cool, pearl-white spark gathered from the edge of a quiet moon. It glows softly against your fingertips."},
+    {id:"star5",kind:"star",name:"The Heart of the Cosmos",x:480,y:285,emoji:"🌟",detail:"The fifth fragment joins the others. The constellation above the temple completes itself, and the whole expanse seems to breathe."},
+    {id:"observatory",kind:"lore",name:"The Starwatch Observatory",x:300,y:180,emoji:"🔭",detail:"An ancient observatory suspended above the clouds. Its brass telescope once mapped paths between worlds, not merely stars."},
+    {id:"archive",kind:"lore",name:"The Constellation Archive",x:660,y:180,emoji:"📖",detail:"A library of living star maps. Each constellation is a story written by travelers who chose wonder over certainty."},
+    {id:"sanctum",kind:"lore",name:"The Quiet of the Void",x:300,y:455,emoji:"🪐",detail:"A still pool of cosmic light. Here, even distant galaxies seem close enough to hear, and silence becomes a kind of answer."},
+    {id:"gate",kind:"gate",name:"The Astral Crown Gate",x:480,y:85,emoji:"👑",detail:"The final gateway of the Enchanted Atlas. Five star fragments are needed to restore the crown constellation and reveal what lies beyond."}
+  ];
+  function celestialSave(){if(!save.celestial)save.celestial={x:480,y:510,discoveries:[],awakened:false};if(!Array.isArray(save.celestial.discoveries))save.celestial.discoveries=[];return save.celestial;}
+  function buildCelestial(){
+    if(celestialScreen)return;
+    celestialScreen=document.createElement("section");celestialScreen.className="atlas-realm-screen atlas-celestial-screen";celestialScreen.hidden=true;
+    celestialScreen.innerHTML='<div class="atlas-realm-top"><button type="button" class="atlas-secondary" id="celestialReturn">← Astral Sanctuary</button><div><span>REALM 05 · THE FINAL REALM</span><h2>🌌 The Celestial Expanse</h2><p>Where the stars remember every world and every traveler.</p></div><span class="atlas-realm-progress" id="celestialProgress">0 / 5 stars</span></div><div class="atlas-realm-story"><strong>The last map beyond the known sky</strong><p>At the edge of the Atlas, floating observatories drift between constellations and rivers of nebula light. Find five lost star fragments, uncover the keepers’ stories, and awaken the Astral Crown Gate. The final secret is waiting among the stars.</p></div><div class="atlas-realm-canvas-wrap"><canvas id="celestialCanvas" width="960" height="560" aria-label="Top-down explorable map of the Celestial Expanse"></canvas><div class="atlas-game-prompt" id="celestialPrompt">✦ Follow the constellation bridges</div></div><div class="atlas-game-bottom"><div class="atlas-dpad" aria-label="Celestial movement controls"><button type="button" data-celestial-dir="up">▲</button><div><button type="button" data-celestial-dir="left">◀</button><button type="button" data-celestial-dir="down">▼</button><button type="button" data-celestial-dir="right">▶</button></div></div><button class="atlas-interact" id="celestialInteract" type="button" disabled>✧ INTERACT</button><span class="atlas-control-hint">WASD / arrows · E to interact</span></div><div class="atlas-discovery-panel" id="celestialPanel" hidden><div><span class="atlas-panel-kicker">CELESTIAL FIELD JOURNAL</span><button type="button" id="celestialPanelClose" aria-label="Close discovery">✕</button></div><h3 id="celestialPanelTitle"></h3><p id="celestialPanelText"></p><small id="celestialPanelStatus"></small></div><div class="atlas-realm-footer"><span>✦ STAR FRAGMENTS: <b id="celestialStarCount">0 / 5</b></span><span>YOUR PROGRESS SAVES AUTOMATICALLY</span></div>';
+    hub.appendChild(celestialScreen);celestialCanvas=celestialScreen.querySelector("#celestialCanvas");celestialCtx=celestialCanvas.getContext("2d");celestialPrompt=celestialScreen.querySelector("#celestialPrompt");celestialPanel=celestialScreen.querySelector("#celestialPanel");
+    celestialScreen.querySelector("#celestialReturn").addEventListener("click",closeCelestial);celestialScreen.querySelector("#celestialPanelClose").addEventListener("click",()=>celestialPanel.hidden=true);celestialScreen.querySelector("#celestialInteract").addEventListener("click",interactCelestial);
+    celestialScreen.querySelectorAll("[data-celestial-dir]").forEach(btn=>{const dir=btn.dataset.celestialDir,down=e=>{e.preventDefault();keys.add("celestial-"+dir);},up=e=>{e.preventDefault();keys.delete("celestial-"+dir);};btn.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(t=>btn.addEventListener(t,up));});
+    celestialCanvas.addEventListener("pointerdown",e=>{const r=celestialCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*560/r.height;const p=celestialPoints.filter(q=>Math.hypot(q.x-x,q.y-y)<52).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(p){celestialPlayer.x=p.x;celestialPlayer.y=Math.min(520,p.y+48);celestialTarget=null;interactCelestial();}else celestialTarget={x,y};});
+  }
+  function openCelestial(){buildCelestial();const p=celestialSave();celestialPlayer={x:Math.max(28,Math.min(932,p.x||480)),y:Math.max(30,Math.min(530,p.y||510))};[...hub.children].forEach(el=>{if(el!==celestialScreen)el.hidden=true;});celestialScreen.hidden=false;celestialMode=true;celestialTarget=null;celestialPanel.hidden=true;updateCelestialProgress();drawCelestial();}
+  function closeCelestial(){celestialMode=false;celestialTarget=null;keys.clear();if(celestialScreen)celestialScreen.hidden=true;[...hub.children].forEach(el=>{if(el!==celestialScreen)el.hidden=false;});save.lastScreen="sanctuary";persist();}
+  function updateCelestialProgress(){const p=celestialSave(),n=p.discoveries.filter(id=>id.startsWith("star")).length,a=celestialScreen.querySelector("#celestialProgress"),b=celestialScreen.querySelector("#celestialStarCount");if(a)a.textContent=n+" / 5 stars";if(b)b.textContent=n+" / 5";const g=celestialPoints.find(x=>x.id==="gate");if(g)g.detail=n===5?"All five fragments join the crown constellation. The Astral Crown Gate unfolds, revealing the Atlas’s final secret.":"The Astral Crown Gate remains sealed. Gather all five star fragments to restore the crown constellation.";}
+  function celestialBlocked(x,y){return x<24||x>936||y<24||y>536;}
+  function celestialMove(dx,dy,dt){const speed=2.5*dt/16,nx=celestialPlayer.x+dx*speed,ny=celestialPlayer.y+dy*speed;if(!celestialBlocked(nx,celestialPlayer.y))celestialPlayer.x=nx;if(!celestialBlocked(celestialPlayer.x,ny))celestialPlayer.y=ny;const p=celestialSave();p.x=Math.round(celestialPlayer.x);p.y=Math.round(celestialPlayer.y);}
+  function nearestCelestialPoint(){let best=null,distance=70;celestialPoints.forEach(p=>{const d=Math.hypot(p.x-celestialPlayer.x,p.y-celestialPlayer.y);if(d<distance){best=p;distance=d;}});return best;}
+  function interactCelestial(){const p=nearestCelestialPoint();if(!p){celestialPrompt.textContent="✦ Move closer to a celestial landmark";return;}const s=celestialSave(),already=s.discoveries.includes(p.id);if((p.kind==="star"||p.kind==="lore")&&!already)s.discoveries.push(p.id);if(p.kind==="gate"&&s.discoveries.filter(id=>id.startsWith("star")).length===5)s.awakened=true;updateCelestialProgress();persist();celestialScreen.querySelector("#celestialPanelTitle").textContent=p.emoji+" "+p.name;celestialScreen.querySelector("#celestialPanelText").textContent=p.detail;celestialScreen.querySelector("#celestialPanelStatus").textContent=p.kind==="star"?(already?"✧ This fragment is already recorded":"✦ STAR FRAGMENT RECORDED · "+s.discoveries.filter(id=>id.startsWith("star")).length+"/5"):p.kind==="gate"?(s.awakened?"✦ THE ASTRAL CROWN GATE HAS AWAKENED":"✧ GATE SEALED · "+(5-s.discoveries.filter(id=>id.startsWith("star")).length)+" fragments remain"):(already?"✧ Already written in your field journal":"✦ NEW FIELD JOURNAL ENTRY");celestialPanel.hidden=false;drawCelestial();}
+  function drawCelestial(){
+    if(!celestialCtx)return;const c=celestialCtx,t=performance.now()/1000;
+    const sky=c.createLinearGradient(0,0,0,560);sky.addColorStop(0,"#090f32");sky.addColorStop(.48,"#28245d");sky.addColorStop(1,"#111b45");c.fillStyle=sky;c.fillRect(0,0,960,560);
+    const nebula=c.createRadialGradient(500,250,12,500,250,430);nebula.addColorStop(0,"rgba(255,123,205,.25)");nebula.addColorStop(.42,"rgba(107,105,226,.19)");nebula.addColorStop(1,"rgba(40,80,180,0)");c.fillStyle=nebula;c.fillRect(0,0,960,560);
+    const aurora=c.createLinearGradient(0,40,960,390);aurora.addColorStop(0,"rgba(74,224,219,0)");aurora.addColorStop(.45,"rgba(111,184,255,.12)");aurora.addColorStop(.7,"rgba(223,139,255,.13)");aurora.addColorStop(1,"rgba(74,224,219,0)");c.fillStyle=aurora;c.fillRect(0,0,960,440);
+    for(let i=0;i<150;i++){const x=(i*173)%960,y=(i*97)%540,r=.6+(i%4)*.55;c.globalAlpha=.35+.55*(.5+.5*Math.sin(t*1.1+i));c.fillStyle=i%7===0?"#ffd9fa":"#e2edff";c.shadowColor=c.fillStyle;c.shadowBlur=i%7===0?10:4;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
+    c.globalAlpha=1;c.shadowBlur=0;
+    // Distant planetary silhouettes and floating island horizons.
+    c.fillStyle="#10183f";c.beginPath();c.moveTo(0,300);c.lineTo(120,235);c.lineTo(230,285);c.lineTo(330,220);c.lineTo(440,295);c.lineTo(560,230);c.lineTo(690,290);c.lineTo(820,220);c.lineTo(960,285);c.lineTo(960,560);c.lineTo(0,560);c.fill();
+    const planet=c.createRadialGradient(790,115,12,790,115,95);planet.addColorStop(0,"#f4d8ff");planet.addColorStop(.55,"#a28cdb");planet.addColorStop(1,"rgba(109,104,190,.05)");c.fillStyle=planet;c.beginPath();c.arc(790,115,92,0,Math.PI*2);c.fill();c.strokeStyle="rgba(235,208,255,.55)";c.lineWidth=5;c.beginPath();c.ellipse(790,115,145,32,-.25,0,Math.PI*2);c.stroke();
+    // Floating observatory islands with crystal undersides.
+    [[120,330,92],[840,335,96],[480,170,118],[280,500,72],[690,500,74]].forEach(([x,y,r],i)=>{c.save();c.shadowColor="#8d9eff";c.shadowBlur=25;c.fillStyle=i===2?"#353b79":"#28366c";c.beginPath();c.ellipse(x,y,r,r*.48,0,0,Math.PI*2);c.fill();c.restore();c.fillStyle="#171d4b";c.beginPath();c.moveTo(x-r*.7,y+8);c.lineTo(x-r*.35,y+r*.65);c.lineTo(x,y+r*.9);c.lineTo(x+r*.45,y+r*.58);c.lineTo(x+r*.75,y+4);c.closePath();c.fill();c.strokeStyle="rgba(154,193,255,.38)";c.lineWidth=3;c.beginPath();c.moveTo(x-r*.35,y+r*.42);c.lineTo(x,y+r*.9);c.lineTo(x+r*.35,y+r*.42);c.stroke();});
+    // Constellation bridges and luminous walking paths.
+    c.lineCap="round";c.strokeStyle="rgba(137,179,255,.24)";c.lineWidth=34;c.beginPath();c.moveTo(480,560);c.bezierCurveTo(400,455,570,390,480,285);c.bezierCurveTo(365,235,255,300,300,180);c.moveTo(480,285);c.bezierCurveTo(600,235,720,310,660,180);c.stroke();c.strokeStyle="rgba(215,218,255,.65)";c.lineWidth=3;c.setLineDash([3,14]);c.stroke();c.setLineDash([]);
+    // Central celestial temple and observatory domes.
+    c.save();c.shadowColor="#b8c5ff";c.shadowBlur=34;c.fillStyle="#202858";c.beginPath();c.moveTo(365,195);c.lineTo(380,125);c.lineTo(410,153);c.lineTo(430,92);c.lineTo(460,150);c.lineTo(480,65);c.lineTo(500,150);c.lineTo(530,92);c.lineTo(550,153);c.lineTo(580,125);c.lineTo(595,195);c.closePath();c.fill();c.restore();
+    c.fillStyle="#8c8fcb";c.fillRect(390,165,180,38);c.fillStyle="#e2d8ff";for(let i=0;i<5;i++){const x=405+i*38;c.fillRect(x,173,10,22);c.fillStyle="#7fe9f0";c.fillRect(x+3,178,4,12);c.fillStyle="#e2d8ff";}
+    c.strokeStyle="rgba(218,205,255,.68)";c.lineWidth=4;c.beginPath();c.ellipse(480,145,85,35,0,Math.PI,Math.PI*2);c.stroke();
+    // A glowing constellation crown above the temple.
+    const crown=[[435,45],[455,20],[480,38],[505,18],[525,45]];c.strokeStyle="rgba(255,225,164,.9)";c.lineWidth=2;c.beginPath();c.moveTo(crown[0][0],crown[0][1]);crown.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.stroke();c.fillStyle="#fff0b8";crown.forEach(([x,y])=>{c.shadowColor="#ffe6a5";c.shadowBlur=16;c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill();});c.shadowBlur=0;
+    // Floating crystal pylons and observatory rings.
+    [[105,170],[855,185],[95,450],[865,455],[690,270],[270,270]].forEach(([x,y],i)=>{c.save();c.translate(x,y);c.rotate(Math.sin(t*.5+i)*.08);c.shadowColor="#9beaff";c.shadowBlur=22;c.fillStyle=i%2?"#7c83d6":"#82c9e9";c.beginPath();c.moveTo(0,-24);c.lineTo(13,0);c.lineTo(0,25);c.lineTo(-13,0);c.closePath();c.fill();c.restore();});
+    // Meteor streaks drift across the upper sky.
+    for(let i=0;i<4;i++){const x=(t*85+i*267)%1120-80,y=(i*91+Math.sin(t*.4+i)*35)%250;c.globalAlpha=.35+.35*Math.sin(t+i);c.strokeStyle="#e8e8ff";c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-38,y+18);c.stroke();}c.globalAlpha=1;
+    const progress=celestialSave();celestialPoints.forEach(p=>{if(p.kind==="star"&&progress.discoveries.includes(p.id))return;const near=celestialNearby&&celestialNearby.id===p.id,pulse=1+Math.sin(t*2+p.x*.02)*.1;c.save();c.translate(p.x,p.y);c.scale(pulse,pulse);c.shadowColor=p.kind==="gate"?"#ffe7ad":"#b8dfff";c.shadowBlur=near?38:24;c.fillStyle=p.kind==="gate"?(progress.awakened?"#fff0c2":"#a6a6e8"):p.kind==="star"?"#e6e5ff":"#b8c9ff";c.beginPath();c.arc(0,0,near?23:17,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle="rgba(255,255,255,.86)";c.lineWidth=2;c.beginPath();c.arc(0,0,near?28:22,0,Math.PI*2);c.stroke();c.font="22px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,0,0);c.fillStyle="#f2efff";c.font="bold 13px sans-serif";c.fillText(p.name,0,34);c.restore();});
+    c.save();c.fillStyle="rgba(0,0,0,.4)";c.beginPath();c.ellipse(celestialPlayer.x,celestialPlayer.y+12,14,6,0,0,Math.PI*2);c.fill();c.shadowColor="#fff0bd";c.shadowBlur=28;c.fillStyle="#fff0c9";c.beginPath();c.arc(celestialPlayer.x,celestialPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#7569b9";c.beginPath();c.arc(celestialPlayer.x,celestialPlayer.y,8,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",celestialPlayer.x,celestialPlayer.y-23);c.restore();
+    const vignette=c.createRadialGradient(480,280,220,480,280,620);vignette.addColorStop(0,"rgba(5,8,30,0)");vignette.addColorStop(1,"rgba(5,8,30,.48)");c.fillStyle=vignette;c.fillRect(0,0,960,560);
+  }
+  function celestialTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("celestial-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("celestial-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("celestial-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("celestial-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){celestialTarget=null;celestialMove(dx,dy,dt);}else if(celestialTarget){const ax=celestialTarget.x-celestialPlayer.x,ay=celestialTarget.y-celestialPlayer.y,d=Math.hypot(ax,ay);if(d>5)celestialMove(ax/d,ay/d,dt);else celestialTarget=null;}celestialNearby=nearestCelestialPoint();celestialPrompt.textContent=celestialNearby?"✧ "+celestialNearby.name+" · Tap INTERACT":"✦ Follow the constellation bridges";celestialScreen.querySelector("#celestialInteract").disabled=!celestialNearby;drawCelestial();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
+
   overlay.querySelectorAll("[data-atlas-realm]").forEach(button=>{
     button.addEventListener("click",()=>{
       const realm=button.dataset.atlasRealm;
@@ -542,6 +605,7 @@
       if(realm==="moonveil"){openMoonveil();return;}
       if(realm==="abyssal"){openAbyssal();return;}
       if(realm==="draconic"){openDraconic();return;}
+      if(realm==="celestial"){openCelestial();return;}
       const messages={
         fairywilds:"<strong>The Fairywilds · First realm to awaken.</strong> Its enchanted paths are waiting beyond the sanctuary gate. We will build this as the first full realm.",
         moonveil:"<strong>The Moonveil Kingdom · Ready to explore.</strong> Step through the silver gate and recover five lunar sigils.",
@@ -553,5 +617,5 @@
       notice.innerHTML=messages[realm]||"A new mystery is waiting beyond this portal.";
     });
   });
-  window.EnchantedAtlas={open:openAtlas,close:closeAtlas,getSave:()=>({...save,player:{...save.player},discoveries:[...save.discoveries],fairywilds:save.fairywilds?{...save.fairywilds,discoveries:[...save.fairywilds.discoveries]}:null,moonveil:save.moonveil?{...save.moonveil,discoveries:[...save.moonveil.discoveries]}:null,abyssal:save.abyssal?{...save.abyssal,discoveries:[...save.abyssal.discoveries]}:null,draconic:save.draconic?{...save.draconic,discoveries:[...save.draconic.discoveries]}:null})};
+  window.EnchantedAtlas={open:openAtlas,close:closeAtlas,getSave:()=>({...save,player:{...save.player},discoveries:[...save.discoveries],fairywilds:save.fairywilds?{...save.fairywilds,discoveries:[...save.fairywilds.discoveries]}:null,moonveil:save.moonveil?{...save.moonveil,discoveries:[...save.moonveil.discoveries]}:null,abyssal:save.abyssal?{...save.abyssal,discoveries:[...save.abyssal.discoveries]}:null,draconic:save.draconic?{...save.draconic,discoveries:[...save.draconic.discoveries]}:null,celestial:save.celestial?{...save.celestial,discoveries:[...save.celestial.discoveries]}:null})};
 })();
