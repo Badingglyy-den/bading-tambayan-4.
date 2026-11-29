@@ -411,30 +411,62 @@
   function nearestAbyssPoint(){let best=null,distance=68;abyssPoints.forEach(p=>{const d=Math.hypot(p.x-abyssPlayer.x,p.y-abyssPlayer.y);if(d<distance){best=p;distance=d;}});return best;}
   function interactAbyss(){const p=nearestAbyssPoint();if(!p){abyssPrompt.textContent="✦ Move closer to an underwater landmark";return;}const s=abyssSave(),already=s.discoveries.includes(p.id);if((p.kind==="pearl"||p.kind==="lore")&&!already)s.discoveries.push(p.id);if(p.kind==="gate"&&s.discoveries.filter(id=>id.startsWith("pearl")).length===5)s.awakened=true;updateAbyssProgress();persist();abyssScreen.querySelector("#abyssPanelTitle").textContent=p.emoji+" "+p.name;abyssScreen.querySelector("#abyssPanelText").textContent=p.detail;abyssScreen.querySelector("#abyssPanelStatus").textContent=p.kind==="pearl"?(already?"✧ This pearl is already recorded":"✦ OCEAN PEARL RECORDED · "+s.discoveries.filter(id=>id.startsWith("pearl")).length+"/5"):p.kind==="gate"?(s.awakened?"✦ THE TIDAL GATE HAS AWAKENED":"✧ GATE SEALED · "+(5-s.discoveries.filter(id=>id.startsWith("pearl")).length)+" pearls remain"):(already?"✧ Already written in your field journal":"✦ NEW FIELD JOURNAL ENTRY");abyssPanel.hidden=false;drawAbyssal();}
   function drawAbyssal(){
-    if(!abyssCtx)return;const c=abyssCtx,t=performance.now()/1000;
-    const bg=c.createLinearGradient(0,0,960,560);bg.addColorStop(0,"#11142f");bg.addColorStop(.5,"#29254f");bg.addColorStop(1,"#111b35");c.fillStyle=bg;c.fillRect(0,0,960,560);
-    const haze=c.createRadialGradient(500,160,10,500,160,440);haze.addColorStop(0,"rgba(157,143,225,.22)");haze.addColorStop(1,"rgba(30,24,65,0)");c.fillStyle=haze;c.fillRect(0,0,960,560);
-    for(let i=0;i<180;i++){const x=(i*173)%960,y=(i*97)%560;c.globalAlpha=.25+.55*(.5+.5*Math.sin(t*1.5+i));c.fillStyle=i%5===0?"#d8caff":"#fff3d3";c.beginPath();c.arc(x,y,i%7===0?2:1,0,Math.PI*2);c.fill();}c.globalAlpha=1;
-    // Abysslit flagstones and pearl inlaid paths.
-    c.fillStyle="#343451";c.beginPath();c.moveTo(430,560);c.lineTo(430,300);c.lineTo(480,220);c.lineTo(530,300);c.lineTo(530,560);c.fill();
-    c.strokeStyle="rgba(201,195,245,.25)";c.lineWidth=2;for(let y=260;y<560;y+=38){c.beginPath();c.moveTo(432,y);c.lineTo(528,y);c.stroke();}
-    c.strokeStyle="#77739d";c.lineWidth=52;c.lineCap="round";c.beginPath();c.moveTo(480,560);c.lineTo(480,300);c.moveTo(480,300);c.lineTo(300,300);c.lineTo(300,180);c.moveTo(480,300);c.lineTo(665,300);c.lineTo(665,180);c.moveTo(480,300);c.lineTo(300,455);c.stroke();
-    c.strokeStyle="rgba(213,208,255,.35)";c.lineWidth=2;c.setLineDash([4,13]);c.stroke();c.setLineDash([]);
-    // Castle silhouette and high lancet windows.
-    c.save();c.shadowColor="rgba(177,161,255,.45)";c.shadowBlur=24;c.fillStyle="#24213e";c.fillRect(385,82,190,115);c.fillRect(405,48,38,150);c.fillRect(517,48,38,150);c.fillRect(455,25,50,172);c.restore();
-    for(let i=0;i<7;i++){const x=399+i*27;c.fillStyle=i%2?"#d5c3ff":"#b8c9f7";c.shadowColor="#b9a7ff";c.shadowBlur=12;c.beginPath();c.roundRect(x,112,9,30,5);c.fill();}c.shadowBlur=0;
-    // A vast abyss and its halo.
-    const mg=c.createRadialGradient(145,115,5,145,115,110);mg.addColorStop(0,"rgba(246,241,255,.95)");mg.addColorStop(.35,"rgba(196,190,244,.35)");mg.addColorStop(1,"rgba(174,157,235,0)");c.fillStyle=mg;c.fillRect(20,0,250,240);c.fillStyle="#e6e1f7";c.beginPath();c.arc(145,115,43,0,Math.PI*2);c.fill();c.fillStyle="#c7c0df";c.beginPath();c.arc(130,102,7,0,Math.PI*2);c.arc(161,128,5,0,Math.PI*2);c.fill();
-    // Reflecting veilwell and pearl archive pools.
-    const water=c.createRadialGradient(665,300,4,665,300,88);water.addColorStop(0,"#a9a2d5");water.addColorStop(.45,"#535b91");water.addColorStop(1,"#25294e");c.fillStyle=water;c.beginPath();c.ellipse(665,300,87,55,-.2,0,Math.PI*2);c.fill();for(let i=0;i<5;i++){c.strokeStyle="rgba(226,220,255,.42)";c.beginPath();c.ellipse(665,300,22+i*12,8+i*5,-.2,0,Math.PI*2);c.stroke();}
-    // Pillars, merfolk-lanterns and engraved circles.
-    abyssCoral.forEach((p,i)=>{const g=c.createLinearGradient(p.x-p.r,p.y-p.r,p.x+p.r,p.y+p.r);g.addColorStop(0,"#aaa4c7");g.addColorStop(.4,"#5c587c");g.addColorStop(1,"#292941");c.fillStyle=g;c.beginPath();c.ellipse(p.x,p.y,p.r,p.r*.72,0,0,Math.PI*2);c.fill();c.strokeStyle="rgba(224,216,255,.35)";c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y-3,p.r*.72,p.r*.5,0,0,Math.PI*2);c.stroke();c.fillStyle="#c8b9ff";c.shadowColor="#a99bff";c.shadowBlur=12;c.beginPath();c.arc(p.x,p.y-10,3+(i%3),0,Math.PI*2);c.fill();c.shadowBlur=0;});
-    // Sigils and lore markers.
-    const progress=abyssSave();abyssPoints.forEach(p=>{if(p.kind==="pearl"&&progress.discoveries.includes(p.id))return;const near=abyssNearby&&abyssNearby.id===p.id,pulse=1+Math.sin(t*2.2+p.x*.02)*.09;c.save();c.translate(p.x,p.y);c.scale(pulse,pulse);c.shadowColor=p.kind==="gate"?"#e4d5ff":p.kind==="pearl"?"#c8c1ff":"#b8e6ff";c.shadowBlur=near?35:21;c.fillStyle=p.kind==="gate"?(progress.awakened?"#e9d9ff":"#8177aa"):p.kind==="pearl"?"#c8c5ee":"#b6cce8";c.beginPath();c.arc(0,0,near?23:17,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=2;c.beginPath();c.arc(0,0,near?28:22,0,Math.PI*2);c.stroke();c.font="22px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,0,0);c.fillStyle="#f5efff";c.font="bold 13px sans-serif";c.shadowColor="#17152e";c.shadowBlur=5;c.fillText(p.name,0,34);c.restore();});
-    // Drifting merfolk-lights.
-    for(let i=0;i<18;i++){const x=(i*149+Math.sin(t*.6+i)*17+960)%960,y=(i*89+Math.cos(t*.8+i)*16+560)%560;c.globalAlpha=.45+.45*(.5+.5*Math.sin(t*2+i));c.fillStyle=i%2?"#d8c7ff":"#c7e6ff";c.shadowColor=c.fillStyle;c.shadowBlur=12;c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();}c.globalAlpha=1;c.shadowBlur=0;
-    c.save();c.fillStyle="rgba(4,5,20,.5)";c.beginPath();c.ellipse(abyssPlayer.x,abyssPlayer.y+11,13,6,0,0,Math.PI*2);c.fill();c.shadowColor="#e5dcff";c.shadowBlur=23;c.fillStyle="#e8e1ff";c.beginPath();c.arc(abyssPlayer.x,abyssPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#45466e";c.beginPath();c.arc(abyssPlayer.x,abyssPlayer.y,8,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.shadowColor="#17152e";c.shadowBlur=5;c.fillText("YOU",abyssPlayer.x,abyssPlayer.y-23);c.restore();
-    const v=c.createRadialGradient(480,280,220,480,280,620);v.addColorStop(0,"rgba(4,5,20,0)");v.addColorStop(1,"rgba(4,5,20,.5)");c.fillStyle=v;c.fillRect(0,0,960,560);
+    if(!abyssCtx)return;
+    const c=abyssCtx,t=performance.now()/1000;
+    const bg=c.createLinearGradient(0,0,0,560);
+    bg.addColorStop(0,"#082d4b");bg.addColorStop(.48,"#087b91");bg.addColorStop(1,"#052b48");
+    c.fillStyle=bg;c.fillRect(0,0,960,560);
+    const sun=c.createRadialGradient(160,10,5,160,10,420);
+    sun.addColorStop(0,"rgba(202,255,240,.4)");sun.addColorStop(1,"rgba(72,208,213,0)");
+    c.fillStyle=sun;c.fillRect(0,0,520,430);
+    for(let i=0;i<12;i++){
+      const x=(i*91+Math.sin(t*.35+i)*22+960)%960;
+      c.fillStyle="rgba(177,255,242,.07)";c.beginPath();c.moveTo(x,0);c.lineTo(x+20,0);c.lineTo(x+150,560);c.lineTo(x+90,560);c.fill();
+    }
+    c.fillStyle="#174e58";c.beginPath();c.moveTo(0,430);c.quadraticCurveTo(220,385,420,455);c.quadraticCurveTo(690,525,960,410);c.lineTo(960,560);c.lineTo(0,560);c.fill();
+    c.strokeStyle="rgba(128,235,218,.36)";c.lineWidth=48;c.lineCap="round";c.beginPath();
+    c.moveTo(480,560);c.bezierCurveTo(440,430,520,365,480,300);c.bezierCurveTo(390,240,280,300,300,180);
+    c.moveTo(480,300);c.bezierCurveTo(600,250,700,340,665,180);c.stroke();
+    c.strokeStyle="rgba(225,255,238,.3)";c.lineWidth=2;c.setLineDash([5,13]);c.stroke();c.setLineDash([]);
+    c.save();c.shadowColor="rgba(79,224,220,.48)";c.shadowBlur=28;c.fillStyle="#123d58";c.beginPath();
+    c.moveTo(360,185);c.lineTo(380,95);c.lineTo(410,150);c.lineTo(435,60);c.lineTo(470,145);c.lineTo(505,48);c.lineTo(535,145);c.lineTo(570,85);c.lineTo(600,185);c.closePath();c.fill();c.restore();
+    for(let i=0;i<8;i++){const x=375+i*28;c.strokeStyle=i%2?"#63c9bd":"#b3e8d7";c.lineWidth=7;c.lineCap="round";c.beginPath();c.moveTo(x,178);c.quadraticCurveTo(x-24,125,x-8,86);c.moveTo(x,178);c.quadraticCurveTo(x+24,120,x+14,72);c.stroke();}
+    const water=c.createRadialGradient(665,300,4,665,300,105);water.addColorStop(0,"#c3fff0");water.addColorStop(.35,"#37b8b4");water.addColorStop(1,"#07516d");
+    c.fillStyle=water;c.beginPath();c.ellipse(665,300,102,67,-.2,0,Math.PI*2);c.fill();
+    for(let i=0;i<6;i++){c.strokeStyle="rgba(211,255,244,.46)";c.lineWidth=2;c.beginPath();c.ellipse(665,300,24+i*14,10+i*7,-.2,0,Math.PI*2);c.stroke();}
+    abyssCoral.forEach((p,i)=>{
+      const g=c.createLinearGradient(p.x-p.r,p.y-p.r,p.x+p.r,p.y+p.r);
+      g.addColorStop(0,"#f2c7b7");g.addColorStop(.45,"#c77e86");g.addColorStop(1,"#4b6474");
+      c.fillStyle=g;c.beginPath();c.ellipse(p.x,p.y,p.r,p.r*.72,0,0,Math.PI*2);c.fill();
+      c.fillStyle="#b7fff0";c.shadowColor="#6ffff0";c.shadowBlur=14;c.beginPath();c.arc(p.x,p.y-12,3+(i%3),0,Math.PI*2);c.fill();c.shadowBlur=0;
+    });
+    for(let i=0;i<32;i++){
+      const x=(i*83+Math.sin(t*.55+i)*19+960)%960,y=560-((t*19+i*37)%620);
+      c.globalAlpha=.25+.45*(.5+.5*Math.sin(t*1.4+i));c.strokeStyle="#b9fff2";c.lineWidth=1.5;c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.stroke();
+    }
+    c.globalAlpha=1;
+    const progress=abyssSave();
+    abyssPoints.forEach(p=>{
+      if(p.kind==="pearl"&&progress.discoveries.includes(p.id))return;
+      const near=abyssNearby&&abyssNearby.id===p.id,pulse=1+Math.sin(t*2.2+p.x*.02)*.09;
+      c.save();c.translate(p.x,p.y);c.scale(pulse,pulse);
+      c.shadowColor=p.kind==="gate"?"#e0fff7":p.kind==="pearl"?"#a5fff0":"#72dbe8";c.shadowBlur=near?36:22;
+      c.fillStyle=p.kind==="gate"?(progress.awakened?"#effff5":"#398c9a"):p.kind==="pearl"?"#bafff1":"#7bdce1";
+      c.beginPath();c.arc(0,0,near?23:17,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=2;c.beginPath();c.arc(0,0,near?28:22,0,Math.PI*2);c.stroke();
+      c.font="22px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,0,0);
+      c.fillStyle="#e9fff7";c.font="bold 13px sans-serif";c.fillText(p.name,0,34);c.restore();
+    });
+    for(let i=0;i<24;i++){
+      const x=(i*79+Math.sin(t*.45+i)*17+960)%960,y=(i*67+Math.cos(t*.7+i)*13+560)%560;
+      c.globalAlpha=.3+.5*(.5+.5*Math.sin(t*2+i));c.fillStyle=i%2?"#d8fff4":"#8eeef2";c.shadowColor=c.fillStyle;c.shadowBlur=13;c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();
+    }
+    c.globalAlpha=1;c.shadowBlur=0;
+    c.save();c.fillStyle="rgba(0,20,36,.42)";c.beginPath();c.ellipse(abyssPlayer.x,abyssPlayer.y+12,14,6,0,0,Math.PI*2);c.fill();
+    c.shadowColor="#a6fff0";c.shadowBlur=25;c.fillStyle="#c5fff1";c.beginPath();c.arc(abyssPlayer.x,abyssPlayer.y,14,0,Math.PI*2);c.fill();
+    c.shadowBlur=0;c.fillStyle="#17617a";c.beginPath();c.arc(abyssPlayer.x,abyssPlayer.y,8,0,Math.PI*2);c.fill();
+    c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",abyssPlayer.x,abyssPlayer.y-23);c.restore();
+    const v=c.createRadialGradient(480,280,220,480,280,620);v.addColorStop(0,"rgba(0,20,38,0)");v.addColorStop(1,"rgba(0,20,38,.48)");c.fillStyle=v;c.fillRect(0,0,960,560);
   }
   function abyssTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("abyss-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("abyss-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("abyss-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("abyss-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){abyssTarget=null;abyssMove(dx,dy,dt);}else if(abyssTarget){const ax=abyssTarget.x-abyssPlayer.x,ay=abyssTarget.y-abyssPlayer.y,d=Math.hypot(ax,ay);if(d>5)abyssMove(ax/d,ay/d,dt);else abyssTarget=null;}abyssNearby=nearestAbyssPoint();abyssPrompt.textContent=abyssNearby?"✧ "+abyssNearby.name+" · Tap INTERACT":"✦ Listen for the pearl chimes";abyssScreen.querySelector("#abyssInteract").disabled=!abyssNearby;drawAbyssal();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
   let abyssNearby=null;
