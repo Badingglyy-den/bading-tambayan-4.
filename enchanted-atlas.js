@@ -15,8 +15,108 @@
   } catch (_) {}
   if (!save.player || !Number.isFinite(save.player.x) || !Number.isFinite(save.player.y)) save.player = {x:480,y:430};
   if (!Array.isArray(save.discoveries)) save.discoveries = [];
-  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal(); }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory(); }
   let questJournal=null,questJournalBody=null;
+
+  let atlasInventory=null,atlasInventoryBody=null,inventoryFilter="all",inventorySelected=null;
+  const atlasInventoryItems=[
+    {id:"crystal",realm:"Astral Sanctuary",kind:"landmark",name:"Crystal Heart",emoji:"💎",detail:"The sanctuary's ancient heart hums beneath your fingertips. It remembers every traveler who has crossed the Atlas."},
+    {id:"library",realm:"Astral Sanctuary",kind:"landmark",name:"Spell Library",emoji:"📚",detail:"A floating book turns its pages by itself. You discover a beginner's spell index, though its first page is still blank."},
+    {id:"garden",realm:"Astral Sanctuary",kind:"landmark",name:"Familiar Garden",emoji:"🦋",detail:"Tiny lights flutter between glowing flowers. A shy little spirit leaves a shimmering pawprint in the grass."},
+    {id:"fountain",realm:"Astral Sanctuary",kind:"landmark",name:"Starlight Fountain",emoji:"⛲",detail:"Water rises in a slow spiral, carrying tiny constellations. The fountain reflects a sky beyond this one."},
+    {id:"gallery",realm:"Astral Sanctuary",kind:"landmark",name:"Relic Gallery",emoji:"🏺",detail:"Ancient relics rest beneath glassy light. A moonstone pendant bears the inscription: Every wonder begins with a question."},
+    {id:"quests",realm:"Astral Sanctuary",kind:"landmark",name:"Quest Board",emoji:"📜",detail:"A fresh parchment unfurls as you approach. The ink rearranges itself into a new invitation."},
+    {id:"hall",realm:"Astral Sanctuary",kind:"landmark",name:"Atlas Hall",emoji:"🗺️",detail:"A vast map room where the five realm paths converge. The ink shifts whenever a distant gate awakens."},
+    {id:"petal1",realm:"The Fairywilds",kind:"relic",name:"Dewdrop Petal",emoji:"🌸",detail:"A tiny petal holds a perfect bead of morning dew."},
+    {id:"petal2",realm:"The Fairywilds",kind:"relic",name:"Sunbeam Petal",emoji:"🌼",detail:"Warm sunlight has settled into this golden petal."},
+    {id:"petal3",realm:"The Fairywilds",kind:"relic",name:"Moonlit Petal",emoji:"🪷",detail:"A pale petal that blooms only beneath moonlight."},
+    {id:"petal4",realm:"The Fairywilds",kind:"relic",name:"Stardust Petal",emoji:"✨",detail:"A little star seems to have fallen into the grass."},
+    {id:"petal5",realm:"The Fairywilds",kind:"relic",name:"Whisper Petal",emoji:"🍃",detail:"The petal whispers your name before dissolving into a gentle green glow."},
+    {id:"oak",realm:"The Fairywilds",kind:"lore",name:"The Ancient Oak",emoji:"🌳",detail:"Its roots remember the first Atlas Travelers."},
+    {id:"pond",realm:"The Fairywilds",kind:"lore",name:"Mirrorpond",emoji:"💧",detail:"The pond reflects a possible future: a forest filled with awakened lights."},
+    {id:"mushroom",realm:"The Fairywilds",kind:"lore",name:"The Lantern Mushrooms",emoji:"🍄",detail:"Their glow forms a tiny trail toward the heart of the forest."},
+    {id:"seal1",realm:"The Moonveil Kingdom",kind:"relic",name:"Waning Moon Sigil",emoji:"🌘",detail:"A silver rune shaped like the fading moon."},
+    {id:"seal2",realm:"The Moonveil Kingdom",kind:"relic",name:"Crescent Moon Sigil",emoji:"🌙",detail:"A moon-shaped sigil that hums with old magic."},
+    {id:"seal3",realm:"The Moonveil Kingdom",kind:"relic",name:"Veiled Moon Sigil",emoji:"☾",detail:"A dark crescent surrounded by tiny stars."},
+    {id:"seal4",realm:"The Moonveil Kingdom",kind:"relic",name:"Blood Moon Sigil",emoji:"🌑",detail:"A rare red shimmer glows inside this rune."},
+    {id:"seal5",realm:"The Moonveil Kingdom",kind:"relic",name:"Eclipse Moon Sigil",emoji:"🌕",detail:"The final sigil completes the lunar sequence."},
+    {id:"bell",realm:"The Moonveil Kingdom",kind:"lore",name:"The Bell Tower",emoji:"🔔",detail:"Its bell rings only when the moon is hidden."},
+    {id:"archive",realm:"The Moonveil Kingdom",kind:"lore",name:"The Silver Archive",emoji:"📜",detail:"Witch-librarians once stored memories here in silver thread."},
+    {id:"well",realm:"The Moonveil Kingdom",kind:"lore",name:"The Veilwell",emoji:"🪞",detail:"A still pool that reflects a sky from another hour."},
+    {id:"pearl1",realm:"The Abyssal Kingdom",kind:"relic",name:"Tideglass Pearl",emoji:"🫧",detail:"A pearl holding the quiet light of the deep."},
+    {id:"pearl2",realm:"The Abyssal Kingdom",kind:"relic",name:"Coralheart Pearl",emoji:"🪸",detail:"A living pearl that hums beside the ancient coral."},
+    {id:"pearl3",realm:"The Abyssal Kingdom",kind:"relic",name:"Abyssal Pearl",emoji:"🐚",detail:"A dark pearl surrounded by tiny points of light."},
+    {id:"pearl4",realm:"The Abyssal Kingdom",kind:"relic",name:"Trenchlight Pearl",emoji:"🪼",detail:"A rare light from the deepest trench."},
+    {id:"pearl5",realm:"The Abyssal Kingdom",kind:"relic",name:"Pearl of the Deep",emoji:"💠",detail:"The final pearl completes the ocean sequence."},
+    {id:"bell",realm:"The Abyssal Kingdom",kind:"lore",name:"The Singing Reef",emoji:"🐬",detail:"The reef's song carries a warning that the veil is thinning."},
+    {id:"archive",realm:"The Abyssal Kingdom",kind:"lore",name:"The Sunken Library",emoji:"📖",detail:"A page writes your name, then fades before you can read the rest."},
+    {id:"well",realm:"The Abyssal Kingdom",kind:"lore",name:"The Bioluminescent Grotto",emoji:"🫧",detail:"A quiet pool where silence becomes a kind of answer."},
+    {id:"ember1",realm:"The Draconic Dominion",kind:"relic",name:"Cinderheart Ember",emoji:"🔥",detail:"A living coal rests inside a black crystal."},
+    {id:"ember2",realm:"The Draconic Dominion",kind:"relic",name:"Stormscale Ember",emoji:"🐲",detail:"A storm-lit ember that hums with ancient power."},
+    {id:"ember3",realm:"The Draconic Dominion",kind:"relic",name:"Draconic Ember",emoji:"🛡️",detail:"A dark ember surrounded by tiny sparks."},
+    {id:"ember4",realm:"The Draconic Dominion",kind:"relic",name:"Frostfire Ember",emoji:"⚡",detail:"A blue-white flame burns without consuming its crystal."},
+    {id:"ember5",realm:"The Draconic Dominion",kind:"relic",name:"Dragonheart Ember",emoji:"❤️‍🔥",detail:"The final ember completes the elemental crest."},
+    {id:"bell",realm:"The Draconic Dominion",kind:"lore",name:"The Wyrmwatch Spire",emoji:"🐉",detail:"Dragon sentinels once watched the skies from its highest ledge."},
+    {id:"archive",realm:"The Draconic Dominion",kind:"lore",name:"The Ember Archive",emoji:"📜",detail:"Dragon scribes etched the first elemental oaths into obsidian."},
+    {id:"well",realm:"The Draconic Dominion",kind:"lore",name:"The Molten Heart",emoji:"🔥",detail:"A living magma heart pulses beneath volcanic glass."},
+    {id:"star1",realm:"The Celestial Expanse",kind:"relic",name:"The First Starlight",emoji:"✦",detail:"A bright fragment of the first star remembers the night sky's first light."},
+    {id:"star2",realm:"The Celestial Expanse",kind:"relic",name:"The Nebula Shard",emoji:"💠",detail:"A prism of violet and rose light, condensed from a distant nebula."},
+    {id:"star3",realm:"The Celestial Expanse",kind:"relic",name:"The Comet's Wish",emoji:"☄️",detail:"A trail of silver dust curls around this fragment."},
+    {id:"star4",realm:"The Celestial Expanse",kind:"relic",name:"The Lunar Spark",emoji:"🌙",detail:"A cool, pearl-white spark gathered from the edge of a quiet moon."},
+    {id:"star5",realm:"The Celestial Expanse",kind:"relic",name:"The Heart of the Cosmos",emoji:"🌟",detail:"The fifth fragment completes the constellation above the temple."},
+    {id:"observatory",realm:"The Celestial Expanse",kind:"lore",name:"The Starwatch Observatory",emoji:"🔭",detail:"An ancient observatory that mapped paths between worlds."},
+    {id:"archive",realm:"The Celestial Expanse",kind:"lore",name:"The Constellation Archive",emoji:"📖",detail:"A library of living star maps, each one a traveler's story."},
+    {id:"sanctum",realm:"The Celestial Expanse",kind:"lore",name:"The Quiet of the Void",emoji:"🪐",detail:"A still pool of cosmic light where silence becomes a kind of answer."}
+  ];
+  function inventoryHas(item){
+    if(item.realm==="Astral Sanctuary")return save.discoveries.includes(item.id);
+    const key=item.realm==="The Fairywilds"?"fairywilds":item.realm==="The Moonveil Kingdom"?"moonveil":item.realm==="The Abyssal Kingdom"?"abyssal":item.realm==="The Draconic Dominion"?"draconic":"celestial";
+    return !!(save[key]&&Array.isArray(save[key].discoveries)&&save[key].discoveries.includes(item.id));
+  }
+  function buildAtlasInventory(){
+    if(atlasInventory)return;
+    const journal=hub.querySelector(".atlas-quest-journal");if(!journal)return;
+    atlasInventory=document.createElement("section");atlasInventory.className="atlas-inventory";
+    atlasInventory.innerHTML='<div class="atlas-inventory-head"><div><span class="atlas-kicker">TREASURES · MEMORIES · DISCOVERIES</span><h3>🎒 Traveler\'s Inventory</h3><p>Your collection grows with every step across the Atlas.</p></div><button type="button" class="atlas-secondary" id="atlasInventoryToggle" aria-expanded="false">Open inventory ✧</button></div><div class="atlas-inventory-body" id="atlasInventoryBody" hidden><div class="atlas-inventory-summary"><strong id="atlasInventoryCount">0 / 47 discovered</strong><span id="atlasInventoryRelics">0 relics · 0 lore entries</span></div><div class="atlas-inventory-filters" role="group" aria-label="Filter inventory"><button type="button" data-inv-filter="all" class="is-active">All</button><button type="button" data-inv-filter="relic">Relics</button><button type="button" data-inv-filter="lore">Lore</button><button type="button" data-inv-filter="landmark">Sanctuary</button></div><div class="atlas-inventory-grid" id="atlasInventoryGrid"></div><div class="atlas-inventory-detail" id="atlasInventoryDetail" aria-live="polite">✦ Select a discovered item to read its story.</div><p class="atlas-inventory-note">Undiscovered entries remain hidden until you find them. Your collection updates automatically as you explore.</p></div>';
+    journal.insertAdjacentElement("afterend",atlasInventoryBody?atlasInventory:null);
+    if(!atlasInventory.isConnected)journal.insertAdjacentElement("afterend",atlasInventory);
+    atlasInventoryBody=atlasInventory.querySelector("#atlasInventoryBody");
+    atlasInventory.querySelector("#atlasInventoryToggle").addEventListener("click",()=>{
+      const open=atlasInventoryBody.hidden;atlasInventoryBody.hidden=!open;
+      atlasInventory.querySelector("#atlasInventoryToggle").textContent=open?"Close inventory ×":"Open inventory ✧";
+      atlasInventory.querySelector("#atlasInventoryToggle").setAttribute("aria-expanded",String(open));
+      if(open)renderAtlasInventory();
+    });
+    atlasInventory.querySelectorAll("[data-inv-filter]").forEach(btn=>btn.addEventListener("click",()=>{
+      inventoryFilter=btn.dataset.invFilter;
+      atlasInventory.querySelectorAll("[data-inv-filter]").forEach(b=>b.classList.toggle("is-active",b===btn));
+      renderAtlasInventory();
+    }));
+    renderAtlasInventory();
+  }
+  function renderAtlasInventory(){
+    if(!atlasInventory||!atlasInventoryBody||atlasInventoryBody.hidden)return;
+    const found=atlasInventoryItems.filter(inventoryHas),relics=found.filter(x=>x.kind==="relic").length,lore=found.filter(x=>x.kind==="lore").length;
+    atlasInventory.querySelector("#atlasInventoryCount").textContent=found.length+" / "+atlasInventoryItems.length+" discovered";
+    atlasInventory.querySelector("#atlasInventoryRelics").textContent=relics+" relics · "+lore+" lore entries · "+found.filter(x=>x.kind==="landmark").length+" landmarks";
+    const visible=atlasInventoryItems.filter(x=>inventoryFilter==="all"||x.kind===inventoryFilter);
+    atlasInventory.querySelector("#atlasInventoryGrid").innerHTML=visible.map(item=>{
+      const yes=inventoryHas(item),kind=item.kind==="relic"?"RELIC":item.kind==="lore"?"LORE":"LANDMARK";
+      return '<button type="button" class="atlas-inventory-item '+(yes?"is-found":"is-unknown")+'" data-inventory-id="'+item.realm+'|'+item.id+'"><span class="atlas-inventory-icon">'+(yes?item.emoji:"✧")+'</span><span class="atlas-inventory-item-name">'+(yes?item.name:"Undiscovered")+'</span><small>'+item.realm+'</small><em>'+(yes?kind:"NOT YET FOUND")+'</em></button>';
+    }).join("");
+    atlasInventory.querySelectorAll("[data-inventory-id]").forEach(btn=>btn.addEventListener("click",()=>{
+      const [realm,id]=btn.dataset.inventoryId.split("|"),item=atlasInventoryItems.find(x=>x.realm===realm&&x.id===id);
+      if(!item||!inventoryHas(item))return;
+      inventorySelected=item;
+      atlasInventory.querySelector("#atlasInventoryDetail").innerHTML='<strong>'+item.emoji+' '+item.name+'</strong><span>'+item.realm+' · '+(item.kind==="relic"?"Collected relic":item.kind==="lore"?"Journal entry":"Sanctuary discovery")+'</span><p>'+item.detail+'</p>';
+      atlasInventory.querySelectorAll(".atlas-inventory-item").forEach(b=>b.classList.toggle("is-selected",b===btn));
+    }));
+    if(inventorySelected&&inventoryHas(inventorySelected)){
+      const el=atlasInventory.querySelector('[data-inventory-id="'+inventorySelected.realm+'|'+inventorySelected.id+'"]');
+      if(el)el.classList.add("is-selected");
+    }
+  }
+
   const atlasQuestRealms=[
     {key:"fairywilds",title:"The Fairywilds",emoji:"🧚",prefix:"petal",lore:["oak","pond","mushroom"],gate:"Fairy Gate",story:"The forest remembers the first promise made to the Atlas."},
     {key:"moonveil",title:"The Moonveil Kingdom",emoji:"🌙",prefix:"seal",lore:["bell","archive","well"],gate:"Moonveil Gate",story:"The witches hid a memory inside the phases of the moon."},
@@ -60,6 +160,7 @@
   }
 
   buildQuestJournal();
+  buildAtlasInventory();
   function travelerName() {
     const profile = document.getElementById("profileHeroName");
     return (profile && profile.textContent.trim()) || save.travelerName || "Wandering Traveler";
