@@ -249,26 +249,40 @@
     realmPanel.hidden=false;drawFairywilds();
   }
   function drawFairywilds(){
-    if(!realmCtx)return;const c=realmCtx;
-    const g=c.createLinearGradient(0,0,960,560);g.addColorStop(0,"#173e3d");g.addColorStop(.5,"#28634f");g.addColorStop(1,"#183b43");c.fillStyle=g;c.fillRect(0,0,960,560);
-    for(let i=0;i<130;i++){const x=(i*149)%960,y=(i*97)%560;c.fillStyle=i%2?"rgba(207,255,202,.15)":"rgba(255,231,159,.2)";c.beginPath();c.arc(x,y,1+(i%3),0,Math.PI*2);c.fill();}
-    c.fillStyle="rgba(116,198,147,.2)";c.beginPath();c.ellipse(480,290,390,240,0,0,Math.PI*2);c.fill();
-    c.strokeStyle="rgba(203,190,133,.42)";c.lineWidth=62;c.lineCap="round";c.beginPath();c.moveTo(480,550);c.lineTo(480,300);c.lineTo(480,110);c.moveTo(480,300);c.lineTo(300,300);c.lineTo(300,185);c.moveTo(480,300);c.lineTo(790,300);c.lineTo(790,390);c.moveTo(480,390);c.lineTo(300,455);c.stroke();
-    c.strokeStyle="rgba(240,221,162,.3)";c.lineWidth=3;c.setLineDash([8,13]);c.stroke();c.setLineDash([]);
-    c.fillStyle="rgba(79,174,186,.42)";c.beginPath();c.ellipse(665,300,96,58,-.2,0,Math.PI*2);c.fill();c.strokeStyle="rgba(174,245,231,.6)";c.lineWidth=4;c.stroke();
-    fairyRocks.forEach(r=>{c.fillStyle="#657d68";c.beginPath();c.ellipse(r.x+r.w/2,r.y+r.h/2,r.w/2,r.h/2,0,0,Math.PI*2);c.fill();});
-    fairyTrees.forEach((t,i)=>{c.fillStyle="#654f42";c.fillRect(t.x-7,t.y+5,14,t.r*.8);c.fillStyle=i%2?"#34795b":"#438c61";c.beginPath();c.arc(t.x,t.y,t.r,0,0,Math.PI*2);c.fill();c.fillStyle="rgba(182,239,168,.3)";c.beginPath();c.arc(t.x-t.r*.25,t.y-t.r*.3,t.r*.42,0,Math.PI*2);c.fill();});
+    if(!realmCtx)return;const c=realmCtx,t=performance.now()/1000;
+    const bg=c.createLinearGradient(0,0,960,560);bg.addColorStop(0,"#102f32");bg.addColorStop(.42,"#1e5948");bg.addColorStop(1,"#102d38");c.fillStyle=bg;c.fillRect(0,0,960,560);
+    // Soft pools of woodland light and a fine, varied forest-floor texture.
+    let glow=c.createRadialGradient(470,235,25,470,235,470);glow.addColorStop(0,"rgba(181,226,132,.25)");glow.addColorStop(1,"rgba(13,40,37,0)");c.fillStyle=glow;c.fillRect(0,0,960,560);
+    for(let i=0;i<420;i++){const x=(i*157+((i*13)%31))%960,y=(i*97+((i*19)%23))%560;c.fillStyle=i%4===0?"rgba(235,239,165,.16)":i%3===0?"rgba(7,28,24,.2)":"rgba(199,238,169,.075)";c.beginPath();c.ellipse(x,y,1+(i%3),2+(i%4),i*.7,0,Math.PI*2);c.fill();}
+    // Winding paths: dark earth edge, warm center, and scattered stepping stones.
+    c.lineCap="round";c.lineJoin="round";c.strokeStyle="rgba(15,37,32,.48)";c.lineWidth=82;c.beginPath();c.moveTo(480,570);c.lineTo(480,300);c.lineTo(480,110);c.moveTo(480,300);c.lineTo(300,300);c.lineTo(300,185);c.moveTo(480,300);c.lineTo(790,300);c.lineTo(790,390);c.moveTo(480,390);c.lineTo(300,455);c.stroke();
+    c.strokeStyle="#8a7950";c.lineWidth=65;c.beginPath();c.moveTo(480,570);c.lineTo(480,300);c.lineTo(480,110);c.moveTo(480,300);c.lineTo(300,300);c.lineTo(300,185);c.moveTo(480,300);c.lineTo(790,300);c.lineTo(790,390);c.moveTo(480,390);c.lineTo(300,455);c.stroke();
+    c.strokeStyle="rgba(226,205,139,.48)";c.lineWidth=2;c.setLineDash([5,17]);c.stroke();c.setLineDash([]);
+    for(let i=0;i<34;i++){const x=455+(i*31)%50,y=125+(i*67)%410;c.fillStyle="rgba(221,203,151,.24)";c.beginPath();c.ellipse(x,y,3,5,(i%5)*.3,0,Math.PI*2);c.fill();}
+    // Mirrorpond has a shaded bank, deep water, luminous shallows and moving ripples.
+    c.save();c.shadowColor="rgba(74,213,198,.45)";c.shadowBlur=24;c.fillStyle="#244b42";c.beginPath();c.ellipse(665,300,111,72,-.2,0,Math.PI*2);c.fill();c.restore();
+    const water=c.createRadialGradient(642,280,8,665,300,112);water.addColorStop(0,"#9ad9bd");water.addColorStop(.38,"#398f83");water.addColorStop(1,"#174d52");c.fillStyle=water;c.beginPath();c.ellipse(665,300,99,61,-.2,0,Math.PI*2);c.fill();
+    c.save();c.beginPath();c.ellipse(665,300,96,58,-.2,0,Math.PI*2);c.clip();
+    for(let i=0;i<7;i++){const x=600+((i*41+t*10)%135),y=273+Math.sin(t*1.2+i)*24;c.strokeStyle="rgba(204,255,226,"+(.18+(i%3)*.09)+")";c.lineWidth=1.5;c.beginPath();c.ellipse(x,y,12+(i%3)*8,3+(i%2)*2,-.2,0,Math.PI*2);c.stroke();}
+    c.fillStyle="rgba(231,255,212,.28)";c.beginPath();c.ellipse(640,280,25,5,-.35,0,Math.PI*2);c.fill();c.restore();
+    // Stones use layered shading rather than flat circles.
+    fairyRocks.forEach((r,i)=>{const x=r.x+r.w/2,y=r.y+r.h/2;c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=12;c.shadowOffsetY=7;const rg=c.createLinearGradient(x-r.w/2,y-r.h/2,x+r.w/2,y+r.h/2);rg.addColorStop(0,"#a0a88a");rg.addColorStop(.35,"#647b6c");rg.addColorStop(1,"#304d49");c.fillStyle=rg;c.beginPath();c.ellipse(x,y,r.w/2,r.h/2,0,0,Math.PI*2);c.fill();c.restore();c.fillStyle="rgba(218,238,185,.28)";c.beginPath();c.ellipse(x-r.w*.16,y-r.h*.18,r.w*.19,r.h*.13,-.3,0,Math.PI*2);c.fill();});
+    // Layered canopies, visible trunks, highlights and moss give each tree depth.
+    fairyTrees.forEach((tr,i)=>{const x=tr.x,y=tr.y,r=tr.r;c.save();c.fillStyle="rgba(5,24,22,.35)";c.beginPath();c.ellipse(x+5,y+r*.55,r*.8,r*.27,0,0,Math.PI*2);c.fill();const trunk=c.createLinearGradient(x-8,y,x+9,y+r);trunk.addColorStop(0,"#98765a");trunk.addColorStop(.5,"#604b3c");trunk.addColorStop(1,"#352f2a");c.fillStyle=trunk;c.fillRect(x-8,y+4,16,r*.9);c.strokeStyle="rgba(208,171,117,.35)";c.lineWidth=3;c.beginPath();c.moveTo(x,y+r*.25);c.lineTo(x-10,y+r*.62);c.moveTo(x+2,y+r*.42);c.lineTo(x+12,y+r*.7);c.stroke();
+      const leaf=c.createRadialGradient(x-r*.3,y-r*.4,3,x,y,r*1.12);leaf.addColorStop(0,i%2?"#a6d58b":"#b8df91");leaf.addColorStop(.42,i%2?"#4e9a68":"#43865c");leaf.addColorStop(1,"#1e5749");c.shadowColor="rgba(111,220,139,.22)";c.shadowBlur=13;c.fillStyle=leaf;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      for(let k=0;k<3;k++){const a=k*2.1+.5,px=x+Math.cos(a)*r*.48,py=y+Math.sin(a)*r*.42;c.fillStyle=k===1?"rgba(211,244,164,.24)":"rgba(174,226,150,.19)";c.beginPath();c.ellipse(px,py,r*.34,r*.2,a,0,Math.PI*2);c.fill();}c.restore();});
+    // Ferns, tiny blossoms and mushrooms decorate the clearings.
+    for(let i=0;i<28;i++){const x=(i*113+42)%930+15,y=(i*71+38)%520+20;c.save();c.translate(x,y);c.strokeStyle="rgba(129,196,127,.62)";c.lineWidth=2;c.beginPath();c.moveTo(0,8);c.quadraticCurveTo(-9,-3,-13,-12);c.moveTo(0,8);c.quadraticCurveTo(8,-5,13,-13);c.moveTo(0,8);c.quadraticCurveTo(0,-5,1,-17);c.stroke();c.fillStyle=i%2?"#b7d98b":"#e5d69b";c.beginPath();c.arc(-13,-12,3,0,Math.PI*2);c.arc(13,-13,3,0,Math.PI*2);c.arc(1,-17,3,0,Math.PI*2);c.fill();c.restore();}
+    for(let i=0;i<9;i++){const x=105+i*91,y=510-(i%3)*19;c.fillStyle="#e4d9bd";c.fillRect(x-2,y,4,11);c.fillStyle=i%2?"#d98b83":"#d7b0d8";c.beginPath();c.arc(x,y,7,Math.PI,Math.PI*2);c.fill();c.fillStyle="rgba(255,242,208,.55)";c.beginPath();c.arc(x-2,y-3,2,0,Math.PI*2);c.fill();}
     const progress=fairySave();
-    fairyPoints.forEach(p=>{
-      const found=progress.discoveries.includes(p.id);if(found&&p.kind==="petal")return;
-      const near=realmNearby&&realmNearby.id===p.id;
-      c.save();c.shadowColor=p.kind==="gate"?"#e6c5ff":"#d9ff9c";c.shadowBlur=near?30:17;
-      c.fillStyle=p.kind==="gate"?(progress.awakened?"#e6d1ff":"#9a83b5"):p.kind==="petal"?"#f3e9b2":"#b6e9bc";
-      c.beginPath();c.arc(p.x,p.y,near?25:19,0,Math.PI*2);c.fill();c.shadowBlur=0;
-      c.font="23px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,p.x,p.y);
-      c.fillStyle="#fff7d9";c.font="bold 14px sans-serif";c.fillText(p.name,p.x,p.y+34);c.restore();
-    });
-    c.save();c.shadowColor="#fff0ad";c.shadowBlur=24;c.fillStyle="#fff0ad";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#34533d";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,6,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",realmPlayer.x,realmPlayer.y-23);c.restore();
+    // Collectibles and lore markers glow softly, with a pulsing halo when approached.
+    fairyPoints.forEach(p=>{const found=progress.discoveries.includes(p.id);if(found&&p.kind==="petal")return;const near=realmNearby&&realmNearby.id===p.id;const pulse=1+Math.sin(t*2.4+(p.x+p.y)*.01)*.08;c.save();c.translate(p.x,p.y);c.scale(pulse,pulse);c.shadowColor=p.kind==="gate"?"#d7b7ff":p.kind==="petal"?"#fff0a6":"#b6f4c4";c.shadowBlur=near?34:21;c.fillStyle=p.kind==="gate"?(progress.awakened?"#f0dcff":"#9278ad"):p.kind==="petal"?"#f7e9a9":"#a9e8b2";c.beginPath();c.arc(0,0,near?24:18,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle="rgba(255,255,235,.72)";c.lineWidth=2;c.beginPath();c.arc(0,0,near?28:22,0,Math.PI*2);c.stroke();c.font="23px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,0,0);c.fillStyle="#fff8dd";c.font="bold 14px sans-serif";c.shadowColor="#193b31";c.shadowBlur=5;c.fillText(p.name,0,35);c.restore();});
+    // Fireflies drift through the glade; deterministic positions keep rendering light.
+    for(let i=0;i<22;i++){const x=(i*137+Math.sin(t*.7+i)*18+960)%960,y=(i*83+Math.cos(t*.9+i)*13+560)%560;c.save();c.globalAlpha=.45+.4*(.5+.5*Math.sin(t*3+i));c.shadowColor="#eaff9b";c.shadowBlur=10;c.fillStyle="#efffae";c.beginPath();c.arc(x,y,1.5+(i%3)*.5,0,Math.PI*2);c.fill();c.restore();}
+    // Traveler shadow and glowing, layered silhouette.
+    c.save();c.fillStyle="rgba(5,24,25,.4)";c.beginPath();c.ellipse(realmPlayer.x,realmPlayer.y+11,13,6,0,0,Math.PI*2);c.fill();c.shadowColor="#fff0ad";c.shadowBlur=24;c.fillStyle="#fff0ad";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#47775b";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,8,0,Math.PI*2);c.fill();c.fillStyle="#f8e8c1";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y-2,4,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.shadowColor="#18382f";c.shadowBlur=5;c.fillText("YOU",realmPlayer.x,realmPlayer.y-23);c.restore();
+    // Gentle vignette frames the scene like an illustrated storybook map.
+    const vignette=c.createRadialGradient(480,280,220,480,280,610);vignette.addColorStop(0,"rgba(4,18,20,0)");vignette.addColorStop(1,"rgba(3,17,21,.43)");c.fillStyle=vignette;c.fillRect(0,0,960,560);
   }
   function fairyTick(dt){
     let dx=0,dy=0;
