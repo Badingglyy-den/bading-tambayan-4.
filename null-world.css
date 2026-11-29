@@ -339,3 +339,36 @@ body .verse-map-panel .map-destinations>a.map-location.map-null{top:82%!importan
 @media(prefers-reduced-motion:reduce){
  #nullWorld .null-scene:not(.null-scene-mirror):after,#nullWorld .null-player span{animation:none!important}
 }
+
+
+/* PHASE 10 · LIVING PRESENCE — character motion, Watcher reactions and restrained ambient animation */
+#nullWorld .null-player{transition:left .48s cubic-bezier(.2,.72,.2,1),top .48s cubic-bezier(.2,.72,.2,1),filter .25s ease;will-change:left,top;}
+#nullWorld .null-player:before{transform-origin:50% 85%;animation:nullPlayerHead 2.8s ease-in-out infinite;}
+#nullWorld .null-player span{transform-origin:50% 90%;animation:nullPlayerIdle 2.15s ease-in-out infinite;}
+#nullWorld .null-scene.is-moving .null-player{filter:drop-shadow(0 0 11px #e1c8a6aa) drop-shadow(0 8px 5px #000c);}
+#nullWorld .null-scene.is-moving .null-player:before{animation:nullPlayerWalk .22s ease-in-out infinite alternate;}
+#nullWorld .null-scene.is-moving .null-player span{animation:nullPlayerStride .18s ease-in-out infinite alternate;}
+#nullWorld .null-watcher{transform-origin:50% 100%;}
+#nullWorld .null-watcher:before{transform-origin:50% 80%;animation:nullWatcherTilt 5.6s ease-in-out infinite;}
+#nullWorld .null-watcher span{transform-origin:50% 0;animation:nullWatcherSway 4.4s ease-in-out infinite;}
+#nullWorld .null-watcher i{animation-duration:3.8s;}
+#nullWorld .null-scene.is-moving .null-watcher:before{animation:nullWatcherNotice .72s steps(2,end) 1;}
+#nullWorld .null-scene.is-moving .null-watcher span{animation:nullWatcherFlinch .9s ease-in-out 1;}
+#nullWorld .null-scene.is-moving .null-watcher i{animation-duration:.7s;}
+#nullWorld .null-scene-grid{animation:nullRoomBreath 9s ease-in-out infinite alternate;}
+#nullWorld .null-scene-mirror .null-scene-grid,#nullWorld .null-scene-security .null-scene-grid{animation-duration:5.5s;}
+#nullWorld .null-scene-label{animation:nullSignalFlicker 8s steps(1,end) infinite;}
+#nullWorld .null-scene-label.null-label-b{animation-delay:-3.7s;}
+@keyframes nullPlayerIdle{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-2px) scaleX(.97)}}
+@keyframes nullPlayerHead{0%,100%{transform:rotate(0)}35%{transform:rotate(-2deg)}70%{transform:rotate(1.5deg)}}
+@keyframes nullPlayerStride{from{transform:translateY(-1px) scaleY(.9) rotate(-3deg)}to{transform:translateY(1px) scaleY(1.08) rotate(3deg)}}
+@keyframes nullPlayerWalk{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes nullWatcherTilt{0%,72%,100%{transform:rotate(0)}76%{transform:rotate(-7deg)}82%{transform:rotate(5deg)}88%{transform:rotate(-2deg)}}
+@keyframes nullWatcherSway{0%,100%{transform:skewX(0) scaleX(1)}50%{transform:skewX(-2deg) scaleX(.94)}}
+@keyframes nullWatcherNotice{0%,100%{transform:rotate(0)}25%{transform:rotate(13deg) translateX(-2px)}60%{transform:rotate(-8deg)}}
+@keyframes nullWatcherFlinch{0%,100%{transform:skewX(0)}35%{transform:skewX(8deg) scaleX(.86)}70%{transform:skewX(-5deg)}}
+@keyframes nullRoomBreath{from{opacity:.84}to{opacity:1}}
+@keyframes nullSignalFlicker{0%,91%,94%,100%{opacity:1}92%{opacity:.35}93%{opacity:.8}}
+@media(prefers-reduced-motion:reduce){
+ #nullWorld .null-player,#nullWorld .null-player:before,#nullWorld .null-player span,#nullWorld .null-watcher:before,#nullWorld .null-watcher span,#nullWorld .null-scene-grid,#nullWorld .null-scene-label{animation:none!important;transition:none!important;}
+}
