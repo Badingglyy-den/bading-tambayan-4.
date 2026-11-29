@@ -173,3 +173,169 @@ body .verse-map-panel .map-destinations>a.map-location.map-null{top:82%!importan
 #nullWorld .null-scene{display:block;width:100%;max-width:100%;min-width:0;}
 @media(max-width:760px){#nullWorld .null-scene{width:100%;min-height:0;height:auto;aspect-ratio:1/1;}}
 @media(max-width:430px){#nullWorld .null-scene{width:100%;min-height:0;height:auto;aspect-ratio:1/1;}}
+
+
+/* PHASE 9 · CINEMATIC SCENE PASS — layered architecture, atmosphere and depth */
+#nullWorld .null-scene{
+  isolation:isolate;
+  background-repeat:no-repeat;
+  background-position:center;
+  transition:background-color .5s ease,filter .5s ease;
+}
+#nullWorld .null-scene:before{
+  z-index:0;
+  border-radius:2px;
+  background:
+    linear-gradient(180deg,#08090c 0 5%,transparent 5.5% 86%,#07080b 86.5%),
+    repeating-linear-gradient(90deg,transparent 0 23%,#d8c3a018 23.4% 24%,transparent 24.4% 48%),
+    linear-gradient(90deg,#080a0d 0%,#302c29 8%,#17191b 50%,#302c29 92%,#080a0d 100%);
+}
+#nullWorld .null-scene-grid{
+  z-index:1;
+  inset:4%;
+  opacity:.92;
+  background:
+    linear-gradient(90deg,transparent 49.7%,#d8c6a51b 50%,transparent 50.3%),
+    linear-gradient(transparent 49.7%,#d8c6a51b 50%,transparent 50.3%),
+    radial-gradient(ellipse at 50% 48%,transparent 28%,#0008 100%);
+}
+#nullWorld .null-scene-grid:before{
+  content:"";
+  position:absolute;
+  left:7%;right:7%;top:5%;
+  height:21%;
+  border:1px solid #b79a7955;
+  border-bottom:5px solid #090a0c;
+  background:
+    linear-gradient(180deg,#d8c6a51c,transparent 55%),
+    repeating-linear-gradient(90deg,transparent 0 24%,#d5c1a51b 24.5% 25%,transparent 25.5% 49%),
+    linear-gradient(180deg,#4a4035,#141619);
+  box-shadow:0 12px 24px #000b,inset 0 -8px 15px #000b;
+}
+#nullWorld .null-scene-grid:after{
+  content:"";
+  position:absolute;
+  left:3%;right:3%;bottom:2%;
+  height:26%;
+  border-top:1px solid #c3a17b44;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 19%,#d6c0a512 19.5% 20%,transparent 20.5% 39%),
+    linear-gradient(180deg,#0000,#050609a8);
+  transform:perspective(220px) rotateX(13deg);
+  transform-origin:bottom;
+  pointer-events:none;
+}
+#nullWorld .null-scene-label{z-index:6;text-shadow:0 1px 5px #000}
+#nullWorld .null-object{
+  z-index:7;
+  transform:translate(-50%,-50%);
+  transition:transform .22s ease,filter .22s ease,box-shadow .22s ease;
+  filter:drop-shadow(0 8px 8px #0009);
+}
+#nullWorld .null-object:hover,#nullWorld .null-object:focus-visible{
+  transform:translate(-50%,-54%) scale(1.06);
+  filter:brightness(1.18) drop-shadow(0 0 12px #d2a77b66);
+}
+#nullWorld .null-player{z-index:6;filter:drop-shadow(0 7px 5px #000c)}
+#nullWorld .null-player:after{
+  content:"";position:absolute;bottom:-5px;left:50%;
+  width:24px;height:8px;transform:translateX(-50%);
+  border-radius:50%;background:#000a;filter:blur(3px);z-index:-1;
+}
+#nullWorld .null-player span{animation:nullPlayerBreath 2.2s ease-in-out infinite}
+#nullWorld .null-scene-vignette{z-index:8;box-shadow:inset 0 0 85px 28px #000c,inset 0 -35px 55px #0008}
+#nullWorld .null-scene-threshold{
+ background-image:
+  radial-gradient(ellipse at 50% 42%,#b38a5b30,transparent 30%),
+  linear-gradient(90deg,#090b0e 0 12%,transparent 12.5% 87%,#090b0e 87.5%),
+  repeating-linear-gradient(90deg,transparent 0 16%,#b6a18a16 16.3% 16.8%,transparent 17.1% 33%),
+  linear-gradient(180deg,#252323 0%,#111418 58%,#090b0e 100%);
+}
+#nullWorld .null-scene-threshold .null-scene-grid:before{
+ left:32%;right:32%;height:46%;top:20%;
+ border:5px solid #655548;border-bottom:10px solid #09090a;
+ background:linear-gradient(90deg,#080a0c,#35302b 48%,#080a0c);
+ box-shadow:0 0 0 3px #171514,0 0 35px #c18a5533,inset 0 0 24px #000;
+}
+#nullWorld .null-scene-mall{
+ background-image:
+  radial-gradient(ellipse at 50% 36%,#bd884a33,transparent 38%),
+  repeating-linear-gradient(90deg,transparent 0 12%,#d6a46b1a 12.3% 12.8%,transparent 13.1% 25%),
+  linear-gradient(180deg,#28221c 0%,#17191a 52%,#090c10 100%);
+}
+#nullWorld .null-scene-mall .null-scene-grid:before{
+ left:5%;right:5%;height:31%;top:8%;
+ border:2px solid #9d7954;
+ background:
+  repeating-linear-gradient(90deg,#17191b 0 18%,#bd8a4a33 18.5% 19.5%,#101316 20% 38%),
+  linear-gradient(180deg,#5a422c,#121416);
+ box-shadow:0 0 18px #c58b4a25,0 14px 30px #000d,inset 0 -10px 20px #000c;
+}
+#nullWorld .null-scene-security{
+ background-image:
+  radial-gradient(ellipse at 52% 35%,#527d7938,transparent 40%),
+  repeating-linear-gradient(90deg,transparent 0 10%,#83b7a51b 10.3% 10.8%,transparent 11.1% 20%),
+  linear-gradient(180deg,#172426,#0a1013 72%,#070a0d);
+}
+#nullWorld .null-scene-security .null-scene-grid:before{
+ left:8%;right:8%;height:27%;top:9%;
+ border:2px solid #64847a;
+ background:
+  repeating-linear-gradient(90deg,#071012 0 23%,#8cb6a533 23.5% 24.5%,#111e20 25% 48%),
+  repeating-linear-gradient(0deg,transparent 0 45%,#b1d1c522 46% 48%,transparent 49%),
+  linear-gradient(180deg,#31514b,#0a1114);
+ box-shadow:0 0 22px #6cb09a22,0 12px 28px #000d,inset 0 0 25px #000;
+}
+#nullWorld .null-scene-service{
+ background-image:
+  repeating-linear-gradient(90deg,transparent 0 8%,#a44e3d22 8.3% 9.2%,transparent 9.5% 18%),
+  radial-gradient(ellipse at 50% 45%,#75352d55,transparent 46%),
+  linear-gradient(180deg,#241715,#0d0c0e 70%,#08090b);
+}
+#nullWorld .null-scene-service .null-scene-grid:before{
+ left:13%;right:13%;height:12%;top:13%;
+ border:2px solid #8e5147;
+ background:repeating-linear-gradient(90deg,#1a1515 0 14%,#a24c3d55 14.5% 16%,#100e10 16.5% 29%);
+ box-shadow:0 12px 28px #000d,0 0 25px #ad40302b;
+}
+#nullWorld .null-scene-mirror .null-scene-grid:before{
+ left:12%;right:12%;height:35%;top:7%;
+ border:2px solid #8396a2;
+ background:
+  linear-gradient(180deg,#a9c2d12b,transparent 58%),
+  repeating-linear-gradient(90deg,#101820 0 22%,#b4c9d22b 22.5% 23.5%,#111820 24% 46%);
+ box-shadow:0 0 25px #a5c6dc22,0 12px 30px #000d;
+}
+#nullWorld .null-scene-archive{
+ background-image:
+  radial-gradient(ellipse at 50% 42%,#986b5733,transparent 42%),
+  repeating-linear-gradient(90deg,#0c0d11 0 8%,#554039 8.5% 9.5%,#171419 10% 18%),
+  linear-gradient(180deg,#1b171a,#090a0e);
+}
+#nullWorld .null-scene-archive .null-scene-grid:before{
+ left:6%;right:6%;height:34%;top:7%;
+ border:1px solid #a17c6c;
+ background:
+  repeating-linear-gradient(90deg,#211a1b 0 17%,#9a6d5b55 17.5% 18.5%,#100f13 19% 36%),
+  repeating-linear-gradient(0deg,transparent 0 30%,#c29a7b22 31% 33%,transparent 34%),
+  linear-gradient(180deg,#50352f,#100f13);
+ box-shadow:0 0 25px #a24a3b22,0 12px 30px #000d;
+}
+#nullWorld .null-scene:not(.null-scene-mirror):after{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:linear-gradient(115deg,transparent 20%,#f5d6aa08 42%,transparent 60%);
+ animation:nullLightDrift 12s ease-in-out infinite alternate;
+}
+@keyframes nullPlayerBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes nullLightDrift{from{opacity:.35;transform:translateX(-2%)}to{opacity:.9;transform:translateX(2%)}}
+@media(max-width:760px){
+ #nullWorld .null-scene-grid{inset:3%}
+ #nullWorld .null-scene-grid:before{height:18%;top:6%}
+ #nullWorld .null-scene-grid:after{height:22%}
+ #nullWorld .null-scene-threshold .null-scene-grid:before{height:42%;top:20%}
+ #nullWorld .null-scene-security .null-scene-grid:before{height:24%}
+ #nullWorld .null-scene-mirror .null-scene-grid:before{height:28%}
+}
+@media(prefers-reduced-motion:reduce){
+ #nullWorld .null-scene:not(.null-scene-mirror):after,#nullWorld .null-player span{animation:none!important}
+}
