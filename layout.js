@@ -22,6 +22,7 @@
   const rageIndex = findIndex("rageRoom");
   const cosmicIndex = findIndex("cosmicFrontier");
   const dopamineIndex = findIndex("dopamineDistrict");
+  const nullIndex = findIndex("nullWorld");
 
   if (
     mapIndex < 0 ||
@@ -33,7 +34,8 @@
     hangoutIndex < 0 ||
     rageIndex < 0 ||
     cosmicIndex < 0 ||
-    dopamineIndex < 0
+    dopamineIndex < 0 ||
+    nullIndex < 0
   ) {
     console.error("Tambayan layout: required sections were not found.");
     return;
@@ -135,8 +137,15 @@
       id: "dopamine",
       label: "🪩 Dopamine District",
       start: dopamineIndex,
-      end: spaceIndex,
+      end: nullIndex,
       routes: ["dopamineDistrict", "dopamine"]
+    },
+    {
+      id: "null",
+      label: "◉ The Null",
+      start: nullIndex,
+      end: spaceIndex,
+      routes: ["nullWorld", "null"]
     },
     {
       id: "space",
