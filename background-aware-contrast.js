@@ -105,7 +105,17 @@
     }
   }
   function updateOne(el) {
-    if (!(el instanceof Element) || SKIP_TAGS.has(el.tagName) || el.closest(`${CHAT_SELECTOR}, #enchantedAtlasOverlay, #home .verse-map-panel, #home .hidden-entrance`)) return;
+    if (!(el instanceof Element) || SKIP_TAGS.has(el.tagName)) return;
+
+    // Remove forced inline !important colors left behind by earlier versions
+    // throughout the complete Atlas overlay and authored dark panels.
+    const authoredThemeArea = el.closest(CHAT_SELECTOR + ", #enchantedAtlasOverlay, #home .verse-map-panel, #home .hidden-entrance");
+    if (authoredThemeArea) {
+      if (el.style.getPropertyPriority("color") === "important") el.style.removeProperty("color");
+      if (el.style.getPropertyPriority("-webkit-text-fill-color") === "important") el.style.removeProperty("-webkit-text-fill-color");
+      if (el.style.getPropertyPriority("opacity") === "important") el.style.removeProperty("opacity");
+      return;
+    }
     if (el.isContentEditable || el.closest("[contenteditable='true']")) return;
     if (!hasOwnText(el)) return;
 
