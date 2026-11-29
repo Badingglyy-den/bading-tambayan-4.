@@ -15,7 +15,7 @@
   } catch (_) {}
   if (!save.player || !Number.isFinite(save.player.x) || !Number.isFinite(save.player.y)) save.player = {x:480,y:430};
   if (!Array.isArray(save.discoveries)) save.discoveries = [];
-  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory();renderFamiliars();renderRealmTrials(); }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory();renderFamiliars();renderRealmTrials();renderSecretChambers(); }
   let questJournal=null,questJournalBody=null;
 
 
@@ -361,6 +361,102 @@
     renderRealmTrialQuestion();
     realmTrialsPanel.querySelector("#atlasTrialFeedback").textContent="Correct! "+q.why+" · Chances: "+"♥ ".repeat(realmTrialRun.lives);
   }
+
+  // ATLAS SECRET CHAMBERS PHASE · five persistent, multi-stage hidden-room mysteries.
+  let secretChambersPanel=null,secretChamberRun=null;
+  const secretChamberDefs=[
+    {id:"fairywilds",realm:"The Fairywilds",name:"The Rootbound Conservatory",emoji:"🌿",tone:"A forgotten greenhouse breathes beneath the oldest tree.",relic:"Heartseed of the First Grove",stages:[
+      {title:"The Living Door",q:"The roots curl around three carvings. Which one asks the forest to awaken?",choices:["A leaf opening toward the sun","A stone with no mark","A fallen branch"],answer:0,why:"A living leaf means growth freely given."},
+      {title:"The Seed Vault",q:"A seed sleeps in darkness. What does it need first?",choices:["A crown of gold","Water and patient care","A louder spell"],answer:1,why:"The oldest magic begins with care, not force."},
+      {title:"The Grove Guardian",q:"The guardian asks what makes a forest truly alive.",choices:["The tallest tree","The rarest flower","Every living thing protecting another"],answer:2,why:"The grove survives through connection."}
+    ]},
+    {id:"moonveil",realm:"The Moonveil Kingdom",name:"The Mirrorwitch Sanctum",emoji:"🌙",tone:"A hidden chamber waits behind a moonlit reflection.",relic:"The Witchglass Diadem",stages:[
+      {title:"The Silver Reflection",q:"The mirror shows a moon with no light of its own. What gives it its glow?",choices:["The sun","A silver crown","The mirror itself"],answer:0,why:"The moon reflects light borrowed from the sun."},
+      {title:"The Cipher Cabinet",q:"A spell is written backward. What reveals its meaning?",choices:["Burn the page","Read it in the mirror","Speak any name"],answer:1,why:"The mirror reverses the script without destroying it."},
+      {title:"The Veilwitch",q:"The guardian asks what should guide magic when power is limitless.",choices:["Fear","Pride","Wisdom and restraint"],answer:2,why:"True mastery includes knowing when not to cast."}
+    ]},
+    {id:"abyssal",realm:"The Abyssal Kingdom",name:"The Drowned Bell Archive",emoji:"🫧",tone:"A bell tower lies beneath the reef, sealed by a song.",relic:"The Pearl of Tidesong",stages:[
+      {title:"The Silent Bell",q:"The bell cannot be struck. How can it be heard?",choices:["Listen to the current","Break its shell","Shout at the tower"],answer:0,why:"The current carries the bell's remembered resonance."},
+      {title:"The Coral Lock",q:"Three coral branches move with the tide. Which moment opens the lock?",choices:["At the lowest ebb","At the turning tide","Only during a storm"],answer:1,why:"The turning tide is the meeting point of two currents."},
+      {title:"The Deep Guardian",q:"What protects the ocean's oldest stories?",choices:["A wall of stone","A king's command","Those who listen and remember"],answer:2,why:"The sea keeps its stories alive through memory."}
+    ]},
+    {id:"draconic",realm:"The Draconic Dominion",name:"The Ashen Wyrm Vault",emoji:"🔥",tone:"A sealed vault glows beneath the citadel's oldest forge.",relic:"The Ember Crown Scale",stages:[
+      {title:"The Forge Sigil",q:"The forge burns cold. Which flame can wake it?",choices:["A flame carried with purpose","A random spark","A storm cloud"],answer:0,why:"The forge answers to intent, not destruction."},
+      {title:"The Wyrm's Oath",q:"A dragon guards its treasure but offers a riddle. What earns its trust?",choices:["Taking the treasure","Keeping a promise","Winning a race"],answer:1,why:"A dragon's oath is worth more than gold."},
+      {title:"The Elder Wyrm",q:"What is the strongest fire?",choices:["The hottest flame","The longest flame","The flame that warms without consuming"],answer:2,why:"Power is greatest when it can protect."}
+    ]},
+    {id:"celestial",realm:"The Celestial Expanse",name:"The Observatory Beyond Time",emoji:"🌌",tone:"A star door opens to an observatory outside the constellations.",relic:"The Chronostar Astrolabe",stages:[
+      {title:"The Star Map",q:"A constellation disappears from the sky. Where can it still be found?",choices:["In the memory of its watchers","Under the ocean","Inside a mountain"],answer:0,why:"Stories keep a constellation alive even when it is unseen."},
+      {title:"The Clockwork Orbit",q:"Two planets circle at different speeds. What keeps their paths in harmony?",choices:["Perfect stillness","Gravity and balance","A fixed star chain"],answer:1,why:"Their motion is held in balance by gravity."},
+      {title:"The Cosmic Warden",q:"The final guardian asks what gives a journey meaning.",choices:["Reaching the end first","Collecting every treasure","What we learn and who we help along the way"],answer:2,why:"The Atlas remembers the kindness and wonder carried between worlds."}
+    ]}
+  ];
+  function secretChamberSave(){if(!save.secretChambers||typeof save.secretChambers!=="object")save.secretChambers={};return save.secretChambers;}
+  function secretChamberReady(d){
+    const trial=realmTrialDefs.find(x=>x.id===d.id),realm=save[d.id]||{},found=(realm.discoveries||[]).filter(x=>x.startsWith(trial?trial.prefix:"")).length;
+    return found>=5&&!!(save.realmTrials&&save.realmTrials[d.id]);
+  }
+  function buildSecretChambers(){
+    if(secretChambersPanel)return;
+    secretChambersPanel=document.createElement("section");secretChambersPanel.className="atlas-secret-chambers";
+    secretChambersPanel.innerHTML='<div class="atlas-secret-head"><div><span class="atlas-kicker">HIDDEN PATHS · GUARDIAN MYSTERIES · RARE RELICS</span><h3>🗝️ The Forgotten Chambers</h3><p>Every realm has a room that was erased from its maps. Find all five realm relics and solve that realm’s trial to reveal its hidden entrance.</p></div><span class="atlas-secret-count" id="atlasSecretCount">0 / 5 revealed</span></div><div class="atlas-secret-grid" id="atlasSecretGrid"></div><div class="atlas-secret-play" id="atlasSecretPlay" hidden><div class="atlas-secret-play-head"><div><small id="atlasSecretRealm"></small><strong id="atlasSecretTitle"></strong></div><button type="button" class="atlas-secondary" id="atlasSecretClose">Close ×</button></div><p id="atlasSecretStory"></p><div class="atlas-secret-stage" id="atlasSecretStage"></div><div class="atlas-secret-choices" id="atlasSecretChoices"></div><div class="atlas-secret-feedback" id="atlasSecretFeedback" aria-live="polite"></div></div>';
+    realmTrialsPanel.insertAdjacentElement("afterend",secretChambersPanel);
+    secretChambersPanel.querySelector("#atlasSecretClose").addEventListener("click",()=>{secretChamberRun=null;secretChambersPanel.querySelector("#atlasSecretPlay").hidden=true;});
+    renderSecretChambers();
+  }
+  function renderSecretChambers(){
+    if(!secretChambersPanel)return;
+    const done=secretChamberDefs.filter(d=>secretChamberSave()[d.id]?.complete).length;
+    secretChambersPanel.querySelector("#atlasSecretCount").textContent=done+" / 5 revealed";
+    secretChambersPanel.querySelector("#atlasSecretGrid").innerHTML=secretChamberDefs.map(d=>{
+      const ready=secretChamberReady(d),state=secretChamberSave()[d.id]||{},complete=!!state.complete;
+      return '<article class="atlas-secret-card '+(complete?"is-open":ready?"is-ready":"is-hidden")+'"><div class="atlas-secret-art">'+(complete?"✧":ready?d.emoji:"🔒")+'</div><div class="atlas-secret-copy"><strong>'+(ready||complete?d.name:"Uncharted Chamber")+'</strong><small>'+d.realm+'</small><span>'+(complete?"CHAMBER RESTORED":ready?"A SECRET DOOR HAS APPEARED": "Requires 5 relics + completed realm trial")+'</span></div><button type="button" class="atlas-secondary" data-secret-chamber="'+d.id+'" '+(!ready&&!complete?"disabled":"")+'>'+(complete?"Revisit chamber":ready?"Enter hidden room":"Not yet revealed")+'</button></article>';
+    }).join("");
+    secretChambersPanel.querySelectorAll("[data-secret-chamber]").forEach(btn=>btn.addEventListener("click",()=>openSecretChamber(btn.dataset.secretChamber)));
+  }
+  function openSecretChamber(id){
+    const d=secretChamberDefs.find(x=>x.id===id);if(!d)return;
+    if(!secretChamberReady(d)&&!secretChamberSave()[id]?.complete)return;
+    const state=secretChamberSave()[id]||(secretChamberSave()[id]={stage:0,complete:false});
+    secretChamberRun={id,stage:state.stage||0};
+    const panel=secretChambersPanel.querySelector("#atlasSecretPlay");panel.hidden=false;
+    secretChambersPanel.querySelector("#atlasSecretRealm").textContent=d.realm.toUpperCase()+" · HIDDEN AREA";
+    secretChambersPanel.querySelector("#atlasSecretTitle").textContent=d.name;
+    secretChambersPanel.querySelector("#atlasSecretStory").textContent=d.tone+" Three mechanisms stand between you and the chamber's forgotten treasure.";
+    renderSecretChamberStage();
+    panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  function renderSecretChamberStage(){
+    if(!secretChamberRun)return;
+    const d=secretChamberDefs.find(x=>x.id===secretChamberRun.id),state=secretChamberSave()[d.id],panel=secretChambersPanel;
+    if(state.complete){
+      panel.querySelector("#atlasSecretStage").innerHTML='<span class="atlas-secret-complete">✦ THE CHAMBER IS RESTORED ✦</span>';
+      panel.querySelector("#atlasSecretChoices").innerHTML="";
+      panel.querySelector("#atlasSecretFeedback").textContent="You recovered "+d.relic+". Its story has been added to your Atlas memories.";
+      return;
+    }
+    const n=secretChamberRun.stage,q=d.stages[n];
+    panel.querySelector("#atlasSecretStage").textContent="MECHANISM "+(n+1)+" OF 3 · "+q.title;
+    panel.querySelector("#atlasSecretChoices").innerHTML=q.choices.map((choice,i)=>'<button type="button" class="atlas-secret-choice" data-secret-answer="'+i+'">'+choice+'</button>').join("");
+    panel.querySelector("#atlasSecretFeedback").textContent="Choose carefully. The chamber remembers each step.";
+    panel.querySelectorAll("[data-secret-answer]").forEach(btn=>btn.addEventListener("click",()=>answerSecretChamber(Number(btn.dataset.secretAnswer))));
+  }
+  function answerSecretChamber(answer){
+    if(!secretChamberRun)return;
+    const d=secretChamberDefs.find(x=>x.id===secretChamberRun.id),state=secretChamberSave()[d.id],q=d.stages[secretChamberRun.stage],feedback=secretChambersPanel.querySelector("#atlasSecretFeedback");
+    if(answer!==q.answer){feedback.textContent="The mechanism settles but does not open. "+q.why+" Try another symbol.";return;}
+    feedback.textContent="✧ The mechanism responds. "+q.why;
+    secretChamberRun.stage++;state.stage=secretChamberRun.stage;
+    if(secretChamberRun.stage>=d.stages.length){
+      state.complete=true;state.stage=3;save.secretRewards=save.secretRewards||[];if(!save.secretRewards.includes(d.id))save.secretRewards.push(d.id);
+      const familiar=activeFamiliarData();if(familiar)grantFamiliarBond(familiar.id,4,"Hidden chamber restored! +4 Bond XP.");
+      persist();renderSecretChambers();renderSecretChamberStage();
+    }else{
+      persist();window.setTimeout(()=>{if(secretChamberRun&&secretChamberRun.id===d.id)renderSecretChamberStage();},900);
+    }
+  }
+  buildSecretChambers();
+
   buildRealmTrials();
   function travelerName() {
     const profile = document.getElementById("profileHeroName");
