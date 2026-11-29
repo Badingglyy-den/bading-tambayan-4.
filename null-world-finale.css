@@ -12,16 +12,20 @@
   transition:box-shadow .8s ease;
 }
 #nullWorld .null-scene-chamber .null-environment-chamber .env-core-light{
-  opacity:calc(.35 + var(--finale-intensity)*.65);
-  filter:blur(calc(7px + var(--finale-intensity)*10px));
-  transform:scale(calc(1 + var(--finale-intensity)*.24));
+  opacity:.35;
+  filter:blur(7px);
+  transform:scale(1);
   transition:opacity .8s ease,filter .8s ease,transform .8s ease;
 }
 #nullWorld .null-scene-chamber .null-environment-chamber .env-ring{
-  animation-duration:calc(34s - var(--finale-intensity)*18s);
+  animation-duration:34s;
   transition:filter .8s ease;
   filter:drop-shadow(0 0 calc(3px + var(--finale-intensity)*12px) #d48c5b66);
 }
+#nullWorld .null-scene-chamber.null-chamber-phase-1 .null-environment-chamber .env-core-light{opacity:.55;filter:blur(9px);transform:scale(1.06)}
+#nullWorld .null-scene-chamber.null-chamber-phase-2 .null-environment-chamber .env-core-light{opacity:.75;filter:blur(12px);transform:scale(1.12)}
+#nullWorld .null-scene-chamber.null-chamber-phase-3 .null-environment-chamber .env-core-light,
+#nullWorld .null-scene-chamber.null-chamber-ended .null-environment-chamber .env-core-light{opacity:1;filter:blur(17px);transform:scale(1.24)}
 #nullWorld .null-scene-chamber.null-chamber-phase-3 .null-environment-chamber .env-ring{
   animation-direction:reverse;
 }
