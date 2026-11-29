@@ -37,6 +37,7 @@
     if(realmMode){realmMode=false;realmTarget=null;if(realmScreen)realmScreen.hidden=true;}
     if(moonMode){moonMode=false;realmTarget=null;if(moonScreen)moonScreen.hidden=true;}
     if(abyssMode){abyssMode=false;abyssTarget=null;if(abyssScreen)abyssScreen.hidden=true;}
+    if(dragonMode){dragonMode=false;dragonTarget=null;if(dragonScreen)dragonScreen.hidden=true;}
     keys.clear();
     [...hub.children].forEach(el=>{if(el!==realmScreen&&el!==moonScreen&&el!==abyssScreen)el.hidden=false;});
     overlay.hidden = true; document.body.classList.remove("atlas-open"); document.documentElement.style.overflow = "";
@@ -53,7 +54,7 @@
     if (!overlay.hidden && !hub.hidden) {
       const k = event.key.toLowerCase();
       if (["arrowup","w","arrowdown","s","arrowleft","a","arrowright","d"].includes(k)) { event.preventDefault(); keys.add(k); }
-      if (k === " " || k === "e" || k === "enter") { event.preventDefault(); if(realmMode)interactFairy();else if(moonMode)interactMoon();else if(abyssMode)interactAbyss();else interact(); }
+      if (k === " " || k === "e" || k === "enter") { event.preventDefault(); if(realmMode)interactFairy();else if(moonMode)interactMoon();else if(abyssMode)interactAbyss();else if(dragonMode)interactDragon();else interact(); }
     }
   });
   document.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
@@ -154,6 +155,7 @@
       if(realmMode){fairyTick(dt);raf=requestAnimationFrame(loop);return;}
       if(moonMode){moonTick(dt);raf=requestAnimationFrame(loop);return;}
       if(abyssMode){abyssTick(dt);raf=requestAnimationFrame(loop);return;}
+      if(dragonMode){dragonTick(dt);raf=requestAnimationFrame(loop);return;}
       let dx=0,dy=0;
       if(keys.has("arrowup")||keys.has("w")||keys.has("up"))dy--;
       if(keys.has("arrowdown")||keys.has("s")||keys.has("down"))dy++;
@@ -471,12 +473,75 @@
   function abyssTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("abyss-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("abyss-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("abyss-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("abyss-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){abyssTarget=null;abyssMove(dx,dy,dt);}else if(abyssTarget){const ax=abyssTarget.x-abyssPlayer.x,ay=abyssTarget.y-abyssPlayer.y,d=Math.hypot(ax,ay);if(d>5)abyssMove(ax/d,ay/d,dt);else abyssTarget=null;}abyssNearby=nearestAbyssPoint();abyssPrompt.textContent=abyssNearby?"✧ "+abyssNearby.name+" · Tap INTERACT":"✦ Listen for the pearl chimes";abyssScreen.querySelector("#abyssInteract").disabled=!abyssNearby;drawAbyssal();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
   let abyssNearby=null;
 
+  /* DRACONIC DOMINION · Realm 04 */
+  let dragonMode=false,dragonScreen=null,dragonCanvas=null,dragonCtx=null,dragonPrompt=null,dragonPanel=null,dragonPlayer={x:480,y:500},dragonTarget=null;
+  const dragonPoints=[
+    {id:"ember1",kind:"ember",name:"Cinderheart Ember",x:155,y:145,emoji:"🔥",detail:"A ember rune shaped like the fading flame. Its light is cool and quiet, as if it remembers a secret."},
+    {id:"ember2",kind:"ember",name:"Volcanicheart Ember",x:800,y:145,emoji:"🐲",detail:"A crescent carved into the old stone. It hums when you hold your hand above it."},
+    {id:"ember3",kind:"ember",name:"Draconic Ember",x:155,y:420,emoji:"🛡️",detail:"A dark crescent surrounded by tiny stars. The veil magic is beginning to recognize you."},
+    {id:"ember4",kind:"ember",name:"Frostfire Ember",x:805,y:420,emoji:"⚡",detail:"A rare red shimmer glows inside this rune. Even the oldest dragonkin speak of its power in whispers."},
+    {id:"ember5",kind:"ember",name:"Dragonheart Ember",x:480,y:285,emoji:"❤️‍🔥",detail:"The final ember completes the elemental sequence. Five lights now orbit your journal."},
+    {id:"bell",kind:"lore",name:"The Singing Mountain",x:300,y:180,emoji:"🗻",detail:"The bell rings only when the flame is hidden. Its sound travels through the kingdom as a warning that the veil is thinning."},
+    {id:"archive",kind:"lore",name:"The Ember Archive",x:665,y:180,emoji:"📜",detail:"Witch-librarians once stored memories here in ember thread. One page writes your name, then fades before you can read the rest."},
+    {id:"well",kind:"lore",name:"The Molten Heart",x:300,y:455,emoji:"🔥",detail:"A molten spring that reflects a sky from another hour. It is said to show the path your heart is afraid to take."},
+    {id:"flameGate",kind:"gate",name:"The Dragonheart Gate",x:480,y:85,emoji:"🐲",detail:"A towering arch of black stone and ember filigree. Five elemental embers are needed to reveal its hidden passage."}
+  ];
+  const dragonRocks=[{x:70,y:70,r:30},{x:890,y:70,r:30},{x:70,y:490,r:32},{x:890,y:490,r:32},{x:480,y:185,r:24},{x:480,y:410,r:24},{x:220,y:300,r:23},{x:740,y:300,r:23}];
+  function dragonSave(){if(!save.draconic)save.draconic={x:480,y:500,discoveries:[],awakened:false};if(!Array.isArray(save.draconic.discoveries))save.draconic.discoveries=[];return save.draconic;}
+  function buildDraconic(){
+    if(dragonScreen)return;
+    dragonScreen=document.createElement("section");dragonScreen.className="atlas-realm-screen atlas-draconic-screen";dragonScreen.hidden=true;
+    dragonScreen.innerHTML='<div class="atlas-realm-top"><button type="button" class="atlas-secondary" id="flameReturn">← Astral Sanctuary</button><div><span>REALM 04 · THE DRACONIC DOMINION</span><h2>🐲 The Draconic Kingdom</h2><p>Where ember flamelight remembers every spell.</p></div><span class="atlas-realm-progress" id="flameProgress">0 / 5 embers</span></div><div class="atlas-realm-story"><strong>The dominion beyond the fire mountains</strong><p>The ancient dragon clans sealed the Dragonheart Gate. Five elemental embers are scattered through the mountain palace grounds. Explore the silent volcanic gardens, uncover its forgotten places, and restore the flame\'s hidden sequence.</p></div><div class="atlas-realm-canvas-wrap"><canvas id="dragonCanvas" width="960" height="560" aria-label="Top-down explorable map of the Draconic Kingdom"></canvas><div class="atlas-game-prompt" id="dragonPrompt">✦ Listen for the ember chimes</div></div><div class="atlas-game-bottom"><div class="atlas-dpad" aria-label="Draconic movement controls"><button type="button" data-flame-dir="up">▲</button><div><button type="button" data-flame-dir="left">◀</button><button type="button" data-flame-dir="down">▼</button><button type="button" data-flame-dir="right">▶</button></div></div><button class="atlas-interact" id="flameInteract" type="button" disabled>✧ INTERACT</button><span class="atlas-control-hint">WASD / arrows · E to interact</span></div><div class="atlas-discovery-panel" id="dragonPanel" hidden><div><span class="atlas-panel-kicker">DRACONIC FIELD JOURNAL</span><button type="button" id="dragonPanelClose" aria-label="Close discovery">✕</button></div><h3 id="dragonPanelTitle"></h3><p id="dragonPanelText"></p><small id="dragonPanelStatus"></small></div><div class="atlas-realm-footer"><span>✦ ELEMENTAL EMBERS: <b id="flameEmberCount">0 / 5</b></span><span>YOUR PROGRESS SAVES AUTOMATICALLY</span></div>';
+    hub.appendChild(dragonScreen);dragonCanvas=dragonScreen.querySelector("#dragonCanvas");dragonCtx=dragonCanvas.getContext("2d");
+    dragonPrompt=dragonScreen.querySelector("#dragonPrompt");dragonPanel=dragonScreen.querySelector("#dragonPanel");
+    dragonScreen.querySelector("#flameReturn").addEventListener("click",closeDraconic);
+    dragonScreen.querySelector("#dragonPanelClose").addEventListener("click",()=>dragonPanel.hidden=true);
+    dragonScreen.querySelector("#flameInteract").addEventListener("click",interactDragon);
+    dragonScreen.querySelectorAll("[data-flame-dir]").forEach(btn=>{const dir=btn.dataset.flameDir,down=e=>{e.preventDefault();keys.add("flame-"+dir);},up=e=>{e.preventDefault();keys.delete("flame-"+dir);};btn.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(t=>btn.addEventListener(t,up));});
+    dragonCanvas.addEventListener("pointerdown",e=>{const r=dragonCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*560/r.height;const p=dragonPoints.filter(q=>Math.hypot(q.x-x,q.y-y)<50).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(p){dragonPlayer.x=p.x;dragonPlayer.y=Math.min(520,p.y+48);dragonTarget=null;interactDragon();}else dragonTarget={x,y};});
+  }
+  function openDraconic(){
+    buildDraconic();const p=dragonSave();dragonPlayer={x:Math.max(28,Math.min(932,p.x||480)),y:Math.max(30,Math.min(530,p.y||500))};
+    [...hub.children].forEach(el=>{if(el!==dragonScreen)el.hidden=true;});dragonScreen.hidden=false;dragonMode=true;dragonTarget=null;dragonPanel.hidden=true;updateDragonProgress();drawDraconic();
+  }
+  function closeDraconic(){dragonMode=false;dragonTarget=null;keys.clear();if(dragonScreen)dragonScreen.hidden=true;[...hub.children].forEach(el=>{if(el!==dragonScreen)el.hidden=false;});save.lastScreen="sanctuary";persist();}
+  function updateDragonProgress(){const p=dragonSave(),n=p.discoveries.filter(id=>id.startsWith("ember")).length;const a=dragonScreen.querySelector("#flameProgress"),b=dragonScreen.querySelector("#flameEmberCount");if(a)a.textContent=n+" / 5 embers";if(b)b.textContent=n+" / 5";const g=dragonPoints.find(x=>x.id==="flameGate");if(g)g.detail=n===5?"All five elemental embers resonate together. The ember arch unfolds, revealing a staircase beneath the kingdom.":"The Dragonheart Gate remains embered. Gather all five elemental embers to reveal the hidden stair."; }
+  function dragonBlocked(x,y){if(x<24||x>936||y<24||y>536)return true;if(dragonRocks.some(p=>Math.hypot(x-p.x,y-p.y)<p.r*.8))return true;if(x>390&&x<570&&y>125&&y<220)return true;if(x>575&&x<755&&y>245&&y<355)return true;return false;}
+  function dragonMove(dx,dy,dt){const speed=2.5*dt/16,nx=dragonPlayer.x+dx*speed,ny=dragonPlayer.y+dy*speed;if(!dragonBlocked(nx,dragonPlayer.y))dragonPlayer.x=nx;if(!dragonBlocked(dragonPlayer.x,ny))dragonPlayer.y=ny;const p=dragonSave();p.x=Math.round(dragonPlayer.x);p.y=Math.round(dragonPlayer.y);}
+  function nearestDragonPoint(){let best=null,distance=68;dragonPoints.forEach(p=>{const d=Math.hypot(p.x-dragonPlayer.x,p.y-dragonPlayer.y);if(d<distance){best=p;distance=d;}});return best;}
+  function interactDragon(){const p=nearestDragonPoint();if(!p){dragonPrompt.textContent="✦ Move closer to an mountain landmark";return;}const s=dragonSave(),already=s.discoveries.includes(p.id);if((p.kind==="ember"||p.kind==="lore")&&!already)s.discoveries.push(p.id);if(p.kind==="gate"&&s.discoveries.filter(id=>id.startsWith("ember")).length===5)s.awakened=true;updateDragonProgress();persist();dragonScreen.querySelector("#dragonPanelTitle").textContent=p.emoji+" "+p.name;dragonScreen.querySelector("#dragonPanelText").textContent=p.detail;dragonScreen.querySelector("#dragonPanelStatus").textContent=p.kind==="ember"?(already?"✧ This ember is already recorded":"✦ OCEAN PEARL RECORDED · "+s.discoveries.filter(id=>id.startsWith("ember")).length+"/5"):p.kind==="gate"?(s.awakened?"✦ THE TIDAL GATE HAS AWAKENED":"✧ GATE SEALED · "+(5-s.discoveries.filter(id=>id.startsWith("ember")).length)+" embers remain"):(already?"✧ Already written in your field journal":"✦ NEW FIELD JOURNAL ENTRY");dragonPanel.hidden=false;drawDraconic();}
+  function drawDraconic(){
+    if(!dragonCtx)return;const c=dragonCtx,t=performance.now()/1000;
+    const sky=c.createLinearGradient(0,0,0,560);sky.addColorStop(0,"#21172b");sky.addColorStop(.5,"#713b35");sky.addColorStop(1,"#211c28");c.fillStyle=sky;c.fillRect(0,0,960,560);
+    const glow=c.createRadialGradient(480,320,8,480,320,390);glow.addColorStop(0,"rgba(255,151,68,.35)");glow.addColorStop(1,"rgba(255,90,40,0)");c.fillStyle=glow;c.fillRect(0,0,960,560);
+    for(let i=0;i<10;i++){const x=i*112+Math.sin(t*.22+i)*18;c.fillStyle="rgba(255,173,100,.12)";c.beginPath();c.moveTo(x,0);c.lineTo(x+70,0);c.lineTo(x+20,330);c.lineTo(x-40,330);c.fill();}
+    c.fillStyle="#201c29";c.beginPath();c.moveTo(0,250);c.lineTo(130,95);c.lineTo(215,205);c.lineTo(330,65);c.lineTo(450,220);c.lineTo(575,72);c.lineTo(700,210);c.lineTo(825,88);c.lineTo(960,250);c.lineTo(960,560);c.lineTo(0,560);c.fill();
+    c.fillStyle="#3c3035";c.beginPath();c.moveTo(0,450);c.quadraticCurveTo(220,380,420,470);c.quadraticCurveTo(690,520,960,420);c.lineTo(960,560);c.lineTo(0,560);c.fill();
+    c.strokeStyle="rgba(255,151,82,.38)";c.lineWidth=42;c.lineCap="round";c.beginPath();c.moveTo(480,560);c.bezierCurveTo(400,450,560,390,480,300);c.bezierCurveTo(390,235,300,300,300,180);c.moveTo(480,300);c.bezierCurveTo(600,250,690,320,665,180);c.stroke();
+    c.strokeStyle="rgba(255,207,143,.42)";c.lineWidth=3;c.setLineDash([8,12]);c.stroke();c.setLineDash([]);
+    // Dragon citadel and horned towers.
+    c.save();c.shadowColor="#ff874c";c.shadowBlur=30;c.fillStyle="#30232e";c.beginPath();c.moveTo(355,190);c.lineTo(375,105);c.lineTo(410,145);c.lineTo(430,65);c.lineTo(465,145);c.lineTo(500,45);c.lineTo(535,145);c.lineTo(570,75);c.lineTo(600,190);c.closePath();c.fill();c.restore();
+    for(let i=0;i<5;i++){const x=390+i*45;c.fillStyle="#e67b4d";c.fillRect(x,155,13,34);c.fillStyle="#ffce8c";c.fillRect(x+4,163,4,17);}
+    // Molten pools and glowing lava seams.
+    for(let i=0;i<5;i++){const x=130+i*175,y=390+(i%2)*54;const g=c.createRadialGradient(x,y,2,x,y,45);g.addColorStop(0,"#fff0a2");g.addColorStop(.35,"#ff9a45");g.addColorStop(1,"rgba(132,38,35,0)");c.fillStyle=g;c.beginPath();c.ellipse(x,y,48,22,0,0,Math.PI*2);c.fill();}
+    // Obsidian boulders and ember-lit crystals.
+    dragonRocks.forEach((p,i)=>{const g=c.createLinearGradient(p.x-p.r,p.y-p.r,p.x+p.r,p.y+p.r);g.addColorStop(0,"#8c6860");g.addColorStop(.5,"#453440");g.addColorStop(1,"#211f2c");c.fillStyle=g;c.beginPath();c.moveTo(p.x-p.r,p.y+p.r*.5);c.lineTo(p.x-p.r*.6,p.y-p.r*.7);c.lineTo(p.x+p.r*.1,p.y-p.r);c.lineTo(p.x+p.r,p.y-p.r*.2);c.lineTo(p.x+p.r*.7,p.y+p.r);c.closePath();c.fill();c.fillStyle="#ffbd71";c.shadowColor="#ff763f";c.shadowBlur=15;c.beginPath();c.arc(p.x,p.y-p.r*.35,3+i%3,0,Math.PI*2);c.fill();c.shadowBlur=0;});
+    for(let i=0;i<36;i++){const x=(i*79+Math.sin(t*.5+i)*18+960)%960,y=560-((t*23+i*43)%620);c.globalAlpha=.2+.6*(.5+.5*Math.sin(t*1.6+i));c.fillStyle=i%3?"#ffb46c":"#fff0a2";c.shadowColor="#ff8c4b";c.shadowBlur=12;c.beginPath();c.arc(x,y,1.5+i%3,0,Math.PI*2);c.fill();}
+    c.globalAlpha=1;c.shadowBlur=0;
+    const progress=dragonSave();dragonPoints.forEach(p=>{if(p.kind==="ember"&&progress.discoveries.includes(p.id))return;const near=dragonNearby&&dragonNearby.id===p.id,pulse=1+Math.sin(t*2+p.x*.02)*.1;c.save();c.translate(p.x,p.y);c.scale(pulse,pulse);c.shadowColor=p.kind==="gate"?"#ffe9a7":"#ff9a53";c.shadowBlur=near?38:23;c.fillStyle=p.kind==="gate"?(progress.awakened?"#fff1bf":"#8e5148"):p.kind==="ember"?"#ffbc72":"#e6a16a";c.beginPath();c.arc(0,0,near?23:17,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle="rgba(255,236,198,.85)";c.lineWidth=2;c.beginPath();c.arc(0,0,near?28:22,0,Math.PI*2);c.stroke();c.font="22px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,0,0);c.fillStyle="#fff1d9";c.font="bold 13px sans-serif";c.fillText(p.name,0,34);c.restore();});
+    c.save();c.fillStyle="rgba(0,0,0,.42)";c.beginPath();c.ellipse(dragonPlayer.x,dragonPlayer.y+12,14,6,0,0,Math.PI*2);c.fill();c.shadowColor="#ffc17c";c.shadowBlur=26;c.fillStyle="#ffe0ad";c.beginPath();c.arc(dragonPlayer.x,dragonPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#8d493c";c.beginPath();c.arc(dragonPlayer.x,dragonPlayer.y,8,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",dragonPlayer.x,dragonPlayer.y-23);c.restore();
+    const v=c.createRadialGradient(480,280,220,480,280,620);v.addColorStop(0,"rgba(20,8,20,0)");v.addColorStop(1,"rgba(20,8,20,.5)");c.fillStyle=v;c.fillRect(0,0,960,560);
+  }
+  function dragonTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("flame-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("flame-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("flame-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("flame-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){dragonTarget=null;dragonMove(dx,dy,dt);}else if(dragonTarget){const ax=dragonTarget.x-dragonPlayer.x,ay=dragonTarget.y-dragonPlayer.y,d=Math.hypot(ax,ay);if(d>5)dragonMove(ax/d,ay/d,dt);else dragonTarget=null;}dragonNearby=nearestDragonPoint();dragonPrompt.textContent=dragonNearby?"✧ "+dragonNearby.name+" · Tap INTERACT":"✦ Listen for the ember chimes";dragonScreen.querySelector("#flameInteract").disabled=!dragonNearby;drawDraconic();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
+  let dragonNearby=null;
+
   overlay.querySelectorAll("[data-atlas-realm]").forEach(button=>{
     button.addEventListener("click",()=>{
       const realm=button.dataset.atlasRealm;
       if(realm==="fairywilds"){openFairywilds();return;}
       if(realm==="moonveil"){openMoonveil();return;}
       if(realm==="abyssal"){openAbyssal();return;}
+      if(realm==="draconic"){openDraconic();return;}
       const messages={
         fairywilds:"<strong>The Fairywilds · First realm to awaken.</strong> Its enchanted paths are waiting beyond the sanctuary gate. We will build this as the first full realm.",
         moonveil:"<strong>The Moonveil Kingdom · Ready to explore.</strong> Step through the silver gate and recover five lunar sigils.",
