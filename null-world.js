@@ -189,6 +189,18 @@
     const message = stage === 7 ? "THE FILE IS STILL OPEN" : stage === 6 ? (state.flags.ending==="refuse"?"YOU BROKE THE WRONG MIRROR":"YOU LET IT IN") : stage === 5 ? "THE EXIT IS NOT FOR YOU" : stage === 4 ? "IT KNOWS YOU SOLVED IT" : stage === 3 ? "SUBJECT OUT OF FRAME" : stage === 2 ? "MOTION DETECTED" : "UNIDENTIFIED SHAPE";
     return '<div class="null-watcher null-watcher-stage-' + stage + ' ' + positions[state.room] + '" aria-label="The Watcher is present"><span></span><i></i><b>' + message + '</b></div>';
   }
+  function environmentMarkup() {
+    const dressing = {
+      threshold: '<i class="env-door"></i><i class="env-warning"></i><i class="env-floor"></i>',
+      mall: '<i class="env-store env-store-a"></i><i class="env-store env-store-b"></i><i class="env-escalator"></i><i class="env-floor"></i>',
+      security: '<i class="env-monitor env-monitor-a"></i><i class="env-monitor env-monitor-b"></i><i class="env-console"></i><i class="env-cable"></i>',
+      service: '<i class="env-pipe env-pipe-a"></i><i class="env-pipe env-pipe-b"></i><i class="env-grate"></i><i class="env-warning"></i>',
+      mirror: '<i class="env-building env-building-a"></i><i class="env-building env-building-b"></i><i class="env-road"></i><i class="env-reflection"></i>',
+      archive: '<i class="env-shelf env-shelf-a"></i><i class="env-shelf env-shelf-b"></i><i class="env-shelf env-shelf-c"></i><i class="env-desk"></i>',
+      chamber: '<i class="env-ring env-ring-a"></i><i class="env-ring env-ring-b"></i><i class="env-platform"></i><i class="env-core-light"></i>'
+    };
+    return '<div class="null-environment null-environment-' + state.room + '" aria-hidden="true">' + (dressing[state.room] || '') + '</div>';
+  }
   function renderRoom() {
     const room=rooms[state.room] || rooms.threshold;
     $("nullRoomTitle").textContent=room.title;
@@ -198,6 +210,7 @@
     $("nullScene").className="null-scene null-scene-"+state.room;
     $("nullScene").innerHTML =
       '<div class="null-scene-grid" aria-hidden="true"></div>'+
+      environmentMarkup()+
       '<div class="null-scene-label null-label-a">CAM 0'+(state.room==="threshold"?"1":"4")+'</div>'+
       '<div class="null-scene-label null-label-b">NO SIGNAL</div>'+
       '<div class="null-player" aria-label="Your position" style="--player-x:'+state.player.x+';--player-y:'+state.player.y+'"><span></span></div>'+
