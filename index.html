@@ -432,6 +432,28 @@ body .verse-map-panel .map-location:hover{
 @media(min-width:520px){.color-reaction-board{grid-template-columns:repeat(3,minmax(0,1fr))}.color-reaction-tile{min-height:72px}}
 </style>
   <link rel="stylesheet" href="light-theme-sitewide-fix.css?v=20261129-sitewide-light2">
+
+<style id="tambayanverse-mobile-map-all-worlds-fix">
+/* Mobile map: give every destination its own row, including the newest worlds. */
+@media (max-width:600px){
+  body .verse-map-panel .map-sky{
+    height:1020px!important;
+    min-height:1020px!important;
+  }
+  body .verse-map-panel .map-destinations>a.map-location.map-arcade{top:3%!important;left:3%!important;right:auto!important;bottom:auto!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-comfort{top:3%!important;right:3%!important;left:auto!important;bottom:auto!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-cosmic{top:20%!important;left:3%!important;right:auto!important;bottom:auto!important;transform:none!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-rage{top:20%!important;right:3%!important;left:auto!important;bottom:auto!important;transform:none!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-lounge{top:39%!important;left:0!important;right:auto!important;bottom:auto!important;transform:none!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-lab{top:39%!important;right:0!important;left:auto!important;bottom:auto!important;transform:none!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-diary{top:58%!important;left:3%!important;right:auto!important;bottom:auto!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-library{top:58%!important;right:3%!important;left:auto!important;bottom:auto!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-dopamine{top:76%!important;left:3%!important;right:auto!important;bottom:auto!important;transform:none!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-null{top:76%!important;right:3%!important;left:auto!important;bottom:auto!important;transform:none!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-atlas{top:90%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:7!important;}
+}
+</style>
+
 </head>
 <body>
   <div id="authGate" class="auth-gate">
