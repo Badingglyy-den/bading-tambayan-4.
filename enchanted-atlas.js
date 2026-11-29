@@ -78,8 +78,7 @@
     const journal=hub.querySelector(".atlas-quest-journal");if(!journal)return;
     atlasInventory=document.createElement("section");atlasInventory.className="atlas-inventory";
     atlasInventory.innerHTML='<div class="atlas-inventory-head"><div><span class="atlas-kicker">TREASURES · MEMORIES · DISCOVERIES</span><h3>🎒 Traveler\'s Inventory</h3><p>Your collection grows with every step across the Atlas.</p></div><button type="button" class="atlas-secondary" id="atlasInventoryToggle" aria-expanded="false">Open inventory ✧</button></div><div class="atlas-inventory-body" id="atlasInventoryBody" hidden><div class="atlas-inventory-summary"><strong id="atlasInventoryCount">0 / 47 discovered</strong><span id="atlasInventoryRelics">0 relics · 0 lore entries</span></div><div class="atlas-inventory-filters" role="group" aria-label="Filter inventory"><button type="button" data-inv-filter="all" class="is-active">All</button><button type="button" data-inv-filter="relic">Relics</button><button type="button" data-inv-filter="lore">Lore</button><button type="button" data-inv-filter="landmark">Sanctuary</button></div><div class="atlas-inventory-grid" id="atlasInventoryGrid"></div><div class="atlas-inventory-detail" id="atlasInventoryDetail" aria-live="polite">✦ Select a discovered item to read its story.</div><p class="atlas-inventory-note">Undiscovered entries remain hidden until you find them. Your collection updates automatically as you explore.</p></div>';
-    journal.insertAdjacentElement("afterend",atlasInventoryBody?atlasInventory:null);
-    if(!atlasInventory.isConnected)journal.insertAdjacentElement("afterend",atlasInventory);
+    journal.insertAdjacentElement("afterend",atlasInventory);
     atlasInventoryBody=atlasInventory.querySelector("#atlasInventoryBody");
     atlasInventory.querySelector("#atlasInventoryToggle").addEventListener("click",()=>{
       const open=atlasInventoryBody.hidden;atlasInventoryBody.hidden=!open;
