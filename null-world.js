@@ -6,7 +6,7 @@
 
   const SAVE_KEY = "bt_null_world_v1";
   const fresh = () => ({
-    version: 1, room: "threshold", items: [], inspected: [], opened: [],
+    version: 1, room: "threshold", items: [], inspected: [], opened: [], discoveries: [],
     clues: [], difficultyMode: "medium", hintUses: 0, hintCounts: {}, cleanRunEligible: true, flags: { mallUnlocked: false, securityUnlocked: false, watcherSeen: false, watcherAlerted: false, selectedFeed: "", selectedFrequency: 0, surveillanceSolved: false, audioSolved: false, serviceUnlocked: false, panelSolved: false, panelAttempts: 0, caseSolved: false, clockSolved: false, mirrorUnlocked: false, ending: "", archiveUnlocked: false, finalEnding: "", chamberUnlocked: false, chamberSolved: false },
     player: { x: 2, y: 3 }, started: false
   });
@@ -201,6 +201,27 @@
     };
     return '<div class="null-environment null-environment-' + state.room + '" aria-hidden="true">' + (dressing[state.room] || '') + '</div>';
   }
+  const mallDiscoveries = [
+    {id:"escalator-shadow",x:6,y:0,icon:"◌",label:"Shadow on the escalator",message:"The escalator is switched off. A shadow climbs upward anyway. When you look again, the steps are still empty.",clue:"MALL ANOMALY: A shadow climbs the stopped escalator without a body."},
+    {id:"storefront-display",x:0,y:5,icon:"✧",label:"Storefront display",requires:"security-photo",message:"A mannequin stands behind the glass. Its clothes match yours. Its head is turned toward the security camera, not toward you.",clue:"MALL ANOMALY: A storefront mannequin appears to be wearing the investigator's clothes."},
+    {id:"ceiling-camera",x:6,y:5,icon:"▧",label:"Ceiling camera",requires:"incident-log",message:"The camera housing is warm. Its tiny red light blinks three times, pauses, then once. A strip of paper is caught beneath it: YOU WERE COUNTED.",clue:"MALL ANOMALY: A hidden camera records the investigator as a visitor, despite the zero-visitor log."}
+  ];
+  function discoveryMarkup() {
+    if (state.room !== "mall") return "";
+    return mallDiscoveries.filter(item => !item.requires || state.inspected.includes(item.requires)).map(item =>
+      '<button type="button" class="null-discovery '+(state.discoveries.includes(item.id)?'is-found':'')+'" data-discovery="'+item.id+'" style="--discovery-x:'+item.x+';--discovery-y:'+item.y+'" aria-label="'+escapeHTML(item.label)+'" title="'+escapeHTML(item.label)+'"><span>'+item.icon+'</span><small>'+(state.discoveries.includes(item.id)?"RECORDED":"ANOMALY")+'</small></button>'
+    ).join("");
+  }
+  function discoverMallAnomaly(id) {
+    const item = mallDiscoveries.find(entry => entry.id === id);
+    if (!item || state.room !== "mall") return;
+    if (item.requires && !state.inspected.includes(item.requires)) { notify("The detail is still out of focus."); return; }
+    if (state.discoveries.includes(id)) { notify("Already recorded: "+item.label+"."); return; }
+    state.discoveries.push(id);
+    if (item.clue && !state.clues.includes(item.clue)) state.clues.push(item.clue);
+    save(); renderRoom(); sceneEffect("null-effect-alert");
+    notify("HIDDEN ANOMALY RECORDED · "+item.label.toUpperCase());
+  }
   function renderRoom() {
     const room=rooms[state.room] || rooms.threshold;
     $("nullRoomTitle").textContent=room.title;
@@ -211,6 +232,7 @@
     $("nullScene").innerHTML =
       '<div class="null-scene-grid" aria-hidden="true"></div>'+
       environmentMarkup()+
+      discoveryMarkup()+
       '<div class="null-scene-label null-label-a">CAM 0'+(state.room==="threshold"?"1":"4")+'</div>'+
       '<div class="null-scene-label null-label-b">NO SIGNAL</div>'+
       '<div class="null-player" aria-label="Your position" style="--player-x:'+state.player.x+';--player-y:'+state.player.y+'"><span></span></div>'+
@@ -300,6 +322,7 @@
     if(event.target.closest("#nullHintButton")){showHint();return;}
     const difficulty=event.target.closest("[data-null-difficulty]"); if(difficulty){state.difficultyMode=difficulty.dataset.nullDifficulty==="nightmare"?"nightmare":"medium";save();renderStatus();notify(state.difficultyMode==="nightmare"?"NIGHTMARE MODE SELECTED · ONE HINT ONLY":"MEDIUM MODE SELECTED · HARD MODE UNLOCKS AS YOU PROGRESS");return;}
     const obj=event.target.closest("[data-object]"); if(obj){inspect(obj.dataset.object);return;}
+    const discovery=event.target.closest("[data-discovery]"); if(discovery){discoverMallAnomaly(discovery.dataset.discovery);return;}
     const exit=event.target.closest("[data-room]"); if(exit){changeRoom(exit.dataset.room);return;}
     const map=event.target.closest("[data-map-room]"); if(map){changeRoom(map.dataset.mapRoom);return;}
     if(event.target.closest("#nullScene") && !event.target.closest(".null-object,.null-exit")){movePlayer(event);return;}
