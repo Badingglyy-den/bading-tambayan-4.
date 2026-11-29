@@ -349,6 +349,7 @@
   function clearPatternDisplay(){
     patternDisplay.textContent="";
     patternDisplay.style.backgroundColor="transparent";
+    patternDisplay.style.visibility="hidden";
     patternDisplay.style.color="var(--dop-text, #fff)";
   }
   function showPatternSequence(){
@@ -367,6 +368,7 @@
       }
       const color=patternColors[pattern[n++]];
       patternDisplay.textContent=color.name;
+      patternDisplay.style.visibility="visible";
       patternDisplay.style.backgroundColor=color.hex;
       patternDisplay.style.color=color.name==="YELLOW"?"#20232b":"#fff";
       setTimeout(()=>{
