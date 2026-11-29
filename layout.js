@@ -340,7 +340,7 @@
   // rather than trying to move the overlay into a section view.
   const atlasButton = document.createElement("button");
   atlasButton.type = "button";
-  atlasButton.textContent = "✨ World 11";
+  atlasButton.textContent = "✨ The Enchanted Atlas";
   atlasButton.dataset.openEnchantedAtlas = "";
   atlasButton.setAttribute("aria-label", "Open World 11: The Enchanted Atlas");
   atlasButton.title = "The Enchanted Atlas";
