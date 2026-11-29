@@ -242,3 +242,39 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
   color:#241735!important;
   -webkit-text-fill-color:#241735!important;
 }
+
+
+/* TAMBAYAN LOUNGE — restore readable type on its midnight section backgrounds.
+   Keep the pastel welcome panel and light activity/tool cards dark-texted. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout{
+  color:#f7f2ff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout :is(h1,h2,h3,h4,p,.section-note,.eyebrow){
+  color:#f4efff!important;
+  -webkit-text-fill-color:#f4efff!important;
+  opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout > .lounge-section{
+  color:#f7f2ff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout > .lounge-section > :is(h1,h2,h3,h4,p,small,label,.eyebrow,.section-note,.garden-intro,.shared-spaces-intro-copy,.gc-intro,.game-corner-intro,.lounge-section-copy){
+  color:#f4efff!important;
+  -webkit-text-fill-color:#f4efff!important;
+  opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout > .lounge-section :is(.eyebrow,.section-note,.garden-intro,.shared-spaces-intro-copy,.gc-intro,.game-corner-intro,.lounge-section-copy,.muted,.hint,.help-text,.form-note,.form-hint){
+  color:#d9cde8!important;
+  -webkit-text-fill-color:#d9cde8!important;
+  opacity:1!important;
+}
+/* Activity cards and the pastel welcome panel are intentionally light surfaces. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout .lounge-welcome,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout .lounge-welcome *{
+  color:#30263a!important;
+  -webkit-text-fill-color:#30263a!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout .tool-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout .tool-card *{
+  color:#30263a!important;
+  -webkit-text-fill-color:#30263a!important;
+}
