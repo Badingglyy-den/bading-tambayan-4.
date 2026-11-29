@@ -62,10 +62,10 @@
       {x:100,y:68,r:28,label:"window"},{x:510,y:71,r:24,label:"clock"},{x:312,y:222,r:25,label:"cushion"},{x:555,y:236,r:24,label:"plant"},{x:320,y:324,r:24,label:"rug"}
     ]},
     { name:"The Sunny Garden", bg:"#a9d7e9", wall:"#d8edc7", floor:"#77a85f", features:[
-      {x:105,y:65,r:28,label:"sun"},{x:285,y:207,r:23,label:"flower"},{x:506,y:88,r:22,label:"birdhouse"},{x:526,y:290,r:24,label:"watering can"},{x:320,y:330,r:25,label:"path"}
+      {x:105,y:65,r:28,label:"sun"},{x:285,y:207,r:23,label:"flower"},{x:506,y:113,r:22,label:"birdhouse"},{x:526,y:290,r:24,label:"watering can"},{x:320,y:330,r:25,label:"path"}
     ]},
     { name:"The Busy Kitchen", bg:"#b9d4df", wall:"#e8edf0", floor:"#a9b6bd", features:[
-      {x:107,y:98,r:24,label:"cabinet"},{x:310,y:92,r:23,label:"clock"},{x:399,y:132,r:24,label:"fruit bowl"},{x:150,y:285,r:24,label:"stool"},{x:430,y:320,r:24,label:"tiles"}
+      {x:107,y:98,r:24,label:"cabinet"},{x:310,y:92,r:23,label:"clock"},{x:399,y:132,r:24,label:"fruit bowl"},{x:150,y:250,r:24,label:"stool"},{x:430,y:320,r:24,label:"tiles"}
     ]}
   ];
   let diffSceneIndex=0, diffStageIndex=-1, diffFound=new Set(), diffMistakes=0, diffSolved=false, diffSeconds=60, diffTimer=null;
@@ -150,12 +150,21 @@
         reward("Spot the Difference "+diffDifficulty.name+" stage cleared!");
       }
     } else if(hit<0){
-      diffMistakes++; $("differenceMistakes").textContent=diffMistakes+" / 5 mistakes";
-      if(diffMistakes>=5){diffSolved=true;stopDifferenceTimer();$("differenceResult").textContent="Too many missed taps. Start the scene again."; }
-      else $("differenceResult").textContent="Not quite—zoom in and inspect the details. "+(5-diffMistakes)+" misses left.";
+      diffMistakes++; $("differenceMistakes").textContent=diffMistakes+" / "+diffDifficulty.maxMistakes+" mistakes";
+      if(diffMistakes>=diffDifficulty.maxMistakes){diffSolved=true;stopDifferenceTimer();$("differenceResult").textContent="Challenge failed. Use Restart Stage to try this level again.";}
+      else $("differenceResult").textContent="Not quite—inspect the details more closely. "+(diffDifficulty.maxMistakes-diffMistakes)+" misses left.";
     } else $("differenceResult").textContent="You already found that one. Keep looking!";
   });
   $("differenceNext").addEventListener("click",nextDifference);
+  $("differenceRestart").addEventListener("click",()=>{
+    stopDifferenceTimer();diffFound=new Set();diffMistakes=0;diffSolved=false;diffSeconds=diffDifficulty.seconds;
+    renderDifference();
+    diffTimer=setInterval(()=>{
+      if(diffSolved)return;
+      diffSeconds=Math.max(0,diffSeconds-1);$("differenceTimer").textContent=diffSeconds+"s";
+      if(diffSeconds===0){stopDifferenceTimer();$("differenceResult").textContent="Time is up! You found "+diffFound.size+" of 5. Restart the stage or move on.";diffSolved=true;}
+    },1000);
+  });
   nextDifference();
 
   // ODD ONE OUT
