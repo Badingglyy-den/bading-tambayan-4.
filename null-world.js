@@ -7,7 +7,7 @@
   const SAVE_KEY = "bt_null_world_v1";
   const fresh = () => ({
     version: 1, room: "threshold", items: [], inspected: [], opened: [],
-    clues: [], flags: { mallUnlocked: false, securityUnlocked: false, watcherSeen: false, watcherAlerted: false },
+    clues: [], flags: { mallUnlocked: false, securityUnlocked: false, watcherSeen: false, watcherAlerted: false, selectedFeed: "", selectedFrequency: 0, surveillanceSolved: false, audioSolved: false },
     player: { x: 2, y: 3 }, started: false
   });
   const readSave = () => {
@@ -130,6 +130,7 @@
     $("nullInspectDescription").textContent=obj.detail;
     $("nullInspectClue").textContent=state.inspected.includes(id)?"Already recorded in your journal.": "Inspect carefully. Important details may be added to your case notes.";
     $("nullPuzzlePanel").hidden = obj.puzzle !== "clock" || state.flags.clockSolved;
+    const securityPanel = $("nullSecurityPanel"); if (securityPanel) { securityPanel.hidden = id !== "camera-feed"; renderSecurityPanel(); }
     $("nullCollectObject").hidden=!obj.item || state.items.includes(obj.item);
     $("nullUseObject").hidden=!obj.requires || state.flags.securityUnlocked;
     $("nullInspectDialog").hidden=false;
@@ -144,6 +145,11 @@
     }
     if(obj.clue && !state.clues.includes(obj.clue)) state.clues.push(obj.clue);
     save(); renderRoom();
+  }
+  function renderSecurityPanel() {
+    const panel=$("nullSecurityPanel"); if(!panel)return;
+    const feeds=[["02","MALL CORRIDOR","A row of dark storefronts. A trolley rolls past with no one pushing it."],["04","THRESHOLD","The elevator opens. A figure stands inside, facing the wall."],["07","SERVICE HALL","A door swings inward. The timestamp runs backward."]];
+    panel.innerHTML='<div class="null-security-heading"><span>LIVE SURVEILLANCE NETWORK</span><b>● SIGNAL ACTIVE</b></div><div class="null-feed-grid">'+feeds.map(([id,name,desc])=>'<button type="button" class="null-feed-card '+(state.flags.selectedFeed===id?'active':'')+'" data-feed="'+id+'"><span class="null-feed-screen null-feed-'+id+'"><i></i><em>CAM '+id+'</em></span><strong>'+name+'</strong><small>'+(state.flags.selectedFeed===id?desc:'Tap to inspect recording')+'</small></button>').join("")+'</div><p class="null-feed-status">'+(state.flags.surveillanceSolved?'SURVEILLANCE ANOMALY CONFIRMED · FRAME 317':state.flags.selectedFeed==='04'?'The figure is facing the wall. The clock in the corner reads 03:17.':'Three feeds are available. One contains a detail that should not exist.')+'</p><div class="null-audio-console"><div><span class="null-console-label">AUDIO SPECTRUM · TAPE 17</span><strong>FREQUENCY LOCK</strong><p>Cross-reference the time found in the mall. Tune the signal to reveal the hidden voice.</p></div><div class="null-frequency-options">'+[174,263,317,404].map(n=>'<button type="button" data-frequency="'+n+'" class="'+(state.flags.selectedFrequency===n?'active':'')+'">'+n+' <small>HZ</small></button>').join("")+'</div><button type="button" class="null-btn" data-tune-audio '+(state.flags.audioSolved?'disabled':'')+'>ANALYZE SIGNAL</button><p class="null-audio-result">'+(state.flags.audioSolved?'MESSAGE DECODED: “DO NOT LET IT SEE THE EXIT.”':state.flags.selectedFrequency?'Frequency selected. Analyze when ready.':'Signal is unstable. Choose a frequency.')+'</p></div>';
   }
   function closeInspect(){ $("nullInspectDialog").hidden=true; activeObject=null; }
   function changeRoom(id) {
@@ -179,6 +185,9 @@
       return;
     }
 
+    const feed=event.target.closest("[data-feed]"); if(feed){state.flags.selectedFeed=feed.dataset.feed;if(feed.dataset.feed==="04"&&!state.flags.surveillanceSolved){state.flags.surveillanceSolved=true;const c="Camera 04 shows the Threshold at 03:17. The figure is inside the elevator.";if(!state.clues.includes(c))state.clues.push(c);notify("Camera 04: the timestamp matches the stopped clock.");}save();renderSecurityPanel();return;}
+    const frequency=event.target.closest("[data-frequency]"); if(frequency){state.flags.selectedFrequency=Number(frequency.dataset.frequency);renderSecurityPanel();return;}
+    if(event.target.closest("[data-tune-audio]")){if(!state.flags.clockSolved){notify("The signal needs the corrected 03:17 clock reference.");return;}if(state.flags.selectedFeed!=="04"){notify("Cross-reference the Threshold recording first.");return;}if(state.flags.selectedFrequency===317){state.flags.audioSolved=true;const c="Tape 17 decoded: “Do not let it see the exit.” The voice is recorded after the tape ends.";if(!state.clues.includes(c))state.clues.push(c);notify("Signal decoded. A second voice answers from the room.");save();renderSecurityPanel();}else notify("The frequency is wrong. The signal fractures into static.");return;}
     if(event.target.closest("#nullClockSubmit")){const h=Number($("nullClockHour").value),m=Number($("nullClockMinute").value);if(h===3&&m===17){state.flags.clockSolved=true;const c="The clock mechanism confirms 03:17 was manually set, not a power failure.";if(!state.clues.includes(c))state.clues.push(c);notify("The clock locks into place. Something clicks behind the wall.");save();$("nullPuzzlePanel").hidden=true;}else notify("The hands resist. Check the photograph and incident log.");return;}
     const evidenceChoice = event.target.closest("[data-evidence]"); if(evidenceChoice){const id=evidenceChoice.dataset.evidence;state.opened=state.opened.includes(id)?state.opened.filter(x=>x!==id):state.opened.concat(id);save();return;}
     if(event.target.closest("[data-check-case]")){const ids=["security-photo","wall-clock","incident-log"];if(ids.every(id=>state.opened.includes(id))){state.flags.caseSolved=true;notify("The screens go black. Then one turns back on.");const c="CASE 01 SOLVED: the mall incident was staged around a deliberate 03:17 event.";if(!state.clues.includes(c))state.clues.push(c);notify("Deduction confirmed. The incident log reveals a hidden entry.");save();}else notify("The evidence chain is incomplete. Select all three connected records.");return;}
@@ -195,6 +204,7 @@
   ROOT.addEventListener("keydown",event=>{
     if(event.key==="Escape"&&!$("nullInspectDialog").hidden)closeInspect();
   });
+  $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullSecurityPanel\" class=\"null-security-panel\" hidden></div>");
   $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullPuzzlePanel\" class=\"null-puzzle-panel\" hidden><strong>RECONSTRUCT THE CLOCK</strong><p>The photograph and stopped mechanism show the same time. Restore the hands.</p><div class=\"null-clock-inputs\"><label>HOUR<select id=\"nullClockHour\"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>MINUTE<select id=\"nullClockMinute\"><option>00</option><option>05</option><option>10</option><option>15</option><option selected>17</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option></select></label></div><button type=\"button\" class=\"null-btn\" id=\"nullClockSubmit\">Set the clock</button></div>");
   $("nullInspectDialog").hidden=true;
   $("nullGame").hidden=true;
