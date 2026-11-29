@@ -4166,6 +4166,12 @@ $("onlinePhotoInput").addEventListener("change", async event => {
 
     #btDmPanel{position:fixed;right:16px;top:82px;width:min(340px,calc(100vw - 28px));max-height:min(68vh,560px);overflow:hidden;border:1px solid #b99ae2;border-radius:19px;background:#21182f;box-shadow:0 16px 55px #08040dbb;display:flex;flex-direction:column}
     #btDmPanel[hidden],#btDmWindow[hidden]{display:none!important}
+    #btDmPanel:not([hidden]){animation:btDmPanelIn .16s ease-out both}
+    #btDmWindow:not([hidden]){animation:btDmWindowIn .18s cubic-bezier(.2,.75,.25,1) both}
+    .bt-dm-loading{margin:auto;padding:18px;color:#d8c8e8;text-align:center;font-size:13px}
+    @keyframes btDmPanelIn{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes btDmWindowIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(prefers-reduced-motion:reduce){#btDmPanel:not([hidden]),#btDmWindow:not([hidden]){animation:none}}
     .bt-dm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;background:linear-gradient(120deg,#493365,#302342);font-weight:800}
     .bt-dm-head button{border:0;background:#ffffff18;color:#fff;border-radius:9px;padding:5px 9px;font-size:18px}
     #btDmSearch{margin:10px 12px 6px;width:calc(100% - 24px);box-sizing:border-box;border:1px solid #755d8d;border-radius:11px;padding:11px;background:#171020;color:white;font:inherit}
