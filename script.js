@@ -827,9 +827,19 @@ function random(a) {
 
 let profileDraftAvatar = null;
 let profileDraftPhoto = null;
-$("profileOpen").onclick = () =>
+function openProfileEditor() {
+  profileDraftAvatar = state.profile.avatar || "💜";
+  profileDraftPhoto = state.profile.photo || "";
+  $("profileName").value = state.profile.name || "";
+  $("profileBio").value = state.profile.bio || "";
+  updateAvatarSelection(profileDraftAvatar);
+  const photoStatus = $("profilePhotoStatus");
+  if (photoStatus) photoStatus.textContent = state.profile.photo ? "A profile photo is saved to your account." : "No profile photo uploaded yet.";
+  renderEquipmentOptions();
   $("profileDialog").showModal();
-$("profileHeroEdit")?.addEventListener("click", () => $("profileDialog").showModal());
+}
+$("profileOpen").onclick = openProfileEditor;
+$("profileHeroEdit")?.addEventListener("click", openProfileEditor);
 
 $("backupOpen").onclick = () =>
   $("settingsDialog").showModal();
@@ -913,16 +923,7 @@ function updateAvatarSelection(avatar) {
   });
 }
 
-$("profileOpen").addEventListener("click", () => {
-  profileDraftAvatar = state.profile.avatar || "💜";
-  profileDraftPhoto = state.profile.photo || "";
-  $("profileName").value = state.profile.name;
-  $("profileBio").value = state.profile.bio || "";
-  updateAvatarSelection(state.profile.avatar);
-  const photoStatus = $("profilePhotoStatus");
-  if (photoStatus) photoStatus.textContent = state.profile.photo ? "A profile photo is saved to your account." : "No profile photo uploaded yet.";
-  renderEquipmentOptions();
-});
+
 
 document.addEventListener("click", event => {
   const button = event.target.closest(".avatar-choice");
