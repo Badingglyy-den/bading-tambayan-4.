@@ -200,3 +200,24 @@
 .atlas-draconic-screen .atlas-realm-footer b{color:#e9e1ff}
 @media(max-width:650px){.atlas-draconic-screen .atlas-realm-canvas-wrap{border-radius:15px}.atlas-draconic-screen .atlas-game-bottom{padding:8px 2px 2px}.atlas-draconic-screen .atlas-interact{min-height:50px}}
 @media(prefers-reduced-motion:reduce){#dragonCanvas{filter:none}}
+
+/* CELESTIAL EXPANSE · cosmic indigo, aurora glass and starlight */
+.atlas-celestial-screen{background:radial-gradient(ellipse at 16% 12%,rgba(145,139,255,.22),transparent 34%),radial-gradient(ellipse at 86% 78%,rgba(86,185,255,.15),transparent 38%),linear-gradient(155deg,rgba(16,19,57,.99),rgba(12,22,58,.99));border-color:rgba(177,195,255,.42);box-shadow:0 24px 70px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08)}
+.atlas-celestial-screen .atlas-realm-top>div>span{color:#c7c7ff}
+.atlas-celestial-screen .atlas-realm-top h2{color:#f0efff;text-shadow:0 0 25px rgba(166,173,255,.38)}
+.atlas-celestial-screen .atlas-realm-top p{color:#c8d6f7}
+.atlas-celestial-screen .atlas-realm-progress{border-color:rgba(186,199,255,.42);color:#e6e8ff;background:rgba(149,156,255,.1);box-shadow:0 0 24px rgba(139,155,255,.14)}
+.atlas-celestial-screen .atlas-realm-story{border-left-color:#b6c4ff;background:linear-gradient(110deg,rgba(164,173,255,.15),rgba(105,184,255,.045));box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.atlas-celestial-screen .atlas-realm-story strong{color:#f0edff}
+.atlas-celestial-screen .atlas-realm-story p{color:#d0dafa}
+.atlas-celestial-screen .atlas-realm-canvas-wrap{border-color:rgba(174,191,255,.5);box-shadow:0 12px 38px rgba(0,0,0,.38),inset 0 0 55px rgba(147,164,255,.16),0 0 30px rgba(117,150,255,.13)}
+#celestialCanvas{display:block;width:100%;height:auto;aspect-ratio:12/7;touch-action:pan-y;filter:saturate(1.1) contrast(1.05)}
+.atlas-celestial-screen .atlas-dpad button{border-color:rgba(190,199,255,.38);background:rgba(159,167,255,.12);box-shadow:inset 0 1px rgba(255,255,255,.14),0 5px 14px rgba(0,0,0,.22)}
+.atlas-celestial-screen .atlas-dpad button:active{background:rgba(190,190,255,.3);border-color:rgba(235,231,255,.8)}
+.atlas-celestial-screen .atlas-interact{background:linear-gradient(135deg,#f3efff,#c9d7ff 55%,#9ee9f0);border-color:#f4f0ff;box-shadow:0 8px 24px rgba(142,165,255,.28),inset 0 1px rgba(255,255,255,.7)}
+.atlas-celestial-screen .atlas-discovery-panel{border-color:rgba(184,195,255,.42);background:linear-gradient(145deg,rgba(19,22,58,.99),rgba(24,37,79,.99));box-shadow:0 16px 42px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.07)}
+.atlas-celestial-screen .atlas-discovery-panel h3{color:#f2efff;text-shadow:0 0 18px rgba(189,193,255,.28)}
+.atlas-celestial-screen .atlas-realm-footer{border-color:rgba(185,197,255,.26);color:#cbd4f2}
+.atlas-celestial-screen .atlas-realm-footer b{color:#f0edff}
+@media(max-width:650px){.atlas-celestial-screen .atlas-realm-canvas-wrap{border-radius:15px}.atlas-celestial-screen .atlas-game-bottom{padding:8px 2px 2px}.atlas-celestial-screen .atlas-interact{min-height:50px}}
+@media(prefers-reduced-motion:reduce){#celestialCanvas{filter:none}}
