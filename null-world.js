@@ -46,11 +46,22 @@
     security: {
       title:"SECURITY OFFICE", subtitle:"The first room remembers you",
       description:"The security office smells of wet paper and overheated wiring. The monitor wall is active now. One screen displays this room from an angle that should not exist.",
-      exits:[{label:"BACK TO THE MALL",room:"mall",x:5,y:2}],
+      exits:[{label:"BACK TO THE MALL",room:"mall",x:5,y:2},{label:"SERVICE CORRIDOR",room:"service",x:6,y:4}],
       objects:[
         {id:"tape-17",name:"Audio log #17",type:"RECORDING",x:1,y:1,icon:"▣",detail:"A voice whispers: 'If the photograph changes, leave the building. If the figure is facing the camera, it has already seen you.' Then three knocks. Then silence.",clue:"The Watcher is linked to photographs and surveillance."},
         {id:"visitor-register",name:"Visitor register",type:"DOCUMENT",x:3,y:1,icon:"▤",detail:"The register lists zero visitors on the night of the incident. A torn carbon copy underneath shows one additional entry: YOUR NAME — ARRIVAL TIME: NOT RECORDED.",clue:"The player appears in a record that predates their arrival."},
         {id:"camera-feed",name:"Camera feed 04",type:"ANOMALY",x:4,y:3,icon:"▥",detail:"The feed shows the Threshold. The elevator doors open. A silhouette stands inside, facing the wall. The feed timestamp is tomorrow.",clue:"The Threshold and mall surveillance are connected across time."}
+      ]
+    }
+,
+    service: {
+      title:"THE SERVICE CORRIDOR", subtitle:"STAFF ONLY · EXIT ROUTE UNKNOWN",
+      description:"A narrow maintenance passage runs behind the mall walls. The emergency lights point toward an exit, but every arrow has been turned to face you.",
+      exits:[{label:"RETURN TO SECURITY",room:"security",x:0,y:3}],
+      objects:[
+        {id:"service-panel",name:"Emergency access panel",type:"LOCK MECHANISM",x:3,y:2,icon:"▦",detail:"A four-digit access panel controls the emergency exit. Its casing is warm. Four worn marks sit beneath the keypad, and the display flickers: TIME IS THE WAY OUT.",puzzle:"service-code",clue:"The corridor's exit is locked behind a four-digit time code."},
+        {id:"evacuation-map",name:"Evacuation map",type:"DOCUMENT",x:1,y:1,icon:"▤",detail:"The map shows a route from the mall to an exit that is not present on the building directory. Someone has circled the service corridor in red.",clue:"The building has an undocumented exit route."},
+        {id:"scratched-wall",name:"Scratches in the wall",type:"ANOMALY",x:5,y:1,icon:"✕",detail:"Hundreds of shallow marks cover the paint. Most are grouped in sets of four. One message has been carved over and over: IT DOES NOT LEAVE.",clue:"Something has tried to escape this corridor many times."}
       ]
     }
   };
@@ -87,6 +98,7 @@
     return '<button type="button" class="null-object '+(found?'is-inspected':'')+(locked?' is-locked':'')+'" data-object="'+obj.id+'" style="--obj-x:'+obj.x+';--obj-y:'+obj.y+'" aria-label="Inspect '+escapeHTML(obj.name)+'"><span>'+obj.icon+'</span><small>'+escapeHTML(obj.name)+'</small>'+(found?'<i>✓</i>':'')+'</button>';
   }
   function watcherStage() {
+    if (state.flags.panelSolved) return 5;
     if (state.flags.caseSolved) return 4;
     if (state.inspected.includes("camera-feed")) return 3;
     if (state.flags.securityUnlocked) return 2;
@@ -99,9 +111,10 @@
     const positions = {
       threshold: stage >= 3 ? "null-watcher-near" : "",
       mall: stage >= 2 ? "null-watcher-mall" : "",
-      security: stage >= 3 ? "null-watcher-close" : ""
+      security: stage >= 3 ? "null-watcher-close" : "",
+      service: stage >= 5 ? "null-watcher-corridor" : ""
     };
-    const message = stage === 4 ? "IT KNOWS YOU SOLVED IT" : stage === 3 ? "SUBJECT OUT OF FRAME" : stage === 2 ? "MOTION DETECTED" : "UNIDENTIFIED SHAPE";
+    const message = stage === 5 ? "THE EXIT IS NOT FOR YOU" : stage === 4 ? "IT KNOWS YOU SOLVED IT" : stage === 3 ? "SUBJECT OUT OF FRAME" : stage === 2 ? "MOTION DETECTED" : "UNIDENTIFIED SHAPE";
     return '<div class="null-watcher null-watcher-stage-' + stage + ' ' + positions[state.room] + '" aria-label="The Watcher is present"><span></span><i></i><b>' + message + '</b></div>';
   }
   function renderRoom() {
@@ -119,7 +132,7 @@
       room.objects.map(objectMarkup).join("")+
       room.exits.map(exit=>'<button type="button" class="null-exit" data-room="'+exit.room+'" style="--exit-x:'+exit.x+';--exit-y:'+exit.y+'">'+escapeHTML(exit.label)+' <b>↗</b></button>').join("")+
       '<div class="null-scene-vignette" aria-hidden="true"></div>';
-    $("nullRoomMap").innerHTML=Object.keys(rooms).filter(id=>id!=="security" || state.flags.securityUnlocked).map(id=>'<button type="button" data-map-room="'+id+'" class="'+(state.room===id?'active':'')+'" '+(id==="security"&&!state.flags.securityUnlocked?'disabled':'')+'>'+escapeHTML(rooms[id].title)+'</button>').join("");
+    $("nullRoomMap").innerHTML=Object.keys(rooms).filter(id=>(id!=="security" || state.flags.securityUnlocked) && (id!=="service" || state.flags.serviceUnlocked)).map(id=>'<button type="button" data-map-room="'+id+'" class="'+(state.room===id?'active':'')+'" '+(id==="security"&&!state.flags.securityUnlocked?'disabled':'')+'>'+escapeHTML(rooms[id].title)+'</button>').join("");
     renderStatus();
   }
   function inspect(id) {
@@ -130,6 +143,7 @@
     $("nullInspectDescription").textContent=obj.detail;
     $("nullInspectClue").textContent=state.inspected.includes(id)?"Already recorded in your journal.": "Inspect carefully. Important details may be added to your case notes.";
     $("nullPuzzlePanel").hidden = obj.puzzle !== "clock" || state.flags.clockSolved;
+    const servicePanel=$("nullServicePanel"); if(servicePanel){servicePanel.hidden=obj.puzzle!=="service-code"||state.flags.panelSolved;renderServicePanel();}
     const securityPanel = $("nullSecurityPanel"); if (securityPanel) { securityPanel.hidden = id !== "camera-feed"; renderSecurityPanel(); }
     $("nullCollectObject").hidden=!obj.item || state.items.includes(obj.item);
     $("nullUseObject").hidden=!obj.requires || state.flags.securityUnlocked;
@@ -151,10 +165,15 @@
     const feeds=[["02","MALL CORRIDOR","A row of dark storefronts. A trolley rolls past with no one pushing it."],["04","THRESHOLD","The elevator opens. A figure stands inside, facing the wall."],["07","SERVICE HALL","A door swings inward. The timestamp runs backward."]];
     panel.innerHTML='<div class="null-security-heading"><span>LIVE SURVEILLANCE NETWORK</span><b>● SIGNAL ACTIVE</b></div><div class="null-feed-grid">'+feeds.map(([id,name,desc])=>'<button type="button" class="null-feed-card '+(state.flags.selectedFeed===id?'active':'')+'" data-feed="'+id+'"><span class="null-feed-screen null-feed-'+id+'"><i></i><em>CAM '+id+'</em></span><strong>'+name+'</strong><small>'+(state.flags.selectedFeed===id?desc:'Tap to inspect recording')+'</small></button>').join("")+'</div><p class="null-feed-status">'+(state.flags.surveillanceSolved?'SURVEILLANCE ANOMALY CONFIRMED · FRAME 317':state.flags.selectedFeed==='04'?'The figure is facing the wall. The clock in the corner reads 03:17.':'Three feeds are available. One contains a detail that should not exist.')+'</p><div class="null-audio-console"><div><span class="null-console-label">AUDIO SPECTRUM · TAPE 17</span><strong>FREQUENCY LOCK</strong><p>Cross-reference the time found in the mall. Tune the signal to reveal the hidden voice.</p></div><div class="null-frequency-options">'+[174,263,317,404].map(n=>'<button type="button" data-frequency="'+n+'" class="'+(state.flags.selectedFrequency===n?'active':'')+'">'+n+' <small>HZ</small></button>').join("")+'</div><button type="button" class="null-btn" data-tune-audio '+(state.flags.audioSolved?'disabled':'')+'>ANALYZE SIGNAL</button><p class="null-audio-result">'+(state.flags.audioSolved?'MESSAGE DECODED: “DO NOT LET IT SEE THE EXIT.”':state.flags.selectedFrequency?'Frequency selected. Analyze when ready.':'Signal is unstable. Choose a frequency.')+'</p></div>';
   }
+  function renderServicePanel() {
+    const panel=$("nullServicePanel"); if(!panel)return;
+    panel.innerHTML='<div class="null-service-lock"><span>EMERGENCY EXIT · ACCESS CONTROL</span><strong>ENTER FOUR-DIGIT TIME CODE</strong><p>The display repeats: TIME IS THE WAY OUT.</p><label for="nullServiceCode">ACCESS CODE</label><input id="nullServiceCode" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" autocomplete="off"><button type="button" class="null-btn" id="nullServiceSubmit">UNLOCK EXIT</button><small>'+(state.flags.panelAttempts>=3?'The repeated time in your evidence may be the key.':'The keypad has four digits. The corridor is listening.')+'</small></div>';
+  }
   function closeInspect(){ $("nullInspectDialog").hidden=true; activeObject=null; }
   function changeRoom(id) {
     if(!rooms[id])return;
     if(id==="security"&&!state.flags.securityUnlocked){notify("The security office is still locked.");return;}
+    if(id==="service"&&!state.flags.serviceUnlocked){notify("The service corridor remains sealed. Decode Tape 17 first.");return;}
     state.room=id; state.started=true; state.player={x:2,y:3}; save(); renderRoom();
     notify(id==="threshold"?"You return to the Threshold.":"The building shifts around you.");
     window.scrollTo({top:ROOT.offsetTop,behavior:"smooth"});
@@ -188,6 +207,7 @@
     const feed=event.target.closest("[data-feed]"); if(feed){state.flags.selectedFeed=feed.dataset.feed;if(feed.dataset.feed==="04"&&!state.flags.surveillanceSolved){state.flags.surveillanceSolved=true;const c="Camera 04 shows the Threshold at 03:17. The figure is inside the elevator.";if(!state.clues.includes(c))state.clues.push(c);notify("Camera 04: the timestamp matches the stopped clock.");}save();renderSecurityPanel();return;}
     const frequency=event.target.closest("[data-frequency]"); if(frequency){state.flags.selectedFrequency=Number(frequency.dataset.frequency);renderSecurityPanel();return;}
     if(event.target.closest("[data-tune-audio]")){if(!state.flags.clockSolved){notify("The signal needs the corrected 03:17 clock reference.");return;}if(state.flags.selectedFeed!=="04"){notify("Cross-reference the Threshold recording first.");return;}if(state.flags.selectedFrequency===317){state.flags.audioSolved=true;const c="Tape 17 decoded: “Do not let it see the exit.” The voice is recorded after the tape ends.";if(!state.clues.includes(c))state.clues.push(c);notify("Signal decoded. A second voice answers from the room.");save();renderSecurityPanel();}else notify("The frequency is wrong. The signal fractures into static.");return;}
+    if(event.target.closest("#nullServiceSubmit")){const code=($("nullServiceCode")?.value||"").replace(/\D/g,"");if(code==="0317"){state.flags.panelSolved=true;state.flags.serviceUnlocked=true;const c="CASE 02: The emergency panel accepted 0317. The exit route opens, but the corridor does not lead outside.";if(!state.clues.includes(c))state.clues.push(c);notify("ACCESS GRANTED. Something is waiting beyond the door.");save();renderServicePanel();renderRoom();}else{state.flags.panelAttempts=(state.flags.panelAttempts||0)+1;notify("ACCESS DENIED. The panel rejects the sequence.");save();renderServicePanel();}return;}
     if(event.target.closest("#nullClockSubmit")){const h=Number($("nullClockHour").value),m=Number($("nullClockMinute").value);if(h===3&&m===17){state.flags.clockSolved=true;const c="The clock mechanism confirms 03:17 was manually set, not a power failure.";if(!state.clues.includes(c))state.clues.push(c);notify("The clock locks into place. Something clicks behind the wall.");save();$("nullPuzzlePanel").hidden=true;}else notify("The hands resist. Check the photograph and incident log.");return;}
     const evidenceChoice = event.target.closest("[data-evidence]"); if(evidenceChoice){const id=evidenceChoice.dataset.evidence;state.opened=state.opened.includes(id)?state.opened.filter(x=>x!==id):state.opened.concat(id);save();return;}
     if(event.target.closest("[data-check-case]")){const ids=["security-photo","wall-clock","incident-log"];if(ids.every(id=>state.opened.includes(id))){state.flags.caseSolved=true;notify("The screens go black. Then one turns back on.");const c="CASE 01 SOLVED: the mall incident was staged around a deliberate 03:17 event.";if(!state.clues.includes(c))state.clues.push(c);notify("Deduction confirmed. The incident log reveals a hidden entry.");save();}else notify("The evidence chain is incomplete. Select all three connected records.");return;}
@@ -205,6 +225,7 @@
     if(event.key==="Escape"&&!$("nullInspectDialog").hidden)closeInspect();
   });
   $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullSecurityPanel\" class=\"null-security-panel\" hidden></div>");
+  $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullServicePanel\" class=\"null-service-panel\" hidden></div>");
   $("nullInspectDialog").insertAdjacentHTML("beforeend","<div id=\"nullPuzzlePanel\" class=\"null-puzzle-panel\" hidden><strong>RECONSTRUCT THE CLOCK</strong><p>The photograph and stopped mechanism show the same time. Restore the hands.</p><div class=\"null-clock-inputs\"><label>HOUR<select id=\"nullClockHour\"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>MINUTE<select id=\"nullClockMinute\"><option>00</option><option>05</option><option>10</option><option>15</option><option selected>17</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option></select></label></div><button type=\"button\" class=\"null-btn\" id=\"nullClockSubmit\">Set the clock</button></div>");
   $("nullInspectDialog").hidden=true;
   $("nullGame").hidden=true;
