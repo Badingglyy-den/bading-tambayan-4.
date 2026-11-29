@@ -36,8 +36,9 @@
   function closeAtlas() {
     if(realmMode){realmMode=false;realmTarget=null;if(realmScreen)realmScreen.hidden=true;}
     if(moonMode){moonMode=false;realmTarget=null;if(moonScreen)moonScreen.hidden=true;}
+    if(abyssMode){abyssMode=false;abyssTarget=null;if(abyssScreen)abyssScreen.hidden=true;}
     keys.clear();
-    [...hub.children].forEach(el=>{if(el!==realmScreen&&el!==moonScreen)el.hidden=false;});
+    [...hub.children].forEach(el=>{if(el!==realmScreen&&el!==moonScreen&&el!==abyssScreen)el.hidden=false;});
     overlay.hidden = true; document.body.classList.remove("atlas-open"); document.documentElement.style.overflow = "";
     save.lastScreen = hub.hidden ? "entrance" : "sanctuary"; persist();
   }
@@ -52,7 +53,7 @@
     if (!overlay.hidden && !hub.hidden) {
       const k = event.key.toLowerCase();
       if (["arrowup","w","arrowdown","s","arrowleft","a","arrowright","d"].includes(k)) { event.preventDefault(); keys.add(k); }
-      if (k === " " || k === "e" || k === "enter") { event.preventDefault(); if(realmMode)interactFairy();else if(moonMode)interactMoon();else interact(); }
+      if (k === " " || k === "e" || k === "enter") { event.preventDefault(); if(realmMode)interactFairy();else if(moonMode)interactMoon();else if(abyssMode)interactAbyss();else interact(); }
     }
   });
   document.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
@@ -152,6 +153,7 @@
     if(!overlay.hidden&&!hub.hidden){
       if(realmMode){fairyTick(dt);raf=requestAnimationFrame(loop);return;}
       if(moonMode){moonTick(dt);raf=requestAnimationFrame(loop);return;}
+      if(abyssMode){abyssTick(dt);raf=requestAnimationFrame(loop);return;}
       let dx=0,dy=0;
       if(keys.has("arrowup")||keys.has("w")||keys.has("up"))dy--;
       if(keys.has("arrowdown")||keys.has("s")||keys.has("down"))dy++;
@@ -336,7 +338,7 @@
     buildMoonveil();const p=moonSave();realmPlayer={x:Math.max(28,Math.min(932,p.x||480)),y:Math.max(30,Math.min(530,p.y||500))};
     [...hub.children].forEach(el=>{if(el!==moonScreen)el.hidden=true;});moonScreen.hidden=false;moonMode=true;realmTarget=null;moonPanel.hidden=true;updateMoonProgress();drawMoonveil();
   }
-  function closeMoonveil(){moonMode=false;realmTarget=null;keys.clear();if(moonScreen)moonScreen.hidden=true;[...hub.children].forEach(el=>{if(el!==moonScreen)el.hidden=false;});save.lastScreen="sanctuary";persist();}
+  function closeMoonveil(){moonMode=false;realmTarget=null;keys.clear();if(moonScreen)moonScreen.hidden=true;[...hub.children].forEach(el=>{if(el!==moonScreen&&el!==abyssScreen)el.hidden=false;});save.lastScreen="sanctuary";persist();}
   function updateMoonProgress(){const p=moonSave(),n=p.discoveries.filter(id=>id.startsWith("seal")).length;const a=moonScreen.querySelector("#moonProgress"),b=moonScreen.querySelector("#moonSigilCount");if(a)a.textContent=n+" / 5 sigils";if(b)b.textContent=n+" / 5";const g=moonPoints.find(x=>x.id==="moonGate");if(g)g.detail=n===5?"All five lunar sigils resonate together. The silver arch unfolds, revealing a staircase beneath the kingdom.":"The Moonveil Gate remains sealed. Gather all five lunar sigils to reveal the hidden stair."; }
   function moonBlocked(x,y){if(x<24||x>936||y<24||y>536)return true;if(moonPillars.some(p=>Math.hypot(x-p.x,y-p.y)<p.r*.8))return true;if(x>390&&x<570&&y>125&&y<220)return true;if(x>575&&x<755&&y>245&&y<355)return true;return false;}
   function moonMove(dx,dy,dt){const speed=2.5*dt/16,nx=realmPlayer.x+dx*speed,ny=realmPlayer.y+dy*speed;if(!moonBlocked(nx,realmPlayer.y))realmPlayer.x=nx;if(!moonBlocked(realmPlayer.x,ny))realmPlayer.y=ny;const p=moonSave();p.x=Math.round(realmPlayer.x);p.y=Math.round(realmPlayer.y);}
@@ -371,14 +373,82 @@
   function moonTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("moon-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("moon-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("moon-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("moon-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){realmTarget=null;moonMove(dx,dy,dt);}else if(realmTarget){const ax=realmTarget.x-realmPlayer.x,ay=realmTarget.y-realmPlayer.y,d=Math.hypot(ax,ay);if(d>5)moonMove(ax/d,ay/d,dt);else realmTarget=null;}moonNearby=nearestMoonPoint();moonPrompt.textContent=moonNearby?"✧ "+moonNearby.name+" · Tap INTERACT":"✦ Listen for the silver chimes";moonScreen.querySelector("#moonInteract").disabled=!moonNearby;drawMoonveil();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
   let moonNearby=null;
 
+  /* ABYSSAL KINGDOM · Realm 03 */
+  let abyssMode=false,abyssScreen=null,abyssCanvas=null,abyssCtx=null,abyssPrompt=null,abyssPanel=null,abyssPlayer={x:480,y:500},abyssTarget=null;
+  const abyssPoints=[
+    {id:"pearl1",kind:"pearl",name:"Tideglass Pearl",x:155,y:145,emoji:"🫧",detail:"A pearl rune shaped like the fading abyss. Its light is cool and quiet, as if it remembers a secret."},
+    {id:"pearl2",kind:"pearl",name:"Coralheart Pearl",x:800,y:145,emoji:"🪸",detail:"A crescent carved into the old stone. It hums when you hold your hand above it."},
+    {id:"pearl3",kind:"pearl",name:"Abyssal Pearl",x:155,y:420,emoji:"🐚",detail:"A dark crescent surrounded by tiny stars. The veil magic is beginning to recognize you."},
+    {id:"pearl4",kind:"pearl",name:"Trenchlight Pearl",x:805,y:420,emoji:"🪼",detail:"A rare red shimmer glows inside this rune. Even the oldest merfolkes speak of its power in whispers."},
+    {id:"pearl5",kind:"pearl",name:"Pearl of the Deep",x:480,y:285,emoji:"💠",detail:"The final pearl completes the ocean sequence. Five lights now orbit your journal."},
+    {id:"bell",kind:"lore",name:"The Singing Reef",x:300,y:180,emoji:"🐬",detail:"The bell rings only when the abyss is hidden. Its sound travels through the kingdom as a warning that the veil is thinning."},
+    {id:"archive",kind:"lore",name:"The Sunken Library",x:665,y:180,emoji:"📖",detail:"Witch-librarians once stored memories here in pearl thread. One page writes your name, then fades before you can read the rest."},
+    {id:"well",kind:"lore",name:"The Bioluminescent Grotto",x:300,y:455,emoji:"🫧",detail:"A still pool that reflects a sky from another hour. It is said to show the path your heart is afraid to take."},
+    {id:"abyssGate",kind:"gate",name:"The Tidal Gate",x:480,y:85,emoji:"🪸",detail:"A towering arch of black stone and pearl filigree. Five ocean pearls are needed to unpearl its hidden stair."}
+  ];
+  const abyssCoral=[{x:70,y:70,r:30},{x:890,y:70,r:30},{x:70,y:490,r:32},{x:890,y:490,r:32},{x:480,y:185,r:24},{x:480,y:410,r:24},{x:220,y:300,r:23},{x:740,y:300,r:23}];
+  function abyssSave(){if(!save.abyssal)save.abyssal={x:480,y:500,discoveries:[],awakened:false};if(!Array.isArray(save.abyssal.discoveries))save.abyssal.discoveries=[];return save.abyssal;}
+  function buildAbyssal(){
+    if(abyssScreen)return;
+    abyssScreen=document.createElement("section");abyssScreen.className="atlas-realm-screen atlas-abyssal-screen";abyssScreen.hidden=true;
+    abyssScreen.innerHTML='<div class="atlas-realm-top"><button type="button" class="atlas-secondary" id="abyssReturn">← Astral Sanctuary</button><div><span>REALM 03 · THE UNDERSEA KINGDOM</span><h2>🪸 The Abyssal Kingdom</h2><p>Where pearl abysslight remembers every spell.</p></div><span class="atlas-realm-progress" id="abyssProgress">0 / 5 pearls</span></div><div class="atlas-realm-story"><strong>The kingdom beneath the waves</strong><p>The old merfolkes have pearled the abyss gate. Five ocean pearls are scattered through the reef palace grounds. Explore the silent coral gardens, uncover its forgotten places, and restore the abyss\'s hidden sequence.</p></div><div class="atlas-realm-canvas-wrap"><canvas id="abyssCanvas" width="960" height="560" aria-label="Top-down explorable map of the Abyssal Kingdom"></canvas><div class="atlas-game-prompt" id="abyssPrompt">✦ Listen for the pearl chimes</div></div><div class="atlas-game-bottom"><div class="atlas-dpad" aria-label="Abyssal movement controls"><button type="button" data-abyss-dir="up">▲</button><div><button type="button" data-abyss-dir="left">◀</button><button type="button" data-abyss-dir="down">▼</button><button type="button" data-abyss-dir="right">▶</button></div></div><button class="atlas-interact" id="abyssInteract" type="button" disabled>✧ INTERACT</button><span class="atlas-control-hint">WASD / arrows · E to interact</span></div><div class="atlas-discovery-panel" id="abyssPanel" hidden><div><span class="atlas-panel-kicker">ABYSSAL FIELD JOURNAL</span><button type="button" id="abyssPanelClose" aria-label="Close discovery">✕</button></div><h3 id="abyssPanelTitle"></h3><p id="abyssPanelText"></p><small id="abyssPanelStatus"></small></div><div class="atlas-realm-footer"><span>✦ OCEAN PEARLS: <b id="abyssPearlCount">0 / 5</b></span><span>YOUR PROGRESS SAVES AUTOMATICALLY</span></div>';
+    hub.appendChild(abyssScreen);abyssCanvas=abyssScreen.querySelector("#abyssCanvas");abyssCtx=abyssCanvas.getContext("2d");
+    abyssPrompt=abyssScreen.querySelector("#abyssPrompt");abyssPanel=abyssScreen.querySelector("#abyssPanel");
+    abyssScreen.querySelector("#abyssReturn").addEventListener("click",closeAbyssal);
+    abyssScreen.querySelector("#abyssPanelClose").addEventListener("click",()=>abyssPanel.hidden=true);
+    abyssScreen.querySelector("#abyssInteract").addEventListener("click",interactAbyss);
+    abyssScreen.querySelectorAll("[data-abyss-dir]").forEach(btn=>{const dir=btn.dataset.abyssDir,down=e=>{e.preventDefault();keys.add("abyss-"+dir);},up=e=>{e.preventDefault();keys.delete("abyss-"+dir);};btn.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(t=>btn.addEventListener(t,up));});
+    abyssCanvas.addEventListener("pointerdown",e=>{const r=abyssCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*560/r.height;const p=abyssPoints.filter(q=>Math.hypot(q.x-x,q.y-y)<50).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(p){abyssPlayer.x=p.x;abyssPlayer.y=Math.min(520,p.y+48);abyssTarget=null;interactAbyss();}else abyssTarget={x,y};});
+  }
+  function openAbyssal(){
+    buildAbyssal();const p=abyssSave();abyssPlayer={x:Math.max(28,Math.min(932,p.x||480)),y:Math.max(30,Math.min(530,p.y||500))};
+    [...hub.children].forEach(el=>{if(el!==abyssScreen)el.hidden=true;});abyssScreen.hidden=false;abyssMode=true;abyssTarget=null;abyssPanel.hidden=true;updateAbyssProgress();drawAbyssal();
+  }
+  function closeAbyssal(){abyssMode=false;abyssTarget=null;keys.clear();if(abyssScreen)abyssScreen.hidden=true;[...hub.children].forEach(el=>{if(el!==abyssScreen)el.hidden=false;});save.lastScreen="sanctuary";persist();}
+  function updateAbyssProgress(){const p=abyssSave(),n=p.discoveries.filter(id=>id.startsWith("pearl")).length;const a=abyssScreen.querySelector("#abyssProgress"),b=abyssScreen.querySelector("#abyssSigilCount");if(a)a.textContent=n+" / 5 pearls";if(b)b.textContent=n+" / 5";const g=abyssPoints.find(x=>x.id==="abyssGate");if(g)g.detail=n===5?"All five ocean pearls resonate together. The pearl arch unfolds, revealing a staircase beneath the kingdom.":"The Tidal Gate remains pearled. Gather all five ocean pearls to reveal the hidden stair."; }
+  function abyssBlocked(x,y){if(x<24||x>936||y<24||y>536)return true;if(abyssCoral.some(p=>Math.hypot(x-p.x,y-p.y)<p.r*.8))return true;if(x>390&&x<570&&y>125&&y<220)return true;if(x>575&&x<755&&y>245&&y<355)return true;return false;}
+  function abyssMove(dx,dy,dt){const speed=2.5*dt/16,nx=abyssPlayer.x+dx*speed,ny=abyssPlayer.y+dy*speed;if(!abyssBlocked(nx,abyssPlayer.y))abyssPlayer.x=nx;if(!abyssBlocked(abyssPlayer.x,ny))abyssPlayer.y=ny;const p=abyssSave();p.x=Math.round(abyssPlayer.x);p.y=Math.round(abyssPlayer.y);}
+  function nearestAbyssPoint(){let best=null,distance=68;abyssPoints.forEach(p=>{const d=Math.hypot(p.x-abyssPlayer.x,p.y-abyssPlayer.y);if(d<distance){best=p;distance=d;}});return best;}
+  function interactAbyss(){const p=nearestAbyssPoint();if(!p){abyssPrompt.textContent="✦ Move closer to a abysslit landmark";return;}const s=abyssSave(),already=s.discoveries.includes(p.id);if((p.kind==="pearl"||p.kind==="lore")&&!already)s.discoveries.push(p.id);if(p.kind==="gate"&&s.discoveries.filter(id=>id.startsWith("pearl")).length===5)s.awakened=true;updateAbyssProgress();persist();abyssScreen.querySelector("#abyssPanelTitle").textContent=p.emoji+" "+p.name;abyssScreen.querySelector("#abyssPanelText").textContent=p.detail;abyssScreen.querySelector("#abyssPanelStatus").textContent=p.kind==="pearl"?(already?"✧ This pearl is already recorded":"✦ LUNAR SIGIL RECORDED · "+s.discoveries.filter(id=>id.startsWith("pearl")).length+"/5"):p.kind==="gate"?(s.awakened?"✦ THE MOONVEIL GATE HAS AWAKENED":"✧ GATE SEALED · "+(5-s.discoveries.filter(id=>id.startsWith("pearl")).length)+" pearls remain"):(already?"✧ Already written in your field journal":"✦ NEW FIELD JOURNAL ENTRY");abyssPanel.hidden=false;drawAbyssal();}
+  function drawAbyssal(){
+    if(!abyssCtx)return;const c=abyssCtx,t=performance.now()/1000;
+    const bg=c.createLinearGradient(0,0,960,560);bg.addColorStop(0,"#11142f");bg.addColorStop(.5,"#29254f");bg.addColorStop(1,"#111b35");c.fillStyle=bg;c.fillRect(0,0,960,560);
+    const haze=c.createRadialGradient(500,160,10,500,160,440);haze.addColorStop(0,"rgba(157,143,225,.22)");haze.addColorStop(1,"rgba(30,24,65,0)");c.fillStyle=haze;c.fillRect(0,0,960,560);
+    for(let i=0;i<180;i++){const x=(i*173)%960,y=(i*97)%560;c.globalAlpha=.25+.55*(.5+.5*Math.sin(t*1.5+i));c.fillStyle=i%5===0?"#d8caff":"#fff3d3";c.beginPath();c.arc(x,y,i%7===0?2:1,0,Math.PI*2);c.fill();}c.globalAlpha=1;
+    // Abysslit flagstones and pearl inlaid paths.
+    c.fillStyle="#343451";c.beginPath();c.moveTo(430,560);c.lineTo(430,300);c.lineTo(480,220);c.lineTo(530,300);c.lineTo(530,560);c.fill();
+    c.strokeStyle="rgba(201,195,245,.25)";c.lineWidth=2;for(let y=260;y<560;y+=38){c.beginPath();c.moveTo(432,y);c.lineTo(528,y);c.stroke();}
+    c.strokeStyle="#77739d";c.lineWidth=52;c.lineCap="round";c.beginPath();c.moveTo(480,560);c.lineTo(480,300);c.moveTo(480,300);c.lineTo(300,300);c.lineTo(300,180);c.moveTo(480,300);c.lineTo(665,300);c.lineTo(665,180);c.moveTo(480,300);c.lineTo(300,455);c.stroke();
+    c.strokeStyle="rgba(213,208,255,.35)";c.lineWidth=2;c.setLineDash([4,13]);c.stroke();c.setLineDash([]);
+    // Castle silhouette and high lancet windows.
+    c.save();c.shadowColor="rgba(177,161,255,.45)";c.shadowBlur=24;c.fillStyle="#24213e";c.fillRect(385,82,190,115);c.fillRect(405,48,38,150);c.fillRect(517,48,38,150);c.fillRect(455,25,50,172);c.restore();
+    for(let i=0;i<7;i++){const x=399+i*27;c.fillStyle=i%2?"#d5c3ff":"#b8c9f7";c.shadowColor="#b9a7ff";c.shadowBlur=12;c.beginPath();c.roundRect(x,112,9,30,5);c.fill();}c.shadowBlur=0;
+    // A vast abyss and its halo.
+    const mg=c.createRadialGradient(145,115,5,145,115,110);mg.addColorStop(0,"rgba(246,241,255,.95)");mg.addColorStop(.35,"rgba(196,190,244,.35)");mg.addColorStop(1,"rgba(174,157,235,0)");c.fillStyle=mg;c.fillRect(20,0,250,240);c.fillStyle="#e6e1f7";c.beginPath();c.arc(145,115,43,0,Math.PI*2);c.fill();c.fillStyle="#c7c0df";c.beginPath();c.arc(130,102,7,0,Math.PI*2);c.arc(161,128,5,0,Math.PI*2);c.fill();
+    // Reflecting veilwell and pearl archive pools.
+    const water=c.createRadialGradient(665,300,4,665,300,88);water.addColorStop(0,"#a9a2d5");water.addColorStop(.45,"#535b91");water.addColorStop(1,"#25294e");c.fillStyle=water;c.beginPath();c.ellipse(665,300,87,55,-.2,0,Math.PI*2);c.fill();for(let i=0;i<5;i++){c.strokeStyle="rgba(226,220,255,.42)";c.beginPath();c.ellipse(665,300,22+i*12,8+i*5,-.2,0,Math.PI*2);c.stroke();}
+    // Pillars, merfolk-lanterns and engraved circles.
+    abyssCoral.forEach((p,i)=>{const g=c.createLinearGradient(p.x-p.r,p.y-p.r,p.x+p.r,p.y+p.r);g.addColorStop(0,"#aaa4c7");g.addColorStop(.4,"#5c587c");g.addColorStop(1,"#292941");c.fillStyle=g;c.beginPath();c.ellipse(p.x,p.y,p.r,p.r*.72,0,0,Math.PI*2);c.fill();c.strokeStyle="rgba(224,216,255,.35)";c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y-3,p.r*.72,p.r*.5,0,0,Math.PI*2);c.stroke();c.fillStyle="#c8b9ff";c.shadowColor="#a99bff";c.shadowBlur=12;c.beginPath();c.arc(p.x,p.y-10,3+(i%3),0,Math.PI*2);c.fill();c.shadowBlur=0;});
+    // Sigils and lore markers.
+    const progress=abyssSave();abyssPoints.forEach(p=>{if(p.kind==="pearl"&&progress.discoveries.includes(p.id))return;const near=abyssNearby&&abyssNearby.id===p.id,pulse=1+Math.sin(t*2.2+p.x*.02)*.09;c.save();c.translate(p.x,p.y);c.scale(pulse,pulse);c.shadowColor=p.kind==="gate"?"#e4d5ff":p.kind==="pearl"?"#c8c1ff":"#b8e6ff";c.shadowBlur=near?35:21;c.fillStyle=p.kind==="gate"?(progress.awakened?"#e9d9ff":"#8177aa"):p.kind==="pearl"?"#c8c5ee":"#b6cce8";c.beginPath();c.arc(0,0,near?23:17,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=2;c.beginPath();c.arc(0,0,near?28:22,0,Math.PI*2);c.stroke();c.font="22px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,0,0);c.fillStyle="#f5efff";c.font="bold 13px sans-serif";c.shadowColor="#17152e";c.shadowBlur=5;c.fillText(p.name,0,34);c.restore();});
+    // Drifting merfolk-lights.
+    for(let i=0;i<18;i++){const x=(i*149+Math.sin(t*.6+i)*17+960)%960,y=(i*89+Math.cos(t*.8+i)*16+560)%560;c.globalAlpha=.45+.45*(.5+.5*Math.sin(t*2+i));c.fillStyle=i%2?"#d8c7ff":"#c7e6ff";c.shadowColor=c.fillStyle;c.shadowBlur=12;c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();}c.globalAlpha=1;c.shadowBlur=0;
+    c.save();c.fillStyle="rgba(4,5,20,.5)";c.beginPath();c.ellipse(abyssPlayer.x,abyssPlayer.y+11,13,6,0,0,Math.PI*2);c.fill();c.shadowColor="#e5dcff";c.shadowBlur=23;c.fillStyle="#e8e1ff";c.beginPath();c.arc(abyssPlayer.x,abyssPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#45466e";c.beginPath();c.arc(abyssPlayer.x,abyssPlayer.y,8,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.shadowColor="#17152e";c.shadowBlur=5;c.fillText("YOU",abyssPlayer.x,abyssPlayer.y-23);c.restore();
+    const v=c.createRadialGradient(480,280,220,480,280,620);v.addColorStop(0,"rgba(4,5,20,0)");v.addColorStop(1,"rgba(4,5,20,.5)");c.fillStyle=v;c.fillRect(0,0,960,560);
+  }
+  function abyssTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("abyss-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("abyss-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("abyss-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("abyss-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){abyssTarget=null;abyssMove(dx,dy,dt);}else if(abyssTarget){const ax=abyssTarget.x-abyssPlayer.x,ay=abyssTarget.y-abyssPlayer.y,d=Math.hypot(ax,ay);if(d>5)abyssMove(ax/d,ay/d,dt);else abyssTarget=null;}abyssNearby=nearestAbyssPoint();abyssPrompt.textContent=abyssNearby?"✧ "+abyssNearby.name+" · Tap INTERACT":"✦ Listen for the pearl chimes";abyssScreen.querySelector("#abyssInteract").disabled=!abyssNearby;drawAbyssal();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
+  let abyssNearby=null;
+
   overlay.querySelectorAll("[data-atlas-realm]").forEach(button=>{
     button.addEventListener("click",()=>{
       const realm=button.dataset.atlasRealm;
       if(realm==="fairywilds"){openFairywilds();return;}
       if(realm==="moonveil"){openMoonveil();return;}
+      if(realm==="abyssal"){openAbyssal();return;}
       const messages={
         fairywilds:"<strong>The Fairywilds · First realm to awaken.</strong> Its enchanted paths are waiting beyond the sanctuary gate. We will build this as the first full realm.",
         moonveil:"<strong>The Moonveil Kingdom · Ready to explore.</strong> Step through the silver gate and recover five lunar sigils.",
+        abyssal:"<strong>The Abyssal Kingdom · Ready to explore.</strong> Explore the coral gardens, collect five ocean pearls, and awaken the Tidal Gate.",
         abyssal:"<strong>The Abyssal Kingdom · Dormant.</strong> The ocean lights are visible, but the tide has not yet opened the way.",
         draconic:"<strong>The Draconic Dominion · Dormant.</strong> A distant roar echoes beyond the mountain portal.",
         celestial:"<strong>The Celestial Expanse · Dormant.</strong> The highest gate will open as the Atlas expands."
