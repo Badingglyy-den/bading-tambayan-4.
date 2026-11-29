@@ -146,6 +146,7 @@
     if(!running)return;
     const dt=lastTime?Math.min(32,time-lastTime):16;lastTime=time;
     if(!overlay.hidden&&!hub.hidden){
+      if(realmMode){fairyTick(dt);raf=requestAnimationFrame(loop);return;}
       let dx=0,dy=0;
       if(keys.has("arrowup")||keys.has("w")||keys.has("up"))dy--;
       if(keys.has("arrowdown")||keys.has("s")||keys.has("down"))dy++;
@@ -161,9 +162,133 @@
     }
     raf=requestAnimationFrame(loop);
   }
+
+  /* FAIRYWILDS · first explorable realm */
+  let realmMode=false, realmScreen=null, realmCanvas=null, realmCtx=null, realmPrompt=null, realmPanel=null, realmPlayer={x:480,y:470}, realmNearby=null, realmTarget=null;
+  const fairyPoints=[
+    {id:"petal1",kind:"petal",name:"Dewdrop Petal",x:170,y:145,emoji:"🌸",detail:"A tiny petal holds a perfect bead of morning dew. It glimmers as it joins your collection."},
+    {id:"petal2",kind:"petal",name:"Sunbeam Petal",x:760,y:145,emoji:"🌼",detail:"Warm sunlight has settled into this golden petal. It feels pleasantly warm in your hand."},
+    {id:"petal3",kind:"petal",name:"Moonlit Petal",x:165,y:390,emoji:"🪷",detail:"This pale petal only blooms beneath moonlight. A soft silver shimmer trails behind it."},
+    {id:"petal4",kind:"petal",name:"Stardust Petal",x:790,y:390,emoji:"✨",detail:"A little star seems to have fallen into the grass. You carefully gather its sparkling petal."},
+    {id:"petal5",kind:"petal",name:"Whisper Petal",x:480,y:250,emoji:"🍃",detail:"The petal whispers your name before dissolving into a gentle green glow."},
+    {id:"oak",kind:"lore",name:"The Ancient Oak",x:300,y:185,emoji:"🌳",detail:"The oldest tree in the Fairywilds. Its roots remember the first Atlas Travelers, and its branches shelter generations of tiny spirits."},
+    {id:"pond",kind:"lore",name:"Mirrorpond",x:665,y:300,emoji:"💧",detail:"The pond reflects not your face, but a possible future: a forest filled with awakened lights."},
+    {id:"mushroom",kind:"lore",name:"The Lantern Mushrooms",x:300,y:455,emoji:"🍄",detail:"These mushrooms glow when someone kind walks nearby. Their light forms a tiny trail toward the heart of the forest."},
+    {id:"gate",kind:"gate",name:"The Fairy Gate",x:480,y:85,emoji:"🧚",detail:"A delicate arch woven from living branches. Five luminous petals are needed to awaken the gateway."}
+  ];
+  const fairyTrees=[{x:70,y:65,r:47},{x:185,y:70,r:35},{x:365,y:70,r:38},{x:600,y:65,r:42},{x:790,y:65,r:42},{x:895,y:115,r:45},{x:70,y:265,r:42},{x:885,y:275,r:42},{x:80,y:485,r:48},{x:895,y:490,r:48},{x:385,y:365,r:35},{x:565,y:455,r:38}];
+  const fairyRocks=[{x:430,y:180,w:85,h:42},{x:570,y:210,w:55,h:36},{x:120,y:300,w:52,h:35},{x:825,y:300,w:52,h:35}];
+  function fairySave(){if(!save.fairywilds)save.fairywilds={x:480,y:470,discoveries:[],awakened:false};if(!Array.isArray(save.fairywilds.discoveries))save.fairywilds.discoveries=[];return save.fairywilds;}
+  function buildFairywilds(){
+    if(realmScreen)return;
+    realmScreen=document.createElement("section");realmScreen.className="atlas-realm-screen";realmScreen.hidden=true;
+    realmScreen.innerHTML='<div class="atlas-realm-top"><button type="button" class="atlas-secondary" id="fairyReturn">← Astral Sanctuary</button><div><span>REALM 01 · THE ENCHANTED FOREST</span><h2>🧚 The Fairywilds</h2><p>Where every leaf remembers a little magic.</p></div><span class="atlas-realm-progress" id="fairyProgress">0 / 5 petals</span></div><div class="atlas-realm-story"><strong>A whisper in the trees</strong><p>The forest gate has opened just enough to let you pass. Five luminous petals are scattered through the glade. Find them, meet the forest\'s quiet wonders, and awaken the Fairy Gate.</p></div><div class="atlas-realm-canvas-wrap"><canvas id="fairyCanvas" width="960" height="560" aria-label="Top-down explorable map of the Fairywilds forest"></canvas><div class="atlas-game-prompt" id="fairyPrompt">✦ Follow the fireflies</div></div><div class="atlas-game-bottom"><div class="atlas-dpad" aria-label="Fairywilds movement controls"><button type="button" data-fairy-dir="up">▲</button><div><button type="button" data-fairy-dir="left">◀</button><button type="button" data-fairy-dir="down">▼</button><button type="button" data-fairy-dir="right">▶</button></div></div><button class="atlas-interact" id="fairyInteract" type="button" disabled>✧ INTERACT</button><span class="atlas-control-hint">WASD / arrows · E to interact</span></div><div class="atlas-discovery-panel" id="fairyPanel" hidden><div><span class="atlas-panel-kicker">FAIRYWILDS FIELD JOURNAL</span><button type="button" id="fairyPanelClose" aria-label="Close discovery">✕</button></div><h3 id="fairyPanelTitle"></h3><p id="fairyPanelText"></p><small id="fairyPanelStatus"></small></div><div class="atlas-realm-footer"><span>✦ PETALS GATHERED: <b id="fairyPetalCount">0 / 5</b></span><span>YOUR PROGRESS SAVES AUTOMATICALLY</span></div>';
+    hub.appendChild(realmScreen);
+    realmCanvas=realmScreen.querySelector("#fairyCanvas");realmCtx=realmCanvas.getContext("2d");
+    realmPrompt=realmScreen.querySelector("#fairyPrompt");realmPanel=realmScreen.querySelector("#fairyPanel");
+    realmScreen.querySelector("#fairyReturn").addEventListener("click",closeFairywilds);
+    realmScreen.querySelector("#fairyPanelClose").addEventListener("click",()=>realmPanel.hidden=true);
+    realmScreen.querySelector("#fairyInteract").addEventListener("click",interactFairy);
+    realmScreen.querySelectorAll("[data-fairy-dir]").forEach(btn=>{
+      const dir=btn.dataset.fairyDir,down=e=>{e.preventDefault();keys.add("fairy-"+dir);},up=e=>{e.preventDefault();keys.delete("fairy-"+dir);};
+      btn.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(t=>btn.addEventListener(t,up));
+    });
+    realmCanvas.addEventListener("pointerdown",e=>{
+      const rect=realmCanvas.getBoundingClientRect(),x=(e.clientX-rect.left)*960/rect.width,y=(e.clientY-rect.top)*560/rect.height;
+      const p=fairyPoints.filter(q=>Math.hypot(q.x-x,q.y-y)<48).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
+      if(p){realmPlayer.x=p.x;realmPlayer.y=Math.min(520,p.y+48);realmTarget=null;interactFairy();}
+      else realmTarget={x,y};
+    });
+  }
+  function openFairywilds(){
+    buildFairywilds();const progress=fairySave();
+    realmPlayer={x:Math.max(28,Math.min(932,progress.x||480)),y:Math.max(30,Math.min(530,progress.y||470))};
+    [...hub.children].forEach(el=>{if(el!==realmScreen)el.hidden=true;});
+    realmScreen.hidden=false;realmMode=true;realmTarget=null;realmPanel.hidden=true;updateFairyProgress();drawFairywilds();
+  }
+  function closeFairywilds(){
+    realmMode=false;realmTarget=null;keys.clear();if(realmScreen)realmScreen.hidden=true;
+    [...hub.children].forEach(el=>{if(el!==realmScreen)el.hidden=false;});
+    save.lastScreen="sanctuary";persist();
+  }
+  function updateFairyProgress(){
+    const p=fairySave(),n=p.discoveries.filter(id=>id.startsWith("petal")).length;
+    const a=realmScreen.querySelector("#fairyProgress"),b=realmScreen.querySelector("#fairyPetalCount");
+    if(a)a.textContent=n+" / 5 petals";if(b)b.textContent=n+" / 5";
+    const gate=fairyPoints.find(x=>x.id==="gate");if(gate)gate.detail=n===5?"All five petals answer the gate. The living branches unfold, revealing a path deeper into the Fairywilds.":"The Fairy Gate is still sleeping. Gather all five luminous petals to wake it.";
+  }
+  function fairyBlocked(x,y){
+    if(x<24||x>936||y<24||y>536)return true;
+    if(fairyTrees.some(t=>Math.hypot(x-t.x,y-t.y)<t.r*.68))return true;
+    if(fairyRocks.some(r=>x>r.x-15&&x<r.x+r.w+15&&y>r.y-15&&y<r.y+r.h+15))return true;
+    if(x>575&&x<755&&y>255&&y<345)return true;
+    return false;
+  }
+  function fairyMove(dx,dy,dt){
+    const speed=2.5*dt/16,nx=realmPlayer.x+dx*speed,ny=realmPlayer.y+dy*speed;
+    if(!fairyBlocked(nx,realmPlayer.y))realmPlayer.x=nx;
+    if(!fairyBlocked(realmPlayer.x,ny))realmPlayer.y=ny;
+    const p=fairySave();p.x=Math.round(realmPlayer.x);p.y=Math.round(realmPlayer.y);
+  }
+  function nearestFairyPoint(){
+    let best=null,distance=66;
+    fairyPoints.forEach(p=>{const d=Math.hypot(p.x-realmPlayer.x,p.y-realmPlayer.y);if(d<distance){best=p;distance=d;}});
+    return best;
+  }
+  function interactFairy(){
+    const p=nearestFairyPoint();
+    if(!p){realmPrompt.textContent="✦ Wander closer to a glowing landmark";return;}
+    const progress=fairySave(),already=progress.discoveries.includes(p.id);
+    if(p.kind==="petal"&&!already)progress.discoveries.push(p.id);
+    if(p.kind==="lore"&&!already)progress.discoveries.push(p.id);
+    if(p.kind==="gate"&&progress.discoveries.filter(id=>id.startsWith("petal")).length===5)progress.awakened=true;
+    updateFairyProgress();persist();
+    realmScreen.querySelector("#fairyPanelTitle").textContent=p.emoji+" "+p.name;
+    realmScreen.querySelector("#fairyPanelText").textContent=p.detail;
+    realmScreen.querySelector("#fairyPanelStatus").textContent=p.kind==="petal"?(already?"✧ This petal is already in your pouch":"✦ LUMINOUS PETAL ADDED · "+progress.discoveries.filter(id=>id.startsWith("petal")).length+"/5"):p.kind==="gate"?(progress.awakened?"✦ THE FAIRY GATE HAS AWAKENED":"✧ GATE SEALED · "+(5-progress.discoveries.filter(id=>id.startsWith("petal")).length)+" petals remain"):(already?"✧ Added to your field journal":"✦ NEW FIELD JOURNAL ENTRY");
+    realmPanel.hidden=false;drawFairywilds();
+  }
+  function drawFairywilds(){
+    if(!realmCtx)return;const c=realmCtx;
+    const g=c.createLinearGradient(0,0,960,560);g.addColorStop(0,"#173e3d");g.addColorStop(.5,"#28634f");g.addColorStop(1,"#183b43");c.fillStyle=g;c.fillRect(0,0,960,560);
+    for(let i=0;i<130;i++){const x=(i*149)%960,y=(i*97)%560;c.fillStyle=i%2?"rgba(207,255,202,.15)":"rgba(255,231,159,.2)";c.beginPath();c.arc(x,y,1+(i%3),0,Math.PI*2);c.fill();}
+    c.fillStyle="rgba(116,198,147,.2)";c.beginPath();c.ellipse(480,290,390,240,0,0,Math.PI*2);c.fill();
+    c.strokeStyle="rgba(203,190,133,.42)";c.lineWidth=62;c.lineCap="round";c.beginPath();c.moveTo(480,550);c.lineTo(480,300);c.lineTo(480,110);c.moveTo(480,300);c.lineTo(300,300);c.lineTo(300,185);c.moveTo(480,300);c.lineTo(790,300);c.lineTo(790,390);c.moveTo(480,390);c.lineTo(300,455);c.stroke();
+    c.strokeStyle="rgba(240,221,162,.3)";c.lineWidth=3;c.setLineDash([8,13]);c.stroke();c.setLineDash([]);
+    c.fillStyle="rgba(79,174,186,.42)";c.beginPath();c.ellipse(665,300,96,58,-.2,0,Math.PI*2);c.fill();c.strokeStyle="rgba(174,245,231,.6)";c.lineWidth=4;c.stroke();
+    fairyRocks.forEach(r=>{c.fillStyle="#657d68";c.beginPath();c.ellipse(r.x+r.w/2,r.y+r.h/2,r.w/2,r.h/2,0,0,Math.PI*2);c.fill();});
+    fairyTrees.forEach((t,i)=>{c.fillStyle="#654f42";c.fillRect(t.x-7,t.y+5,14,t.r*.8);c.fillStyle=i%2?"#34795b":"#438c61";c.beginPath();c.arc(t.x,t.y,t.r,0,0,Math.PI*2);c.fill();c.fillStyle="rgba(182,239,168,.3)";c.beginPath();c.arc(t.x-t.r*.25,t.y-t.r*.3,t.r*.42,0,Math.PI*2);c.fill();});
+    const progress=fairySave();
+    fairyPoints.forEach(p=>{
+      const found=progress.discoveries.includes(p.id);if(found&&p.kind==="petal")return;
+      const near=realmNearby&&realmNearby.id===p.id;
+      c.save();c.shadowColor=p.kind==="gate"?"#e6c5ff":"#d9ff9c";c.shadowBlur=near?30:17;
+      c.fillStyle=p.kind==="gate"?(progress.awakened?"#e6d1ff":"#9a83b5"):p.kind==="petal"?"#f3e9b2":"#b6e9bc";
+      c.beginPath();c.arc(p.x,p.y,near?25:19,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      c.font="23px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,p.x,p.y);
+      c.fillStyle="#fff7d9";c.font="bold 14px sans-serif";c.fillText(p.name,p.x,p.y+34);c.restore();
+    });
+    c.save();c.shadowColor="#fff0ad";c.shadowBlur=24;c.fillStyle="#fff0ad";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#34533d";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,6,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("YOU",realmPlayer.x,realmPlayer.y-23);c.restore();
+  }
+  function fairyTick(dt){
+    let dx=0,dy=0;
+    if(keys.has("arrowup")||keys.has("w")||keys.has("fairy-up"))dy--;
+    if(keys.has("arrowdown")||keys.has("s")||keys.has("fairy-down"))dy++;
+    if(keys.has("arrowleft")||keys.has("a")||keys.has("fairy-left"))dx--;
+    if(keys.has("arrowright")||keys.has("d")||keys.has("fairy-right"))dx++;
+    if(dx&&dy){dx*=.707;dy*=.707;}
+    if(dx||dy){realmTarget=null;fairyMove(dx,dy,dt);}
+    else if(realmTarget){const dx2=realmTarget.x-realmPlayer.x,dy2=realmTarget.y-realmPlayer.y,d=Math.hypot(dx2,dy2);if(d>5)fairyMove(dx2/d,dy2/d,dt);else realmTarget=null;}
+    realmNearby=nearestFairyPoint();
+    realmPrompt.textContent=realmNearby?"✧ "+realmNearby.name+" · Tap INTERACT":"✦ Follow the fireflies";
+    realmScreen.querySelector("#fairyInteract").disabled=!realmNearby;
+    drawFairywilds();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();
+  }
+
   overlay.querySelectorAll("[data-atlas-realm]").forEach(button=>{
     button.addEventListener("click",()=>{
       const realm=button.dataset.atlasRealm;
+      if(realm==="fairywilds"){openFairywilds();return;}
       const messages={
         fairywilds:"<strong>The Fairywilds · First realm to awaken.</strong> Its enchanted paths are waiting beyond the sanctuary gate. We will build this as the first full realm.",
         moonveil:"<strong>The Moonveil Kingdom · Dormant.</strong> Ancient moon magic stirs behind this sealed gate.",
@@ -174,5 +299,5 @@
       notice.innerHTML=messages[realm]||"A new mystery is waiting beyond this portal.";
     });
   });
-  window.EnchantedAtlas={open:openAtlas,close:closeAtlas,getSave:()=>({...save,player:{...save.player},discoveries:[...save.discoveries]})};
+  window.EnchantedAtlas={open:openAtlas,close:closeAtlas,getSave:()=>({...save,player:{...save.player},discoveries:[...save.discoveries],fairywilds:save.fairywilds?{...save.fairywilds,discoveries:[...save.fairywilds.discoveries]}:null})};
 })();
