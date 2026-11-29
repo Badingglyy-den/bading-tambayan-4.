@@ -118,3 +118,74 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
  :is(#nullWorld,.null-world,.null-game,.null-world-screen,.null-game-screen){
   color:inherit;
 }
+
+
+/* DARK FEATURE SURFACES — preserve light-on-dark typography in the light themes.
+   These feature areas intentionally keep their own dark visual treatment. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #home > .stats-grid,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #home #mystery + .tool-grid .tool-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #home #hangout + .hangout-layout .lounge-section .tool-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-mailbox,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-wing,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .advanced-op-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-shell,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-hero,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-command,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-destinations,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-exploration,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-briefing,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-planet-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-find,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #dopamineDistrict .dopamine-hero,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #dopamineDistrict .dop-sensory-room,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #dopamineDistrict .dop-hunt-scene[data-hunt-theme="final"]{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) :is(
+  .mystery-mailbox,.mystery-wing,.advanced-op-card,#rageRoom .rage-shell,
+  #rageRoom .rage-hero,#rageRoom .rage-card,#cosmicFrontier .cosmic-command,
+  #cosmicFrontier .cosmic-destinations,#cosmicFrontier .cosmic-exploration,
+  #cosmicFrontier .cosmic-briefing,#cosmicFrontier .cosmic-planet-card,
+  #cosmicFrontier .cosmic-find,#dopamineDistrict .dopamine-hero,
+  #dopamineDistrict .dop-sensory-room,#dopamineDistrict .dop-hunt-scene[data-hunt-theme="final"]
+) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,span,strong,b,em,i,summary,figcaption,blockquote,output){
+  color:#f7f2ff!important;
+  -webkit-text-fill-color:#f7f2ff!important;
+  opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) :is(
+  .mystery-mailbox,.mystery-wing,.advanced-op-card,#rageRoom .rage-shell,
+  #rageRoom .rage-hero,#rageRoom .rage-card,#cosmicFrontier .cosmic-command,
+  #cosmicFrontier .cosmic-destinations,#cosmicFrontier .cosmic-exploration,
+  #cosmicFrontier .cosmic-briefing,#cosmicFrontier .cosmic-planet-card,
+  #cosmicFrontier .cosmic-find,#dopamineDistrict .dopamine-hero,
+  #dopamineDistrict .dop-sensory-room,#dopamineDistrict .dop-hunt-scene[data-hunt-theme="final"]
+) :is(.eyebrow,.muted,.hint,.help-text,.form-hint,.form-note,.mystery-small-note,
+  .mystery-room-index,.mystery-paper-label,.mystery-progress-line,.rage-muted,
+  .rage-status,.cosmic-briefing-foot,.cosmic-selection-status,.cosmic-footer){
+  color:#d9cde8!important;
+  -webkit-text-fill-color:#d9cde8!important;
+}
+
+/* The mystery mailbox letter and stationery are deliberately parchment-light. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-mailbox .mailbox-letter,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-mailbox .mailbox-letter *{
+  color:#403346!important;-webkit-text-fill-color:#403346!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-mailbox .mailbox-open-btn,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-mailbox .mailbox-replies button,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-wing .mystery-action-button{
+  color:#302438!important;-webkit-text-fill-color:#302438!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #dopamineDistrict .dopamine-hero :is(h2,p,strong,small){
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #dopamineDistrict .dop-sensory-room *,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-shell *{
+  color:#f7f2ff!important;-webkit-text-fill-color:#f7f2ff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-btn{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
