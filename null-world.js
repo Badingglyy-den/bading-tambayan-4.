@@ -212,7 +212,14 @@
     state.player={x,y}; save();
     const player=scene.querySelector(".null-player");
     if(player){player.style.setProperty("--player-x",x);player.style.setProperty("--player-y",y);}
-    scene.classList.add("is-moving"); clearTimeout(moveTimer); moveTimer=setTimeout(()=>scene.classList.remove("is-moving"),420);
+    const ripple=document.createElement("span");
+    ripple.className="null-step-ripple";
+    ripple.setAttribute("aria-hidden","true");
+    ripple.style.left=(event.clientX-rect.left)+"px";
+    ripple.style.top=(event.clientY-rect.top)+"px";
+    scene.appendChild(ripple);
+    ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
+    scene.classList.add("is-moving"); clearTimeout(moveTimer); moveTimer=setTimeout(()=>scene.classList.remove("is-moving"),520);
   }
   ROOT.addEventListener("click",event=>{
     const obj=event.target.closest("[data-object]"); if(obj){inspect(obj.dataset.object);return;}
