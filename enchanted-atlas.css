@@ -178,3 +178,25 @@
 .atlas-abyssal-screen .atlas-realm-footer b{color:#e9e1ff}
 @media(max-width:650px){.atlas-abyssal-screen .atlas-realm-canvas-wrap{border-radius:15px}.atlas-abyssal-screen .atlas-game-bottom{padding:8px 2px 2px}.atlas-abyssal-screen .atlas-interact{min-height:50px}}
 @media(prefers-reduced-motion:reduce){#abyssCanvas{filter:none}}
+
+
+/* DRACONIC DOMINION · silver moonlight, violet glass and gothic atmosphere */
+.atlas-draconic-screen{background:radial-gradient(ellipse at 16% 12%,rgba(255,128,65,.2),transparent 34%),radial-gradient(ellipse at 86% 78%,rgba(125,53,47,.18),transparent 38%),linear-gradient(155deg,rgba(52,30,39,.99),rgba(35,25,34,.99));border-color:rgba(255,176,116,.36);box-shadow:0 24px 70px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.07)}
+.atlas-draconic-screen .atlas-realm-top>div>span{color:#ffc18d}
+.atlas-draconic-screen .atlas-realm-top h2{color:#fff0d7;text-shadow:0 0 24px rgba(182,169,255,.28)}
+.atlas-draconic-screen .atlas-realm-top p{color:#e6b9a0}
+.atlas-draconic-screen .atlas-realm-progress{border-color:rgba(206,198,255,.36);color:#ffe2b7;background:rgba(177,164,240,.08);box-shadow:0 0 22px rgba(170,154,255,.1)}
+.atlas-draconic-screen .atlas-realm-story{border-left-color:#ff9b65;background:linear-gradient(110deg,rgba(190,180,255,.12),rgba(147,178,224,.035));box-shadow:inset 0 1px rgba(255,255,255,.05)}
+.atlas-draconic-screen .atlas-realm-story strong{color:#ffe0ad}
+.atlas-draconic-screen .atlas-realm-story p{color:#d0d1ec}
+.atlas-draconic-screen .atlas-realm-canvas-wrap{border-color:rgba(255,176,116,.42);box-shadow:0 12px 38px rgba(0,0,0,.34),inset 0 0 55px rgba(185,175,255,.13),0 0 28px rgba(152,151,230,.1)}
+#dragonCanvas{display:block;width:100%;height:auto;aspect-ratio:12/7;touch-action:pan-y;filter:saturate(1.06) contrast(1.04)}
+.atlas-draconic-screen .atlas-dpad button{border-color:rgba(207,202,255,.34);background:rgba(190,184,255,.1);box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 14px rgba(0,0,0,.2)}
+.atlas-draconic-screen .atlas-dpad button:active{background:rgba(185,177,255,.28);border-color:rgba(230,224,255,.75)}
+.atlas-draconic-screen .atlas-interact{background:linear-gradient(135deg,#ffe0ad,#e68a5b 55%,#ffb46c);border-color:#fff0d7;box-shadow:0 8px 24px rgba(90,218,206,.24),inset 0 1px rgba(255,255,255,.65)}
+.atlas-draconic-screen .atlas-discovery-panel{border-color:rgba(202,195,255,.38);background:linear-gradient(145deg,rgba(23,22,53,.98),rgba(22,37,65,.98));box-shadow:0 16px 42px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.06)}
+.atlas-draconic-screen .atlas-discovery-panel h3{color:#f1ecff;text-shadow:0 0 18px rgba(189,178,255,.24)}
+.atlas-draconic-screen .atlas-realm-footer{border-color:rgba(204,198,255,.22);color:#c4c6e7}
+.atlas-draconic-screen .atlas-realm-footer b{color:#e9e1ff}
+@media(max-width:650px){.atlas-draconic-screen .atlas-realm-canvas-wrap{border-radius:15px}.atlas-draconic-screen .atlas-game-bottom{padding:8px 2px 2px}.atlas-draconic-screen .atlas-interact{min-height:50px}}
+@media(prefers-reduced-motion:reduce){#dragonCanvas{filter:none}}
