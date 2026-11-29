@@ -206,16 +206,36 @@
     {id:"storefront-display",x:0,y:5,icon:"✧",label:"Storefront display",requires:"security-photo",message:"A mannequin stands behind the glass. Its clothes match yours. Its head is turned toward the security camera, not toward you.",clue:"MALL ANOMALY: A storefront mannequin appears to be wearing the investigator's clothes."},
     {id:"ceiling-camera",x:6,y:5,icon:"▧",label:"Ceiling camera",requires:"incident-log",message:"The camera housing is warm. Its tiny red light blinks three times, pauses, then once. A strip of paper is caught beneath it: YOU WERE COUNTED.",clue:"MALL ANOMALY: A hidden camera records the investigator as a visitor, despite the zero-visitor log."}
   ];
+  const roomDiscoveries = [
+    {room:"threshold",id:"elevator-breath",x:0,y:5,icon:"〰",label:"Breathing elevator seam",message:"A slow breath fogs the narrow seam of the elevator doors. The floor indicator is dark, but a faint number appears in the condensation: 0.",flag:"watcherSeen",clue:"THRESHOLD ANOMALY: The sealed elevator appears to breathe when the reflection is disturbed."},
+    {room:"threshold",id:"directory-shadow",x:6,y:5,icon:"▤",label:"Directory shadow",message:"The directory casts a shadow toward the light instead of away from it. For one second, the scratched-out floor names return. One is labelled YOUR ROOM.",minStage:3,clue:"THRESHOLD ANOMALY: A missing directory entry briefly identifies a room belonging to the investigator."},
+    {room:"security",id:"monitor-afterimage",x:0,y:5,icon:"▧",label:"Monitor afterimage",message:"A monitor that is switched off still shows a pale afterimage of you standing at the mall entrance. The timestamp is several minutes in the future.",requires:"camera-feed",clue:"SECURITY ANOMALY: A powered-off monitor displays a future image of the investigator."},
+    {room:"security",id:"empty-chair",x:6,y:0,icon:"◌",label:"Occupied chair",message:"The chair is pushed neatly beneath the console. Its cushion slowly rises, as if someone has just stood up. A second later, the seat is warm.",flag:"watcherAlerted",clue:"SECURITY ANOMALY: Something invisible appears to have been sitting at the console."},
+    {room:"service",id:"arrow-reversal",x:0,y:5,icon:"↶",label:"Reversed exit arrow",message:"The painted emergency arrow points toward the exit. When your light passes over it, the arrow turns around. The paint beneath it is still wet.",flag:"audioSolved",clue:"SERVICE ANOMALY: The emergency route changes direction when observed."},
+    {room:"service",id:"voice-in-pipe",x:6,y:5,icon:"〰",label:"Voice inside the pipe",message:"A voice travels through the pipe in your own tone: 'You already tried this door.' It is followed by three knocks from somewhere behind the wall.",flag:"panelSolved",clue:"SERVICE ANOMALY: A voice matching the investigator's warns of a previous failed escape."},
+    {room:"mirror",id:"windowless-window",x:0,y:0,icon:"▣",label:"Window with a reflection",message:"A window appears on a building with no windows. It reflects the mall corridor, and a figure crosses it from left to right. The street behind you remains empty.",flag:"ending",clue:"OUTSIDE ANOMALY: A windowless building reflects an interior corridor that should not be visible."},
+    {room:"mirror",id:"rain-falling-up",x:6,y:0,icon:"✧",label:"Upside-down rain",message:"One patch of rain rises from the pavement and disappears into the low clouds. In the reflection, the drops continue falling normally.",flag:"ending",clue:"OUTSIDE ANOMALY: Rain behaves differently in the street and its reflection."},
+    {room:"archive",id:"drawer-number",x:6,y:0,icon:"▤",label:"Unlabelled drawer",message:"A drawer has no label, but its brass handle is warm. Inside is a blank index card. Your fingerprints slowly appear on it from the other side.",requires:"name-ledger",clue:"ARCHIVE ANOMALY: An empty index card records fingerprints before the investigator touches it."},
+    {room:"archive",id:"paper-footsteps",x:6,y:5,icon:"▧",label:"Paper footprints",message:"Dusty footprints cross the top of the filing cabinets. They stop at the wall, where a fresh file tab sticks out: EXIT INTERVIEW.",flag:"finalEnding",clue:"ARCHIVE ANOMALY: Footprints cross the cabinets and end at a file created after the final decision."},
+    {room:"chamber",id:"shadow-without-owner",x:3,y:0,icon:"◈",label:"Shadow without an owner",message:"A shadow stands between the suspended doorframes. It copies your posture a moment too late. When you stop moving, it takes one final step.",flag:"finalEnding",clue:"CHAMBER ANOMALY: A delayed shadow continues moving after the investigator stops."},
+    {room:"chamber",id:"fourth-door",x:3,y:5,icon:"▣",label:"The fourth door",message:"A narrow doorframe has appeared behind the central mechanism. There is no handle, only a small brass plate engraved with the date of tomorrow.",flag:"chamberUnlocked",clue:"CHAMBER ANOMALY: A new door appears inside the final chamber, dated one day ahead."}
+  ];
+  const allDiscoveries = mallDiscoveries.map(item => ({room:"mall",...item})).concat(roomDiscoveries);
+  function discoveryAvailable(item) {
+    if (item.requires && !state.inspected.includes(item.requires)) return false;
+    if (item.flag && !state.flags[item.flag]) return false;
+    if (item.minStage && watcherStage() < item.minStage) return false;
+    return true;
+  }
   function discoveryMarkup() {
-    if (state.room !== "mall") return "";
-    return mallDiscoveries.filter(item => !item.requires || state.inspected.includes(item.requires)).map(item =>
-      '<button type="button" class="null-discovery '+(state.discoveries.includes(item.id)?'is-found':'')+'" data-discovery="'+item.id+'" style="--discovery-x:'+item.x+';--discovery-y:'+item.y+'" aria-label="'+escapeHTML(item.label)+'" title="'+escapeHTML(item.label)+'"><span>'+item.icon+'</span><small>'+(state.discoveries.includes(item.id)?"RECORDED":"ANOMALY")+'</small></button>'
+    return allDiscoveries.filter(item => item.room === state.room && discoveryAvailable(item)).map(item =>
+      '<button type="button" class="null-discovery null-discovery-'+item.room+' '+(state.discoveries.includes(item.id)?'is-found':'')+'" data-discovery="'+item.id+'" style="--discovery-x:'+item.x+';--discovery-y:'+item.y+'" aria-label="Investigate '+escapeHTML(item.label)+'" title="'+escapeHTML(item.label)+'"><span>'+item.icon+'</span><small>'+(state.discoveries.includes(item.id)?"RECORDED":"ANOMALY")+'</small></button>'
     ).join("");
   }
   function discoverMallAnomaly(id) {
-    const item = mallDiscoveries.find(entry => entry.id === id);
-    if (!item || state.room !== "mall") return;
-    if (item.requires && !state.inspected.includes(item.requires)) { notify("The detail is still out of focus."); return; }
+    const item = allDiscoveries.find(entry => entry.id === id);
+    if (!item || item.room !== state.room) return;
+    if (!discoveryAvailable(item)) { notify("The detail is still out of focus. Investigate more of this room first."); return; }
     if (state.discoveries.includes(id)) { notify("Already recorded: "+item.label+"."); return; }
     state.discoveries.push(id);
     if (item.clue && !state.clues.includes(item.clue)) state.clues.push(item.clue);
