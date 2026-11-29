@@ -15,7 +15,51 @@
   } catch (_) {}
   if (!save.player || !Number.isFinite(save.player.x) || !Number.isFinite(save.player.y)) save.player = {x:480,y:430};
   if (!Array.isArray(save.discoveries)) save.discoveries = [];
-  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal(); }
+  let questJournal=null,questJournalBody=null;
+  const atlasQuestRealms=[
+    {key:"fairywilds",title:"The Fairywilds",emoji:"🧚",prefix:"petal",lore:["oak","pond","mushroom"],gate:"Fairy Gate",story:"The forest remembers the first promise made to the Atlas."},
+    {key:"moonveil",title:"The Moonveil Kingdom",emoji:"🌙",prefix:"seal",lore:["bell","archive","well"],gate:"Moonveil Gate",story:"The witches hid a memory inside the phases of the moon."},
+    {key:"abyssal",title:"The Abyssal Kingdom",emoji:"🪸",prefix:"pearl",lore:["bell","archive","well"],gate:"Tidal Gate",story:"Beneath the waves, the merfolk guard a song older than the sea."},
+    {key:"draconic",title:"The Draconic Dominion",emoji:"🐉",prefix:"ember",lore:["bell","archive","well"],gate:"Dragonheart Gate",story:"The dragon clans remember why the worlds were bound together."},
+    {key:"celestial",title:"The Celestial Expanse",emoji:"🌌",prefix:"star",lore:["observatory","archive","sanctum"],gate:"Astral Crown Gate",story:"At the edge of the sky, the final map waits to be read."}
+  ];
+  function questRealmProgress(def){
+    const p=save[def.key]||{discoveries:[],awakened:false},d=Array.isArray(p.discoveries)?p.discoveries:[];
+    const relics=d.filter(id=>id.startsWith(def.prefix)).length,lore=def.lore.filter(id=>d.includes(id)).length,gate=!!p.awakened;
+    return {relics,lore,gate,done:relics===5&&lore===3&&gate,points:relics+lore+(gate?1:0)};
+  }
+  function buildQuestJournal(){
+    const grid=hub.querySelector(".atlas-realm-grid");if(!grid||questJournal)return;
+    questJournal=document.createElement("section");questJournal.className="atlas-quest-journal";
+    questJournal.innerHTML='<div class="atlas-quest-journal-head"><div><span class="atlas-kicker">YOUR ADVENTURE · STORY & OBJECTIVES</span><h3>📜 Atlas Quest Journal</h3><p>Every discovery brings the five realms closer to the truth.</p></div><button type="button" class="atlas-secondary" id="atlasQuestToggle" aria-expanded="false">Open journal ✧</button></div><div class="atlas-quest-journal-body" id="atlasQuestBody" hidden><div class="atlas-quest-main" id="atlasMainQuest"></div><div class="atlas-quest-list" id="atlasQuestList"></div><p class="atlas-quest-save-note">✦ Quest progress is calculated from your discoveries and saved automatically with your Atlas journey.</p></div>';
+    grid.insertAdjacentElement("afterend",questJournal);questJournalBody=questJournal.querySelector("#atlasQuestBody");
+    questJournal.querySelector("#atlasQuestToggle").addEventListener("click",()=>{
+      const open=questJournalBody.hidden;questJournalBody.hidden=!open;
+      questJournal.querySelector("#atlasQuestToggle").textContent=open?"Close journal ×":"Open journal ✧";
+      questJournal.querySelector("#atlasQuestToggle").setAttribute("aria-expanded",String(open));
+      if(open)renderQuestJournal();
+    });
+    renderQuestJournal();
+  }
+  function renderQuestJournal(){
+    if(!questJournal||!questJournalBody||questJournalBody.hidden)return;
+    const sanctuary=Math.min(7,save.discoveries.length),realms=atlasQuestRealms.map(def=>({def,...questRealmProgress(def)}));
+    const total=7+realms.length*9,earned=sanctuary+realms.reduce((n,r)=>n+r.points,0),pct=Math.round(earned/total*100);
+    let current;
+    if(sanctuary<7)current={title:"Chapter I · A Sanctuary Remembers",desc:"Explore the Astral Sanctuary and discover all seven landmarks. The Crystal Heart is beginning to remember a forgotten traveler.",objective:sanctuary+"/7 sanctuary landmarks",progress:sanctuary/7};
+    else {
+      const next=realms.find(r=>!r.done);
+      if(next)current={title:"Chapter "+(realms.indexOf(next)+2)+" · "+next.def.title,desc:next.def.story+" Gather its five realm relics, uncover three pieces of lost lore, and awaken its gate.",objective:next.relics+"/5 relics · "+next.lore+"/3 lore · "+(next.gate?"Gate awakened":"Gate still sleeping"),progress:next.points/9};
+      else current={title:"The Final Chapter · The Atlas Remembers",desc:"All five gates have awakened. The memories of every realm now point toward one truth: the Atlas was made to keep the worlds connected, not apart.",objective:"All five realms restored · Story complete",progress:1};
+    }
+    const main=questJournal.querySelector("#atlasMainQuest");
+    main.innerHTML='<span class="atlas-quest-kicker">✦ MAIN STORY · '+pct+'% ATLAS RESTORED</span><h4>'+current.title+'</h4><p>'+current.desc+'</p><div class="atlas-quest-progress"><span style="width:'+Math.round(current.progress*100)+'%"></span></div><small>'+current.objective+'</small><div class="atlas-quest-total"><span>Overall Atlas restoration</span><strong>'+earned+' / '+total+'</strong></div><div class="atlas-quest-progress atlas-quest-total-bar"><span style="width:'+pct+'%"></span></div>';
+    const list=questJournal.querySelector("#atlasQuestList");
+    list.innerHTML=realms.map(r=>'<article class="atlas-quest-card '+(r.done?'is-complete':'')+'"><div class="atlas-quest-card-top"><strong>'+r.def.emoji+' '+r.def.title+'</strong><span>'+(r.done?'✦ RESTORED':r.relics+'/5 RELICS')+'</span></div><p>'+r.relics+'/5 relics · '+r.lore+'/3 lore · '+(r.gate?'Gate awakened':'Gate sleeping')+'</p><div class="atlas-quest-progress"><span style="width:'+Math.round(r.points/9*100)+'%"></span></div></article>').join("");
+  }
+
+  buildQuestJournal();
   function travelerName() {
     const profile = document.getElementById("profileHeroName");
     return (profile && profile.textContent.trim()) || save.travelerName || "Wandering Traveler";
