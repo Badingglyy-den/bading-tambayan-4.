@@ -492,7 +492,7 @@ function render() {
       const item = shopItems.find(x => x.id === (state.equippedItems || {})[slot]);
       if (!item) return;
       const chip = document.createElement("span"); chip.className = "profile-hero-chip";
-      chip.textContent = item.icon + " " + item.name; heroEquipped.appendChild(chip);
+      chip.textContent = item.icon; chip.title = item.name; chip.setAttribute("aria-label", item.name); heroEquipped.appendChild(chip);
     });
     if (!heroEquipped.childElementCount) {
       const hint = document.createElement("span"); hint.className = "profile-hero-chip profile-hero-chip-empty";
@@ -505,7 +505,7 @@ function render() {
   const equipped = state.equippedItems || {};
   const titleItem = shopItems.find(item => item.id === equipped.title);
   const profileTitle = $("equippedProfileTitle");
-  if (profileTitle) profileTitle.textContent = titleItem ? titleItem.name : "";
+  if (profileTitle) { profileTitle.textContent = titleItem ? titleItem.icon : ""; profileTitle.title = titleItem ? titleItem.name : ""; profileTitle.setAttribute("aria-label", titleItem ? titleItem.name : ""); }
   const headerAvatar = $("headerAvatar");
   const preview = $("avatarPreview");
   [headerAvatar, preview].forEach(el => {
@@ -517,13 +517,13 @@ function render() {
   });
   const badgeItem = shopItems.find(item => item.id === equipped.badge);
   const badgeLabel = $("equippedProfileBadge");
-  if (badgeLabel) badgeLabel.textContent = badgeItem ? badgeItem.icon + " " + badgeItem.name : "";
+  if (badgeLabel) { badgeLabel.textContent = badgeItem ? badgeItem.icon : ""; badgeLabel.title = badgeItem ? badgeItem.name : ""; badgeLabel.setAttribute("aria-label", badgeItem ? badgeItem.name : ""); }
   const showcase = $("equippedShowcase");
   if (showcase) {
     const slots = ["title","avatar","frame","aura","badge"];
     showcase.innerHTML = slots.map(slot => {
       const item = shopItems.find(x => x.id === equipped[slot]);
-      return item ? `<span class="equipped-chip">${item.icon} ${item.name}</span>` : "";
+      return item ? `<span class="equipped-chip" title="${escapeHTML(item.name)}" aria-label="${escapeHTML(item.name)}">${item.icon}</span>` : "";
     }).filter(Boolean).join("") || '<span class="empty-state">No treasures equipped yet.</span>';
   }
   renderEquipmentOptions();
@@ -730,9 +730,9 @@ function renderShop() {
   }
 }
 
-function renderAvatarDisplay(element) {
+function renderAvatarDisplay(element, avatarOverride, photoOverride) {
   if (!element) return;
-  const photo = state.profile?.photo || "";
+  const photo = photoOverride !== undefined ? photoOverride : (state.profile?.photo || "");
   if (photo && /^data:image\/(jpeg|png|webp);base64,/.test(photo)) {
     const img = document.createElement("img");
     img.src = photo;
@@ -740,7 +740,7 @@ function renderAvatarDisplay(element) {
     img.className = "profile-photo-image";
     element.replaceChildren(img);
   } else {
-    element.textContent = state.profile?.avatar || "💜";
+    element.textContent = avatarOverride || state.profile?.avatar || "💜";
   }
 }
 
@@ -825,6 +825,8 @@ function random(a) {
   return a[Math.floor(Math.random() * a.length)];
 }
 
+let profileDraftAvatar = null;
+let profileDraftPhoto = null;
 $("profileOpen").onclick = () =>
   $("profileDialog").showModal();
 $("profileHeroEdit")?.addEventListener("click", () => $("profileDialog").showModal());
@@ -833,8 +835,9 @@ $("backupOpen").onclick = () =>
   $("settingsDialog").showModal();
 
 $("saveProfile").onclick = async () => {
-  state.profile.name = $("profileName").value.trim() || "Sis";
-  state.profile.avatar = $("profileAvatar").value || state.profile.avatar || "💜";
+  state.profile.name = $("profileName").value.trim() || state.profile.name || "Sis";
+  state.profile.avatar = profileDraftAvatar || state.profile.avatar || "💜";
+  state.profile.photo = profileDraftPhoto !== null ? profileDraftPhoto : (state.profile.photo || "");
   state.profile.bio = $("profileBio").value.trim().slice(0, 180);
   save();
   try {
@@ -876,8 +879,8 @@ $("profilePhotoInput").addEventListener("change", event => {
       canvas.height = Math.max(1, Math.round(source.height * scale));
       const ctx = canvas.getContext("2d");
       ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-      state.profile.photo = canvas.toDataURL("image/jpeg", 0.76);
-      renderAvatarDisplay($("avatarPreview"));
+      profileDraftPhoto = canvas.toDataURL("image/jpeg", 0.76);
+      renderAvatarDisplay($("avatarPreview"), profileDraftAvatar || state.profile.avatar, profileDraftPhoto);
       const status = $("profilePhotoStatus");
       if (status) status.textContent = "Photo ready! Tap Save profile to keep it.";
       toast("Profile photo ready! Save your profile to keep it. 📸");
@@ -890,8 +893,8 @@ $("profilePhotoInput").addEventListener("change", event => {
 });
 
 $("removeProfilePhoto").onclick = () => {
-  state.profile.photo = "";
-  renderAvatarDisplay($("avatarPreview"));
+  profileDraftPhoto = "";
+  renderAvatarDisplay($("avatarPreview"), profileDraftAvatar || state.profile.avatar, "");
   $("profilePhotoStatus").textContent = "Photo removed. Your selected emoji will be used.";
   $("profilePhotoInput").value = "";
 };
@@ -899,8 +902,8 @@ $("removeProfilePhoto").onclick = () => {
 
 function updateAvatarSelection(avatar) {
   $("profileAvatar").value = avatar;
-  state.profile.avatar = avatar;
-  renderAvatarDisplay($("avatarPreview"));
+  profileDraftAvatar = avatar;
+  renderAvatarDisplay($("avatarPreview"), avatar, profileDraftPhoto !== null ? profileDraftPhoto : state.profile.photo);
 
   document.querySelectorAll(".avatar-choice").forEach(button => {
     button.classList.toggle(
@@ -911,6 +914,8 @@ function updateAvatarSelection(avatar) {
 }
 
 $("profileOpen").addEventListener("click", () => {
+  profileDraftAvatar = state.profile.avatar || "💜";
+  profileDraftPhoto = state.profile.photo || "";
   $("profileName").value = state.profile.name;
   $("profileBio").value = state.profile.bio || "";
   updateAvatarSelection(state.profile.avatar);
