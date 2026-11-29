@@ -167,3 +167,9 @@ body .verse-map-panel .map-destinations>a.map-location.map-null{top:82%!importan
  #nullWorld .null-exit{max-width:112px;padding:7px;font-size:7px}
  #nullWorld .null-scene-grid:before{height:15%}
 }
+
+/* MOBILE FIT FIX · keep the exploration room inside the available screen width. */
+#nullWorld .null-main-panel{min-width:0;max-width:100%;}
+#nullWorld .null-scene{display:block;width:100%;max-width:100%;min-width:0;}
+@media(max-width:760px){#nullWorld .null-scene{width:100%;min-height:0;height:auto;aspect-ratio:1/1;}}
+@media(max-width:430px){#nullWorld .null-scene{width:100%;min-height:0;height:auto;aspect-ratio:1/1;}}
