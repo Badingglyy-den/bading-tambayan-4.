@@ -67,8 +67,19 @@
     $("nullRoomStatus").textContent = state.room === "threshold" ? "SIGNAL UNSTABLE" : "INVESTIGATION ACTIVE";
     $("nullInventoryList").innerHTML = state.items.length ? state.items.map(x=>'<span class="null-inventory-chip">'+escapeHTML(x)+'</span>').join("") : '<span class="null-empty">No collected items</span>';
     $("nullClueList").innerHTML = state.clues.length ? state.clues.map(x=>'<li>'+escapeHTML(x)+'</li>').join("") : '<li>No evidence recorded yet.</li>';
+    if ($("nullEvidenceBoard")) $("nullEvidenceBoard").innerHTML = renderEvidenceBoard();
     $("nullContinue").hidden = !state.started;
     $("nullNewGame").textContent = state.started ? "RESET INVESTIGATION" : "BEGIN INVESTIGATION";
+  }
+  function renderEvidenceBoard() {
+    const ids = ["security-photo","wall-clock","incident-log"];
+    const names = {"security-photo":"SECURITY PHOTOGRAPH · 03:17","wall-clock":"STOPPED WALL CLOCK · 03:17","incident-log":"NIGHT SHIFT LOG · NO VISITORS"};
+    const ready = ids.every(id => state.inspected.includes(id));
+    let out = "<p class=\"null-board-prompt\">CASE 01 · Select the three records connected to the 03:17 event.</p>";
+    ids.forEach(id => { out += "<label class=\"null-evidence-choice\"><input type=\"checkbox\" data-evidence=\"" + id + "\" " + (state.opened.includes(id) ? "checked" : "") + ((!ready || state.flags.caseSolved) ? "disabled" : "") + "> " + names[id] + "</label>"; });
+    out += "<button type=\"button\" class=\"null-btn\" data-check-case " + ((!ready || state.flags.caseSolved) ? "disabled" : "") + ">VERIFY EVIDENCE CONNECTION</button>";
+    out += state.flags.caseSolved ? "<p class=\"null-solved\">CASE 01 VERIFIED · 03:17 WAS DELIBERATE</p>" : "<p class=\"null-board-hint\">" + (ready ? "Select all three records, then verify." : "Inspect all three records to unlock the board.") + "</p>";
+    return out;
   }
   function objectMarkup(obj) {
     const found = state.inspected.includes(obj.id) || state.items.includes(obj.item);
@@ -143,6 +154,7 @@
     }
 
     if(event.target.closest("#nullClockSubmit")){const h=Number($("nullClockHour").value),m=Number($("nullClockMinute").value);if(h===3&&m===17){state.flags.clockSolved=true;const c="The clock mechanism confirms 03:17 was manually set, not a power failure.";if(!state.clues.includes(c))state.clues.push(c);notify("The clock locks into place. Something clicks behind the wall.");save();$("nullPuzzlePanel").hidden=true;}else notify("The hands resist. Check the photograph and incident log.");return;}
+    const evidenceChoice = event.target.closest("[data-evidence]"); if(evidenceChoice){const id=evidenceChoice.dataset.evidence;state.opened=state.opened.includes(id)?state.opened.filter(x=>x!==id):state.opened.concat(id);save();return;}
     if(event.target.closest("[data-check-case]")){const ids=["security-photo","wall-clock","incident-log"];if(ids.every(id=>state.opened.includes(id))){state.flags.caseSolved=true;const c="CASE 01 SOLVED: the mall incident was staged around a deliberate 03:17 event.";if(!state.clues.includes(c))state.clues.push(c);notify("Deduction confirmed. The incident log reveals a hidden entry.");save();}else notify("The evidence chain is incomplete. Select all three connected records.");return;}
     if(event.target.closest("#nullCloseInspect")||event.target.id==="nullInspectDialog")closeInspect();
     if(event.target.closest("#nullNewGame, #nullResetGame")){
