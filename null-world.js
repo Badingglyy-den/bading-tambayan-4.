@@ -39,7 +39,7 @@
         {id:"security-photo",name:"Security photograph",type:"EVIDENCE",x:1,y:1,icon:"▧",detail:"A grainy photograph shows the mall corridor at 03:17. Every storefront is dark. At the far end, a person-shaped absence interrupts the light.",clue:"The first recorded anomaly appears at 03:17."},
         {id:"incident-log",name:"Incident log",type:"DOCUMENT",x:3,y:1,icon:"▤",detail:"Night shift entry: 'No visitors after closing.' A second line has been written in different ink: 'Do not count the person in the reflection.'",clue:"The night shift knew about the reflection."},
         {id:"keycard",name:"Cracked keycard",type:"ITEM",x:4,y:3,icon:"▰",detail:"A security keycard with the label OFFICE B. Its magnetic strip is damaged but still readable.",item:"Security keycard"},
-        {id:"wall-clock",name:"Stopped wall clock",type:"MECHANISM",x:2,y:2,icon:"◷",detail:"The clock is stopped at 03:17. Its minute hand is loose. The time matches the security photograph.",clue:"03:17 is a recurring time, not a coincidence."},
+        {id:"wall-clock",name:"Stopped wall clock",type:"MECHANISM",x:2,y:2,icon:"◷",detail:"The clock is stopped at 03:17. Its minute hand is loose. The time matches the security photograph. The mechanism can still be adjusted.",puzzle:"clock",clue:"03:17 is a recurring time, not a coincidence."},
         {id:"security-door",name:"Security office door",type:"LOCKED",x:5,y:2,icon:"▣",detail:"A card reader flashes amber. It needs a security keycard.",requires:"Security keycard",opens:"securityUnlocked"}
       ]
     },
