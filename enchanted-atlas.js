@@ -147,6 +147,7 @@
     const dt=lastTime?Math.min(32,time-lastTime):16;lastTime=time;
     if(!overlay.hidden&&!hub.hidden){
       if(realmMode){fairyTick(dt);raf=requestAnimationFrame(loop);return;}
+      if(moonMode){moonTick(dt);raf=requestAnimationFrame(loop);return;}
       let dx=0,dy=0;
       if(keys.has("arrowup")||keys.has("w")||keys.has("up"))dy--;
       if(keys.has("arrowdown")||keys.has("s")||keys.has("down"))dy++;
