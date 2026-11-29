@@ -6040,3 +6040,29 @@ body[data-theme="violet"] #home :is(.shop-panel,.collection-panel,.theme-panel,.
   color:#f0e8ff!important;background-color:#ffffff0d!important;border-color:#c1a5ff55!important;
 }
 body[data-theme="violet"] #home :is(.shop-panel,.collection-panel) .eyebrow{color:#c5a1ff!important;-webkit-text-fill-color:#c5a1ff!important}
+
+
+/* My Space — Midnight is a separate theme from Rose. */
+body[data-theme="midnight"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel){
+  color:#e4edf8!important;border-color:#8ca8ce55!important;
+}
+body[data-theme="midnight"] #home .shop-panel{
+  background:radial-gradient(ellipse at 90% 5%,#8fb7e51b,transparent 38%),linear-gradient(145deg,#101a2a,#1b2a40 58%,#141f31)!important;
+}
+body[data-theme="midnight"] #home :is(.collection-panel,.theme-panel,.achievements-panel){
+  background:radial-gradient(ellipse at 10% 0%,#9ab9df14,transparent 45%),linear-gradient(150deg,#111b2b,#1d2c42 58%,#172338)!important;
+}
+body[data-theme="midnight"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(h1,h2,h3,h4,h5,h6){
+  color:#d7e7ff!important;-webkit-text-fill-color:#d7e7ff!important;
+}
+body[data-theme="midnight"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(p,span,small,label,li,.muted,.eyebrow,.equipment-help,.shop-season-note,.collection-empty,.shop-empty){
+  color:#b9c9dd!important;-webkit-text-fill-color:#b9c9dd!important;
+}
+body[data-theme="midnight"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(b,strong,.currency,.shop-price,.collection-count,.chip,.equipped-profile-title){
+  color:#edf4ff!important;-webkit-text-fill-color:#edf4ff!important;
+}
+body[data-theme="midnight"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(button,select,input){color:#f0f6ff!important}
+body[data-theme="midnight"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(.shop-item,.collection-item,.shop-set,.collection-set,.equipment-slot,.theme-choice,.chip){
+  color:#eaf2ff!important;background-color:#ffffff08!important;border-color:#9bb8df44!important;
+}
+body[data-theme="midnight"] #home :is(.shop-panel,.collection-panel) .eyebrow{color:#9fc5f4!important;-webkit-text-fill-color:#9fc5f4!important}
