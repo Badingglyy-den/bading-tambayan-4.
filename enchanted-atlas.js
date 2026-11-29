@@ -34,6 +34,10 @@
     if (save.entered && save.lastScreen === "sanctuary") enterSanctuary(); else showEntrance();
   }
   function closeAtlas() {
+    if(realmMode){realmMode=false;realmTarget=null;if(realmScreen)realmScreen.hidden=true;}
+    if(moonMode){moonMode=false;realmTarget=null;if(moonScreen)moonScreen.hidden=true;}
+    keys.clear();
+    [...hub.children].forEach(el=>{if(el!==realmScreen&&el!==moonScreen)el.hidden=false;});
     overlay.hidden = true; document.body.classList.remove("atlas-open"); document.documentElement.style.overflow = "";
     save.lastScreen = hub.hidden ? "entrance" : "sanctuary"; persist();
   }
