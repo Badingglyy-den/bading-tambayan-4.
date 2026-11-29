@@ -46,10 +46,30 @@ Deno.serve(async (req) => {
       })));
       if (batch.length < 1000) break;
     }
-    const { data: profiles, error: profileError } = await admin.from("chat_profiles").select("user_id, display_name, avatar");
-    if (profileError) console.error("Could not load optional display names:", profileError.message);
-    const profileMap = new Map((profiles || []).map((p) => [p.user_id, { display_name: p.display_name || "", avatar: p.avatar || "" }]));
-    for (const member of members) Object.assign(member, profileMap.get(member.id as string) || { display_name: "", avatar: "" });
+    // The main public profile editor writes to "profiles". The chat nickname
+    // editor writes separately to "chat_profiles", so prefer the public profile
+    // and use the chat profile only as a fallback.
+    const [publicProfilesResult, chatProfilesResult] = await Promise.all([
+      admin.from("profiles").select("user_id, display_name, avatar"),
+      admin.from("chat_profiles").select("user_id, display_name, avatar")
+    ]);
+    if (publicProfilesResult.error) console.error("Could not load public profiles:", publicProfilesResult.error.message);
+    if (chatProfilesResult.error) console.error("Could not load chat profiles:", chatProfilesResult.error.message);
+
+    const profileMap = new Map<string, { display_name: string; avatar: string }>();
+    for (const p of chatProfilesResult.data || []) {
+      profileMap.set(p.user_id, { display_name: p.display_name || "", avatar: p.avatar || "" });
+    }
+    for (const p of publicProfilesResult.data || []) {
+      const fallback = profileMap.get(p.user_id);
+      profileMap.set(p.user_id, {
+        display_name: p.display_name || fallback?.display_name || "",
+        avatar: p.avatar || fallback?.avatar || ""
+      });
+    }
+    for (const member of members) {
+      Object.assign(member, profileMap.get(member.id as string) || { display_name: "", avatar: "" });
+    }
     members.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
     return respond({ members, total: members.length });
   } catch (error) {
