@@ -56,20 +56,98 @@
   });
   $("codeNew").addEventListener("click", newCode); newCode();
 
-  // SPOT THE DIFFERENCE
-  const symbols = ["🌙", "⭐", "💜", "🦋", "🌷", "🍓", "🐸", "🪩"];
-  let diffAnswer = 0, diffSolved = false;
-  function nextDifference() {
-    const row = Array.from({ length: 5 }, () => pick(symbols));
-    diffAnswer = Math.floor(Math.random() * row.length);
-    let changed = pick(symbols.filter(item => item !== row[diffAnswer]));
-    const second = [...row]; second[diffAnswer] = changed; diffSolved = false;
-    $("differencePuzzle").innerHTML = '<div class="difference-row"><b>A</b>' + row.map(x => '<span>' + x + '</span>').join("") + '</div><div class="difference-row"><b>B</b>' + second.map(x => '<span>' + x + '</span>').join("") + '</div>';
-    $("differenceChoices").innerHTML = row.map((_, i) => '<button type="button" class="choice-btn" data-diff="' + (i + 1) + '">' + (i + 1) + '</button>').join("");
-    $("differenceResult").textContent = "Which column changed between A and B?";
+  // SPOT THE DIFFERENCE — illustrated scene mode
+  const diffScenes = [
+    { name:"The Cozy Living Room", bg:"#d9c4a6", wall:"#f2dfc6", floor:"#b77d55", features:[
+      {x:90,y:92,r:34,label:"window"},{x:500,y:72,r:29,label:"clock"},{x:310,y:238,r:28,label:"cushion"},{x:555,y:270,r:31,label:"plant"},{x:320,y:320,r:30,label:"rug"}
+    ]},
+    { name:"The Sunny Garden", bg:"#a9d7e9", wall:"#d8edc7", floor:"#77a85f", features:[
+      {x:105,y:90,r:34,label:"sun"},{x:285,y:245,r:28,label:"flower"},{x:505,y:115,r:30,label:"birdhouse"},{x:535,y:285,r:30,label:"watering can"},{x:315,y:325,r:30,label:"path"}
+    ]},
+    { name:"The Busy Kitchen", bg:"#b9d4df", wall:"#e8edf0", floor:"#a9b6bd", features:[
+      {x:105,y:90,r:32,label:"cabinet"},{x:300,y:115,r:30,label:"clock"},{x:500,y:215,r:30,label:"fruit bowl"},{x:150,y:285,r:30,label:"stool"},{x:430,y:320,r:30,label:"tiles"}
+    ]}
+  ];
+  let diffSceneIndex=0, diffFound=new Set(), diffMistakes=0, diffSolved=false, diffSeconds=45, diffTimer=null;
+  const diffTotal=5;
+  function sceneSvg(sceneIndex, altered) {
+    const s=diffScenes[sceneIndex];
+    let art="";
+    if(sceneIndex===0) {
+      art='<rect width="640" height="360" fill="#b77d55"/><rect width="640" height="270" fill="#f2dfc6"/><path d="M0 270H640" stroke="#8e5d43" stroke-width="5"/>'+
+      '<rect x="42" y="42" width="96" height="100" rx="7" fill="#7a4f3c"/><rect x="51" y="51" width="78" height="82" fill="#9dd5e8"/><path d="M90 51V133M51 92H129" stroke="#fff4d9" stroke-width="6"/>'+
+      (altered?'<path d="M65 77q-10-15 7-22q10-13 21-2q14-7 22 8q18 7 7 21H65Z" fill="#fff"/>':'<circle cx="111" cy="68" r="15" fill="#f7c95d"/>')+
+      '<rect x="442" y="35" width="116" height="72" rx="35" fill="#f8f1df" stroke="#76543e" stroke-width="7"/><circle cx="500" cy="71" r="25" fill="#fff" stroke="#b99a72" stroke-width="3"/><path d="M500 71L500 '+(altered?'49':'53')+' M500 71L'+(altered?'520':'518')+' 79" stroke="#493b32" stroke-width="4" stroke-linecap="round"/>'+
+      '<rect x="170" y="174" width="300" height="116" rx="24" fill="#557d88"/><rect x="185" y="188" width="270" height="83" rx="18" fill="#6e9ba0"/><rect x="280" y="195" width="65" height="54" rx="12" fill="'+(altered?'#e7b56d':'#d58d91')+'"/><path d="M185 282V307M450 282V307" stroke="#49382f" stroke-width="12"/>'+
+      '<rect x="520" y="205" width="16" height="82" fill="#80583e"/><path d="M528 220q-48-42-57-5q25 20 57 5q15-55 48-34q-4 36-48 34" fill="#4d8a59"/>'+(altered?'<circle cx="555" cy="236" r="10" fill="#f2c45e"/>':'')+
+      '<ellipse cx="320" cy="324" rx="150" ry="24" fill="#d8b78a"/><path d="M200 323H440" stroke="'+(altered?'#9b5c42':'#f0dfbd')+'" stroke-width="7" stroke-dasharray="18 12"/>';
+    } else if(sceneIndex===1) {
+      art='<rect width="640" height="360" fill="#77a85f"/><rect width="640" height="260" fill="#d8edc7"/><path d="M0 260Q150 230 300 265T640 255V360H0Z" fill="#83b86a"/>'+
+      (altered?'<path d="M72 83q-16-18 4-28q8-20 26-7q17-11 25 10q20 8 6 25Z" fill="#fff"/>':'<circle cx="105" cy="90" r="31" fill="#f6cf55"/>')+
+      '<path d="M285 260V220" stroke="#4f7840" stroke-width="8"/><circle cx="285" cy="207" r="20" fill="'+(altered?'#e9a4b5':'#f4c85a')+'"/><circle cx="285" cy="207" r="7" fill="#805b45"/>'+
+      '<rect x="485" y="78" width="44" height="75" rx="7" fill="#a76e45"/><path d="M480 88L507 55L534 88" fill="#8a573a"/><circle cx="506" cy="113" r="7" fill="#e9d5a4"/>'+
+      '<path d="M525 270q-20-30 0-44q25 14 0 44M525 270q25-32 43-15q-5 25-43 15" fill="#4e884b"/><path d="M500 270H552L545 310H508Z" fill="'+(altered?'#d26c55':'#6b8ea0')+'"/>'+
+      '<path d="M270 360Q320 300 370 360" fill="none" stroke="'+(altered?'#d9c59a':'#e8d8ae')+'" stroke-width="28"/>'+
+      '<path d="M30 260q10-45 38-42q20 7 22 42M50 260q-5-42-34-38" fill="#568c4e"/><path d="M570 260q10-45 38-42" fill="none" stroke="#568c4e" stroke-width="16"/>';
+    } else {
+      art='<rect width="640" height="360" fill="#a9b6bd"/><rect width="640" height="270" fill="#e8edf0"/><path d="M0 270H640" stroke="#87969d" stroke-width="5"/>'+
+      '<rect x="55" y="42" width="105" height="112" rx="8" fill="'+(altered?'#d9b66c':'#8da5ad')+'" stroke="#60747c" stroke-width="7"/><path d="M108 48V148M62 98H153" stroke="#f7f0dc" stroke-width="5"/>'+
+      '<circle cx="300" cy="92" r="34" fill="#fff" stroke="#7d8c91" stroke-width="6"/><path d="M300 92L300 '+(altered?'65':'70')+' M300 92L'+(altered?'322':'320')+' 104" stroke="#43545c" stroke-width="4"/>'+
+      '<rect x="205" y="155" width="350" height="18" rx="6" fill="#7d8e96"/><rect x="235" y="174" width="15" height="92" fill="#71838a"/><rect x="520" y="174" width="15" height="92" fill="#71838a"/>'+
+      '<ellipse cx="395" cy="145" rx="55" ry="19" fill="#fff"/><circle cx="370" cy="132" r="16" fill="#d95d4f"/><circle cx="399" cy="128" r="17" fill="'+(altered?'#e6c44d':'#6fa45d')+'"/><circle cx="425" cy="135" r="14" fill="#e6c44d"/>'+
+      '<rect x="95" y="260" width="110" height="15" fill="#755b4a"/><path d="M110 275V335M190 275V335" stroke="#755b4a" stroke-width="9"/><rect x="125" y="238" width="50" height="24" rx="5" fill="#c68d62"/>'+
+      '<path d="M0 315H640M0 345H640" stroke="'+(altered?'#d9b7a1':'#f7f7f1')+'" stroke-width="5"/><path d="M80 270V360M210 270V360M340 270V360M470 270V360M600 270V360" stroke="#f7f7f1" stroke-width="4"/>';
+    }
+    const markers=[...diffFound].map(i=>{const p=s.features[i];return '<circle cx="'+p.x+'" cy="'+p.y+'" r="24" fill="none" stroke="#57e3b2" stroke-width="5"/><path d="M'+(p.x-8)+' '+p.y+'l6 7 14-17" fill="none" stroke="#57e3b2" stroke-width="5" stroke-linecap="round"/>';}).join("");
+    return '<svg viewBox="0 0 640 360" role="img" aria-label="'+s.name+(altered?' altered scene':' original scene')+'" xmlns="http://www.w3.org/2000/svg">'+art+markers+'</svg>';
   }
-  $("differenceChoices").addEventListener("click", e => { const b = e.target.closest("[data-diff]"); if (!b || diffSolved) return; if (Number(b.dataset.diff) === diffAnswer + 1) { diffSolved = true; $("differenceResult").textContent = "Sharp eyes! Difference found. +8 XP"; reward("Spot the Difference solved!"); } else $("differenceResult").textContent = "Not that column. Compare the rows again."; });
-  $("differenceNext").addEventListener("click", nextDifference); nextDifference();
+  function renderDifference() {
+    const s=diffScenes[diffSceneIndex];
+    $("differencePuzzle").innerHTML='<div class="difference-heading"><strong>ORIGINAL</strong><strong>CHANGED</strong></div><div class="difference-panels">'+
+      '<button class="difference-image" type="button" data-diff-panel="0" aria-label="Find a difference in the original picture">'+sceneSvg(diffSceneIndex,false)+'</button>'+
+      '<button class="difference-image" type="button" data-diff-panel="1" aria-label="Find a difference in the changed picture">'+sceneSvg(diffSceneIndex,true)+'</button></div>';
+    $("differenceResult").textContent=s.name+" · Tap the changed area in either picture. Find all 5 differences.";
+    $("differenceProgress").textContent=diffFound.size+" / 5 found";
+    $("differenceMistakes").textContent=diffMistakes+" / 5 mistakes";
+    $("differenceTimer").textContent=diffSeconds+"s";
+  }
+  function stopDifferenceTimer(){if(diffTimer){clearInterval(diffTimer);diffTimer=null;}}
+  function nextDifference() {
+    stopDifferenceTimer();
+    diffSceneIndex=(diffSceneIndex+1)%diffScenes.length;
+    diffFound=new Set(); diffMistakes=0; diffSolved=false; diffSeconds=45;
+    renderDifference();
+    diffTimer=setInterval(()=>{
+      if(diffSolved)return;
+      diffSeconds=Math.max(0,diffSeconds-1);
+      $("differenceTimer").textContent=diffSeconds+"s";
+      if(diffSeconds===0){stopDifferenceTimer();$("differenceResult").textContent="Time's up! You found "+diffFound.size+" of 5. Try this scene again.";diffSolved=true;}
+    },1000);
+  }
+  $("differencePuzzle").addEventListener("click",e=>{
+    const panel=e.target.closest("[data-diff-panel]");
+    if(!panel||diffSolved)return;
+    const svg=panel.querySelector("svg"), rect=svg.getBoundingClientRect();
+    const x=(e.clientX-rect.left)/rect.width*640, y=(e.clientY-rect.top)/rect.height*360;
+    const feature=diffScenes[diffSceneIndex].features;
+    let hit=-1, distance=Infinity;
+    feature.forEach((p,i)=>{const d=Math.hypot(x-p.x,y-p.y);if(d<Math.max(34,p.r)&&d<distance){hit=i;distance=d;}});
+    if(hit>=0&&!diffFound.has(hit)){
+      diffFound.add(hit);
+      renderDifference();
+      if(diffFound.size===diffTotal){
+        diffSolved=true;stopDifferenceTimer();
+        $("differenceResult").textContent="Scene cleared! All 5 differences found. +8 XP";
+        reward("Illustrated Spot the Difference cleared!");
+      }
+    } else if(hit<0){
+      diffMistakes++; $("differenceMistakes").textContent=diffMistakes+" / 5 mistakes";
+      if(diffMistakes>=5){diffSolved=true;stopDifferenceTimer();$("differenceResult").textContent="Too many missed taps. Start the scene again."; }
+      else $("differenceResult").textContent="Not quite—zoom in and inspect the details. "+(5-diffMistakes)+" misses left.";
+    } else $("differenceResult").textContent="You already found that one. Keep looking!";
+  });
+  $("differenceNext").addEventListener("click",nextDifference);
+  nextDifference();
 
   // ODD ONE OUT
   const oddSets = [
