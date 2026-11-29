@@ -352,3 +352,32 @@
 .atlas-bond-symbol{width:58px;height:54px;font-size:23px;background:linear-gradient(145deg,rgba(90,72,146,.95),rgba(28,61,94,.95))}
 .atlas-bond-symbol.is-correct{box-shadow:0 0 18px rgba(144,255,207,.75);border-color:#9dffd8}
 @media(max-width:650px){.atlas-familiar-card-actions{width:100%;min-width:0;display:grid;grid-template-columns:1fr 1fr}.atlas-familiar-card{gap:10px}.atlas-bond-play{padding:13px}.atlas-bond-symbol{width:54px}}
+
+
+/* PHASE 6 · REALM TRIALS AND PUZZLE PLAY */
+.atlas-realm-trials{margin:20px 0;padding:18px;border:1px solid rgba(194,177,255,.24);border-radius:22px;background:linear-gradient(135deg,rgba(30,34,67,.96),rgba(28,52,70,.92));box-shadow:0 16px 42px rgba(4,8,28,.22)}
+.atlas-realm-trials-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.atlas-realm-trials-head h3{margin:5px 0;font-size:20px;color:#f4e8ff}
+.atlas-realm-trials-head p{margin:0;color:#d2d0e6;font-size:13px;line-height:1.5}
+.atlas-trial-count{flex:none;padding:8px 11px;border-radius:999px;background:rgba(178,151,255,.15);border:1px solid rgba(208,186,255,.28);color:#f6e6b5;font-size:12px;font-weight:900}
+.atlas-trial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.atlas-trial-card{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;padding:12px;border-radius:15px;border:1px solid rgba(218,209,255,.16);background:rgba(7,16,39,.48)}
+.atlas-trial-card-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(183,158,255,.14);font-size:23px}
+.atlas-trial-card-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.atlas-trial-card-copy strong{font-size:13px;color:#fff}
+.atlas-trial-card-copy small{font-size:11px;color:#c7c2dc}
+.atlas-trial-card-copy span{font-size:10px;font-weight:900;letter-spacing:.06em;color:#e9d59e}
+.atlas-trial-card button{grid-column:1/-1;width:100%;min-height:38px}
+.atlas-trial-card.is-complete{border-color:rgba(134,240,196,.35);background:rgba(33,94,82,.18)}
+.atlas-trial-card.is-locked{opacity:.78}
+.atlas-trial-play{margin-top:16px;padding:16px;border-radius:18px;border:1px solid rgba(217,198,255,.3);background:linear-gradient(145deg,rgba(61,48,100,.68),rgba(12,45,66,.72))}
+.atlas-trial-play-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.atlas-trial-play-head strong{font-size:16px;color:#fff0c8}
+.atlas-trial-play>p{font-size:13px;color:#ddd7f2;line-height:1.5}
+.atlas-trial-question{padding:15px;border-radius:13px;background:rgba(7,12,33,.65);font-weight:800;color:#fff;font-size:14px;line-height:1.55}
+.atlas-trial-choices{display:grid;grid-template-columns:1fr;gap:9px;margin-top:12px}
+.atlas-trial-choice{padding:12px 14px;min-height:46px;border-radius:12px;border:1px solid rgba(207,188,255,.3);background:rgba(109,91,159,.23);color:#fff;text-align:left;font-weight:700;cursor:pointer}
+.atlas-trial-choice:active{transform:scale(.99);background:rgba(142,113,207,.45)}
+.atlas-trial-feedback{min-height:34px;padding-top:11px;color:#e9d7a5;font-size:12px;font-weight:800;line-height:1.5}
+.atlas-trial-reward{display:block;padding:12px;border-radius:12px;background:rgba(84,155,127,.2);color:#baffdf;font-weight:900;text-align:center}
+@media(max-width:650px){.atlas-realm-trials{padding:13px}.atlas-realm-trials-head{align-items:flex-start;flex-direction:column}.atlas-trial-grid{grid-template-columns:1fr}.atlas-trial-play{padding:12px}}
