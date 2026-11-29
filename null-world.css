@@ -409,3 +409,27 @@ body .verse-map-panel .map-destinations>a.map-location.map-null{top:82%!importan
 @keyframes nullCorePulse{0%,100%{filter:brightness(.85);box-shadow:0 0 14px #d48c5b44,inset 0 0 18px #d48c5b22}50%{filter:brightness(1.25);box-shadow:0 0 32px #d48c5b99,inset 0 0 28px #d48c5b55}}
 @media(max-width:760px){#nullWorld .null-scene-chamber .null-scene-grid:before{left:26%;right:26%;height:48%;top:16%}#nullWorld .null-scene-chamber .null-scene-grid:after{height:24%}#nullWorld .null-scene-chamber .null-watcher{top:35%!important;transform:scale(1.35)!important}#nullWorld .null-chamber-console{padding:15px}}
 @media(prefers-reduced-motion:reduce){#nullWorld .null-scene-chamber .null-object[data-object="null-core"]{animation:none}}
+
+
+/* MOBILE QA PASS · larger touch targets and clearer scene controls */
+#nullWorld .null-scene{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#nullWorld .null-object,#nullWorld .null-exit,#nullWorld .null-map-list button,
+#nullWorld .null-frequency-options button,#nullWorld .null-feed-card,
+#nullWorld .null-inspect-actions button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#nullWorld .null-map-list button{min-height:48px;font-size:10px}
+#nullWorld .null-frequency-options button{min-height:48px}
+#nullWorld .null-clock-inputs select,#nullWorld #nullServiceCode{min-height:48px;font-size:16px}
+@media(max-width:760px){
+ #nullWorld .null-object{width:20%;min-width:64px;min-height:64px;padding:6px}
+ #nullWorld .null-object small{font-size:8px;line-height:1.25}
+ #nullWorld .null-exit{min-height:48px;max-width:140px;font-size:8px;padding:9px}
+ #nullWorld .null-room-meta span{font-size:10px}
+}
+@media(max-width:430px){
+ #nullWorld .null-object{width:21%;min-width:62px;min-height:60px}
+ #nullWorld .null-object small{font-size:7.5px}
+ #nullWorld .null-exit{max-width:124px;min-height:48px;font-size:7.5px}
+ #nullWorld .null-frequency-options{gap:7px}
+ #nullWorld .null-frequency-options button{min-height:48px}
+ #nullWorld .null-feed-card{min-height:44px}
+}
