@@ -146,6 +146,7 @@
     $("nullContinue").hidden = !state.started;
     $("nullNewGame").textContent = state.started ? "RESET INVESTIGATION" : "BEGIN INVESTIGATION";
     const diffLabel = $("nullDifficultyValue"); if (diffLabel) diffLabel.textContent = effectiveDifficulty().toUpperCase();
+    const diffStatus = $("nullDifficultyStatus"); if (diffStatus) diffStatus.textContent = effectiveDifficulty().toUpperCase();
     const hintCount = $("nullHintCount"); if (hintCount) hintCount.textContent = Math.max(0, hintLimit() - state.hintUses) + " / " + hintLimit();
     const medium = $("nullDifficultyMedium"), nightmare = $("nullDifficultyNightmare");
     if (medium) medium.classList.toggle("active", state.difficultyMode !== "nightmare");
