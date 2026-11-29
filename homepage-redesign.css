@@ -6066,3 +6066,47 @@ body[data-theme="midnight"] #home :is(.shop-panel,.collection-panel,.theme-panel
   color:#eaf2ff!important;background-color:#ffffff08!important;border-color:#9bb8df44!important;
 }
 body[data-theme="midnight"] #home :is(.shop-panel,.collection-panel) .eyebrow{color:#9fc5f4!important;-webkit-text-fill-color:#9fc5f4!important}
+
+
+/* EXPANDED WELCOME — purpose, world guide, and discovery preview */
+.welcome-purpose,.welcome-discover,.welcome-howto{margin:18px 0;padding:17px 18px;border:1px solid rgba(232,197,143,.2);border-radius:15px;background:linear-gradient(135deg,rgba(255,255,255,.065),rgba(255,255,255,.025))}
+.welcome-section-kicker{margin:0 0 7px;color:#e8c58f;font-size:9px;font-weight:900;letter-spacing:.19em}
+.welcome-purpose h2,.welcome-discover h2,.welcome-howto h2{margin:0 0 9px;color:#fff1df;font:500 clamp(20px,2.5vw,25px)/1.15 Georgia,serif;letter-spacing:-.025em}
+.welcome-purpose>p:not(.welcome-section-kicker){margin:8px 0;color:rgba(251,244,233,.76);font-size:12px;line-height:1.75}
+.welcome-purpose .welcome-purpose-emphasis{padding:10px 12px;border-left:2px solid #e8c58f;background:rgba(232,197,143,.07);color:#f4dfbf!important}
+.welcome-worlds{margin:15px 0}
+.welcome-worlds article{min-height:66px;background:rgba(255,255,255,.055);border-color:rgba(232,197,143,.14)}
+.welcome-worlds strong{font-size:12px}
+.welcome-worlds small{font-size:10.5px;line-height:1.55}
+.welcome-discover{margin-top:17px}
+.welcome-discover-heading>p:last-child{margin:0 0 13px;color:rgba(251,244,233,.65);font-size:11px;line-height:1.6}
+.welcome-discover-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.welcome-discover-grid article{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(15,10,25,.25)}
+.welcome-discover-grid article>span{font-size:20px;line-height:1.2}
+.welcome-discover-grid strong,.welcome-discover-grid small{display:block}
+.welcome-discover-grid strong{color:#fff0dc;font-size:11px}
+.welcome-discover-grid small{margin-top:4px;color:rgba(251,244,233,.64);font-size:10px;line-height:1.5}
+.welcome-howto{margin-bottom:14px}
+.welcome-howto ol{display:grid;gap:9px;margin:12px 0 0;padding:0;list-style:none;counter-reset:welcome-step}
+.welcome-howto li{display:grid;grid-template-columns:25px 1fr;column-gap:9px;align-items:start;counter-increment:welcome-step}
+.welcome-howto li:before{content:counter(welcome-step,decimal-leading-zero);grid-row:span 2;color:#e8c58f;font-size:10px;font-weight:900;letter-spacing:.06em;padding-top:2px}
+.welcome-howto li b{color:#fff0dc;font-size:11px}
+.welcome-howto li span{color:rgba(251,244,233,.63);font-size:10px;line-height:1.5}
+.welcome-universe-note{padding:0 2px}
+@media(max-width:760px){
+ .welcome-purpose,.welcome-discover,.welcome-howto{margin:12px 0;padding:13px}
+ .welcome-purpose h2,.welcome-discover h2,.welcome-howto h2{font-size:21px}
+ .welcome-purpose>p:not(.welcome-section-kicker){font-size:11px;line-height:1.65}
+ .welcome-worlds{grid-template-columns:1fr 1fr;margin:12px 0}
+ .welcome-worlds article{min-height:72px;padding:9px}
+ .welcome-worlds small{font-size:9.5px}
+ .welcome-discover-grid{gap:7px}
+ .welcome-discover-grid article{padding:9px;gap:7px}
+ .welcome-discover-grid article>span{font-size:18px}
+ .welcome-discover-grid strong{font-size:10px}
+ .welcome-discover-grid small{font-size:9px}
+}
+@media(max-width:360px){
+ .welcome-worlds,.welcome-discover-grid{grid-template-columns:1fr}
+ .welcome-worlds article{min-height:0}
+}
