@@ -43,14 +43,25 @@
       const image=cs.backgroundImage;
       const imageColors=colorParts(image);
       const solid=colorParts(cs.backgroundColor)[0];
+      // A gradient is painted over background-color, not instead of it.
+      // Blend gradient stops by alpha so transparent decorative glows do not
+      // incorrectly make a dark panel look light to the contrast detector.
       if (imageColors.length && image && image!=="none") {
-        layers.push(imageColors.reduce((acc,c)=>({
-          r:acc.r+c.r/imageColors.length,
-          g:acc.g+c.g/imageColors.length,
-          b:acc.b+c.b/imageColors.length,
-          a:1
-        }),{r:0,g:0,b:0,a:1}));
-        break;
+        const total=imageColors.reduce((sum,c)=>sum+c.a,0);
+        if (total>0) {
+          const overlay={
+            r:imageColors.reduce((sum,c)=>sum+c.r*c.a,0)/total,
+            g:imageColors.reduce((sum,c)=>sum+c.g*c.a,0)/total,
+            b:imageColors.reduce((sum,c)=>sum+c.b*c.a,0)/total,
+            a:imageColors.reduce((sum,c)=>sum+c.a,0)/imageColors.length
+          };
+          if (solid && !TRANSPARENT(cs.backgroundColor)) {
+            layers.push(composite(overlay,solid));
+          } else {
+            layers.push(overlay);
+          }
+          break;
+        }
       }
       if (solid && !TRANSPARENT(cs.backgroundColor)) {
         layers.push(solid);
