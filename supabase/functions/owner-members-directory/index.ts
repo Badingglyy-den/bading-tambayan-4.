@@ -46,6 +46,10 @@ Deno.serve(async (req) => {
       })));
       if (batch.length < 1000) break;
     }
+    const { data: profiles, error: profileError } = await admin.from("chat_profiles").select("user_id, display_name, avatar");
+    if (profileError) console.error("Could not load optional display names:", profileError.message);
+    const profileMap = new Map((profiles || []).map((p) => [p.user_id, { display_name: p.display_name || "", avatar: p.avatar || "" }]));
+    for (const member of members) Object.assign(member, profileMap.get(member.id as string) || { display_name: "", avatar: "" });
     members.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
     return respond({ members, total: members.length });
   } catch (error) {
