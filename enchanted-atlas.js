@@ -213,7 +213,7 @@
   }
   function renderAtlasInventory(){
     if(!atlasInventory||!atlasInventoryBody||atlasInventoryBody.hidden)return;
-    const found=atlasInventoryItems.filter(inventoryHas),relics=found.filter(x=>x.kind==="relic").length,lore=found.filter(x=>x.kind==="lore").length;
+    const found=atlasInventoryItems.filter(inventoryHas),relics=found.filter(x=>x.kind==="relic"||x.kind==="secret").length,lore=found.filter(x=>x.kind==="lore").length;
     atlasInventory.querySelector("#atlasInventoryCount").textContent=found.length+" / "+atlasInventoryItems.length+" discovered";
     atlasInventory.querySelector("#atlasInventoryRelics").textContent=relics+" relics · "+lore+" lore entries · "+found.filter(x=>x.kind==="landmark").length+" landmarks";
     const visible=atlasInventoryItems.filter(x=>inventoryFilter==="all"||x.kind===inventoryFilter);
@@ -225,7 +225,7 @@
       const [realm,id]=btn.dataset.inventoryId.split("|"),item=atlasInventoryItems.find(x=>x.realm===realm&&x.id===id);
       if(!item||!inventoryHas(item))return;
       inventorySelected=item;
-      atlasInventory.querySelector("#atlasInventoryDetail").innerHTML='<strong>'+item.emoji+' '+item.name+'</strong><span>'+item.realm+' · '+(item.kind==="relic"?"Collected relic":item.kind==="lore"?"Journal entry":"Sanctuary discovery")+'</span><p>'+item.detail+'</p>';
+      atlasInventory.querySelector("#atlasInventoryDetail").innerHTML='<strong>'+item.emoji+' '+item.name+'</strong><span>'+item.realm+' · '+(item.kind==="secret"?"Secret chamber relic":item.kind==="relic"?"Collected relic":item.kind==="lore"?"Journal entry":"Sanctuary discovery")+'</span><p>'+item.detail+'</p>';
       atlasInventory.querySelectorAll(".atlas-inventory-item").forEach(b=>b.classList.toggle("is-selected",b===btn));
     }));
     if(inventorySelected&&inventoryHas(inventorySelected)){
