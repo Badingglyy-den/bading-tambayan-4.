@@ -36,6 +36,16 @@
       .owner-members-table tr:last-child td{border-bottom:0}
       .owner-members-status{font-size:.78rem;border-radius:99px;padding:4px 8px;background:#254c3e;color:#b9f6d5}
       .owner-members-status.pending{background:#59451e;color:#ffe2a0}
+      .owner-profile-view{border:1px solid #a88bce;background:#493363;color:#fff;border-radius:9px;padding:7px 10px;font-weight:750;white-space:nowrap}
+      #ownerProfilePreview{position:fixed;inset:0;z-index:10002;background:#100b1dcc;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}
+      #ownerProfilePreview.open{display:flex}
+      .owner-profile-card{width:min(420px,100%);background:linear-gradient(150deg,#241a35,#39284f);border:1px solid #a88bce;border-radius:22px;padding:22px;color:#fff;text-align:center;box-shadow:0 22px 70px #0009}
+      .owner-profile-avatar{width:86px;height:86px;margin:8px auto 14px;border-radius:24px;display:grid;place-items:center;background:#ffffff16;border:1px solid #ffffff30;font-size:46px;overflow:hidden}
+      .owner-profile-avatar img{width:100%;height:100%;object-fit:cover}
+      .owner-profile-card h3{margin:4px 0;font-size:1.3rem}
+      .owner-profile-details{margin:18px 0;text-align:left;background:#ffffff0d;border:1px solid #ffffff18;border-radius:14px;padding:12px;overflow-wrap:anywhere}
+      .owner-profile-details p{margin:7px 0;color:#e4d9f2;font-size:.88rem}
+      .owner-profile-details small{color:#bba9d2}
       #ownerMembersMessage{color:#d8c9e8;padding:12px 2px}
       @media(max-width:600px){#ownerMembersLaunch{bottom:78px;right:10px}.owner-members-card{padding:15px;border-radius:17px}.owner-members-head h2{font-size:1.15rem}}
     `;
@@ -81,10 +91,16 @@
         </div>
         <div class="owner-members-tools"><input id="ownerMembersSearch" type="search" placeholder="Search name, email or account ID…"><button id="ownerMembersRefresh" type="button">↻ Refresh</button></div>
         <div id="ownerMembersMessage" role="status">Loading member records…</div>
-        <div class="owner-members-table-wrap"><table class="owner-members-table"><thead><tr><th>Member</th><th>Email</th><th>Registered</th><th>Last login</th><th>Verification</th></tr></thead><tbody id="ownerMembersRows"></tbody></table></div>
+        <div class="owner-members-table-wrap"><table class="owner-members-table"><thead><tr><th>Member</th><th>Email</th><th>Registered</th><th>Last login</th><th>Verification</th><th>Profile</th></tr></thead><tbody id="ownerMembersRows"></tbody></table></div>
       </section>`;
     modal.addEventListener("click", e => { if (e.target === modal) closeDirectory(); });
     document.body.appendChild(modal);
+    const preview = document.createElement("div");
+    preview.id = "ownerProfilePreview";
+    preview.innerHTML = '<section class="owner-profile-card" role="dialog" aria-modal="true"><div class="owner-members-head"><span>MEMBER PROFILE</span><button class="owner-members-close" id="ownerProfileClose" type="button">Close ✕</button></div><div class="owner-profile-avatar" id="ownerProfileAvatar">💜</div><h3 id="ownerProfileName">Member</h3><div class="owner-profile-details"><p><small>ACCOUNT EMAIL</small><br><strong id="ownerProfileEmail"></strong></p><p><small>ACCOUNT ID</small><br><span id="ownerProfileId"></span></p><p><small>REGISTERED</small><br><span id="ownerProfileCreated"></span></p><p><small>LAST LOGIN</small><br><span id="ownerProfileLogin"></span></p></div><p class="owner-members-sub">Edited public profile information saved on the website.</p></section>';
+    document.body.appendChild(preview);
+    preview.addEventListener("click", e => { if (e.target === preview) closeProfilePreview(); });
+    $("ownerProfileClose").addEventListener("click", closeProfilePreview);
     $("ownerMembersClose").addEventListener("click", closeDirectory);
     $("ownerMembersRefresh").addEventListener("click", loadMembers);
     $("ownerMembersSearch").addEventListener("input", renderMembers);
@@ -101,8 +117,9 @@
     const rows = $("ownerMembersRows");
     if (!rows) return;
     const filtered = members.filter(m => (m.display_name + " " + m.email + " " + m.id).toLowerCase().includes(q));
-    rows.innerHTML = filtered.map(m => `<tr><td>${escapeHtml((m.avatar || "💜") + " " + (m.display_name || "Unnamed member"))}</td><td>${escapeHtml(m.email || "No email")}</td><td>${date(m.created_at)}</td><td>${date(m.last_login_at)}</td><td><span class="owner-members-status ${m.email_confirmed_at ? "" : "pending"}">${m.email_confirmed_at ? "Confirmed" : "Pending"}</span></td></tr>`).join("");
-    if (!filtered.length) rows.innerHTML = '<tr><td colspan="5">No matching accounts.</td></tr>';
+    rows.innerHTML = filtered.map(m => `<tr><td>${escapeHtml((m.avatar || "💜") + " " + (m.display_name || "Unnamed member"))}</td><td>${escapeHtml(m.email || "No email")}</td><td>${date(m.created_at)}</td><td>${date(m.last_login_at)}</td><td><span class="owner-members-status ${m.email_confirmed_at ? "" : "pending"}">${m.email_confirmed_at ? "Confirmed" : "Pending"}</span></td><td><button class="owner-profile-view" type="button" data-member-profile="${escapeHtml(m.id)}">View Profile</button></td></tr>`).join("");
+    if (!filtered.length) rows.innerHTML = '<tr><td colspan="6">No matching accounts.</td></tr>';
+    rows.querySelectorAll("[data-member-profile]").forEach(button => button.addEventListener("click", () => showProfilePreview(button.dataset.memberProfile)));
     $("ownerMembersMessage").textContent = filtered.length + " account(s) shown.";
   }
 
@@ -139,6 +156,26 @@
 
   function openOwnerSettings() { $("ownerSettingsModal")?.classList.add("open"); }
   function closeOwnerSettings() { $("ownerSettingsModal")?.classList.remove("open"); }
+
+  function showProfilePreview(id) {
+    const m = members.find(item => item.id === id);
+    if (!m) return;
+    const avatar = $("ownerProfileAvatar");
+    avatar.innerHTML = "";
+    if (m.avatar && /^https?:\\/\\//i.test(m.avatar)) {
+      const img = document.createElement("img");
+      img.src = m.avatar;
+      img.alt = "";
+      avatar.appendChild(img);
+    } else { avatar.textContent = m.avatar || "💜"; }
+    $("ownerProfileName").textContent = m.display_name || "Unnamed member";
+    $("ownerProfileEmail").textContent = m.email || "No email";
+    $("ownerProfileId").textContent = m.id || "—";
+    $("ownerProfileCreated").textContent = date(m.created_at);
+    $("ownerProfileLogin").textContent = date(m.last_login_at);
+    $("ownerProfilePreview").classList.add("open");
+  }
+  function closeProfilePreview() { $("ownerProfilePreview")?.classList.remove("open"); }
 
   function openDirectory() {
     $("ownerMembersModal").classList.add("open");
