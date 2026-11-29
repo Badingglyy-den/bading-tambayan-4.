@@ -48,7 +48,7 @@
     if (!overlay.hidden && !hub.hidden) {
       const k = event.key.toLowerCase();
       if (["arrowup","w","arrowdown","s","arrowleft","a","arrowright","d"].includes(k)) { event.preventDefault(); keys.add(k); }
-      if (k === " " || k === "e" || k === "enter") { event.preventDefault(); interact(); }
+      if (k === " " || k === "e" || k === "enter") { event.preventDefault(); if(realmMode)interactFairy();else if(moonMode)interactMoon();else interact(); }
     }
   });
   document.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
@@ -299,13 +299,81 @@
     drawFairywilds();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();
   }
 
+
+  /* MOONVEIL KINGDOM · Realm 02 */
+  let moonMode=false,moonScreen=null,moonCanvas=null,moonCtx=null,moonPrompt=null,moonPanel=null;
+  const moonPoints=[
+    {id:"seal1",kind:"seal",name:"Waning Moon Sigil",x:155,y:145,emoji:"🌘",detail:"A silver rune shaped like the fading moon. Its light is cool and quiet, as if it remembers a secret."},
+    {id:"seal2",kind:"seal",name:"Crescent Moon Sigil",x:800,y:145,emoji:"🌙",detail:"A crescent carved into the old stone. It hums when you hold your hand above it."},
+    {id:"seal3",kind:"seal",name:"Veiled Moon Sigil",x:155,y:420,emoji:"☾",detail:"A dark crescent surrounded by tiny stars. The veil magic is beginning to recognize you."},
+    {id:"seal4",kind:"seal",name:"Blood Moon Sigil",x:805,y:420,emoji:"🌑",detail:"A rare red shimmer glows inside this rune. Even the oldest witches speak of its power in whispers."},
+    {id:"seal5",kind:"seal",name:"Eclipse Moon Sigil",x:480,y:285,emoji:"🌕",detail:"The final sigil completes the lunar sequence. Five lights now orbit your journal."},
+    {id:"bell",kind:"lore",name:"The Bell Tower",x:300,y:180,emoji:"🔔",detail:"The bell rings only when the moon is hidden. Its sound travels through the kingdom as a warning that the veil is thinning."},
+    {id:"archive",kind:"lore",name:"The Silver Archive",x:665,y:180,emoji:"📜",detail:"Witch-librarians once stored memories here in silver thread. One page writes your name, then fades before you can read the rest."},
+    {id:"well",kind:"lore",name:"The Veilwell",x:300,y:455,emoji:"🪞",detail:"A still pool that reflects a sky from another hour. It is said to show the path your heart is afraid to take."},
+    {id:"moonGate",kind:"gate",name:"The Moonveil Gate",x:480,y:85,emoji:"🌙",detail:"A towering arch of black stone and silver filigree. Five lunar sigils are needed to unseal its hidden stair."}
+  ];
+  const moonPillars=[{x:70,y:70,r:30},{x:890,y:70,r:30},{x:70,y:490,r:32},{x:890,y:490,r:32},{x:480,y:185,r:24},{x:480,y:410,r:24},{x:220,y:300,r:23},{x:740,y:300,r:23}];
+  function moonSave(){if(!save.moonveil)save.moonveil={x:480,y:500,discoveries:[],awakened:false};if(!Array.isArray(save.moonveil.discoveries))save.moonveil.discoveries=[];return save.moonveil;}
+  function buildMoonveil(){
+    if(moonScreen)return;
+    moonScreen=document.createElement("section");moonScreen.className="atlas-realm-screen atlas-moonveil-screen";moonScreen.hidden=true;
+    moonScreen.innerHTML='<div class="atlas-realm-top"><button type="button" class="atlas-secondary" id="moonReturn">← Astral Sanctuary</button><div><span>REALM 02 · THE WITCHING KINGDOM</span><h2>🌙 The Moonveil Kingdom</h2><p>Where silver moonlight remembers every spell.</p></div><span class="atlas-realm-progress" id="moonProgress">0 / 5 sigils</span></div><div class="atlas-realm-story"><strong>The kingdom beneath the veil</strong><p>The old witches have sealed the moon gate. Five lunar sigils are scattered through the castle grounds. Explore the silent courtyard, uncover its forgotten places, and restore the moon's hidden sequence.</p></div><div class="atlas-realm-canvas-wrap"><canvas id="moonCanvas" width="960" height="560" aria-label="Top-down explorable map of the Moonveil Kingdom"></canvas><div class="atlas-game-prompt" id="moonPrompt">✦ Listen for the silver chimes</div></div><div class="atlas-game-bottom"><div class="atlas-dpad" aria-label="Moonveil movement controls"><button type="button" data-moon-dir="up">▲</button><div><button type="button" data-moon-dir="left">◀</button><button type="button" data-moon-dir="down">▼</button><button type="button" data-moon-dir="right">▶</button></div></div><button class="atlas-interact" id="moonInteract" type="button" disabled>✧ INTERACT</button><span class="atlas-control-hint">WASD / arrows · E to interact</span></div><div class="atlas-discovery-panel" id="moonPanel" hidden><div><span class="atlas-panel-kicker">MOONVEIL FIELD JOURNAL</span><button type="button" id="moonPanelClose" aria-label="Close discovery">✕</button></div><h3 id="moonPanelTitle"></h3><p id="moonPanelText"></p><small id="moonPanelStatus"></small></div><div class="atlas-realm-footer"><span>✦ LUNAR SIGILS: <b id="moonSigilCount">0 / 5</b></span><span>YOUR PROGRESS SAVES AUTOMATICALLY</span></div>';
+    hub.appendChild(moonScreen);moonCanvas=moonScreen.querySelector("#moonCanvas");moonCtx=moonCanvas.getContext("2d");
+    moonPrompt=moonScreen.querySelector("#moonPrompt");moonPanel=moonScreen.querySelector("#moonPanel");
+    moonScreen.querySelector("#moonReturn").addEventListener("click",closeMoonveil);
+    moonScreen.querySelector("#moonPanelClose").addEventListener("click",()=>moonPanel.hidden=true);
+    moonScreen.querySelector("#moonInteract").addEventListener("click",interactMoon);
+    moonScreen.querySelectorAll("[data-moon-dir]").forEach(btn=>{const dir=btn.dataset.moonDir,down=e=>{e.preventDefault();keys.add("moon-"+dir);},up=e=>{e.preventDefault();keys.delete("moon-"+dir);};btn.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(t=>btn.addEventListener(t,up));});
+    moonCanvas.addEventListener("pointerdown",e=>{const r=moonCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*560/r.height;const p=moonPoints.filter(q=>Math.hypot(q.x-x,q.y-y)<50).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(p){realmPlayer.x=p.x;realmPlayer.y=Math.min(520,p.y+48);realmTarget=null;interactMoon();}else realmTarget={x,y};});
+  }
+  function openMoonveil(){
+    buildMoonveil();const p=moonSave();realmPlayer={x:Math.max(28,Math.min(932,p.x||480)),y:Math.max(30,Math.min(530,p.y||500))};
+    [...hub.children].forEach(el=>{if(el!==moonScreen)el.hidden=true;});moonScreen.hidden=false;moonMode=true;realmTarget=null;moonPanel.hidden=true;updateMoonProgress();drawMoonveil();
+  }
+  function closeMoonveil(){moonMode=false;realmTarget=null;keys.clear();if(moonScreen)moonScreen.hidden=true;[...hub.children].forEach(el=>{if(el!==moonScreen)el.hidden=false;});save.lastScreen="sanctuary";persist();}
+  function updateMoonProgress(){const p=moonSave(),n=p.discoveries.filter(id=>id.startsWith("seal")).length;const a=moonScreen.querySelector("#moonProgress"),b=moonScreen.querySelector("#moonSigilCount");if(a)a.textContent=n+" / 5 sigils";if(b)b.textContent=n+" / 5";const g=moonPoints.find(x=>x.id==="moonGate");if(g)g.detail=n===5?"All five lunar sigils resonate together. The silver arch unfolds, revealing a staircase beneath the kingdom.":"The Moonveil Gate remains sealed. Gather all five lunar sigils to reveal the hidden stair."; }
+  function moonBlocked(x,y){if(x<24||x>936||y<24||y>536)return true;if(moonPillars.some(p=>Math.hypot(x-p.x,y-p.y)<p.r*.8))return true;if(x>390&&x<570&&y>125&&y<220)return true;if(x>575&&x<755&&y>245&&y<355)return true;return false;}
+  function moonMove(dx,dy,dt){const speed=2.5*dt/16,nx=realmPlayer.x+dx*speed,ny=realmPlayer.y+dy*speed;if(!moonBlocked(nx,realmPlayer.y))realmPlayer.x=nx;if(!moonBlocked(realmPlayer.x,ny))realmPlayer.y=ny;const p=moonSave();p.x=Math.round(realmPlayer.x);p.y=Math.round(realmPlayer.y);}
+  function nearestMoonPoint(){let best=null,distance=68;moonPoints.forEach(p=>{const d=Math.hypot(p.x-realmPlayer.x,p.y-realmPlayer.y);if(d<distance){best=p;distance=d;}});return best;}
+  function interactMoon(){const p=nearestMoonPoint();if(!p){moonPrompt.textContent="✦ Move closer to a moonlit landmark";return;}const s=moonSave(),already=s.discoveries.includes(p.id);if((p.kind==="seal"||p.kind==="lore")&&!already)s.discoveries.push(p.id);if(p.kind==="gate"&&s.discoveries.filter(id=>id.startsWith("seal")).length===5)s.awakened=true;updateMoonProgress();persist();moonScreen.querySelector("#moonPanelTitle").textContent=p.emoji+" "+p.name;moonScreen.querySelector("#moonPanelText").textContent=p.detail;moonScreen.querySelector("#moonPanelStatus").textContent=p.kind==="seal"?(already?"✧ This sigil is already recorded":"✦ LUNAR SIGIL RECORDED · "+s.discoveries.filter(id=>id.startsWith("seal")).length+"/5"):p.kind==="gate"?(s.awakened?"✦ THE MOONVEIL GATE HAS AWAKENED":"✧ GATE SEALED · "+(5-s.discoveries.filter(id=>id.startsWith("seal")).length)+" sigils remain"):(already?"✧ Already written in your field journal":"✦ NEW FIELD JOURNAL ENTRY");moonPanel.hidden=false;drawMoonveil();}
+  function drawMoonveil(){
+    if(!moonCtx)return;const c=moonCtx,t=performance.now()/1000;
+    const bg=c.createLinearGradient(0,0,960,560);bg.addColorStop(0,"#11142f");bg.addColorStop(.5,"#29254f");bg.addColorStop(1,"#111b35");c.fillStyle=bg;c.fillRect(0,0,960,560);
+    const haze=c.createRadialGradient(500,160,10,500,160,440);haze.addColorStop(0,"rgba(157,143,225,.22)");haze.addColorStop(1,"rgba(30,24,65,0)");c.fillStyle=haze;c.fillRect(0,0,960,560);
+    for(let i=0;i<180;i++){const x=(i*173)%960,y=(i*97)%560;c.globalAlpha=.25+.55*(.5+.5*Math.sin(t*1.5+i));c.fillStyle=i%5===0?"#d8caff":"#fff3d3";c.beginPath();c.arc(x,y,i%7===0?2:1,0,Math.PI*2);c.fill();}c.globalAlpha=1;
+    // Moonlit flagstones and silver inlaid paths.
+    c.fillStyle="#343451";c.beginPath();c.moveTo(430,560);c.lineTo(430,300);c.lineTo(480,220);c.lineTo(530,300);c.lineTo(530,560);c.fill();
+    c.strokeStyle="rgba(201,195,245,.25)";c.lineWidth=2;for(let y=260;y<560;y+=38){c.beginPath();c.moveTo(432,y);c.lineTo(528,y);c.stroke();}
+    c.strokeStyle="#77739d";c.lineWidth=52;c.lineCap="round";c.beginPath();c.moveTo(480,560);c.lineTo(480,300);c.moveTo(480,300);c.lineTo(300,300);c.lineTo(300,180);c.moveTo(480,300);c.lineTo(665,300);c.lineTo(665,180);c.moveTo(480,300);c.lineTo(300,455);c.stroke();
+    c.strokeStyle="rgba(213,208,255,.35)";c.lineWidth=2;c.setLineDash([4,13]);c.stroke();c.setLineDash([]);
+    // Castle silhouette and high lancet windows.
+    c.save();c.shadowColor="rgba(177,161,255,.45)";c.shadowBlur=24;c.fillStyle="#24213e";c.fillRect(385,82,190,115);c.fillRect(405,48,38,150);c.fillRect(517,48,38,150);c.fillRect(455,25,50,172);c.restore();
+    for(let i=0;i<7;i++){const x=399+i*27;c.fillStyle=i%2?"#d5c3ff":"#b8c9f7";c.shadowColor="#b9a7ff";c.shadowBlur=12;c.beginPath();c.roundRect(x,112,9,30,5);c.fill();}c.shadowBlur=0;
+    // A vast moon and its halo.
+    const mg=c.createRadialGradient(145,115,5,145,115,110);mg.addColorStop(0,"rgba(246,241,255,.95)");mg.addColorStop(.35,"rgba(196,190,244,.35)");mg.addColorStop(1,"rgba(174,157,235,0)");c.fillStyle=mg;c.fillRect(20,0,250,240);c.fillStyle="#e6e1f7";c.beginPath();c.arc(145,115,43,0,Math.PI*2);c.fill();c.fillStyle="#c7c0df";c.beginPath();c.arc(130,102,7,0,Math.PI*2);c.arc(161,128,5,0,Math.PI*2);c.fill();
+    // Reflecting veilwell and silver archive pools.
+    const water=c.createRadialGradient(665,300,4,665,300,88);water.addColorStop(0,"#a9a2d5");water.addColorStop(.45,"#535b91");water.addColorStop(1,"#25294e");c.fillStyle=water;c.beginPath();c.ellipse(665,300,87,55,-.2,0,Math.PI*2);c.fill();for(let i=0;i<5;i++){c.strokeStyle="rgba(226,220,255,.42)";c.beginPath();c.ellipse(665,300,22+i*12,8+i*5,-.2,0,Math.PI*2);c.stroke();}
+    // Pillars, witch-lanterns and engraved circles.
+    moonPillars.forEach((p,i)=>{const g=c.createLinearGradient(p.x-p.r,p.y-p.r,p.x+p.r,p.y+p.r);g.addColorStop(0,"#aaa4c7");g.addColorStop(.4,"#5c587c");g.addColorStop(1,"#292941");c.fillStyle=g;c.beginPath();c.ellipse(p.x,p.y,p.r,p.r*.72,0,0,Math.PI*2);c.fill();c.strokeStyle="rgba(224,216,255,.35)";c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y-3,p.r*.72,p.r*.5,0,0,Math.PI*2);c.stroke();c.fillStyle="#c8b9ff";c.shadowColor="#a99bff";c.shadowBlur=12;c.beginPath();c.arc(p.x,p.y-10,3+(i%3),0,Math.PI*2);c.fill();c.shadowBlur=0;});
+    // Sigils and lore markers.
+    const progress=moonSave();moonPoints.forEach(p=>{if(p.kind==="seal"&&progress.discoveries.includes(p.id))return;const near=moonNearby&&moonNearby.id===p.id,pulse=1+Math.sin(t*2.2+p.x*.02)*.09;c.save();c.translate(p.x,p.y);c.scale(pulse,pulse);c.shadowColor=p.kind==="gate"?"#e4d5ff":p.kind==="seal"?"#c8c1ff":"#b8e6ff";c.shadowBlur=near?35:21;c.fillStyle=p.kind==="gate"?(progress.awakened?"#e9d9ff":"#8177aa"):p.kind==="seal"?"#c8c5ee":"#b6cce8";c.beginPath();c.arc(0,0,near?23:17,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=2;c.beginPath();c.arc(0,0,near?28:22,0,Math.PI*2);c.stroke();c.font="22px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji,0,0);c.fillStyle="#f5efff";c.font="bold 13px sans-serif";c.shadowColor="#17152e";c.shadowBlur=5;c.fillText(p.name,0,34);c.restore();});
+    // Drifting witch-lights.
+    for(let i=0;i<18;i++){const x=(i*149+Math.sin(t*.6+i)*17+960)%960,y=(i*89+Math.cos(t*.8+i)*16+560)%560;c.globalAlpha=.45+.45*(.5+.5*Math.sin(t*2+i));c.fillStyle=i%2?"#d8c7ff":"#c7e6ff";c.shadowColor=c.fillStyle;c.shadowBlur=12;c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();}c.globalAlpha=1;c.shadowBlur=0;
+    c.save();c.fillStyle="rgba(4,5,20,.5)";c.beginPath();c.ellipse(realmPlayer.x,realmPlayer.y+11,13,6,0,0,Math.PI*2);c.fill();c.shadowColor="#e5dcff";c.shadowBlur=23;c.fillStyle="#e8e1ff";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,14,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle="#45466e";c.beginPath();c.arc(realmPlayer.x,realmPlayer.y,8,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";c.shadowColor="#17152e";c.shadowBlur=5;c.fillText("YOU",realmPlayer.x,realmPlayer.y-23);c.restore();
+    const v=c.createRadialGradient(480,280,220,480,280,620);v.addColorStop(0,"rgba(4,5,20,0)");v.addColorStop(1,"rgba(4,5,20,.5)");c.fillStyle=v;c.fillRect(0,0,960,560);
+  }
+  function moonTick(dt){let dx=0,dy=0;if(keys.has("arrowup")||keys.has("w")||keys.has("moon-up"))dy--;if(keys.has("arrowdown")||keys.has("s")||keys.has("moon-down"))dy++;if(keys.has("arrowleft")||keys.has("a")||keys.has("moon-left"))dx--;if(keys.has("arrowright")||keys.has("d")||keys.has("moon-right"))dx++;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){realmTarget=null;moonMove(dx,dy,dt);}else if(realmTarget){const ax=realmTarget.x-realmPlayer.x,ay=realmTarget.y-realmPlayer.y,d=Math.hypot(ax,ay);if(d>5)moonMove(ax/d,ay/d,dt);else realmTarget=null;}moonNearby=nearestMoonPoint();moonPrompt.textContent=moonNearby?"✧ "+moonNearby.name+" · Tap INTERACT":"✦ Listen for the silver chimes";moonScreen.querySelector("#moonInteract").disabled=!moonNearby;drawMoonveil();if(Math.floor(performance.now()/900)!==Math.floor((performance.now()-dt)/900))persist();}
+  let moonNearby=null;
+
   overlay.querySelectorAll("[data-atlas-realm]").forEach(button=>{
     button.addEventListener("click",()=>{
       const realm=button.dataset.atlasRealm;
       if(realm==="fairywilds"){openFairywilds();return;}
+      if(realm==="moonveil"){openMoonveil();return;}
       const messages={
         fairywilds:"<strong>The Fairywilds · First realm to awaken.</strong> Its enchanted paths are waiting beyond the sanctuary gate. We will build this as the first full realm.",
-        moonveil:"<strong>The Moonveil Kingdom · Dormant.</strong> Ancient moon magic stirs behind this sealed gate.",
+        moonveil:"<strong>The Moonveil Kingdom · Ready to explore.</strong> Step through the silver gate and recover five lunar sigils.",
         abyssal:"<strong>The Abyssal Kingdom · Dormant.</strong> The ocean lights are visible, but the tide has not yet opened the way.",
         draconic:"<strong>The Draconic Dominion · Dormant.</strong> A distant roar echoes beyond the mountain portal.",
         celestial:"<strong>The Celestial Expanse · Dormant.</strong> The highest gate will open as the Atlas expands."
@@ -313,5 +381,5 @@
       notice.innerHTML=messages[realm]||"A new mystery is waiting beyond this portal.";
     });
   });
-  window.EnchantedAtlas={open:openAtlas,close:closeAtlas,getSave:()=>({...save,player:{...save.player},discoveries:[...save.discoveries],fairywilds:save.fairywilds?{...save.fairywilds,discoveries:[...save.fairywilds.discoveries]}:null})};
+  window.EnchantedAtlas={open:openAtlas,close:closeAtlas,getSave:()=>({...save,player:{...save.player},discoveries:[...save.discoveries],fairywilds:save.fairywilds?{...save.fairywilds,discoveries:[...save.fairywilds.discoveries]}:null,moonveil:save.moonveil?{...save.moonveil,discoveries:[...save.moonveil.discoveries]}:null})};
 })();
