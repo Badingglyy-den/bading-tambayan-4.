@@ -3604,3 +3604,7 @@ img, video, canvas, svg {
 
 /* Illustrated Spot the Difference */
 .difference-stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0;color:var(--text-color,#f5efff);font-size:12px;font-weight:700}.difference-heading{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 7px;text-align:center;font-size:10px;letter-spacing:1.5px;color:var(--text-color,#f5efff)}.difference-panels{display:grid;grid-template-columns:1fr 1fr;gap:10px}.difference-image{display:block;width:100%;padding:0;overflow:hidden;border:2px solid #8871a8;border-radius:12px;background:#171322;cursor:crosshair;touch-action:manipulation}.difference-image svg{display:block;width:100%;height:auto;aspect-ratio:16/9}.difference-image:focus-visible{outline:3px solid #70e0bd;outline-offset:3px}.difference-puzzle{padding:10px!important}.difference-result{min-height:38px}@media(max-width:560px){.difference-panels{gap:6px}.difference-image{border-radius:8px}.difference-stats{font-size:11px}}
+
+/* Spot the Difference progressive-stage controls */
+.difference-actions{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 2px}.difference-actions button{min-height:38px;padding:8px 14px;border:1px solid #8d79ae;border-radius:10px;background:#211a30;color:var(--text-color,#f7f2ff);font-weight:750}.difference-actions button:active{transform:scale(.97)}
+@media(max-width:560px){.difference-actions{gap:8px}.difference-actions button{flex:1;min-width:125px}}
