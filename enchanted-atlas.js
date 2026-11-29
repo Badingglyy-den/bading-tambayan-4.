@@ -68,7 +68,7 @@
   const obstacles = [
     {x:105,y:85,w:145,h:110},{x:710,y:85,w:145,h:110},
     {x:95,y:300,w:125,h:105},{x:740,y:300,w:125,h:105},
-    {x:385,y:105,w:190,h:72},{x:380,y:450,w:200,h:80}
+    {x:385,y:105,w:190,h:72}
   ];
   function startGame() {
     if (!canvas) buildGame();
@@ -91,7 +91,7 @@
     canvas.addEventListener("pointerdown",e=>{
       const rect=canvas.getBoundingClientRect(), x=(e.clientX-rect.left)*960/rect.width, y=(e.clientY-rect.top)*560/rect.height;
       const target=locations.filter(p=>Math.hypot(p.x-x,p.y-y)<58).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
-      if(target){player.x=target.x;player.y=target.y+62;save.player={...player};persist();interact();}
+      if(target){player.x=target.x;player.y=Math.min(520,target.y+62);save.player={...player};persist();interact();}
     });
   }
   function collides(x,y) { return x<24||x>936||y<28||y>536||obstacles.some(o=>x>o.x-18&&x<o.x+o.w+18&&y>o.y-18&&y<o.y+o.h+18); }
