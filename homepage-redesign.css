@@ -5942,3 +5942,49 @@ html.welcome-open,html.welcome-open body{overflow:hidden}
     font-size: 23px;
   }
 }
+
+
+/* My Space — Ocean theme readability for collectibles, exchange, wardrobe and achievements. */
+body[data-theme="ocean"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel){
+  color:#d9efff!important;
+}
+body[data-theme="ocean"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(h1,h2,h3,h4,h5,h6){
+  color:#a9e1ff!important;
+  -webkit-text-fill-color:#a9e1ff!important;
+}
+body[data-theme="ocean"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(p,span,small,label,li,.muted,.eyebrow,.equipment-help,.shop-season-note,.collection-empty,.shop-empty){
+  color:#c5ddec!important;
+  -webkit-text-fill-color:#c5ddec!important;
+}
+body[data-theme="ocean"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(b,strong,.currency,.shop-price,.collection-count,.chip,.equipped-profile-title){
+  color:#e2f5ff!important;
+  -webkit-text-fill-color:#e2f5ff!important;
+}
+body[data-theme="ocean"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(button,select,input){
+  color:#e8f7ff!important;
+}
+body[data-theme="ocean"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(.shop-item,.collection-item,.shop-set,.collection-set,.equipment-slot,.theme-choice,.chip){
+  color:#e2f5ff!important;
+}
+body[data-theme="ocean"] #home .collection-panel{
+  background:radial-gradient(ellipse at 10% 0%,#b7e8ff22,transparent 45%),linear-gradient(150deg,#15344b,#1c4058 55%,#263d59)!important;
+  border-color:#77c9ef55!important;
+}
+body[data-theme="ocean"] #home .theme-panel,
+body[data-theme="ocean"] #home .achievements-panel{
+  background:linear-gradient(145deg,#15344b,#1c4058 58%,#20364f)!important;
+  border-color:#77c9ef55!important;
+}
+body[data-theme="ocean"] #home .shop-panel{
+  background:radial-gradient(ellipse at 90% 5%,#8bdcff20,transparent 36%),linear-gradient(145deg,#102b43,#17405b 58%,#203b59)!important;
+  border-color:#77c9ef55!important;
+}
+body[data-theme="ocean"] #home :is(.shop-panel,.collection-panel,.theme-panel,.achievements-panel) :is(.shop-item,.collection-item,.shop-set,.collection-set,.theme-choice,.chip){
+  background-color:#ffffff10!important;
+  border-color:#9bdcff44!important;
+}
+body[data-theme="ocean"] #home .shop-panel .eyebrow,
+body[data-theme="ocean"] #home .collection-panel .eyebrow{
+  color:#8edcff!important;
+  -webkit-text-fill-color:#8edcff!important;
+}
