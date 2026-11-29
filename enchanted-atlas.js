@@ -15,8 +15,8 @@
   } catch (_) {}
   if (!save.player || !Number.isFinite(save.player.x) || !Number.isFinite(save.player.y)) save.player = {x:480,y:430};
   if (!Array.isArray(save.discoveries)) save.discoveries = [];
-  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory();renderFamiliars();renderRealmTrials();renderSecretChambers(); }
-  let questJournal=null,questJournalBody=null;
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory();renderFamiliars();renderRealmTrials();renderSecretChambers();renderSixthRealm(); }
+  let questJournal=null,questJournalBody=null;\n  let sixthRealmPanel=null,sixthRealmRun=null,sixthRealmBossRaf=0,sixthRealmTick=0;
 
 
   // PHASE 3 · FAMILIAR COMPANIONS
@@ -615,6 +615,103 @@
   }
   function animateGuardianArena(ts){if(!guardianRun||guardianPanel.querySelector("#atlasGuardianBattle").hidden)return;guardianTick=ts||guardianTick+16;drawGuardianArena();guardianRaf=requestAnimationFrame(animateGuardianArena);}
   buildGuardianSanctum();
+
+  // PHASE 9 · THE UNWRITTEN REACH — a quiet, room-by-room finale
+  function sixthRealmState(){
+    if(!save.sixthRealm||typeof save.sixthRealm!=="object")save.sixthRealm={stage:0,thresholdSolved:false,archiveSolved:false,bossDefeated:false,ending:null,secretFound:false,bossHp:100,hearts:4};
+    return save.sixthRealm;
+  }
+  function allGuardiansDefeated(){return guardianDefs.every(d=>guardianSave()[d.id]&&guardianSave()[d.id].defeated);}
+  function buildSixthRealm(){
+    if(sixthRealmPanel)return;
+    sixthRealmPanel=document.createElement("section");sixthRealmPanel.className="atlas-sixth-realm";
+    sixthRealmPanel.innerHTML='<div class="atlas-sixth-head"><div><span class="atlas-kicker">THE LAST ATLAS MYSTERY · A QUIETER KIND OF WONDER</span><h3>✧ The Unwritten Reach</h3><p>A hidden world beyond the five realms. Its doors open only when every guardian has been defeated.</p></div><span class="atlas-sixth-lock" id="sixthRealmLock">SEALED · 0 / 5</span></div><div class="atlas-sixth-progress" id="sixthRealmProgress"><span class="is-current">01 · THRESHOLD</span><i></i><span>02 · ARCHIVE</span><i></i><span>03 · HEART</span></div><div class="atlas-sixth-landing" id="sixthRealmLanding"><div class="atlas-sixth-art" aria-hidden="true"><span class="sixth-orbit orbit-one"></span><span class="sixth-orbit orbit-two"></span><span class="sixth-core">✧</span><span class="sixth-star star-a">✦</span><span class="sixth-star star-b">✧</span><span class="sixth-star star-c">✦</span></div><div class="atlas-sixth-landing-copy"><strong id="sixthRealmLandingTitle">A world not written on any map</strong><p id="sixthRealmLandingText">Five guardian seals are needed to reveal the path. The journey unfolds one quiet chamber at a time.</p><button type="button" class="atlas-secondary" id="sixthRealmEnter" disabled>Await the five seals</button></div></div><div class="atlas-sixth-room" id="sixthRealmRoom" hidden></div><div class="atlas-sixth-ending" id="sixthRealmEnding" hidden></div>';
+    guardianPanel.insertAdjacentElement("afterend",sixthRealmPanel);
+    sixthRealmPanel.querySelector("#sixthRealmEnter").addEventListener("click",enterSixthRealm);
+    renderSixthRealm();
+  }
+  function renderSixthRealm(){
+    if(!sixthRealmPanel)return;
+    const count=guardianDefs.filter(d=>guardianSave()[d.id]&&guardianSave()[d.id].defeated).length,unlocked=count===5,state=sixthRealmState();
+    const lock=sixthRealmPanel.querySelector("#sixthRealmLock"),btn=sixthRealmPanel.querySelector("#sixthRealmEnter");
+    lock.textContent=unlocked?"PATH REVEALED · 5 / 5": "SEALED · "+count+" / 5";
+    lock.classList.toggle("is-open",unlocked);
+    btn.disabled=!unlocked;btn.textContent=state.ending?"Journey completed ✧":state.stage>0?"Continue the journey":"Enter the Unwritten Reach";
+    sixthRealmPanel.querySelector("#sixthRealmLandingTitle").textContent=state.ending?"The Atlas remembers your choice":"A world not written on any map";
+    sixthRealmPanel.querySelector("#sixthRealmLandingText").textContent=state.ending?"Your ending is preserved. You may revisit the final chamber and reflect on the path you chose.":unlocked?"The five seals have fallen into place. Beyond the threshold, only one chamber will appear at a time.": "Five guardian seals are needed to reveal the path. The journey unfolds one quiet chamber at a time.";
+    const stages=sixthRealmPanel.querySelectorAll("#sixthRealmProgress span");
+    stages.forEach((el,i)=>{el.classList.toggle("is-done",state.stage>i);el.classList.toggle("is-current",state.stage===i);});
+  }
+  function enterSixthRealm(){
+    if(!allGuardiansDefeated())return;
+    const state=sixthRealmState();sixthRealmRun={archivePick:[]};
+    sixthRealmPanel.querySelector("#sixthRealmLanding").hidden=true;
+    sixthRealmPanel.querySelector("#sixthRealmRoom").hidden=false;
+    renderSixthRoom();
+    sixthRealmPanel.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  function renderSixthRoom(){
+    const state=sixthRealmState(),room=sixthRealmPanel.querySelector("#sixthRealmRoom");
+    if(state.ending){renderSixthEnding();return;}
+    if(state.stage===0){
+      room.innerHTML='<div class="atlas-sixth-room-head"><small>CHAMBER ONE · THE SILENT THRESHOLD</small><h4>The door that remembers light</h4><p>Three lights appear in the dark. The inscription reads: “I am born in darkness, yet I help lost travelers find their way. I have no flame, but I shine.”</p></div><div class="atlas-sixth-riddle"><span>✧</span><span>☾</span><span>✦</span></div><div class="atlas-sixth-choices"><button data-sixth-answer="moon">☾ The Moon</button><button data-sixth-answer="star">✦ The Star</button><button data-sixth-answer="flame">♨ The Flame</button></div><p class="atlas-sixth-feedback" id="sixthFeedback" aria-live="polite">Choose the light that guides travelers across the night.</p>';
+      room.querySelectorAll("[data-sixth-answer]").forEach(b=>b.addEventListener("click",()=>{
+        const feedback=room.querySelector("#sixthFeedback");
+        if(b.dataset.sixthAnswer==="star"){state.thresholdSolved=true;state.stage=1;persist();feedback.textContent="The star answers. A quiet corridor unfolds beyond the threshold.";setTimeout(()=>{if(sixthRealmRun)renderSixthRoom();},550);}
+        else{feedback.textContent="The light dims, but the inscription remains. Read it once more and try again.";}
+      }));
+    }else if(state.stage===1){
+      room.innerHTML='<div class="atlas-sixth-room-head"><small>CHAMBER TWO · THE ARCHIVE OF NAMES</small><h4>Restore the first promise</h4><p>A faded record describes the first circle of life: “The seed wakes the tide. The tide feeds the flame.” Select the three symbols in that order.</p></div><div class="atlas-sixth-sequence" id="sixthSequence"><span>?</span><span>?</span><span>?</span></div><div class="atlas-sixth-choices"><button data-sixth-glyph="leaf">❧ Seed</button><button data-sixth-glyph="wave">≈ Tide</button><button data-sixth-glyph="flame">♨ Flame</button></div><p class="atlas-sixth-feedback" id="sixthFeedback" aria-live="polite">Sequence: 0 / 3</p>';
+      const picked=sixthRealmRun?.archivePick||[];const slots=room.querySelectorAll("#sixthSequence span");picked.forEach((v,i)=>{if(slots[i])slots[i].textContent=({leaf:"❧",wave:"≈",flame:"♨"})[v];});
+      room.querySelectorAll("[data-sixth-glyph]").forEach(b=>b.addEventListener("click",()=>{
+        const expected=["leaf","wave","flame"],pick=sixthRealmRun.archivePick;
+        if(b.dataset.sixthGlyph!==expected[pick.length]){sixthRealmRun.archivePick=[];room.querySelector("#sixthFeedback").textContent="The memory slips away. The sequence has reset — follow the inscription.";renderSixthRoom();return;}
+        pick.push(b.dataset.sixthGlyph);room.querySelectorAll("#sixthSequence span")[pick.length-1].textContent=({leaf:"❧",wave:"≈",flame:"♨"})[b.dataset.sixthGlyph];
+        room.querySelector("#sixthFeedback").textContent="The archive remembers · "+pick.length+" / 3";
+        if(pick.length===3){state.archiveSolved=true;state.stage=2;persist();room.querySelector("#sixthFeedback").textContent="The names return. The Heart Chamber opens.";setTimeout(()=>{if(sixthRealmRun)renderSixthRoom();},650);}
+      }));
+    }else if(state.stage===2){
+      if(!state.bossHp)state.bossHp=100;if(!state.hearts)state.hearts=4;
+      const phase=state.bossHp<=33?3:state.bossHp<=66?2:1;
+      room.innerHTML='<div class="atlas-sixth-room-head"><small>CHAMBER THREE · THE HEART OF THE ATLAS</small><h4>The Keeper of the Unwritten</h4><p>The Atlas has no final owner. Its last keeper asks whether you can protect a world without possessing it.</p></div><div class="atlas-sixth-boss-art"><div class="sixth-boss-halo"></div><div class="sixth-boss-sigil">✧</div><span>THE UNWRITTEN KEEPER</span></div><div class="atlas-sixth-boss-bars"><label>KEEPER <b id="sixthBossHp">'+state.bossHp+' / 100</b><i><em id="sixthBossBar" style="width:'+state.bossHp+'%"></em></i></label><label>TRAVELER <b id="sixthPlayerHp">'+state.hearts+' / 4 hearts</b><i><em id="sixthPlayerBar" style="width:'+(state.hearts*25)+'%"></em></i></label></div><div class="atlas-sixth-boss-phase" id="sixthBossPhase">PHASE '+phase+' · '+(phase===1?"THE FIRST QUESTION":phase===2?"THE WORLD REMEMBERS":"THE LAST LIGHT")+'</div><p class="atlas-sixth-feedback" id="sixthBossFeedback">'+(state.bossWarning===false?"The Keeper is exposed. Strike now.":"The Keeper gathers a wave of forgotten stars. Dodge!")+'</p><div class="atlas-sixth-choices"><button data-sixth-boss="dodge">↗ Dodge</button><button data-sixth-boss="strike">⚔ Strike</button><button data-sixth-boss="familiar" '+(state.familiarUsed?"disabled":"")+'>'+(state.familiarUsed?"✦ Familiar used":"✦ Familiar ward")+'</button></div>';
+      room.querySelectorAll("[data-sixth-boss]").forEach(b=>b.addEventListener("click",()=>sixthBossAction(b.dataset.sixthBoss)));
+    }
+    const back=document.createElement("button");back.type="button";back.className="atlas-secondary atlas-sixth-back";back.textContent="← Return to the Atlas";back.addEventListener("click",()=>{sixthRealmRun=null;room.hidden=true;sixthRealmPanel.querySelector("#sixthRealmLanding").hidden=false;renderSixthRealm();});room.appendChild(back);
+  }
+  function sixthBossAction(action){
+    const state=sixthRealmState(),room=sixthRealmPanel.querySelector("#sixthRealmRoom"),feedback=room.querySelector("#sixthBossFeedback");
+    if(action==="dodge"){
+      if(state.bossWarning===false){feedback.textContent="The Keeper is already exposed. Strike before the light fades.";return;}
+      state.bossWarning=false;feedback.textContent="Perfect dodge. The wave passes through the empty space you left behind. Strike!";
+    }else if(action==="strike"){
+      if(state.bossWarning===false){state.bossHp=Math.max(0,state.bossHp-(state.bossHp<=33?27:state.bossHp<=66?30:34));state.bossWarning=true;feedback.textContent="A clear strike lands. The chamber shifts as the Keeper prepares another wave.";}
+      else{state.hearts=Math.max(0,state.hearts-1);feedback.textContent="The Keeper's shield turns your strike aside. You lose one heart. Wait for the attack tell and dodge.";}
+    }else if(action==="familiar"){
+      if(state.familiarUsed)return;state.familiarUsed=true;state.hearts=Math.min(4,state.hearts+1);state.bossWarning=false;feedback.textContent="Your familiar surrounds you with a protective glow and reveals the Keeper's weak point.";
+    }
+    if(state.bossHp<=0){
+      state.bossDefeated=true;state.stage=3;persist();renderSixthEnding();return;
+    }
+    if(state.hearts<=0){
+      state.hearts=4;state.bossHp=Math.min(100,state.bossHp+10);state.bossWarning=true;state.familiarUsed=false;
+      feedback.textContent="The Keeper sends you back to the threshold of the Heart Chamber. Your progress is safe; the trial has reset gently.";
+    }
+    persist();renderSixthRoom();
+  }
+  function renderSixthEnding(){
+    const state=sixthRealmState(),room=sixthRealmPanel.querySelector("#sixthRealmRoom"),ending=sixthRealmPanel.querySelector("#sixthRealmEnding");
+    room.hidden=true;ending.hidden=false;
+    if(state.ending){
+      const titles={restore:"The Living Atlas",rewrite:"A Thousand New Paths",release:"The Open Sky"};
+      const texts={restore:"You restore the Atlas as a living bridge. The five realms remain distinct, yet their paths are open to one another.",rewrite:"You rewrite the Atlas so every traveler can add a path of their own. The map will never be finished again.",release:"You release the Atlas from its keeper. The realms choose their own futures, connected by wonder rather than a single map."};
+      ending.innerHTML='<div class="atlas-sixth-ending-mark">✧</div><small>YOUR ATLAS ENDING</small><h4>'+titles[state.ending]+'</h4><p>'+texts[state.ending]+'</p><button type="button" class="atlas-secondary" id="sixthEndingReturn">Return to the Atlas</button>';
+      ending.querySelector("#sixthEndingReturn").addEventListener("click",()=>{ending.hidden=true;sixthRealmPanel.querySelector("#sixthRealmLanding").hidden=false;sixthRealmRun=null;renderSixthRealm();});
+      return;
+    }
+    ending.innerHTML='<div class="atlas-sixth-ending-mark">✧</div><small>THE LAST CHOICE · THE ATLAS IS YOURS TO ANSWER</small><h4>What should become of the Atlas?</h4><p>The Keeper is defeated. You could preserve what exists, make room for new paths, or let every realm choose its own horizon. There is no wrong answer.</p><div class="atlas-sixth-ending-choices"><button data-sixth-ending="restore"><strong>Restore the Atlas</strong><span>Keep the five realms connected as a living bridge.</span></button><button data-sixth-ending="rewrite"><strong>Rewrite the Atlas</strong><span>Leave its pages open for journeys yet to come.</span></button><button data-sixth-ending="release"><strong>Release the Atlas</strong><span>Let every realm choose its own future.</span></button></div>';
+    ending.querySelectorAll("[data-sixth-ending]").forEach(b=>b.addEventListener("click",()=>{state.ending=b.dataset.sixthEnding;state.stage=4;persist();renderSixthEnding();}));
+  }
+  buildSixthRealm();
 
   function travelerName() {
     const profile = document.getElementById("profileHeroName");
