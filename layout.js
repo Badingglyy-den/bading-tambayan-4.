@@ -336,6 +336,16 @@
     }
   });
 
+  // World 11 is an overlay destination, so add it as a direct nav action
+  // rather than trying to move the overlay into a section view.
+  const atlasButton = document.createElement("button");
+  atlasButton.type = "button";
+  atlasButton.textContent = "✨ World 11";
+  atlasButton.dataset.openEnchantedAtlas = "";
+  atlasButton.setAttribute("aria-label", "Open World 11: The Enchanted Atlas");
+  atlasButton.title = "The Enchanted Atlas";
+  nav.appendChild(atlasButton);
+
   header.insertAdjacentElement("afterend", nav);
 
 
