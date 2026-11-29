@@ -16,7 +16,8 @@
   if (!save.player || !Number.isFinite(save.player.x) || !Number.isFinite(save.player.y)) save.player = {x:480,y:430};
   if (!Array.isArray(save.discoveries)) save.discoveries = [];
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory();renderFamiliars();renderRealmTrials();renderSecretChambers();renderSixthRealm(); }
-  let questJournal=null,questJournalBody=null;\n  let sixthRealmPanel=null,sixthRealmRun=null,sixthRealmBossRaf=0,sixthRealmTick=0;
+  let questJournal=null,questJournalBody=null;
+  let sixthRealmPanel=null,sixthRealmRun=null,sixthRealmBossRaf=0,sixthRealmTick=0;
 
 
   // PHASE 3 · FAMILIAR COMPANIONS
