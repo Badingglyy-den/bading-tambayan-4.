@@ -239,14 +239,15 @@
   to { opacity: 1; }
 }
   
-/* Color Memory: readable typed-recall controls */
-.dop-pattern-display{min-height:76px;display:flex;align-items:center;justify-content:center;padding:14px 18px;border-radius:14px;font-weight:900;letter-spacing:.08em;text-align:center;transition:background-color .15s ease,color .15s ease;}
-.dop-memory-label{display:block;margin:12px 0 6px;font-size:.86rem;font-weight:800;}
-.dop-memory-input{display:block;width:100%;min-height:58px;box-sizing:border-box;padding:14px 16px;border:2px solid var(--dop-border, #9b8bb8);border-radius:12px;background:rgba(255,255,255,.10);color:var(--dop-text, #fff);font:600 1rem/1.4 inherit;letter-spacing:.04em;}
+/* Color Memory: blank flash area and a genuinely wide mobile-friendly answer field */
+.dop-color-memory-card{grid-column:1 / -1;width:100%;min-width:0;}
+.dop-pattern-display{width:100%;min-height:82px;display:flex;align-items:center;justify-content:center;padding:14px 18px;border-radius:14px;font-weight:900;letter-spacing:.08em;text-align:center;transition:background-color .12s linear,color .12s linear;background-color:transparent;}
+.dop-memory-label{display:block;width:100%;margin:14px 0 7px;font-size:.9rem;font-weight:800;}
+.dop-memory-input{display:block;width:100% !important;max-width:none !important;min-width:0;min-height:70px;box-sizing:border-box;padding:18px 20px;border:2px solid var(--dop-border, #9b8bb8);border-radius:12px;background:rgba(255,255,255,.10);color:var(--dop-text, #fff);font-family:inherit;font-size:1.05rem;font-weight:700;line-height:1.4;letter-spacing:.04em;}
 .dop-memory-input::placeholder{color:var(--dop-muted, #b9b2c9);opacity:1;}
 .dop-memory-input:focus{outline:3px solid rgba(140,190,255,.35);border-color:#8ebeff;}
 .dop-memory-input:disabled{opacity:.55;}
-#dopPatternSubmit{margin-top:9px;}
+#dopPatternSubmit{display:block;width:100%;margin-top:10px;}
 </style>
   <style id="tambayanverse-map-rage-mobile-fix">
 @media (max-width: 600px) {
@@ -1713,7 +1714,7 @@ body .verse-map-panel .map-location:hover{
             <article class="dop-game-card"><span class="dop-game-icon">🔢</span><h4>Number Blink</h4><p>Remember the number before it disappears, then type it back.</p><div class="dop-memory-number" id="dopMemoryNumber">Ready?</div><button class="dop-action" id="dopMemoryStart" type="button">Show me a number</button><div class="dop-inline-controls"><input id="dopMemoryInput" inputmode="numeric" maxlength="4" placeholder="Your number" aria-label="Remembered number"><button class="dop-quiet-action" id="dopMemoryCheck" type="button">Check</button></div><p class="dop-game-status" id="dopMemoryStatus" aria-live="polite"></p></article>
             
 <article class="dop-game-card dop-extra-game"><span class="dop-game-icon">🫧</span><h4>Bubble Pop</h4><p>Pop as many floating bubbles as you can in 20 seconds. Choose a calm or lively pace.</p><div class="dop-bubble-arena" id="dopBubbleArena"><span>Ready?</span></div><div class="dop-inline-controls"><button class="dop-action" id="dopBubbleStart" type="button">Start 20-second round</button><label class="dop-pace-label">Pace <select id="dopBubblePace"><option value="calm">Calm</option><option value="lively">Lively</option></select></label></div><p class="dop-game-status" id="dopBubbleStatus" aria-live="polite">Best: 0 pops</p></article>
-<article class="dop-game-card dop-extra-game"><span class="dop-game-icon">🧠</span><h4>Color Memory</h4><p>Memorize each color as it flashes briefly. When the sequence disappears, type the exact color names in the correct order, separated by commas. Each level adds one more color.</p><div class="dop-pattern-display" id="dopPatternDisplay">Ready to test your color memory?</div><label class="dop-memory-label" for="dopPatternAnswer">Your color sequence</label><input class="dop-memory-input" id="dopPatternAnswer" type="text" autocomplete="off" autocapitalize="characters" placeholder="Example: RED, BLUE, GREEN" disabled><button class="dop-action" id="dopPatternSubmit" type="button" disabled>Submit sequence</button><button class="dop-action" id="dopPatternStart" type="button">Start color memory</button><p class="dop-game-status" id="dopPatternStatus" aria-live="polite">Level 0 · Best: 0</p></article>
+<article class="dop-game-card dop-extra-game dop-color-memory-card"><span class="dop-game-icon">🧠</span><h4>Color Memory</h4><p>Memorize each color as it flashes briefly. When the sequence disappears, type the exact color names in the correct order, separated by commas. Each level adds one more color.</p><div class="dop-pattern-display" id="dopPatternDisplay">Ready to test your color memory?</div><label class="dop-memory-label" for="dopPatternAnswer">Your color sequence</label><input class="dop-memory-input" id="dopPatternAnswer" type="text" autocomplete="off" autocapitalize="characters" placeholder="Example: RED, BLUE, GREEN" disabled><button class="dop-action" id="dopPatternSubmit" type="button" disabled>Submit sequence</button><button class="dop-action" id="dopPatternStart" type="button">Start color memory</button><p class="dop-game-status" id="dopPatternStatus" aria-live="polite">Level 0 · Best: 0</p></article>
 <article class="dop-game-card dop-extra-game"><span class="dop-game-icon">🎯</span><h4>Star Catcher</h4><p>Catch the star as it appears in different spots. No misses counted—just see how many you can collect.</p><div class="dop-star-arena" id="dopStarArena"><button type="button" id="dopStarTarget" hidden>⭐</button></div><button class="dop-action" id="dopStarStart" type="button">Start catching</button><p class="dop-game-status" id="dopStarStatus" aria-live="polite">Stars caught: 0</p></article>
           </div>
         </section>
@@ -1926,7 +1927,7 @@ body .verse-map-panel .map-location:hover{
   <script src="lounge.js?v=20261126-6"></script>
   <script src="community-garden.js?v=1"></script>
 <script src="layout.js?v=20261128-header-controls1"></script>
-  <script src="dopamine-district.js?v=10"></script>
+  <script src="dopamine-district.js?v=20261129-color-memory-clear-wide1"></script>
   <script src="game-corner-social.js?v=20261129-gamecontent1"></script>
   <script src="secret-hunt-extras.js?v=20261128-clueladder1"></script>
  <script src="npc-of-the-day.js?v=4"></script>
