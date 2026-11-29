@@ -55,9 +55,9 @@
           <div class="owner-members-stat"><strong id="ownerMembersTotal">—</strong><span>Total accounts</span></div>
           <div class="owner-members-stat"><strong id="ownerMembersConfirmed">—</strong><span>Email confirmed</span></div>
         </div>
-        <div class="owner-members-tools"><input id="ownerMembersSearch" type="search" placeholder="Search email or account ID…"><button id="ownerMembersRefresh" type="button">↻ Refresh</button></div>
+        <div class="owner-members-tools"><input id="ownerMembersSearch" type="search" placeholder="Search name, email or account ID…"><button id="ownerMembersRefresh" type="button">↻ Refresh</button></div>
         <div id="ownerMembersMessage" role="status">Loading member records…</div>
-        <div class="owner-members-table-wrap"><table class="owner-members-table"><thead><tr><th>Email</th><th>Registered</th><th>Last login</th><th>Verification</th></tr></thead><tbody id="ownerMembersRows"></tbody></table></div>
+        <div class="owner-members-table-wrap"><table class="owner-members-table"><thead><tr><th>Member</th><th>Email</th><th>Registered</th><th>Last login</th><th>Verification</th></tr></thead><tbody id="ownerMembersRows"></tbody></table></div>
       </section>`;
     modal.addEventListener("click", e => { if (e.target === modal) closeDirectory(); });
     document.body.appendChild(modal);
@@ -76,9 +76,9 @@
     const q = ($("ownerMembersSearch")?.value || "").trim().toLowerCase();
     const rows = $("ownerMembersRows");
     if (!rows) return;
-    const filtered = members.filter(m => (m.email + " " + m.id).toLowerCase().includes(q));
-    rows.innerHTML = filtered.map(m => `<tr><td>${escapeHtml(m.email || "No email")}</td><td>${date(m.created_at)}</td><td>${date(m.last_login_at)}</td><td><span class="owner-members-status ${m.email_confirmed_at ? "" : "pending"}">${m.email_confirmed_at ? "Confirmed" : "Pending"}</span></td></tr>`).join("");
-    if (!filtered.length) rows.innerHTML = '<tr><td colspan="4">No matching accounts.</td></tr>';
+    const filtered = members.filter(m => (m.display_name + " " + m.email + " " + m.id).toLowerCase().includes(q));
+    rows.innerHTML = filtered.map(m => `<tr><td>${escapeHtml((m.avatar || "💜") + " " + (m.display_name || "Unnamed member"))}</td><td>${escapeHtml(m.email || "No email")}</td><td>${date(m.created_at)}</td><td>${date(m.last_login_at)}</td><td><span class="owner-members-status ${m.email_confirmed_at ? "" : "pending"}">${m.email_confirmed_at ? "Confirmed" : "Pending"}</span></td></tr>`).join("");
+    if (!filtered.length) rows.innerHTML = '<tr><td colspan="5">No matching accounts.</td></tr>';
     $("ownerMembersMessage").textContent = filtered.length + " account(s) shown.";
   }
 
