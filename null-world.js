@@ -128,7 +128,7 @@
       return;
     }
     if(event.target.closest("#nullCloseInspect")||event.target.id==="nullInspectDialog")closeInspect();
-    if(event.target.closest("#nullNewGame")){
+    if(event.target.closest("#nullNewGame, #nullResetGame")){
       if(state.started&&!window.confirm("Reset The Null investigation? Your collected evidence and room progress will be erased."))return;
       state=fresh(); save(); renderRoom(); $("nullLanding").hidden=false; $("nullGame").hidden=true; return;
     }
