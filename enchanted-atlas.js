@@ -273,7 +273,6 @@
   buildQuestJournal();
   buildAtlasInventory();
   buildFamiliarPanel();
-  buildRealmTrials();
   // PHASE 6 · FIVE REALM TRIALS
   let realmTrialsPanel=null,realmTrialRun=null;
   const realmTrialDefs=[
@@ -362,6 +361,7 @@
     renderRealmTrialQuestion();
     realmTrialsPanel.querySelector("#atlasTrialFeedback").textContent="Correct! "+q.why+" · Chances: "+"♥ ".repeat(realmTrialRun.lives);
   }
+  buildRealmTrials();
   function travelerName() {
     const profile = document.getElementById("profileHeroName");
     return (profile && profile.textContent.trim()) || save.travelerName || "Wandering Traveler";
