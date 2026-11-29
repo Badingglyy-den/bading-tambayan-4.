@@ -2,9 +2,9 @@
   "use strict";
 
   // Lightweight public visit counter for the Bading Tambayan homepage.
-  // One increment per browser tab session; reloads in the same tab do not inflate it.
+  // One increment per browser/device browser-storage identity; repeat visits do not inflate it.
   const COUNTER_URL = "https://counterapi.com/api/bading-tambayan-4/view/website-visits";
-  const SESSION_KEY = "bt_visit_counted_v1";
+  const DEVICE_KEY = "bt_visit_device_counted_v1";
 
   function addStyles() {
     if (document.getElementById("btVisitCounterStyles")) return;
@@ -68,7 +68,7 @@
     try {
       let shouldCount = true;
       try {
-        shouldCount = sessionStorage.getItem(SESSION_KEY) !== "yes";
+        shouldCount = localStorage.getItem(DEVICE_KEY) !== "yes";
       } catch (_) {}
       const response = await fetch(COUNTER_URL + (shouldCount ? "" : "?readOnly=true"), {
         method: "GET",
@@ -82,7 +82,7 @@
       number.textContent = count.toLocaleString();
       number.title = count.toLocaleString() + " recorded website visits";
       if (shouldCount) {
-        try { sessionStorage.setItem(SESSION_KEY, "yes"); } catch (_) {}
+        try { localStorage.setItem(DEVICE_KEY, "yes"); } catch (_) {}
       }
     } catch (error) {
       number.textContent = "—";
