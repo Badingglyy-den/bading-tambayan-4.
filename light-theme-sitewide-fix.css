@@ -189,3 +189,56 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #r
 html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-btn{
   color:#fff!important;-webkit-text-fill-color:#fff!important;
 }
+
+
+/* FINAL CONTRAST OVERRIDES — dark immersive Atlas and map panels.
+   The shared light-theme heading rules above must not turn these panels' text
+   near-black. Keep their intentionally dark surfaces and restore pale text. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #home :is(.verse-map-panel,.hidden-entrance,.hidden-room-card,.hidden-room){
+  color:#f7f1ff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #home :is(.verse-map-panel,.hidden-entrance,.hidden-room-card,.hidden-room)
+ :is(h1,h2,h3,h4,h5,h6,p,li,label,small,span,strong,b,em,i,blockquote,figcaption){
+  color:#f4eaff!important;
+  -webkit-text-fill-color:#f4eaff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #home .verse-map-panel :is(.map-caption,.map-location,.map-location strong,.map-location small){
+  color:#f4eaff!important;
+  -webkit-text-fill-color:#f4eaff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #home .hidden-entrance a,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #home .hidden-entrance .tiny-link{
+  color:#d7b2ff!important;
+  -webkit-text-fill-color:#d7b2ff!important;
+}
+
+/* Atlas screens intentionally use midnight/violet environments even while
+   the surrounding site uses a light palette. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #enchantedAtlasOverlay{
+  color:#f7f2ff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #enchantedAtlasOverlay :is(h1,h2,h3,h4,h5,h6,p,li,label,small,span,strong,b,em,i,summary,figcaption,blockquote,output){
+  color:#f4efff!important;
+  -webkit-text-fill-color:#f4efff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #enchantedAtlasOverlay :is(.atlas-kicker,.atlas-control-hint,.atlas-footnote,.atlas-muted,.atlas-realm-card small,.atlas-notice){
+  color:#d9cde8!important;
+  -webkit-text-fill-color:#d9cde8!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #enchantedAtlasOverlay :is(.atlas-primary,.atlas-interact){
+  color:#241735!important;
+  -webkit-text-fill-color:#241735!important;
+}
