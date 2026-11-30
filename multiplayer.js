@@ -2159,12 +2159,13 @@ if (accountEmailDisplay) {
           const message = payload.new;
 if (!message || message.user_id === currentUser.id) return;
 
+roomLatestMessages.set(roomId, message);
+if (typeof renderDmDirectory === "function" && !$("btDmPanel")?.hidden) renderDmDirectory();
+
 if (currentRoom?.id !== roomId) {
   const unread = (roomUnreadCounts.get(roomId) || 0) + 1;
   roomUnreadCounts.set(roomId, unread);
-  roomLatestMessages.set(roomId, message);
   renderRoomList();
-  if (typeof renderDmDirectory === "function" && !$('btDmPanel')?.hidden) renderDmDirectory();
 }
 
 if (!document.hidden && currentRoom?.id === roomId) return;
