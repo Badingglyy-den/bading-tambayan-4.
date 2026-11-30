@@ -484,6 +484,9 @@
       loungeView.dataset.loungeOpen = id;
       // Keep the visitor at their current reading position when switching Lounge panels.
     }
+    // Allow deep links such as a selected chatroom to reveal this panel
+    // without simulating a tap on a hidden Lounge tile.
+    window.__btOpenLoungePanel = openLoungePanel;
 
     // One delegated handler powers both the overview tiles and the Shared Spaces shortcuts.
     loungeView.addEventListener("click", event => {
@@ -581,6 +584,9 @@
       behavior: "smooth"
     });
   }
+  // Expose the main-view switcher for cross-section actions such as opening
+  // a group chat directly from the floating Private Messages inbox.
+  window.__btActivateAppView = viewId => activate(viewId, true);
 
   nav.addEventListener("click", event => {
     const button = event.target.closest("[data-go]");
