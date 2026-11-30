@@ -2165,6 +2165,8 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       const result = Array.isArray(data) ? data[0] : data;
       if (!result?.room_id || !result?.room_code) throw new Error("Unexpected room response.");
       await enterRoom(result.room_id, result.room_code, name);
+      $("onlineRoomName").value = "";
+      status("🎉 Your room, " + name + ", was created successfully! You can find it anytime in the My Chatrooms section below.");
     } catch (error) {
       console.error(error);
       status(error.message || "Couldn't create room.", true);
@@ -3329,6 +3331,8 @@ $("gateSignup").onclick = () => {
   $("onlineCreateRoom").onclick = createRoom;
   $("onlineJoinRoom").onclick = joinRoom;
   $("onlineLeaveRoom").onclick = () => leaveRoom();
+  // This button removes membership; the adjacent button only returns to the room list.
+  $("onlineLeaveMembership").onclick = leaveChatroom;
 
   $("onlineJoinCode").oninput = event => {
     event.target.value = event.target.value.toUpperCase()
