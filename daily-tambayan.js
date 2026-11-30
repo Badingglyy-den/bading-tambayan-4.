@@ -142,4 +142,19 @@
   }, true);
 
   render();
+
+  function restoreDailyAccountProgress(){
+    saved=window.tambayanProgress?.getDailyDispatch?.()||{};
+    if(saved.date!==date){
+      saved={date,completed:[],streak:Number(saved.streak)||0,lastCompletedDate:saved.lastCompletedDate||"",claimedMilestones:Array.isArray(saved.claimedMilestones)?saved.claimedMilestones:[]};
+    }
+    if(!Array.isArray(saved.completed))saved.completed=[];
+    completed=new Set(saved.completed);
+    streak=Number(saved.streak)||0;
+    lastCompletedDate=saved.lastCompletedDate||"";
+    claimedMilestones=Array.isArray(saved.claimedMilestones)?saved.claimedMilestones:[];
+    render();
+  }
+  window.addEventListener("tambayan:account-progress-ready",restoreDailyAccountProgress);
+  if(window.tambayanProgress?.accountProgressReady)restoreDailyAccountProgress();
 })();
