@@ -2752,7 +2752,8 @@ renderRoomList();
 
   // Reactions are stored separately from message text and composer emoji controls.
   // The picker uses standard Unicode emoji graphemes supported by modern Android/iOS browsers.
-  const btQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀","👍","🫶","👏","🙄","🥰","😘","🤡","✨","💜","🤣","😱","🙏"];
+  const btQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀"];
+  const btPublicQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀","👍","🫶","👏","🙄","🥰","😘","🤡","✨","💜","🤣","😱","🙏"];
   const btMoreReactionEmojis = [
     "👍","👎","🫶","👏","🙌","🤝","🙏","💪","🫡","🤗","🤔","🤨","😐","😑","🙄","😏",
     "😳","🥺","🥰","😘","😚","😋","😜","🤪","😝","🤣","🥲","😊","😁","😆","😅","😉",
@@ -2838,7 +2839,7 @@ renderRoomList();
       b.onclick=e=>{e.preventDefault();e.stopPropagation();add(emoji);};
       picker.appendChild(b);
     };
-    btQuickReactionEmojis.forEach(render);
+    (kind === "dm" ? btQuickReactionEmojis : btPublicQuickReactionEmojis).forEach(render);
     const more=document.createElement("button");more.type="button";more.textContent="＋";more.title="More reactions";more.setAttribute("aria-label","Show more reactions");
     more.style.cssText="flex:0 0 36px;width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:white;font-size:20px;cursor:pointer";
     more.onclick=e=>{e.preventDefault();e.stopPropagation();more.remove();btMoreReactionEmojis.forEach(render);};
