@@ -2694,7 +2694,7 @@ renderRoomList();
     const avatar = mine ? profile.avatar : sender.avatar;
 
     const item = document.createElement("div");
-    item.className = "online-message" + (mine ? " is-mine" : " is-other");
+    item.className = "online-message bt-message-enter" + (mine ? " is-mine" : " is-other");
     item.dataset.messageId = id;
     item.dataset.createdAt = message.created_at || "";
 
@@ -2881,8 +2881,12 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
       }
       return;
     }
-    isTyping = true;
-    broadcastTyping(true);
+    // Send one "typing" signal per typing burst instead of a network
+    // broadcast on every keystroke. Keep the expiry timer fresh locally.
+    if (!isTyping) {
+      isTyping = true;
+      broadcastTyping(true);
+    }
     clearTimeout(typingTimer);
     typingTimer = setTimeout(() => {
       isTyping = false;
@@ -3586,6 +3590,68 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       input.dispatchEvent(new Event("input", { bubbles: true }));
     };
   });
+
+
+  // CHAT EXPERIENCE POLISH — responsive typing, gentle message entry and loading.
+  const chatInteractionPolish = document.createElement("style");
+  chatInteractionPolish.textContent = `
+    #onlineTambayan .online-compose input,
+    #btDmInput {
+      transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+      -webkit-tap-highlight-color: transparent;
+      caret-color: #d7b8ff;
+    }
+    #onlineTambayan .online-compose input:focus,
+    #btDmInput:focus {
+      border-color: #c6a5ff;
+      box-shadow: 0 0 0 3px rgba(169,139,255,.15);
+    }
+    #onlineTambayan .online-compose button,
+    #btDmForm button,
+    #btDmWindow button {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #onlineTambayan .online-typing {
+      transition: opacity .18s ease;
+      overflow: hidden;
+    }
+    #onlineTambayan .online-message.bt-message-enter,
+    #btDmMessages .bt-message-enter {
+      animation: btMessageArrive .22s cubic-bezier(.2,.75,.25,1) both;
+    }
+    @keyframes btMessageArrive {
+      from { opacity: 0; transform: translateY(7px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #btDmMessages .bt-dm-loading,
+    #onlineTambayan #onlineMessages > .online-muted {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(169,139,255,.09);
+      color: #d9c9f2;
+      animation: btLoadingPulse 1.15s ease-in-out infinite alternate;
+    }
+    @keyframes btLoadingPulse {
+      from { opacity: .58; }
+      to { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #onlineTambayan .online-message.bt-message-enter,
+      #btDmMessages .bt-message-enter,
+      #btDmMessages .bt-dm-loading,
+      #onlineTambayan #onlineMessages > .online-muted {
+        animation: none !important;
+      }
+      #onlineTambayan .online-compose input,
+      #btDmInput,
+      #onlineTambayan .online-typing { transition: none !important; }
+    }
+  `;
+  document.head.appendChild(chatInteractionPolish);
 
   initialize();
     // ONLINE TAMBAYAN — FINAL VISUAL UPGRADE
@@ -4898,7 +4964,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     if(box.querySelector('[data-dm-message="'+CSS.escape(String(message.id))+'"]')) return;
     const item=document.createElement("div");
     const mine=message.sender_id===currentUser.id;
-    item.className="bt-dm-bubble"+(mine?" mine":"");
+    item.className="bt-dm-bubble bt-message-enter"+(mine?" mine":"");
     item.dataset.dmMessage=String(message.id);
     const raw=String(message.content||"");
     if(raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) {
