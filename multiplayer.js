@@ -2847,10 +2847,10 @@ renderRoomList();
       more.onclick=e=>{
         e.preventDefault();e.stopPropagation();
         more.remove();
+        picker.style.maxHeight="min(68vh,520px)";
         btMoreReactionEmojis.forEach(render);
-        // The expanded picker is much taller; reposition it after adding the
-        // extra emoji buttons so it stays inside the visible mobile viewport.
-        positionPicker();
+        // Recalculate after the expanded grid has been laid out on mobile.
+        requestAnimationFrame(()=>{positionPicker();picker.scrollTop=0;});
       };
       picker.appendChild(more);
     }
