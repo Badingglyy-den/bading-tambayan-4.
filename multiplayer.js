@@ -4398,8 +4398,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   // WEBSITE-WIDE PRIVATE MESSAGING / FLOATING CHAT HEADS
   const dmStyle = document.createElement("style");
   dmStyle.textContent = `
-    #btDmDock{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:100500;font-family:inherit;color:#f7efff;pointer-events:none}
+    #btDmDock{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:2147483646;font-family:inherit;color:#f7efff;pointer-events:auto;isolation:isolate;touch-action:manipulation}
     #btDmHeads,#btDmPanel{pointer-events:auto}
+    #btDmPanel,#btDmPanel *{pointer-events:auto;touch-action:manipulation}
+    #btDmPanel button{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;cursor:pointer}
     #btDmLauncher{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid rgba(216,191,255,.55);border-radius:13px;background:linear-gradient(145deg,#bd8cff,#8055d8);color:#211331;font-family:inherit;font-size:13px;font-weight:800;box-shadow:0 5px 18px #12091e55;position:relative;z-index:100501;pointer-events:auto;touch-action:manipulation;cursor:pointer;white-space:nowrap}
     #btDmLauncher>span:first-child{font-size:16px}
     #btDmUnread{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#ff557d;color:white;font:bold 10px/17px sans-serif}
@@ -4476,7 +4478,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   dmStyle.textContent += `
     html.bt-android-standalone #btDmDock {
       bottom: calc(76px + env(safe-area-inset-bottom)) !important;
-      z-index: 2147483000 !important;
+      z-index: 2147483646 !important;
     }
     html.bt-android-standalone #btDmHeads {
       position: relative;
@@ -4489,11 +4491,11 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       top: 76px !important;
       right: 10px !important;
       bottom: auto !important;
-      z-index: 2147483001 !important;
+      z-index: 2147483647 !important;
     }
     /* Keep the one-to-one chat above the floating dock in standalone apps. */
     html.bt-android-standalone #btDmWindow {
-      z-index: 2147483002 !important;
+      z-index: 2147483647 !important;
       pointer-events: auto !important;
     }
   `;
@@ -5018,7 +5020,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     panel.hidden=true;
     win.hidden=false;
     win.style.setProperty("display", "flex", "important");
-    win.style.setProperty("z-index", "2147483002", "important");
+    win.style.setProperty("z-index", "2147483647", "important");
     messages.innerHTML='<p class="bt-dm-loading" role="status">Opening conversation…</p>';
     title.textContent="Private chat";
     const peer=dmConversations.get(conversationId);
