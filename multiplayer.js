@@ -2241,6 +2241,14 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
             }
 
   function showChatroomView() {
+    // First reveal the app's Tambayan Lounge view and its Online Tambayan
+    // panel; then select the Chat tab inside that panel.
+    if (typeof window.__btActivateAppView === "function") {
+      window.__btActivateAppView("community");
+    }
+    if (typeof window.__btOpenLoungePanel === "function") {
+      window.__btOpenLoungePanel("online");
+    }
     if (typeof section.__btShowOnlineView === "function") {
       section.__btShowOnlineView("chat");
       return;
@@ -4696,6 +4704,11 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   async function loadDmDirectory() {
     if (!client || !currentUser) return;
     try {
+      // Refresh joined chatrooms whenever the inbox opens. This keeps the
+      // unified inbox accurate even if Online Tambayan has not been visited
+      // yet on this device (notably after installing on iOS).
+      try { await refreshRoomList(); }
+      catch (roomError) { console.warn("Could not refresh chatrooms for the inbox:", roomError); }
       const [publicResult, chatResult] = await Promise.all([
         client.from("profiles").select("user_id,display_name,avatar").neq("user_id",currentUser.id),
         client.from("chat_profiles").select("user_id,display_name,avatar").neq("user_id",currentUser.id)
