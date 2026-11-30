@@ -5373,6 +5373,38 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   }
 
 
+  // Route one-to-one inbox taps at the document level before any nested
+  // inbox/list handlers can swallow them. This also works after the list is
+  // replaced by a fresh render.
+  if (!document.documentElement.dataset.btDirectMessageTapDelegate) {
+    document.documentElement.dataset.btDirectMessageTapDelegate = "1";
+    document.addEventListener("click", async event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const row = target?.closest('#btDmList button[data-dm-conversation]');
+      if (!row || !document.getElementById("btDmList")?.contains(row)) return;
+      const conversationId = String(row.dataset.dmConversation || "");
+      if (!conversationId || row.dataset.btOpeningDm === "1") return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation?.();
+      row.dataset.btOpeningDm = "1";
+      status("Opening private chat…");
+      try {
+        await openDmConversation(conversationId);
+        status("Private chat opened.");
+      } catch (error) {
+        console.error("[BT DM TAP] Could not open private conversation:", error);
+        const messages = $("btDmMessages");
+        const win = $("btDmWindow");
+        if (messages) messages.textContent = error?.message || "Could not open this conversation.";
+        if (win) win.hidden = false;
+        status(error?.message || "Could not open private chat.", true);
+      } finally {
+        delete row.dataset.btOpeningDm;
+      }
+    }, true);
+  }
+
   // Capture room-opening taps at the document level. This survives inbox
   // rerenders and prevents Android touch/click bubbling quirks from silently
   // swallowing either the inbox row or its floating room bubble.
