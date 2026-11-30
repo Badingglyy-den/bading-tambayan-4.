@@ -5008,6 +5008,16 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         if (reaction.conversation_id === dmActiveConversation) {
           refreshDmMessageReactions(reaction.message_id);
         }
+      })
+      .on("postgres_changes", {event:"DELETE",schema:"public",table:"dm_message_reactions"}, () => {
+        // DELETE payloads may contain only the primary key unless replica
+        // identity is FULL. Refresh visible messages instead of relying on
+        // old.message_id being present.
+        if (dmActiveConversation) {
+          document.querySelectorAll("#btDmMessages [data-dm-message]").forEach(item => {
+            refreshDmMessageReactions(item.dataset.dmMessage);
+          });
+        }
       }).subscribe();
   }
 
