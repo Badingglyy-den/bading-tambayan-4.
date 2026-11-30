@@ -20,7 +20,15 @@
   }catch(_){}
   const $=id=>root.querySelector("#"+id);
   const escapeText=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(progress));$("cosmicSaveNote").textContent="✦ Expedition progress saved privately on this device.";}catch(_){$("cosmicSaveNote").textContent="Your browser could not save progress. Check available device storage."; }};
+  const save=()=>{
+    if(window.tambayanProgress?.accountProgressReady){
+      window.tambayanProgress.setGameSave("cosmic-frontier",progress);
+      $("cosmicSaveNote").textContent="✦ Expedition progress saved to your account.";
+    }else{
+      try{localStorage.setItem(KEY,JSON.stringify(progress));$("cosmicSaveNote").textContent="✦ Expedition progress saved on this device.";}
+      catch(_){$("cosmicSaveNote").textContent="Your browser could not save progress. Check available device storage.";}
+    }
+  };
   const foundFor=planet=>Object.keys(progress.found).filter(key=>key.startsWith(planet+":")).length;
   const creatureFor=planet=>progress.creatures[planet]||null;
   const updateInventory=()=>{
@@ -124,4 +132,21 @@
       if(button)button.classList.add("survey-complete");
     }
   });
+
+  function restoreCosmicAccountSave(){
+    const cloudSave=window.tambayanProgress?.getGameSave?.("cosmic-frontier");
+    if(cloudSave&&typeof cloudSave==="object"){
+      progress={...fresh(),...cloudSave,found:cloudSave.found||{},totals:cloudSave.totals||fresh().totals,log:Array.isArray(cloudSave.log)?cloudSave.log:[],creatures:cloudSave.creatures||{},missions:cloudSave.missions||{}};
+    }else{
+      const legacy=JSON.parse(JSON.stringify(progress));
+      const hasLegacy=Object.keys(legacy.found).length||legacy.log.length||Object.keys(legacy.creatures).length||Object.keys(legacy.missions).length;
+      if(hasLegacy&&window.confirm("Import this device's existing Cosmic Frontier expedition into your signed-in account? Your original device save will be kept."))progress=legacy;
+      else if(hasLegacy)progress=fresh();
+    }
+    updateInventory();
+    if(activePlanet)renderPlanet(activePlanet);
+    save();
+  }
+  window.addEventListener("tambayan:account-progress-ready",restoreCosmicAccountSave);
+  if(window.tambayanProgress?.accountProgressReady)restoreCosmicAccountSave();
 })();
