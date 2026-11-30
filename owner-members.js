@@ -154,7 +154,24 @@
     }
   }
 
-  function mountOwnerLauncher(launch) {\n    const nav = document.querySelector(".app-nav");\n    if (nav) { nav.appendChild(launch); return; }\n    if (!window.__btOwnerNavObserver) {\n      window.__btOwnerNavObserver = new MutationObserver(() => {\n        const readyNav = document.querySelector(".app-nav");\n        const button = $("ownerMembersLaunch");\n        if (readyNav && button) { readyNav.appendChild(button); window.__btOwnerNavObserver.disconnect(); window.__btOwnerNavObserver = null; }\n      });\n      window.__btOwnerNavObserver.observe(document.body, { childList: true, subtree: true });\n    }\n  }\n\n  function openOwnerSettings() { $("ownerSettingsModal")?.classList.add("open"); }
+  function mountOwnerLauncher(launch) {
+    const nav = document.querySelector(".app-nav");
+    if (nav) { nav.appendChild(launch); return; }
+    if (!window.__btOwnerNavObserver) {
+      window.__btOwnerNavObserver = new MutationObserver(() => {
+        const readyNav = document.querySelector(".app-nav");
+        const button = $("ownerMembersLaunch");
+        if (readyNav && button) {
+          readyNav.appendChild(button);
+          window.__btOwnerNavObserver.disconnect();
+          window.__btOwnerNavObserver = null;
+        }
+      });
+      window.__btOwnerNavObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  function openOwnerSettings() { $("ownerSettingsModal")?.classList.add("open"); }
   function closeOwnerSettings() { $("ownerSettingsModal")?.classList.remove("open"); }
 
   function showProfilePreview(id) {
