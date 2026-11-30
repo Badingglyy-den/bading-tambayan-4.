@@ -1662,6 +1662,7 @@ let loadingOlderMessages = false;
   let joinedRooms = [];
   const backgroundRoomChannels = new Map();
   const roomUnreadCounts = new Map();
+  const roomLatestMessages = new Map();
 const backgroundNotificationCounts = new Map();
 let pushSubscriptionActive = false;
   let backgroundNotificationCount = 0;
@@ -2026,9 +2027,11 @@ if (accountEmailDisplay) {
     const ids = [...new Set((memberships || []).map(row => row.room_id).filter(Boolean))];
     if (!ids.length) {
       roomUnreadCounts.clear();
+      roomLatestMessages.clear();
       joinedRooms = [];
       syncBackgroundRoomListeners();
       renderRoomList();
+      if (typeof renderDmDirectory === "function") await renderDmDirectory();
       return;
     }
 
@@ -2044,9 +2047,30 @@ if (accountEmailDisplay) {
     }
 
     joinedRooms = rooms || [];
-await refreshUnreadCounts();
-syncBackgroundRoomListeners();
-renderRoomList();
+    await refreshUnreadCounts();
+    await refreshRoomInboxLatestMessages();
+    syncBackgroundRoomListeners();
+    renderRoomList();
+    if (typeof renderDmDirectory === "function") await renderDmDirectory();
+  }
+
+  async function refreshRoomInboxLatestMessages() {
+    roomLatestMessages.clear();
+    const ids = joinedRooms.map(room => String(room.id));
+    if (!ids.length) return;
+    const { data, error } = await client.from("messages")
+      .select("id,room_id,user_id,content,created_at")
+      .in("room_id", ids)
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    if (error) {
+      console.warn("Could not load latest chatroom inbox messages:", error);
+      return;
+    }
+    for (const message of data || []) {
+      const id = String(message.room_id);
+      if (!roomLatestMessages.has(id)) roomLatestMessages.set(id, message);
+    }
   }
 
   async function refreshUnreadCounts() {
@@ -2138,7 +2162,9 @@ if (!message || message.user_id === currentUser.id) return;
 if (currentRoom?.id !== roomId) {
   const unread = (roomUnreadCounts.get(roomId) || 0) + 1;
   roomUnreadCounts.set(roomId, unread);
+  roomLatestMessages.set(roomId, message);
   renderRoomList();
+  if (typeof renderDmDirectory === "function" && !$('btDmPanel')?.hidden) renderDmDirectory();
 }
 
 if (!document.hidden && currentRoom?.id === roomId) return;
@@ -4667,6 +4693,25 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         ${unread?'<span class="bt-dm-unread">'+(unread>99?"99+":unread)+'</span>':""}
       </button>`;
     }).join("");
+    const roomMatches=joinedRooms
+      .filter(room=>String(room.room_name||"Tambayan Room").toLowerCase().includes(query))
+      .map(room=>({room,latest:roomLatestMessages.get(String(room.id))}))
+      .sort((a,b)=>(Date.parse(b.latest?.created_at||"")||0)-(Date.parse(a.latest?.created_at||"")||0));
+    if(roomMatches.length) {
+      html+='<div style="padding:10px 8px 4px;color:#c6b5d7;font-size:12px;font-weight:800">GROUP CHATS · YOUR CHATROOMS</div>';
+      html+=roomMatches.map(({room,latest})=>{
+        const raw=String(latest?.content||"No messages yet");
+        const preview=raw.startsWith("[[PHOTO]]")?"📷 Photo":raw.startsWith("[[VOICE]]")?"🎙️ Voice message":raw;
+        const unread=roomUnreadCounts.get(String(room.id))||0;
+        const stamp=latest?.created_at?new Date(latest.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+        return `
+        <button class="bt-dm-contact ${unread?"is-unread":""}" type="button" data-dm-room="${dmEscape(room.id)}">
+          <span class="bt-dm-avatar">👥</span>
+          <span style="min-width:0;flex:1"><strong>${dmEscape(room.room_name||"Tambayan Room")}</strong><small class="bt-dm-preview">${dmEscape(preview.slice(0,72))}${preview.length>72?"…":""}</small><small>${dmEscape(stamp)} · Group chat</small></span>
+          ${unread?'<span class="bt-dm-unread">'+(unread>99?"99+":unread)+'</span>':""}
+        </button>`;
+      }).join("");
+    }
     html+='<div style="padding:10px 8px 4px;color:#c6b5d7;font-size:12px;font-weight:800">MEMBERS</div>';
     html+=matching.map(x=>`
       <button class="bt-dm-contact" type="button" data-dm-user="${dmEscape(x.user_id)}">
@@ -4676,6 +4721,18 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     list.innerHTML=html;
     list.querySelectorAll("[data-dm-user]").forEach(button=>button.onclick=()=>startDirectConversation(button.dataset.dmUser));
     list.querySelectorAll("[data-dm-conversation]").forEach(button=>button.onclick=()=>openDmConversation(button.dataset.dmConversation));
+    list.querySelectorAll("[data-dm-room]").forEach(button=>button.onclick=async()=>{
+      const room=joinedRooms.find(item=>String(item.id)===String(button.dataset.dmRoom));
+      if(!room) return;
+      try {
+        $("btDmPanel").hidden=true;
+        const welcomeScreen=$("welcomeUniverse");
+        if(welcomeScreen) welcomeScreen.hidden=true;
+        document.documentElement.classList.remove("welcome-open");
+        await enterRoom(room.id,room.room_code,room.room_name);
+        showChatroomView();
+      } catch(error) { console.error(error); status(error.message||"Couldn't open chatroom.",true); }
+    });
   }
 
   async function startDirectConversation(userId) {
