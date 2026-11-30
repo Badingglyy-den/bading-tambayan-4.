@@ -1785,6 +1785,19 @@ async function savePlayerProgress(progress) {
   if (error) throw error;
 }
 
+let progressWriteQueue = Promise.resolve();
+
+function queuePlayerProgressSave(progress) {
+  progressWriteQueue = progressWriteQueue.catch(() => {}).then(() => savePlayerProgress(progress));
+  return progressWriteQueue;
+}
+
+async function flushPlayerProgressSync() {
+  if (!progressSyncReady || !client || !currentUser || !window.tambayanProgress) return;
+  clearTimeout(progressSyncTimer);
+  await queuePlayerProgressSave(window.tambayanProgress.getState());
+}
+
 async function syncPlayerProgress() {
   if (!client || !currentUser || !window.tambayanProgress) return;
 
@@ -1829,7 +1842,7 @@ function handleProgressSaved(event) {
 
   progressSyncTimer = setTimeout(async () => {
     try {
-      await savePlayerProgress(progress);
+      await queuePlayerProgressSave(progress);
     } catch (error) {
       console.error("Could not sync player progress:", error);
       status("Your progress is saved on this device, but cloud sync failed. 💜", true);
@@ -3265,7 +3278,14 @@ $("onlineManageAccount").onclick = () => {
     $("accountDialog").showModal();
 
     $("accountLogout").onclick = async () => {
-      message.textContent = "Turning off this device's notifications and logging out...";
+      message.textContent = "Saving your latest progress and logging out...";
+      try {
+        await flushPlayerProgressSync();
+      } catch (progressError) {
+        console.error("Could not finish progress sync before logout:", progressError);
+        message.textContent = "Cloud save failed. You're still logged in; please retry before logging out. Your device save is safe. 💜";
+        return;
+      }
       await disableCurrentDevicePushNotifications();
       const { error } = await client.auth.signOut();
 
@@ -3382,6 +3402,9 @@ $("gateSignup").onclick = () => {
 
   try {
     message.textContent = "Creating your account...";
+
+    // Flush the previous account's debounced save before changing identities.
+    await flushPlayerProgressSync();
 
     // A signup must create a separate Supabase user.
     // Sign out any current guest/account first so its identity and progress
