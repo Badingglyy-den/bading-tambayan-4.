@@ -4960,25 +4960,39 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       </button>`).join("");
     if(!html) html='<p style="padding:10px;color:#c6b5d7">No members found yet.</p>';
     list.innerHTML=html;
-    // Direct row handlers are reliable for dynamically rendered inbox buttons.
-    list.querySelectorAll("[data-dm-user]").forEach(button => {
-      button.onclick = () => startDirectConversation(button.dataset.dmUser);
-    });
-    list.querySelectorAll("[data-dm-conversation]").forEach(button => {
-      button.onclick = () => openDmConversation(button.dataset.dmConversation);
-    });
-    list.querySelectorAll("[data-dm-room]").forEach(button => {
-      button.onclick = async () => {
-        const roomId = String(button.dataset.dmRoom || "");
-        if (!roomId) return;
-        button.disabled = true;
+    // Delegate from the persistent list container so row actions survive
+    // every inbox re-render and do not depend on handlers on replaced buttons.
+    list.onclick = async event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const row = target?.closest("button.bt-dm-contact");
+      if (!row || !list.contains(row)) return;
+      if (row.dataset.dmConversation) {
+        event.preventDefault();
+        const conversationId = String(row.dataset.dmConversation);
+        try { await openDmConversation(conversationId); }
+        catch (error) {
+          console.error("Could not open private conversation:", error);
+          const messages = $("btDmMessages");
+          if (messages) messages.textContent = error?.message || "Could not open this conversation.";
+        }
+        return;
+      }
+      if (row.dataset.dmUser) {
+        event.preventDefault();
+        await startDirectConversation(String(row.dataset.dmUser));
+        return;
+      }
+      if (row.dataset.dmRoom) {
+        event.preventDefault();
+        const roomId = String(row.dataset.dmRoom);
+        row.disabled = true;
         try { await openRoomChathead(roomId); }
         catch (error) {
           console.error("Could not open chatroom from Private Messages:", error);
           status(error.message || "Couldn't open chatroom.", true);
-        } finally { button.disabled = false; }
-      };
-    });
+        } finally { row.disabled = false; }
+      }
+    };
   }
 
   async function startDirectConversation(userId) {
@@ -4994,12 +5008,19 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   }
 
   async function openDmConversation(conversationId) {
+    ensureDmDock();
+    conversationId = String(conversationId || "");
+    if (!conversationId) throw new Error("This conversation has no valid ID. Please refresh your inbox.");
+    const panel = $("btDmPanel"), win = $("btDmWindow"), messages = $("btDmMessages"), title = $("btDmTitle");
+    if (!panel || !win || !messages || !title) throw new Error("The private chat window could not be initialized. Please refresh the page.");
     const openVersion=++dmOpenVersion;
     // Reveal the chat immediately; resolve missing peer details and history after it is visible.
-    $("btDmPanel").hidden=true;
-    $("btDmWindow").hidden=false;
-    $("btDmMessages").innerHTML='<p class="bt-dm-loading" role="status">Opening conversation…</p>';
-    $("btDmTitle").textContent="Private chat";
+    panel.hidden=true;
+    win.hidden=false;
+    win.style.setProperty("display", "flex", "important");
+    win.style.setProperty("z-index", "2147483002", "important");
+    messages.innerHTML='<p class="bt-dm-loading" role="status">Opening conversation…</p>';
+    title.textContent="Private chat";
     const peer=dmConversations.get(conversationId);
     if(peer) {
       dmActiveConversation=conversationId;
