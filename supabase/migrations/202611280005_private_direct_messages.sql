@@ -47,7 +47,7 @@ as $
     where p.conversation_id = p_conversation_id
       and p.user_id = auth.uid()
   );
-$;
+$$;
 
 revoke all on function public.is_dm_participant(uuid) from public;
 grant execute on function public.is_dm_participant(uuid) to authenticated;
