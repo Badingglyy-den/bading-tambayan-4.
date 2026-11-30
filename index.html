@@ -429,6 +429,8 @@ body .verse-map-panel .map-location:hover{
 </style>
   <link rel="stylesheet" href="sitewide-theme-system.css?v=20261130-final-theme-order1">
   <link rel="stylesheet" href="light-theme-sitewide-fix.css?v=20261130-world06-title-final3">
+  <link rel="stylesheet" href="feedback-wall.css?v=20261130-board1">
+
 
 <style id="tambayanverse-mobile-map-all-worlds-fix">
 /* Mobile map: give every destination its own row, including the newest worlds. */
@@ -773,6 +775,7 @@ body .verse-map-panel .map-location:hover{
       <a class="world-card cosmic" href="#cosmicFrontier"><span class="world-icon">🚀</span><span class="world-kicker">WORLD 08</span><h3>The Cosmic Frontier</h3><p>Explore distant planets, discover alien life and begin your cosmic missions.</p><b>Launch expedition ↗</b></a>
       <a class="world-card dopamine" href="#dopamineDistrict"><span class="world-icon">🪩</span><span class="world-kicker">WORLD 09</span><h3>Dopamine District</h3><p>Quick games, sensory resets, little hunts, and a room to make your own.</p><b>Explore World 09 ↗</b></a>
       <a class="world-card null-world-card" href="#nullWorld"><span class="world-icon">◉</span><span class="world-kicker">WORLD 10 · FINAL DIMENSION</span><h3>The Null</h3><p>Explore a forgotten dimension that keeps expanding. New rooms, hidden levels, and deeper cases unlock as you investigate and solve its mysteries.</p><b>Enter the final world ↗</b></a>
+      <a class="world-card" href="#feedbackWall"><span class="world-icon">📌</span><span class="world-kicker">COMMUNITY BOARD</span><h3>The Feedback Wall</h3><p>Pin suggestions, questions, bug reports, and feedback for our little universe.</p><b>Leave a note ↗</b></a>
       <a class="world-card enchanted-atlas-card" href="#enchantedAtlasOverlay" data-open-enchanted-atlas><span class="world-icon">✨</span><span class="world-kicker">WORLD 11 · THE FORGOTTEN REALMS</span><h3>The Enchanted Atlas</h3><p>Become an Atlas Traveler. Discover five magical realms, ancient spells, hidden wonders and enchanted companions.</p><b>Open the Atlas ↗</b></a>
     </section>
     
@@ -1856,7 +1859,26 @@ body .verse-map-panel .map-location:hover{
     <section class="panel achievements-panel"><div><h3>Achievements</h3><div id="achievementList" class="chip-list"></div></div><div><h3>Discoveries</h3><div id="discoveryList" class="chip-list"></div></div></section>
 
     <footer class="footer"><span>✦ BADING TAMBAYAN 4.2 ✦</span><p>Made for the soft-hearted, the chaotic, and everyone in between.</p><button class="tiny-link" id="soundSettingsOpen" type="button">♫ Sound settings</button> <button class="tiny-link" id="backupOpen">Backup & settings</button></footer>
-  </main>
+  
+<section id="feedbackWall" aria-labelledby="feedbackWallTitle">
+  <div class="fw-intro">
+    <div><p class="eyebrow">THE COMMUNITY PINBOARD</p><h2 id="feedbackWallTitle">📌 The Tambayan Feedback Wall</h2><p>Every little idea helps this place grow. Pin a suggestion, ask a question, report a bug, or tell us what needs a little love.</p></div>
+    <button class="fw-add" id="fwAdd" type="button">＋ Pin a sticky note</button>
+  </div>
+  <div class="fw-board">
+    <div class="fw-toolbar" role="group" aria-label="Filter feedback notes">
+      <button class="fw-filter" type="button" data-filter="all" aria-pressed="true">📌 All notes</button>
+      <button class="fw-filter" type="button" data-filter="suggestion" aria-pressed="false">💡 Ideas</button>
+      <button class="fw-filter" type="button" data-filter="question" aria-pressed="false">❓ Questions</button>
+      <button class="fw-filter" type="button" data-filter="bug" aria-pressed="false">🐞 Bugs</button>
+      <button class="fw-filter" type="button" data-filter="complaint" aria-pressed="false">📣 Complaints</button>
+      <button class="fw-filter" type="button" data-filter="private" aria-pressed="false">🔒 My private notes</button>
+      <input class="fw-search" id="fwSearch" type="search" placeholder="Search the board..." aria-label="Search feedback notes">
+    </div>
+    <div class="fw-notes" id="fwNotes" aria-live="polite"><div class="fw-loading">Waking up the pinboard... ✨</div></div>
+  </div>
+</section>
+</main>
   
 <dialog id="soundSettingsDialog" class="modal sound-settings-dialog">
   <form method="dialog" class="modal-close"><button aria-label="Close">✕</button></form>
@@ -2110,6 +2132,7 @@ body .verse-map-panel .map-location:hover{
 
   <script src="enchanted-atlas.js?v=25"></script>
   <script src="null-world.js?v=28"></script>
+  <script src="site-feedback-wall.js?v=20261130-board1"></script>
   <script src="site-visit-counter.js?v=20261129-unique-device1"></script>
 
 </body>                                                       </html>
