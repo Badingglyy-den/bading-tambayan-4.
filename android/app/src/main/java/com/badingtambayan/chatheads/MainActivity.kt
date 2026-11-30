@@ -1,10 +1,13 @@
 package com.badingtambayan.chatheads
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.net.Uri
+import android.provider.Settings
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -16,6 +19,7 @@ import android.widget.TextView
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private var overlayPromptShown = false
 
     // Private testing build: the site still verifies the signed-in owner account
     // before allowing the maintenance screen to be bypassed.
@@ -23,8 +27,6 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Clear any chat head left active by an earlier app session.
-        stopService(Intent(this, ChatHeadService::class.java))
         window.statusBarColor = Color.rgb(16, 12, 34)
         window.navigationBarColor = Color.rgb(16, 12, 34)
 
@@ -73,6 +75,30 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::webView.isInitialized) webView.onResume()
+        // Keep the floating chat head alive when the WebView/app screen is left.
+        // Android requires the user to grant the separate overlay permission.
+        if (Settings.canDrawOverlays(this)) {
+            val serviceIntent = Intent(this, ChatHeadService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent)
+            } else {
+                startService(serviceIntent)
+            }
+        } else if (!overlayPromptShown) {
+            overlayPromptShown = true
+            AlertDialog.Builder(this)
+                .setTitle("Enable floating chat head?")
+                .setMessage("Allow Bading Tambayan to display its movable chat bubble over other apps? It can stay available after you leave the app. You can close it anytime using the × on the bubble.")
+                .setNegativeButton("Not now", null)
+                .setPositiveButton("Allow") { _, _ ->
+                    val settingsIntent = Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    )
+                    startActivity(settingsIntent)
+                }
+                .show()
+        }
     }
 
     override fun onPause() {
