@@ -65,11 +65,34 @@ class MainActivity : Activity() {
             CookieManager.getInstance().setAcceptCookie(true)
             webViewClient = WebViewClient()
             webChromeClient = WebChromeClient()
-            loadUrl(siteUrl)
+            loadUrl(buildSiteUrl(intent))
         }
 
         root.addView(webView, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+    }
+
+    // Notification taps can carry a private conversation or room ID. Keep the
+    // destination on our own hosted site and accept only UUID-shaped IDs.
+    private fun buildSiteUrl(source: Intent?): String {
+        val builder = Uri.parse(siteUrl).buildUpon()
+        fun safeId(key: String): String? {
+            val value = source?.getStringExtra(key)?.trim() ?: return null
+            val uuid = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
+            return value.takeIf { uuid.matches(it) }
+        }
+        safeId("openDm")?.let { builder.appendQueryParameter("openDm", it) }
+        safeId("openMessage")?.let { builder.appendQueryParameter("openMessage", it) }
+        safeId("openRoom")?.let { builder.appendQueryParameter("openRoom", it) }
+        return builder.build().toString()
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent != null) {
+            setIntent(intent)
+            if (::webView.isInitialized) webView.loadUrl(buildSiteUrl(intent))
+        }
     }
 
     override fun onResume() {
