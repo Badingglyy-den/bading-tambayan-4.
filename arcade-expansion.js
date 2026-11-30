@@ -1,9 +1,9 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const reward = (reason) => {
+  const reward = (reason, amount = 8) => {
     if (typeof window.tambayanApplyLoungeReward === "function") {
-      window.tambayanApplyLoungeReward("xp", 8, reason || "Arcade puzzle solved!");
+      window.tambayanApplyLoungeReward("xp", amount, reason || "Arcade puzzle solved!");
     }
   };
   const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -153,7 +153,7 @@
       if(diffFound.size===diffTotal){
         diffSolved=true;stopDifferenceTimer();
         $("differenceResult").textContent="Stage cleared! All 5 differences found with "+diffSeconds+"s left. +"+diffDifficulty.xp+" XP";
-        reward("Spot the Difference "+diffDifficulty.name+" stage cleared!");
+        reward("Spot the Difference "+diffDifficulty.name+" stage cleared!", diffDifficulty.xp);
       }
     } else if(hit<0){
       diffMistakes++; $("differenceMistakes").textContent=diffMistakes+" / "+diffDifficulty.maxMistakes+" mistakes";
