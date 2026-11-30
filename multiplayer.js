@@ -1681,7 +1681,7 @@
   }
   let client = null;
   let currentUser = null;
-    if (window.tambayanProgress) window.tambayanProgress.accountProgressReady = false;
+  if (window.tambayanProgress) window.tambayanProgress.accountProgressReady = false;
   let currentRoom = null;
   let replyToMessage = null;
   let voiceRecorder = null;
