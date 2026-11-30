@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "supabase/functions/send-chat-push/**"
+      - "supabase/functions/send-room-join-push/**"
       - "supabase/functions/_shared/**"
       - ".github/workflows/deploy-chat-push.yml"
 
