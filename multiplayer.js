@@ -2840,9 +2840,28 @@ renderRoomList();
     picker.style.left=Math.max(12,Math.min(innerWidth-p.width-12,r.left))+"px";
     picker.style.top=Math.max(12,Math.min(innerHeight-p.height-12,r.top-p.height-8))+"px";
     btActiveReactionPicker=picker;
-    picker.addEventListener("pointerdown",e=>e.stopPropagation());
-    const dismiss=e=>{if(!picker.contains(e.target)){closeBubbleReactionPicker();document.removeEventListener("pointerdown",dismiss,true);}};
-    setTimeout(()=>document.addEventListener("pointerdown",dismiss,true),0);
+    // Dismiss on completed outside clicks, not pointerdown. On mobile,
+    // removing the picker during pointerdown can prevent the emoji button's
+    // synthesized click event from firing.
+    const dismiss=e=>{
+      if(!picker.contains(e.target)){
+        closeBubbleReactionPicker();
+        document.removeEventListener("click",dismiss,true);
+        document.removeEventListener("keydown",onKey,true);
+      }
+    };
+    const onKey=e=>{
+      if(e.key==="Escape"){
+        closeBubbleReactionPicker();
+        document.removeEventListener("click",dismiss,true);
+        document.removeEventListener("keydown",onKey,true);
+      }
+    };
+    picker.addEventListener("click",e=>e.stopPropagation());
+    setTimeout(()=>{
+      document.addEventListener("click",dismiss,true);
+      document.addEventListener("keydown",onKey,true);
+    },0);
   }
   function attachBubbleReactionGesture(item,message,kind){
     let timer=null,longPressed=false,startX=0,startY=0;
