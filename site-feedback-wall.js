@@ -21,6 +21,14 @@
         <form id="fwForm">
           <label for="fwCategory">What is this about?</label>
           <select id="fwCategory" required><option value="suggestion">💡 Suggestion</option><option value="question">❓ Question</option><option value="bug">🐞 Bug report</option><option value="complaint">📣 Complaint</option></select>
+          <label for="fwNoteColor">Sticky-note color</label>
+          <select id="fwNoteColor" required>
+            <option value="sunshine">☀️ Sunshine yellow</option><option value="lavender">💜 Lavender</option><option value="mint">🌿 Mint green</option><option value="sky">🩵 Sky blue</option><option value="peach">🍑 Peach</option><option value="rose">🌸 Rose pink</option>
+          </select>
+          <label for="fwNoteStyle">Sticky-note design</label>
+          <select id="fwNoteStyle" required>
+            <option value="classic">📌 Classic paper</option><option value="lined">📓 Lined paper</option><option value="grid">▦ Grid paper</option><option value="dotted">⠿ Dotted paper</option><option value="taped">🩹 Taped corners</option>
+          </select>
           <label for="fwTitle">Note title</label><input id="fwTitle" maxlength="90" minlength="3" required placeholder="Give your note a short title">
           <label for="fwBody">Your message</label><textarea id="fwBody" maxlength="1200" minlength="5" required placeholder="Tell us what's on your mind..."></textarea>
           <label class="fw-private"><input id="fwPrivate" type="checkbox"><span><strong>Keep this private</strong><br><span class="fw-hint">Only you and the site owner can see this note. Use this for sensitive complaints.</span></span></label>
@@ -42,12 +50,12 @@
     grid.innerHTML=visible.map(n=>{
       const mine=n.user_id===user?.id, voted=votes.has(n.id), count=Number(n.vote_count||0);
       const admin=isOwner?`<div class="fw-admin"><select data-status="${n.id}" aria-label="Update status">${Object.entries(statusLabels).map(([v,l])=>`<option value="${v}" ${n.status===v?"selected":""}>${l}</option>`).join("")}</select><input data-reply="${n.id}" maxlength="1000" placeholder="Write an admin reply..." value="${esc(n.admin_reply||"")}"><button type="button" data-save-admin="${n.id}">Save update</button></div>`:"";
-      return `<article class="fw-note" data-category="${esc(n.category)}"><div class="fw-note-top"><span class="fw-kind">${labels[n.category]||"📌 Feedback"}</span><span class="fw-status">${statusLabels[n.status]||"New"}</span></div><h3>${esc(n.title)}</h3><p class="fw-message">${esc(n.message)}</p>${n.admin_reply?`<p class="fw-message"><strong>💜 Owner update:</strong> ${esc(n.admin_reply)}</p>`:""}<div class="fw-note-foot"><span>✍️ ${esc(n.author_name||"Tambay")} · ${new Date(n.created_at).toLocaleDateString()}</span>${n.is_private?'<span>🔒 Private</span>':`<button class="fw-vote" type="button" data-vote="${n.id}" aria-pressed="${voted}">${voted?"💜 Supported":"🤍 Support"} · ${count}</button>`}</div>${admin}</article>`;
+      return `<article class="fw-note" data-category="${esc(n.category)}" data-note-color="${esc(n.note_color||"sunshine")}" data-note-style="${esc(n.note_style||"classic")}"><div class="fw-note-top"><span class="fw-kind">${labels[n.category]||"📌 Feedback"}</span><span class="fw-status">${statusLabels[n.status]||"New"}</span></div><h3>${esc(n.title)}</h3><p class="fw-message">${esc(n.message)}</p>${n.admin_reply?`<p class="fw-message"><strong>💜 Owner update:</strong> ${esc(n.admin_reply)}</p>`:""}<div class="fw-note-foot"><span>✍️ ${esc(n.author_name||"Tambay")} · ${new Date(n.created_at).toLocaleDateString()}</span>${n.is_private?'<span>🔒 Private</span>':`<button class="fw-vote" type="button" data-vote="${n.id}" aria-pressed="${voted}">${voted?"💜 Supported":"🤍 Support"} · ${count}</button>`}</div>${admin}</article>`;
     }).join("");
   }
   async function load(){
     if(!client || !user)return;
-    const {data,error}=await client.from("site_feedback").select("id,user_id,author_name,category,title,message,is_private,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(100);
+    const {data,error}=await client.from("site_feedback").select("id,user_id,author_name,category,title,message,is_private,status,admin_reply,note_color,note_style,created_at").order("created_at",{ascending:false}).limit(100);
     if(error){$("fwNotes").innerHTML='<div class="fw-empty">We couldn’t load the wall right now. Please try again in a moment.</div>';console.error("Feedback load failed:",error);return;}
     notes=data||[];
     const publicIds=notes.filter(n=>!n.is_private).map(n=>n.id);
@@ -71,7 +79,7 @@
     const profile=window.tambayanProgress?.getState?.()?.profile;
     const author=(profile?.name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Tambay").slice(0,40);
     const {error}=await client.from("site_feedback").insert({
-      user_id:user.id,author_name:author,category:$("fwCategory").value,title,message,is_private:$("fwPrivate").checked
+      user_id:user.id,author_name:author,category:$("fwCategory").value,title,message,is_private:$("fwPrivate").checked,note_color:$("fwNoteColor").value,note_style:$("fwNoteStyle").value
     });
     busy=false; $("fwSubmit").disabled=false;
     if(error){say(error.message||"Could not submit your note. Please try again.");return;}
