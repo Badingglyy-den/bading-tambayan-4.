@@ -54,3 +54,17 @@
 @media(max-width:600px){#feedbackWall .fw-board{border-width:7px;padding:18px 13px}#feedbackWall .fw-toolbar{gap:6px}#feedbackWall .fw-search{order:2;flex-basis:100%;max-width:none;margin:5px 0 0}#feedbackWall .fw-notes{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}#feedbackWall .fw-note{min-height:190px;padding:23px 12px 12px}#feedbackWall .fw-note h3{font-size:1rem}#feedbackWall .fw-message{font-size:.82rem}}
 @media(max-width:370px){#feedbackWall .fw-notes{grid-template-columns:1fr}#feedbackWall .fw-note{min-height:150px}}
 @media(prefers-reduced-motion:reduce){#feedbackWall *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+
+/* Feedback composer contrast: keep every instruction and field readable. */
+#fwModal .fw-dialog{color:#29212e}
+#fwModal .fw-dialog h3{color:#29212e}
+#fwModal .fw-dialog .fw-hint{color:#514457;font-weight:600;opacity:1}
+#fwModal .fw-dialog label{color:#382b40}
+#fwModal .fw-dialog .fw-private{color:#382b40}
+#fwModal .fw-dialog .fw-private strong{color:#281d31}
+#fwModal input,#fwModal textarea,#fwModal select{color:#29212e;border-color:#9c879f}
+#fwModal input::placeholder,#fwModal textarea::placeholder{color:#716477;opacity:1}
+#fwModal .fw-dialog select option{color:#29212e;background:#fff}
+#fwModal .fw-message{color:#49315b;font-weight:700}
+#fwModal .fw-close{color:#35253e}
