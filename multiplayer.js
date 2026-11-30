@@ -5151,7 +5151,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     // Reveal the chat immediately; resolve missing peer details and history after it is visible.
     panel.hidden=true;
     win.hidden=false;
-    win.style.setProperty("display", "flex", "important");
+    // Let the [hidden] CSS rule control visibility; forcing display:flex!important
+    // prevents close/minimize from hiding this window.
     win.style.setProperty("z-index", "2147483647", "important");
     messages.innerHTML='<p class="bt-dm-loading" role="status">Opening conversation…</p>';
     title.textContent="Private chat";
