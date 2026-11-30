@@ -36,7 +36,7 @@
   ];
   let data = null;
   let selected = "lumi";
-  let timerId = null, secondsLeft = 0, notesShelf = null;
+  let timerId = null, secondsLeft = 0, notesShelf = null, activeToolHost = null;
   function load() {
     try {
       data = window.tambayanProgress?.getNPCWorkshop?.() || {};
@@ -249,6 +249,7 @@
     const grid=$("div",{className:"npc-resident-grid"});
     residents.forEach(r=>{const b=$("button",{type:"button",className:"npc-resident","aria-pressed":"false"});b.append($("span",{},r[3]),$("strong",{},r[0].charAt(0).toUpperCase()+r[0].slice(1)),$("small",{},r[1]));b.addEventListener("click",()=>{selected=r[0];grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.id===selected)));renderTool(tool,selected);});b.dataset.id=r[0];grid.append(b);});
     const tool=$("div",{className:"npc-tool", "aria-live":"polite"});
+    activeToolHost=tool;
     notesShelf=$("details",{className:"npc-notebook"});
     wrap.append(head,grid,tool,notesShelf);card.append(wrap);
     refreshNotes();
@@ -272,6 +273,16 @@
     const observer=new MutationObserver(()=>{setup();if(document.querySelector('[data-npc-workshop-ready="true"]')||++attempts>40)observer.disconnect();});
     observer.observe(document.body,{childList:true,subtree:true});
     setTimeout(()=>observer.disconnect(),12000);
+  }
+  window.addEventListener("tambayan:account-progress-ready",()=>{
+    load();
+    refreshNotes();
+    if(activeToolHost)renderTool(activeToolHost,selected);
+  });
+  if(window.tambayanProgress?.accountProgressReady){
+    load();
+    refreshNotes();
+    if(activeToolHost)renderTool(activeToolHost,selected);
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
