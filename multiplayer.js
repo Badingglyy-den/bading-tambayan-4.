@@ -3258,7 +3258,8 @@ $("onlineManageAccount").onclick = () => {
     $("accountDialog").showModal();
 
     $("accountLogout").onclick = async () => {
-      message.textContent = "Logging out...";
+      message.textContent = "Turning off this device's notifications and logging out...";
+      await disableCurrentDevicePushNotifications();
       const { error } = await client.auth.signOut();
 
       if (error) {
@@ -3378,6 +3379,7 @@ $("gateSignup").onclick = () => {
     // A signup must create a separate Supabase user.
     // Sign out any current guest/account first so its identity and progress
     // are never converted into, or carried into, the new email account.
+    await disableCurrentDevicePushNotifications();
     const { error: signOutError } = await client.auth.signOut();
     if (signOutError) throw signOutError;
     currentUser = null;
@@ -3474,6 +3476,40 @@ $("gateSignup").onclick = () => {
       : "Get chat alerts even when Bading Tambayan is closed.";
   }
 
+  // Remove this browser/device from push delivery before signing out.
+  // Unsubscribing also invalidates pushes already queued by the push service.
+  // The next signed-in session can safely create a fresh subscription.
+  async function disableCurrentDevicePushNotifications() {
+    pushSubscriptionActive = false;
+    if (!client || !currentUser || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+
+    let subscription = null;
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      subscription = await registration.pushManager.getSubscription();
+    } catch (error) {
+      console.warn("Could not inspect this device's push subscription during logout:", error);
+      return;
+    }
+    if (!subscription) return;
+
+    try {
+      const { error } = await client.from("push_subscriptions")
+        .delete()
+        .eq("user_id", currentUser.id)
+        .eq("endpoint", subscription.endpoint);
+      if (error) throw error;
+    } catch (error) {
+      console.warn("Could not remove this device's push registration; unsubscribing locally instead:", error);
+    }
+
+    try {
+      await subscription.unsubscribe();
+    } catch (error) {
+      console.warn("Could not unsubscribe this device from push delivery:", error);
+    }
+  }
+
   async function enableChatPushNotifications() {
     const button = $("onlineNotificationButton");
     const label = $("onlineNotificationStatus");
@@ -3549,11 +3585,15 @@ $("gateSignup").onclick = () => {
 
     try {
       const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
+      // A previous logout intentionally unsubscribes this device. If the
+      // account signs back in and notification permission is still granted,
+      // create a fresh endpoint and link it to the newly signed-in account.
+      let subscription = await registration.pushManager.getSubscription();
       if (!subscription) {
-        pushSubscriptionActive = false;
-        updateNotificationControl();
-        return;
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: base64UrlToBytes(PUSH_VAPID_PUBLIC_KEY)
+        });
       }
 
       const { error } = await client.from("push_subscriptions").upsert({
