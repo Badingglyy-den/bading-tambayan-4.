@@ -532,7 +532,14 @@
     #view-community .lounge-community-garden .tool-card p { max-width: 48ch; line-height: 1.65; }
     #view-community #publicCommunity[data-lounge-panel] { margin-top: 0; width:100%; }
     #view-community #onlineTambayan[data-lounge-panel] { margin-top:18px; }
-    #view-community[data-lounge-open="public"]{width:100%;max-width:none}
+    #view-community[data-lounge-open="public"]{
+      position:relative;left:50%;transform:translateX(-50%);
+      width:100vw;max-width:100vw;box-sizing:border-box;
+      padding:0 clamp(12px,3vw,36px);
+    }
+    #view-community[data-lounge-open="public"] .section-heading#hangout{margin:0;padding:0}
+    #view-community[data-lounge-open="public"] .section-heading#hangout>div,
+    #view-community[data-lounge-open="public"] .section-heading#hangout>.section-note{display:none}
     #view-community[data-lounge-open="public"] #publicCommunity{margin:0 auto 32px;width:100%;max-width:none}
     #view-community[data-lounge-open="public"] #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr)}
     #view-community[data-lounge-open="public"] #publicCommunity .community-columns>aside{display:none}
