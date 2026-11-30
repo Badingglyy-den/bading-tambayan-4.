@@ -140,3 +140,59 @@ html body[data-theme] #fwModal .fw-dialog .fw-close{
 @media(max-width:600px){
   #feedbackWall .fw-notes{max-height:62vh;padding:8px 7px 16px 3px}
 }
+
+
+/* Scrapbook surroundings: decorative details stay inside the Feedback section. */
+#feedbackWall{position:relative}
+#feedbackWall:before,
+#feedbackWall:after{
+  position:absolute;z-index:0;pointer-events:none;white-space:pre;line-height:1.8;
+  font-family:Georgia,serif;font-weight:900;text-align:center;
+  text-shadow:0 2px 8px #0003;opacity:.82
+}
+#feedbackWall:before{
+  content:"✦\\A ♡\\A ✧";top:118px;left:-17px;color:#f7d98d;
+  font-size:22px;transform:rotate(-13deg)
+}
+#feedbackWall:after{
+  content:"✿\\A ✧\\A ♡";top:205px;right:-12px;color:#f3b9ca;
+  font-size:20px;transform:rotate(12deg)
+}
+#feedbackWall .fw-board{
+  box-shadow:inset 0 0 0 2px #d5aa7a66,inset 0 0 35px #3d241b55,
+    0 18px 42px #0003,0 0 0 5px #ffffff12,0 0 0 8px #0000000c;
+  background-image:
+    radial-gradient(circle at 8% 12%,#ffe8b866 0 2px,transparent 3px),
+    radial-gradient(circle at 92% 82%,#ffe8b844 0 2px,transparent 3px),
+    radial-gradient(ellipse at 15% 20%,#ffffff10 0 1px,transparent 2px),
+    radial-gradient(ellipse at 75% 70%,#2c160b20 0 1px,transparent 2px),
+    repeating-linear-gradient(7deg,#00000008 0 1px,transparent 1px 5px),
+    linear-gradient(135deg,#b8875e,#8f6344 55%,#a87951);
+}
+#feedbackWall .fw-board:after{
+  content:"";position:absolute;top:-2px;right:12%;width:76px;height:22px;
+  pointer-events:none;z-index:3;transform:rotate(4deg);
+  background:linear-gradient(135deg,#fff2c9d9,#f4dca4c9);
+  box-shadow:0 2px 5px #2b170f33;
+  clip-path:polygon(0 0,100% 0,96% 100%,4% 92%);
+}
+#feedbackWall .fw-intro h2{text-shadow:0 3px 0 #00000012}
+#feedbackWall .fw-add{position:relative;z-index:1}
+#feedbackWall .fw-note{box-shadow:3px 8px 13px #29190f55,0 1px 2px #fff8 inset}
+#feedbackWall .fw-note:before{border-radius:1px;opacity:.9}
+#feedbackWall .fw-note:nth-child(3n+1):before{transform:rotate(4deg)}
+#feedbackWall .fw-note:nth-child(3n+2):after{background:radial-gradient(circle at 35% 30%,#fff,#e4a64a 38%,#99602b 78%)}
+#feedbackWall .fw-note:nth-child(3n):after{background:radial-gradient(circle at 35% 30%,#fff,#9b79c6 38%,#59406f 78%)}
+#feedbackWall .fw-empty{position:relative;overflow:hidden}
+#feedbackWall .fw-empty:before,
+#feedbackWall .fw-empty:after{content:"✦";position:absolute;color:#ffe6a8;font-size:24px;opacity:.8}
+#feedbackWall .fw-empty:before{top:10px;left:16px;transform:rotate(-15deg)}
+#feedbackWall .fw-empty:after{right:18px;bottom:8px;color:#ffc8d8;transform:rotate(15deg)}
+@media(max-width:600px){
+  #feedbackWall:before{top:108px;left:-4px;font-size:15px}
+  #feedbackWall:after{top:190px;right:-3px;font-size:14px}
+  #feedbackWall .fw-board:after{width:55px;height:17px;right:10%}
+}
+@media(max-width:370px){
+  #feedbackWall:before,#feedbackWall:after{display:none}
+}
