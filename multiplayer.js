@@ -4511,6 +4511,39 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   let dmVoicePreviewUrl = null;
   let dmPeerLastReadAt = null;
 
+  function dmThemeStorageKey(peerId) { return "bt_dm_theme_" + currentUser.id + "_" + String(peerId); }
+  function applyDmConversationTheme(peerId, themeId) {
+    const choice=chatThemeChoices.find(item=>item[0]===themeId) || chatThemeChoices[0];
+    const [, , bg, fg, bubble, muted]=choice;
+    const win=$("btDmWindow");
+    const dark=choice[0]==="midnight";
+    const header=dark ? "#37324f" : bubble;
+    const panel=dark ? "#302b45" : bg;
+    const input=dark ? "#211e32" : "#ffffff";
+    win.dataset.dmTheme=choice[0];
+    win.style.setProperty("--bt-dm-bg",bg);
+    win.style.setProperty("--bt-dm-fg",fg);
+    win.style.setProperty("--bt-dm-bubble",bubble);
+    win.style.setProperty("--bt-dm-mine",muted);
+    win.style.setProperty("--bt-dm-mine-fg",dark ? "#242238" : "#30213a");
+    win.style.setProperty("--bt-dm-header",header);
+    win.style.setProperty("--bt-dm-panel",panel);
+    win.style.setProperty("--bt-dm-input",input);
+    win.style.setProperty("--bt-dm-muted",muted);
+    win.style.setProperty("--bt-dm-border",muted);
+    $("btDmThemeOptions")?.querySelectorAll("[data-dm-theme]").forEach(button=>{
+      const active=button.dataset.dmTheme===choice[0];
+      button.setAttribute("aria-pressed",active?"true":"false");
+    });
+    try { localStorage.setItem(dmThemeStorageKey(peerId),choice[0]); } catch (_) {}
+  }
+  function loadDmConversationTheme(peerId) {
+    let saved="lavender";
+    try { saved=localStorage.getItem(dmThemeStorageKey(peerId)) || saved; } catch (_) {}
+    applyDmConversationTheme(peerId,saved);
+    $("btDmThemePanel").hidden=true;
+  }
+
   function dmEscape(value) { return safeText(value); }
   function dmReadKey(id) { return "bt_dm_read_" + currentUser.id + "_" + id; }
   function dmClosedHeadsKey() { return "bt_dm_closed_heads_" + currentUser.id; }
@@ -4546,7 +4579,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     win.id = "btDmWindow";
     win.hidden = true;
     win.innerHTML = `
-      <div class="bt-dm-head"><span id="btDmTitle">Private chat</span><span><button type="button" id="btDmMinimize" aria-label="Minimize">−</button> <button type="button" id="btDmClose" aria-label="Close chat">×</button></span></div>
+      <div class="bt-dm-head"><span id="btDmTitle">Private chat</span><span class="bt-dm-head-actions"><button type="button" id="btDmThemeToggle" aria-label="Change this conversation theme" title="Change chat theme">🎨</button> <button type="button" id="btDmMinimize" aria-label="Minimize">−</button> <button type="button" id="btDmClose" aria-label="Close chat">×</button></span></div>
+      <div id="btDmThemePanel" class="bt-dm-theme-panel" hidden><div class="bt-dm-theme-panel-title"><strong>Conversation theme</strong><span>Only you see this change</span></div><div id="btDmThemeOptions" class="bt-dm-theme-options"></div></div>
       <div id="btDmMessages" aria-live="polite"></div>
       <div id="btDmReplyComposer" hidden></div>
       <div class="bt-dm-tools">
@@ -4562,6 +4596,49 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       <div id="btDmEmoji" class="bt-dm-emoji" aria-label="Insert emoji" hidden><button type="button" data-dm-emoji="💜">💜</button><button type="button" data-dm-emoji="❤️">❤️</button><button type="button" data-dm-emoji="🩷">🩷</button><button type="button" data-dm-emoji="😂">😂</button><button type="button" data-dm-emoji="😭">😭</button><button type="button" data-dm-emoji="🥹">🥹</button><button type="button" data-dm-emoji="😍">😍</button><button type="button" data-dm-emoji="😘">😘</button><button type="button" data-dm-emoji="🫶">🫶</button><button type="button" data-dm-emoji="👏">👏</button><button type="button" data-dm-emoji="🙌">🙌</button><button type="button" data-dm-emoji="✨">✨</button><button type="button" data-dm-emoji="🥰">🥰</button><button type="button" data-dm-emoji="🤣">🤣</button><button type="button" data-dm-emoji="😳">😳</button><button type="button" data-dm-emoji="🤍">🤍</button></div>
       <form id="btDmForm"><input id="btDmInput" maxlength="2000" placeholder="Message…" autocomplete="off"><button type="submit">Send</button></form>
     `;
+    // Each one-to-one conversation keeps its own private, device-local theme.
+    const dmThemeStyle = document.createElement("style");
+    dmThemeStyle.textContent = `
+      #btDmWindow { background:var(--bt-dm-bg,#21182f); color:var(--bt-dm-fg,#f7efff); border-color:var(--bt-dm-border,#b99ae2); transition:background-color .2s ease,color .2s ease,border-color .2s ease; }
+      #btDmWindow .bt-dm-head { background:linear-gradient(120deg,var(--bt-dm-header,#493365),var(--bt-dm-bubble,#40334f)); color:var(--bt-dm-fg,#fff); }
+      #btDmWindow #btDmMessages { background:var(--bt-dm-bg,#21182f); }
+      #btDmWindow .bt-dm-bubble { background:var(--bt-dm-bubble,#40334f); color:var(--bt-dm-fg,#f7efff); }
+      #btDmWindow .bt-dm-bubble.mine { background:var(--bt-dm-mine,#9c79c9); color:var(--bt-dm-mine-fg,#1d1428); }
+      #btDmWindow #btDmForm, #btDmWindow .bt-dm-tools { background:var(--bt-dm-panel,#302342); border-color:var(--bt-dm-border,#5a476b); color:var(--bt-dm-fg,#f7efff); }
+      #btDmWindow #btDmInput { background:var(--bt-dm-input,#171020); color:var(--bt-dm-fg,#fff); border-color:var(--bt-dm-border,#705d83); }
+      #btDmWindow #btDmInput::placeholder { color:var(--bt-dm-muted,#c6b5d7); }
+      #btDmWindow .bt-dm-emoji button, #btDmWindow .bt-dm-voice-preview, #btDmWindow #btDmReplyComposer { background:var(--bt-dm-panel,#302342); color:var(--bt-dm-fg,#fff); }
+      #btDmWindow .bt-dm-head-actions { display:flex;align-items:center;gap:5px; }
+      #btDmWindow #btDmThemeToggle { font-size:15px;padding:5px 8px; }
+      #btDmWindow .bt-dm-theme-panel { padding:10px 12px;background:var(--bt-dm-panel,#302342);border-bottom:1px solid var(--bt-dm-border,#5a476b); }
+      #btDmWindow .bt-dm-theme-panel[hidden] { display:none!important; }
+      #btDmWindow .bt-dm-theme-panel-title { display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--bt-dm-fg);margin-bottom:8px; }
+      #btDmWindow .bt-dm-theme-panel-title span { font-size:10px;opacity:.7; }
+      #btDmWindow .bt-dm-theme-options { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }
+      #btDmWindow .bt-dm-theme-choice { min-width:0;display:flex;align-items:center;gap:6px;padding:7px 6px;border:1px solid var(--bt-dm-border);border-radius:10px;background:transparent;color:var(--bt-dm-fg);font:600 10px inherit;text-align:left; }
+      #btDmWindow .bt-dm-theme-choice[aria-pressed="true"] { outline:2px solid var(--bt-dm-mine);background:color-mix(in srgb,var(--bt-dm-mine) 15%,transparent); }
+      #btDmWindow .bt-dm-theme-swatch { width:21px;height:21px;flex:0 0 21px;border-radius:7px;border:1px solid #8886; }
+      @media(max-width:380px){#btDmWindow .bt-dm-theme-options{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    `;
+    document.head.appendChild(dmThemeStyle);
+    const dmThemeOptions = $("btDmThemeOptions");
+    chatThemeChoices.forEach(([id,name,bg,fg,bubble,muted]) => {
+      const button=document.createElement("button");
+      button.type="button"; button.className="bt-dm-theme-choice"; button.dataset.dmTheme=id;
+      button.innerHTML='<span class="bt-dm-theme-swatch"></span><span></span>';
+      button.querySelector(".bt-dm-theme-swatch").style.background=`linear-gradient(135deg,${bg} 0 50%,${bubble} 50% 100%)`;
+      button.querySelector("span:last-child").textContent=name;
+      button.setAttribute("aria-pressed","false");
+      dmThemeOptions.appendChild(button);
+    });
+    $("btDmThemeToggle").onclick=()=>{
+      const panel=$("btDmThemePanel");
+      panel.hidden=!panel.hidden;
+    };
+    dmThemeOptions.addEventListener("click",event=>{
+      const choice=event.target.closest("[data-dm-theme]");
+      if(choice && dmActivePeer) applyDmConversationTheme(dmActivePeer.peerId,choice.dataset.dmTheme);
+    });
     document.body.appendChild(win);
     $("btDmLauncher").addEventListener("click", () => {
       $("btDmPanel").hidden = !$("btDmPanel").hidden;
@@ -4913,6 +4990,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     dmActiveConversation=conversationId;
     dmActivePeer=resolvedPeer;
     $("btDmTitle").textContent=(resolvedPeer.profile.avatar||"💜")+" "+(resolvedPeer.profile.display_name||"Tambay");
+    loadDmConversationTheme(resolvedPeer.peerId);
     $("btDmInput").focus({preventScroll:true});
     try {
       // Fetch history and read status together instead of waiting on two network round trips.
