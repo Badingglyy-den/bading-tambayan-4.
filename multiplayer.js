@@ -1447,6 +1447,9 @@
         button.setAttribute("aria-pressed", selected ? "true" : "false");
       });
     };
+    // Expose the view switcher to the room-opening flow. Calling it directly
+    // is more reliable than synthesizing a tap on a navigation button.
+    section.__btShowOnlineView = showOnlineView;
     nav.addEventListener("click", event => {
       const button = event.target.closest("button[data-online-view]");
       if (button) showOnlineView(button.dataset.onlineView);
@@ -2238,6 +2241,10 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
             }
 
   function showChatroomView() {
+    if (typeof section.__btShowOnlineView === "function") {
+      section.__btShowOnlineView("chat");
+      return;
+    }
     const chatTab = section.querySelector('.online-section-nav button[data-online-view="chat"]');
     if (chatTab) chatTab.click();
   }
@@ -4392,10 +4399,18 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       bottom: calc(76px + env(safe-area-inset-bottom)) !important;
       z-index: 2147483000 !important;
     }
-    html.bt-android-standalone #btDmHeads,
-    html.bt-android-standalone #btDmPanel {
+    html.bt-android-standalone #btDmHeads {
       position: relative;
       z-index: 1;
+    }
+    /* Keep the inbox panel viewport-fixed; making it relative anchors it
+       inside the bottom dock and makes it appear at the bottom of the screen. */
+    html.bt-android-standalone #btDmPanel {
+      position: fixed !important;
+      top: 76px !important;
+      right: 10px !important;
+      bottom: auto !important;
+      z-index: 2147483001 !important;
     }
   `;
   document.head.appendChild(dmStyle);
