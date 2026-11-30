@@ -2844,13 +2844,23 @@ renderRoomList();
     if (kind === "dm") {
       const more=document.createElement("button");more.type="button";more.textContent="＋";more.title="More reactions";more.setAttribute("aria-label","Show more reactions");
       more.style.cssText="flex:0 0 36px;width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:white;font-size:20px;cursor:pointer";
-      more.onclick=e=>{e.preventDefault();e.stopPropagation();more.remove();btMoreReactionEmojis.forEach(render);};
+      more.onclick=e=>{
+        e.preventDefault();e.stopPropagation();
+        more.remove();
+        btMoreReactionEmojis.forEach(render);
+        // The expanded picker is much taller; reposition it after adding the
+        // extra emoji buttons so it stays inside the visible mobile viewport.
+        positionPicker();
+      };
       picker.appendChild(more);
     }
+    function positionPicker(){
+      const anchor=item.getBoundingClientRect(),bounds=picker.getBoundingClientRect();
+      picker.style.left=Math.max(12,Math.min(innerWidth-bounds.width-12,anchor.left))+"px";
+      picker.style.top=Math.max(12,Math.min(innerHeight-bounds.height-12,anchor.top-bounds.height-8))+"px";
+    }
     document.body.appendChild(picker);
-    const r=item.getBoundingClientRect(),p=picker.getBoundingClientRect();
-    picker.style.left=Math.max(12,Math.min(innerWidth-p.width-12,r.left))+"px";
-    picker.style.top=Math.max(12,Math.min(innerHeight-p.height-12,r.top-p.height-8))+"px";
+    positionPicker();
     btActiveReactionPicker=picker;
     // Dismiss on completed outside clicks, not pointerdown. On mobile,
     // removing the picker during pointerdown can prevent the emoji button's
