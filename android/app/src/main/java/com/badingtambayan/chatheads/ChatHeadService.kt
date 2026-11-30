@@ -9,6 +9,7 @@ import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
+import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -45,6 +46,10 @@ class ChatHeadService : Service() {
                 .build()
         }
         startForeground(77, notification)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+            stopSelf()
+            return
+        }
         showBubble()
     }
 
@@ -62,6 +67,7 @@ class ChatHeadService : Service() {
     }
 
     private fun showBubble() {
+        if (bubble != null) return
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val container = FrameLayout(this)
         val head = TextView(this).apply {
@@ -71,6 +77,7 @@ class ChatHeadService : Service() {
             setTextColor(0xFFFFFFFF.toInt())
             setBackgroundColor(0xFF7C3AED.toInt())
             elevation = 12f
+            contentDescription = "Open Bading Tambayan conversations"
         }
         val close = TextView(this).apply {
             text = "×"
@@ -78,6 +85,7 @@ class ChatHeadService : Service() {
             gravity = Gravity.CENTER
             setTextColor(0xFFFFFFFF.toInt())
             setBackgroundColor(0xFF29213D.toInt())
+            contentDescription = "Close floating chat head"
             setOnClickListener { removeBubble(); stopSelf() }
         }
         val bubbleSize = (56 * resources.displayMetrics.density).toInt()
@@ -129,7 +137,15 @@ class ChatHeadService : Service() {
         })
         params = lp
         bubble = container
-        windowManager.addView(container, lp)
+        try {
+            windowManager.addView(container, lp)
+        } catch (error: SecurityException) {
+            bubble = null
+            stopSelf()
+        } catch (error: WindowManager.BadTokenException) {
+            bubble = null
+            stopSelf()
+        }
     }
 
     private fun removeBubble() {
