@@ -4792,15 +4792,21 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     dmCloseButton.onclick = event => {
       event.preventDefault();
       event.stopPropagation();
-      if (dmActiveConversation) {
-        dmHeads.delete(dmActiveConversation);
-        dmClosedHeads.add(dmActiveConversation);
-        saveDmClosedHeads();
-      }
+      // Hide first so storage/render errors can never leave the window stuck open.
+      win.hidden = true;
+      const closingConversation = dmActiveConversation;
       dmActiveConversation = null;
       dmActivePeer = null;
-      win.hidden = true;
-      renderDmHeads();
+      try {
+        if (closingConversation) {
+          dmHeads.delete(closingConversation);
+          dmClosedHeads.add(closingConversation);
+          saveDmClosedHeads();
+        }
+        renderDmHeads();
+      } catch (error) {
+        console.warn("[BT DM] Chat closed, but head state could not be saved:", error);
+      }
     };
     dmThemeOptions.addEventListener("click",event=>{
       const choice=event.target.closest("[data-dm-theme]");
@@ -5389,14 +5395,23 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   }
 
   function minimizeDmWindow() {
-    if(dmActiveConversation && dmActivePeer) {
-      dmClosedHeads.delete(dmActiveConversation);
-      saveDmClosedHeads();
-      dmHeads.set(dmActiveConversation,dmActivePeer);
+    // The visual action must happen before persistence or rendering work.
+    const win = $("btDmWindow");
+    if (win) win.hidden = true;
+    const conversationId = dmActiveConversation;
+    const peer = dmActivePeer;
+    dmActiveConversation = null;
+    dmActivePeer = null;
+    try {
+      if (conversationId && peer) {
+        dmClosedHeads.delete(conversationId);
+        dmHeads.set(conversationId, peer);
+        saveDmClosedHeads();
+      }
+      renderDmHeads();
+    } catch (error) {
+      console.warn("[BT DM] Chat minimized, but head state could not be saved:", error);
     }
-    dmActiveConversation=null; dmActivePeer=null;
-    $("btDmWindow").hidden=true;
-    renderDmHeads();
   }
 
   async function openRoomChathead(roomId) {
