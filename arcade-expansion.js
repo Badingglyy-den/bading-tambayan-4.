@@ -119,23 +119,29 @@
     $("differenceTimer").textContent=diffSeconds+"s";
   }
   function stopDifferenceTimer(){if(diffTimer){clearInterval(diffTimer);diffTimer=null;}}
-  function nextDifference() {
+  function startDifferenceTimer(){
+    if(diffTimer||diffSolved)return;
+    diffTimer=setInterval(()=>{
+      if(diffSolved){stopDifferenceTimer();return;}
+      diffSeconds=Math.max(0,diffSeconds-1);
+      $("differenceTimer").textContent=diffSeconds+"s";
+      if(diffSeconds===0){stopDifferenceTimer();$("differenceResult").textContent="Time is up! You found "+diffFound.size+" of 5. Tap Next Stage to try again.";diffSolved=true;}
+    },1000);
+  }
+  function nextDifference(startTimer=true) {
     stopDifferenceTimer();
     diffStageIndex=(diffStageIndex+1)%9;
     diffSceneIndex=diffStageIndex%diffScenes.length;
     diffDifficulty=diffLevels[Math.floor(diffStageIndex/diffScenes.length)];
     diffFound=new Set(); diffMistakes=0; diffSolved=false; diffSeconds=diffDifficulty.seconds;
     renderDifference();
-    diffTimer=setInterval(()=>{
-      if(diffSolved)return;
-      diffSeconds=Math.max(0,diffSeconds-1);
-      $("differenceTimer").textContent=diffSeconds+"s";
-      if(diffSeconds===0){stopDifferenceTimer();$("differenceResult").textContent="Time is up! You found "+diffFound.size+" of 5. Tap Next Stage to try again.";diffSolved=true;}
-    },1000);
+    if(startTimer)startDifferenceTimer();
   }
   $("differencePuzzle").addEventListener("click",e=>{
     const panel=e.target.closest("[data-diff-panel]");
     if(!panel||diffSolved)return;
+    // Start the clock on the player's first inspection, not during page load.
+    startDifferenceTimer();
     const svg=panel.querySelector("svg"), rect=svg.getBoundingClientRect();
     const x=(e.clientX-rect.left)/rect.width*640, y=(e.clientY-rect.top)/rect.height*360;
     const feature=diffScenes[diffSceneIndex].features;
@@ -159,13 +165,10 @@
   $("differenceRestart").addEventListener("click",()=>{
     stopDifferenceTimer();diffFound=new Set();diffMistakes=0;diffSolved=false;diffSeconds=diffDifficulty.seconds;
     renderDifference();
-    diffTimer=setInterval(()=>{
-      if(diffSolved)return;
-      diffSeconds=Math.max(0,diffSeconds-1);$("differenceTimer").textContent=diffSeconds+"s";
-      if(diffSeconds===0){stopDifferenceTimer();$("differenceResult").textContent="Time is up! You found "+diffFound.size+" of 5. Restart the stage or move on.";diffSolved=true;}
-    },1000);
+    startDifferenceTimer();
   });
-  nextDifference();
+  // Prepare the first puzzle without consuming its timer before the player opens it.
+  nextDifference(false);
 
   // ODD ONE OUT
   const oddSets = [
