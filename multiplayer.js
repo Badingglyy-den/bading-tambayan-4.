@@ -4387,12 +4387,15 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const peer = dmConversations.get(conversationId);
     const name = peer?.profile?.display_name || "Tambay";
     const title = "New private message from " + name;
+    const raw = String(message.content || "");
+    const preview = raw.startsWith("[[PHOTO]]") ? "📷 Photo" :
+      raw.startsWith("[[VOICE]]") ? "🎙️ Voice message" : raw;
     const options = {
-      body: message.content || "You received a private message.",
+      body: preview || "You received a private message.",
       tag: "bt-dm-" + conversationId,
       renotify: true,
       timestamp: Date.now(),
-      data: { conversationId, url: "./" }
+      data: { conversationId, messageId: String(message.id || ""), url: "./" }
     };
 
     // Use the service worker notification path so Android PWA taps reach
