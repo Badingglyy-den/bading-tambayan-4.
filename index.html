@@ -2087,8 +2087,8 @@ body .verse-map-panel .map-location:hover{
 <script src="diary-keepsakes.js?v=2"></script>
 <script src="whats-new.js?v=20261129-collectionupgrade1"></script>
 
-<!-- Automatic dark/light text contrast based on each element background -->
-<!-- Legacy global contrast observer disabled: theme-specific CSS owns typography. -->
+<!-- Light-theme-only background-aware contrast repair. Dark themes remain untouched. -->
+<script src="background-aware-contrast.js?v=20261130-light-only1"></script>
 
 <!-- Register notification service worker -->
 <script>
