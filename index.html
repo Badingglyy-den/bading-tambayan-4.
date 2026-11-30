@@ -5,7 +5,7 @@
   document.documentElement.classList.add("auth-locked", "auth-checking");
 </script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <script>
   (function () {
     try {
@@ -15,9 +15,6 @@
         (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
       if (hasTouch && screenWidth <= 1280 && screenHeight <= 3000) {
         document.documentElement.classList.add("touch-mobile");
-        var viewport = document.querySelector('meta[name="viewport"]');
-        if (viewport) viewport.setAttribute("content",
-          "width=" + Math.round(screenWidth) + ", initial-scale=1.0, viewport-fit=cover");
       }
     } catch (e) {}
   })();
