@@ -48,6 +48,12 @@ class ChatHeadService : Service() {
         showBubble()
     }
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Ask Android to recreate the foreground bubble service if the process is
+        // reclaimed. A deliberate tap on the bubble's × still calls stopSelf().
+        return START_STICKY
+    }
+
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             val channel = NotificationChannel("chat_heads", "Chat heads", NotificationManager.IMPORTANCE_LOW)
