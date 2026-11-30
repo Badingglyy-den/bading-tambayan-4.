@@ -2973,7 +2973,7 @@ renderRoomList();
         · ${safeText(time)}
       </small>
       <div class="online-message-content">${safeText(message.content)}</div>
-      <div class="online-message-actions"><button type="button" class="online-reply-button">↩ Reply</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
+      <div class="online-message-actions"><button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
       ${mine ? `<span class="online-message-receipt">${receiptMessageIds.has(id) ? "✓✓ Seen" : "✓ Sent"}</span>` : ""}
     `;
     if (message.reply_to) {
@@ -2998,6 +2998,7 @@ renderRoomList();
     const contentEl = item.querySelector(".online-message-content");
     // Message colors are controlled by the active personal theme CSS.
     item.querySelector(".online-reply-button").onclick = () => { replyToMessage = { id: message.id, senderName: who || "Tambay", content: message.content || "" }; renderReplyComposer(); $("onlineMessageInput").focus(); };
+    item.querySelector(".online-react-button").onclick = event => { event.preventDefault(); event.stopPropagation(); showBubbleReactionPicker(item,message,"room"); };
     const deleteButton = item.querySelector(".online-delete-photo-button");
     if (deleteButton) deleteButton.onclick = () => deleteOwnPhoto(message, item);
 
