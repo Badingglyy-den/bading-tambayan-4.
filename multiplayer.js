@@ -2089,6 +2089,7 @@ if (accountEmailDisplay) {
       const unread = Number(count);
       if (unread > 0) roomUnreadCounts.set(String(roomId), unread);
     });
+    if (typeof renderDmHeads === "function") renderDmHeads();
   }
 
   function renderRoomList() {
@@ -2167,6 +2168,7 @@ if (currentRoom?.id !== roomId) {
   const unread = (roomUnreadCounts.get(roomId) || 0) + 1;
   roomUnreadCounts.set(roomId, unread);
   renderRoomList();
+  if (typeof renderDmHeads === "function") renderDmHeads();
 }
 
 if (!document.hidden && currentRoom?.id === roomId) return;
@@ -2269,6 +2271,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
     currentRoom = { id: roomId, code, name: roomName };
 saveActiveRoom(currentRoom);
 roomUnreadCounts.delete(String(roomId));
+if (typeof renderDmHeads === "function") renderDmHeads();
 $("onlineRoom").style.display = "block";
 renderRoomList();
     $("onlineRoomTitle").textContent = roomName;
@@ -4998,6 +5001,29 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     renderDmHeads();
   }
 
+  async function openRoomChathead(roomId) {
+    let target = joinedRooms.find(item => String(item.id) === String(roomId));
+    if (!target) {
+      await refreshRoomList();
+      target = joinedRooms.find(item => String(item.id) === String(roomId));
+    }
+    if (!target) {
+      status("That chatroom is no longer in your joined rooms.", true);
+      return;
+    }
+    try {
+      $("btDmPanel").hidden = true;
+      const welcomeScreen = $("welcomeUniverse");
+      if (welcomeScreen) welcomeScreen.hidden = true;
+      document.documentElement.classList.remove("welcome-open");
+      await enterRoom(target.id, target.room_code, target.room_name);
+      showChatroomView();
+    } catch (error) {
+      console.error(error);
+      status(error.message || "Couldn't open chatroom.", true);
+    }
+  }
+
   function renderDmHeads(hasNew=false) {
     const box=$("btDmHeads"); if(!box) return;
     box.innerHTML="";
@@ -5014,6 +5040,23 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         button.appendChild(dot);
       }
       button.onclick=()=>openDmConversation(id);
+      box.appendChild(button);
+    }
+    // Room heads appear while joined chatrooms have unread messages.
+    for (const room of joinedRooms) {
+      const roomId = String(room.id);
+      const unreadCount = roomUnreadCounts.get(roomId) || 0;
+      if (!unreadCount) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "bt-dm-headbubble";
+      button.textContent = "👥";
+      button.title = (room.room_name || "Chatroom") + " · " + unreadCount + " unread";
+      button.setAttribute("aria-label", "Open chatroom " + (room.room_name || "Chatroom") + ", " + unreadCount + " unread messages");
+      const dot = document.createElement("small");
+      dot.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+      button.appendChild(dot);
+      button.onclick = () => openRoomChathead(roomId);
       box.appendChild(button);
     }
     const unread=$("btDmUnread");
