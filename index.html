@@ -455,6 +455,10 @@ body .verse-map-panel .map-location:hover{
 
 
 <style id="bt-maintenance-screen-styles">
+  html.bt-maintenance-preview-requested #bt-maintenance-screen { display:none!important; }
+  #bt-owner-preview-banner{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:2147483646;padding:9px 12px;background:linear-gradient(90deg,#53317c,#7b4da8);color:#fff;text-align:center;font:800 11px/1.4 system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 3px 16px #0005}
+  #bt-owner-preview-banner button{margin-left:8px;border:1px solid #ffffff80;border-radius:999px;padding:4px 9px;background:#ffffff20;color:#fff;font-weight:800}
+
   html.bt-maintenance-active, html.bt-maintenance-active body { overflow:hidden!important;height:100%!important;overscroll-behavior:none!important; }
   #bt-maintenance-screen {
     position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;
@@ -511,7 +515,16 @@ body .verse-map-panel .map-location:hover{
   @media(max-width:380px){#bt-maintenance-screen .bt-maintenance-card{padding:28px 19px 24px}}
   @media(prefers-reduced-motion:reduce){#bt-maintenance-screen *,#bt-maintenance-screen *:before,#bt-maintenance-screen *:after{animation:none!important;scroll-behavior:auto!important}}
 </style>
-<script>document.documentElement.classList.add("bt-maintenance-active");</script>
+<script>
+  (function(){
+    document.documentElement.classList.add("bt-maintenance-active");
+    try {
+      if (new URLSearchParams(location.search).get("bt-preview") === "1") {
+        document.documentElement.classList.add("bt-maintenance-preview-requested");
+      }
+    } catch (_) {}
+  })();
+</script>
 
 </head>
 <body>
@@ -2152,7 +2165,7 @@ body .verse-map-panel .map-location:hover{
   <!-- Supabase library required by online multiplayer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Online multiplayer module -->
-  <script src="multiplayer.js?v=20261130-dm-status-guard1"></script>
+  <script src="multiplayer.js?v=20261130-owner-preview1"></script>
   <script src="owner-members.js?v=20261130-owner-settings-bottom-nav1"></script>
   <script src="rage-room.js?v=2"></script>
   <script src="cosmic-frontier.js?v=4"></script>
