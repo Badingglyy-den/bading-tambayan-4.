@@ -1795,6 +1795,14 @@ if (sessionError) throw sessionError;
 
 currentUser = sessionData.session?.user || null;
 
+// Link an existing device subscription to this signed-in account automatically.
+// This is safe to repeat and prevents the app asking for manual sync each launch.
+if (currentUser && !currentUser.is_anonymous) {
+  await restoreChatPushSubscription();
+} else {
+  pushSubscriptionActive = false;
+}
+
 try {
   const savedChatTheme = localStorage.getItem(chatThemeStorageKey()) || "lavender";
   applyChatTheme(savedChatTheme);
@@ -3359,23 +3367,51 @@ $("gateSignup").onclick = () => {
   };
 
   updateNotificationControl();
-  if ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window) {
-    navigator.serviceWorker.ready.then(async registration => {
+
+  // Restore the existing browser subscription automatically after account
+  // restoration. A user should not need to tap Sync on every app launch.
+  async function restoreChatPushSubscription() {
+    const button = $("onlineNotificationButton");
+    const label = $("onlineNotificationStatus");
+    if (!client || !currentUser || !("serviceWorker" in navigator) ||
+        !("PushManager" in window) || !("Notification" in window) ||
+        Notification.permission !== "granted") {
+      pushSubscriptionActive = false;
+      return;
+    }
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
-      if (subscription && Notification.permission === "granted") {
-        pushSubscriptionActive = true;
-        const button = $("onlineNotificationButton");
-        const label = $("onlineNotificationStatus");
-        if (button && label) {
-          // A browser subscription alone does not prove that it is linked to
-          // the currently signed-in account in Supabase. Keep this actionable
-          // so tapping it re-syncs the endpoint for the active account.
-          button.textContent = "🔔 Sync chat notifications";
-          button.disabled = false;
-          label.textContent = "A browser subscription exists. Tap to link it to your signed-in account.";
-        }
+      if (!subscription) {
+        pushSubscriptionActive = false;
+        updateNotificationControl();
+        return;
       }
-    }).catch(error => console.warn("Could not check push subscription:", error));
+
+      const { error } = await client.from("push_subscriptions").upsert({
+        user_id: currentUser.id,
+        endpoint: subscription.endpoint,
+        subscription: subscription.toJSON(),
+        updated_at: new Date().toISOString()
+      }, { onConflict: "endpoint" });
+      if (error) throw error;
+
+      pushSubscriptionActive = true;
+      if (button && label) {
+        button.textContent = "🔔 Chat notifications enabled";
+        button.disabled = true;
+        label.textContent = "Notifications are linked to this account on this device. 💜";
+      }
+    } catch (error) {
+      pushSubscriptionActive = false;
+      console.warn("Could not restore chat push subscription:", error);
+      if (button && label) {
+        button.textContent = "🔔 Retry notification sync";
+        button.disabled = false;
+        label.textContent = "We couldn't verify this device's notification registration. Tap to retry.";
+      }
+    }
   }
 
 
