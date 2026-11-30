@@ -224,6 +224,24 @@ window.tambayanProgress = {
     return localSaveExists && Boolean(localStorage.getItem(activeStorageKey));
   },
 
+  // Namespaced world saves live inside this account's existing cloud progress row.
+  accountProgressReady: false,
+  getGameSave(namespace) {
+    if (!this.accountProgressReady || !/^[a-z0-9-]{1,48}$/i.test(String(namespace || ""))) return null;
+    const games = state.gameSaves && typeof state.gameSaves === "object" ? state.gameSaves : {};
+    return Object.prototype.hasOwnProperty.call(games, namespace)
+      ? JSON.parse(JSON.stringify(games[namespace]))
+      : null;
+  },
+  setGameSave(namespace, value) {
+    if (!this.accountProgressReady || !/^[a-z0-9-]{1,48}$/i.test(String(namespace || "")) ||
+        !value || typeof value !== "object" || Array.isArray(value)) return false;
+    if (!state.gameSaves || typeof state.gameSaves !== "object" || Array.isArray(state.gameSaves)) state.gameSaves = {};
+    state.gameSaves[namespace] = JSON.parse(JSON.stringify(value));
+    save();
+    return true;
+  },
+
   getState() {
     return JSON.parse(JSON.stringify(state));
   },
