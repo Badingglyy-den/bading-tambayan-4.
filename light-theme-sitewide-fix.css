@@ -295,3 +295,40 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #h
   -webkit-text-fill-color:#30263a!important;
   opacity:1!important;
 }
+
+
+/* FINAL TARGETED FIX: Tambayan Lounge section heading sits OUTSIDE #hangout.
+   It needs its own light-on-midnight text treatment in all three light themes. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ .section-heading#hangout,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ .section-heading#hangout :is(h1,h2,h3,h4,p,span,.eyebrow,.section-note){
+  color:#f4efff!important;
+  -webkit-text-fill-color:#f4efff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ .section-heading#hangout :is(.eyebrow,.section-note){
+  color:#d9cde8!important;
+  -webkit-text-fill-color:#d9cde8!important;
+}
+
+/* Atlas controls: dark glass buttons use pale text; luminous/pastel action
+   buttons use dark ink. Realm tiles remain pale-text on their dark glass. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #enchantedAtlasOverlay button:not(.atlas-primary):not(.atlas-interact){
+  color:#f8f1ff!important;
+  -webkit-text-fill-color:#f8f1ff!important;
+  opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #enchantedAtlasOverlay :is(.atlas-primary,.atlas-interact){
+  color:#241735!important;
+  -webkit-text-fill-color:#241735!important;
+  opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #enchantedAtlasOverlay button:disabled{
+  opacity:.55!important;
+}
