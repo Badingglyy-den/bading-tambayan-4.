@@ -1890,9 +1890,12 @@ if (accountEmailDisplay) {
       const notificationDmId = notificationParams.get("openDm");
       const notificationRoomId = notificationParams.get("openRoom");
       const notificationMessageId = notificationParams.get("openMessage");
-      // Restore the DM inbox before any room-list work so notification taps can be handled promptly.
+      // Hydrate both inbox sources in a deterministic order on first load.
+      // Rooms must be ready before the DM directory's first render; then load
+      // conversations and member profiles so private chats are visible immediately.
+      await refreshRoomList();
       await initializeDirectMessages();
-      if (!notificationDmId) await refreshRoomList();
+      if (!notificationDmId) await loadDmDirectory(true);
 
       if (notificationDmId) {
         // Remove the one-time deep link so refreshes do not reopen the same chat.
@@ -4726,30 +4729,6 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     });
   }
 
-  // Capture inbox-row taps at document level so re-rendered rows remain responsive.
-  if (!document.documentElement.dataset.btDmRowDelegate) {
-    document.documentElement.dataset.btDmRowDelegate = "1";
-    document.addEventListener("click", event => {
-      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-      const row = target?.closest("#btDmList [data-dm-conversation], #btDmList [data-dm-user], #btDmList [data-dm-room]");
-      if (!row || row.disabled) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
-      if (row.dataset.dmConversation) {
-        openDmConversation(row.dataset.dmConversation);
-      } else if (row.dataset.dmUser) {
-        startDirectConversation(row.dataset.dmUser);
-      } else if (row.dataset.dmRoom) {
-        const roomId = String(row.dataset.dmRoom);
-        row.disabled = true;
-        Promise.resolve(openRoomChathead(roomId)).catch(error => {
-          console.error("Could not open chatroom from Private Messages:", error);
-          status(error.message || "Couldn't open chatroom.", true);
-        }).finally(() => { row.disabled = false; });
-      }
-    }, true);
-  }
   // Keep the top-bar Inbox launcher responsive even if the DM dock is
   // initialized later than the page header (or the auth state changes).
   if (!document.documentElement.dataset.btInboxLauncherDelegate) {
@@ -4888,14 +4867,16 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     renderDmHeads();
   }
 
-  async function loadDmDirectory() {
+  async function loadDmDirectory(skipRoomRefresh = false) {
     if (!client || !currentUser) return;
     try {
       // Refresh joined chatrooms whenever the inbox opens. This keeps the
       // unified inbox accurate even if Online Tambayan has not been visited
       // yet on this device (notably after installing on iOS).
-      try { await refreshRoomList(); }
-      catch (roomError) { console.warn("Could not refresh chatrooms for the inbox:", roomError); }
+      if (!skipRoomRefresh) {
+        try { await refreshRoomList(); }
+        catch (roomError) { console.warn("Could not refresh chatrooms for the inbox:", roomError); }
+      }
       const [publicResult, chatResult] = await Promise.all([
         client.from("profiles").select("user_id,display_name,avatar").neq("user_id",currentUser.id),
         client.from("chat_profiles").select("user_id,display_name,avatar").neq("user_id",currentUser.id)
@@ -4974,7 +4955,25 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       </button>`).join("");
     if(!html) html='<p style="padding:10px;color:#c6b5d7">No members found yet.</p>';
     list.innerHTML=html;
-    // Inbox row activation is handled by the document-level capture delegate below.
+    // Direct row handlers are reliable for dynamically rendered inbox buttons.
+    list.querySelectorAll("[data-dm-user]").forEach(button => {
+      button.onclick = () => startDirectConversation(button.dataset.dmUser);
+    });
+    list.querySelectorAll("[data-dm-conversation]").forEach(button => {
+      button.onclick = () => openDmConversation(button.dataset.dmConversation);
+    });
+    list.querySelectorAll("[data-dm-room]").forEach(button => {
+      button.onclick = async () => {
+        const roomId = String(button.dataset.dmRoom || "");
+        if (!roomId) return;
+        button.disabled = true;
+        try { await openRoomChathead(roomId); }
+        catch (error) {
+          console.error("Could not open chatroom from Private Messages:", error);
+          status(error.message || "Couldn't open chatroom.", true);
+        } finally { button.disabled = false; }
+      };
+    });
   }
 
   async function startDirectConversation(userId) {
