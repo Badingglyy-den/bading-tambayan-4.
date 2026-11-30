@@ -2752,7 +2752,7 @@ renderRoomList();
 
   // Reactions are stored separately from message text and composer emoji controls.
   // The picker uses standard Unicode emoji graphemes supported by modern Android/iOS browsers.
-  const btQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀"];
+  const btQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀","👍","🫶","👏","🙌","🥰","✨","💜"];
   const btPublicQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀","👍","🫶"];
   const btMoreReactionEmojis = [
     "👍","👎","🫶","👏","🙌","🤝","🙏","💪","🫡","🤗","🤔","🤨","😐","😑","🙄","😏",
@@ -2840,20 +2840,7 @@ renderRoomList();
       picker.appendChild(b);
     };
     (kind === "dm" ? btQuickReactionEmojis : btPublicQuickReactionEmojis).forEach(render);
-    // Keep the public chatroom picker concise; DM retains its expandable emoji collection.
-    if (kind === "dm") {
-      const more=document.createElement("button");more.type="button";more.textContent="＋";more.title="More reactions";more.setAttribute("aria-label","Show more reactions");
-      more.style.cssText="flex:0 0 36px;width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:white;font-size:20px;cursor:pointer";
-      more.onclick=e=>{
-        e.preventDefault();e.stopPropagation();
-        more.remove();
-        picker.style.maxHeight="min(68vh,520px)";
-        btMoreReactionEmojis.forEach(render);
-        // Recalculate after the expanded grid has been laid out on mobile.
-        requestAnimationFrame(()=>{positionPicker();picker.scrollTop=0;});
-      };
-      picker.appendChild(more);
-    }
+    // DM uses a fixed set of 15 quick reactions; no expansion control.
     function positionPicker(){
       const anchor=item.getBoundingClientRect(),bounds=picker.getBoundingClientRect();
       picker.style.left=Math.max(12,Math.min(innerWidth-bounds.width-12,anchor.left))+"px";
