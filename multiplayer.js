@@ -5051,24 +5051,49 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   }
 
   async function openRoomChathead(roomId) {
-    let target = joinedRooms.find(item => String(item.id) === String(roomId));
-    if (!target) {
-      await refreshRoomList();
-      target = joinedRooms.find(item => String(item.id) === String(roomId));
-    }
-    if (!target) {
-      status("That chatroom is no longer in your joined rooms.", true);
+    const id = String(roomId || "");
+    if (!id || !client || !currentUser) {
+      status("Please wait for chat to finish connecting, then try again.", true);
       return;
     }
     try {
-      $("btDmPanel").hidden = true;
+      let target = joinedRooms.find(item => String(item.id) === id);
+      if (!target) {
+        await refreshRoomList();
+        target = joinedRooms.find(item => String(item.id) === id);
+      }
+      // Fetch the room directly as a fallback; refreshRoomList can finish
+      // without updating the local array if a temporary membership query fails.
+      if (!target) {
+        const { data: membership, error: membershipError } = await client
+          .from("room_members").select("room_id")
+          .eq("room_id", id).eq("user_id", currentUser.id).maybeSingle();
+        if (membershipError) throw membershipError;
+        if (!membership) throw new Error("You are no longer a member of this chatroom.");
+        const { data: room, error: roomError } = await client
+          .from("rooms").select("id,room_code,room_name").eq("id", id).single();
+        if (roomError) throw roomError;
+        target = room;
+        if (!joinedRooms.some(item => String(item.id) === id)) joinedRooms.push(room);
+      }
+      if (!target.room_code || !target.room_name) {
+        const { data: room, error } = await client
+          .from("rooms").select("id,room_code,room_name").eq("id", id).single();
+        if (error) throw error;
+        target = room;
+      }
+      const panel = $("btDmPanel");
+      if (panel) panel.hidden = true;
       const welcomeScreen = $("welcomeUniverse");
       if (welcomeScreen) welcomeScreen.hidden = true;
       document.documentElement.classList.remove("welcome-open");
+      // Switch to the Chat tab before loading the room so the conversation
+      // is visible even when the launcher was tapped from the floating dock.
+      showChatroomView();
       await enterRoom(target.id, target.room_code, target.room_name);
       showChatroomView();
     } catch (error) {
-      console.error(error);
+      console.error("Could not open chatroom from floating chathead:", error);
       status(error.message || "Couldn't open chatroom.", true);
     }
   }
@@ -5105,7 +5130,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       const dot = document.createElement("small");
       dot.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
       button.appendChild(dot);
-      button.onclick = () => openRoomChathead(roomId);
+      button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        openRoomChathead(roomId);
+      });
+      button.style.pointerEvents = "auto";
+      button.style.touchAction = "manipulation";
       box.appendChild(button);
     }
     const unread=$("btDmUnread");
