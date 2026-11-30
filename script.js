@@ -202,6 +202,7 @@ window.tambayanProgress = {
     }
 
     const accountKey = KEY + "_user_" + encodeURIComponent(userId);
+    this.accountProgressReady = false;
     const accountSave = safeParse(localStorage.getItem(accountKey));
 
     activeStorageKey = accountKey;
