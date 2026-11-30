@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "supabase/functions/send-dm-push/**"
+      - "supabase/functions/_shared/**"
       - ".github/workflows/deploy-dm-push.yml"
 
 jobs:
