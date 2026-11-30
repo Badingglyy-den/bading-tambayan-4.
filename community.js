@@ -14,7 +14,7 @@
     "🐰", "🐻", "🐼", "🐸", "🐥", "⭐", "🌙", "☁️", "🍓", "🍀"
   ];
 
-  const REACTIONS = ["💜", "😂", "🥹", "🔥", "👏", "✨"];
+  const REACTIONS = ["❤️","😂","😭","🥹","😍","🔥","💀","👀","👍","🫶","👏","✨","🥰","😘","🤩","🥳","😎","🤔","🙄","😱","😢","😡","🤡","💅","👑","💯","🙏","🤝","🙌","💪","🫡","🤗","💜","💙","💚","💛","🧡","🩷","🤍","🖤","💔","💕","💞","💖","💘","💝","❤️‍🔥","❤️‍🩹","🎉","🎊","🏆","⭐","🌟","🌈","🦋","🌸","🌹","🍓","🍑","🍒","🧋","☕","🐱","🐸","🐼","👻","🤖","🫧"];
 
   const style = document.createElement("style");
   style.textContent = `
@@ -290,6 +290,32 @@
     #publicCommunity .community-save[aria-pressed=true]{background:#bd91ff30;border-color:#d6aaff}
     #publicCommunity .community-comment-form{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
     #publicCommunity .community-comment-form input[name=comment]{flex:1;min-width:140px}
+    #publicCommunity .community-photo-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+    #publicCommunity .community-photo-button{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #c6a5ff66;border-radius:12px;background:#bd91ff18;font-weight:800;cursor:pointer}
+    #publicCommunity .community-photo-button span,#publicCommunity .community-photo-hint{font-size:11px;color:var(--muted,#b9aecb)}
+    #publicCommunity .community-photo-preview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+    #publicCommunity .community-photo-preview:empty{display:none}
+    #publicCommunity .community-photo-preview img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+    #publicCommunity .community-post-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+    #publicCommunity .community-post-images.single{grid-template-columns:minmax(0,1fr)}
+    #publicCommunity .community-image-open{padding:0!important;margin:0!important;background:transparent!important;border:0!important;overflow:hidden;border-radius:14px}
+    #publicCommunity .community-post-images img{display:block;width:100%;max-height:520px;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+    #publicCommunity .community-post-images.single img{aspect-ratio:auto;max-height:650px;object-fit:contain;background:#080612}
+    #publicCommunity .community-image-viewer{width:min(96vw,1100px);max-width:96vw;max-height:94dvh;padding:12px;border:1px solid #c6a5ff55;border-radius:18px;background:#100b20;color:white}
+    #publicCommunity .community-image-viewer::backdrop{background:#05030bdc}
+    #publicCommunity .community-image-viewer img{display:block;max-width:100%;max-height:82dvh;object-fit:contain;margin:auto}
+    #publicCommunity .community-image-close{display:block;margin:0 0 8px auto}
+    #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr) 250px;gap:20px}
+    #publicCommunity .community-panel{padding:clamp(16px,2.5vw,30px)}
+    #publicCommunity .community-post{padding:clamp(16px,2vw,24px);margin:18px 0}
+    #publicCommunity .community-post-content{font-size:15px;line-height:1.75}
+    #publicCommunity .community-top h2{font-size:clamp(25px,4vw,36px)}
+    #publicCommunity .community-member{font-size:13px;padding:12px 0}
+    @media(max-width:700px){
+      #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr)}
+      #publicCommunity .community-photo-preview{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #publicCommunity .community-post-images img{max-height:420px}
+    }
     @media(max-width:700px) {
       #publicCommunity .community-columns { grid-template-columns: 1fr; }
       #publicCommunity .community-panel { padding: 16px; }
@@ -376,6 +402,12 @@
             <input class="community-poll-choice" maxlength="70" placeholder="Option 4 (optional)">
           </div>
           <textarea id="communityPostText" maxlength="850" placeholder="What's on your mind, sis?"></textarea>
+          <div class="community-photo-tools">
+            <label class="community-photo-button" for="communityPhotoInput">📷 Add photos <span>Up to 4</span></label>
+            <input id="communityPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            <span class="community-photo-hint">JPG, PNG or WebP · max 5 MB each</span>
+          </div>
+          <div id="communityPhotoPreview" class="community-photo-preview" aria-live="polite"></div>
           <button id="communityPostButton" type="button">Share with the community ✦</button>
         </div>
 
@@ -386,6 +418,7 @@
           <button class="secondary" type="button" data-community-filter="activities" aria-pressed="false">🎯 Activities</button>
           <button class="secondary" type="button" data-community-filter="saved" aria-pressed="false">🔖 Saved</button>
         </nav>
+        <p id="communityFeedStatus" class="community-status" role="status" aria-live="polite" hidden></p>
         <div id="communityFeed"><p class="community-empty">Loading public posts...</p></div>
       </div>
 
@@ -409,6 +442,7 @@
   let currentUser = null;
   let membership = null;
   let busy = false;
+  let reactionBusy = false;
   let editingProfile = false;
   let allCommunityPosts = [];
   let allCommunityComments = [];
@@ -432,8 +466,18 @@
   const dailyPrompt = dailyPrompts[Math.floor(Date.now()/86400000)%dailyPrompts.length];
 
   function status(message, isError = false) {
-    $("communityStatus").textContent = message || "";
-    $("communityStatus").style.color = isError ? "#ff9eae" : "";
+    const text = message || "";
+    const topStatus = $("communityStatus");
+    if (topStatus) {
+      topStatus.textContent = text;
+      topStatus.style.color = isError ? "#ff9eae" : "";
+    }
+    const feedStatus = $("communityFeedStatus");
+    if (feedStatus) {
+      feedStatus.textContent = text;
+      feedStatus.style.color = isError ? "#ff9eae" : "";
+      feedStatus.hidden = !text;
+    }
   }
 
   function escapeText(value) {
@@ -587,6 +631,47 @@
     renderCommunityFeed();
   }
 
+  function renderPostImages(images) {
+    if (!Array.isArray(images) || !images.length) return "";
+    const safe = images.slice(0, 4).filter(url => typeof url === "string" && /^https:\/\//i.test(url));
+    if (!safe.length) return "";
+    return '<div class="community-post-images '+(safe.length===1?'single':'')+'">'+safe.map((url,index)=>
+      '<button type="button" class="community-image-open" data-community-image="'+escapeText(url)+'" aria-label="View photo '+(index+1)+'"><img src="'+escapeText(url)+'" alt="Photo shared in the Public Tambayan" loading="lazy"></button>'
+    ).join("")+'</div>';
+  }
+
+  async function compressCommunityImage(file) {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Please choose a JPG, PNG, or WebP image.");
+    if (file.size > 5 * 1024 * 1024) throw new Error("Each photo must be 5 MB or smaller.");
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Your browser couldn't prepare that photo.");
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.84));
+    if (!blob) throw new Error("That photo couldn't be compressed. Please try another.");
+    return blob;
+  }
+
+  async function uploadCommunityPhotos(files) {
+    const urls = [];
+    for (const file of files) {
+      const blob = await compressCommunityImage(file);
+      const path = currentUser.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + ".webp";
+      const { error } = await client.storage.from("community-post-images").upload(path, blob, {
+        contentType: "image/webp", cacheControl: "31536000", upsert: false
+      });
+      if (error) throw error;
+      const { data } = client.storage.from("community-post-images").getPublicUrl(path);
+      urls.push(data.publicUrl);
+    }
+    return urls;
+  }
+
   function renderCommunityFeed() {
     const posts=allCommunityPosts.filter(post=>postMatchesFilter(post,decodePost(post.content).meta));
     if(!posts.length){
@@ -619,7 +704,7 @@
           return '<button class="community-poll-option" type="button" data-poll-vote="'+post.id+'" data-poll-option="'+index+'" '+(myVote?'disabled':'')+'><span>'+escapeText(option)+'</span><b>'+count+' · '+pct+'%</b></button>';
         }).join("")+'<p class="community-muted">'+total+' vote'+(total===1?"":"s")+(myVote?" · You voted":"")+'</p></div>';
       }
-      return '<article class="community-post" data-post-id="'+post.id+'"><div class="community-author"><span class="community-avatar">'+escapeText(avatar)+'</span><span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+'</small></span></div><span class="community-kind">'+escapeText(kindLabels[meta.kind]||"COMMUNITY POST")+'</span><div class="community-post-content">'+escapeText(body)+'</div>'+pollMarkup+'<div class="community-actions"><button class="secondary" data-react-picker="'+post.id+'" type="button" aria-expanded="false">'+(myReaction?escapeText(myReaction.reaction)+" My reaction":"💜 React")+'</button><span class="community-muted">'+reactionCounts+'</span><button class="secondary community-save" data-save-post="'+post.id+'" type="button" aria-pressed="'+saved+'">'+(saved?"🔖 Saved":"🔖 Save")+'</button>'+deleteButton+'</div><div class="community-reaction-picker" data-reaction-picker="'+post.id+'" hidden>'+REACTIONS.map(emoji=>'<button type="button" data-react-post="'+post.id+'" data-reaction="'+emoji+'" class="'+(myReaction?.reaction===emoji?"selected":"")+'" aria-label="React with '+emoji+'" aria-pressed="'+(myReaction?.reaction===emoji)+'">'+emoji+'</button>').join("")+'</div><div class="community-comments">'+(commentsMarkup||'<p class="community-muted">No comments yet.</p>')+'</div>'+(membership?'<form class="community-comment-form" data-comment-form="'+post.id+'"><input maxlength="500" name="comment" placeholder="Write a comment..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Comment anonymously</label><button type="submit">Comment</button></form>':"")+'</article>';
+      return '<article class="community-post" data-post-id="'+post.id+'"><div class="community-author"><span class="community-avatar">'+escapeText(avatar)+'</span><span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+'</small></span></div><span class="community-kind">'+escapeText(kindLabels[meta.kind]||"COMMUNITY POST")+'</span><div class="community-post-content">'+escapeText(body)+'</div>'+renderPostImages(meta.images)+pollMarkup+'<div class="community-actions"><button class="secondary" data-react-picker="'+post.id+'" type="button" aria-expanded="false">'+(myReaction?escapeText(myReaction.reaction)+" React":"❤️ React")+'</button><span class="community-muted">'+reactionCounts+'</span><button class="secondary community-save" data-save-post="'+post.id+'" type="button" aria-pressed="'+saved+'">'+(saved?"🔖 Saved":"🔖 Save")+'</button>'+deleteButton+'</div><div class="community-reaction-picker" data-reaction-picker="'+post.id+'" hidden>'+REACTIONS.map(emoji=>'<button type="button" data-react-post="'+post.id+'" data-reaction="'+emoji+'" class="'+(myReaction?.reaction===emoji?"selected":"")+'" aria-label="React with '+emoji+'" aria-pressed="'+(myReaction?.reaction===emoji)+'">'+emoji+'</button>').join("")+'</div><div class="community-comments">'+(commentsMarkup||'<p class="community-muted">No comments yet.</p>')+'</div>'+(membership?'<form class="community-comment-form" data-comment-form="'+post.id+'"><input maxlength="500" name="comment" placeholder="Write a comment..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Comment anonymously</label><button type="submit">Comment</button></form>':"")+'</article>';
     }).join("");
   }
 
@@ -769,6 +854,32 @@
     $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
     renderCommunityFeed();
   });
+  const communityPhotoInput = $("communityPhotoInput");
+  const communityPhotoPreview = $("communityPhotoPreview");
+  if (communityPhotoInput) {
+    communityPhotoInput.addEventListener("change", () => {
+      const files = [...(communityPhotoInput.files || [])];
+      communityPhotoPreview.replaceChildren();
+      if (files.length > 4) {
+        communityPhotoInput.value = "";
+        return status("You can add up to 4 photos per post.", true);
+      }
+      for (const file of files) {
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
+          communityPhotoInput.value = "";
+          communityPhotoPreview.replaceChildren();
+          return status("Use JPG, PNG or WebP photos up to 5 MB each.", true);
+        }
+        const image = document.createElement("img");
+        image.alt = "Photo preview";
+        image.src = URL.createObjectURL(file);
+        image.onload = () => URL.revokeObjectURL(image.src);
+        communityPhotoPreview.appendChild(image);
+      }
+      status(files.length ? files.length + " photo" + (files.length === 1 ? "" : "s") + " ready to share." : "");
+    });
+  }
+
   $("communityPostButton").addEventListener("click", async () => {
     if (!membership || !currentUser || busy) return;
     const kind=$("communityPostKind").value;
@@ -781,11 +892,18 @@
       if(new Set(options.map(x=>x.toLowerCase())).size!==options.length)return status("Poll options must be different.",true);
       meta.options=options.slice(0,4);body=question+(body?"\n\n"+body:"");
     }
-    if(!body)return status("Write something before sharing.",true);
+    const selectedPhotos = [...(communityPhotoInput?.files || [])];
+    if(!body && !selectedPhotos.length && kind !== "poll")return status("Write something or add a photo before sharing.",true);
+    if(selectedPhotos.length > 4)return status("You can add up to 4 photos per post.",true);
     if(body.length>850)return status("Please keep the post under 850 characters.",true);
     busy=true;$("communityPostButton").disabled=true;
     try{
       const anonymous=meta.anonymous;
+      if (selectedPhotos.length) {
+        status("Preparing and uploading your photos…");
+        meta.images = await uploadCommunityPhotos(selectedPhotos);
+      }
+      status(anonymous ? "Publishing your post anonymously…" : "Publishing your post…");
       const {error}=await client.from("community_posts").insert({
         user_id:currentUser.id,
         author_name:anonymous?"Anonymous":membership.display_name,
@@ -794,6 +912,8 @@
       });
       if(error)throw error;
       $("communityPostText").value="";$("communityPollQuestion").value="";
+      if (communityPhotoInput) communityPhotoInput.value = "";
+      if (communityPhotoPreview) communityPhotoPreview.replaceChildren();
       $("communityPollBuilder").querySelectorAll("input").forEach(input=>input.value="");
       $("communityAnonymous").checked=false;$("communityPostKind").value="general";$("communityPollBuilder").hidden=true;
       status("Your post is live! ✨");activeCommunityFilter="all";
@@ -810,6 +930,24 @@
     const deleteButton = event.target.closest("[data-delete-post]");
     const saveButton = event.target.closest("[data-save-post]");
     const voteButton = event.target.closest("[data-poll-vote]");
+    const imageButton = event.target.closest("[data-community-image]");
+
+    if (imageButton) {
+      const url = imageButton.dataset.communityImage;
+      let viewer = document.getElementById("communityImageViewer");
+      if (!viewer) {
+        viewer = document.createElement("dialog");
+        viewer.id = "communityImageViewer";
+        viewer.className = "community-image-viewer";
+        viewer.innerHTML = '<button type="button" class="community-image-close" aria-label="Close photo">✕</button><img alt="Expanded community photo">';
+        document.body.appendChild(viewer);
+        viewer.querySelector("button").addEventListener("click", () => viewer.close());
+        viewer.addEventListener("click", event => { if (event.target === viewer) viewer.close(); });
+      }
+      viewer.querySelector("img").src = url;
+      viewer.showModal();
+      return;
+    }
 
     // Open or close the reaction picker
     if (pickerToggle) {
@@ -849,14 +987,22 @@
       return;
     }
     if (!reactionButton && !deleteButton) return;
-    if (!currentUser || !membership || busy) return;
+    if (!currentUser || !membership) return;
+    if (reactionButton ? reactionBusy : busy) return;
 
     // Confirm deletion before starting the action
     if (deleteButton && !window.confirm(
       "Delete this post? Its comments and reactions will also be removed."
     )) return;
 
-    busy = true;
+    if (reactionButton) {
+      reactionBusy = true;
+      const post = reactionButton.closest(".community-post");
+      const picker = post?.querySelector(".community-reaction-picker");
+      if (picker) picker.hidden = true;
+      const toggle = post?.querySelector("[data-react-picker]");
+      if (toggle) toggle.setAttribute("aria-expanded", "false");
+    } else busy = true;
 
     try {
       if (reactionButton) {
@@ -877,37 +1023,23 @@
         if (findError) throw findError;
 
         if (existing && existing.reaction === emoji) {
-          // Tap the same reaction again to remove it
-          const { error } = await client
-            .from("community_reactions")
-            .delete()
-            .eq("id", existing.id);
-
+          const { error } = await client.from("community_reactions").delete().eq("id", existing.id);
           if (error) throw error;
-
+          allCommunityReactions = allCommunityReactions.filter(item => !(item.post_id === postId && item.reaction === emoji));
+          myCommunityReactions = myCommunityReactions.filter(item => item.post_id !== postId);
         } else if (existing) {
-          // Change the existing reaction to the newly selected emoji
-          const { error } = await client
-            .from("community_reactions")
-            .update({ reaction: emoji })
-            .eq("id", existing.id);
-
+          const { error } = await client.from("community_reactions").update({ reaction: emoji }).eq("id", existing.id);
           if (error) throw error;
-
+          allCommunityReactions = allCommunityReactions.map(item => item.post_id === postId && item.reaction === existing.reaction ? {...item, reaction: emoji} : item);
+          myCommunityReactions = myCommunityReactions.map(item => item.post_id === postId ? {...item, reaction: emoji} : item);
         } else {
-          // Add a new reaction
-          const { error } = await client
-            .from("community_reactions")
-            .insert({
-              post_id: postId,
-              user_id: currentUser.id,
-              reaction: emoji
-            });
-
+          const { error } = await client.from("community_reactions").insert({ post_id: postId, user_id: currentUser.id, reaction: emoji });
           if (error) throw error;
+          allCommunityReactions = [...allCommunityReactions, {post_id: postId, reaction: emoji}];
+          myCommunityReactions = [...myCommunityReactions, {post_id: postId, reaction: emoji}];
         }
-
-        await refreshAll();
+        renderCommunityFeed();
+        status("Reaction saved 💜");
 
       } else if (deleteButton) {
         const { error } = await client
@@ -925,7 +1057,8 @@
     } catch (error) {
       status(error.message || "That action couldn't be completed.", true);
     } finally {
-      busy = false;
+      if (reactionButton) reactionBusy = false;
+      else busy = false;
     }
   });
 

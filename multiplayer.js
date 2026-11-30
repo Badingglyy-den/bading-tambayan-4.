@@ -2427,6 +2427,22 @@ renderRoomList();
         await appendMessage(payload.new);
       })
       .on("postgres_changes", {
+        event: "INSERT", schema: "public", table: "chat_message_reactions",
+        filter: "room_id=eq." + roomId
+      }, payload => {
+        const row=payload.new;
+        const item=document.querySelector('.online-message[data-message-id="'+String(row?.message_id||"")+'"]');
+        if(item&&row)refreshBubbleReactions(item,{id:row.message_id,room_id:roomId},"room");
+      })
+      .on("postgres_changes", {
+        event: "DELETE", schema: "public", table: "chat_message_reactions",
+        filter: "room_id=eq." + roomId
+      }, payload => {
+        const row=payload.old;
+        if(row?.message_id){const item=document.querySelector('.online-message[data-message-id="'+String(row.message_id)+'"]');if(item)refreshBubbleReactions(item,{id:row.message_id,room_id:roomId},"room");}
+        else document.querySelectorAll("#onlineMessages .online-message").forEach(item=>refreshBubbleReactions(item,{id:item.dataset.messageId,room_id:roomId},"room"));
+      })
+      .on("postgres_changes", {
         event: "DELETE", schema: "public", table: "messages", filter: "room_id=eq." + roomId
       }, payload => { const deletedId = String(payload.old?.id || ""); document.querySelector(`.online-message[data-message-id="${deletedId}"]`)?.remove(); messageIds.delete(deletedId); })
       .on("postgres_changes", {
@@ -2733,8 +2749,162 @@ renderRoomList();
   preview.querySelector("img").src = url;
   preview.style.display = "flex";
       }
+
+  // Reactions are stored separately from message text and composer emoji controls.
+  // The picker uses standard Unicode emoji graphemes supported by modern Android/iOS browsers.
+  const btQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀","👍","🫶","👏","🙌","🥰","✨","💜"];
+  const btPublicQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀","👍","🫶"];
+  const btMoreReactionEmojis = [
+    "👍","👎","🫶","👏","🙌","🤝","🙏","💪","🫡","🤗","🤔","🤨","😐","😑","🙄","😏",
+    "😳","🥺","🥰","😘","😚","😋","😜","🤪","😝","🤣","🥲","😊","😁","😆","😅","😉",
+    "😎","🤓","🤩","🥳","😮","😲","😱","😤","😡","🤬","😢","☹️","🙁","😞","😔","😟",
+    "😣","😖","😫","😭","😴","🤤","🤧","🤒","🤕","🤢","🤮","🥴","😵","🤯","🥶","🥵",
+    "💜","💙","💚","💛","🧡","🩷","🩵","🤍","🖤","🤎","💔","❤️‍🔥","❤️‍🩹","💕","💞","💓",
+    "💗","💖","💘","💝","💟","❣️","💯","💢","💥","💫","💦","💨","💤","✨","⭐","🌟",
+    "🎉","🎊","🎈","🎁","🏆","🥇","🗣️","👑","💅","🤡","👻","💀","☠️","👽","🤖",
+    "🐱","🐶","🐸","🐼","🐻","🦋","🌈","🌸","🌷","🌹","🌻","🍀","🌙","☀️","⚡","🔥",
+    "🍓","🍒","🍑","🍉","🍇","🍰","🧋","☕","🍿","🎧","🎵","🎶","📸","💌","💬","🫧"
+  ];
+  let btActiveReactionPicker = null;
+  function closeBubbleReactionPicker() {
+    if (btActiveReactionPicker) btActiveReactionPicker.remove();
+    btActiveReactionPicker = null;
+  }
+  const btReactionRefreshVersions = new WeakMap();
+  async function refreshBubbleReactions(item, message, kind) {
+    if (!item || !message || !client) return;
+    // Local updates and Supabase realtime can request the same refresh together.
+    // Only the newest request for this message bubble may render its result.
+    const refreshVersion = (btReactionRefreshVersions.get(item) || 0) + 1;
+    btReactionRefreshVersions.set(item, refreshVersion);
+    const isLatestRefresh = () => btReactionRefreshVersions.get(item) === refreshVersion;
+    const dm = kind === "dm";
+    const table = dm ? "dm_message_reactions" : "chat_message_reactions";
+    const {data,error} = await client.from(table).select("emoji,user_id").eq("message_id",message.id);
+    if (error) { console.warn("Could not load message reactions:",error); return {error}; }
+    if (!isLatestRefresh()) return;
+    let list=item.querySelector(".bt-message-reaction-list");
+    if(!list){list=document.createElement("div");list.className="bt-message-reaction-list";list.style.cssText="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px";const actions=item.querySelector(dm?".bt-dm-message-actions":".online-message-actions");if(actions)actions.before(list);else item.appendChild(list);}
+    list.replaceChildren();
+    const grouped=new Map();
+    for(const row of data||[]){if(!grouped.has(row.emoji))grouped.set(row.emoji,[]);grouped.get(row.emoji).push(row.user_id);}
+    const reactingIds=[...new Set([...grouped.values()].flat())];
+    let reactingNames=new Map();
+    if(reactingIds.length){
+      const {data:names}=await client.from("chat_profiles").select("user_id,display_name").in("user_id",reactingIds);
+      if (!isLatestRefresh()) return;
+      for(const person of names||[])reactingNames.set(person.user_id,person.display_name||"Tambay");
+    }
+    for(const [emoji,users] of grouped){
+      const pill=document.createElement("button");pill.type="button";pill.textContent=emoji+" "+users.length;
+      pill.className="bt-message-reaction-pill"+(users.includes(currentUser.id)?" is-mine":"");
+      pill.title=users.map(id=>reactingNames.get(id)||"Member").join(", ")+" · tap to toggle yours";
+      pill.style.cssText="border:1px solid rgba(190,150,230,.3);border-radius:999px;padding:3px 8px;background:"+(users.includes(currentUser.id)?"rgba(190,140,255,.32)":"rgba(160,120,220,.16)")+";color:inherit;font:inherit;font-size:12px;cursor:pointer";
+      pill.onclick=async event=>{event.stopPropagation();try{if(users.includes(currentUser.id)){const {error:e}=await client.from(table).delete().eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji);if(e)throw e;}else{const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};const {error:e}=await client.from(table).insert(row);if(e&&e.code!=="23505")throw e;}const refreshed=await refreshBubbleReactions(item,message,kind);if(refreshed?.error)throw refreshed.error;}catch(e){console.warn("Reaction update failed:",e);alert("Could not update this reaction: "+(e?.message||"Please try again."));}};
+      list.appendChild(pill);
+    }
+    list.hidden=!grouped.size;
+  }
+  function showBubbleReactionPicker(item,message,kind){
+    if(!item||!message||!currentUser)return;
+    closeBubbleReactionPicker();
+    const picker=document.createElement("div");
+    picker.className="bt-bubble-reaction-picker";
+    picker.setAttribute("role","group");
+    picker.setAttribute("aria-label","React to message");
+    picker.style.cssText="position:fixed;z-index:2147483647;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;width:max-content;max-width:min(330px,calc(100vw - 24px));max-height:min(48vh,360px);overflow-y:auto;overscroll-behavior:contain;padding:8px;border:1px solid rgba(205,170,245,.35);border-radius:18px;background:#211a2b;box-shadow:0 10px 35px rgba(0,0,0,.38)";
+    const add=async emoji=>{
+      try{
+        const dm=kind==="dm",table=dm?"dm_message_reactions":"chat_message_reactions";
+        if(dm&&(!message.conversation_id||String(message.conversation_id)!==String(dmActiveConversation)))throw new Error("This message is not linked to the active DM conversation. Reopen the conversation and try again.");
+        const {data:existing,error:readError}=await client.from(table).select("emoji").eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji).maybeSingle();
+        if(readError)throw readError;
+        if(existing){
+          const {error}=await client.from(table).delete().eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji);
+          if(error)throw error;
+        }else{
+          const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};
+          const {error}=await client.from(table).insert(row);
+          if(error&&error.code!=="23505")throw error;
+        }
+        const refreshed=await refreshBubbleReactions(item,message,kind);
+        if(refreshed?.error)throw refreshed.error;
+        closeBubbleReactionPicker();
+      }catch(e){console.warn("Could not toggle reaction:",e);alert("Could not add your reaction: "+(e?.message||"Please try again."));}
+    };
+    const render=emoji=>{
+      const b=document.createElement("button");b.type="button";b.textContent=emoji;
+      b.setAttribute("aria-label","React with "+emoji);b.title="React with "+emoji;
+      b.style.cssText="flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:10px;background:rgba(255,255,255,.08);font-size:21px;line-height:1;cursor:pointer;touch-action:manipulation";
+      b.onclick=e=>{e.preventDefault();e.stopPropagation();add(emoji);};
+      picker.appendChild(b);
+    };
+    (kind === "dm" ? btQuickReactionEmojis : btPublicQuickReactionEmojis).forEach(render);
+    // DM uses a fixed set of 15 quick reactions; no expansion control.
+    function positionPicker(){
+      const anchor=item.getBoundingClientRect(),bounds=picker.getBoundingClientRect();
+      picker.style.left=Math.max(12,Math.min(innerWidth-bounds.width-12,anchor.left))+"px";
+      picker.style.top=Math.max(12,Math.min(innerHeight-bounds.height-12,anchor.top-bounds.height-8))+"px";
+    }
+    document.body.appendChild(picker);
+    positionPicker();
+    btActiveReactionPicker=picker;
+    // Dismiss on completed outside clicks, not pointerdown. On mobile,
+    // removing the picker during pointerdown can prevent the emoji button's
+    // synthesized click event from firing.
+    const dismiss=e=>{
+      if(!picker.contains(e.target)){
+        closeBubbleReactionPicker();
+        document.removeEventListener("click",dismiss,true);
+        document.removeEventListener("keydown",onKey,true);
+      }
+    };
+    const onKey=e=>{
+      if(e.key==="Escape"){
+        closeBubbleReactionPicker();
+        document.removeEventListener("click",dismiss,true);
+        document.removeEventListener("keydown",onKey,true);
+      }
+    };
+    picker.addEventListener("click",e=>e.stopPropagation());
+    setTimeout(()=>{
+      document.addEventListener("click",dismiss,true);
+      document.addEventListener("keydown",onKey,true);
+    },0);
+  }
+  function attachBubbleReactionGesture(item,message,kind){
+    let timer=null,longPressed=false,startX=0,startY=0;
+    const cancel=()=>{if(timer)clearTimeout(timer);timer=null;};
+    const ignored=target=>!!target?.closest?.("button,a,input,audio,video,textarea,select,.bt-message-reaction-list");
+    item.addEventListener("contextmenu",e=>{if(ignored(e.target))return;e.preventDefault();showBubbleReactionPicker(item,message,kind);});
+    item.addEventListener("pointerdown",e=>{
+      if(ignored(e.target)||e.button===2||e.pointerType==="touch")return;
+      longPressed=false;cancel();startX=e.clientX;startY=e.clientY;
+      timer=setTimeout(()=>{timer=null;longPressed=true;showBubbleReactionPicker(item,message,kind);},400);
+    });
+    item.addEventListener("pointermove",e=>{
+      if(e.pointerType!=="touch"&&timer&&(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12))cancel();
+    });
+    // Android/iOS: use native touch events for a reliable long press.
+    item.addEventListener("touchstart",e=>{
+      if(ignored(e.target)||!e.touches?.length)return;
+      const t=e.touches[0];longPressed=false;cancel();startX=t.clientX;startY=t.clientY;
+      timer=setTimeout(()=>{timer=null;longPressed=true;showBubbleReactionPicker(item,message,kind);},450);
+    },{passive:true});
+    item.addEventListener("touchmove",e=>{
+      if(!timer||!e.touches?.length)return;
+      const t=e.touches[0];
+      if(Math.abs(t.clientX-startX)>14||Math.abs(t.clientY-startY)>14)cancel();
+    },{passive:true});
+    ["touchend","touchcancel","pointerup","pointercancel","pointerleave"].forEach(name=>item.addEventListener(name,cancel));
+    item.addEventListener("click",e=>{
+      if(longPressed){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation?.();longPressed=false;}
+    },true);
+  }
+
   async function appendMessage(message, notify = false, markRead = true) {
     if (!message) return;
+    message = { ...message, room_id: message.room_id || currentRoom?.id };
     const id = String(message.id);
     if (messageIds.has(id)) return;
     messageIds.add(id);
@@ -2800,7 +2970,7 @@ renderRoomList();
         · ${safeText(time)}
       </small>
       <div class="online-message-content">${safeText(message.content)}</div>
-      <div class="online-message-actions"><button type="button" class="online-reply-button">↩ Reply</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
+      <div class="online-message-actions"><button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
       ${mine ? `<span class="online-message-receipt">${receiptMessageIds.has(id) ? "✓✓ Seen" : "✓ Sent"}</span>` : ""}
     `;
     if (message.reply_to) {
@@ -2825,6 +2995,7 @@ renderRoomList();
     const contentEl = item.querySelector(".online-message-content");
     // Message colors are controlled by the active personal theme CSS.
     item.querySelector(".online-reply-button").onclick = () => { replyToMessage = { id: message.id, senderName: who || "Tambay", content: message.content || "" }; renderReplyComposer(); $("onlineMessageInput").focus(); };
+    item.querySelector(".online-react-button").onclick = event => { event.preventDefault(); event.stopPropagation(); showBubbleReactionPicker(item,message,"room"); };
     const deleteButton = item.querySelector(".online-delete-photo-button");
     if (deleteButton) deleteButton.onclick = () => deleteOwnPhoto(message, item);
 
@@ -2880,6 +3051,8 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     if (insertBefore) messageList.insertBefore(item, insertBefore);
     else messageList.appendChild(item);
 
+    attachBubbleReactionGesture(item,message,"room");
+    refreshBubbleReactions(item,message,"room");
     if (wasNearBottom) {
       messageList.scrollTop = messageList.scrollHeight;
     }
@@ -5358,9 +5531,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const actions=document.createElement("div"); actions.className="bt-dm-message-actions";
     const reply=document.createElement("button"); reply.type="button"; reply.textContent="↩ Reply";
     reply.onclick=()=>{ dmReplyTo=message.id; const composer=$("btDmReplyComposer"); composer.hidden=false; composer.textContent="Replying to message #"+message.id+" "; const cancel=document.createElement("button"); cancel.type="button"; cancel.textContent="Cancel"; cancel.onclick=()=>{dmReplyTo=null;composer.hidden=true;}; composer.appendChild(cancel); $("btDmInput").focus(); };
-    const react=document.createElement("button"); react.type="button"; react.textContent="💜";
-    react.title="React with 💜"; react.onclick=async()=>{ try { const {error}=await client.from("dm_message_reactions").insert({message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji:"💜"}); if(error && !String(error.code).includes("23505")) throw error; react.textContent="💜 ✓"; } catch(e){alert(e.message||"Could not add reaction.");} };
-    actions.append(reply,react); item.appendChild(actions);
+    actions.append(reply); item.appendChild(actions);
+    attachBubbleReactionGesture(item,message,"dm");
     const time=document.createElement("small"); time.className="bt-dm-time";
     time.textContent=new Date(message.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(mine && dmPeerLastReadAt && new Date(dmPeerLastReadAt)>=new Date(message.created_at)?" · Seen":" · Sent");
     item.appendChild(time); box.appendChild(item); box.scrollTop=box.scrollHeight;
@@ -5368,36 +5540,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   }
 
   async function refreshDmMessageReactions(messageId) {
-    const item = document.querySelector('[data-dm-message="' + CSS.escape(String(messageId)) + '"]');
-    if (!item || !client) return;
-    const {data, error} = await client.from("dm_message_reactions")
-      .select("emoji,user_id").eq("message_id", messageId);
-    if (error) {
-      console.warn("Could not refresh private-message reactions:", error);
-      return;
-    }
-    let list = item.querySelector(".bt-dm-reaction-list");
-    if (!list) {
-      list = document.createElement("div");
-      list.className = "bt-dm-reaction-list";
-      list.style.cssText = "display:flex;flex-wrap:wrap;gap:5px;margin-top:6px";
-      const actions = item.querySelector(".bt-dm-message-actions");
-      if (actions) actions.before(list);
-      else item.appendChild(list);
-    }
-    list.replaceChildren();
-    const counts = new Map();
-    for (const reaction of data || []) {
-      const emoji = String(reaction.emoji || "");
-      if (emoji) counts.set(emoji, (counts.get(emoji) || 0) + 1);
-    }
-    for (const [emoji, count] of counts) {
-      const pill = document.createElement("span");
-      pill.textContent = emoji + " " + count;
-      pill.style.cssText = "padding:3px 8px;border-radius:999px;background:rgba(160,120,220,.18);font-size:12px";
-      list.appendChild(pill);
-    }
-    list.hidden = counts.size === 0;
+    const item=document.querySelector('[data-dm-message="'+CSS.escape(String(messageId))+'"]');
+    if(!item||!client)return;
+    await refreshBubbleReactions(item,{id:messageId,conversation_id:dmActiveConversation},"dm");
   }
 
   async function requestDmPushForMessage(messageId) {

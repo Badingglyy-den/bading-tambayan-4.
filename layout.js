@@ -530,7 +530,59 @@
     #view-community .lounge-community-garden .tool-card > span { font-size: 32px; }
     #view-community .lounge-community-garden .tool-card h3 { margin: 12px 0 7px; font-size: 18px; }
     #view-community .lounge-community-garden .tool-card p { max-width: 48ch; line-height: 1.65; }
-    #view-community #publicCommunity[data-lounge-panel], #view-community #onlineTambayan[data-lounge-panel] { margin-top: 18px; }
+    #view-community #publicCommunity[data-lounge-panel] { margin-top: 0; width:100%; }
+    #view-community #onlineTambayan[data-lounge-panel] { margin-top:18px; }
+    /* Public Tambayan opens as a clean, full-width destination rather than a card inside the Lounge. */
+    #view-community[data-lounge-open="public"]{
+      position:relative;left:50%;transform:translateX(-50%);
+      width:100vw;max-width:100vw;min-height:calc(100dvh - 72px);
+      box-sizing:border-box;padding:0 clamp(10px,2.2vw,28px);
+      margin:0;background:var(--bg,transparent);
+    }
+    #view-community[data-lounge-open="public"] .section-heading#hangout{margin:0;padding:0}
+    #view-community[data-lounge-open="public"] .section-heading#hangout>div,
+    #view-community[data-lounge-open="public"] .section-heading#hangout>.section-note{display:none}
+    #view-community[data-lounge-open="public"] .lounge-back-button{margin:10px 0 8px}
+    #view-community[data-lounge-open="public"] #publicCommunity{
+      display:block;width:100%;max-width:none;margin:0 auto;
+      padding:0 0 28px;box-sizing:border-box;
+    }
+    #view-community[data-lounge-open="public"] #publicCommunity .community-columns{
+      display:block;width:100%;margin:0;
+    }
+    #view-community[data-lounge-open="public"] #publicCommunity .community-columns>aside{display:none}
+    /* Remove the stacked square-card layers around the feed. Keep separation between posts with a simple divider. */
+    #view-community[data-lounge-open="public"] #publicCommunity .community-panel{
+      background:transparent;border:0;border-radius:0;box-shadow:none;
+      padding:clamp(10px,1.8vw,22px) 0;margin:0; 
+    }
+    #view-community[data-lounge-open="public"] #publicCommunity .community-panel:first-child{
+      padding-top:10px;padding-bottom:14px;
+      border-bottom:1px solid var(--line, #ffffff20);
+    }
+    #view-community[data-lounge-open="public"] #publicCommunity .community-post{
+      background:transparent;border:0;border-bottom:1px solid var(--line, #ffffff20);
+      border-radius:0;box-shadow:none;padding:18px 0;margin:0;
+    }
+    #view-community[data-lounge-open="public"] #publicCommunity .community-post:last-child{border-bottom:0}
+    #view-community[data-lounge-open="public"] #publicCommunity .community-tabs{
+      position:sticky;top:0;z-index:5;padding:8px 0;margin:0;
+      background:var(--bg, #160f26);border-bottom:1px solid var(--line, #ffffff20);
+    }
+    #view-community[data-lounge-open="public"] #publicCommunity .community-top h2{
+      font-size:clamp(26px,4vw,38px);margin-bottom:6px;
+    }
+    #view-community[data-lounge-open="public"] #publicCommunity #communityFeed{
+      width:100%;max-width:none;
+    }
+    @media(max-width:700px){
+      #view-community[data-lounge-open="public"]{padding:0 12px;min-height:calc(100dvh - 64px)}
+      #view-community[data-lounge-open="public"] #publicCommunity .community-panel{padding-left:0;padding-right:0}
+      #view-community[data-lounge-open="public"] #publicCommunity .community-post{padding:16px 0}
+      #view-community[data-lounge-open="public"] #publicCommunity .community-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+      #view-community[data-lounge-open="public"] #publicCommunity .community-tabs::-webkit-scrollbar{display:none}
+      #view-community[data-lounge-open="public"] #publicCommunity .community-tabs button{flex:0 0 auto;white-space:nowrap}
+    }
     #view-community .section-heading#hangout { scroll-margin-top: 16px; }
     @media(max-width:560px) {
       #view-community .lounge-hub-grid { grid-template-columns: 1fr; gap: 9px; }
