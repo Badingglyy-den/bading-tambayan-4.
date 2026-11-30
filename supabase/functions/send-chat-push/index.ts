@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import webpush from "npm:web-push@3.6.7";
+import { deliverPushBatch } from "../_shared/push.ts";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
 
 const cors = {
@@ -90,14 +90,7 @@ Deno.serve(async (request) => {
       .in("user_id", recipientIds);
     if (subscriptionsError) throw subscriptionsError;
 
-    // A push endpoint can be stale or associated with another account on the same device.
-    // Never send the sender's current browser/device endpoint a notification for its own message.
     const senderEndpoint = typeof sender_endpoint === "string" ? sender_endpoint : "";
-    const recipientSubscriptions = (subscriptions || []).filter((row) =>
-      !senderEndpoint || row.endpoint !== senderEndpoint
-    );
-
-    webpush.setVapidDetails(subject, publicKey, privateKey);
     const rawContent = String(message.content || "");
     const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" :
       rawContent.startsWith("[[VOICE]]") ? "sent a voice message 🎙️" : rawContent.slice(0, 110);
@@ -109,28 +102,10 @@ Deno.serve(async (request) => {
       url: new URL("./?openRoom=" + encodeURIComponent(String(room_id)), subject).toString()
     });
 
-    let sent = 0;
-    let failed = 0;
-    await Promise.all(recipientSubscriptions.map(async (row) => {
-      try {
-        await webpush.sendNotification(row.subscription, payload, { TTL: 60, urgency: "high" });
-        sent += 1;
-      } catch (error) {
-        failed += 1;
-        if (error?.statusCode === 404 || error?.statusCode === 410) {
-          await admin.from("push_subscriptions").delete().eq("endpoint", row.endpoint);
-        } else {
-          console.warn("Push delivery failed:", error?.statusCode || error?.message);
-        }
-      }
-    }));
-
+    const delivery = await deliverPushBatch(admin, subscriptions || [], senderEndpoint, payload);
     return new Response(JSON.stringify({
-      sent,
-      attempted: recipientSubscriptions.length,
-      failed,
-      recipientMembers: recipientIds.length,
-      registeredRecipientDevices: (subscriptions || []).length
+      ...delivery,
+      recipientMembers: recipientIds.length
     }), { headers: cors });
   } catch (error) {
     console.error("send-chat-push failed:", error);
