@@ -2157,10 +2157,11 @@ if (accountEmailDisplay) {
           filter: "room_id=eq." + room.id
         }, async payload => {
           const message = payload.new;
-if (!message || message.user_id === currentUser.id) return;
+if (!message) return;
 
 roomLatestMessages.set(roomId, message);
 if (typeof renderDmDirectory === "function" && !$("btDmPanel")?.hidden) renderDmDirectory();
+if (message.user_id === currentUser.id) return;
 
 if (currentRoom?.id !== roomId) {
   const unread = (roomUnreadCounts.get(roomId) || 0) + 1;
