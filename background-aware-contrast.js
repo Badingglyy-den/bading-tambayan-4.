@@ -111,6 +111,11 @@
     // Their own light buttons/cards retain dark text when it already passes
     // contrast; only low-contrast text is recolored.
     if (el.isContentEditable || el.closest("[contenteditable='true']")) return;
+
+    // These worlds have deliberate, mixed light/dark surfaces with dedicated
+    // theme CSS. The generic observer misreads their layered gradients and
+    // overwrites the authored colors with inline !important styles.
+    if (el.closest("#hangout, #enchantedAtlasOverlay, #home .verse-map-panel, #home .hidden-entrance, #home .hidden-room-card, #home .hidden-room")) return;
     if (!hasOwnText(el)) return;
 
     // Use the selected palette's accessible foreground consistently.
