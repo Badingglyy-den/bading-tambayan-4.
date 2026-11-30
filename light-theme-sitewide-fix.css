@@ -378,3 +378,16 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
   -webkit-text-fill-color:var(--bt-muted,#655a70)!important;
   opacity:1!important;
 }
+
+
+/* FINAL OVERRIDE — dark ink for the World 06 title on light palettes. */
+html body[data-theme="cloud"] section.section-heading#hangout > div > h2,
+html body[data-theme="peach"] section.section-heading#hangout > div > h2,
+html body[data-theme="matcha"] section.section-heading#hangout > div > h2{
+  color:#30283a!important;
+  -webkit-text-fill-color:#30283a!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+}
