@@ -4574,9 +4574,15 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     // Recover from a partially-created DM interface. The inbox dock and the
     // one-to-one chat window are separate nodes; never treat the dock alone
     // as proof that the full private-chat UI was initialized.
-    if ($("btDmDock") && $("btDmWindow")) return;
-    if ($("btDmDock")) $("btDmDock").remove();
-    if ($("btDmWindow")) $("btDmWindow").remove();
+    const requiredDmNodes = [
+      "btDmDock", "btDmPanel", "btDmList", "btDmWindow",
+      "btDmTitle", "btDmMessages", "btDmInput", "btDmForm"
+    ];
+    if (requiredDmNodes.every(id => $(id))) return;
+    // Rebuild the complete UI if any required child is missing, not merely
+    // when the outer dock/window nodes are absent.
+    $("btDmDock")?.remove();
+    $("btDmWindow")?.remove();
     const dock = document.createElement("div");
     dock.id = "btDmDock";
     dock.innerHTML = `
