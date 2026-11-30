@@ -15,7 +15,35 @@
   } catch (_) {}
   if (!save.player || !Number.isFinite(save.player.x) || !Number.isFinite(save.player.y)) save.player = {x:480,y:430};
   if (!Array.isArray(save.discoveries)) save.discoveries = [];
-  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} renderQuestJournal();renderAtlasInventory();renderFamiliars();renderRealmTrials();renderSecretChambers();renderSixthRealm(); }
+  function persist() {
+    if (!window.tambayanProgress?.accountProgressReady) {
+      try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {}
+    }
+    window.tambayanProgress?.setGameSave?.("enchanted-atlas", save);
+    renderQuestJournal();renderAtlasInventory();renderFamiliars();renderRealmTrials();renderSecretChambers();renderSixthRealm();
+  }
+
+  function restoreAccountSave() {
+    const cloudSave = window.tambayanProgress?.getGameSave?.("enchanted-atlas");
+    if (cloudSave && cloudSave.version === 1) {
+      save = { ...save, ...cloudSave };
+    } else {
+      const legacy = JSON.parse(JSON.stringify(save));
+      const hasLegacyProgress = legacy.entered || legacy.discoveries.length ||
+        Object.keys(legacy).some(key => !["version","entered","lastScreen","travelerTitle","player","discoveries"].includes(key));
+      if (hasLegacyProgress && window.confirm(
+        "Import this device's existing Enchanted Atlas journey into your signed-in account? Your original device save will be kept."
+      )) {
+        save = legacy;
+      } else if (hasLegacyProgress) {
+        save = { version: 1, entered: false, lastScreen: "entrance", travelerTitle: "Atlas Traveler", player: {x:480,y:430}, discoveries: [] };
+      }
+    }
+    persist();
+  }
+
+  window.addEventListener("tambayan:account-progress-ready", restoreAccountSave);
+  if (window.tambayanProgress?.accountProgressReady) restoreAccountSave();
   let questJournal=null,questJournalBody=null;
   let sixthRealmPanel=null,sixthRealmRun=null,sixthRealmBossRaf=0,sixthRealmTick=0;
 
