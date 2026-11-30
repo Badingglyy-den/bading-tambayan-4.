@@ -2769,10 +2769,16 @@ renderRoomList();
     list.replaceChildren();
     const grouped=new Map();
     for(const row of data||[]){if(!grouped.has(row.emoji))grouped.set(row.emoji,[]);grouped.get(row.emoji).push(row.user_id);}
+    const reactingIds=[...new Set([...grouped.values()].flat())];
+    let reactingNames=new Map();
+    if(reactingIds.length){
+      const {data:names}=await client.from("chat_profiles").select("user_id,display_name").in("user_id",reactingIds);
+      for(const person of names||[])reactingNames.set(person.user_id,person.display_name||"Tambay");
+    }
     for(const [emoji,users] of grouped){
       const pill=document.createElement("button");pill.type="button";pill.textContent=emoji+" "+users.length;
       pill.className="bt-message-reaction-pill"+(users.includes(currentUser.id)?" is-mine":"");
-      pill.title=users.length+" reaction(s) · tap to toggle yours";
+      pill.title=users.map(id=>reactingNames.get(id)||"Member").join(", ")+" · tap to toggle yours";
       pill.style.cssText="border:1px solid rgba(190,150,230,.3);border-radius:999px;padding:3px 8px;background:"+(users.includes(currentUser.id)?"rgba(190,140,255,.32)":"rgba(160,120,220,.16)")+";color:inherit;font:inherit;font-size:12px;cursor:pointer";
       pill.onclick=async event=>{event.stopPropagation();try{if(users.includes(currentUser.id)){const {error:e}=await client.from(table).delete().eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji);if(e)throw e;}else{const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};const {error:e}=await client.from(table).insert(row);if(e&&e.code!=="23505")throw e;}await refreshBubbleReactions(item,message,kind);}catch(e){console.warn("Reaction update failed:",e);}};
       list.appendChild(pill);
