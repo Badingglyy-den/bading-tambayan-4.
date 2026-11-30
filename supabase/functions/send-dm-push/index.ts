@@ -25,10 +25,19 @@ Deno.serve(async (request) => {
     if (!tokenMatch) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: cors });
 
     const jwks = createRemoteJWKSet(new URL(supabaseUrl + "/auth/v1/.well-known/jwks.json"));
-    const { payload } = await jwtVerify(tokenMatch[1], jwks, {
-      issuer: supabaseUrl + "/auth/v1",
-      audience: "authenticated"
-    });
+    let payload;
+    try {
+      ({ payload } = await jwtVerify(tokenMatch[1], jwks, {
+        issuer: supabaseUrl + "/auth/v1",
+        audience: "authenticated"
+      }));
+    } catch (authError) {
+      console.warn("send-dm-push: JWT validation failed", authError);
+      return new Response(JSON.stringify({ error: "A valid signed-in session is required" }), {
+        status: 401,
+        headers: cors
+      });
+    }
     if (typeof payload.sub !== "string") throw new Error("JWT subject is missing");
     const { data: userResult, error: userError } = await admin.auth.admin.getUserById(payload.sub);
     if (userError || !userResult.user || userResult.user.is_anonymous) {
