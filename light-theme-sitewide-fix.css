@@ -354,3 +354,27 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) se
   color:#e0d2f2!important;
   -webkit-text-fill-color:#e0d2f2!important;
 }
+
+/* WORLD 06 HEADER — use each light palette's own ink, accent and muted
+   tokens. This header sits outside .hangout-layout, so it needs an explicit
+   theme-aware rule instead of the old pale-on-dark treatment. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+  section.section-heading#hangout h2{
+  color:var(--bt-text,#30283a)!important;
+  -webkit-text-fill-color:var(--bt-text,#30283a)!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+  section.section-heading#hangout .eyebrow{
+  color:var(--bt-accent,#76549b)!important;
+  -webkit-text-fill-color:var(--bt-accent,#76549b)!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+  section.section-heading#hangout .section-note{
+  color:var(--bt-muted,#655a70)!important;
+  -webkit-text-fill-color:var(--bt-muted,#655a70)!important;
+  opacity:1!important;
+}
