@@ -299,4 +299,15 @@
   renderCreatures();
   updateCraftPreview();
   updateMachineIcons();
+
+  window.addEventListener("tambayan:account-progress-ready",()=>{
+    workshop=readWorkshop();
+    if(!Array.isArray(workshop.creatures))workshop.creatures=[];
+    renderCreatures();
+  });
+  if(bridge?.accountProgressReady){
+    workshop=readWorkshop();
+    if(!Array.isArray(workshop.creatures))workshop.creatures=[];
+    renderCreatures();
+  }
 })();
