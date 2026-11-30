@@ -383,7 +383,7 @@
       const isNew = !found.includes(button.dataset.attic);
       if (isNew) {
         found.push(button.dataset.attic);
-        localStorage.setItem(KEY, JSON.stringify(found));
+        saveFound();
         if (typeof window.tambayanApplyLoungeReward === "function") {
           window.tambayanApplyLoungeReward("stars", 5, "Attic discovery!");
         }
