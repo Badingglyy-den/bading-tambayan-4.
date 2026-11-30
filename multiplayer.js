@@ -5066,7 +5066,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     conversationId = String(conversationId || "");
     if (!conversationId) throw new Error("This conversation has no valid ID. Please refresh your inbox.");
     const panel = $("btDmPanel"), win = $("btDmWindow"), messages = $("btDmMessages"), title = $("btDmTitle");
-    if (!panel || !win || !messages || !title) throw new Error("The private chat window could not be initialized. Please refresh the page.");
+    if (!panel || !win || !messages || !title) {
+      const required = ["btDmDock","btDmPanel","btDmList","btDmWindow","btDmTitle","btDmMessages","btDmInput","btDmForm"];
+      const missing = required.filter(id => !document.getElementById(id));
+      const duplicates = required.filter(id => document.querySelectorAll('[id="' + id + '"]').length > 1);
+      console.error("[BT DM INIT DIAGNOSTIC]", { missing, duplicates, readyState: document.readyState, bodyAvailable: !!document.body });
+      throw new Error("Private chat UI diagnostic — missing: " + (missing.join(", ") || "none") + (duplicates.length ? "; duplicate IDs: " + duplicates.join(", ") : "") + ". Please send me this exact message.");
+    }
     const openVersion=++dmOpenVersion;
     // Reveal the chat immediately; resolve missing peer details and history after it is visible.
     panel.hidden=true;
