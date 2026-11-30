@@ -2164,9 +2164,8 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       if (error) throw error;
       const result = Array.isArray(data) ? data[0] : data;
       if (!result?.room_id || !result?.room_code) throw new Error("Unexpected room response.");
-      await enterRoom(result.room_id, result.room_code, name);
+      await enterRoom(result.room_id, result.room_code, name, "🎉 Your room, " + name + ", was created successfully! You can find it anytime in the My Chatrooms section below.");
       $("onlineRoomName").value = "";
-      status("🎉 Your room, " + name + ", was created successfully! You can find it anytime in the My Chatrooms section below.");
     } catch (error) {
       console.error(error);
       status(error.message || "Couldn't create room.", true);
@@ -2194,7 +2193,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
     }
   }
 
-  async function enterRoom(roomId, code, roomName) {
+  async function enterRoom(roomId, code, roomName, connectedNotice = "") {
     await leaveRoom(false);
     currentRoom = { id: roomId, code, name: roomName };
 saveActiveRoom(currentRoom);
@@ -2248,7 +2247,7 @@ renderRoomList();
 
           await catchUpRoomMessages();
 
-          status("You're in " + roomName + ". Share code " + code + " with friends!");
+          status(connectedNotice || ("You're in " + roomName + ". Share code " + code + " with friends!"));
         } else if (state === "CHANNEL_ERROR") {
           status("Room connection error. Please rejoin.", true);
         }
