@@ -4427,7 +4427,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     .bt-dm-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:50%;background:#59436d;font-size:20px}
     .bt-dm-contact strong,.bt-dm-contact small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .bt-dm-contact small{color:#c6b5d7;font-size:12px;margin-top:3px}
-    #btDmWindow{position:fixed;right:88px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:100499;width:min(350px,calc(100vw - 28px));height:min(470px,65vh);border:1px solid #b99ae2;border-radius:18px;background:#21182f;color:#f7efff;box-shadow:0 16px 55px #08040dbb;overflow:hidden;display:flex;flex-direction:column}
+    #btDmWindow{position:fixed;right:88px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:100502;pointer-events:auto;width:min(350px,calc(100vw - 28px));height:min(470px,65vh);border:1px solid #b99ae2;border-radius:18px;background:#21182f;color:#f7efff;box-shadow:0 16px 55px #08040dbb;overflow:hidden;display:flex;flex-direction:column}
     #btDmMessages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
     .bt-dm-bubble{max-width:85%;align-self:flex-start;padding:9px 11px;border-radius:13px 13px 13px 4px;background:#40334f;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}
     .bt-dm-bubble.mine{align-self:flex-end;background:#9c79c9;color:#1d1428;border-radius:13px 13px 4px 13px}
@@ -4490,6 +4490,11 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       right: 10px !important;
       bottom: auto !important;
       z-index: 2147483001 !important;
+    }
+    /* Keep the one-to-one chat above the floating dock in standalone apps. */
+    html.bt-android-standalone #btDmWindow {
+      z-index: 2147483002 !important;
+      pointer-events: auto !important;
     }
   `;
   document.head.appendChild(dmStyle);
