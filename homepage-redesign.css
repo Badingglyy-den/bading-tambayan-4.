@@ -6114,3 +6114,7 @@ body[data-theme="midnight"] #home :is(.shop-panel,.collection-panel) .eyebrow{co
 
 /* Keep the private Inbox launcher off the first-visit welcome screen. */
 html.welcome-open #btDmLauncher{display:none!important}
+
+
+/* Critical: preserve the native hidden state for the full-screen welcome layer. */
+.welcome-universe[hidden]{display:none!important}
