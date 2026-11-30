@@ -1703,8 +1703,15 @@ document.addEventListener("visibilitychange", () => {
   }
 
   function status(message, error = false) {
-    $("onlineStatus").textContent = message;
-    $("onlineStatus").style.color = error ? "#ffaaaa" : "#cbbaff";
+    const statusElement = $("onlineStatus");
+    // Some app views do not render the optional online-status label.
+    // A missing label must never interrupt inbox actions or chat opening.
+    if (!statusElement) {
+      console.info("[BT STATUS]", message);
+      return;
+    }
+    statusElement.textContent = message;
+    statusElement.style.color = error ? "#ffaaaa" : "#cbbaff";
   }
 
   function safeText(value) {
