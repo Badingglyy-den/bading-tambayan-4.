@@ -886,37 +886,23 @@
         if (findError) throw findError;
 
         if (existing && existing.reaction === emoji) {
-          // Tap the same reaction again to remove it
-          const { error } = await client
-            .from("community_reactions")
-            .delete()
-            .eq("id", existing.id);
-
+          const { error } = await client.from("community_reactions").delete().eq("id", existing.id);
           if (error) throw error;
-
+          allCommunityReactions = allCommunityReactions.filter(item => !(item.post_id === postId && item.reaction === emoji));
+          myCommunityReactions = myCommunityReactions.filter(item => item.post_id !== postId);
         } else if (existing) {
-          // Change the existing reaction to the newly selected emoji
-          const { error } = await client
-            .from("community_reactions")
-            .update({ reaction: emoji })
-            .eq("id", existing.id);
-
+          const { error } = await client.from("community_reactions").update({ reaction: emoji }).eq("id", existing.id);
           if (error) throw error;
-
+          allCommunityReactions = allCommunityReactions.map(item => item.post_id === postId && item.reaction === existing.reaction ? {...item, reaction: emoji} : item);
+          myCommunityReactions = myCommunityReactions.map(item => item.post_id === postId ? {...item, reaction: emoji} : item);
         } else {
-          // Add a new reaction
-          const { error } = await client
-            .from("community_reactions")
-            .insert({
-              post_id: postId,
-              user_id: currentUser.id,
-              reaction: emoji
-            });
-
+          const { error } = await client.from("community_reactions").insert({ post_id: postId, user_id: currentUser.id, reaction: emoji });
           if (error) throw error;
+          allCommunityReactions = [...allCommunityReactions, {post_id: postId, reaction: emoji}];
+          myCommunityReactions = [...myCommunityReactions, {post_id: postId, reaction: emoji}];
         }
-
-        await refreshAll();
+        renderCommunityFeed();
+        status("Reaction saved 💜");
 
       } else if (deleteButton) {
         const { error } = await client
