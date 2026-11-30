@@ -1892,6 +1892,15 @@ if (accountEmailDisplay) {
           if (welcomeScreen) welcomeScreen.hidden = true;
           document.documentElement.classList.remove("welcome-open");
           await openDmConversation(notificationDmId);
+          if (notificationMessageId) {
+            const targetMessage = $("btDmMessages")?.querySelector('[data-dm-message="' + CSS.escape(notificationMessageId) + '"]');
+            if (targetMessage) {
+              targetMessage.scrollIntoView({ behavior: "smooth", block: "center" });
+              targetMessage.style.outline = "2px solid #c69aff";
+              targetMessage.style.outlineOffset = "4px";
+              window.setTimeout(() => { targetMessage.style.outline = ""; targetMessage.style.outlineOffset = ""; }, 3500);
+            }
+          }
           status("Opened your private conversation. 💜");
         } else {
           // A notification should never strand the user on the welcome screen.
@@ -4649,6 +4658,25 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
   }
 
+  function showDmPhotoPreview(src) {
+    let viewer = document.getElementById("btDmPhotoViewer");
+    if (!viewer) {
+      viewer = document.createElement("div");
+      viewer.id = "btDmPhotoViewer";
+      viewer.setAttribute("role", "dialog");
+      viewer.setAttribute("aria-modal", "true");
+      viewer.setAttribute("aria-label", "Private photo viewer");
+      viewer.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(8,5,14,.94);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;";
+      viewer.innerHTML = '<button type="button" aria-label="Close photo" style="position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:28px;z-index:2">×</button><img alt="Private photo enlarged" style="max-width:100%;max-height:88vh;object-fit:contain;border-radius:10px;box-shadow:0 12px 48px rgba(0,0,0,.5)">';
+      viewer.querySelector("button").onclick = () => { viewer.remove(); };
+      viewer.addEventListener("click", event => { if (event.target === viewer) viewer.remove(); });
+      document.addEventListener("keydown", event => { if (event.key === "Escape") viewer.remove(); });
+      document.body.appendChild(viewer);
+    }
+    viewer.querySelector("img").src = src;
+    viewer.style.display = "flex";
+  }
+
   async function appendDmMessage(message) {
     const box=$("btDmMessages");
     if(!box || message.conversation_id!==dmActiveConversation) return;
@@ -4663,7 +4691,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
       if(!error && data?.signedUrl) {
         if(raw.startsWith("[[PHOTO]]")) {
-          const img=document.createElement("img"); img.src=data.signedUrl; img.alt="Private photo"; img.loading="lazy"; img.className="bt-dm-photo"; item.appendChild(img);
+          const img=document.createElement("img"); img.src=data.signedUrl; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(data.signedUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(data.signedUrl);}}; item.appendChild(img);
         } else {
           const audio=document.createElement("audio"); audio.controls=true; audio.src=data.signedUrl; audio.className="bt-dm-audio"; item.appendChild(audio);
         }
@@ -4685,6 +4713,28 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     item.appendChild(time); box.appendChild(item); box.scrollTop=box.scrollHeight;
   }
 
+  async function requestDmPushForMessage(messageId) {
+    if (!client || !messageId) return;
+    try {
+      let senderEndpoint = null;
+      if ("serviceWorker" in navigator && "PushManager" in window) {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        senderEndpoint = subscription?.endpoint || null;
+      }
+      const { data, error } = await client.functions.invoke("send-dm-push", {
+        body: { dm_message_id: messageId, sender_endpoint: senderEndpoint }
+      });
+      if (error) {
+        console.warn("Private-message push request failed:", error);
+        return;
+      }
+      if (!data?.sent) console.warn("Private-message push had no registered recipient devices.", data);
+    } catch (error) {
+      console.warn("Private-message push could not be requested:", error);
+    }
+  }
+
   async function uploadDmMedia(file, kind) {
     if(!file || !dmActiveConversation) return;
     if(file.size>10*1024*1024) throw new Error("Media must be 10MB or smaller.");
@@ -4695,7 +4745,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const content=(kind==="photo"?"[[PHOTO]]":"[[VOICE]]")+path;
     const {data,error}=await client.from("dm_messages").insert({conversation_id:dmActiveConversation,sender_id:currentUser.id,content,reply_to:dmReplyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
     if(error) { await client.storage.from("dm-media").remove([path]); throw error; }
-    dmReplyTo=null; $("btDmReplyComposer").hidden=true; await appendDmMessage(data); loadDmConversations();
+    dmReplyTo=null; $("btDmReplyComposer").hidden=true; await appendDmMessage(data); requestDmPushForMessage(data.id); loadDmConversations();
   }
 
   async function sendDmPhoto(event) {
@@ -4774,20 +4824,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       input.value=""; dmReplyTo=null; $("btDmReplyComposer").hidden=true;
       await appendDmMessage(data);
       // Request a background push for the other participant's registered devices.
-      try {
-        let senderEndpoint = null;
-        if ("serviceWorker" in navigator && "PushManager" in window) {
-          const registration = await navigator.serviceWorker.ready;
-          const subscription = await registration.pushManager.getSubscription();
-          senderEndpoint = subscription?.endpoint || null;
-        }
-        const { error: pushError } = await client.functions.invoke("send-dm-push", {
-          body: { dm_message_id: data.id, sender_endpoint: senderEndpoint }
-        });
-        if (pushError) console.warn("Private-message push could not be requested:", pushError);
-      } catch (pushError) {
-        console.warn("Private-message push could not be requested:", pushError);
-      }
+      requestDmPushForMessage(data.id);
       loadDmConversations();
     } catch(error) {
       alert(error.message||"Your message couldn't be sent.");
