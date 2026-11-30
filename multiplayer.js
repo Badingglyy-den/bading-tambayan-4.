@@ -2850,14 +2850,25 @@ renderRoomList();
     const ignored=target=>!!target?.closest?.("button,a,input,audio,video,textarea,select,.bt-message-reaction-list");
     item.addEventListener("contextmenu",e=>{if(ignored(e.target))return;e.preventDefault();showBubbleReactionPicker(item,message,kind);});
     item.addEventListener("pointerdown",e=>{
-      if(ignored(e.target)||e.button===2)return;
+      if(ignored(e.target)||e.button===2||e.pointerType==="touch")return;
       longPressed=false;cancel();startX=e.clientX;startY=e.clientY;
       timer=setTimeout(()=>{timer=null;longPressed=true;showBubbleReactionPicker(item,message,kind);},400);
     });
     item.addEventListener("pointermove",e=>{
-      if(timer&&(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12))cancel();
+      if(e.pointerType!=="touch"&&timer&&(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12))cancel();
     });
-    ["pointerup","pointercancel","pointerleave"].forEach(name=>item.addEventListener(name,cancel));
+    // Android/iOS: use native touch events for a reliable long press.
+    item.addEventListener("touchstart",e=>{
+      if(ignored(e.target)||!e.touches?.length)return;
+      const t=e.touches[0];longPressed=false;cancel();startX=t.clientX;startY=t.clientY;
+      timer=setTimeout(()=>{timer=null;longPressed=true;showBubbleReactionPicker(item,message,kind);},450);
+    },{passive:true});
+    item.addEventListener("touchmove",e=>{
+      if(!timer||!e.touches?.length)return;
+      const t=e.touches[0];
+      if(Math.abs(t.clientX-startX)>14||Math.abs(t.clientY-startY)>14)cancel();
+    },{passive:true});
+    ["touchend","touchcancel","pointerup","pointercancel","pointerleave"].forEach(name=>item.addEventListener(name,cancel));
     item.addEventListener("click",e=>{
       if(longPressed){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation?.();longPressed=false;}
     },true);
