@@ -1814,6 +1814,8 @@ async function syncPlayerProgress() {
   window.removeEventListener("tambayan:progress-saved", handleProgressSaved);
   window.addEventListener("tambayan:progress-saved", handleProgressSaved);
   progressSyncReady = true;
+  window.tambayanProgress.accountProgressReady = true;
+  window.dispatchEvent(new CustomEvent("tambayan:account-progress-ready"));
 }
 
 function handleProgressSaved(event) {
