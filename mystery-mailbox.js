@@ -36,7 +36,13 @@
   const letter = pool[((day % pool.length)+pool.length)%pool.length];
   let state = {opened:[]};
   try { const saved=JSON.parse(localStorage.getItem(KEY)||"null"); if(saved&&Array.isArray(saved.opened)) state.opened=saved.opened.filter(x=>x&&typeof x.id==="string"); } catch (_) {}
-  const save = () => { try { localStorage.setItem(KEY,JSON.stringify(state)); } catch (_) {} };
+  const save = () => {
+    if (window.tambayanProgress?.accountProgressReady) {
+      window.tambayanProgress.setGameSave("mystery-mailbox", state);
+    } else {
+      try { localStorage.setItem(KEY,JSON.stringify(state)); } catch (_) {}
+    }
+  };
   const opened = () => state.opened.some(x=>x.id===letter.id);
   const showLetter = () => {
     $("mailboxLetter").hidden=false;
@@ -70,7 +76,7 @@
   const renderArchive=()=>{
     const list=$("mailboxArchiveList"); list.replaceChildren();
     const records=state.opened.slice().reverse();
-    $("mailboxArchiveCount").textContent=records.length?records.length+" "+(records.length===1?"letter":"letters")+" opened and kept on this device.":"Your little collection of opened letters will live here.";
+    $("mailboxArchiveCount").textContent=records.length?records.length+" "+(records.length===1?"letter":"letters")+" opened and kept in your collection.":"Your little collection of opened letters will live here.";
     if(!records.length){const p=document.createElement("p");p.className="mailbox-archive-empty";p.textContent="Your first opened letter will find a home here.";list.append(p);return;}
     const lookup={};Object.values(letters).flat().forEach(item=>lookup[item.id]=item);
     records.forEach(record=>{
@@ -81,9 +87,34 @@
       row.append(title,date);list.append(row);
     });
   };
-  $("mailboxSeasonLabel").textContent=seasonNames[season]||"A NOTE FROM THE TAMBAYANVERSE";
-  $("mailboxArrivalTitle").textContent=opened()?"Your letter from "+letter.from+" is ready to revisit.":"A letter from "+letter.from+" is waiting.";
-  $("mailboxArrivalHint").textContent=opened()?"You've already opened today's note. You can read it again anytime.":"A small note for "+(season==="bloomtide"?"a fresh beginning":season==="suncrest"?"a bright day":season==="leafwhisper"?"a golden moment":"a quiet moment")+".";
+  function renderArrival() {
+    $("mailboxSeasonLabel").textContent=seasonNames[season]||"A NOTE FROM THE TAMBAYANVERSE";
+    $("mailboxArrivalTitle").textContent=opened()?"Your letter from "+letter.from+" is ready to revisit.":"A letter from "+letter.from+" is waiting.";
+    $("mailboxArrivalHint").textContent=opened()?"You've already opened today's note. You can read it again anytime.":"A small note for "+(season==="bloomtide"?"a fresh beginning":season==="suncrest"?"a bright day":season==="leafwhisper"?"a golden moment":"a quiet moment")+".";
+  }
+  function restoreMailboxAccountSave() {
+    const cloudSave=window.tambayanProgress?.getGameSave?.("mystery-mailbox");
+    if(cloudSave&&typeof cloudSave==="object"&&Array.isArray(cloudSave.opened)) {
+      state={opened:cloudSave.opened.filter(x=>x&&typeof x.id==="string").slice(-200)};
+    } else {
+      const legacy=JSON.parse(JSON.stringify(state));
+      if(legacy.opened.length&&window.confirm("Import this device's opened Mystery Mailbox letters into your signed-in account? Your original device collection will be kept.")) state=legacy;
+      else state={opened:[]};
+    }
+    renderArrival();
+    if(opened()) showLetter();
+    else {
+      $("mailboxLetter").hidden=true;
+      $("mailboxOpenButton").textContent="Open today's letter";
+      $("mailboxOpenButton").disabled=false;
+      renderArchive();
+    }
+    save();
+  }
+  window.addEventListener("tambayan:account-progress-ready",restoreMailboxAccountSave);
+  if(window.tambayanProgress?.accountProgressReady) restoreMailboxAccountSave();
+  renderArrival();
+  
   $("mailboxOpenButton").addEventListener("click",showLetter);
   $("mailboxArchiveToggle").addEventListener("click",()=>{
     const panel=$("mailboxArchive");const willOpen=panel.hidden;panel.hidden=!willOpen;
