@@ -6118,3 +6118,35 @@ html.welcome-open #btDmLauncher{display:none!important}
 
 /* Critical: preserve the native hidden state for the full-screen welcome layer. */
 .welcome-universe[hidden]{display:none!important}
+
+
+/* WELCOME SCREEN — stronger, consistent text contrast on the dark portal backdrop. */
+.welcome-universe,
+.welcome-universe .welcome-universe-content {
+  color: #fff8ef !important;
+}
+.welcome-universe .welcome-universe-content > .eyebrow,
+.welcome-universe .welcome-section-kicker {
+  color: #f2d39e !important;
+}
+.welcome-universe .welcome-universe-content h1,
+.welcome-universe .welcome-purpose h2,
+.welcome-universe .welcome-discover h2,
+.welcome-universe .welcome-howto h2,
+.welcome-universe .welcome-worlds strong,
+.welcome-universe .welcome-discover-grid strong,
+.welcome-universe .welcome-howto li b {
+  color: #fff8ef !important;
+}
+.welcome-universe .welcome-universe-lead,
+.welcome-universe .welcome-purpose > p:not(.welcome-section-kicker),
+.welcome-universe .welcome-discover-heading > p:last-child,
+.welcome-universe .welcome-worlds small,
+.welcome-universe .welcome-discover-grid small,
+.welcome-universe .welcome-howto li span,
+.welcome-universe .welcome-universe-note {
+  color: #eee5f6 !important;
+}
+.welcome-universe .welcome-universe-signoff {
+  color: #d9cbe8 !important;
+}
