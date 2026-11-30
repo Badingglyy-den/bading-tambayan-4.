@@ -8,7 +8,12 @@
   const STORE = "btDopamineDistrictV1";
   const read = () => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (_) { return {}; } };
   let saved = read();
-  const write = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (_) {} };
+  const write = () => {
+    if (!window.tambayanProgress?.accountProgressReady) {
+      try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (_) {}
+    }
+    window.tambayanProgress?.setGameSave?.("dopamine-district", saved);
+  };
   const setText = (selector, value) => { const el = $(selector); if (el) el.textContent = value; };
   const shuffle = items => { const a = items.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
   let activePanel = null;
@@ -420,4 +425,30 @@
       try{if(window.btSound&&typeof window.btSound.play==="function")window.btSound.play("tap");}catch(_){}
     }
   });
+
+  function restoreDopamineAccountSave() {
+    const cloudSave=window.tambayanProgress?.getGameSave?.("dopamine-district");
+    if(cloudSave&&typeof cloudSave==="object") {
+      saved=cloudSave;
+    } else {
+      const legacy=JSON.parse(JSON.stringify(saved));
+      if(Object.keys(legacy).length&&window.confirm(
+        "Import this device's existing Dopamine District records and room design into your signed-in account? Your original device save will be kept."
+      )) saved=legacy;
+      else saved={};
+    }
+    huntLevel=Math.max(1,Math.min(huntRooms.length,Number(saved.huntLevel||1)));
+    decorState=saved.decorRoom||{type:"living",wall:0,floor:0,items:[]};
+    decorState.items=Array.isArray(decorState.items)?decorState.items:[];
+    patternBest=Number(saved.patternBest)||0;
+    renderHuntRoom();
+    renderDecorRoom();
+    applySensory();
+    setText("#dopBubbleStatus", "Personal best: "+(Number(saved.bubbleBest)||0)+" bubbles");
+    setText("#dopStarStatus", "Personal best: "+(Number(saved.starBest)||0)+" stars");
+    setText("#dopPatternStatus", "Best: "+patternBest+" colors");
+    write();
+  }
+  window.addEventListener("tambayan:account-progress-ready",restoreDopamineAccountSave);
+  if(window.tambayanProgress?.accountProgressReady)restoreDopamineAccountSave();
 })();
