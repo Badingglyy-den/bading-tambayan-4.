@@ -30,6 +30,9 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Never leave a floating chat head over the login screen on app launch.
+        // Users can still enable it deliberately with the Chat bubble button.
+        stopService(Intent(this, ChatHeadService::class.java))
         window.statusBarColor = Color.rgb(16, 12, 34)
         window.navigationBarColor = Color.rgb(16, 12, 34)
 
