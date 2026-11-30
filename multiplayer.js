@@ -1877,6 +1877,7 @@ if (accountEmailDisplay) {
       const notificationParams = new URLSearchParams(window.location.search);
       const notificationDmId = notificationParams.get("openDm");
       const notificationRoomId = notificationParams.get("openRoom");
+      const notificationMessageId = notificationParams.get("openMessage");
       // Restore the DM inbox before any room-list work so notification taps can be handled promptly.
       await initializeDirectMessages();
       if (!notificationDmId) await refreshRoomList();
@@ -1912,6 +1913,19 @@ if (accountEmailDisplay) {
           document.documentElement.classList.remove("welcome-open");
           await enterRoom(notificationRoom.id, notificationRoom.room_code, notificationRoom.room_name);
           showChatroomView();
+          if (notificationMessageId) {
+            const targetMessage = $("onlineMessages")?.querySelector('[data-message-id="' + CSS.escape(notificationMessageId) + '"]');
+            if (targetMessage) {
+              targetMessage.scrollIntoView({ behavior: "smooth", block: "center" });
+              targetMessage.style.outline = "2px solid #c69aff";
+              targetMessage.style.outlineOffset = "4px";
+              targetMessage.style.borderRadius = "12px";
+              window.setTimeout(() => {
+                targetMessage.style.outline = "";
+                targetMessage.style.outlineOffset = "";
+              }, 3500);
+            }
+          }
         } else {
           saveActiveRoom(null);
           $("onlineRoom").style.display = "none";
@@ -2585,7 +2599,7 @@ renderRoomList();
               tag: "tambayan-room-" + (currentRoom?.id || "chat"),
               renotify: true,
               timestamp: Date.now(),
-              data: { roomId: currentRoom?.id || null, url: "./" }
+              data: { roomId: currentRoom?.id || null, messageId: id, url: "./" }
             }
           );
         })
