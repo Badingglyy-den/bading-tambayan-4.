@@ -530,7 +530,12 @@
     #view-community .lounge-community-garden .tool-card > span { font-size: 32px; }
     #view-community .lounge-community-garden .tool-card h3 { margin: 12px 0 7px; font-size: 18px; }
     #view-community .lounge-community-garden .tool-card p { max-width: 48ch; line-height: 1.65; }
-    #view-community #publicCommunity[data-lounge-panel], #view-community #onlineTambayan[data-lounge-panel] { margin-top: 18px; }
+    #view-community #publicCommunity[data-lounge-panel] { margin-top: 0; width:100%; }
+    #view-community #onlineTambayan[data-lounge-panel] { margin-top:18px; }
+    #view-community[data-lounge-open="public"]{width:100%;max-width:none}
+    #view-community[data-lounge-open="public"] #publicCommunity{margin:0 auto 32px;width:100%;max-width:none}
+    #view-community[data-lounge-open="public"] #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr)}
+    #view-community[data-lounge-open="public"] #publicCommunity .community-columns>aside{display:none}
     #view-community .section-heading#hangout { scroll-margin-top: 16px; }
     @media(max-width:560px) {
       #view-community .lounge-hub-grid { grid-template-columns: 1fr; gap: 9px; }
