@@ -1806,6 +1806,29 @@ if (sessionError) throw sessionError;
 
 currentUser = sessionData.session?.user || null;
 
+// Maintenance stays active for everyone except the verified site owner.
+// The query parameter only reveals the login form; it never grants access by itself.
+const previewRequested = new URLSearchParams(window.location.search).get("bt-preview") === "1";
+const previewOwnerEmail = "glydelarat@gmail.com";
+if (previewRequested && currentUser && !currentUser.is_anonymous &&
+    String(currentUser.email || "").toLowerCase() === previewOwnerEmail) {
+  document.documentElement.classList.remove("bt-maintenance-active", "bt-maintenance-preview-requested");
+  document.documentElement.classList.add("bt-maintenance-preview");
+  if (!document.getElementById("bt-owner-preview-banner")) {
+    const previewBanner = document.createElement("div");
+    previewBanner.id = "bt-owner-preview-banner";
+    previewBanner.innerHTML = '👑 OWNER PREVIEW · PUBLIC SITE IS STILL IN MAINTENANCE <button type="button" id="bt-owner-preview-exit">Exit preview</button>';
+    document.body.appendChild(previewBanner);
+    document.getElementById("bt-owner-preview-exit").addEventListener("click", () => {
+      window.location.href = window.location.pathname;
+    });
+  }
+} else if (previewRequested && currentUser && !currentUser.is_anonymous) {
+  document.documentElement.classList.remove("bt-maintenance-preview-requested");
+  document.documentElement.classList.add("bt-maintenance-active");
+}
+
+
 // Link an existing device subscription to this signed-in account automatically.
 // This is safe to repeat and prevents the app asking for manual sync each launch.
 if (currentUser && !currentUser.is_anonymous) {
