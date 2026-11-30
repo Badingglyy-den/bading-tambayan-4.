@@ -118,6 +118,11 @@ self.addEventListener("notificationclick", event => {
     for (const client of clients) {
       if (client.url.startsWith(appScope) && "focus" in client) {
         try {
+          // Bring the installed app to the foreground before changing its URL.
+          // On Android, navigating first can update the hidden PWA window while
+          // leaving the notification shade visible; focusing first avoids that.
+          await client.focus();
+
           if ("navigate" in client) {
             const navigated = await client.navigate(targetUrl);
             if (navigated) {
@@ -126,7 +131,7 @@ self.addEventListener("notificationclick", event => {
             }
           }
         } catch (_) {
-          // If navigation of an existing app window fails, open the target below.
+          // If focusing or navigating an existing app window fails, open the target below.
         }
       }
     }
