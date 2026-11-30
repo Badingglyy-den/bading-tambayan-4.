@@ -409,6 +409,7 @@
   let currentUser = null;
   let membership = null;
   let busy = false;
+  let reactionBusy = false;
   let editingProfile = false;
   let allCommunityPosts = [];
   let allCommunityComments = [];
@@ -849,14 +850,16 @@
       return;
     }
     if (!reactionButton && !deleteButton) return;
-    if (!currentUser || !membership || busy) return;
+    if (!currentUser || !membership) return;
+    if (reactionButton ? reactionBusy : busy) return;
 
     // Confirm deletion before starting the action
     if (deleteButton && !window.confirm(
       "Delete this post? Its comments and reactions will also be removed."
     )) return;
 
-    busy = true;
+    if (reactionButton) reactionBusy = true;
+    else busy = true;
 
     try {
       if (reactionButton) {
@@ -925,7 +928,8 @@
     } catch (error) {
       status(error.message || "That action couldn't be completed.", true);
     } finally {
-      busy = false;
+      if (reactionButton) reactionBusy = false;
+      else busy = false;
     }
   });
 
