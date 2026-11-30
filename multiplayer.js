@@ -2752,7 +2752,7 @@ renderRoomList();
 
   // Reactions are stored separately from message text and composer emoji controls.
   // The picker uses standard Unicode emoji graphemes supported by modern Android/iOS browsers.
-  const btQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀"];
+  const btQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀","👍","🫶","👏","🙄","🥰","😘","🤡","✨","💜","🤣","😱","🙏"];
   const btMoreReactionEmojis = [
     "👍","👎","🫶","👏","🙌","🤝","🙏","💪","🫡","🤗","🤔","🤨","😐","😑","🙄","😏",
     "😳","🥺","🥰","😘","😚","😋","😜","🤪","😝","🤣","🥲","😊","😁","😆","😅","😉",
