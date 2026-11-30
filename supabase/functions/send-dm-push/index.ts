@@ -65,7 +65,8 @@ Deno.serve(async (request) => {
     const recipientSubscriptions = (subscriptions || []).filter(row => !senderEndpoint || row.endpoint !== senderEndpoint);
     webpush.setVapidDetails(subject, publicKey, privateKey);
     const rawContent = String(message.content || "");
-    const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" : rawContent.slice(0, 110);
+    const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" :
+      rawContent.startsWith("[[VOICE]]") ? "sent a voice message 🎙️" : rawContent.slice(0, 110);
     const payloadJson = JSON.stringify({
       title: "Private message from " + (sender?.display_name || "A tambay friend"),
       body: preview || "You received a private message.",
@@ -75,11 +76,13 @@ Deno.serve(async (request) => {
     });
 
     let sent = 0;
+    let failed = 0;
     await Promise.all(recipientSubscriptions.map(async row => {
       try {
         await webpush.sendNotification(row.subscription, payloadJson, { TTL: 60, urgency: "high" });
         sent += 1;
       } catch (error) {
+        failed += 1;
         if (error?.statusCode === 404 || error?.statusCode === 410) {
           await admin.from("push_subscriptions").delete().eq("endpoint", row.endpoint);
         } else {
@@ -87,7 +90,12 @@ Deno.serve(async (request) => {
         }
       }
     }));
-    return new Response(JSON.stringify({ sent }), { headers: cors });
+    return new Response(JSON.stringify({
+      sent,
+      attempted: recipientSubscriptions.length,
+      failed,
+      registeredRecipientDevices: (subscriptions || []).length
+    }), { headers: cors });
   } catch (error) {
     console.error("send-dm-push failed:", error);
     return new Response(JSON.stringify({ error: "Private-message push delivery failed" }), { status: 500, headers: cors });
