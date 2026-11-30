@@ -1554,7 +1554,11 @@
     ["matcha", "Matcha Garden", "#e9f2e8", "#34533b", "#d8e8d5", "#55745a"],
     ["midnight", "Midnight Glow", "#242238", "#f7f0ff", "#37324f", "#cfc2e8"],
     ["rose", "Rose Garden", "#f8e7ee", "#633b4d", "#f1d5e0", "#956276"],
-    ["ocean", "Ocean Breeze", "#e4f0f5", "#294b5c", "#d3e6ee", "#527b8c"]
+    ["ocean", "Ocean Breeze", "#e4f0f5", "#294b5c", "#d3e6ee", "#527b8c"],
+    ["midnight-blue", "Midnight Blue", "#101d35", "#eaf3ff", "#1d3558", "#75a9e8"],
+    ["amoled", "AMOLED Black", "#050608", "#f4f6ff", "#171a22", "#9ca8bd"],
+    ["neon", "Neon Pulse", "#100d20", "#f7f1ff", "#211638", "#00f5d4"],
+    ["neon-pink", "Neon Dream", "#180b1c", "#fff0fb", "#32132f", "#ff4fd8"]
   ];
   const themeButton = document.createElement("button");
   themeButton.type = "button";
@@ -4640,10 +4644,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const choice=chatThemeChoices.find(item=>item[0]===themeId) || chatThemeChoices[0];
     const [, , bg, fg, bubble, muted]=choice;
     const win=$("btDmWindow");
-    const dark=choice[0]==="midnight";
-    const header=dark ? "#37324f" : bubble;
-    const panel=dark ? "#302b45" : bg;
-    const input=dark ? "#211e32" : "#ffffff";
+    const dark=["midnight","midnight-blue","amoled","neon","neon-pink"].includes(choice[0]);
+    const header=dark ? bubble : bubble;
+    const panel=dark ? (choice[0]==="amoled" ? "#0d0f14" : bg) : bg;
+    const input=dark ? (choice[0]==="amoled" ? "#090a0d" : "#0b1020") : "#ffffff";
     win.dataset.dmTheme=choice[0];
     win.style.setProperty("--bt-dm-bg",bg);
     win.style.setProperty("--bt-dm-fg",fg);
