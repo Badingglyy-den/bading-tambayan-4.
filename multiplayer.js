@@ -1907,7 +1907,11 @@ if (accountEmailDisplay) {
         window.history.replaceState({}, "", window.location.pathname + window.location.hash);
 
         if (notificationRoom) {
+          const welcomeScreen = $("welcomeUniverse");
+          if (welcomeScreen) welcomeScreen.hidden = true;
+          document.documentElement.classList.remove("welcome-open");
           await enterRoom(notificationRoom.id, notificationRoom.room_code, notificationRoom.room_name);
+          showChatroomView();
         } else {
           saveActiveRoom(null);
           $("onlineRoom").style.display = "none";
