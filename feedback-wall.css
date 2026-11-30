@@ -101,3 +101,42 @@ html body[data-theme] #fwModal .fw-dialog .fw-close{
   color:#35253e !important;
   -webkit-text-fill-color:#35253e !important;
 }
+
+
+/* Compact pinboard: the frame stays a manageable height and the notes area scrolls. */
+#feedbackWall .fw-notes{
+  max-height:min(68vh,680px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:10px 10px 20px 4px;
+  scrollbar-width:thin;
+  scrollbar-color:#f0d0a0 #68472f;
+}
+#feedbackWall .fw-notes::-webkit-scrollbar{width:9px}
+#feedbackWall .fw-notes::-webkit-scrollbar-track{background:#68472f88;border-radius:99px}
+#feedbackWall .fw-notes::-webkit-scrollbar-thumb{background:#f0d0a0;border:2px solid #68472f;border-radius:99px}
+#feedbackWall .fw-note[data-note-color="sunshine"]{--note:#fff1a8}
+#feedbackWall .fw-note[data-note-color="lavender"]{--note:#e8dcff}
+#feedbackWall .fw-note[data-note-color="mint"]{--note:#d9f0d7}
+#feedbackWall .fw-note[data-note-color="sky"]{--note:#d8edff}
+#feedbackWall .fw-note[data-note-color="peach"]{--note:#ffdfc5}
+#feedbackWall .fw-note[data-note-color="rose"]{--note:#ffdce5}
+#feedbackWall .fw-note[data-note-style="lined"]{
+  background-image:repeating-linear-gradient(to bottom,transparent 0 24px,#6884a044 25px,#6884a044 26px);
+}
+#feedbackWall .fw-note[data-note-style="grid"]{
+  background-image:linear-gradient(#6884a033 1px,transparent 1px),linear-gradient(90deg,#6884a033 1px,transparent 1px);
+  background-size:18px 18px;
+}
+#feedbackWall .fw-note[data-note-style="dotted"]{
+  background-image:radial-gradient(#75627c55 .8px,transparent .9px);
+  background-size:12px 12px;
+}
+#feedbackWall .fw-note[data-note-style="taped"]{border-radius:3px 12px 3px 12px}
+#feedbackWall .fw-note[data-note-style="taped"]:before{
+  width:72px;left:calc(50% - 36px);height:20px;background:#fff8d8c9;transform:rotate(-5deg)
+}
+#feedbackWall .fw-note[data-note-style="classic"]{background-image:linear-gradient(135deg,#ffffff25,transparent 60%)}
+@media(max-width:600px){
+  #feedbackWall .fw-notes{max-height:62vh;padding:8px 7px 16px 3px}
+}
