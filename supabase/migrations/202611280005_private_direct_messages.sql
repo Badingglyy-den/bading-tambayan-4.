@@ -41,7 +41,7 @@ language sql
 stable
 security definer
 set search_path = public, auth
-as $
+as $ 
   select exists (
     select 1 from public.dm_participants p
     where p.conversation_id = p_conversation_id
