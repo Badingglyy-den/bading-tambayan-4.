@@ -136,8 +136,11 @@
 
   const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
-    // Sync this world into the signed-in account's existing cloud progress row.
+    // Keep the legacy device save untouched once an account is active; account
+    // saves are stored in the account-scoped progress record instead.
+    if (!window.tambayanProgress?.accountProgressReady) {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
     window.tambayanProgress?.setGameSave?.("the-null", state);
     renderStatus();
   }
