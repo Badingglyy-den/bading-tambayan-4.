@@ -2955,10 +2955,25 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
           console.warn("Could not identify this device's push endpoint:", subscriptionError);
         }
       }
-      const { error } = await client.functions.invoke("send-chat-push", {
+      const { data, error } = await client.functions.invoke("send-chat-push", {
         body: { room_id: roomId, message_id: messageId, sender_endpoint: senderEndpoint }
       });
-      if (error) console.warn("Chat push delivery could not be requested:", error);
+      if (error) {
+        console.warn("Chat push delivery could not be requested:", error);
+        status("Message sent, but the chatroom notification request failed. Please try again later.", true);
+        return;
+      }
+
+      // Surface the server-side delivery counts so a successful message send
+      // cannot hide a missing recipient subscription or a push-provider failure.
+      console.info("Chatroom push diagnostics:", data);
+      if (data && data.recipientMembers > 0 && data.registeredRecipientDevices === 0) {
+        status("Message sent, but no other room members have registered chat notifications on this device/account yet.", true);
+      } else if (data && data.attempted > 0 && data.sent === 0) {
+        status("Message sent, but chatroom push delivery failed. We'll use the delivery diagnostics to investigate.", true);
+      } else if (data && data.sent > 0) {
+        status("Message sent! Chatroom notification sent to " + data.sent + " device(s).");
+      }
     } catch (error) {
       console.warn("Chat push delivery could not be requested:", error);
     }
