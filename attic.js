@@ -354,7 +354,7 @@
       bridge.setDailyDispatch({ ...progress, atticDiscoveries: found.slice() });
       return;
     }
-    try { saveFound(); } catch (_) {}
+    try { localStorage.setItem(KEY, JSON.stringify(found)); } catch (_) {}
   }
 
   function restoreAccountAtticDiscoveries() {
