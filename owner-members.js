@@ -63,7 +63,8 @@
     launch.textContent = "⚙️ Owner Settings";
     launch.setAttribute("aria-label", "Open owner settings");
     launch.addEventListener("click", openOwnerSettings);
-    document.body.appendChild(launch);\n    mountOwnerLauncher(launch);
+    document.body.appendChild(launch);
+    mountOwnerLauncher(launch);
 
     const settings = document.createElement("div");
     settings.id = "ownerSettingsModal";
