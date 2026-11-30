@@ -19,6 +19,36 @@
   let state = readSave();
   // Backfill the Service Corridor unlock for saves made before the progression fix.
   if (state.flags.audioSolved) state.flags.serviceUnlocked = true;
+
+  function restoreAccountSave() {
+    const cloudSave = window.tambayanProgress?.getGameSave?.("the-null");
+    if (cloudSave && cloudSave.version === 1) {
+      state = { ...fresh(), ...cloudSave, flags: { ...fresh().flags, ...(cloudSave.flags || {}) } };
+      save();
+      renderRoom();
+      renderStatus();
+      return;
+    }
+
+    // Ask before associating an older shared-device save with this account.
+    const legacy = readSave();
+    const hasLegacyProgress = legacy.started || legacy.items.length || legacy.inspected.length ||
+      legacy.opened.length || legacy.discoveries.length || legacy.flags.caseSolved ||
+      legacy.flags.ending || legacy.flags.finalEnding;
+    if (hasLegacyProgress && window.confirm(
+      "Import this device's existing The Null investigation into your signed-in account? Your original device save will be kept."
+    )) {
+      state = legacy;
+    } else if (hasLegacyProgress) {
+      state = fresh();
+    }
+    save();
+    renderRoom();
+    renderStatus();
+  }
+
+  window.addEventListener("tambayan:account-progress-ready", restoreAccountSave);
+  if (window.tambayanProgress?.accountProgressReady) restoreAccountSave();
   let activeObject = null;
   let moveTimer = null;
   const $ = id => ROOT.querySelector("#" + id);
@@ -107,6 +137,8 @@
   const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function save() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+    // Sync this world into the signed-in account's existing cloud progress row.
+    window.tambayanProgress?.setGameSave?.("the-null", state);
     renderStatus();
   }
   function notify(message) { const el=$("nullToast"); if(!el)return; el.textContent=message; el.classList.add("show"); clearTimeout(notify.timer); notify.timer=setTimeout(()=>el.classList.remove("show"),2400); }
