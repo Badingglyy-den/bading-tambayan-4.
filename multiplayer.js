@@ -4625,7 +4625,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const contacts=window.__btDmDirectory||[];
     const existing=[...dmConversations.entries()].map(([id,item])=>({id,...item}));
     const matching=contacts.filter(x=>(x.display_name||"Tambay").toLowerCase().includes(query));
-    const inbox=existing.filter(x=>(x.profile.display_name||"Tambay").toLowerCase().includes(query));
+    const inbox=existing
+      .filter(x=>(x.profile.display_name||"Tambay").toLowerCase().includes(query))
+      .sort((a,b)=>{
+        const aTime = Date.parse(dmLatestMessages.get(a.id)?.created_at || "") || 0;
+        const bTime = Date.parse(dmLatestMessages.get(b.id)?.created_at || "") || 0;
+        return bTime - aTime;
+      });
     let html='';
     if(inbox.length) html+='<div style="padding:8px 8px 4px;color:#c6b5d7;font-size:12px;font-weight:800">INBOX · YOUR CHATS</div>'+inbox.map(x=>{
       const latest=dmLatestMessages.get(x.id);
