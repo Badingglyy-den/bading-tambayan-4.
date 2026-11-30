@@ -2155,6 +2155,11 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
     }
             }
 
+  function showChatroomView() {
+    const chatTab = section.querySelector('.online-section-nav button[data-online-view="chat"]');
+    if (chatTab) chatTab.click();
+  }
+
   async function createRoom() {
     if (!client) return status("Still connecting. Please wait.", true);
     const name = $("onlineRoomName").value.trim() || "Tambayan Room";
@@ -2166,6 +2171,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       if (!result?.room_id || !result?.room_code) throw new Error("Unexpected room response.");
       await enterRoom(result.room_id, result.room_code, name, "🎉 Your room, " + name + ", was created successfully! You can find it anytime in the My Chatrooms section below.");
       $("onlineRoomName").value = "";
+      showChatroomView();
     } catch (error) {
       console.error(error);
       status(error.message || "Couldn't create room.", true);
@@ -2186,7 +2192,8 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       const { data: room, error: roomError } = await client
         .from("rooms").select("id,room_code,room_name").eq("id", roomId).single();
       if (roomError) throw roomError;
-      await enterRoom(room.id, room.room_code, room.room_name);
+      await enterRoom(room.id, room.room_code, room.room_name, "🎉 Successfully joined " + room.room_name + "! You can find it anytime in the My Chatrooms section below.");
+      showChatroomView();
     } catch (error) {
       console.error(error);
       status(error.message || "Couldn't join room.", true);
@@ -2573,7 +2580,8 @@ renderRoomList();
                 : `${count} new messages · Latest: ${notificationName}: ${messagePreview}`,
               tag: "tambayan-room-" + (currentRoom?.id || "chat"),
               renotify: true,
-              timestamp: Date.now()
+              timestamp: Date.now(),
+              data: { roomId: currentRoom?.id || null, url: "./" }
             }
           );
         })
