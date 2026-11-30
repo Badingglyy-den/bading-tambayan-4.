@@ -5,6 +5,8 @@
   const DARK_TEXT = "#211b27";
   const LIGHT_TEXT = "#ffffff";
   const CHAT_SELECTOR = "#onlineTambayan";
+  const LIGHT_THEMES = new Set(["cloud", "peach", "matcha"]);
+  const originalStyles = new Map();
   const SKIP_TAGS = new Set(["SCRIPT","STYLE","NOSCRIPT","SVG","PATH","CANVAS","IMG","VIDEO","IFRAME"]);
   const TRANSPARENT = c => !c || c === "transparent" || /rgba?\([^)]*,\s*0(?:\.0+)?\s*\)$/.test(c);
 
@@ -98,13 +100,38 @@
     if (el.matches("input,textarea,select,option,button")) return true;
     return Array.from(el.childNodes).some(n=>n.nodeType===3 && n.nodeValue.trim());
   }
+  function isLightTheme() {
+    return !!document.body && LIGHT_THEMES.has(document.body.getAttribute("data-theme"));
+  }
   function setImportant(el, property, value) {
     if (el.style.getPropertyValue(property).trim() !== value ||
         el.style.getPropertyPriority(property) !== "important") {
+      let saved = originalStyles.get(el);
+      if (!saved) {
+        saved = new Map();
+        originalStyles.set(el, saved);
+      }
+      if (!saved.has(property)) {
+        saved.set(property, {
+          value: el.style.getPropertyValue(property),
+          priority: el.style.getPropertyPriority(property)
+        });
+      }
       el.style.setProperty(property,value,"important");
     }
   }
+  function restoreOriginalStyles() {
+    originalStyles.forEach((saved, el) => {
+      if (!el || !el.style) return;
+      saved.forEach((original, property) => {
+        if (original.value) el.style.setProperty(property, original.value, original.priority);
+        else el.style.removeProperty(property);
+      });
+    });
+    originalStyles.clear();
+  }
   function updateOne(el) {
+    if (!isLightTheme()) return;
     if (!(el instanceof Element) || SKIP_TAGS.has(el.tagName)) return;
 
     // Run the same contrast repair inside the Atlas and dark map panels.
@@ -140,6 +167,10 @@
   function scan() {
     queued=false;
     if (!document.body) return;
+    if (!isLightTheme()) {
+      restoreOriginalStyles();
+      return;
+    }
     document.body.querySelectorAll("*").forEach(updateOne);
   }
   function schedule() {
