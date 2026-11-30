@@ -6,7 +6,12 @@
   const STORE = "bt_advanced_operations_v1";
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (_) {}
-  const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (_) {} };
+  const persist = () => {
+    if (!window.tambayanProgress?.accountProgressReady) {
+      try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (_) {}
+    }
+    window.tambayanProgress?.setGameSave?.("advanced-operations", saved);
+  };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const make = (host, key, title, intro, body) => {
     if (!host || $("#"+key)) return null;
@@ -32,7 +37,8 @@
         out.textContent="CASE SOLVED · Ren's repair route, the cart's appearance during the vault opening, and matching plaster dust form the strongest connected chain. The card log implicates Vale's credential, but does not prove Vale physically entered. You separated access from presence.";
       } else out.textContent="The theory has a gap. Separate a credential's use from the person holding it, then connect the physical trace to a verified route. Reconsider the timeline.";
     });
-    if(saved.case014) $("#opFeedback",mystery).textContent="CASE SOLVED · Your correct deduction is saved on this device.";
+    if(saved.case014) $("#opFeedback",mystery).textContent="CASE SOLVED · Your correct deduction is saved.";
+    window.addEventListener("bt:advanced-save-restored",()=>{if(saved.case014)$("#opFeedback",mystery).textContent="CASE SOLVED · Your correct deduction is saved.";});
   }
 
   // SECRET HUNT — actual sequential clue trail, not a one-tap find.
@@ -52,19 +58,29 @@
     $("#opHuntSubmit",hunt).addEventListener("click",()=>{if(step>=clues.length)return;if(input.value.trim().toLowerCase().replace(/[^a-z]/g,"")===clues[step].a){fragments.push(clues[step].f);step++;saved.huntStep=step;saved.huntFragments=fragments;persist();input.value="";draw();}else feedback.textContent="Not accepted. Check the clue's exact meaning; the answer is a concrete object.";});
     $("#opHuntHint",hunt).addEventListener("click",()=>{if(step<clues.length)feedback.textContent="HINT: "+clues[step].h;});
     draw();
+    window.addEventListener("bt:advanced-save-restored",()=>{
+      step=Math.max(0,Math.min(clues.length,Number(saved.huntStep)||0));
+      fragments=Array.isArray(saved.huntFragments)?saved.huntFragments.slice(0,clues.length):[];
+      input.disabled=step>=clues.length;
+      draw();
+    });
   }
 
   // COSMIC FRONTIER — resource-constrained navigation puzzle.
   const cosmic=make($("#cosmicFrontier")?.querySelector(".cosmic-shell")||$("#cosmicFrontier"),"advancedStarChart","Deep-Space Navigation: The Silent Beacon",
     "Plot a safe route through a damaged sector. Each jump consumes fuel; the anomaly field changes which route is viable.",
     '<div class="op-brief"><b>SHIP STATUS</b><p>Fuel: 9 units · Hull: stable · Cargo: beacon core (fragile)</p><p>Route rules: A→B costs 2 fuel; A→C costs 4; B→D costs 3; C→D costs 2; B→E costs 4; D→F costs 2; E→F costs 1. The beacon is at F. Avoid E if carrying fragile cargo: its radiation field damages the core.</p></div><label for="opRoute">Choose your route</label><select id="opRoute"><option value="">Select a plotted route</option><option value="A-B-D-F">A → B → D → F</option><option value="A-C-D-F">A → C → D → F</option><option value="A-B-E-F">A → B → E → F</option></select><button type="button" class="advanced-op-button" id="opRouteSubmit">Commit navigation</button><p class="advanced-op-feedback" id="opRouteFeedback" aria-live="polite">Find a route within 9 fuel that avoids the radiation field.</p>');
-  if(cosmic){$("#opRouteSubmit",cosmic).addEventListener("click",()=>{const v=$("#opRoute",cosmic).value,out=$("#opRouteFeedback",cosmic);if(v==="A-B-D-F"){saved.beacon=true;persist();out.textContent="NAVIGATION SUCCESS · 2 + 3 + 2 = 7 fuel. The route reaches F with 2 fuel remaining and keeps the fragile core intact."; }else if(v==="A-C-D-F")out.textContent="Route rejected: 4 + 2 + 2 = 8 fuel, but the C corridor is marked unstable in the sector scan. Recheck the route restrictions.";else if(v==="A-B-E-F")out.textContent="Route rejected: the radiation field at E will destroy the fragile beacon core, even though the fuel total is within range.";else out.textContent="Choose a route before committing.";});if(saved.beacon)$("#opRouteFeedback",cosmic).textContent="BEACON RECOVERED · Successful navigation is saved.";}
+  if(cosmic){$("#opRouteSubmit",cosmic).addEventListener("click",()=>{const v=$("#opRoute",cosmic).value,out=$("#opRouteFeedback",cosmic);if(v==="A-B-D-F"){saved.beacon=true;persist();out.textContent="NAVIGATION SUCCESS · 2 + 3 + 2 = 7 fuel. The route reaches F with 2 fuel remaining and keeps the fragile core intact."; }else if(v==="A-C-D-F")out.textContent="Route rejected: 4 + 2 + 2 = 8 fuel, but the C corridor is marked unstable in the sector scan. Recheck the route restrictions.";else if(v==="A-B-E-F")out.textContent="Route rejected: the radiation field at E will destroy the fragile beacon core, even though the fuel total is within range.";else out.textContent="Choose a route before committing.";});if(saved.beacon)$("#opRouteFeedback",cosmic).textContent="BEACON RECOVERED · Successful navigation is saved.";
+    window.addEventListener("bt:advanced-save-restored",()=>{if(saved.beacon)$("#opRouteFeedback",cosmic).textContent="BEACON RECOVERED · Successful navigation is saved.";});
+  }
 
   // EXPERIMENT LAB — controlled variables and repeatable measurements.
   const lab=make($(".lab-workshop"),"advancedLabBench","Pressure Chamber: Find the Stable Mix",
     "Run controlled trials. Change one variable at a time, record the pressure response, then identify the stable operating window.",
     '<div class="op-brief"><b>SIMULATION MODEL</b><p>Pressure score = (temperature × 2) + (reactant units × 3) − (coolant units × 4). Stable range: 18–24 inclusive. Do not exceed temperature 10 or reactant 8.</p></div><div class="op-controls"><label>Temperature <input id="opTemp" type="range" min="4" max="10" value="7"><output id="opTempOut">7</output></label><label>Reactant units <input id="opReact" type="range" min="1" max="8" value="4"><output id="opReactOut">4</output></label><label>Coolant units <input id="opCool" type="range" min="1" max="6" value="2"><output id="opCoolOut">2</output></label><button type="button" class="advanced-op-button" id="opRunTrial">Run trial & record</button><div class="op-reading" id="opReading" aria-live="polite">No trial recorded.</div><div class="op-trial-log" id="opTrialLog">Trial log: empty</div><p class="advanced-op-feedback" id="opLabFeedback">Goal: record three different trials and identify a stable mix without exceeding safety limits.</p></div>');
-  if(lab){const fields=["opTemp","opReact","opCool"];fields.forEach(id=>$("#"+id,lab).addEventListener("input",e=>$("#"+id+"Out",lab).textContent=e.target.value));let trials=Array.isArray(saved.labTrials)?saved.labTrials:[];const draw=()=>$("#opTrialLog",lab).textContent="Trial log: "+(trials.length?trials.map((t,i)=>"#"+(i+1)+" "+t.values.join("/")+" → "+t.score+(t.stable?" STABLE":"")).join(" · "):"empty");draw();$("#opRunTrial",lab).addEventListener("click",()=>{const t=Number($("#opTemp",lab).value),r=Number($("#opReact",lab).value),c=Number($("#opCool",lab).value),score=t*2+r*3-c*4,stable=score>=18&&score<=24;trials.push({values:[t,r,c],score,stable});trials=trials.slice(-8);saved.labTrials=trials;if(stable)saved.labStable=true;persist();$("#opReading",lab).textContent="Measured pressure: "+score+" units · "+(stable?"WITHIN STABLE RANGE":"OUTSIDE STABLE RANGE");$("#opLabFeedback",lab).textContent=stable?"Stable trial recorded. Now vary one control and compare the result.":"Unstable reading. Change one variable at a time so you can tell what caused the shift.";draw();});if(saved.labStable)$("#opLabFeedback",lab).textContent="A stable operating mix has been recorded. Keep experimenting to compare your trials.";}
+  if(lab){const fields=["opTemp","opReact","opCool"];fields.forEach(id=>$("#"+id,lab).addEventListener("input",e=>$("#"+id+"Out",lab).textContent=e.target.value));let trials=Array.isArray(saved.labTrials)?saved.labTrials:[];const draw=()=>$("#opTrialLog",lab).textContent="Trial log: "+(trials.length?trials.map((t,i)=>"#"+(i+1)+" "+t.values.join("/")+" → "+t.score+(t.stable?" STABLE":"")).join(" · "):"empty");draw();$("#opRunTrial",lab).addEventListener("click",()=>{const t=Number($("#opTemp",lab).value),r=Number($("#opReact",lab).value),c=Number($("#opCool",lab).value),score=t*2+r*3-c*4,stable=score>=18&&score<=24;trials.push({values:[t,r,c],score,stable});trials=trials.slice(-8);saved.labTrials=trials;if(stable)saved.labStable=true;persist();$("#opReading",lab).textContent="Measured pressure: "+score+" units · "+(stable?"WITHIN STABLE RANGE":"OUTSIDE STABLE RANGE");$("#opLabFeedback",lab).textContent=stable?"Stable trial recorded. Now vary one control and compare the result.":"Unstable reading. Change one variable at a time so you can tell what caused the shift.";draw();});if(saved.labStable)$("#opLabFeedback",lab).textContent="A stable operating mix has been recorded. Keep experimenting to compare your trials.";
+    window.addEventListener("bt:advanced-save-restored",()=>{trials=Array.isArray(saved.labTrials)?saved.labTrials:[];draw();if(saved.labStable)$("#opLabFeedback",lab).textContent="A stable operating mix has been recorded. Keep experimenting to compare your trials.";});
+  }
 
   // DOPAMINE DISTRICT — rapid-glimpse working-memory challenge.
   const dop=make($("#dopamineDistrict")?.querySelector('[data-dop-panel="arcade"]'),"advancedWorkingMemory","Working Memory: Flash Recall",
@@ -131,5 +147,23 @@
     });
     keys.hidden=true;submit.disabled=true;
     if(saved.memoryMaster)feedback.textContent="PERSONAL BEST · Six rounds cleared. Replay to beat your own focus record.";
+    window.addEventListener("bt:advanced-save-restored",()=>{if(saved.memoryMaster)feedback.textContent="PERSONAL BEST · Six rounds cleared. Replay to beat your own focus record.";});
   }
+
+  function restoreAdvancedAccountSave() {
+    const cloudSave=window.tambayanProgress?.getGameSave?.("advanced-operations");
+    if(cloudSave&&typeof cloudSave==="object"){
+      saved=cloudSave;
+    }else{
+      const legacy=JSON.parse(JSON.stringify(saved));
+      if(Object.keys(legacy).length&&window.confirm(
+        "Import this device's existing Advanced Operations records into your signed-in account? Your original device save will be kept."
+      )) saved=legacy;
+      else saved={};
+    }
+    persist();
+    window.dispatchEvent(new Event("bt:advanced-save-restored"));
+  }
+  window.addEventListener("tambayan:account-progress-ready",restoreAdvancedAccountSave);
+  if(window.tambayanProgress?.accountProgressReady)restoreAdvancedAccountSave();
 })();
