@@ -4584,6 +4584,47 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     `;
     document.body.appendChild(dock);
 
+    // Route the inbox's critical actions from one stable parent in capture
+    // phase. This avoids relying on handlers attached to controls that may be
+    // replaced or affected by other page-level delegated listeners.
+    if (!dock.dataset.dmActionDelegate) {
+      dock.dataset.dmActionDelegate = "1";
+      dock.addEventListener("click", async event => {
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        if (!target) return;
+        const closeButton = target.closest("#btDmClosePanel");
+        const notificationButton = target.closest("#btDmEnableNotifications");
+        const conversationRow = target.closest("#btDmList [data-dm-conversation]");
+        if (!closeButton && !notificationButton && !conversationRow) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation?.();
+        if (closeButton) {
+          const panel = $("btDmPanel");
+          if (panel) panel.hidden = true;
+          return;
+        }
+        if (notificationButton) {
+          try { await requestDmNotifications(); }
+          catch (error) { alert(error?.message || "Could not enable notifications."); }
+          return;
+        }
+        const conversationId = String(conversationRow.dataset.dmConversation || "");
+        try {
+          await openDmConversation(conversationId);
+        } catch (error) {
+          console.error("Could not open private conversation:", error);
+          const messages = $("btDmMessages");
+          if (messages) {
+            messages.textContent = error?.message || "Could not open this conversation.";
+            const win = $("btDmWindow");
+            if (win) win.hidden = false;
+          } else {
+            alert(error?.message || "Could not open this conversation.");
+          }
+        }
+      }, true);
+    }
 
     const win = document.createElement("section");
     win.id = "btDmWindow";
