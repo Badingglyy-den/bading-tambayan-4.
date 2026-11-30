@@ -2774,7 +2774,7 @@ renderRoomList();
     const dm = kind === "dm";
     const table = dm ? "dm_message_reactions" : "chat_message_reactions";
     const {data,error} = await client.from(table).select("emoji,user_id").eq("message_id",message.id);
-    if (error) { console.warn("Could not load message reactions:",error); return; }
+    if (error) { console.warn("Could not load message reactions:",error); return {error}; }
     let list=item.querySelector(".bt-message-reaction-list");
     if(!list){list=document.createElement("div");list.className="bt-message-reaction-list";list.style.cssText="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px";const actions=item.querySelector(dm?".bt-dm-message-actions":".online-message-actions");if(actions)actions.before(list);else item.appendChild(list);}
     list.replaceChildren();
@@ -2791,7 +2791,7 @@ renderRoomList();
       pill.className="bt-message-reaction-pill"+(users.includes(currentUser.id)?" is-mine":"");
       pill.title=users.map(id=>reactingNames.get(id)||"Member").join(", ")+" · tap to toggle yours";
       pill.style.cssText="border:1px solid rgba(190,150,230,.3);border-radius:999px;padding:3px 8px;background:"+(users.includes(currentUser.id)?"rgba(190,140,255,.32)":"rgba(160,120,220,.16)")+";color:inherit;font:inherit;font-size:12px;cursor:pointer";
-      pill.onclick=async event=>{event.stopPropagation();try{if(users.includes(currentUser.id)){const {error:e}=await client.from(table).delete().eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji);if(e)throw e;}else{const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};const {error:e}=await client.from(table).insert(row);if(e&&e.code!=="23505")throw e;}await refreshBubbleReactions(item,message,kind);}catch(e){console.warn("Reaction update failed:",e);}};
+      pill.onclick=async event=>{event.stopPropagation();try{if(users.includes(currentUser.id)){const {error:e}=await client.from(table).delete().eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji);if(e)throw e;}else{const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};const {error:e}=await client.from(table).insert(row);if(e&&e.code!=="23505")throw e;}const refreshed=await refreshBubbleReactions(item,message,kind);if(refreshed?.error)throw refreshed.error;}catch(e){console.warn("Reaction update failed:",e);alert("Could not update this reaction: "+(e?.message||"Please try again."));}};
       list.appendChild(pill);
     }
     list.hidden=!grouped.size;
@@ -2807,6 +2807,7 @@ renderRoomList();
     const add=async emoji=>{
       try{
         const dm=kind==="dm",table=dm?"dm_message_reactions":"chat_message_reactions";
+        if(dm&&(!message.conversation_id||String(message.conversation_id)!==String(dmActiveConversation)))throw new Error("This message is not linked to the active DM conversation. Reopen the conversation and try again.");
         const {data:existing,error:readError}=await client.from(table).select("emoji").eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji).maybeSingle();
         if(readError)throw readError;
         if(existing){
@@ -2817,9 +2818,10 @@ renderRoomList();
           const {error}=await client.from(table).insert(row);
           if(error&&error.code!=="23505")throw error;
         }
-        await refreshBubbleReactions(item,message,kind);
+        const refreshed=await refreshBubbleReactions(item,message,kind);
+        if(refreshed?.error)throw refreshed.error;
         closeBubbleReactionPicker();
-      }catch(e){console.warn("Could not toggle reaction:",e);}
+      }catch(e){console.warn("Could not toggle reaction:",e);alert("Could not add your reaction: "+(e?.message||"Please try again."));}
     };
     const render=emoji=>{
       const b=document.createElement("button");b.type="button";b.textContent=emoji;
