@@ -1392,6 +1392,44 @@
 
   const $ = id => document.getElementById(id);
 
+  // Register the Inbox launcher immediately after the DOM helper is defined.
+  // Keeping this near the start of the script means later feature setup cannot
+  // prevent the button from receiving a handler if another initializer fails.
+  if (!document.documentElement.dataset.btInboxLauncherEarlyDelegate) {
+    document.documentElement.dataset.btInboxLauncherEarlyDelegate = "1";
+    window.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const launcher = target?.closest("#btDmLauncher");
+      if (!launcher) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation?.();
+      try {
+        ensureDmDock();
+        const panel = $("btDmPanel");
+        if (!panel) throw new Error("Inbox panel could not be created.");
+        panel.hidden = !panel.hidden;
+        launcher.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+        if (!panel.hidden) {
+          if (currentUser && !currentUser.is_anonymous) {
+            loadDmDirectory().catch(error => {
+              console.error("[BT INBOX] Could not load inbox:", error);
+              const list = $("btDmList");
+              if (list) list.textContent = error?.message || "Couldn't load your inbox. Please try again.";
+            });
+          } else {
+            const list = $("btDmList");
+            if (list) list.innerHTML = '<p style="padding:12px;color:#c6b5d7">Please log in to view your private messages.</p>';
+          }
+        }
+      } catch (error) {
+        console.error("[BT INBOX] Launcher failed:", error);
+        const list = $("btDmList");
+        if (list) list.textContent = error?.message || "The inbox could not open.";
+      }
+    }, true);
+  }
+
   // Tambayan Lounge: turn the account/profile/room areas into four simple views.
   const onlinePanel = section.querySelector(".online-panel");
   const originalGrid = onlinePanel?.querySelector(".online-grid");
@@ -4827,40 +4865,6 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     });
   }
 
-  // Handle the Inbox launcher at window capture, before page-level document
-  // listeners can cancel or swallow its click. The launcher is present in the
-  // main HTML before this module loads.
-  if (!document.documentElement.dataset.btInboxLauncherWindowDelegate) {
-    document.documentElement.dataset.btInboxLauncherWindowDelegate = "1";
-    window.addEventListener("click", event => {
-      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-      const launcher = target?.closest("#btDmLauncher");
-      if (!launcher) return;
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation?.();
-      ensureDmDock();
-      const panel = $("btDmPanel");
-      if (!panel) {
-        console.error("[BT INBOX] Inbox panel could not be created.");
-        return;
-      }
-      panel.hidden = !panel.hidden;
-      launcher.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
-      if (!panel.hidden) {
-        if (currentUser && !currentUser.is_anonymous) {
-          loadDmDirectory().catch(error => {
-            console.error("[BT INBOX] Could not load inbox:", error);
-            const list = $("btDmList");
-            if (list) list.textContent = error?.message || "Couldn't load your inbox. Please try again.";
-          });
-        } else {
-          const list = $("btDmList");
-          if (list) list.innerHTML = '<p style="padding:12px;color:#c6b5d7">Please log in to view your private messages.</p>';
-        }
-      }
-    }, true);
-  }
 
   async function initializeDirectMessages() {
     if (!client || !currentUser || currentUser.is_anonymous) return;
