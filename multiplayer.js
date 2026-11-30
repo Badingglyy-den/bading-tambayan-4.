@@ -4435,6 +4435,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   }
 
   function showDmBrowserNotification(message) {
+    // The server push function already notifies registered devices. Avoid a
+    // second local notification from the realtime channel for the same DM.
+    if (pushSubscriptionActive) return;
     if (!("Notification" in window) || Notification.permission !== "granted") return;
     const conversationId = String(message.conversation_id || "");
     if (!conversationId) return;
