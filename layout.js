@@ -23,6 +23,7 @@
   const cosmicIndex = findIndex("cosmicFrontier");
   const dopamineIndex = findIndex("dopamineDistrict");
   const nullIndex = findIndex("nullWorld");
+  const feedbackIndex = findIndex("feedbackWall");
 
   if (
     mapIndex < 0 ||
@@ -151,10 +152,20 @@
       id: "space",
       label: "✨ My Space",
       start: spaceIndex,
-      end: originalNodes.length,
+      end: feedbackIndex >= 0 ? feedbackIndex : originalNodes.length,
       routes: ["space", "shop", "profile"]
     }
   ];
+
+  if (feedbackIndex >= 0) {
+    definitions.push({
+      id: "feedback",
+      label: "📌 Feedback",
+      start: feedbackIndex,
+      end: originalNodes.length,
+      routes: ["feedbackWall", "feedback"]
+    });
+  }
 
   const style = document.createElement("style");
 
