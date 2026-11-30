@@ -903,6 +903,7 @@
         status("Preparing and uploading your photos…");
         meta.images = await uploadCommunityPhotos(selectedPhotos);
       }
+      status(anonymous ? "Publishing your post anonymously…" : "Publishing your post…");
       const {error}=await client.from("community_posts").insert({
         user_id:currentUser.id,
         author_name:anonymous?"Anonymous":membership.display_name,
