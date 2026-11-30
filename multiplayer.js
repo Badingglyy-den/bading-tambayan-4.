@@ -3390,6 +3390,7 @@ $("gateSignup").onclick = () => {
     const { error: signOutError } = await client.auth.signOut();
     if (signOutError) throw signOutError;
     currentUser = null;
+    if (window.tambayanProgress) window.tambayanProgress.accountProgressReady = false;
 
     const { data, error } = await client.auth.signUp({
       email,
