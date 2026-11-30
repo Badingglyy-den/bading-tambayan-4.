@@ -4571,7 +4571,12 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   }
 
   function ensureDmDock() {
-    if ($("btDmDock")) return;
+    // Recover from a partially-created DM interface. The inbox dock and the
+    // one-to-one chat window are separate nodes; never treat the dock alone
+    // as proof that the full private-chat UI was initialized.
+    if ($("btDmDock") && $("btDmWindow")) return;
+    if ($("btDmDock")) $("btDmDock").remove();
+    if ($("btDmWindow")) $("btDmWindow").remove();
     const dock = document.createElement("div");
     dock.id = "btDmDock";
     dock.innerHTML = `
