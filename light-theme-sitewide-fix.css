@@ -278,3 +278,20 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .h
   color:#30263a!important;
   -webkit-text-fill-color:#30263a!important;
 }
+
+
+/* Lounge's mixed-surface typography is now owned by this stylesheet;
+   background-aware-contrast.js deliberately skips this world. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout .lounge-section,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout .lounge-section :is(h1,h2,h3,h4,h5,h6,p,li,label,small,span,strong,b,em,blockquote,figcaption,.eyebrow,.garden-intro,.shared-spaces-intro-copy,.form-note,.form-hint,.hint,.muted,.gc-intro){
+  color:#f4efff!important;
+  -webkit-text-fill-color:#f4efff!important;
+  opacity:1!important;
+}
+/* Light/pastel Lounge surfaces retain dark ink for comfortable contrast. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout :is(.lounge-welcome,.tool-card,.garden-spot,.garden-path-button,.garden-landscape,.shared-space-card),
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout :is(.lounge-welcome,.tool-card,.garden-spot,.garden-path-button,.garden-landscape,.shared-space-card) *{
+  color:#30263a!important;
+  -webkit-text-fill-color:#30263a!important;
+  opacity:1!important;
+}
