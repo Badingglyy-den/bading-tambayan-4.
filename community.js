@@ -386,6 +386,7 @@
           <button class="secondary" type="button" data-community-filter="activities" aria-pressed="false">🎯 Activities</button>
           <button class="secondary" type="button" data-community-filter="saved" aria-pressed="false">🔖 Saved</button>
         </nav>
+        <p id="communityFeedStatus" class="community-status" role="status" aria-live="polite" hidden></p>
         <div id="communityFeed"><p class="community-empty">Loading public posts...</p></div>
       </div>
 
@@ -433,8 +434,18 @@
   const dailyPrompt = dailyPrompts[Math.floor(Date.now()/86400000)%dailyPrompts.length];
 
   function status(message, isError = false) {
-    $("communityStatus").textContent = message || "";
-    $("communityStatus").style.color = isError ? "#ff9eae" : "";
+    const text = message || "";
+    const topStatus = $("communityStatus");
+    if (topStatus) {
+      topStatus.textContent = text;
+      topStatus.style.color = isError ? "#ff9eae" : "";
+    }
+    const feedStatus = $("communityFeedStatus");
+    if (feedStatus) {
+      feedStatus.textContent = text;
+      feedStatus.style.color = isError ? "#ff9eae" : "";
+      feedStatus.hidden = !text;
+    }
   }
 
   function escapeText(value) {
