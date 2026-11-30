@@ -4732,6 +4732,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       <div id="btDmEmoji" class="bt-dm-emoji" aria-label="Insert emoji" hidden><button type="button" data-dm-emoji="💜">💜</button><button type="button" data-dm-emoji="❤️">❤️</button><button type="button" data-dm-emoji="🩷">🩷</button><button type="button" data-dm-emoji="😂">😂</button><button type="button" data-dm-emoji="😭">😭</button><button type="button" data-dm-emoji="🥹">🥹</button><button type="button" data-dm-emoji="😍">😍</button><button type="button" data-dm-emoji="😘">😘</button><button type="button" data-dm-emoji="🫶">🫶</button><button type="button" data-dm-emoji="👏">👏</button><button type="button" data-dm-emoji="🙌">🙌</button><button type="button" data-dm-emoji="✨">✨</button><button type="button" data-dm-emoji="🥰">🥰</button><button type="button" data-dm-emoji="🤣">🤣</button><button type="button" data-dm-emoji="😳">😳</button><button type="button" data-dm-emoji="🤍">🤍</button></div>
       <form id="btDmForm"><input id="btDmInput" maxlength="2000" placeholder="Message…" autocomplete="off"><button type="submit">Send</button></form>
     `;
+    // Attach the window before querying its theme controls by document ID.
+    // Otherwise the theme-options lookup returns null and aborts Inbox creation.
+    document.body.appendChild(win);
+
     // Each one-to-one conversation keeps its own private, device-local theme.
     const dmThemeStyle = document.createElement("style");
     dmThemeStyle.textContent = `
@@ -4775,7 +4779,6 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       const choice=event.target.closest("[data-dm-theme]");
       if(choice && dmActivePeer) applyDmConversationTheme(dmActivePeer.peerId,choice.dataset.dmTheme);
     });
-    document.body.appendChild(win);
     $("btDmClosePanel").onclick = () => $("btDmPanel").hidden = true;
     $("btDmEnableNotifications").onclick = requestDmNotifications;
     $("btDmSearch").addEventListener("input", renderDmDirectory);
