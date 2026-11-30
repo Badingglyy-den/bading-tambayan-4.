@@ -347,6 +347,35 @@
   }
   let found = getFound();
 
+  function saveFound() {
+    const bridge = window.tambayanProgress;
+    if (bridge?.accountProgressReady && typeof bridge.setDailyDispatch === "function") {
+      const progress = bridge.getDailyDispatch?.() || {};
+      bridge.setDailyDispatch({ ...progress, atticDiscoveries: found.slice() });
+      return;
+    }
+    try { saveFound(); } catch (_) {}
+  }
+
+  function restoreAccountAtticDiscoveries() {
+    const bridge = window.tambayanProgress;
+    if (!bridge?.accountProgressReady) return;
+    const accountProgress = bridge.getDailyDispatch?.() || {};
+    if (Array.isArray(accountProgress.atticDiscoveries)) {
+      found = accountProgress.atticDiscoveries.filter(id => ["box", "photo", "letter"].includes(id));
+    } else {
+      const legacy = getFound().filter(id => ["box", "photo", "letter"].includes(id));
+      if (legacy.length && window.confirm(
+        "Import this device's existing Attic discoveries into your signed-in account? Your original device save will be kept."
+      )) found = legacy;
+      else found = [];
+    }
+    saveFound();
+  }
+
+  window.addEventListener("tambayan:account-progress-ready", restoreAccountAtticDiscoveries);
+  if (window.tambayanProgress?.accountProgressReady) restoreAccountAtticDiscoveries();
+
   drawers.forEach(button => {
     button.addEventListener("click", () => {
       const story = stories[button.dataset.attic];
