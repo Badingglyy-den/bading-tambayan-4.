@@ -4802,6 +4802,18 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       #btDmWindow .bt-dm-theme-choice { min-width:0;display:flex;align-items:center;gap:6px;padding:7px 6px;border:1px solid var(--bt-dm-border);border-radius:10px;background:transparent;color:var(--bt-dm-fg);font:600 10px inherit;text-align:left; }
       #btDmWindow .bt-dm-theme-choice[aria-pressed="true"] { outline:2px solid var(--bt-dm-mine);background:color-mix(in srgb,var(--bt-dm-mine) 15%,transparent); }
       #btDmWindow .bt-dm-theme-swatch { width:21px;height:21px;flex:0 0 21px;border-radius:7px;border:1px solid #8886; }
+      #btDmWindow .bt-dm-bubble { position:relative;border-radius:17px 17px 17px 5px;box-shadow:0 3px 10px #0002; }
+      #btDmWindow .bt-dm-bubble.mine { border-radius:17px 17px 5px 17px; }
+      #btDmWindow[data-dm-theme="neon"] { box-shadow:0 0 0 1px #00f5d455,0 0 24px #00f5d433,0 16px 55px #08040dbb; }
+      #btDmWindow[data-dm-theme="neon"] .bt-dm-head { text-shadow:0 0 10px #00f5d4aa; }
+      #btDmWindow[data-dm-theme="neon"] .bt-dm-bubble { border:1px solid #00f5d455;box-shadow:0 0 12px #00f5d422; }
+      #btDmWindow[data-dm-theme="neon"] .bt-dm-bubble.mine { border-color:#00f5d4aa;box-shadow:0 0 15px #00f5d455; }
+      #btDmWindow[data-dm-theme="neon"] #btDmInput:focus { outline:2px solid #00f5d4;box-shadow:0 0 14px #00f5d466; }
+      #btDmWindow[data-dm-theme="neon-pink"] { box-shadow:0 0 0 1px #ff4fd855,0 0 24px #ff4fd833,0 16px 55px #08040dbb; }
+      #btDmWindow[data-dm-theme="neon-pink"] .bt-dm-head { text-shadow:0 0 10px #ff4fd8aa; }
+      #btDmWindow[data-dm-theme="neon-pink"] .bt-dm-bubble { border:1px solid #ff4fd855;box-shadow:0 0 12px #ff4fd822; }
+      #btDmWindow[data-dm-theme="neon-pink"] .bt-dm-bubble.mine { border-color:#ff4fd8aa;box-shadow:0 0 15px #ff4fd855; }
+      #btDmWindow[data-dm-theme="neon-pink"] #btDmInput:focus { outline:2px solid #ff4fd8;box-shadow:0 0 14px #ff4fd866; }
       @media(max-width:380px){#btDmWindow .bt-dm-theme-options{grid-template-columns:repeat(2,minmax(0,1fr));}}
     `;
     document.head.appendChild(dmThemeStyle);
