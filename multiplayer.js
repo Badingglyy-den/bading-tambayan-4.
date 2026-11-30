@@ -2769,12 +2769,19 @@ renderRoomList();
     if (btActiveReactionPicker) btActiveReactionPicker.remove();
     btActiveReactionPicker = null;
   }
+  const btReactionRefreshVersions = new WeakMap();
   async function refreshBubbleReactions(item, message, kind) {
     if (!item || !message || !client) return;
+    // Local updates and Supabase realtime can request the same refresh together.
+    // Only the newest request for this message bubble may render its result.
+    const refreshVersion = (btReactionRefreshVersions.get(item) || 0) + 1;
+    btReactionRefreshVersions.set(item, refreshVersion);
+    const isLatestRefresh = () => btReactionRefreshVersions.get(item) === refreshVersion;
     const dm = kind === "dm";
     const table = dm ? "dm_message_reactions" : "chat_message_reactions";
     const {data,error} = await client.from(table).select("emoji,user_id").eq("message_id",message.id);
     if (error) { console.warn("Could not load message reactions:",error); return {error}; }
+    if (!isLatestRefresh()) return;
     let list=item.querySelector(".bt-message-reaction-list");
     if(!list){list=document.createElement("div");list.className="bt-message-reaction-list";list.style.cssText="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px";const actions=item.querySelector(dm?".bt-dm-message-actions":".online-message-actions");if(actions)actions.before(list);else item.appendChild(list);}
     list.replaceChildren();
@@ -2784,6 +2791,7 @@ renderRoomList();
     let reactingNames=new Map();
     if(reactingIds.length){
       const {data:names}=await client.from("chat_profiles").select("user_id,display_name").in("user_id",reactingIds);
+      if (!isLatestRefresh()) return;
       for(const person of names||[])reactingNames.set(person.user_id,person.display_name||"Tambay");
     }
     for(const [emoji,users] of grouped){
