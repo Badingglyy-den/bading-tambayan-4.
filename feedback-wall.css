@@ -68,3 +68,36 @@
 #fwModal .fw-dialog select option{color:#29212e;background:#fff}
 #fwModal .fw-message{color:#49315b;font-weight:700}
 #fwModal .fw-close{color:#35253e}
+
+
+/* Keep the light feedback composer readable even when the site uses a dark theme.
+   The sitewide theme layer uses !important text colors, so scope stronger overrides here. */
+html body[data-theme] #fwModal .fw-dialog,
+html body[data-theme] #fwModal .fw-dialog :is(h3,p,label,span,strong,b,small){
+  color:#302538 !important;
+  -webkit-text-fill-color:#302538 !important;
+  opacity:1 !important;
+}
+html body[data-theme] #fwModal .fw-dialog .fw-hint{
+  color:#514457 !important;
+  -webkit-text-fill-color:#514457 !important;
+}
+html body[data-theme] #fwModal .fw-dialog :is(input,textarea,select,option){
+  color:#302538 !important;
+  -webkit-text-fill-color:#302538 !important;
+  background-color:#fff !important;
+  border-color:#b6a5b9 !important;
+}
+html body[data-theme] #fwModal .fw-dialog :is(input,textarea)::placeholder{
+  color:#716477 !important;
+  -webkit-text-fill-color:#716477 !important;
+  opacity:1 !important;
+}
+html body[data-theme] #fwModal .fw-dialog .fw-submit{
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+html body[data-theme] #fwModal .fw-dialog .fw-close{
+  color:#35253e !important;
+  -webkit-text-fill-color:#35253e !important;
+}
