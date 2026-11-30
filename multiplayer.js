@@ -4736,33 +4736,6 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     // Otherwise the theme-options lookup returns null and aborts Inbox creation.
     document.body.appendChild(win);
 
-    // Handle the floating chat's window controls from a stable capture listener.
-    // This keeps X/minimize responsive even if another delegated page listener
-    // intercepts bubbling clicks after the theme UI is mounted.
-    win.addEventListener("click", event => {
-      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-      if (!target) return;
-      const minimizeButton = target.closest("#btDmMinimize");
-      const closeButton = target.closest("#btDmClose");
-      if (!minimizeButton && !closeButton) return;
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation?.();
-      if (minimizeButton) {
-        minimizeDmWindow();
-        return;
-      }
-      if (dmActiveConversation) {
-        dmHeads.delete(dmActiveConversation);
-        dmClosedHeads.add(dmActiveConversation);
-        saveDmClosedHeads();
-      }
-      dmActiveConversation = null;
-      dmActivePeer = null;
-      win.hidden = true;
-      renderDmHeads();
-    }, true);
-
     // Each one-to-one conversation keeps its own private, device-local theme.
     const dmThemeStyle = document.createElement("style");
     dmThemeStyle.textContent = `
@@ -4801,6 +4774,33 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     $("btDmThemeToggle").onclick=()=>{
       const panel=$("btDmThemePanel");
       panel.hidden=!panel.hidden;
+    };
+    // Use direct handlers, matching the working theme control. Explicitly
+    // reset mobile hit-testing so global site button styles cannot disable them.
+    const dmMinimizeButton = $("btDmMinimize");
+    const dmCloseButton = $("btDmClose");
+    [dmMinimizeButton, dmCloseButton].forEach(button => {
+      if (!button) return;
+      button.type = "button";
+      button.style.cssText += ";position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;min-width:36px;min-height:36px;cursor:pointer";
+    });
+    dmMinimizeButton.onclick = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      minimizeDmWindow();
+    };
+    dmCloseButton.onclick = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (dmActiveConversation) {
+        dmHeads.delete(dmActiveConversation);
+        dmClosedHeads.add(dmActiveConversation);
+        saveDmClosedHeads();
+      }
+      dmActiveConversation = null;
+      dmActivePeer = null;
+      win.hidden = true;
+      renderDmHeads();
     };
     dmThemeOptions.addEventListener("click",event=>{
       const choice=event.target.closest("[data-dm-theme]");
