@@ -858,8 +858,14 @@
       "Delete this post? Its comments and reactions will also be removed."
     )) return;
 
-    if (reactionButton) reactionBusy = true;
-    else busy = true;
+    if (reactionButton) {
+      reactionBusy = true;
+      const post = reactionButton.closest(".community-post");
+      const picker = post?.querySelector(".community-reaction-picker");
+      if (picker) picker.hidden = true;
+      const toggle = post?.querySelector("[data-react-picker]");
+      if (toggle) toggle.setAttribute("aria-expanded", "false");
+    } else busy = true;
 
     try {
       if (reactionButton) {
