@@ -2228,6 +2228,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
         .from("rooms").select("id,room_code,room_name").eq("id", roomId).single();
       if (roomError) throw roomError;
       await enterRoom(room.id, room.room_code, room.room_name, "🎉 Successfully joined " + room.room_name + "! You can find it anytime in the My Chatrooms section below.");
+      notifyRoomJoin(room.id);
       showChatroomView();
     } catch (error) {
       console.error(error);
@@ -2949,6 +2950,26 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   if (error) throw error;
   notifyRoomMembers(currentRoom.id, insertedPhoto.id);
       }
+
+
+  async function notifyRoomJoin(roomId) {
+    if (!client || !roomId || !currentUser) return;
+    try {
+      let senderEndpoint = null;
+      if ("serviceWorker" in navigator && "PushManager" in window) {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        senderEndpoint = subscription?.endpoint || null;
+      }
+      const { data, error } = await client.functions.invoke("send-room-join-push", {
+        body: { room_id: roomId, sender_endpoint: senderEndpoint }
+      });
+      if (error) console.warn("Room-join notification request failed:", error);
+      else console.info("Room-join push diagnostics:", data);
+    } catch (error) {
+      console.warn("Room-join notification could not be requested:", error);
+    }
+  }
 
   async function notifyRoomMembers(roomId, messageId) {
     if (!client || !roomId || !messageId) return;
