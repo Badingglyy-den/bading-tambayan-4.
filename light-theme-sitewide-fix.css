@@ -332,3 +332,25 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
  #enchantedAtlasOverlay button:disabled{
   opacity:.55!important;
 }
+
+
+/* WORLD 06 HEADER — highest-priority override.
+   This heading is a standalone .section-heading#hangout immediately before
+   .hangout-layout, so target the header itself and every nested text node.
+   Do not rely on the lounge-layout selectors below it. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout *,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout *::before,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout *::after{
+  color:#f7f2ff!important;
+  -webkit-text-fill-color:#f7f2ff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout .eyebrow,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout .section-note{
+  color:#e0d2f2!important;
+  -webkit-text-fill-color:#e0d2f2!important;
+}
