@@ -467,6 +467,19 @@
 
   // PHASE 8 · FIVE REALM GUARDIANS — expanded multi-phase boss encounters
   let guardianPanel=null,guardianRun=null,guardianRaf=0,guardianTick=0;
+
+  // Stop canvas animation work whenever the Atlas is not being viewed.
+  function stopAtlasAnimationLoops(){
+    running=false;
+    if(raf){cancelAnimationFrame(raf);raf=0;}
+    if(guardianRaf){cancelAnimationFrame(guardianRaf);guardianRaf=0;}
+  }
+  function resumeGuardianAnimation(){
+    if(guardianRun&&guardianPanel&&!guardianPanel.querySelector("#atlasGuardianBattle").hidden){
+      if(guardianRaf)cancelAnimationFrame(guardianRaf);
+      guardianRaf=requestAnimationFrame(animateGuardianArena);
+    }
+  }
   const guardianDefs=[
     {id:"fairywilds",name:"The Ancient Bloomkeeper",realm:"The Fairywilds",emoji:"🌿",tone:"#9be6a0",attack:"Thornwake",arena:"Heartroot Glade",reward:"Bloomkeeper's Verdant Crown",story:"A guardian grown from the first seed tests whether you protect the wild or merely claim its treasures.",scene:"A cathedral of ancient roots, luminous blossoms and drifting pollen."},
     {id:"moonveil",name:"The Veiled Oracle",realm:"The Moonveil Kingdom",emoji:"🌙",tone:"#c5b5ff",attack:"Eclipse Veil",arena:"Hall of Seven Moons",reward:"Oracle's Silver Omen",story:"The Oracle bends moonlight into false paths. Slip past the veil, then strike its true form.",scene:"A moonlit court of silver pillars, floating mirrors and violet mist."},
@@ -719,6 +732,7 @@
     return (profile && profile.textContent.trim()) || save.travelerName || "Wandering Traveler";
   }
   function showEntrance() {
+    stopAtlasAnimationLoops();
     entrance.hidden = false; hub.hidden = true; save.lastScreen = "entrance"; persist();
   }
   function enterSanctuary() {
@@ -726,12 +740,14 @@
     save.travelerName = travelerName(); persist();
     const name = $("atlasTravelerName"); if (name) name.textContent = save.travelerName;
     startGame();
+    resumeGuardianAnimation();
   }
   function openAtlas() {
     overlay.hidden = false; document.body.classList.add("atlas-open"); document.documentElement.style.overflow = "hidden";
     if (save.entered && save.lastScreen === "sanctuary") enterSanctuary(); else showEntrance();
   }
   function closeAtlas() {
+    stopAtlasAnimationLoops();
     if(realmMode){realmMode=false;realmTarget=null;if(realmScreen)realmScreen.hidden=true;}
     if(moonMode){moonMode=false;realmTarget=null;if(moonScreen)moonScreen.hidden=true;}
     if(abyssMode){abyssMode=false;abyssTarget=null;if(abyssScreen)abyssScreen.hidden=true;}
