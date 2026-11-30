@@ -1932,8 +1932,10 @@ if (accountEmailDisplay) {
           const welcomeScreen = $("welcomeUniverse");
           if (welcomeScreen) welcomeScreen.hidden = true;
           document.documentElement.classList.remove("welcome-open");
-          await enterRoom(notificationRoom.id, notificationRoom.room_code, notificationRoom.room_name);
+          // Reveal the destination and its loading state immediately; let
+          // the room history hydrate into the visible conversation.
           showChatroomView();
+          await enterRoom(notificationRoom.id, notificationRoom.room_code, notificationRoom.room_name);
           if (notificationMessageId) {
             const targetMessage = $("onlineMessages")?.querySelector('[data-message-id="' + CSS.escape(notificationMessageId) + '"]');
             if (targetMessage) {
