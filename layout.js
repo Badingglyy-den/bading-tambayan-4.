@@ -158,13 +158,16 @@
   ];
 
   if (feedbackIndex >= 0) {
-    definitions.push({
+    // Keep Feedback near the start of the mobile dock so it is easy to discover.
+    definitions.splice(1, 0, {
       id: "feedback",
       label: "📌 Feedback",
       start: feedbackIndex,
       end: originalNodes.length,
       routes: ["feedbackWall", "feedback"]
     });
+    // The feedback section is rendered in its own view, not in My Space.
+    definitions.find(item => item.id === "space").end = feedbackIndex;
   }
 
   const style = document.createElement("style");
