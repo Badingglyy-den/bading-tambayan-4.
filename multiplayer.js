@@ -5102,6 +5102,35 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
   }
 
+
+  // Capture room-opening taps at the document level. This survives inbox
+  // rerenders and prevents Android touch/click bubbling quirks from silently
+  // swallowing either the inbox row or its floating room bubble.
+  if (!document.documentElement.dataset.btRoomTapDelegate) {
+    document.documentElement.dataset.btRoomTapDelegate = "1";
+    document.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const roomRow = target?.closest("[data-dm-room]");
+      const roomHead = target?.closest("[data-dm-room-head]");
+      const control = roomRow || roomHead;
+      if (!control) return;
+      const roomId = String(control.dataset.dmRoom || control.dataset.dmRoomHead || "");
+      if (!roomId) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+      if (control.dataset.btOpeningRoom === "1") return;
+      control.dataset.btOpeningRoom = "1";
+      status("Opening chatroom…");
+      Promise.resolve(openRoomChathead(roomId))
+        .catch(error => {
+          console.error("Room tap could not open chatroom:", error);
+          status(error?.message || "Couldn't open chatroom.", true);
+        })
+        .finally(() => { delete control.dataset.btOpeningRoom; });
+    }, true);
+  }
+
   function renderDmHeads(hasNew=false) {
     const box=$("btDmHeads"); if(!box) return;
     box.innerHTML="";
@@ -5131,6 +5160,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       button.textContent = "👥";
       button.title = (room.room_name || "Chatroom") + " · " + unreadCount + " unread";
       button.setAttribute("aria-label", "Open chatroom " + (room.room_name || "Chatroom") + ", " + unreadCount + " unread messages");
+      button.dataset.dmRoomHead = roomId;
       const dot = document.createElement("small");
       dot.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
       button.appendChild(dot);
