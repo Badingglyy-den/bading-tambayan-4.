@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v31";
+const CACHE_NAME = "bading-tambayan-shell-v32";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg"];
 
 self.addEventListener("install", event => {
@@ -106,6 +106,7 @@ self.addEventListener("notificationclick", event => {
   if (data.roomId) {
     target.searchParams.set("openRoom", String(data.roomId));
   }
+  if (data.messageId) target.searchParams.set("openMessage", String(data.messageId));
 
   // Private-message notifications open the exact conversation after account restore.
   if (data.conversationId) target.searchParams.set("openDm", String(data.conversationId));
