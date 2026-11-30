@@ -4736,6 +4736,33 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     // Otherwise the theme-options lookup returns null and aborts Inbox creation.
     document.body.appendChild(win);
 
+    // Handle the floating chat's window controls from a stable capture listener.
+    // This keeps X/minimize responsive even if another delegated page listener
+    // intercepts bubbling clicks after the theme UI is mounted.
+    win.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      if (!target) return;
+      const minimizeButton = target.closest("#btDmMinimize");
+      const closeButton = target.closest("#btDmClose");
+      if (!minimizeButton && !closeButton) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation?.();
+      if (minimizeButton) {
+        minimizeDmWindow();
+        return;
+      }
+      if (dmActiveConversation) {
+        dmHeads.delete(dmActiveConversation);
+        dmClosedHeads.add(dmActiveConversation);
+        saveDmClosedHeads();
+      }
+      dmActiveConversation = null;
+      dmActivePeer = null;
+      win.hidden = true;
+      renderDmHeads();
+    }, true);
+
     // Each one-to-one conversation keeps its own private, device-local theme.
     const dmThemeStyle = document.createElement("style");
     dmThemeStyle.textContent = `
@@ -4782,15 +4809,6 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     $("btDmClosePanel").onclick = () => $("btDmPanel").hidden = true;
     $("btDmEnableNotifications").onclick = requestDmNotifications;
     $("btDmSearch").addEventListener("input", renderDmDirectory);
-    $("btDmMinimize").onclick = minimizeDmWindow;
-    $("btDmClose").onclick = () => {
-      if (dmActiveConversation) {
-        dmHeads.delete(dmActiveConversation);
-        dmClosedHeads.add(dmActiveConversation);
-        saveDmClosedHeads();
-      }
-      dmActiveConversation=null; dmActivePeer=null; win.hidden=true; renderDmHeads();
-    };
     $("btDmForm").onsubmit = sendDirectMessage;
     const dmEmojiPanel = $("btDmEmoji");
     const dmEmojiToggle = $("btDmEmojiToggle");
