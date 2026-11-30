@@ -2083,12 +2083,29 @@ if (accountEmailDisplay) {
 
     roomUnreadCounts.clear();
 
-    const counts = data && typeof data === "object" ? data : {};
-
-    Object.entries(counts).forEach(([roomId, count]) => {
-      const unread = Number(count);
-      if (unread > 0) roomUnreadCounts.set(String(roomId), unread);
-    });
+    // Supabase RPCs may return either a JSON object keyed by room ID or
+    // a table-shaped array such as [{ room_id, unread_count }].
+    if (Array.isArray(data)) {
+      for (const row of data) {
+        if (!row) continue;
+        const roomId = row.room_id ?? row.roomId ?? row.id;
+        const count = row.unread_count ?? row.unreadCount ?? row.unread ?? row.count;
+        const unread = Number(count);
+        if (roomId != null && Number.isFinite(unread) && unread > 0) {
+          roomUnreadCounts.set(String(roomId), unread);
+        }
+      }
+    } else if (data && typeof data === "object") {
+      for (const [roomId, value] of Object.entries(data)) {
+        const count = value && typeof value === "object"
+          ? (value.unread_count ?? value.unreadCount ?? value.unread ?? value.count)
+          : value;
+        const unread = Number(count);
+        if (Number.isFinite(unread) && unread > 0) {
+          roomUnreadCounts.set(String(roomId), unread);
+        }
+      }
+    }
     if (typeof renderDmHeads === "function") renderDmHeads();
   }
 
@@ -4727,16 +4744,30 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     list.querySelectorAll("[data-dm-user]").forEach(button=>button.onclick=()=>startDirectConversation(button.dataset.dmUser));
     list.querySelectorAll("[data-dm-conversation]").forEach(button=>button.onclick=()=>openDmConversation(button.dataset.dmConversation));
     list.querySelectorAll("[data-dm-room]").forEach(button=>button.onclick=async()=>{
-      const room=joinedRooms.find(item=>String(item.id)===String(button.dataset.dmRoom));
-      if(!room) return;
+      const roomId=String(button.dataset.dmRoom || "");
+      if(!roomId) return;
+      button.disabled=true;
       try {
+        // The inbox can be opened before the room list finishes refreshing.
+        // Re-fetch membership/details instead of silently ignoring the tap.
+        let room=joinedRooms.find(item=>String(item.id)===roomId);
+        if(!room) {
+          await refreshRoomList();
+          room=joinedRooms.find(item=>String(item.id)===roomId);
+        }
+        if(!room) throw new Error("This chatroom is not in your joined rooms. Please refresh My Chatrooms and try again.");
         $("btDmPanel").hidden=true;
         const welcomeScreen=$("welcomeUniverse");
         if(welcomeScreen) welcomeScreen.hidden=true;
         document.documentElement.classList.remove("welcome-open");
         await enterRoom(room.id,room.room_code,room.room_name);
         showChatroomView();
-      } catch(error) { console.error(error); status(error.message||"Couldn't open chatroom.",true); }
+      } catch(error) {
+        console.error("Could not open chatroom from Private Messages:",error);
+        status(error.message||"Couldn't open chatroom.",true);
+      } finally {
+        button.disabled=false;
+      }
     });
   }
 
