@@ -81,7 +81,9 @@ Deno.serve(async (request) => {
     if (membersError) throw membersError;
 
     const recipientIds = (members || []).map((row) => row.user_id);
-    if (!recipientIds.length) return new Response(JSON.stringify({ sent: 0 }), { headers: cors });
+    if (!recipientIds.length) return new Response(JSON.stringify({
+      sent: 0, attempted: 0, failed: 0, recipientMembers: 0, registeredRecipientDevices: 0
+    }), { headers: cors });
 
     const { data: subscriptions, error: subscriptionsError } = await admin
       .from("push_subscriptions").select("user_id,endpoint,subscription")
@@ -97,7 +99,8 @@ Deno.serve(async (request) => {
 
     webpush.setVapidDetails(subject, publicKey, privateKey);
     const rawContent = String(message.content || "");
-    const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" : rawContent.slice(0, 110);
+    const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" :
+      rawContent.startsWith("[[VOICE]]") ? "sent a voice message 🎙️" : rawContent.slice(0, 110);
     const payload = JSON.stringify({
       title: room?.room_name || "Bading Tambayan",
       body: (sender?.display_name || "A tambay friend") + ": " + preview,
@@ -107,11 +110,13 @@ Deno.serve(async (request) => {
     });
 
     let sent = 0;
+    let failed = 0;
     await Promise.all(recipientSubscriptions.map(async (row) => {
       try {
         await webpush.sendNotification(row.subscription, payload, { TTL: 60, urgency: "high" });
         sent += 1;
       } catch (error) {
+        failed += 1;
         if (error?.statusCode === 404 || error?.statusCode === 410) {
           await admin.from("push_subscriptions").delete().eq("endpoint", row.endpoint);
         } else {
@@ -120,7 +125,13 @@ Deno.serve(async (request) => {
       }
     }));
 
-    return new Response(JSON.stringify({ sent }), { headers: cors });
+    return new Response(JSON.stringify({
+      sent,
+      attempted: recipientSubscriptions.length,
+      failed,
+      recipientMembers: recipientIds.length,
+      registeredRecipientDevices: (subscriptions || []).length
+    }), { headers: cors });
   } catch (error) {
     console.error("send-chat-push failed:", error);
     return new Response(JSON.stringify({ error: "Push delivery failed" }), { status: 500, headers: cors });
