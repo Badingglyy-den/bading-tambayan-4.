@@ -10,13 +10,16 @@ In Supabase Dashboard → SQL Editor → New query, paste and run the contents o
 
 This creates a private per-user subscription table with row-level security. It does not modify player progress, stars, inventory, chat messages, or room membership.
 
-## 2. Deploy the Edge Function
+## 2. Deploy both Edge Functions
 
-In Supabase Dashboard → Edge Functions, create a function named `send-chat-push`. Use the source from:
+Deploy both functions with JWT verification enabled:
 
-`supabase/functions/send-chat-push/index.ts`
+- `send-chat-push` — source: `supabase/functions/send-chat-push/index.ts`
+- `send-dm-push` — source: `supabase/functions/send-dm-push/index.ts`
 
-Keep JWT verification enabled. The function validates the signed-in sender and room membership before sending alerts to other room members who opted in.
+Both functions use the shared helper at `supabase/functions/_shared/push.ts`. Deploy them with the Supabase CLI so the shared folder is included, rather than pasting only the individual `index.ts` file into the Dashboard editor.
+
+The functions validate the signed-in sender and verify room membership or private-conversation participation before sending to opted-in recipient devices.
 
 ## 3. Add Edge Function secrets
 
@@ -37,7 +40,8 @@ On iPhone, first add the website to the Home Screen in Safari, then launch the i
 ## Notes
 
 - Each friend must opt in on each device.
-- Notifications are sent for new text messages and photo messages in rooms they belong to.
+- Notifications are sent for new text, photo, and voice messages in private conversations, and for new text/photo messages in chatrooms.
+- These are Web Push notifications for supported browsers and installed PWAs. They do not, by themselves, power the separate native Android floating chat head. That requires a Firebase Cloud Messaging (FCM) integration and a Firebase Android app configuration; this is a separate remaining release task.
 - Push delivery requires an internet connection and permission from the device/browser.
 - Existing in-page unread counts and foreground chat remain available.
 - If the backend setup is not complete, the push button can register a subscription but messages cannot be delivered while the app is closed.
