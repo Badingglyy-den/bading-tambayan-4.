@@ -18,7 +18,10 @@
       };
     }
   } catch (_) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} };
+  const save = () => {
+    if(window.tambayanProgress?.accountProgressReady) window.tambayanProgress.setGameSave("mystery-library",state);
+    else { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
+  };
   const text = (id, value) => { const el = $(id); if (el) el.textContent = value; };
 
   // THE UNSOLVED FILES
@@ -201,4 +204,27 @@
   });
   $("mysteryStoryRestart")?.addEventListener("click", () => { state.storyPath = []; save(); renderStory(); });
   renderStory();
+
+  function restoreMysteryAccountSave(){
+    const cloudSave=window.tambayanProgress?.getGameSave?.("mystery-library");
+    if(cloudSave&&typeof cloudSave==="object"){
+      state={
+        solvedCases:Array.isArray(cloudSave.solvedCases)?cloudSave.solvedCases:[],
+        openedCiphers:Array.isArray(cloudSave.openedCiphers)?cloudSave.openedCiphers:[],
+        examinedArtifacts:Array.isArray(cloudSave.examinedArtifacts)?cloudSave.examinedArtifacts:[],
+        endings:Array.isArray(cloudSave.endings)?cloudSave.endings:[],
+        storyPath:Array.isArray(cloudSave.storyPath)?cloudSave.storyPath.slice(0,2):[]
+      };
+    }else{
+      const legacy=JSON.parse(JSON.stringify(state));
+      const hasLegacy=Object.values(legacy).some(value=>Array.isArray(value)&&value.length);
+      if(hasLegacy&&window.confirm("Import this device's Mystery Library discoveries into your signed-in account? Your original device save will be kept."))state=legacy;
+      else if(hasLegacy)state={...defaults};
+    }
+    cipherIndex=state.openedCiphers.length<ciphers.length?state.openedCiphers.length:ciphers.length-1;
+    hintIndex=0;
+    renderCase();renderCipher();renderArtifact();renderStory();save();
+  }
+  window.addEventListener("tambayan:account-progress-ready",restoreMysteryAccountSave);
+  if(window.tambayanProgress?.accountProgressReady)restoreMysteryAccountSave();
 })();
