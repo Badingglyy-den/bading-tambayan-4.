@@ -2751,8 +2751,19 @@ renderRoomList();
       }
 
   // Reactions are stored separately from message text and composer emoji controls.
+  // The picker uses standard Unicode emoji graphemes supported by modern Android/iOS browsers.
   const btQuickReactionEmojis = ["❤️","😂","😭","🥹","😍","🔥","💀","👀"];
-  const btMoreReactionEmojis = ["👍","🫶","👏","🙌","✨","🤡","😳","🤍","😘","🥰","🤣","💜","💯","🙏","😮","🎉","😎","🥺","💔","🤔"];
+  const btMoreReactionEmojis = [
+    "👍","👎","🫶","👏","🙌","🤝","🙏","💪","🫡","🤗","🤔","🤨","😐","😑","🙄","😏",
+    "😳","🥺","🥰","😘","😚","😋","😜","🤪","😝","🤣","🥲","😊","😁","😆","😅","😉",
+    "😎","🤓","🤩","🥳","😮","😲","😱","😤","😡","🤬","😢","☹️","🙁","😞","😔","😟",
+    "😣","😖","😫","😭","😴","🤤","🤧","🤒","🤕","🤢","🤮","🥴","😵","🤯","🥶","🥵",
+    "💜","💙","💚","💛","🧡","🩷","🩵","🤍","🖤","🤎","💔","❤️‍🔥","❤️‍🩹","💕","💞","💓",
+    "💗","💖","💘","💝","💟","❣️","💯","💢","💥","💫","💦","💨","💤","✨","⭐","🌟",
+    "🎉","🎊","🎈","🎁","🏆","🥇","🗣️","👑","💅","🤡","👻","💀","☠️","👽","🤖",
+    "🐱","🐶","🐸","🐼","🐻","🦋","🌈","🌸","🌷","🌹","🌻","🍀","🌙","☀️","⚡","🔥",
+    "🍓","🍒","🍑","🍉","🍇","🍰","🧋","☕","🍿","🎧","🎵","🎶","📸","💌","💬","🫧"
+  ];
   let btActiveReactionPicker = null;
   function closeBubbleReactionPicker() {
     if (btActiveReactionPicker) btActiveReactionPicker.remove();
@@ -2788,25 +2799,66 @@ renderRoomList();
   function showBubbleReactionPicker(item,message,kind){
     if(!item||!message||!currentUser)return;
     closeBubbleReactionPicker();
-    const picker=document.createElement("div");picker.className="bt-bubble-reaction-picker";picker.setAttribute("role","group");picker.setAttribute("aria-label","React to message");
-    picker.style.cssText="position:fixed;z-index:2147483647;display:flex;flex-wrap:wrap;gap:5px;max-width:min(330px,calc(100vw - 24px));padding:8px;border:1px solid rgba(205,170,245,.35);border-radius:18px;background:#211a2b;box-shadow:0 10px 35px rgba(0,0,0,.38)";
-    const add=async emoji=>{try{const dm=kind==="dm";const table=dm?"dm_message_reactions":"chat_message_reactions";const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};const {error}=await client.from(table).insert(row);if(error&&error.code!=="23505")throw error;await refreshBubbleReactions(item,message,kind);closeBubbleReactionPicker();}catch(e){console.warn("Could not add reaction:",e);}};
-    const render=emoji=>{const b=document.createElement("button");b.type="button";b.textContent=emoji;b.setAttribute("aria-label","React with "+emoji);b.style.cssText="width:34px;height:34px;border:0;border-radius:10px;background:rgba(255,255,255,.08);font-size:21px;cursor:pointer";b.onclick=e=>{e.stopPropagation();add(emoji);};picker.appendChild(b);};
+    const picker=document.createElement("div");
+    picker.className="bt-bubble-reaction-picker";
+    picker.setAttribute("role","group");
+    picker.setAttribute("aria-label","React to message");
+    picker.style.cssText="position:fixed;z-index:2147483647;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;width:max-content;max-width:min(330px,calc(100vw - 24px));max-height:min(48vh,360px);overflow-y:auto;overscroll-behavior:contain;padding:8px;border:1px solid rgba(205,170,245,.35);border-radius:18px;background:#211a2b;box-shadow:0 10px 35px rgba(0,0,0,.38)";
+    const add=async emoji=>{
+      try{
+        const dm=kind==="dm",table=dm?"dm_message_reactions":"chat_message_reactions";
+        const {data:existing,error:readError}=await client.from(table).select("emoji").eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji).maybeSingle();
+        if(readError)throw readError;
+        if(existing){
+          const {error}=await client.from(table).delete().eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji);
+          if(error)throw error;
+        }else{
+          const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};
+          const {error}=await client.from(table).insert(row);
+          if(error&&error.code!=="23505")throw error;
+        }
+        await refreshBubbleReactions(item,message,kind);
+        closeBubbleReactionPicker();
+      }catch(e){console.warn("Could not toggle reaction:",e);}
+    };
+    const render=emoji=>{
+      const b=document.createElement("button");b.type="button";b.textContent=emoji;
+      b.setAttribute("aria-label","React with "+emoji);b.title="React with "+emoji;
+      b.style.cssText="flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:10px;background:rgba(255,255,255,.08);font-size:21px;line-height:1;cursor:pointer;touch-action:manipulation";
+      b.onclick=e=>{e.preventDefault();e.stopPropagation();add(emoji);};
+      picker.appendChild(b);
+    };
     btQuickReactionEmojis.forEach(render);
-    const more=document.createElement("button");more.type="button";more.textContent="＋";more.title="More reactions";more.style.cssText="width:34px;height:34px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:white;font-size:20px;cursor:pointer";more.onclick=e=>{e.stopPropagation();more.remove();btMoreReactionEmojis.forEach(render);};picker.appendChild(more);
-    document.body.appendChild(picker);const r=item.getBoundingClientRect(),p=picker.getBoundingClientRect();picker.style.left=Math.max(12,Math.min(innerWidth-p.width-12,r.left))+"px";picker.style.top=Math.max(12,r.top-p.height-8)+"px";btActiveReactionPicker=picker;
+    const more=document.createElement("button");more.type="button";more.textContent="＋";more.title="More reactions";more.setAttribute("aria-label","Show more reactions");
+    more.style.cssText="flex:0 0 36px;width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:white;font-size:20px;cursor:pointer";
+    more.onclick=e=>{e.preventDefault();e.stopPropagation();more.remove();btMoreReactionEmojis.forEach(render);};
+    picker.appendChild(more);
+    document.body.appendChild(picker);
+    const r=item.getBoundingClientRect(),p=picker.getBoundingClientRect();
+    picker.style.left=Math.max(12,Math.min(innerWidth-p.width-12,r.left))+"px";
+    picker.style.top=Math.max(12,Math.min(innerHeight-p.height-12,r.top-p.height-8))+"px";
+    btActiveReactionPicker=picker;
     picker.addEventListener("pointerdown",e=>e.stopPropagation());
-    setTimeout(()=>{const dismiss=e=>{if(!picker.contains(e.target)){closeBubbleReactionPicker();document.removeEventListener("pointerdown",dismiss,true);}};document.addEventListener("pointerdown",dismiss,true);},0);
+    const dismiss=e=>{if(!picker.contains(e.target)){closeBubbleReactionPicker();document.removeEventListener("pointerdown",dismiss,true);}};
+    setTimeout(()=>document.addEventListener("pointerdown",dismiss,true),0);
   }
   function attachBubbleReactionGesture(item,message,kind){
-    let timer=null,longPressed=false;const cancel=()=>{if(timer)clearTimeout(timer);timer=null;};
-    const ignored=e=>e.target.closest("button,a,input,audio");
-    item.addEventListener("contextmenu",e=>{if(ignored(e))return;e.preventDefault();showBubbleReactionPicker(item,message,kind);});
-    item.addEventListener("touchstart",e=>{if(ignored(e))return;longPressed=false;cancel();timer=setTimeout(()=>{longPressed=true;showBubbleReactionPicker(item,message,kind);},520);},{passive:true});
-    ["touchend","touchcancel","touchmove"].forEach(n=>item.addEventListener(n,cancel,{passive:true}));
-    item.addEventListener("mousedown",e=>{if(ignored(e))return;longPressed=false;cancel();timer=setTimeout(()=>{longPressed=true;showBubbleReactionPicker(item,message,kind);},520);});
-    ["mouseup","mouseleave"].forEach(n=>item.addEventListener(n,cancel));
-    item.addEventListener("click",e=>{if(longPressed){e.preventDefault();e.stopPropagation();longPressed=false;}},true);
+    let timer=null,longPressed=false,startX=0,startY=0;
+    const cancel=()=>{if(timer)clearTimeout(timer);timer=null;};
+    const ignored=target=>!!target?.closest?.("button,a,input,audio,video,textarea,select,.bt-message-reaction-list");
+    item.addEventListener("contextmenu",e=>{if(ignored(e.target))return;e.preventDefault();showBubbleReactionPicker(item,message,kind);});
+    item.addEventListener("pointerdown",e=>{
+      if(ignored(e.target)||e.button===2)return;
+      longPressed=false;cancel();startX=e.clientX;startY=e.clientY;
+      timer=setTimeout(()=>{timer=null;longPressed=true;showBubbleReactionPicker(item,message,kind);},400);
+    });
+    item.addEventListener("pointermove",e=>{
+      if(timer&&(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12))cancel();
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(name=>item.addEventListener(name,cancel));
+    item.addEventListener("click",e=>{
+      if(longPressed){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation?.();longPressed=false;}
+    },true);
   }
 
   async function appendMessage(message, notify = false, markRead = true) {
