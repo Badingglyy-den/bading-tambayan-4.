@@ -3299,7 +3299,7 @@ $("gateSignup").onclick = () => {
   try {
     message.textContent = "Logging in...";
 
-    const { error } = await client.auth.signInWithPassword({
+    const { data: loginData, error } = await client.auth.signInWithPassword({
       email,
       password
     });
@@ -3308,7 +3308,16 @@ $("gateSignup").onclick = () => {
 
     message.textContent = "Welcome back! Reconnecting... 💜";
     try { sessionStorage.removeItem("tambayanWelcomeShown"); } catch (_) {}
-    window.location.reload();
+
+    // Preserve the preview route through authentication. A successful login
+    // alone never grants preview access: the returned account must be the owner.
+    const previewRequested = new URLSearchParams(window.location.search).get("bt-preview") === "1";
+    const signedInEmail = String(loginData?.user?.email || "").toLowerCase();
+    if (previewRequested && signedInEmail === "glydelarat@gmail.com") {
+      window.location.replace(window.location.pathname + "?bt-preview=1");
+    } else {
+      window.location.reload();
+    }
   } catch (error) {
     message.textContent = error.message;
   }
