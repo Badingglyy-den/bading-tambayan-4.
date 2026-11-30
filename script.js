@@ -172,6 +172,22 @@ function mergeProgress(local, cloud) {
         typeof cloud[key] === "object"
       ) {
         merged[key] = { ...local[key], ...cloud[key] };
+      } else if (
+        key === "gameSaves" &&
+        local[key] && cloud[key] &&
+        typeof local[key] === "object" &&
+        typeof cloud[key] === "object"
+      ) {
+        // Resolve each world independently using its save timestamp. This
+        // preserves newer offline work while allowing a newer device save to win.
+        const localGames = local[key], cloudGames = cloud[key];
+        merged[key] = { ...localGames };
+        for (const [gameId, cloudEntry] of Object.entries(cloudGames)) {
+          const localEntry = localGames[gameId];
+          const localTime = Number(localEntry?._btSavedAt) || 0;
+          const cloudTime = Number(cloudEntry?._btSavedAt) || 0;
+          if (!localEntry || cloudTime >= localTime) merged[key][gameId] = cloudEntry;
+        }
       } else {
         merged[key] = mergeProgress(local[key], cloud[key]);
       }
@@ -230,15 +246,21 @@ window.tambayanProgress = {
   getGameSave(namespace) {
     if (!this.accountProgressReady || !/^[a-z0-9-]{1,48}$/i.test(String(namespace || ""))) return null;
     const games = state.gameSaves && typeof state.gameSaves === "object" ? state.gameSaves : {};
-    return Object.prototype.hasOwnProperty.call(games, namespace)
-      ? JSON.parse(JSON.stringify(games[namespace]))
-      : null;
+    if (!Object.prototype.hasOwnProperty.call(games, namespace)) return null;
+    const entry = games[namespace];
+    const value = entry && typeof entry === "object" && "_btSavedAt" in entry && "data" in entry
+      ? entry.data
+      : entry;
+    return value && typeof value === "object" ? JSON.parse(JSON.stringify(value)) : null;
   },
   setGameSave(namespace, value) {
     if (!this.accountProgressReady || !/^[a-z0-9-]{1,48}$/i.test(String(namespace || "")) ||
         !value || typeof value !== "object" || Array.isArray(value)) return false;
     if (!state.gameSaves || typeof state.gameSaves !== "object" || Array.isArray(state.gameSaves)) state.gameSaves = {};
-    state.gameSaves[namespace] = JSON.parse(JSON.stringify(value));
+    state.gameSaves[namespace] = {
+      _btSavedAt: Date.now(),
+      data: JSON.parse(JSON.stringify(value))
+    };
     save();
     return true;
   },
