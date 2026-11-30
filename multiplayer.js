@@ -5208,21 +5208,16 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         .select("conversation_id,user_id").in("conversation_id",ids);
       if (pError) throw pError;
       const peers = [...new Set((participants||[]).map(x=>x.user_id).filter(id=>id!==currentUser.id))];
-      const [publicResult, chatResult] = await Promise.all([
-        client.from("profiles").select("user_id,display_name,avatar").in("user_id",peers),
-        client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id",peers)
-      ]);
-      if (publicResult.error && chatResult.error) throw publicResult.error;
-      const byId = new Map();
-      for (const x of chatResult.data || []) byId.set(x.user_id, x);
-      for (const x of publicResult.data || []) {
-        const fallback = byId.get(x.user_id);
-        byId.set(x.user_id, {
-          user_id: x.user_id,
-          display_name: x.display_name || fallback?.display_name || "Tambay",
-          avatar: x.avatar || fallback?.avatar || "💜"
-        });
-      }
+      // Resolve conversation participants from main site profiles only.
+      // This also updates the identity shown for older conversations/messages.
+      const {data: publicProfiles, error: profileError} = await client.from("profiles")
+        .select("user_id,display_name,avatar").in("user_id",peers);
+      if (profileError) throw profileError;
+      const byId = new Map((publicProfiles || []).map(x => [x.user_id, {
+        user_id:x.user_id,
+        display_name:x.display_name||"Tambay",
+        avatar:x.avatar||"💜"
+      }]));
       for (const id of ids) {
         const peerId = (participants||[]).find(x=>x.conversation_id===id && x.user_id!==currentUser.id)?.user_id;
         if (peerId) next.set(id,{peerId,profile:byId.get(peerId)||{display_name:"Tambay",avatar:"💜"}});
@@ -5289,25 +5284,17 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         try { await refreshRoomList(); }
         catch (roomError) { console.warn("Could not refresh chatrooms for the inbox:", roomError); }
       }
-      const [publicResult, chatResult] = await Promise.all([
-        client.from("profiles").select("user_id,display_name,avatar").neq("user_id",currentUser.id),
-        client.from("chat_profiles").select("user_id,display_name,avatar").neq("user_id",currentUser.id)
-      ]);
-      if (publicResult.error && chatResult.error) throw publicResult.error;
-      const merged = new Map();
-      for (const x of chatResult.data || []) merged.set(x.user_id, {
-        user_id:x.user_id, display_name:x.display_name||"Tambay", avatar:x.avatar||"💜"
-      });
-      for (const x of publicResult.data || []) {
-        const fallback=merged.get(x.user_id);
-        merged.set(x.user_id, {
-          user_id:x.user_id,
-          display_name:x.display_name||fallback?.display_name||"Tambay",
-          avatar:x.avatar||fallback?.avatar||"💜"
-        });
-      }
-      window.__btDmDirectory = [...merged.values()]
-        .sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
+      // Private Messages always use the main Bading Tambayan profile.
+      // chat_profiles belongs to the separate Online Tambayan identity and must
+      // never be used as a fallback for one-to-one private-message contacts.
+      const {data: publicProfiles, error: profileError} = await client.from("profiles")
+        .select("user_id,display_name,avatar").neq("user_id",currentUser.id);
+      if (profileError) throw profileError;
+      window.__btDmDirectory = (publicProfiles || []).map(x => ({
+        user_id:x.user_id,
+        display_name:x.display_name||"Tambay",
+        avatar:x.avatar||"💜"
+      })).sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
       renderDmDirectory();
     } catch(error) {
       $("btDmList").innerHTML='<p style="padding:10px;color:#ffc1d0">Could not load members: '+dmEscape(error.message)+'</p>';
