@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v75";
+const CACHE_NAME = "bading-tambayan-shell-v76";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg"];
 
 self.addEventListener("install", event => {
