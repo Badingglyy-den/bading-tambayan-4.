@@ -4974,6 +4974,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
           showDmBrowserNotification(msg);
         }
         loadDmConversations();
+      })
+      .on("postgres_changes", {event:"INSERT",schema:"public",table:"dm_message_reactions"}, payload => {
+        const reaction = payload.new;
+        if (!reaction || !dmConversations.has(reaction.conversation_id)) return;
+        if (reaction.conversation_id === dmActiveConversation) {
+          refreshDmMessageReactions(reaction.message_id);
+        }
       }).subscribe();
   }
 
@@ -5320,6 +5327,40 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const time=document.createElement("small"); time.className="bt-dm-time";
     time.textContent=new Date(message.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(mine && dmPeerLastReadAt && new Date(dmPeerLastReadAt)>=new Date(message.created_at)?" · Seen":" · Sent");
     item.appendChild(time); box.appendChild(item); box.scrollTop=box.scrollHeight;
+    refreshDmMessageReactions(message.id);
+  }
+
+  async function refreshDmMessageReactions(messageId) {
+    const item = document.querySelector('[data-dm-message="' + CSS.escape(String(messageId)) + '"]');
+    if (!item || !client) return;
+    const {data, error} = await client.from("dm_message_reactions")
+      .select("emoji,user_id").eq("message_id", messageId);
+    if (error) {
+      console.warn("Could not refresh private-message reactions:", error);
+      return;
+    }
+    let list = item.querySelector(".bt-dm-reaction-list");
+    if (!list) {
+      list = document.createElement("div");
+      list.className = "bt-dm-reaction-list";
+      list.style.cssText = "display:flex;flex-wrap:wrap;gap:5px;margin-top:6px";
+      const actions = item.querySelector(".bt-dm-message-actions");
+      if (actions) actions.before(list);
+      else item.appendChild(list);
+    }
+    list.replaceChildren();
+    const counts = new Map();
+    for (const reaction of data || []) {
+      const emoji = String(reaction.emoji || "");
+      if (emoji) counts.set(emoji, (counts.get(emoji) || 0) + 1);
+    }
+    for (const [emoji, count] of counts) {
+      const pill = document.createElement("span");
+      pill.textContent = emoji + " " + count;
+      pill.style.cssText = "padding:3px 8px;border-radius:999px;background:rgba(160,120,220,.18);font-size:12px";
+      list.appendChild(pill);
+    }
+    list.hidden = counts.size === 0;
   }
 
   async function requestDmPushForMessage(messageId) {
