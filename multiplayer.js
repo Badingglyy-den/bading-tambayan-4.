@@ -4380,6 +4380,24 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       #btDmHeads{max-height:58vh}
     }
   `;
+  // Android standalone PWAs can place the fixed chat dock beneath the
+  // browser/app navigation area. Lift it above that area without changing iOS.
+  if (/Android/i.test(navigator.userAgent) &&
+      (window.matchMedia?.("(display-mode: standalone)").matches ||
+       window.matchMedia?.("(display-mode: fullscreen)").matches)) {
+    document.documentElement.classList.add("bt-android-standalone");
+  }
+  dmStyle.textContent += `
+    html.bt-android-standalone #btDmDock {
+      bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+      z-index: 2147483000 !important;
+    }
+    html.bt-android-standalone #btDmHeads,
+    html.bt-android-standalone #btDmPanel {
+      position: relative;
+      z-index: 1;
+    }
+  `;
   document.head.appendChild(dmStyle);
 
   let dmChannel = null;
