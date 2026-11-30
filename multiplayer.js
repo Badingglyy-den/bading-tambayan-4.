@@ -4397,7 +4397,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   dmStyle.textContent = `
     #btDmDock{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:100500;font-family:inherit;color:#f7efff;pointer-events:none}
     #btDmHeads,#btDmPanel{pointer-events:auto}
-    #btDmLauncher{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid rgba(216,191,255,.55);border-radius:13px;background:linear-gradient(145deg,#bd8cff,#8055d8);color:#211331;font-family:inherit;font-size:13px;font-weight:800;box-shadow:0 5px 18px #12091e55;position:relative;white-space:nowrap}
+    #btDmLauncher{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid rgba(216,191,255,.55);border-radius:13px;background:linear-gradient(145deg,#bd8cff,#8055d8);color:#211331;font-family:inherit;font-size:13px;font-weight:800;box-shadow:0 5px 18px #12091e55;position:relative;z-index:100501;pointer-events:auto;touch-action:manipulation;cursor:pointer;white-space:nowrap}
     #btDmLauncher>span:first-child{font-size:16px}
     #btDmUnread{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#ff557d;color:white;font:bold 10px/17px sans-serif}
     #btDmUnread[hidden]{display:none!important}
@@ -4640,10 +4640,6 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       if(choice && dmActivePeer) applyDmConversationTheme(dmActivePeer.peerId,choice.dataset.dmTheme);
     });
     document.body.appendChild(win);
-    $("btDmLauncher").addEventListener("click", () => {
-      $("btDmPanel").hidden = !$("btDmPanel").hidden;
-      if (!$("btDmPanel").hidden) loadDmDirectory();
-    });
     $("btDmClosePanel").onclick = () => $("btDmPanel").hidden = true;
     $("btDmEnableNotifications").onclick = requestDmNotifications;
     $("btDmSearch").addEventListener("input", renderDmDirectory);
@@ -4728,6 +4724,28 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }).catch(error => {
       console.warn("Could not show private-message notification:", error);
     });
+  }
+
+  // Keep the top-bar Inbox launcher responsive even if the DM dock is
+  // initialized later than the page header (or the auth state changes).
+  if (!document.documentElement.dataset.btInboxLauncherDelegate) {
+    document.documentElement.dataset.btInboxLauncherDelegate = "1";
+    document.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const launcher = target?.closest("#btDmLauncher");
+      if (!launcher) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+      ensureDmDock();
+      const panel = $("btDmPanel");
+      if (!panel) return;
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) {
+        if (currentUser && !currentUser.is_anonymous) loadDmDirectory();
+        else $("btDmList").innerHTML = '<p style="padding:12px;color:#c6b5d7">Please log in to view your private messages.</p>';
+      }
+    }, true);
   }
 
   async function initializeDirectMessages() {
