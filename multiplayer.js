@@ -3352,9 +3352,12 @@ $("gateSignup").onclick = () => {
         const button = $("onlineNotificationButton");
         const label = $("onlineNotificationStatus");
         if (button && label) {
-          button.textContent = "🔔 Chat notifications enabled";
-          button.disabled = true;
-          label.textContent = "This device is registered for chat push notifications.";
+          // A browser subscription alone does not prove that it is linked to
+          // the currently signed-in account in Supabase. Keep this actionable
+          // so tapping it re-syncs the endpoint for the active account.
+          button.textContent = "🔔 Sync chat notifications";
+          button.disabled = false;
+          label.textContent = "A browser subscription exists. Tap to link it to your signed-in account.";
         }
       }
     }).catch(error => console.warn("Could not check push subscription:", error));
