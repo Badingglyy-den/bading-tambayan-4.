@@ -109,7 +109,7 @@ Deno.serve(async (request) => {
     let sent = 0;
     await Promise.all(recipientSubscriptions.map(async (row) => {
       try {
-        await webpush.sendNotification(row.subscription, payload, { TTL: 60, urgency: "normal" });
+        await webpush.sendNotification(row.subscription, payload, { TTL: 60, urgency: "high" });
         sent += 1;
       } catch (error) {
         if (error?.statusCode === 404 || error?.statusCode === 410) {
