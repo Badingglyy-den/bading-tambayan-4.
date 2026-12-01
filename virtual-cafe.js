@@ -359,18 +359,54 @@
     lightToggle.setAttribute("aria-pressed",String(enabled));
   });
 
+  const player = $("vcPlayer");
+  const worldScene = document.querySelector(".vc-world-scene");
+  const worldHint = $("vcWorldHint");
+  const standButton = $("vcStandButton");
+  let playerX = 54, playerY = 82, isSeated = false;
+  function movePlayer(x,y,action) {
+    if (!player || !worldScene) return;
+    playerX = Math.max(7,Math.min(93,x));
+    playerY = Math.max(56,Math.min(91,y));
+    isSeated = action === "sit";
+    player.style.setProperty("--player-x",playerX+"%");
+    player.style.setProperty("--player-y",playerY+"%");
+    player.classList.toggle("is-seated",isSeated);
+    if (standButton) standButton.hidden = !isSeated;
+    if (worldHint) worldHint.textContent = isSeated ? "You're settled in. Enjoy the company. 💜" : (action || "You're exploring the café. Tap somewhere else to keep walking.");
+  }
+  if (worldScene && player) {
+    worldScene.addEventListener("click",event => {
+      if (event.target.closest("[data-cafe-object]") || event.target.closest(".vc-world-atmosphere") || event.target.closest(".vc-player")) return;
+      const rect=worldScene.getBoundingClientRect();
+      const x=((event.clientX-rect.left)/rect.width)*100;
+      const y=((event.clientY-rect.top)/rect.height)*100;
+      if (y >= 54) movePlayer(x,y,"Walking over to that spot…");
+    });
+  }
+  document.querySelectorAll("[data-walk]").forEach(button => button.addEventListener("click",() => {
+    const step=6, direction=button.dataset.walk;
+    movePlayer(playerX+(direction==="right"?step:direction==="left"?-step:0),playerY+(direction==="down"?step:direction==="up"?-step:0),"Moving around the café…");
+  }));
+  if (standButton) standButton.addEventListener("click",() => movePlayer(playerX,Math.min(91,playerY+3),"You're back on your feet."));
   function handleCafeObject(event) {
     const button = event.target.closest("[data-cafe-object]");
     if (!button) return;
     const note = $("vcCafeDiscovery");
     const object = button.dataset.cafeObject;
+    const destinations = {barista:[35,72],books:[52,62],window:[82,67],plant:[12,77],sofa:[67,76]};
+    const destination=destinations[object];
+    if (destination) movePlayer(destination[0],destination[1],object==="sofa"?"Finding a comfy seat…":"Walking over…");
     const discoveries = {
       books:"A handwritten note is tucked between the pages: “You do not have to be productive to deserve a peaceful moment.” 📖",
       window:"Beyond the glass, the city keeps glowing. Somewhere out there, another person is finding their own little place to pause. 🌙",
       plant:"A tiny new leaf is unfurling. A reminder that small things can still be growing, even on quiet days. 🌱",
       sofa:"The soft sofa is saved for slow conversations, quiet company and the occasional afternoon nap. 🫶"
     };
-    if (object === "barista") {
+    if (object === "sofa") {
+      movePlayer(67,76,"sit");
+      if (note) note.textContent = discoveries.sofa;
+    } else if (object === "barista") {
       const menu = $("vcDrinkMenu");
       const toggle = $("vcMenuToggle");
       if (menu && menu.hidden && toggle) toggle.click();
