@@ -197,7 +197,9 @@
       overflow-wrap: anywhere;
     }
 
-    #publicCommunity .community-comment-reply{margin:8px 0 0 22px;padding-left:12px;border-left:2px solid rgba(198,165,255,.38)}\n    #publicCommunity .community-reply-form{margin:8px 0 8px 22px}\n    #publicCommunity .community-comment small {
+    #publicCommunity .community-comment-reply{margin:8px 0 0 22px;padding-left:12px;border-left:2px solid rgba(198,165,255,.38)}
+    #publicCommunity .community-reply-form{margin:8px 0 8px 22px}
+    #publicCommunity .community-comment small {
       color: var(--muted, #b9aecb);
       display: block;
       margin-top: 3px;
