@@ -307,7 +307,29 @@
     #publicCommunity .community-image-close{display:block;margin:0 0 8px auto}
     #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr) 250px;gap:20px}
     #publicCommunity .community-panel{padding:clamp(16px,2.5vw,30px)}
-    #publicCommunity .community-post{padding:clamp(16px,2vw,24px);margin:18px 0}
+    /* Give every feed entry its own unmistakable card surface. */
+    #publicCommunity .community-post{
+      position:relative;
+      isolation:isolate;
+      padding:clamp(18px,2.4vw,26px);
+      margin:28px 0;
+      border:1px solid rgba(245,160,210,.38);
+      border-radius:20px;
+      background:linear-gradient(145deg,rgba(37,49,58,.98),rgba(22,35,43,.98));
+      box-shadow:0 12px 30px rgba(0,0,0,.28);
+    }
+    #publicCommunity .community-post::before{
+      content:"";
+      position:absolute;
+      z-index:-1;
+      left:-1px;
+      top:18px;
+      bottom:18px;
+      width:3px;
+      border-radius:0 5px 5px 0;
+      background:linear-gradient(180deg,#f5a6d2,#b99aff);
+    }
+    #publicCommunity .community-post + .community-post{margin-top:32px}
     #publicCommunity .community-post-content{font-size:15px;line-height:1.75}
     #publicCommunity .community-top h2{font-size:clamp(25px,4vw,36px)}
     #publicCommunity .community-member{font-size:13px;padding:12px 0}
