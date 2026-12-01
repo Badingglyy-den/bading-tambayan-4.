@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
 <link rel="stylesheet" href="sound-engine.css?v=1">
   <link rel="stylesheet" href="homepage-redesign.css?v=20261130-welcome-contrast2">
-  <link rel="stylesheet" href="member-pass-profile.css?v=4">
+  <link rel="stylesheet" href="member-pass-profile.css?v=5">
   <link rel="stylesheet" href="community-garden.css?v=1">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
@@ -661,6 +661,14 @@ body .verse-map-panel .map-location:hover{
         </div>
       </div>
       <div class="profile-hero-bio"><span class="profile-hero-bio-label">A LITTLE ABOUT ME</span><p id="profileHeroBio">Your introduction will live here. Tell the tambayan a little about yourself.</p></div>
+      <section class="member-pass-highlights" aria-label="Your personal highlights">
+        <div class="member-highlight-heading"><span>✧</span><div><small>YOUR COSMIC SIGNATURE</small><strong>A few things that make you, you</strong></div></div>
+        <div class="member-highlight-grid">
+          <article class="member-highlight-tile"><span class="member-highlight-icon">🪐</span><small>FAVORITE WORLD</small><strong id="profileFavoriteWorld">Still exploring</strong></article>
+          <article class="member-highlight-tile"><span class="member-highlight-icon">✦</span><small>MY INTERESTS</small><strong id="profileInterests">A little bit of everything</strong></article>
+          <article class="member-highlight-tile member-highlight-motto"><span class="member-highlight-icon">💫</span><small>MY COSMIC MOTTO</small><strong id="profileMotto">Made of stardust and stories.</strong></article>
+        </div>
+      </section>
       <div class="member-pass-divider"><span>✦</span><span>YOUR ADVENTURE SO FAR</span><span>✦</span></div>
       <div class="profile-hero-bottom">
         <div class="profile-hero-stats"><span><b id="profileHeroLevel">1</b><small>LEVEL</small></span><span><b id="profileHeroStars">0</b><small>STARS</small></span><span><b id="profileHeroBadges">0</b><small>BADGES</small></span></div>
@@ -2068,14 +2076,14 @@ body .verse-map-panel .map-location:hover{
 
 
   <section class="pass-template-studio" aria-labelledby="passTemplateTitle">
-    <p class="eyebrow">MAKE YOUR PASS YOURS</p>
-    <h3 id="passTemplateTitle">Choose a Member Pass design</h3>
-    <p class="equipment-help">Switch the whole card style anytime. Your photo, bio, and progress stay the same.</p>
-    <div class="pass-template-options" role="group" aria-label="Member Pass templates">
-      <button type="button" class="pass-template-choice" data-pass-template="astral"><span class="pass-template-swatch pass-swatch-astral">✦</span><b>Astral Violet</b><small>Classic magical</small></button>
-      <button type="button" class="pass-template-choice" data-pass-template="garden"><span class="pass-template-swatch pass-swatch-garden">❀</span><b>Moonlit Garden</b><small>Soft botanical</small></button>
-      <button type="button" class="pass-template-choice" data-pass-template="royal"><span class="pass-template-swatch pass-swatch-royal">✧</span><b>Rose Gold</b><small>Warm and elegant</small></button>
-      <button type="button" class="pass-template-choice" data-pass-template="archive"><span class="pass-template-swatch pass-swatch-archive">☾</span><b>Midnight Archive</b><small>Dark celestial</small></button>
+    <p class="eyebrow">CHOOSE YOUR COSMIC STYLE</p>
+    <h3 id="passTemplateTitle">Choose a galaxy for your Member Pass</h3>
+    <p class="equipment-help">Your photo, identity, and progress stay the same while the universe around your card changes.</p>
+    <div class="pass-template-options" role="group" aria-label="Galaxy Member Pass themes">
+      <button type="button" class="pass-template-choice" data-pass-template="milkyway"><span class="pass-template-swatch pass-swatch-milkyway">🌌</span><b>Milky Way</b><small>Spiral galaxy · violet & blue</small></button>
+      <button type="button" class="pass-template-choice" data-pass-template="nebula"><span class="pass-template-swatch pass-swatch-nebula">✨</span><b>Nebula Dreams</b><small>Pink, purple & blue clouds</small></button>
+      <button type="button" class="pass-template-choice" data-pass-template="solar"><span class="pass-template-swatch pass-swatch-solar">☀️</span><b>Solar Kingdom</b><small>Golden suns & orbiting planets</small></button>
+      <button type="button" class="pass-template-choice" data-pass-template="ocean"><span class="pass-template-swatch pass-swatch-ocean">🪐</span><b>Cosmic Ocean</b><small>Midnight blue & teal moons</small></button>
     </div>
   </section>
   <label for="profileName">Nickname</label>
@@ -2083,6 +2091,12 @@ body .verse-map-panel .map-location:hover{
   <label for="profileBio">Your bio / introduction</label>
   <textarea id="profileBio" maxlength="180" rows="3" placeholder="A little about you, your interests, or your current era..."></textarea>
   <p class="equipment-help">Up to 180 characters. This appears on your homepage profile card.</p>
+  <label for="profileFavoriteWorld">Favorite world or place in the universe</label>
+  <input id="profileFavoriteWorld" maxlength="40" placeholder="e.g. Cosmic Frontier">
+  <label for="profileInterests">My interests</label>
+  <input id="profileInterests" maxlength="70" placeholder="e.g. games, music, stargazing">
+  <label for="profileMotto">My personal motto</label>
+  <input id="profileMotto" maxlength="80" placeholder="A little phrase that feels like you">
 
   
 <label>Choose your avatar</label>
