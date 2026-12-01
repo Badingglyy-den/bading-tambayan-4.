@@ -561,6 +561,23 @@ function render() {
   const heroLevel = $("profileHeroLevel"); if (heroLevel) heroLevel.textContent = level();
   const heroStars = $("profileHeroStars"); if (heroStars) heroStars.textContent = state.stars;
   const heroBadges = $("profileHeroBadges"); if (heroBadges) heroBadges.textContent = state.badges.length;
+  const passportCount = $("profilePassportCount");
+  if (passportCount) passportCount.textContent = (state.visited || []).length;
+  const passportStamps = $("profilePassportStamps");
+  if (passportStamps) {
+    const worldNames = { arcade:["🎮","Arcade"], comfort:["☁️","Comfort"], lab:["🧪","Wonder Lab"], library:["📚","Library"], diary:["📖","Diary"], lounge:["🛋️","Lounge"], atlas:["🗺️","Enchanted Atlas"], frontier:["🌌","Cosmic Frontier"], null:["🕯️","The Null"], dopamine:["🎡","Dopamine District"] };
+    const stamps = (state.visited || []).slice(0, 12).map(id => {
+      const known = worldNames[id] || ["✦", String(id).replaceAll("_"," ")];
+      return '<span class="passport-stamp" title="' + escapeHTML(known[1]) + '"><b>' + known[0] + '</b><small>' + escapeHTML(known[1]) + '</small></span>';
+    });
+    passportStamps.innerHTML = stamps.length ? stamps.join("") : '<span class="passport-empty">Your first stamp is waiting. Explore a world to earn it ✦</span>';
+  }
+  const journalCount = $("profileJournalCount");
+  if (journalCount) journalCount.textContent = (state.journalEntries || []).length;
+  const discoveryCount = $("profileDiscoveryCount");
+  if (discoveryCount) discoveryCount.textContent = (state.discoveries || []).length;
+  const achievementCount = $("profileAchievementCount");
+  if (achievementCount) achievementCount.textContent = (state.achievements || []).length + (state.badges || []).length;
   const equipped = state.equippedItems || {};
   const titleItem = shopItems.find(item => item.id === equipped.title);
   const profileTitle = $("equippedProfileTitle");
