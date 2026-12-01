@@ -63,7 +63,7 @@
   }
 
   function renderSignIn() {
-    content.innerHTML = '<div class="vc-signin"><strong>One quick thing before you enter ☕</strong><p>Sign in to join a table, see who's around and chat with the community.</p><button class="vc-action" id="vcOpenAccount" type="button">Open my account</button></div>';
+    content.innerHTML = '<div class="vc-signin"><strong>One quick thing before you enter ☕</strong><p>Sign in to join a table, see who is around and chat with the community.</p><button class="vc-action" id="vcOpenAccount" type="button">Open my account</button></div>';
     $("vcOpenAccount").addEventListener("click", () => {
       const accountButton = $("accountOpen");
       if (accountButton) accountButton.click();
@@ -180,7 +180,7 @@
       content.innerHTML =
         '<div class="vc-room"><div class="vc-room-top"><div class="vc-room-title"><span>' + escapeHtml(table.icon) + '</span><div><h4>' + escapeHtml(table.title) + '</h4><small>' + escapeHtml(table.description) + '</small></div></div>' +
         '<button class="vc-back" id="vcLeaveTable" type="button">← All tables</button></div>' +
-        '<div class="vc-members" id="vcMembers" aria-live="polite">Checking who's here…</div>' +
+        '<div class="vc-members" id="vcMembers" aria-live="polite">Checking who is here…</div>' +
         '<div class="vc-messages" id="vcMessages" aria-live="polite"><div class="vc-empty">Loading the conversation…</div></div>' +
         '<form class="vc-compose" id="vcCompose"><textarea id="vcMessageInput" maxlength="1000" rows="2" placeholder="Say hello or join the conversation…" aria-label="Your café message"></textarea><button type="submit" id="vcSend">Send</button></form>' +
         '<p class="vc-status" id="vcStatus" role="status" aria-live="polite">Be kind, make room for everyone. 💜</p></div>';
@@ -232,7 +232,7 @@
       status("Sent. Make yourself comfortable. ☕");
     } catch (error) {
       console.error("Virtual Café send failed:",error);
-      status(error.message || "Your message couldn't be sent. Please try again.",true);
+      status(error.message || "Your message could not be sent. Please try again.",true);
     } finally {
       button.disabled = false;
       input.focus();
@@ -295,7 +295,7 @@
       await loadTables();
     } catch (error) {
       console.error("Virtual Café setup failed:",error);
-      content.innerHTML = '<p class="vc-status" role="alert">' + escapeHtml(error.message || "The café couldn't open.") + '</p>';
+      content.innerHTML = '<p class="vc-status" role="alert">' + escapeHtml(error.message || "The café could not open.") + '</p>';
     }
   }
 
