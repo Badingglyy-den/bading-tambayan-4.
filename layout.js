@@ -438,7 +438,7 @@
     back.className = "lounge-back-button";
     back.textContent = "← Back to Lounge";
     back.hidden = true;
-    back.addEventListener("click", () => showLoungeHub());
+    back.addEventListener("click", () => showLoungeHub(true));
 
     loungeLayout.insertBefore(hub, welcome?.nextSibling || loungeLayout.firstChild);
     loungeView.querySelector(".section-heading#hangout")?.appendChild(back);
@@ -464,15 +464,16 @@
       onlinePanel.hidden = true;
     }
 
-    function showLoungeHub() {
+    function showLoungeHub(updateUrl = false) {
       if (welcome) welcome.hidden = false;
       hub.hidden = false;
       back.hidden = true;
       destinations.forEach(item => { item.panel.hidden = true; });
       loungeView.dataset.loungeOpen = "hub";
+      if (updateUrl) history.pushState({ view: "community", lounge: "hub" }, "", "#community");
     }
 
-    function openLoungePanel(id) {
+    function openLoungePanel(id, updateUrl = false) {
       const item = destinations.find(destination => destination.id === id);
       if (!item) return;
       if (welcome) welcome.hidden = true;
@@ -482,7 +483,7 @@
       });
       back.hidden = false;
       loungeView.dataset.loungeOpen = id;
-      // Keep the visitor at their current reading position when switching Lounge panels.
+      if (updateUrl) history.pushState({ view: "community", lounge: id }, "", "#community/" + encodeURIComponent(id));
     }
     // Allow deep links such as a selected chatroom to reveal this panel
     // without simulating a tap on a hidden Lounge tile.
@@ -491,7 +492,7 @@
     // One delegated handler powers both the overview tiles and the Shared Spaces shortcuts.
     loungeView.addEventListener("click", event => {
       const button = event.target.closest("[data-lounge-open]");
-      if (button && loungeView.contains(button)) openLoungePanel(button.dataset.loungeOpen);
+      if (button && loungeView.contains(button)) openLoungePanel(button.dataset.loungeOpen, true);
     });
 
     showLoungeHub();
@@ -663,18 +664,50 @@
   });
 
   function activateFromHash() {
-  const route = location.hash.replace(/^#/, "");
-  const viewId = routeMap[route];
+    const rawRoute = location.hash.replace(/^#/, "");
+    const parts = rawRoute.split("/");
+    let route = parts[0];
+    let viewId = routeMap[route];
 
-  if (viewId) {
-    activate(viewId);
-    return;
+    // Support readable deep links for Lounge destinations, e.g. #community/public.
+    if (!viewId && route === "community") viewId = "community";
+    if (viewId) {
+      activate(viewId);
+      if (viewId === "community" && parts[1] && window.__btOpenLoungePanel) {
+        const loungeId = decodeURIComponent(parts[1]);
+        if (loungeId === "hub") {
+          const back = loungeView?.querySelector(".lounge-back-button");
+          back?.click();
+        } else {
+          window.__btOpenLoungePanel(loungeId, false);
+        }
+      }
+      return;
+    }
+
+    if (!document.querySelector(".app-view.active")) activate("home");
   }
 
-  if (!document.querySelector(".app-view.active")) {
-    activate("home");
-  }
-}
+  // Remember the exact reading position for reloads in the current tab/PWA window.
+  const scrollKey = "bt:last-scroll:" + location.pathname + location.hash;
+  try { history.scrollRestoration = "manual"; } catch (_) {}
+  window.addEventListener("pagehide", () => {
+    try {
+      sessionStorage.setItem(
+        "bt:last-scroll:" + location.pathname + location.hash,
+        String(window.scrollY || window.pageYOffset || 0)
+      );
+    } catch (_) {}
+  });
+  window.addEventListener("pageshow", () => {
+    let saved = null;
+    try { saved = sessionStorage.getItem(scrollKey); } catch (_) {}
+    if (saved !== null && Number.isFinite(Number(saved))) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.scrollTo(0, Number(saved));
+      }));
+    }
+  });
 
   window.addEventListener("popstate", activateFromHash);
   window.addEventListener("hashchange", activateFromHash);
