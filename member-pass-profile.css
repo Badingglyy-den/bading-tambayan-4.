@@ -226,3 +226,80 @@
 .member-pass-template--archive{background:radial-gradient(ellipse at 8% 0%,#80caff4a,transparent 34%),radial-gradient(ellipse at 100% 100%,#8bcaff22,transparent 38%),linear-gradient(135deg,#142b4a,#27466b 48%,#10182e)!important}
 @media(max-width:520px){.member-pass-card .profile-hero-top{grid-template-columns:92px minmax(0,1fr)!important;gap:13px!important;padding:19px 6px 16px!important}.member-pass-card .profile-hero-avatar-wrap{width:92px!important;height:92px!important;border-radius:23px!important;padding:5px!important}.member-pass-card .profile-hero-avatar{border-radius:16px!important}.member-pass-card .profile-hero-identity .eyebrow{font-size:8px!important;letter-spacing:1px!important}.member-pass-card .profile-hero-identity h1{font-size:23px!important}.member-pass-card .profile-hero-greeting{font-size:11px!important}.member-pass-card .profile-hero-stats b{font-size:21px!important}.member-pass-card .profile-hero-bottom{gap:10px!important;flex-wrap:wrap!important}.member-pass-card .profile-edit-btn{width:100%}}
 @media(max-width:360px){.member-pass-card .profile-hero-top{grid-template-columns:78px minmax(0,1fr)!important;gap:10px!important}.member-pass-card .profile-hero-avatar-wrap{width:78px!important;height:78px!important}.member-pass-card .profile-hero-identity h1{font-size:20px!important}.member-pass-topline{font-size:7px!important;letter-spacing:1px!important}}
+
+
+/* COSMIC MEMBER PASS — galaxy, planets, Milky Way and member highlights */
+.member-pass-card{
+  background:
+    radial-gradient(ellipse at 18% 12%,rgba(117,91,255,.32),transparent 30%),
+    radial-gradient(ellipse at 82% 78%,rgba(43,159,220,.22),transparent 34%),
+    radial-gradient(ellipse at 52% 48%,rgba(179,91,214,.15),transparent 43%),
+    linear-gradient(132deg,#090d2b 0%,#1c1646 43%,#090d22 100%)!important;
+  border-color:rgba(176,168,255,.78)!important;
+  box-shadow:0 22px 60px #05071999,inset 0 0 0 1px #d5d4ff22,inset 0 0 50px #7865ff16!important;
+}
+.member-pass-card:before{
+  inset:9px!important;border:1px solid #b9c7ff55!important;border-radius:18px!important;
+  background:
+    radial-gradient(circle at 12% 18%,#ffffffa8 0 1px,transparent 1.8px),
+    radial-gradient(circle at 76% 25%,#ffffff88 0 1px,transparent 2px),
+    radial-gradient(circle at 44% 72%,#d6caff88 0 1px,transparent 2px),
+    radial-gradient(circle at 91% 64%,#ffffff99 0 1px,transparent 2px),
+    radial-gradient(circle at 23% 87%,#ffffff77 0 1px,transparent 2px),
+    repeating-radial-gradient(ellipse at 80% 20%,transparent 0 28px,#b5b8ff12 29px 30px)!important;
+}
+.member-pass-card:after{content:"✦  ·  ✧  ·  ✦"!important;color:#e2d5ff88!important;text-shadow:0 0 14px #a9a2ff!important}
+.member-pass-heading .eyebrow,.member-pass-topline,.member-pass-footer{color:#d4d7ff!important}
+.member-pass-seal{background:radial-gradient(circle at 35% 30%,#f3e7ff,#9b84e5 36%,#312c75 72%)!important;border-color:#e3d8ff!important;color:#242052!important;box-shadow:0 0 0 5px #b7aaff20,0 0 28px #a49aff88!important}
+.member-pass-topline{border-color:#b8c6ff44!important;background:linear-gradient(90deg,#6c6ed51a,transparent,#6c6ed51a)!important}
+.member-pass-card .profile-hero-avatar-wrap{border-color:#c7caff!important;background:linear-gradient(145deg,#b7a5ff66,#53b8e833)!important;box-shadow:0 0 0 5px #a9a4ff16,0 0 32px #9287ff55!important}
+.member-pass-card .profile-hero-avatar{border-color:#e9e8ff!important;box-shadow:inset 0 0 18px #090d2b55!important}
+.member-pass-card .profile-hero-identity .eyebrow{border-color:#c2b8ff66!important;background:#aaa0ff1c!important;color:#e6e2ff!important}
+.member-pass-card .profile-hero-bio{border-color:#aaa8ff66!important;background:linear-gradient(110deg,#080d2bc9,#25235b99)!important}
+.member-pass-card .profile-hero-bio-label{border-color:#c2b8ff66!important;background:#a49aff20!important;color:#e6dfff!important}
+.member-pass-card .profile-hero-stats>span{border-color:#aaa8ff55!important;background:linear-gradient(145deg,#b1aaff1c,#ffffff05)!important}
+.member-pass-card .profile-hero-stats b{color:#f0e5ff!important;text-shadow:0 0 18px #9c94ff77!important}
+.member-pass-card .profile-edit-btn{background:linear-gradient(120deg,#746bd2,#4055a4)!important;border-color:#d4d1ff!important}
+.member-pass-divider:before,.member-pass-divider:after{background:linear-gradient(90deg,transparent,#b9b5ff99)!important}
+.member-pass-divider:after{background:linear-gradient(90deg,#b9b5ff99,transparent)!important}
+.member-pass-highlights{position:relative;z-index:1;margin:16px 4px 2px;padding:15px;border:1px solid #a9b5ff55;border-radius:17px;background:radial-gradient(ellipse at 100% 0%,#8d82ff22,transparent 48%),linear-gradient(135deg,#0a1036b8,#26204c88);box-shadow:inset 0 1px #ffffff12,0 8px 22px #05071944}
+.member-highlight-heading{display:flex;align-items:center;gap:9px;margin-bottom:12px;color:#e8dcff}
+.member-highlight-heading>span{display:grid;place-items:center;width:30px;height:30px;border:1px solid #d1c5ff66;border-radius:50%;background:#a69aff22;color:#f3dca9}
+.member-highlight-heading div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.member-highlight-heading small{color:#c6c5ff;font-size:8px;font-weight:900;letter-spacing:1.7px}
+.member-highlight-heading strong{color:#fff2ff;font-size:12px;font-weight:800}
+.member-highlight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.member-highlight-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;min-height:90px;padding:11px;border:1px solid #a8b2ff38;border-radius:13px;background:linear-gradient(145deg,#a6a5ff16,#ffffff05)}
+.member-highlight-icon{font-size:17px;filter:drop-shadow(0 0 8px #b6aaff66)}
+.member-highlight-tile small{color:#c6c5f5;font-size:7px;font-weight:900;letter-spacing:1.1px}
+.member-highlight-tile strong{color:#fff1ff;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.member-highlight-motto{background:linear-gradient(145deg,#b99bff20,#ffffff05)}
+.member-highlight-motto strong{font-style:italic;color:#ffe6c5}
+.member-journey-panel{border-color:#9da8ed55!important;background:radial-gradient(ellipse at 100% 0%,#8076ed26,transparent 45%),linear-gradient(145deg,#171a43f5,#0c112cf7)!important}
+.member-journey-panel:before{border-color:#c2c5ff33!important;box-shadow:0 0 0 14px #c2c5ff0a,0 0 0 30px #c2c5ff06!important}
+.member-journey-icon{border-color:#b7b9ff55!important;background:linear-gradient(145deg,#9c96ff35,#4ba9d21c)!important}
+.member-journey-heading .eyebrow{color:#c9c8ff!important}
+.member-journey-heading h2{color:#f4edff!important}
+.member-journey-copy{border-left-color:#9b9dff!important;background:linear-gradient(90deg,#8f8aff20,transparent 85%)!important}
+.passport-count{border-color:#a8adff55!important;background:linear-gradient(90deg,#8584ff22,#50b8d20b)!important}
+.passport-count strong,.journal-summary strong{color:#ffe4b7!important}
+.passport-stamp{border-color:#aeb4ff88!important;background:radial-gradient(circle at 50% 25%,#a39bff2d,transparent 70%),linear-gradient(145deg,#ffffff0c,#ffffff03)!important}
+.passport-stamp b{border-color:#b9c2ff99!important;background:#8e9aff20!important}
+.journal-summary>div{border-color:#aeb2ff44!important;background:linear-gradient(145deg,#9b9aff1d,#ffffff05)!important}
+.journal-footnote{border-color:#9c9bff38!important;border-left-color:#c5b0ff!important;background:linear-gradient(105deg,#a69aff18,#ffffff04)!important}
+.pass-template-studio{border-color:#a6a7ff55!important;background:radial-gradient(ellipse at 100% 0%,#8b84ff22,transparent 50%),#0b103322!important}
+.pass-template-choice{border-color:#a8aaff55!important;background:#11183b!important}
+.pass-template-choice.is-selected{border-color:#f0d5ff!important;box-shadow:0 0 0 2px #a9a0ff55,0 0 22px #a69aff44!important;background:#37316a!important}
+.pass-swatch-milkyway{background:radial-gradient(ellipse at 50% 40%,#d7c3ff,#6c68c8 30%,#151b50 72%)!important;color:#fff!important}
+.pass-swatch-nebula{background:radial-gradient(circle at 30% 30%,#ffb6e5,#a35bd1 38%,#20245e 80%)!important;color:#fff!important}
+.pass-swatch-solar{background:radial-gradient(circle at 50% 50%,#fff0a9,#df963f 34%,#57335f 76%)!important;color:#fff8dc!important}
+.pass-swatch-ocean{background:radial-gradient(circle at 35% 35%,#9ce9e8,#397fae 38%,#101c43 80%)!important;color:#e8ffff!important}
+.member-pass-template--milkyway{background:radial-gradient(ellipse at 20% 10%,#8e78ff55,transparent 35%),radial-gradient(ellipse at 80% 82%,#3f9cdb38,transparent 38%),linear-gradient(135deg,#0b1032,#282052 48%,#080d26)!important;border-color:#c0b8ff!important}
+.member-pass-template--nebula{background:radial-gradient(ellipse at 15% 15%,#ff8fce55,transparent 34%),radial-gradient(ellipse at 85% 72%,#6888ff55,transparent 40%),radial-gradient(ellipse at 50% 50%,#a45bcf33,transparent 50%),linear-gradient(135deg,#28113f,#4c205c 50%,#111b42)!important;border-color:#f0b8ed!important}
+.member-pass-template--solar{background:radial-gradient(circle at 86% 15%,#ffcf6b55 0 8%,transparent 9%),radial-gradient(ellipse at 10% 90%,#e78a4b44,transparent 36%),linear-gradient(135deg,#3a1e42,#694052 48%,#1b1836)!important;border-color:#f5d49a!important}
+.member-pass-template--ocean{background:radial-gradient(circle at 88% 16%,#9ce9e855 0 5%,transparent 6%),radial-gradient(ellipse at 12% 85%,#3eaddc44,transparent 36%),linear-gradient(135deg,#081d39,#164b67 48%,#0b1735)!important;border-color:#a8e8ee!important}
+.member-pass-template--nebula .member-pass-seal{background:radial-gradient(circle,#ffd7ef,#b86be0 40%,#44215e)!important}
+.member-pass-template--solar .member-pass-seal{background:radial-gradient(circle,#fff2b9,#d99a4c 45%,#63364e)!important;color:#59374b!important}
+.member-pass-template--ocean .member-pass-seal{background:radial-gradient(circle,#d1ffff,#4facc0 42%,#174365)!important;color:#12334a!important}
+@media(max-width:520px){.member-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.member-highlight-motto{grid-column:1/-1}.member-pass-highlights{padding:12px}.member-highlight-tile{min-height:82px;padding:9px}.member-highlight-tile strong{font-size:10px}}
+@media(max-width:360px){.member-highlight-grid{grid-template-columns:1fr}.member-highlight-motto{grid-column:auto}}
