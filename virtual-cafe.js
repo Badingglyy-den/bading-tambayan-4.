@@ -431,7 +431,7 @@
         appearance:playerAppearance,
         x:playerX,
         y:playerY,
-        action:isSeated ? "sit" : "walk",
+        action:isSeated ? "sit" : (isWalking ? "walk" : "idle"),
         emote:activeEmote,
         online_at:new Date().toISOString()
       });
@@ -539,7 +539,7 @@
   }
   const worldHint = $("vcWorldHint");
   const standButton = $("vcStandButton");
-  let playerX = 54, playerY = 82, isSeated = false, activeEmote = "", emoteTimer = null;
+  let playerX = 54, playerY = 82, isSeated = false, isWalking = false, walkTimer = null, activeEmote = "", emoteTimer = null;
   function movePlayer(x,y,action) {
     if (!player || !worldScene) return;
     playerX = Math.max(7,Math.min(93,x));
@@ -548,8 +548,10 @@
     player.style.setProperty("--player-x",playerX+"%");
     player.style.setProperty("--player-y",playerY+"%");
     player.classList.toggle("is-seated",isSeated);
-    player.classList.toggle("is-walking",!isSeated);
-    if (!isSeated) window.setTimeout(() => player && player.classList.remove("is-walking"),420);
+    isWalking=!isSeated;
+    player.classList.toggle("is-walking",isWalking);
+    if (walkTimer) window.clearTimeout(walkTimer);
+    if (isWalking) walkTimer=window.setTimeout(() => { isWalking=false; if(player) player.classList.remove("is-walking"); publishPlayerState(); },460);
     if (standButton) standButton.hidden = !isSeated;
     publishPlayerState();
     if (worldHint) worldHint.textContent = isSeated ? "You're settled in. Enjoy the company. 💜" : (action || "You're exploring the café. Tap somewhere else to keep walking.");
