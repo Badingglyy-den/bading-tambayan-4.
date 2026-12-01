@@ -391,3 +391,25 @@ html body[data-theme="matcha"] section.section-heading#hangout > div > h2{
   filter:none!important;
   mix-blend-mode:normal!important;
 }
+
+
+/* MYSTERY MAILBOX — keep ink dark on the warm paper letter.
+   The global theme contrast rules must not turn this light card's text white. */
+html body[data-theme] #home .mystery-mailbox .mailbox-letter,
+html body[data-theme] #home .mystery-mailbox .mailbox-letter :is(h1,h2,h3,h4,h5,h6,p,small,span,strong,b,li,label){
+  color:#403346!important;
+  -webkit-text-fill-color:#403346!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body[data-theme] #home .mystery-mailbox .mailbox-letter-top,
+html body[data-theme] #home .mystery-mailbox .mailbox-letter-from small,
+html body[data-theme] #home .mystery-mailbox .mailbox-reply-area>p:first-child,
+html body[data-theme] #home .mystery-mailbox .mailbox-archive-heading{
+  color:#765f6a!important;
+  -webkit-text-fill-color:#765f6a!important;
+}
+html body[data-theme] #home .mystery-mailbox .mailbox-letter-message{
+  color:#594b58!important;
+  -webkit-text-fill-color:#594b58!important;
+}
