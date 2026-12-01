@@ -603,3 +603,99 @@
 .vc-level-track{height:7px;margin:8px 0 5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.vc-level-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a77cc4,#f1c58c);transition:width .35s ease}
 .vc-level-card small{font-size:.67rem;opacity:.7}
 @media(max-width:560px){.vc-view-controls{right:7px;top:7px;gap:3px;padding:4px}.vc-view-controls button{width:31px;height:31px}}
+
+
+/* VIRTUAL CAFÉ REMASTER — richer world presentation and expressive visitors */
+.vc-cafe-scene.vc-world-scene{
+  position:relative!important;
+  width:100%;
+  aspect-ratio:16/10;
+  min-height:clamp(300px,52vw,620px)!important;
+  max-height:720px;
+  margin:0 0 18px;
+  border:1px solid rgba(244,211,174,.22)!important;
+  border-radius:22px!important;
+  overflow:hidden!important;
+  background:#21192f!important;
+  box-shadow:0 22px 55px rgba(9,6,20,.34),inset 0 1px rgba(255,255,255,.12)!important;
+}
+.vc-world-canvas{
+  background:#21192f url("./virtual-cafe-world.svg?v=2") center center/100% 100% no-repeat!important;
+  will-change:transform;
+}
+.vc-world-canvas:after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(17,12,31,.04),transparent 48%,rgba(14,9,24,.13));
+}
+.vc-world-canvas .vc-player,.vc-world-canvas .vc-remote-players{z-index:4}
+.vc-world-canvas .vc-world-atmosphere{z-index:5;pointer-events:none}
+.vc-world-canvas .vc-world-hitbox{z-index:6}
+.vc-world-canvas .vc-world-hint{z-index:8}
+.vc-world-canvas .vc-photo-credit{z-index:7}
+.vc-player{
+  width:54px;height:92px;
+  filter:drop-shadow(0 7px 5px rgba(14,8,22,.35));
+  transition:left .32s cubic-bezier(.2,.75,.25,1),top .32s cubic-bezier(.2,.75,.25,1);
+}
+.vc-player-body{width:48px;height:76px;transform-origin:50% 88%}
+.vc-player-body svg{overflow:visible;filter:drop-shadow(0 2px 1px rgba(20,10,28,.18))}
+.vc-player.is-walking .vc-player-body{animation:vcAvatarWalk .22s ease-in-out 2 alternate}
+.vc-player.is-seated .vc-player-body{transform:rotate(72deg) translate(4px,5px) scale(.9)}
+.vc-player-name{font-size:9px;letter-spacing:.08em}
+.vc-remote-player{
+  width:56px;height:84px;
+  filter:drop-shadow(0 6px 5px rgba(14,8,22,.34));
+  transition:left .32s cubic-bezier(.2,.75,.25,1),top .32s cubic-bezier(.2,.75,.25,1);
+}
+.vc-remote-character{width:46px;height:72px;bottom:5px}
+.vc-remote-character svg{overflow:visible}
+.vc-remote-player.is-walking .vc-remote-character{animation:vcAvatarWalk .22s ease-in-out 2 alternate}
+.vc-remote-player.is-seated .vc-remote-character{height:48px}
+.vc-remote-name{
+  bottom:-5px;max-width:120px;padding:3px 8px;
+  border:1px solid rgba(255,231,205,.24);
+  background:rgba(27,19,39,.91);box-shadow:0 3px 9px rgba(0,0,0,.2);
+  font-size:10px;
+}
+.vc-emote-bubble{
+  position:absolute;z-index:9;left:50%;top:-18px;
+  min-width:30px;height:30px;padding:2px 7px;
+  display:grid;place-items:center;
+  transform:translateX(-50%);
+  border:1px solid rgba(255,255,255,.75);border-radius:14px 14px 14px 4px;
+  background:#fff8ef;color:#38263e;font-size:19px;line-height:1;
+  box-shadow:0 5px 16px rgba(12,8,22,.25);
+  animation:vcEmotePop .24s cubic-bezier(.2,1.5,.4,1);
+}
+.vc-emote-dock{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:0 0 16px;padding:10px 13px;
+  border:1px solid rgba(224,190,165,.18);border-radius:15px;
+  background:linear-gradient(110deg,rgba(43,31,55,.82),rgba(79,52,67,.56));
+}
+.vc-emote-dock span{margin-right:auto;color:#f1d9c7;font-size:.76rem;font-weight:800}
+.vc-emote-dock button{
+  display:grid;place-items:center;width:38px;height:38px;
+  border:1px solid rgba(255,231,205,.2);border-radius:12px;
+  background:rgba(255,255,255,.07);font-size:19px;cursor:pointer;
+  transition:transform .16s ease,background .16s ease;
+}
+.vc-emote-dock button:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
+.vc-emote-dock button:active{transform:scale(.92)}
+.vc-view-controls{z-index:15}
+.vc-view-controls button{background:rgba(31,22,43,.88);border-color:rgba(255,225,193,.22)}
+@keyframes vcAvatarWalk{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
+@keyframes vcEmotePop{from{opacity:0;transform:translate(-50%,8px) scale(.55)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(max-width:700px){
+  .vc-cafe-scene.vc-world-scene{aspect-ratio:4/3;min-height:0!important;max-height:none;border-radius:16px!important}
+  .vc-world-canvas{background-size:100% 100%!important}
+  .vc-player{width:43px;height:76px}
+  .vc-player-body{width:39px;height:63px}
+  .vc-remote-player{width:46px;height:72px}
+  .vc-remote-character{width:38px;height:60px}
+  .vc-emote-dock{gap:6px;padding:9px}
+  .vc-emote-dock button{width:35px;height:35px}
+}
+@media(prefers-reduced-motion:reduce){
+  .vc-player.is-walking .vc-player-body,.vc-remote-player.is-walking .vc-remote-character,.vc-emote-bubble{animation:none!important}
+}
