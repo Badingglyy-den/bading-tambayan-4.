@@ -4,168 +4,155 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100b20">
-<meta name="description" content="Get to know Bading Tambayan — games, worlds, community, live chatrooms and private messages.">
-<title>What's Bading Tambayan? ✦</title>
+<meta name="description" content="Discover Bading Tambayan: your main profile, separate community and chatroom identities, live chat, private messages, games and worlds.">
+<title>Inside Bading Tambayan ✦</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#100b20;--ink:#fff9ff;--muted:#c8bbd8;--pink:#ff9bc9;--violet:#b99aff;--line:#ffffff20}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}
-body{min-height:100svh;background:radial-gradient(ellipse at 8% 5%,#70439b50,transparent 35%),radial-gradient(ellipse at 95% 90%,#b83e8240,transparent 36%),var(--bg)}
-.page{min-height:100svh;max-width:1500px;margin:auto;padding:clamp(12px,2vh,22px) clamp(14px,3.2vw,48px);display:grid;grid-template-rows:auto 1fr auto;gap:12px}
-.top,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:900;letter-spacing:.05em}
-.brand-mark{width:32px;height:32px;display:grid;place-items:center;border:1px solid #e4c6ff55;border-radius:11px;background:linear-gradient(145deg,#bd8aff40,#ff9bc930);font-size:19px}
-.top-note{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#d8c6e8}
-main{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(15px,2vw,28px);align-items:center;min-height:0}
-.left,.right{min-width:0}
-.eyebrow,.kicker{color:#f6b5db;font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
-.eyebrow{display:inline-flex;border:1px solid #ff9bc938;background:#ff9bc915;border-radius:99px;padding:6px 10px}
-h1{font-family:Manrope,sans-serif;font-size:clamp(34px,4.1vw,59px);line-height:.98;letter-spacing:-.06em;margin:12px 0}
-h1 span{background:linear-gradient(100deg,#ffc1dc,#c6a7ff 58%,#9ad9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:clamp(11px,1.05vw,14px);line-height:1.55;color:var(--muted);margin:0 0 13px;max-width:610px}
+:root{color-scheme:dark;--bg:#100b20;--ink:#fff9ff;--muted:#c9bdd8;--pink:#ffacd1;--violet:#c4a4ff;--line:#ffffff20}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0}
+body{overflow:hidden;background:radial-gradient(ellipse at 8% 5%,#7545a34d,transparent 35%),radial-gradient(ellipse at 95% 90%,#bd438440,transparent 34%),var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}
+.page{height:100svh;max-width:1440px;margin:auto;padding:clamp(10px,2vh,20px) clamp(14px,4vw,58px);display:grid;grid-template-rows:auto 1fr auto;gap:clamp(8px,1.5vh,15px);position:relative;isolation:isolate}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.04em;font-size:13px}
+.mark{width:31px;height:31px;border:1px solid #e4c6ff55;border-radius:11px;background:linear-gradient(145deg,#bd8aff40,#ff9bc930);display:grid;place-items:center;font-size:18px}
+.topnote{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#d8c6e8}
+main{min-height:0;display:grid;grid-template-columns:minmax(280px,.88fr) minmax(420px,1.12fr);gap:clamp(14px,2.5vw,34px);align-items:stretch}
+.intro{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.eyebrow{align-self:flex-start;border:1px solid #ff9bc938;background:#ff9bc915;color:#ffc0df;border-radius:99px;padding:6px 10px;font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+h1{font:800 clamp(34px,4.2vw,60px)/.98 Manrope,sans-serif;letter-spacing:-.06em;margin:13px 0 10px}
+h1 span{background:linear-gradient(100deg,#ffc1dc,#c6a7ff 60%,#9ad9ff);background-clip:text;color:transparent}
+.lead{margin:0;color:var(--muted);font-size:clamp(11px,1.05vw,14px);line-height:1.55;max-width:570px}
 .lead strong{color:white}
-.section-title{font-size:12px;font-weight:900;margin:12px 0 8px}
+.section-label{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#d9c6ed;font-weight:800;margin:16px 0 8px}
 .identities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.identity{min-width:0;padding:9px 8px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#ffffff10,#ffffff05)}
-.identity .ico{font-size:19px}
-.identity b{display:block;font-size:10px;margin:4px 0 3px}
-.identity p{font-size:9px;line-height:1.35;color:#c9bdd8;margin:0}
-.identity.main-id{border-color:#d9a6ff66;background:linear-gradient(145deg,#b98aff20,#ffffff05)}
-.note{font-size:9px;line-height:1.4;color:#bfaed1;margin:7px 1px 0}
-.note strong{color:#f4d8ff}
-.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
-.feature{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid #ffffff18;border-radius:11px;background:#ffffff08}
-.feature span{font-size:17px}.feature b{font-size:10px}.feature small{display:block;color:#c9bdd8;font-size:8px;line-height:1.3;margin-top:2px}
-.right{display:grid;gap:10px}
-.showcase{border:1px solid #ffffff22;border-radius:18px;padding:12px;background:linear-gradient(145deg,#ffffff10,#ffffff05);box-shadow:0 12px 32px #05020c30;min-width:0}
-.showcase-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.showcase-title{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900}
-.pill{font-size:8px;font-weight:900;letter-spacing:.08em;padding:4px 7px;border-radius:99px;background:#a77bff24;color:#d9c4ff;border:1px solid #b99aff45;white-space:nowrap}
-.dm-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:8px}
-.inbox{border:1px solid #ffffff16;border-radius:11px;padding:8px;background:#0d0918}
-.inbox-label{font-size:8px;color:#ad9cbe;text-transform:uppercase;letter-spacing:.12em;margin-bottom:7px}
-.person{display:flex;align-items:center;gap:6px;padding:6px 4px;border-radius:8px;font-size:9px}
-.person.active{background:#b98aff24}
-.avatar{width:22px;height:22px;flex:0 0 22px;border-radius:8px;display:grid;place-items:center;background:#a77bff35;font-size:12px}
-.person small{display:block;color:#bbaecc;font-size:8px;margin-top:2px}
-.chat-preview{background:#130e20;border:1px solid #ffffff16;border-radius:11px;padding:8px;min-width:0}
-.chat-top{display:flex;align-items:center;gap:6px;border-bottom:1px solid #ffffff15;padding-bottom:6px;margin-bottom:7px}
-.chat-top b{font-size:9px}.chat-top small{display:block;color:#a99bb9;font-size:7px}
-.bubble{max-width:86%;padding:6px 8px;border-radius:10px;font-size:8px;line-height:1.35;margin:5px 0;background:#ffffff12;color:#f5eefa}
-.bubble.mine{margin-left:auto;background:linear-gradient(110deg,#815bb5,#b65f9a);color:white}
-.dm-foot{font-size:8px;color:#c9bdd8;margin-top:6px;text-align:center}
-.room-top{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0f0b1b;border:1px solid #ffffff16;border-radius:10px;padding:8px;margin-bottom:7px}
-.room-name{font-size:10px;font-weight:900}.room-name small{display:block;color:#bcaed0;font-size:8px;font-weight:500;margin-top:2px}
-.online{color:#9be7bd;font-size:8px;font-weight:800}
-.room-body{display:grid;grid-template-columns:1fr auto;gap:8px}
-.room-chat{background:#130e20;border:1px solid #ffffff16;border-radius:10px;padding:8px;min-width:0}
-.room-line{font-size:8px;line-height:1.4;color:#e9dff3;margin:4px 0}
-.room-line b{color:#d6baff}
-.members{min-width:72px;border:1px solid #ffffff16;border-radius:10px;padding:7px;background:#0f0b1b}
-.members small{display:block;color:#bcaed0;font-size:8px;margin-bottom:5px}
-.member-chip{font-size:8px;color:#e8dff3;margin:5px 0}
-.compose{border:1px solid #ffffff22;border-radius:8px;padding:6px 8px;color:#9889a9;font-size:8px;margin-top:7px}
-.room-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
-.room-actions span{font-size:8px;padding:5px 7px;border:1px solid #b99aff55;border-radius:8px;color:#e5d4ff;background:#b99aff13}
-.privacy-note{font-size:8px;color:#c9bdd8;line-height:1.35;margin:7px 1px 0}
-.cta-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px}
-.cta{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px;text-decoration:none;color:#24132f;font-weight:900;font-size:11px;background:linear-gradient(105deg,#ffadd1,#c5a4ff);box-shadow:0 8px 25px #d28bdb35}
-.cta-note{font-size:9px;color:#c9bdd8}
-footer{border-top:1px solid #ffffff18;padding-top:9px;color:#a99bb9;font-size:9px}
-footer .made{color:#d6c5e5}
+.identity{min-width:0;border:1px solid var(--line);border-radius:13px;padding:9px 8px;background:linear-gradient(145deg,#ffffff10,#ffffff05)}
+.identity .ico{font-size:18px;display:block;margin-bottom:5px}
+.identity b{display:block;font-size:clamp(9px,.9vw,12px);line-height:1.2;margin-bottom:4px}
+.identity p{margin:0;color:#c8bad8;font-size:clamp(8px,.75vw,10px);line-height:1.35}
+.identity.mainid{border-color:#f5a9d955;background:linear-gradient(145deg,#ff9bc91b,#ffffff06)}
+.hint{font-size:9px;color:#b9a9cb;line-height:1.4;margin:8px 0 0}
+.hint strong{color:#f7d9ed}
+.right{display:grid;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.demo{min-height:0;border:1px solid #ffffff24;border-radius:18px;background:linear-gradient(145deg,#211633eF,#171126f2);box-shadow:0 14px 40px #05020c38;overflow:hidden;display:flex;flex-direction:column}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid #ffffff16;background:#ffffff07}
+.demo-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800}
+.demo-title .symbol{width:25px;height:25px;border-radius:8px;background:#ffffff12;display:grid;place-items:center;font-size:14px}
+.pill{font-size:8px;border-radius:99px;padding:4px 7px;color:#b8f4d3;background:#69dba51b;border:1px solid #69dba52e;white-space:nowrap}
+.room-body{padding:9px 11px;display:grid;grid-template-columns:1fr auto;gap:8px;min-height:0;flex:1}
+.chat-feed{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.msg{font-size:9px;line-height:1.35;color:#e8def1}
+.msg b{color:#ffc2df;font-size:9px}
+.msg .bubble{display:inline-block;margin-top:2px;padding:5px 7px;border-radius:9px;background:#ffffff0d;color:#ded2e9}
+.msg.mine{text-align:right}.msg.mine b{color:#cdb7ff}.msg.mine .bubble{background:#9b77d52b}
+.room-side{border-left:1px solid #ffffff16;padding-left:9px;display:flex;flex-direction:column;justify-content:center;gap:6px;color:#c9bad9;font-size:8px;white-space:nowrap}
+.room-side strong{color:#fff;font-size:8px}
+.room-input{margin:0 10px 9px;padding:6px 9px;border-radius:9px;border:1px solid #ffffff19;background:#ffffff08;color:#9f91b0;font-size:8px}
+.dm-body{padding:9px 11px;display:grid;grid-template-columns:minmax(92px,.72fr) 1.28fr;gap:9px;min-height:0;flex:1}
+.inbox{border-right:1px solid #ffffff16;padding-right:8px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.inbox-label{font-size:8px;color:#b7a7c9;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.person{display:flex;align-items:center;gap:5px;font-size:8px;color:#e9def3;min-width:0}
+.avatar{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e99bc7,#8562bd);font-size:11px;flex:none}
+.person small{display:block;color:#a99ab9;font-size:7px}
+.thread{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.thread-top{font-size:8px;color:#f4d6eb;font-weight:800}
+.dm-bubble{font-size:8px;line-height:1.35;padding:6px 8px;border-radius:10px;background:#ffffff10;color:#e8ddec;max-width:92%;align-self:flex-start}
+.dm-bubble.sent{align-self:flex-end;background:#8f6acb3d;color:#f8eaff}
+.dm-compose{font-size:8px;color:#9f91b0;border:1px solid #ffffff19;border-radius:8px;padding:5px 7px;margin-top:1px}
+.caption{font-size:8px;color:#b8a8c9;padding:0 11px 8px}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #ffffff18;padding-top:8px}
+.bottom-note{font-size:9px;color:#c8b9d7}
+.cta{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#24132f;font-weight:900;font-size:10px;padding:9px 13px;border-radius:10px;background:linear-gradient(105deg,#ffadd1,#c5a4ff);white-space:nowrap}
 @media(max-width:760px){
- .page{gap:9px;padding:10px 12px 9px}
- main{grid-template-columns:1fr;gap:9px;align-content:start}
- .top-note{font-size:8px;letter-spacing:.08em}
- h1{font-size:clamp(31px,8vw,43px);margin:8px 0}
- .lead{font-size:10px;line-height:1.4;margin-bottom:8px}
- .section-title{font-size:10px;margin:8px 0 6px}
- .identity{padding:7px 6px}.identity .ico{font-size:16px}.identity b{font-size:9px}.identity p{font-size:8px}
- .note{font-size:8px;margin-top:5px}
- .features{margin-top:8px;gap:6px}.feature{padding:6px 7px}.feature span{font-size:15px}.feature b{font-size:9px}.feature small{font-size:7px}
- .right{grid-template-columns:1fr 1fr;gap:7px;align-items:stretch}
- .showcase{padding:8px;border-radius:13px}
- .showcase-head{margin-bottom:6px;align-items:flex-start}
- .showcase-title{font-size:10px}.pill{font-size:7px;padding:3px 5px}
- .dm-layout{grid-template-columns:1fr;gap:5px}
+ .page{padding:9px 12px 8px;gap:7px}
+ header .brand{font-size:11px}.mark{width:27px;height:27px}.topnote{font-size:8px;letter-spacing:.08em}
+ main{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:8px}
+ .intro{justify-content:flex-start}
+ h1{font-size:clamp(29px,8vw,43px);margin:8px 0 6px}
+ .lead{font-size:10px;line-height:1.38;max-width:650px}
+ .section-label{margin:9px 0 5px;font-size:8px}
+ .identities{gap:5px}
+ .identity{padding:7px 6px;border-radius:10px}
+ .identity .ico{font-size:15px;margin-bottom:3px}
+ .identity b{font-size:9px;margin-bottom:2px}
+ .identity p{font-size:8px;line-height:1.25}
+ .hint{font-size:7px;margin-top:4px}
+ .right{grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:7px}
+ .demo{border-radius:13px}
+ .demo-head{padding:7px 8px}.demo-title{font-size:9px;gap:5px}.demo-title .symbol{width:21px;height:21px;font-size:12px}
+ .pill{font-size:7px;padding:3px 5px}
+ .room-body{padding:7px 7px;grid-template-columns:1fr;gap:5px}
+ .chat-feed{gap:6px}.msg,.msg b{font-size:8px}.msg .bubble{padding:4px 5px}
+ .room-side{display:none}
+ .room-input{margin:0 7px 7px;font-size:7px;padding:5px 6px}
+ .dm-body{padding:7px 7px;grid-template-columns:1fr;gap:5px}
  .inbox{display:none}
- .chat-preview{padding:6px}
- .chat-top{padding-bottom:5px;margin-bottom:5px}
- .bubble{font-size:7px;padding:5px 6px;margin:4px 0}
- .dm-foot{font-size:7px}
- .room-top{padding:6px;margin-bottom:5px}.room-name{font-size:9px}.room-name small{font-size:7px}
- .room-body{grid-template-columns:1fr}
- .members{display:none}
- .room-chat{padding:6px}.room-line{font-size:7px;margin:3px 0}
- .compose{font-size:7px;padding:5px}
- .room-actions{gap:4px}.room-actions span{font-size:7px;padding:4px 5px}
- .privacy-note{font-size:7px;margin-top:5px}
- .cta-row{margin-top:8px}.cta{padding:9px 12px;font-size:10px}.cta-note{font-size:8px}
- footer{font-size:8px;padding-top:7px}
+ .thread{gap:7px}.thread-top{font-size:8px}.dm-bubble{font-size:8px;padding:6px}
+ .dm-compose{font-size:7px;padding:5px}
+ .caption{font-size:7px;padding:0 7px 7px;line-height:1.3}
+ .bottom{padding-top:6px}.bottom-note{font-size:8px}.cta{font-size:9px;padding:8px 10px}
 }
-@media(max-width:390px){
- .right{gap:5px}.showcase{padding:7px}.showcase-title{font-size:9px}
- .identity p{font-size:7px}.feature small{font-size:6.5px}
- h1{font-size:31px}
+@media(max-width:370px){
+ .page{padding-left:9px;padding-right:9px}
+ h1{font-size:28px}.lead{font-size:9px}
+ .identity{padding:6px 5px}.identity b{font-size:8px}.identity p{font-size:7px}
+ .demo-title{font-size:8px}.msg,.msg b,.dm-bubble{font-size:7px}
 }
-@media(max-height:720px) and (max-width:760px){
- .page{padding-top:7px;padding-bottom:6px;gap:6px}
- main{gap:6px}
- h1{font-size:30px;margin:6px 0}
- .lead{font-size:9px;line-height:1.32}
- .identity{padding:5px}.identity p{font-size:7px}
- .features{margin-top:6px}
- .showcase{padding:6px}
- .cta-row{margin-top:6px}
+@media(max-height:650px) and (max-width:760px){
+ .page{gap:5px;padding-top:6px;padding-bottom:5px}
+ h1{font-size:27px;margin:5px 0}
+ .lead{font-size:9px;line-height:1.3}
+ .section-label{margin:6px 0 4px}
+ .identity{padding:5px}.identity .ico{font-size:13px}.identity p{font-size:7px}
+ .hint{display:none}
+ .right{min-height:0}
+ .caption{font-size:6px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="page">
-<header class="top"><div class="brand"><span class="brand-mark">✦</span><span>BADING TAMBAYAN</span></div><div class="top-note">a little corner of the internet ♡</div></header>
+<header><div class="brand"><span class="mark">✦</span><span>BADING TAMBAYAN</span></div><div class="topnote">your space • your pace • your people ♡</div></header>
 <main>
-<section class="left">
-<div class="eyebrow">♡ more than just a website</div>
-<h1>So, what's the <span>Tambayan</span>?</h1>
-<p class="lead">Your little online hangout to <strong>play, explore, create, and connect</strong>. Discover themed worlds and games, meet other tambays, join live conversations, and send private messages. Here's how your space works.</p>
-<div class="section-title">One login, three ways to show up ✨</div>
-<div class="identities">
-<article class="identity main-id"><div class="ico">🏡</div><b>Main account</b><p>Your Bading Tambayan login and main profile. Your name and photo appear on your site profile and private messages.</p></article>
-<article class="identity"><div class="ico">🪩</div><b>Online profile</b><p>Choose a separate nickname and avatar for Online Tambayan chatrooms.</p></article>
-<article class="identity"><div class="ico">🌷</div><b>Community profile</b><p>Set a community name and avatar when you join Public Tambayan.</p></article>
-</div>
-<p class="note"><strong>Good to know:</strong> These are separate profile identities for different spaces — not three separate sign-ins. Use your main Bading Tambayan account to log in.</p>
-<div class="features">
-<div class="feature"><span>🎮</span><div><b>Play & collect</b><small>Mini-games, challenges and rewards.</small></div></div>
-<div class="feature"><span>🌌</span><div><b>Explore worlds</b><small>Discover places, stories and secrets.</small></div></div>
-<div class="feature"><span>🌟</span><div><b>Public Tambayan</b><small>Join posts, comments and reactions.</small></div></div>
-<div class="feature"><span>🪄</span><div><b>Make it yours</b><small>Build your profile and personal spaces.</small></div></div>
-</div>
-<div class="cta-row"><a class="cta" href="./index.html">Okay, let's explore ↗</a><span class="cta-note">Come as you are. Stay a little. 💗</span></div>
+<section class="intro">
+ <div class="eyebrow">♡ more than just a website</div>
+ <h1>One tambayan.<br><span>Different ways</span> to belong.</h1>
+ <p class="lead">Bading Tambayan is an online hangout to <strong>play, explore, create and connect</strong>. Sign in with one account, then enjoy different spaces — each with its own profile identity and purpose.</p>
+ <div class="section-label">Three profile identities · one login</div>
+ <div class="identities">
+  <article class="identity mainid"><span class="ico">🏡</span><b>Main profile</b><p>Your overall BT identity. This is the name and photo people see in Private Messages.</p></article>
+  <article class="identity"><span class="ico">💬</span><b>Chatroom profile</b><p>Your separate nickname and avatar for the live Online Tambayan room.</p></article>
+  <article class="identity"><span class="ico">🌷</span><b>Community profile</b><p>Your identity for community spaces and interactions.</p></article>
+ </div>
+ <p class="hint"><strong>Good to know:</strong> These profiles serve different spaces. Changing one doesn't automatically change the others.</p>
 </section>
-<section class="right" aria-label="How private messages and chatrooms work">
-<article class="showcase">
-<div class="showcase-head"><div class="showcase-title">💌 Private Messages</div><span class="pill">ONE-TO-ONE</span></div>
-<div class="dm-layout">
-<div class="inbox"><div class="inbox-label">Your inbox</div><div class="person active"><span class="avatar">🌸</span><span>Mika<small>See you in the room!</small></span></div><div class="person"><span class="avatar">🦋</span><span>Alex<small>Sent a photo</small></span></div><div class="person"><span class="avatar">🐻</span><span>Sam<small>Are you online?</small></span></div></div>
-<div class="chat-preview"><div class="chat-top"><span class="avatar">🌸</span><div><b>Mika</b><small>Private conversation</small></div></div><div class="bubble">Hiii! Have you tried the new world? ✨</div><div class="bubble mine">Not yet! Let's explore later 💗</div><div class="bubble">Yesss, message me when you're ready!</div><div class="dm-foot">🔒 Just you and the person you're chatting with</div></div>
-</div>
-<p class="privacy-note">Open your Inbox, choose a member, and chat privately. Your inbox and conversation use your <strong>main Bading Tambayan profile</strong> — not your chatroom nickname.</p>
-</article>
-<article class="showcase">
-<div class="showcase-head"><div class="showcase-title">🪩 Online Tambayan</div><span class="pill">LIVE CHATROOMS</span></div>
-<div class="room-top"><div class="room-name">🌙 After Hours Lounge<small>Room chat · your online profile</small></div><span class="online">● LIVE</span></div>
-<div class="room-body"><div class="room-chat"><div class="room-line"><b>mika.exe</b> &nbsp; hii everyone! 👋</div><div class="room-line"><b>cloudy</b> &nbsp; anyone playing tonight?</div><div class="room-line"><b>you</b> &nbsp; count me in ✨</div><div class="compose">Write a message…　➤</div></div><div class="members"><small>HERE NOW · 3</small><div class="member-chip">🌸 mika.exe</div><div class="member-chip">☁️ cloudy</div><div class="member-chip">💜 you</div></div></div>
-<div class="room-actions"><span>＋ Create a room</span><span>↗ Join a room</span><span>💬 Live messages</span></div>
-<p class="privacy-note">Set your own chatroom nickname and avatar, browse or create rooms, join conversations, and switch between your joined rooms. Your chatroom identity stays separate from your main profile.</p>
-</article>
+<section class="right" aria-label="Examples of chatroom and private messages">
+ <article class="demo">
+  <div class="demo-head"><div class="demo-title"><span class="symbol">🌐</span> Online Tambayan · Chatroom</div><span class="pill">● LIVE ROOM</span></div>
+  <div class="room-body">
+   <div class="chat-feed">
+    <div class="msg"><b>🌻 sunnybee</b><br><span class="bubble">hellooo, who's around? 👀</span></div>
+    <div class="msg"><b>🐸 matcha</b><br><span class="bubble">just chilling here haha</span></div>
+    <div class="msg mine"><b>✨ your chat profile</b><br><span class="bubble">hiii everyone! 💗</span></div>
+   </div>
+   <aside class="room-side"><strong>IN THE ROOM</strong><span>🟢 sunnybee</span><span>🟢 matcha</span><span>🟢 you</span></aside>
+  </div>
+  <div class="room-input">Say something to everyone in the room…</div>
+  <div class="caption">A shared live space: join the room, see who's around, and chat with people together.</div>
+ </article>
+ <article class="demo">
+  <div class="demo-head"><div class="demo-title"><span class="symbol">✉️</span> Private Messages</div><span class="pill" style="color:#d9c5ff;background:#b99aff18;border-color:#b99aff35">JUST BETWEEN YOU</span></div>
+  <div class="dm-body">
+   <div class="inbox"><div class="inbox-label">Your inbox</div><div class="person"><span class="avatar">🌷</span><span>lilac<small>see you later!</small></span></div><div class="person"><span class="avatar">🐱</span><span>mimi<small>sent a photo</small></span></div><div class="person"><span class="avatar">🦋</span><span>bluehour<small>hey hey</small></span></div></div>
+   <div class="thread"><div class="thread-top">🌷 lilac · private chat</div><div class="dm-bubble">hiii! wanna play a game later?</div><div class="dm-bubble sent">sure!! message me when you're ready 💗</div><div class="dm-compose">Write a private message…</div></div>
+  </div>
+  <div class="caption">Open a member's profile or your inbox to start a one-to-one conversation. Your main BT profile appears here.</div>
+ </article>
 </section>
 </main>
-<footer><span class="made">Made with a little chaos & a lot of love ♡</span><span>Bading Tambayan · The Tambayanverse</span></footer>
+<div class="bottom"><span class="bottom-note">🎮 Play games · 🌌 Explore worlds · 💞 Meet people · ✨ Make it yours</span><a class="cta" href="./index.html">Come on in ↗</a></div>
 </div>
 </body>
 </html>
