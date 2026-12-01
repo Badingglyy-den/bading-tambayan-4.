@@ -358,19 +358,20 @@
   let ambienceGain = null;
   let ambienceFilter = null;
   let ambienceRoomTone = null;
+  let ambienceRoomGain = null;
 
   async function stopAmbience() {
     if (ambienceGain && ambienceContext) {
       const now = ambienceContext.currentTime;
       ambienceGain.gain.cancelScheduledValues(now);
       ambienceGain.gain.setTargetAtTime(0,now,0.12);
-      if (ambienceRoomTone) ambienceRoomTone.gain.setTargetAtTime(0,now,0.1);
+      if (ambienceRoomGain) ambienceRoomGain.gain.setTargetAtTime(0,now,0.1);
       await new Promise(resolve => window.setTimeout(resolve,420));
     }
     try { if (ambienceSource) ambienceSource.stop(); } catch (_) {}
     try { if (ambienceRoomTone) ambienceRoomTone.stop(); } catch (_) {}
     if (ambienceContext) await ambienceContext.close().catch(() => {});
-    ambienceContext = ambienceSource = ambienceGain = ambienceFilter = ambienceRoomTone = null;
+    ambienceContext = ambienceSource = ambienceGain = ambienceFilter = ambienceRoomTone = ambienceRoomGain = null;
   }
 
   async function startAmbience() {
@@ -401,14 +402,13 @@
     ambienceGain.gain.setTargetAtTime(0.22,ambienceContext.currentTime,1.1);
 
     ambienceRoomTone = ambienceContext.createOscillator();
-    const roomGain = ambienceContext.createGain();
-    roomGain.gain.value = 0;
+    ambienceRoomGain = ambienceContext.createGain();
+    ambienceRoomGain.gain.value = 0;
     ambienceRoomTone.type = "sine";
     ambienceRoomTone.frequency.value = 92;
-    ambienceRoomTone.connect(roomGain).connect(ambienceContext.destination);
+    ambienceRoomTone.connect(ambienceRoomGain).connect(ambienceContext.destination);
     ambienceRoomTone.start();
-    roomGain.gain.setTargetAtTime(0.008,ambienceContext.currentTime,1.4);
-    ambienceRoomTone._gain = roomGain;
+    ambienceRoomGain.gain.setTargetAtTime(0.008,ambienceContext.currentTime,1.4);
   }
 
   if (soundToggle) soundToggle.addEventListener("click",async () => {
