@@ -1193,7 +1193,8 @@
       const { error } = await client.from("community_comments").insert(payload);
 
       if (error) throw error;
-      if(!isReply)window.btPushActivityNotification?.("community_comment", "community_post", postId);
+      if(isReply)window.btPushActivityNotification?.("community_reply", "community_post", postId);
+      else window.btPushActivityNotification?.("community_comment", "community_post", postId);
 
       status(isReply?"Reply added.":"Comment added.");
       await refreshAll();
