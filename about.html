@@ -110,6 +110,30 @@ h1 span{background:linear-gradient(100deg,#ffc1dc,#c6a7ff 60%,#9ad9ff);backgroun
  .caption{font-size:6px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Interactive one-screen feature showcase */
+.right{grid-template-rows:auto 1fr!important;gap:8px!important}
+.showcase-tabs{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.showcase-tab{appearance:none;border:1px solid #ffffff25;border-radius:99px;padding:7px 11px;background:#ffffff09;color:#d9cce7;font:700 9px "DM Sans",sans-serif;cursor:pointer}
+.showcase-tab.active{color:#26152f;background:linear-gradient(100deg,#ffadd1,#c5a4ff);border-color:transparent}
+.showcase-panel{min-height:0;height:100%}
+.showcase-panel[hidden]{display:none!important}
+#panel-connect{display:grid;grid-template-rows:1fr 1fr;gap:9px}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
+.feature-card{min-width:0;min-height:0;border:1px solid #ffffff22;border-radius:15px;padding:clamp(8px,1.4vw,15px);background:linear-gradient(145deg,#ffffff12,#ffffff05);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.feature-card>span{font-size:clamp(17px,2.2vw,27px);margin-bottom:5px}
+.feature-card b{font-size:clamp(9px,1vw,13px);line-height:1.2;color:#fff}
+.feature-card p{font-size:clamp(8px,.85vw,11px);line-height:1.4;color:#cbbdd9;margin:5px 0 0}
+@media(max-width:760px){
+ .showcase-tabs{gap:4px;justify-content:space-between}
+ .showcase-tab{padding:6px 8px;font-size:8px}
+ .feature-grid{gap:6px}
+ .feature-card{padding:7px;border-radius:11px}
+ .feature-card>span{font-size:17px;margin-bottom:2px}
+ .feature-card b{font-size:8px}
+ .feature-card p{font-size:7px;line-height:1.25;margin-top:3px}
+}
+
 </style>
 </head>
 <body>
@@ -128,7 +152,15 @@ h1 span{background:linear-gradient(100deg,#ffc1dc,#c6a7ff 60%,#9ad9ff);backgroun
  </div>
  <p class="hint"><strong>Good to know:</strong> These profiles serve different spaces. Changing one doesn't automatically change the others.</p>
 </section>
-<section class="right" aria-label="Examples of chatroom and private messages">
+<section class="right" aria-label="Explore Bading Tambayan">
+ <div class="showcase-tabs" role="tablist" aria-label="Explore features">
+  <button class="showcase-tab active" type="button" data-panel="connect" role="tab" aria-selected="true">💬 Connect</button>
+  <button class="showcase-tab" type="button" data-panel="worlds" role="tab" aria-selected="false">🌌 Worlds</button>
+  <button class="showcase-tab" type="button" data-panel="play" role="tab" aria-selected="false">🎮 Play</button>
+  <button class="showcase-tab" type="button" data-panel="create" role="tab" aria-selected="false">✨ Create</button>
+  <button class="showcase-tab" type="button" data-panel="discover" role="tab" aria-selected="false">🔎 Discover</button>
+ </div>
+ <div class="showcase-panel active" id="panel-connect" role="tabpanel">
  <article class="demo">
   <div class="demo-head"><div class="demo-title"><span class="symbol">🌐</span> Online Tambayan · Chatroom</div><span class="pill">● LIVE ROOM</span></div>
   <div class="room-body">
@@ -150,9 +182,55 @@ h1 span{background:linear-gradient(100deg,#ffc1dc,#c6a7ff 60%,#9ad9ff);backgroun
   </div>
   <div class="caption">Open a member's profile or your inbox to start a one-to-one conversation. Your main BT profile appears here.</div>
  </article>
+</div>
+ <div class="showcase-panel feature-grid" id="panel-worlds" role="tabpanel" hidden>
+  <article class="feature-card world-feature"><span>🎮</span><b>01 · Chaos Arcade</b><p>Quick games, puzzles, reaction tests and brain teasers.</p></article>
+  <article class="feature-card world-feature"><span>🫂</span><b>02 · Comfort Corner</b><p>Gentle reminders, breathing activities and a place to let things out.</p></article>
+  <article class="feature-card world-feature"><span>🧪</span><b>03 · Experiment Lab</b><p>Make creatures, design little crafts and try playful inventions.</p></article>
+  <article class="feature-card world-feature"><span>🔮</span><b>04 · Mystery Library</b><p>Strange files, riddles, secret codes and stories to solve.</p></article>
+  <article class="feature-card world-feature"><span>📔</span><b>05 · Confession Room</b><p>A personal corner for thoughts, letters and keepsakes.</p></article>
+  <article class="feature-card world-feature"><span>🌟</span><b>06 · Tambayan Lounge</b><p>Group prompts and activities made for playing together.</p></article>
+  <article class="feature-card world-feature"><span>🔥</span><b>07 · Rage Room</b><p>A playful outlet for letting off steam.</p></article>
+  <article class="feature-card world-feature"><span>🚀</span><b>08–11 · Beyond</b><p>Cosmic Frontier, Dopamine District, The Null and the Enchanted Atlas — bigger worlds with more to uncover.</p></article>
+ </div>
+ <div class="showcase-panel feature-grid" id="panel-play" role="tabpanel" hidden>
+  <article class="feature-card"><span>🧠</span><b>Brain & memory games</b><p>Memory Match, Color Memory, Pattern Panic, riddles and code-breaking.</p></article>
+  <article class="feature-card"><span>🔎</span><b>Look closer</b><p>Spot the Difference, Odd One Out and Emoji Detective challenge your eyes and instincts.</p></article>
+  <article class="feature-card"><span>⚡</span><b>Quick challenges</b><p>Reaction tests, quick math, word scrambles, higher-or-lower and more.</p></article>
+  <article class="feature-card"><span>📅</span><b>Daily Tambayan</b><p>Five daily challenges, streaks and little rewards to make each visit different.</p></article>
+ </div>
+ <div class="showcase-panel feature-grid" id="panel-create" role="tabpanel" hidden>
+  <article class="feature-card"><span>🧬</span><b>Create a Creature</b><p>Mix features and personality to build your own little specimen.</p></article>
+  <article class="feature-card"><span>✂️</span><b>Digital Craft Table</b><p>Make a small visual creation and save your design.</p></article>
+  <article class="feature-card"><span>📔</span><b>Diary & Keepsakes</b><p>Keep entries, letters and meaningful little moments in your own space.</p></article>
+  <article class="feature-card"><span>🏆</span><b>Progress & Collections</b><p>Collect badges, track discoveries and see your progress as you explore.</p></article>
+ </div>
+ <div class="showcase-panel feature-grid" id="panel-discover" role="tabpanel" hidden>
+  <article class="feature-card"><span>🌷</span><b>Community Garden</b><p>Daily Poll, Mood Garden, Wish Tree, Garden Notes and shared moments.</p></article>
+  <article class="feature-card"><span>📌</span><b>Community Board</b><p>Find community spaces, share feedback and take part in shared activities.</p></article>
+  <article class="feature-card"><span>✉️</span><b>Mystery Mailbox</b><p>Open little letters and revisit the ones you've received.</p></article>
+  <article class="feature-card"><span>🪐</span><b>Seasons & Observatory</b><p>Seasonal changes, sky-watching prompts and small discoveries along the way.</p></article>
+  <article class="feature-card"><span>🗝️</span><b>Hidden Rooms</b><p>Explore the Forgotten Attic, inspect clues and uncover keepsakes.</p></article>
+  <article class="feature-card"><span>🧭</span><b>Secret Hunt & more</b><p>Some corners are waiting to be found as the Tambayanverse grows.</p></article>
+ </div>
 </section>
 </main>
 <div class="bottom"><span class="bottom-note">🎮 Play games · 🌌 Explore worlds · 💞 Meet people · ✨ Make it yours</span><a class="cta" href="./index.html">Come on in ↗</a></div>
 </div>
+
+<script>
+document.querySelectorAll(".showcase-tab").forEach(function(tab){
+ tab.addEventListener("click",function(){
+  var name=tab.getAttribute("data-panel");
+  document.querySelectorAll(".showcase-tab").forEach(function(item){
+   var active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",active?"true":"false");
+  });
+  document.querySelectorAll(".showcase-panel").forEach(function(panel){
+   var active=panel.id==="panel-"+name;panel.hidden=!active;panel.classList.toggle("active",active);
+  });
+ });
+});
+</script>
+
 </body>
 </html>
