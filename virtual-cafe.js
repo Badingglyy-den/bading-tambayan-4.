@@ -115,6 +115,28 @@
     });
   }
 
+
+  let cafeXp = 0;
+  function levelForXp(xp) { return Math.floor(Math.sqrt(Math.max(0,xp)/100)) + 1; }
+  function levelProgress(xp) {
+    const level=levelForXp(xp), start=(level-1)*(level-1)*100, end=level*level*100;
+    return {level,current:Math.max(0,xp-start),needed:end-start,percent:Math.min(100,Math.round((xp-start)/(end-start)*100))};
+  }
+  function renderCafeLevel() {
+    const host=$("vcCafeLevel"); if (!host) return;
+    const p=levelProgress(cafeXp);
+    host.innerHTML='<div class="vc-level-top"><span>☕ Café level <strong>'+p.level+'</strong></span><b>'+cafeXp+' XP</b></div><div class="vc-level-track"><i style="width:'+p.percent+'%"></i></div><small>'+p.current+' / '+p.needed+' XP to level '+(p.level+1)+'</small>';
+  }
+  async function awardCafeXp(amount,reason) {
+    if (!user || !amount) return;
+    cafeXp=Math.max(0,cafeXp+amount); renderCafeLevel();
+    try {
+      const {data,error}=await client().auth.updateUser({data:{cafe_avatar:playerAppearance,cafe_xp:cafeXp}});
+      if(error) throw error; if(data?.user) user=data.user;
+      if(reason) status(reason+' +'+amount+' XP ✨');
+    } catch(error) { cafeXp=Math.max(0,cafeXp-amount); renderCafeLevel(); console.warn("Café XP save failed:",error); }
+  }
+
   async function getIdentity() {
     const db = client();
     if (!db) throw new Error("The café connection is still starting. Refresh and try again.");
@@ -123,7 +145,9 @@
     user = data?.session?.user || null;
     if (!user) return false;
     playerAppearance = normalizeAppearance(user.user_metadata?.cafe_avatar);
+    cafeXp = Math.max(0,Number(user.user_metadata?.cafe_xp)||0);
     renderLocalCharacter();
+    renderCafeLevel();
 
     const { data: profile, error: profileError } = await db
       .from("chat_profiles")
@@ -316,6 +340,12 @@
 
       await Promise.all([renderMembers(table.id),renderMessages(table)]);
       subscribeToTable(table);
+      const today=new Date().toISOString().slice(0,10);
+      if ((user.user_metadata?.cafe_last_visit||"")!==today) {
+        const nextXp=cafeXp+15;
+        const {data:visitData,error:visitError}=await db.auth.updateUser({data:{cafe_avatar:playerAppearance,cafe_xp:nextXp,cafe_last_visit:today}});
+        if(!visitError){cafeXp=nextXp;if(visitData?.user)user=visitData.user;renderCafeLevel();status("Welcome back! Daily visit bonus: +15 XP ✨");}
+      }
       heartbeat = window.setInterval(async () => {
         if (!activeTable || activeTable.id !== table.id) return;
         await db.from("cafe_table_members").update({last_seen_at:new Date().toISOString()})
@@ -346,6 +376,7 @@
       });
       if (error) throw error;
       input.value = "";
+      await awardCafeXp(5,"Thanks for adding to the conversation!");
       status("Sent. Make yourself comfortable. ☕");
     } catch (error) {
       console.error("Virtual Café send failed:",error);
@@ -490,6 +521,20 @@
 
   const player = $("vcPlayer");
   const worldScene = document.querySelector(".vc-world-scene");
+  let worldCanvas=null,worldZoom=1;
+  if(worldScene){
+    worldCanvas=document.createElement("div");worldCanvas.className="vc-world-canvas";
+    while(worldScene.firstChild)worldCanvas.appendChild(worldScene.firstChild);
+    worldScene.appendChild(worldCanvas);
+    const controls=document.createElement("div");controls.className="vc-view-controls";controls.setAttribute("role","group");controls.setAttribute("aria-label","Café screen controls");
+    controls.innerHTML='<button type="button" data-view-action="out" aria-label="Zoom out">−</button><button type="button" data-view-action="reset" aria-label="Reset view">⤢</button><button type="button" data-view-action="in" aria-label="Zoom in">+</button><button type="button" data-view-action="full" aria-label="Toggle fullscreen">⛶</button>';
+    worldScene.appendChild(controls);
+    controls.addEventListener("click",event=>{const b=event.target.closest("[data-view-action]");if(!b)return;const a=b.dataset.viewAction;
+      if(a==="in")worldZoom=Math.min(1.45,worldZoom+.1);if(a==="out")worldZoom=Math.max(1,worldZoom-.1);if(a==="reset")worldZoom=1;
+      if(a==="full"){if(document.fullscreenElement)document.exitFullscreen?.();else worldScene.requestFullscreen?.();}
+      worldCanvas.style.transform="scale("+worldZoom+")";const reset=controls.querySelector('[data-view-action="reset"]');if(reset)reset.title="Reset view · "+Math.round(worldZoom*100)+"%";
+    });
+  }
   const worldHint = $("vcWorldHint");
   const standButton = $("vcStandButton");
   let playerX = 54, playerY = 82, isSeated = false;
