@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 
 const defaultState = () => ({
   version: 42,
-  profile: { name: "Sis", avatar: "💜" },
+  profile: { name: "Sis", avatar: "💜", passTemplate: "astral" },
   xp: 0,
   stars: 20,
   gamesPlayed: 0,
@@ -509,6 +509,20 @@ function visit(id) {
   }
 }
 
+function applyMemberPassTemplate() {
+  const card = document.querySelector(".member-pass-card");
+  if (!card) return;
+  const allowed = ["astral", "garden", "royal", "archive"];
+  const selected = allowed.includes(state.profile?.passTemplate) ? state.profile.passTemplate : "astral";
+  card.classList.remove(...allowed.map(name => "member-pass-template--" + name));
+  card.classList.add("member-pass-template--" + selected);
+  document.querySelectorAll("[data-pass-template]").forEach(button => {
+    const active = button.dataset.passTemplate === selected;
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
 function render() {
   $("starCount").textContent = state.stars;
   $("shopStars").textContent = state.stars;
@@ -519,6 +533,7 @@ function render() {
   if (welcomeNameEl) welcomeNameEl.textContent = profileName;
   const heroName = $("profileHeroName"); if (heroName) heroName.textContent = profileName;
   const heroBio = $("profileHeroBio"); if (heroBio) heroBio.textContent = (state.profile.bio || "").trim() || "Your introduction will live here. Tell the tambayan a little about yourself.";
+  applyMemberPassTemplate();
   const heroAvatar = $("profileHeroAvatar");
   if (heroAvatar) {
     heroAvatar.dataset.frame = (state.equippedItems || {}).frame || "";
@@ -906,6 +921,7 @@ let profileDraftPhoto = null;
 function openProfileEditor() {
   profileDraftAvatar = state.profile.avatar || "💜";
   profileDraftPhoto = state.profile.photo || "";
+  applyMemberPassTemplate();
   $("profileName").value = state.profile.name || "";
   $("profileBio").value = state.profile.bio || "";
   updateAvatarSelection(profileDraftAvatar);
@@ -1043,6 +1059,17 @@ document.addEventListener("change", event => {
   toast(item ? item.name + " equipped! ✨" : "Equipment updated.");
 });
 
+
+document.addEventListener("click", event => {
+  const choice = event.target.closest("[data-pass-template]");
+  if (!choice) return;
+  const template = choice.dataset.passTemplate;
+  if (!["astral", "garden", "royal", "archive"].includes(template)) return;
+  state.profile.passTemplate = template;
+  applyMemberPassTemplate();
+  save();
+  toast("Member Pass design updated! ✨");
+});
 
 // The old Daily Message button was retired. Daily encouragement now lives in Daily Dispatch.
 
