@@ -50,8 +50,23 @@
     grid.innerHTML=visible.map(n=>{
       const mine=n.user_id===user?.id, voted=votes.has(n.id), count=Number(n.vote_count||0);
       const admin=isOwner?`<div class="fw-admin"><select data-status="${n.id}" aria-label="Update status">${Object.entries(statusLabels).map(([v,l])=>`<option value="${v}" ${n.status===v?"selected":""}>${l}</option>`).join("")}</select><input data-reply="${n.id}" maxlength="1000" placeholder="Write an admin reply..." value="${esc(n.admin_reply||"")}"><button type="button" data-save-admin="${n.id}">Save update</button></div>`:"";
-      return `<article class="fw-note" data-category="${esc(n.category)}" data-note-color="${esc(n.note_color||"sunshine")}" data-note-style="${esc(n.note_style||"classic")}"><div class="fw-note-top"><span class="fw-kind">${labels[n.category]||"📌 Feedback"}</span><span class="fw-status">${statusLabels[n.status]||"New"}</span></div><h3>${esc(n.title)}</h3><p class="fw-message">${esc(n.message)}</p>${n.admin_reply?`<p class="fw-message"><strong>💜 Owner update:</strong> ${esc(n.admin_reply)}</p>`:""}<div class="fw-note-foot"><span>✍️ ${esc(n.author_name||"Tambay")} · ${new Date(n.created_at).toLocaleDateString()}</span>${n.is_private?'<span>🔒 Private</span>':`<button class="fw-vote" type="button" data-vote="${n.id}" aria-pressed="${voted}">${voted?"💜 Supported":"🤍 Support"} · ${count}</button>`}</div>${admin}</article>`;
+      return `<article class="fw-note" data-feedback-id="${esc(n.id)}" data-category="${esc(n.category)}" data-note-color="${esc(n.note_color||"sunshine")}" data-note-style="${esc(n.note_style||"classic")}"><div class="fw-note-top"><span class="fw-kind">${labels[n.category]||"📌 Feedback"}</span><span class="fw-status">${statusLabels[n.status]||"New"}</span></div><h3>${esc(n.title)}</h3><p class="fw-message">${esc(n.message)}</p>${n.admin_reply?`<p class="fw-message"><strong>💜 Owner update:</strong> ${esc(n.admin_reply)}</p>`:""}<div class="fw-note-foot"><span>✍️ ${esc(n.author_name||"Tambay")} · ${new Date(n.created_at).toLocaleDateString()}</span>${n.is_private?'<span>🔒 Private</span>':`<button class="fw-vote" type="button" data-vote="${n.id}" aria-pressed="${voted}">${voted?"💜 Supported":"🤍 Support"} · ${count}</button>`}</div>${admin}</article>`;
     }).join("");
+    focusRequestedFeedback();
+  }
+  function focusRequestedFeedback(){
+    const params=new URLSearchParams(location.search), id=params.get("openFeedback");
+    if(!id)return;
+    const focus=()=>{
+      const target=board.querySelector('[data-feedback-id="'+CSS.escape(id)+'"]');
+      if(!target)return false;
+      target.scrollIntoView({behavior:"smooth",block:"center"});
+      target.classList.add("bt-notification-focus");
+      const url=new URL(location.href);url.searchParams.delete("openFeedback");
+      history.replaceState(history.state,"",url.href);
+      return true;
+    };
+    setTimeout(()=>{if(!focus())setTimeout(focus,700);},250);
   }
   async function load(){
     if(!client || !user)return;
