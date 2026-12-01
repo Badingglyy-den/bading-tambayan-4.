@@ -84,14 +84,21 @@
       .select("table_id,user_id,last_seen_at");
     if (presenceError) throw presenceError;
     const cutoff = Date.now() - 150000;
+    const activePresence = (presenceRows || []).filter(row => new Date(row.last_seen_at).getTime() >= cutoff);
+    await loadProfiles(activePresence.map(row => row.user_id));
     const counts = new Map();
-    (presenceRows || []).forEach(row => {
-      if (new Date(row.last_seen_at).getTime() >= cutoff) {
-        counts.set(row.table_id,(counts.get(row.table_id) || 0) + 1);
-      }
-    });
+    activePresence.forEach(row => counts.set(row.table_id,(counts.get(row.table_id) || 0) + 1));
+    const liveFaces = activePresence.slice(0,8).map(row => {
+      const profile = profileCache.get(row.user_id) || {};
+      const table = tablesCache.find(item => item.id === row.table_id);
+      const name = profile.display_name || "Tambay";
+      return '<span class="vc-live-face" title="' + escapeHtml(name + (table ? " · " + table.title : "")) + '"><span>' + escapeHtml(profile.avatar || "💜") + '</span></span>';
+    }).join("");
+    const liveRoster = activePresence.length
+      ? '<div class="vc-live-roster">' + liveFaces + '<span class="vc-live-roster-copy"><strong>' + activePresence.length + (activePresence.length === 1 ? ' member' : ' members') + ' here now</strong><small>Real people, real tables, live presence</small></span></div>'
+      : '<div class="vc-live-roster vc-live-roster-empty"><span class="vc-live-empty-icon">☕</span><span class="vc-live-roster-copy"><strong>The café is waiting for its first guests</strong><small>When members settle in, you will see them here</small></span></div>';
 
-    content.innerHTML =
+    content.innerHTML = liveRoster +
       '<section class="vc-explore" aria-labelledby="vcExploreTitle">' +
         '<div class="vc-section-heading"><div><p class="vc-kicker">TAKE A LITTLE LOOK AROUND</p><h4 id="vcExploreTitle">Explore the café</h4><p>Choose a corner and settle into the kind of company you feel like today.</p></div><span class="vc-open-sign"><i></i> OPEN</span></div>' +
         '<div class="vc-zone-grid" id="vcZoneGrid"></div>' +
@@ -153,12 +160,12 @@
     await loadProfiles(active.map(row => row.user_id));
     const host = $("vcMembers");
     if (!host) return;
-    host.innerHTML = '<strong>At this table:</strong> ' +
-      (active.length ? active.map(row => {
+    host.innerHTML = '<div class="vc-members-heading"><strong>Settled in at this table</strong><span>' + active.length + (active.length === 1 ? ' guest' : ' guests') + '</span></div>' +
+      (active.length ? '<div class="vc-seat-grid">' + active.map(row => {
         const profile = profileCache.get(row.user_id) || {};
         const label = profile.display_name || "Tambay";
-        return '<span class="vc-member-chip">' + escapeHtml(profile.avatar || "💜") + ' ' + escapeHtml(label) + (row.user_id === user.id ? ' · you' : '') + '</span>';
-      }).join("") : '<span>Just you and a little breathing room.</span>');
+        return '<div class="vc-member-seat"><span class="vc-seat-avatar">' + escapeHtml(profile.avatar || "💜") + '</span><span class="vc-seat-person"><strong>' + escapeHtml(label) + '</strong><small>' + (row.user_id === user.id ? 'Your seat' : 'Here now') + '</small></span><i class="vc-seat-online" aria-label="Online"></i></div>';
+      }).join("") + '</div>' : '<div class="vc-seat-empty"><span>🪑</span><span>It is peaceful here for now. Your seat is ready.</span></div>');
   }
 
   function timeLabel(value) {
@@ -350,6 +357,28 @@
   if (lightToggle) lightToggle.addEventListener("click", () => {
     const enabled = view.classList.toggle("vc-night");
     lightToggle.setAttribute("aria-pressed",String(enabled));
+  });
+
+  const objectDock = $("vcCafeObjects");
+  if (objectDock) objectDock.addEventListener("click", event => {
+    const button = event.target.closest("[data-cafe-object]");
+    if (!button) return;
+    const note = $("vcCafeDiscovery");
+    const object = button.dataset.cafeObject;
+    const discoveries = {
+      books:"A handwritten note is tucked between the pages: “You do not have to be productive to deserve a peaceful moment.” 📖",
+      window:"Beyond the glass, the city keeps glowing. Somewhere out there, another person is finding their own little place to pause. 🌙",
+      plant:"A tiny new leaf is unfurling. A reminder that small things can still be growing, even on quiet days. 🌱"
+    };
+    if (object === "barista") {
+      const menu = $("vcDrinkMenu");
+      const toggle = $("vcMenuToggle");
+      if (menu && menu.hidden && toggle) toggle.click();
+      if (note) note.textContent = "Welcome to the counter! Choose a virtual treat from today's café menu. ☕";
+    } else if (note) {
+      note.textContent = discoveries[object] || "Take your time and enjoy the café. 💜";
+    }
+    objectDock.querySelectorAll("[data-cafe-object]").forEach(item => item.setAttribute("aria-pressed",String(item === button)));
   });
 
   const soundToggle = $("vcSoundToggle");
