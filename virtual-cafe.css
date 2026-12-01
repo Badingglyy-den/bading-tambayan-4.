@@ -620,7 +620,7 @@
   box-shadow:0 22px 55px rgba(9,6,20,.34),inset 0 1px rgba(255,255,255,.12)!important;
 }
 .vc-world-canvas{
-  background:#21192f url("./virtual-cafe-world.svg?v=2") center center/100% 100% no-repeat!important;
+  background:#21192f url("./virtual-cafe-world.svg?v=3") center center/100% 100% no-repeat!important;
   will-change:transform;
 }
 .vc-world-canvas:after{
@@ -762,3 +762,27 @@
 @keyframes vc-player-bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-3px) rotate(2deg)}}
 @media(max-width:700px){.vc-character-options{grid-template-columns:1fr}.vc-look-group{padding:9px}}
 @media(prefers-reduced-motion:reduce){.vc-player-body,.vc-player.is-walking .vc-player-body{animation:none!important}}
+
+
+/* Café world atmosphere pass — soft practical light and rainy-window shimmer */
+.vc-world-canvas:before{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:
+  radial-gradient(ellipse 15% 24% at 35.6% 25%,rgba(255,204,135,.12),transparent 72%),
+  radial-gradient(ellipse 13% 20% at 56.2% 24%,rgba(255,214,158,.11),transparent 72%),
+  radial-gradient(ellipse 19% 25% at 75% 74%,rgba(239,169,157,.09),transparent 75%);
+ animation:vc-cafe-lamplight 9s ease-in-out infinite alternate;
+}
+@keyframes vc-cafe-lamplight{from{opacity:.68}to{opacity:1}}
+#virtualCafeView.vc-rainy .vc-world-canvas:before{
+ background:
+  repeating-linear-gradient(105deg,transparent 0 32px,rgba(208,225,246,.11) 33px,transparent 35px 62px),
+  radial-gradient(ellipse 15% 24% at 35.6% 25%,rgba(255,204,135,.1),transparent 72%),
+  radial-gradient(ellipse 13% 20% at 56.2% 24%,rgba(255,214,158,.09),transparent 72%);
+ animation:vc-world-rain 2.4s linear infinite;
+}
+@keyframes vc-world-rain{from{background-position:0 0,0 0,0 0}to{background-position:48px 70px,0 0,0 0}}
+#virtualCafeView.vc-night .vc-world-canvas:before{opacity:1;filter:saturate(1.25)}
+@media(prefers-reduced-motion:reduce){
+ .vc-world-canvas:before,#virtualCafeView.vc-rainy .vc-world-canvas:before{animation:none}
+}
