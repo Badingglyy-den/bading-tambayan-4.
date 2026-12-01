@@ -3739,3 +3739,15 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{
 body[data-theme="cloud"] .comfort-panel .soft-btn{border:1px solid #8c70a888!important}
 body[data-theme="peach"] .comfort-panel .soft-btn{border:1px solid #b8786088!important;color:#43291f!important}
 body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!important;color:#293a29!important}
+
+/* Chaos Arcade Color Memory — single-color flash display */
+#colorSequence{
+  display:flex;align-items:center;justify-content:center;
+  min-height:78px;margin:14px 0;padding:12px;
+  border:1px solid rgba(190,150,225,.28);border-radius:16px;
+  background:rgba(255,255,255,.045);
+  font-size:clamp(42px,8vw,58px);line-height:1;
+  text-align:center;
+}
+#colorInput:disabled{opacity:.55;cursor:not-allowed}
+#colorCheck:disabled{opacity:.55;cursor:not-allowed}
