@@ -1,0 +1,69 @@
+/* Tambayan visual cleanup: remove stacked container outlines while keeping clear card separation. */
+:root {
+  --line: rgba(255,255,255,.075);
+}
+
+/* Large section shells should read as one surface, not nested framed boxes. */
+body .panel,
+body .content-panel,
+body .shop-panel,
+body .collection-panel,
+body .diary-form,
+body .diary-list-panel,
+body .hangout-card,
+body .theme-panel,
+body .achievements-panel,
+body .comfort-panel,
+body .lounge-section,
+body .lounge-welcome,
+body .online-panel,
+body .online-room,
+body .online-box,
+body .public-community-panel,
+body .garden-panel,
+body .cafe-panel {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Keep one quiet edge on individual interactive tiles; remove stacked/inset effects. */
+body .world-card,
+body .game-card,
+body .tool-card,
+body .shop-item,
+body .stat,
+body .earned-badge,
+body .daily-challenge-card,
+body .collection-pill,
+body .chip,
+body .kind-item {
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+/* Nested panels should not create a second frame inside an already framed section. */
+body .panel .panel,
+body .content-panel .panel,
+body .content-panel .content-panel,
+body .shop-panel .shop-item,
+body .diary-list-panel .diary-entry,
+body .hangout-card .feed-item {
+  box-shadow: none !important;
+}
+
+/* Remove decorative borders around generic wrappers, but preserve controls and meaningful maps. */
+body .section-card,
+body .feature-panel,
+body .sub-panel,
+body .inner-panel,
+body .content-shell,
+body .section-shell {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Keep keyboard focus visible and preserve borders on form controls, buttons and map destinations. */
+body :is(button, input, textarea, select, a:focus-visible, .map-location):focus-visible {
+  outline: 2px solid var(--accent, #c6a5ff) !important;
+  outline-offset: 3px;
+}

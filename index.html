@@ -30,10 +30,11 @@
   <meta name="apple-mobile-web-app-title" content="Tambayan Universe">
   <title>Tambayan Universe</title>
   <link rel="stylesheet" href="style.css?v=20261129-comfort-contrast2">
+  <link rel="stylesheet" href="visual-cleanup.css?v=1">
   <link rel="stylesheet" href="sound-engine.css?v=1">
   <link rel="stylesheet" href="homepage-redesign.css?v=20261130-welcome-contrast2">
   <link rel="stylesheet" href="community-garden.css?v=1">
-  <link rel="stylesheet" href="virtual-cafe.css?v=16">
+  <link rel="stylesheet" href="virtual-cafe.css?v=22-world-atmosphere">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
   <style id="tambayanverse-map-desktop-fix">
@@ -1720,7 +1721,23 @@ body .verse-map-panel .map-location:hover{
             </div>
             <button type="button" id="vcStandButton" class="vc-stand-button" hidden>Stand up</button>
           </div>
+          <div class="vc-emote-dock" role="group" aria-label="Send a café emote">
+            <span>Quick emotes</span>
+            <button type="button" data-cafe-emote="👋" aria-label="Wave">👋</button>
+            <button type="button" data-cafe-emote="💜" aria-label="Heart">💜</button>
+            <button type="button" data-cafe-emote="😂" aria-label="Laugh">😂</button>
+            <button type="button" data-cafe-emote="✨" aria-label="Sparkles">✨</button>
+            <button type="button" data-cafe-emote="☕" aria-label="Coffee">☕</button>
+          </div>
           
+          <section class="vc-character-customizer" aria-label="Character customization">
+            <div class="vc-customizer-heading"><div><p class="vc-kicker">YOUR CAFÉ LOOK</p><strong>Make this little character yours</strong><small>Choose your skin tone, hair, outfit and accessories.</small></div><button type="button" id="vcCustomizeButton" aria-expanded="false" aria-controls="vcCharacterStudio">Customize ✨</button></div>
+            <div class="vc-level-card" id="vcCafeLevel" aria-live="polite"></div><div id="vcCharacterStudio" class="vc-character-studio" hidden>
+              <div id="vcCharacterOptions" class="vc-character-options"></div>
+              <button type="button" id="vcSaveLook" class="vc-save-look">Save my character</button>
+              <small class="vc-save-note">Saved to your account, so your look follows you between devices.</small>
+            </div>
+          </section>
           <div class="vc-atmosphere-bar" aria-label="Café atmosphere controls">
             <div class="vc-atmosphere-intro"><span class="vc-live-dot"></span><span>Open late · Good company welcome</span></div>
             <div class="vc-atmosphere-actions">
@@ -2242,7 +2259,8 @@ body .verse-map-panel .map-location:hover{
   <script src="kindness.js?v=2"></script>
   <!-- Separate-screen navigation -->
   <script src="lounge.js?v=20261126-6"></script>
-  <script src="virtual-cafe.js?v=4"></script>
+  <script src="virtual-cafe.js?v=11-three-d-bridge"></script>
+   <script type="module" src="./virtual-cafe-3d.js?v=1"></script>
   <script src="community-garden.js?v=1"></script>
 <script src="layout.js?v=20261201-screen-restore1"></script>
   <script src="dopamine-district.js?v=20261130-account-save1"></script>
