@@ -1164,6 +1164,23 @@
 
   $("communityRefresh").addEventListener("click", refreshAll);
 
+  function focusRequestedCommunityPost() {
+    const params = new URLSearchParams(location.search);
+    const postId = params.get("openPost");
+    if (!postId) return;
+    const focus = () => {
+      const target = document.querySelector('#publicCommunity .community-post[data-post-id="' + CSS.escape(postId) + '"]');
+      if (!target) return false;
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.add("bt-notification-focus");
+      const url = new URL(location.href);
+      url.searchParams.delete("openPost");
+      history.replaceState(history.state, "", url.href);
+      return true;
+    };
+    setTimeout(() => { if (!focus()) setTimeout(focus, 700); }, 350);
+  }
+
   async function startWithSession(session) {
     currentUser = session?.user || null;
 
@@ -1175,6 +1192,7 @@
     try {
       await loadMembership();
       await refreshAll();
+      focusRequestedCommunityPost();
 
       if (!membership) {
         status("You're browsing as a visitor. Join if you'd like to participate.");
