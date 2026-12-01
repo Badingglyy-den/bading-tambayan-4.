@@ -1957,15 +1957,18 @@ if (accountEmailDisplay) {
         .from("profiles").select("user_id,display_name,avatar")
         .eq("user_id", currentUser.id).maybeSingle();
       if (mainProfileError) throw mainProfileError;
-      // The main game profile is the source of truth for the overall
-      // Bading Tambayan identity. Refresh the public profile on every login,
-      // including existing rows that may contain an old/stale nickname.
-      const {error: syncMainProfileError} = await client.from("profiles").upsert({
-        user_id:currentUser.id,
-        display_name:localName.trim().slice(0,24)||"Tambay",
-        avatar:localAvatar
-      }, {onConflict:"user_id"});
-      if (syncMainProfileError) throw syncMainProfileError;
+      // Never overwrite an existing main profile during login. The saved
+      // progress cache may be stale or belong to a previous profile state;
+      // Avatar Studio's explicit Save action is the authoritative updater.
+      // Only seed legacy accounts that do not yet have a main profile row.
+      if (!mainProfile) {
+        const {error: seedMainProfileError} = await client.from("profiles").upsert({
+          user_id:currentUser.id,
+          display_name:localName.trim().slice(0,24)||"Tambay",
+          avatar:localAvatar
+        }, {onConflict:"user_id"});
+        if (seedMainProfileError) throw seedMainProfileError;
+      }
 
       // This profile is exclusively for the Online Tambayan/chatroom.
       const { data: savedProfile, error: profileError } = await client
