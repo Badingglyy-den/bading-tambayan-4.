@@ -37,6 +37,26 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   renderer.domElement.setAttribute("aria-label", "Interactive 3D view of Tambayan Café");
   canvasHost.appendChild(renderer.domElement);
   canvasHost.classList.add("vc-three-ready");
+  // Touch-friendly camera controls: mobile users tap buttons instead of dragging.
+  const cameraStyle = document.createElement("style");
+  cameraStyle.textContent = ".vc-camera-pad{position:absolute;z-index:12;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,44px);gap:5px;padding:8px;border:1px solid rgba(255,232,207,.28);border-radius:16px;background:rgba(24,19,34,.82);backdrop-filter:blur(8px);box-shadow:0 5px 20px rgba(0,0,0,.3);touch-action:manipulation}.vc-camera-pad button{border:1px solid rgba(255,232,207,.3);border-radius:11px;background:rgba(255,255,255,.12);color:#fff1df;font:700 19px/1 system-ui;min-width:0;min-height:42px;cursor:pointer;touch-action:manipulation}.vc-camera-pad button:active{background:rgba(226,184,143,.38);transform:scale(.96)}.vc-camera-pad [data-cam=up]{grid-column:2;grid-row:1}.vc-camera-pad [data-cam=left]{grid-column:1;grid-row:2}.vc-camera-pad [data-cam=reset]{grid-column:2;grid-row:2;font-size:15px}.vc-camera-pad [data-cam=right]{grid-column:3;grid-row:2}.vc-camera-pad [data-cam=down]{grid-column:3;grid-row:1}.vc-camera-caption{position:absolute;right:0;bottom:calc(100% + 5px);white-space:nowrap;color:#fff1df;font:600 10px system-ui;opacity:.85;text-shadow:0 1px 5px #000}@media(max-width:560px){.vc-camera-pad{right:8px;bottom:8px;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,42px);gap:4px;padding:7px}}";
+  document.head.appendChild(cameraStyle);
+  const cameraPad = document.createElement("div");
+  cameraPad.className = "vc-camera-pad";
+  cameraPad.setAttribute("role", "group");
+  cameraPad.setAttribute("aria-label", "Camera controls");
+  cameraPad.innerHTML = '<span class="vc-camera-caption">Adjust camera view</span><button type="button" data-cam="up" aria-label="Tilt camera up">↑</button><button type="button" data-cam="left" aria-label="Rotate camera left">←</button><button type="button" data-cam="reset" aria-label="Reset camera view">↺</button><button type="button" data-cam="right" aria-label="Rotate camera right">→</button><button type="button" data-cam="down" aria-label="Tilt camera down">↓</button>';
+  sceneHost.appendChild(cameraPad);
+  cameraPad.addEventListener("click", event => {
+    const action = event.target.closest("button")?.dataset.cam;
+    if (!action) return;
+    if (action === "left") orbit -= 0.42;
+    if (action === "right") orbit += 0.42;
+    if (action === "up") elevation = Math.min(0.98, elevation + 0.10);
+    if (action === "down") elevation = Math.max(0.30, elevation - 0.10);
+    if (action === "reset") { orbit = 0.72; elevation = 0.62; distance = 23; }
+    placeCamera();
+  });
 
   const mat = (color, roughness = 0.82, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const wood = mat("#765044"), darkWood = mat("#392d3c"), floorMat = mat("#795d57"), cream = mat("#f0d4b2"), brass = mat("#c49a63", .34, .65);
@@ -243,20 +263,20 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   };
   new ResizeObserver(resize).observe(sceneHost); resize();
-  let down = null, dragging = false;
-  renderer.domElement.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY, orbit }; dragging = false; renderer.domElement.setPointerCapture(e.pointerId); });
-  renderer.domElement.addEventListener("pointermove", e => {
-    if (!down) return;
-    const dx = e.clientX - down.x, dy = e.clientY - down.y;
-    if (Math.abs(dx) + Math.abs(dy) > 5) dragging = true;
-    if (dragging) { orbit = down.orbit - dx * .006; elevation = Math.max(.28, Math.min(1.05, .62 + dy * .004)); placeCamera(); }
-  });
-  renderer.domElement.addEventListener("pointerup", e => {
-    if (dragging) { e.stopPropagation(); e.preventDefault(); }
-    down = null;
-  });
-  renderer.domElement.addEventListener("wheel", e => { distance = Math.max(15, Math.min(30, distance + e.deltaY * .012)); placeCamera(); e.preventDefault(); }, { passive: false });
-
+  // Mouse users may still drag; touch users use the on-screen camera pad.
+  if (window.matchMedia("(pointer:fine)").matches) {
+    let down = null, dragging = false;
+    renderer.domElement.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY, orbit, elevation }; dragging = false; renderer.domElement.setPointerCapture(e.pointerId); });
+    renderer.domElement.addEventListener("pointermove", e => {
+      if (!down) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (Math.abs(dx) + Math.abs(dy) > 5) dragging = true;
+      if (dragging) { orbit = down.orbit - dx * .0035; elevation = Math.max(.30, Math.min(.98, down.elevation + dy * .0025)); placeCamera(); }
+    });
+    renderer.domElement.addEventListener("pointerup", e => { if (dragging) { e.stopPropagation(); e.preventDefault(); } down = null; });
+    renderer.domElement.addEventListener("pointercancel", () => { down = null; });
+    renderer.domElement.addEventListener("wheel", e => { distance = Math.max(15, Math.min(30, distance + e.deltaY * .012)); placeCamera(); e.preventDefault(); }, { passive: false });
+  }
   const view = document.getElementById("virtualCafeView");
   const observer = new MutationObserver(() => {
     const night = view.classList.contains("vc-night"), wet = view.classList.contains("vc-rainy");
