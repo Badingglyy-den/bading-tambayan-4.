@@ -3764,10 +3764,10 @@ $("gateSignup").onclick = () => {
     button.disabled = false;
     button.textContent = Notification.permission === "granted"
       ? "🔔 Finish enabling notifications"
-      : "🔔 Enable chat notifications";
+      : "🔔 Enable all notifications";
     label.textContent = isIOS && !isStandalone
       ? "On iPhone, install the Home Screen app first to enable push notifications."
-      : "Get chat alerts even when Bading Tambayan is closed.";
+      : "Get chat, community, and feedback alerts even when Bading Tambayan is closed.";
   }
 
   // Remove this browser/device from push delivery before signing out.
@@ -3848,9 +3848,9 @@ $("gateSignup").onclick = () => {
     if (error) throw error;
 
     pushSubscriptionActive = true;
-    button.textContent = "🔔 Chat notifications enabled";
+    button.textContent = "🔔 Notifications enabled";
     button.disabled = true;
-    label.textContent = "You're all set! New chat messages can reach this device when the app is closed. 💜";
+    label.textContent = "You're all set! New messages, community activity, and feedback updates can reach this device when the app is closed. 💜";
   }
 
   $("onlineNotificationButton").onclick = async () => {
@@ -3900,9 +3900,9 @@ $("gateSignup").onclick = () => {
 
       pushSubscriptionActive = true;
       if (button && label) {
-        button.textContent = "🔔 Chat notifications enabled";
+        button.textContent = "🔔 Notifications enabled";
         button.disabled = true;
-        label.textContent = "Notifications are linked to this account on this device. 💜";
+        label.textContent = "Push notifications are linked to this account on this device. 💜";
       }
     } catch (error) {
       pushSubscriptionActive = false;
