@@ -254,3 +254,24 @@
   .vc-object-button{padding:10px 7px;gap:6px}
   .vc-object-button>b{display:none}
 }
+
+/* Phase 4 — illustrated 2.5D café environment */
+.vc-cafe-scene{min-height:clamp(260px,38vw,430px);background-image:linear-gradient(180deg,rgba(20,14,24,.04),rgba(20,14,24,.2)),url("./virtual-cafe-interior.svg");background-position:center 55%;background-size:cover;border:1px solid rgba(235,194,151,.22);box-shadow:0 22px 48px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.12)}
+.vc-cafe-scene:after{inset:48% 0 0;background:linear-gradient(0deg,rgba(16,14,31,.68),transparent)}
+.vc-scene-window-glow{position:absolute;z-index:1;right:7%;top:12%;width:25%;height:44%;border-radius:48%;background:rgba(135,172,213,.12);filter:blur(28px);animation:vc-window-breathe 7s ease-in-out infinite alternate}
+.vc-scene-lamp{position:absolute;z-index:1;top:0;width:2px;height:19%;background:rgba(35,24,29,.8);transform-origin:top center}
+.vc-scene-lamp:after{content:"";position:absolute;left:-22px;bottom:-15px;width:46px;height:24px;border-radius:50% 50% 35% 35%;background:linear-gradient(#f6d6a0,#b77d55);box-shadow:0 8px 30px 12px rgba(245,182,111,.24)}
+.vc-scene-lamp-one{left:39%;animation:vc-lamp-sway 8s ease-in-out infinite}
+.vc-scene-lamp-two{left:62%;height:15%;animation:vc-lamp-sway 9s ease-in-out infinite reverse}
+.vc-scene-steam-cup{position:absolute;z-index:2;left:24%;bottom:20%;font-size:clamp(22px,4vw,38px);filter:drop-shadow(0 4px 8px #17111a)}
+.vc-scene-steam-cup i{position:absolute;bottom:85%;left:35%;width:5px;height:22px;border-left:2px solid rgba(255,238,213,.7);border-radius:50%;animation:vc-steam 2.8s ease-in-out infinite}
+.vc-scene-steam-cup i:nth-child(2){left:55%;animation-delay:.7s}.vc-scene-steam-cup i:nth-child(3){left:75%;animation-delay:1.3s}
+.vc-scene-fireflies{position:absolute;inset:15% 8%;z-index:2;pointer-events:none}
+.vc-scene-fireflies i{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe4ae;box-shadow:0 0 12px 4px rgba(255,205,137,.45);animation:vc-firefly 5s ease-in-out infinite alternate}
+.vc-scene-fireflies i:nth-child(1){left:25%;top:42%}.vc-scene-fireflies i:nth-child(2){left:57%;top:24%;animation-delay:1s}.vc-scene-fireflies i:nth-child(3){left:77%;top:63%;animation-delay:2s}.vc-scene-fireflies i:nth-child(4){left:43%;top:72%;animation-delay:3s}
+@keyframes vc-window-breathe{from{opacity:.45;transform:scale(.9)}to{opacity:.9;transform:scale(1.08)}}
+@keyframes vc-lamp-sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+@keyframes vc-steam{0%{opacity:0;transform:translateY(8px) scale(.7)}35%{opacity:.8}100%{opacity:0;transform:translateY(-22px) scale(1.2)}}
+@keyframes vc-firefly{from{opacity:.2;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(5px,-12px,0)}}
+@media(max-width:560px){.vc-cafe-scene{min-height:260px;background-position:center center}.vc-scene-steam-cup{left:17%;bottom:18%}}
+@media(prefers-reduced-motion:reduce){.vc-scene-window-glow,.vc-scene-lamp,.vc-scene-steam-cup i,.vc-scene-fireflies i{animation:none}}
