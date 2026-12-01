@@ -699,3 +699,10 @@
 @media(prefers-reduced-motion:reduce){
   .vc-player.is-walking .vc-player-body,.vc-remote-player.is-walking .vc-remote-character,.vc-emote-bubble{animation:none!important}
 }
+
+/* Match interaction zones to the remastered café floor plan. */
+.vc-world-canvas .vc-hit-counter{left:5%;top:49%;width:39%;height:31%}
+.vc-world-canvas .vc-hit-library{left:44%;top:58%;width:17%;height:21%}
+.vc-world-canvas .vc-hit-window{right:5%;top:10%;width:27%;height:52%}
+.vc-world-canvas .vc-hit-plants{left:1%;bottom:4%;width:17%;height:24%}
+.vc-world-canvas .vc-hit-sofa{right:10%;bottom:17%;width:31%;height:29%}
