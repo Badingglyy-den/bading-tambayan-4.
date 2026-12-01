@@ -59,14 +59,15 @@
   function characterSvg(look) {
     const a = normalizeAppearance(look);
     const hairShapes = {
-      soft:'<path d="M17 31Q13 7 32 8Q52 8 48 33L44 28 40 20Q32 27 20 27Z" fill="'+a.hair+'"/><path d="M17 27Q12 39 19 46L22 31M47 26Q52 39 44 46L42 30" fill="'+a.hair+'"/>',
-      short:'<path d="M17 30Q16 8 32 9Q49 9 47 29L41 24 37 19Q29 26 18 25Z" fill="'+a.hair+'"/>',
-      curly:'<path d="M16 29Q11 11 23 12Q27 4 36 10Q48 7 49 23Q54 32 45 36L43 24Q33 28 20 25L19 36Z" fill="'+a.hair+'"/>'
+      soft:'<path d="M17 34Q11 7 32 7Q54 7 48 35L45 31Q44 43 39 45L39 29Q30 34 19 29L20 44Q13 41 17 34Z" fill="'+a.hair+'"/><path d="M20 25Q27 13 39 18" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-linecap="round"/>',
+      short:'<path d="M17 32Q14 8 32 8Q50 8 47 32L42 26Q33 30 20 26Z" fill="'+a.hair+'"/><path d="M21 18Q31 10 41 18" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-linecap="round"/>',
+      curly:'<path d="M16 32Q10 17 20 13Q24 4 33 10Q44 5 49 18Q54 30 45 36L43 27Q33 31 20 27L19 37Z" fill="'+a.hair+'"/><g fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"><path d="M21 17q4-7 8 0m4-1q4-7 8 0m-18 9q4-6 8 0"/></g>'
     };
     const accessory = a.accessory === "flower"
-      ? '<g transform="translate(44 16)"><circle r="3.2" fill="#f5a8c2"/><circle cx="0" cy="-4" r="2.5" fill="#ffd8e5"/><circle cx="4" cy="-1" r="2.5" fill="#ffd8e5"/><circle cx="2" cy="4" r="2.5" fill="#ffd8e5"/><circle cx="-3" cy="3" r="2.5" fill="#ffd8e5"/><circle cx="-4" cy="-2" r="2.5" fill="#ffd8e5"/></g>'
-      : a.accessory === "star" ? '<path d="M45 10L47 15L52 16L48 19L49 24L45 21L41 24L42 19L38 16L43 15Z" fill="#f7d27c"/>' : "";
-    return '<svg viewBox="0 0 64 96" aria-hidden="true" focusable="false"><ellipse cx="32" cy="89" rx="18" ry="5" fill="#171020" opacity=".28"/><path d="M23 77H30V89H20Q17 85 23 77ZM35 77H42L47 89H35Z" fill="#e7c4ad"/><path d="M19 48Q32 40 45 48L51 73 42 78 39 64 40 87H24L25 64 21 78 12 73Z" fill="'+a.outfit+'" stroke="rgba(255,239,220,.65)" stroke-width="1.5"/><path d="M20 52L12 69M44 52L52 69" stroke="'+a.skin+'" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="29" r="14" fill="'+a.skin+'"/>'+hairShapes[a.style]+'<circle cx="27" cy="31" r="1.35" fill="#463044"/><circle cx="37" cy="31" r="1.35" fill="#463044"/><path d="M29 37Q32 39 35 37" fill="none" stroke="#a86f75" stroke-width="1.4" stroke-linecap="round"/>'+accessory+'</svg>';
+      ? '<g transform="translate(45 17)"><circle r="3.2" fill="#e98cae"/><g fill="#ffd9e5"><circle cy="-5" r="3"/><circle cx="5" r="3"/><circle cy="5" r="3"/><circle cx="-5" r="3"/></g><circle r="1.8" fill="#f4ca72"/></g>'
+      : a.accessory === "star" ? '<path d="M45 9L47 15L53 16L48 20L49 26L44 22L39 26L40 20L35 16L42 15Z" fill="#f6d27b" stroke="#fff0bd" stroke-width="1"/>'
+      : a.accessory === "glasses" ? '<g fill="none" stroke="#503a53" stroke-width="2"><rect x="20" y="27" width="10" height="7" rx="3"/><rect x="34" y="27" width="10" height="7" rx="3"/><path d="M30 30h4"/></g>' : "";
+    return '<svg viewBox="0 0 64 100" aria-hidden="true" focusable="false"><defs><linearGradient id="vcSkinShade" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#5a2930" stop-opacity=".12"/></linearGradient><linearGradient id="vcOutfitShade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#24162f" stop-opacity=".2"/></linearGradient></defs><ellipse cx="32" cy="94" rx="19" ry="5" fill="#171020" opacity=".28"/><path d="M23 78L30 78 30 91 19 94Q16 91 23 78ZM35 78L42 78 47 94 35 94Z" fill="#f0d1b7"/><path d="M19 91h12v4H18q-2-2 1-4Zm16 0h11l2 4H35Z" fill="#40374c"/><path d="M18 48Q32 41 46 48L52 76Q45 82 40 76L39 88H25L24 76Q18 82 12 76Z" fill="'+a.outfit+'" stroke="rgba(255,244,228,.78)" stroke-width="1.5"/><path d="M18 49Q32 44 46 49L48 57Q32 63 16 57Z" fill="url(#vcOutfitShade)"/><path d="M26 47L32 55 38 47" fill="none" stroke="rgba(255,239,222,.72)" stroke-width="2"/><path d="M19 53L11 72Q10 76 14 78L20 66M45 53L53 72Q54 76 50 78L44 66" fill="none" stroke="'+a.skin+'" stroke-width="6" stroke-linecap="round"/><path d="M21 72l-4 5m26-5 4 5" stroke="rgba(80,43,48,.18)" stroke-width="2" stroke-linecap="round"/><path d="M23 18Q32 10 42 19L46 34Q44 48 32 49Q20 48 18 34Z" fill="'+a.skin+'"/><path d="M23 20Q32 11 41 20L45 35Q43 45 36 47Q42 40 40 31Q31 29 24 24Z" fill="url(#vcSkinShade)"/><path d="M18 29Q16 10 32 8Q49 8 47 31L44 27Q39 22 37 19Q29 28 19 26Z" fill="'+a.hair+'"/>'+hairShapes[a.style]+'<ellipse cx="26.5" cy="34" rx="1.6" ry="2" fill="#493348"/><ellipse cx="37.5" cy="34" rx="1.6" ry="2" fill="#493348"/><circle cx="27" cy="33.5" r=".55" fill="#fff"/><circle cx="38" cy="33.5" r=".55" fill="#fff"/><path d="M29 41Q32 43 35 41" fill="none" stroke="#a96770" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="23" cy="39" rx="3" ry="1.5" fill="#e58c91" opacity=".22"/><ellipse cx="41" cy="39" rx="3" ry="1.5" fill="#e58c91" opacity=".22"/>'+accessory+'</svg>';
   }
   function renderLocalCharacter() {
     const body = player && player.querySelector(".vc-player-body");
@@ -431,6 +432,7 @@
         x:playerX,
         y:playerY,
         action:isSeated ? "sit" : "walk",
+        emote:activeEmote,
         online_at:new Date().toISOString()
       });
     } catch (error) { console.warn("Café avatar sync:",error); }
@@ -438,12 +440,12 @@
 
   function renderRemotePlayers() {
     if (!worldScene || !presenceChannel || !user) return;
-    let layer = worldScene.querySelector(".vc-remote-players");
+    let layer = (worldCanvas || worldScene).querySelector(".vc-remote-players");
     if (!layer) {
       layer = document.createElement("div");
       layer.className = "vc-remote-players";
       layer.setAttribute("aria-hidden","true");
-      worldScene.appendChild(layer);
+      (worldCanvas || worldScene).appendChild(layer);
     }
     const states = presenceChannel.presenceState();
     const visitors = [];
@@ -458,7 +460,7 @@
       const y = Math.max(56,Math.min(91,Number(visitor.y) || 82));
       const name = escapeHtml(visitor.display_name || "Tambay");
       const seated = visitor.action === "sit" ? " is-seated" : "";
-      return '<div class="vc-remote-player' + seated + '" style="--player-x:' + x + '%;--player-y:' + y + '%"><span class="vc-remote-character">' + characterSvg(visitor.appearance) + '</span><span class="vc-remote-name">' + name + '</span></div>';
+      return '<div class="vc-remote-player' + seated + (visitor.action === "walk" ? ' is-walking' : '') + '" style="--player-x:' + x + '%;--player-y:' + y + '%">' + (visitor.emote ? '<span class="vc-emote-bubble">' + escapeHtml(visitor.emote) + '</span>' : '') + '<span class="vc-remote-character">' + characterSvg(visitor.appearance) + '</span><span class="vc-remote-name">' + name + '</span></div>';
     }).join("");
   }
 
@@ -537,7 +539,7 @@
   }
   const worldHint = $("vcWorldHint");
   const standButton = $("vcStandButton");
-  let playerX = 54, playerY = 82, isSeated = false;
+  let playerX = 54, playerY = 82, isSeated = false, activeEmote = "", emoteTimer = null;
   function movePlayer(x,y,action) {
     if (!player || !worldScene) return;
     playerX = Math.max(7,Math.min(93,x));
@@ -546,10 +548,31 @@
     player.style.setProperty("--player-x",playerX+"%");
     player.style.setProperty("--player-y",playerY+"%");
     player.classList.toggle("is-seated",isSeated);
+    player.classList.toggle("is-walking",!isSeated);
+    if (!isSeated) window.setTimeout(() => player && player.classList.remove("is-walking"),420);
     if (standButton) standButton.hidden = !isSeated;
     publishPlayerState();
     if (worldHint) worldHint.textContent = isSeated ? "You're settled in. Enjoy the company. 💜" : (action || "You're exploring the café. Tap somewhere else to keep walking.");
   }
+
+  function sendCafeEmote(value) {
+    activeEmote=value;
+    if (player) {
+      let bubble=player.querySelector(".vc-emote-bubble");
+      if (!bubble) { bubble=document.createElement("span"); bubble.className="vc-emote-bubble"; player.appendChild(bubble); }
+      bubble.textContent=value;
+    }
+    publishPlayerState();
+    if (emoteTimer) window.clearTimeout(emoteTimer);
+    emoteTimer=window.setTimeout(() => {
+      activeEmote="";
+      const bubble=player && player.querySelector(".vc-emote-bubble");
+      if (bubble) bubble.remove();
+      publishPlayerState();
+    },2600);
+  }
+  document.querySelectorAll("[data-cafe-emote]").forEach(button => button.addEventListener("click",() => sendCafeEmote(button.dataset.cafeEmote)));
+
   if (worldScene && player) {
     worldScene.addEventListener("click",event => {
       if (event.target.closest("[data-cafe-object]") || event.target.closest(".vc-world-atmosphere") || event.target.closest(".vc-player")) return;
