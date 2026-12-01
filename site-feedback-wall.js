@@ -78,11 +78,12 @@
     busy=true; $("fwSubmit").disabled=true; say("Pinning your note...");
     const profile=window.tambayanProgress?.getState?.()?.profile;
     const author=(profile?.name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Tambay").slice(0,40);
-    const {error}=await client.from("site_feedback").insert({
+    const {data:created,error}=await client.from("site_feedback").insert({
       user_id:user.id,author_name:author,category:$("fwCategory").value,title,message,is_private:$("fwPrivate").checked,note_color:$("fwNoteColor").value,note_style:$("fwNoteStyle").value
-    });
+    }).select("id").single();
     busy=false; $("fwSubmit").disabled=false;
     if(error){say(error.message||"Could not submit your note. Please try again.");return;}
+    if(created?.id) window.btPushActivityNotification?.("feedback_new","feedback",created.id);
     $("fwForm").reset(); closeForm(); await load();
   }
   async function vote(id){
@@ -92,6 +93,7 @@
       ? await client.from("site_feedback_votes").delete().eq("feedback_id",id).eq("user_id",user.id)
       : await client.from("site_feedback_votes").insert({feedback_id:id,user_id:user.id});
     if(result.error){alert("We couldn’t update your support vote. Please try again.");return;}
+    if(!exists) window.btPushActivityNotification?.("feedback_vote","feedback_vote",String(id)+":"+user.id);
     await load();
   }
   async function moderate(id){
@@ -100,6 +102,7 @@
     const reply=$("feedbackWall").querySelector(`[data-reply="${CSS.escape(id)}"]`)?.value.trim()||null;
     const {error}=await client.from("site_feedback").update({status,admin_reply:reply,updated_at:new Date().toISOString()}).eq("id",id);
     if(error){alert("Could not save the update: "+error.message);return;}
+    window.btPushActivityNotification?.("feedback_update","feedback",id);
     await load();
   }
   board.addEventListener("click",e=>{
