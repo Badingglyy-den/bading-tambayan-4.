@@ -28,7 +28,8 @@ create policy "Users can mark their own notifications read"
   on public.notifications for update to authenticated
   using (recipient_id = auth.uid())
   with check (recipient_id = auth.uid());
-grant select, update on public.notifications to authenticated;
+grant select on public.notifications to authenticated;
+grant update (read_at) on public.notifications to authenticated;
 
 create or replace function public.bt_create_notification(
   p_recipient uuid, p_actor uuid, p_actor_name text, p_type text,
@@ -56,7 +57,7 @@ declare
   v_owner uuid;
   v_post_title text;
 begin
-  if new.content like '__BT_POLL_VOTE__:%' then return new; end if;
+  if left(new.content, length('__BT_POLL_VOTE__:')) = '__BT_POLL_VOTE__:' then return new; end if;
   select user_id into v_owner from public.community_posts where id = new.post_id;
   if v_owner is null or v_owner = new.user_id then return new; end if;
   perform public.bt_create_notification(
@@ -193,3 +194,11 @@ begin
   end if;
 end;
 $$;
+
+-- Trigger helpers are not callable directly by browser clients.
+revoke all on function public.bt_create_notification(uuid,uuid,text,text,text,text,text,text,text) from public, anon, authenticated;
+revoke all on function public.bt_notify_community_comment() from public, anon, authenticated;
+revoke all on function public.bt_notify_community_reaction() from public, anon, authenticated;
+revoke all on function public.bt_notify_feedback_insert() from public, anon, authenticated;
+revoke all on function public.bt_notify_feedback_update() from public, anon, authenticated;
+revoke all on function public.bt_notify_feedback_vote() from public, anon, authenticated;
