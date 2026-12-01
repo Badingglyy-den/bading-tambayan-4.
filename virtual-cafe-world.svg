@@ -1,73 +1,149 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
-<title id="title">Tambayan Universe Virtual Café</title><desc id="desc">A polished isometric-style illustrated café at night, with a coffee counter, rainy city windows, lounge seating, tables, plants, bookshelves and a staircase.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">Tambayan Universe — The Remastered Café</title>
+<desc id="desc">A richly detailed cozy 2.5D café with a coffee bar, rainy city windows, a reading nook, lounge seating, warm lights, plants and a mezzanine.</desc>
 <defs>
- <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#49345f"/><stop offset="1" stop-color="#241d3e"/></linearGradient>
- <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#78506c"/><stop offset="1" stop-color="#302744"/></linearGradient>
- <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#18284e"/><stop offset=".6" stop-color="#554d91"/><stop offset="1" stop-color="#d08ca5"/></linearGradient>
- <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#d49a69"/><stop offset="1" stop-color="#75465a"/></linearGradient>
- <linearGradient id="purple" x2="0" y2="1"><stop stop-color="#a875b5"/><stop offset="1" stop-color="#503b70"/></linearGradient>
- <linearGradient id="lamp" x2="0" y2="1"><stop stop-color="#ffe7a9"/><stop offset="1" stop-color="#f49d67" stop-opacity="0"/></linearGradient>
- <pattern id="tiles" width="100" height="54" patternUnits="userSpaceOnUse"><path d="M0 0H100M0 0L-50 54M50 0L0 54M100 0L50 54" fill="none" stroke="#f1c6b0" stroke-opacity=".12" stroke-width="2"/></pattern>
- <filter id="glow"><feGaussianBlur stdDeviation="14"/></filter>
- <filter id="shadow"><feGaussianBlur stdDeviation="9"/></filter>
+ <linearGradient id="backWall" x2="0" y2="1"><stop stop-color="#514064"/><stop offset=".55" stop-color="#3a2b4d"/><stop offset="1" stop-color="#2a223d"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#9b6b77"/><stop offset=".42" stop-color="#765268"/><stop offset="1" stop-color="#49364f"/></linearGradient>
+ <linearGradient id="windowSky" x2="0" y2="1"><stop stop-color="#192744"/><stop offset=".52" stop-color="#4b4d78"/><stop offset="1" stop-color="#d58ca0"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#e8b77e"/><stop offset=".5" stop-color="#b77868"/><stop offset="1" stop-color="#70465b"/></linearGradient>
+ <linearGradient id="counterTop" x2="0" y2="1"><stop stop-color="#f1c99b"/><stop offset="1" stop-color="#b77c72"/></linearGradient>
+ <linearGradient id="sofa" x2="0" y2="1"><stop stop-color="#a47bb0"/><stop offset="1" stop-color="#59446f"/></linearGradient>
+ <linearGradient id="lampGlow" x2="0" y2="1"><stop stop-color="#ffe5aa" stop-opacity=".52"/><stop offset="1" stop-color="#ffc47d" stop-opacity="0"/></linearGradient>
+ <radialGradient id="warmPool"><stop stop-color="#ffd69b" stop-opacity=".36"/><stop offset="1" stop-color="#ffd69b" stop-opacity="0"/></radialGradient>
+ <pattern id="floorboards" width="150" height="56" patternUnits="userSpaceOnUse"><path d="M0 0H150M75 0V56" stroke="#f5c7a5" stroke-opacity=".13" stroke-width="2"/><path d="M0 28H75M75 28H150" stroke="#2e203d" stroke-opacity=".13" stroke-width="2"/></pattern>
+ <pattern id="wallpaper" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="8" cy="9" r="1.4" fill="#e9c4d0" opacity=".18"/><path d="M24 0v48M0 24h48" stroke="#fff" stroke-opacity=".025"/></pattern>
+ <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="12"/></filter>
+ <filter id="lampBlur"><feGaussianBlur stdDeviation="24"/></filter>
+ <filter id="softGlow"><feGaussianBlur stdDeviation="7"/></filter>
+ <clipPath id="roomClip"><path d="M48 90 1552 90 1552 690 48 690Z"/></clipPath>
 </defs>
-<!-- room shell -->
-<path d="M70 90 1510 90 1510 600 70 600Z" fill="url(#wall)" stroke="#b88bb4" stroke-opacity=".38" stroke-width="5"/>
-<path d="M70 600 1510 600 1580 850 20 850Z" fill="url(#floor)"/><path d="M70 600 1510 600 1580 850 20 850Z" fill="url(#tiles)"/>
-<!-- upper loft -->
-<path d="M100 90H1020V300H100Z" fill="#302442" stroke="#b98ba7" stroke-width="5"/>
-<path d="M100 290 1020 290 1070 330 145 330Z" fill="#a06a75" stroke="#e4b18b" stroke-width="5"/>
-<path d="M130 105H985V275H130Z" fill="#382a50"/>
-<path d="M160 115H460V260H160Z" fill="#18243e"/><path d="M475 115H775V260H475Z" fill="#1c2947"/><path d="M790 115H960V260H790Z" fill="#1b2948"/>
-<g fill="#ffe4aa" opacity=".9"><circle cx="220" cy="155" r="3"/><circle cx="315" cy="190" r="3"/><circle cx="520" cy="145" r="3"/><circle cx="690" cy="205" r="3"/><circle cx="855" cy="165" r="3"/></g>
-<!-- skyline -->
-<g fill="#253252"><path d="M175 245V195h32v50m18 0v-82h44v82m18 0v-50h35v50m75 0v-95h38v95m42 0v-70h30v70m70 0v-110h48v110m35 0v-55h34v55m45 0v-86h42v86m45 0v-60h26v60"/></g>
-<g fill="#ffd49a" opacity=".75"><path d="M190 210h7v8h-7zm24-5h7v8h-7zm57-28h7v8h-7zm22 31h7v8h-7zm85-33h7v8h-7zm65 25h7v8h-7zm99-45h7v8h-7zm31 26h7v8h-7zm75-30h7v8h-7z"/></g>
-<!-- giant right windows -->
-<path d="M1080 115H1470V585H1080Z" fill="url(#glass)" stroke="#d5a2b3" stroke-width="12"/>
-<path d="M1210 115V585M1340 115V585M1080 330H1470M1080 465H1470" stroke="#c69ab4" stroke-width="12"/>
-<circle cx="1390" cy="210" r="54" fill="#f7d8c6" opacity=".9"/><circle cx="1410" cy="193" r="53" fill="#554d91"/>
-<g fill="#263252"><path d="M1090 570V440h50v130m30 0V370h65v200m30 0V420h48v150m35 0V335h55v235m25 0V395h60v175m25 0V455h32v115"/></g>
-<g fill="#f6c18f" opacity=".85"><path d="M1105 465h8v12h-8zm0 24h8v12h-8zm55-85h9v13h-9zm20 0h9v13h-9zm0 25h9v13h-9zm67 27h8v12h-8zm0 24h8v12h-8zm44-150h9v13h-9zm22 0h9v13h-9zm0 24h9v13h-9zm70 42h9v13h-9zm0 25h9v13h-9z"/></g>
-<!-- counter and back bar -->
-<path d="M105 430 610 430 690 480 180 480Z" fill="#e0ad7b" stroke="#f4c49a" stroke-width="5"/>
-<path d="M180 480 690 480 690 630 180 630Z" fill="url(#wood)" stroke="#5d3a4c" stroke-width="6"/>
-<path d="M180 510H690M180 570H690" stroke="#f2c394" stroke-opacity=".25" stroke-width="5"/>
-<path d="M115 260H650V420H115Z" fill="#382844" stroke="#b47b91" stroke-width="6"/>
-<g fill="#e4bd8e"><rect x="145" y="285" width="210" height="12" rx="5"/><rect x="390" y="285" width="225" height="12" rx="5"/><rect x="145" y="380" width="470" height="8" rx="4"/></g>
-<g fill="#a8a0a8"><rect x="160" y="315" width="22" height="58" rx="5"/><rect x="194" y="325" width="24" height="48" rx="5"/><rect x="235" y="310" width="25" height="63" rx="5"/><rect x="405" y="315" width="22" height="58" rx="5"/><rect x="440" y="325" width="24" height="48" rx="5"/><rect x="480" y="310" width="25" height="63" rx="5"/></g>
-<g fill="#f2c58f"><rect x="164" y="305" width="14" height="12" rx="3"/><rect x="198" y="315" width="16" height="12" rx="3"/><rect x="239" y="300" width="17" height="12" rx="3"/><rect x="409" y="305" width="14" height="12" rx="3"/><rect x="444" y="315" width="16" height="12" rx="3"/><rect x="484" y="300" width="17" height="12" rx="3"/></g>
-<!-- pastry display -->
-<path d="M345 410 565 410 600 440 375 440Z" fill="#f5d5b1" stroke="#fff0d9" stroke-width="4"/><path d="M375 440 600 440 600 478 375 478Z" fill="#54384d" stroke="#d8a982" stroke-width="4"/>
-<g fill="#e9ad69" stroke="#9d654d" stroke-width="3"><ellipse cx="420" cy="435" rx="23" ry="10"/><ellipse cx="480" cy="435" rx="23" ry="10"/><ellipse cx="540" cy="435" rx="23" ry="10"/></g>
-<!-- wall menu and shelves -->
-<rect x="730" y="350" width="230" height="190" rx="12" fill="#352841" stroke="#c28c9f" stroke-width="5"/>
-<g fill="#e8c7a5"><rect x="760" y="385" width="170" height="8" rx="4"/><rect x="760" y="415" width="125" height="6" rx="3"/><rect x="760" y="442" width="145" height="6" rx="3"/><rect x="760" y="469" width="110" height="6" rx="3"/></g>
-<text x="760" y="375" fill="#ffe0b5" font-size="24" font-family="sans-serif" font-weight="700">TODAY'S MENU</text>
-<!-- lounge sofa -->
-<ellipse cx="1000" cy="665" rx="250" ry="48" fill="#171326" opacity=".38" filter="url(#shadow)"/>
-<path d="M790 530Q790 495 830 495H1120Q1160 495 1160 535V625H790Z" fill="#563b76" stroke="#d39bc0" stroke-width="7"/>
-<path d="M820 505H950V590H820Q800 590 800 570V530Q800 505 820 505ZM970 505H1100Q1135 505 1135 535V570Q1135 590 1100 590H970Z" fill="url(#purple)" stroke="#b884b8" stroke-width="4"/>
-<path d="M790 580H1160V635H790Z" fill="#704a89" stroke="#c68db5" stroke-width="5"/>
-<g fill="#f0c6d9"><path d="M855 525l35-10 28 25-30 30-36-16z"/><path d="M1035 520l35-8 27 27-32 27-34-16z"/></g>
-<!-- coffee tables -->
-<g><ellipse cx="850" cy="740" rx="135" ry="30" fill="#21182c" opacity=".4"/><path d="M720 685 850 650 980 685 850 720Z" fill="#c28a68" stroke="#f1c19a" stroke-width="5"/><path d="M850 720V790" stroke="#8c5b60" stroke-width="14"/><path d="M720 685 720 705 850 740 980 705V685" fill="#815268"/></g>
-<g><ellipse cx="1200" cy="755" rx="120" ry="26" fill="#21182c" opacity=".4"/><path d="M1080 705 1200 675 1320 705 1200 735Z" fill="#c28a68" stroke="#f1c19a" stroke-width="5"/><path d="M1200 735V800" stroke="#8c5b60" stroke-width="14"/></g>
+<!-- warm room shell -->
+<path d="M48 90H1552V690H48Z" fill="url(#backWall)" stroke="#d3a3b4" stroke-opacity=".48" stroke-width="5"/>
+<path d="M48 90H1552V690H48Z" fill="url(#wallpaper)"/>
+<path d="M48 690H1552L1590 958H10Z" fill="url(#floor)"/>
+<path d="M48 690H1552L1590 958H10Z" fill="url(#floorboards)" opacity=".8"/>
+<path d="M48 690H1552" stroke="#e6b5a0" stroke-width="9" opacity=".65"/>
+<!-- upper mezzanine / reading loft -->
+<path d="M95 100H1010V302H95Z" fill="#30263f" stroke="#c28ca4" stroke-width="6"/>
+<path d="M112 117H990V275H112Z" fill="#45334f"/>
+<path d="M128 129H450V260H128Z" fill="#192640"/>
+<path d="M465 129H770V260H465Z" fill="#202943"/>
+<path d="M785 129H972V260H785Z" fill="#202941"/>
+<g fill="#ffdca2" opacity=".9">
+ <circle cx="180" cy="167" r="3"/><circle cx="248" cy="206" r="2.5"/><circle cx="333" cy="155" r="3"/><circle cx="510" cy="184" r="3"/><circle cx="600" cy="150" r="2.5"/><circle cx="711" cy="213" r="3"/><circle cx="842" cy="166" r="3"/><circle cx="925" cy="222" r="2.5"/>
+</g>
+<g fill="#34405f">
+ <path d="M145 258V207h32v51m19 0v-76h42v76m19 0v-49h33v49m42 0v-95h39v95m42 0v-63h34v63"/>
+ <path d="M485 258v-67h30v67m20 0v-93h42v93m20 0v-58h36v58m39 0v-81h34v81"/>
+ <path d="M810 258v-78h35v78m20 0v-51h31v51m20 0v-92h39v92"/>
+</g>
+<g fill="#f8c98f" opacity=".8"><path d="M156 221h8v11h-8zm49-49h8v11h-8zm68 63h8v11h-8zm83-59h8v11h-8zm145 72h8v11h-8zm67-73h8v11h-8zm93 45h8v11h-8zm155-58h8v11h-8zm54 69h8v11h-8z"/></g>
+<!-- loft railing and warm timber edge -->
+<path d="M94 286 1010 286 1060 329 130 329Z" fill="#9b6375" stroke="#e7b18e" stroke-width="6"/>
+<path d="M115 292H1000" stroke="#f3cba1" stroke-width="5"/>
+<g stroke="#e0aa8a" stroke-width="5"><path d="M170 293v33m100-33v33m100-33v33m100-33v33m100-33v33m100-33v33m100-33v33m100-33v33"/></g>
+<!-- café sign -->
+<rect x="125" y="365" width="310" height="74" rx="15" fill="#2b203b" stroke="#dba8bd" stroke-width="4"/>
+<text x="153" y="411" fill="#ffe2c5" font-size="31" font-family="Georgia,serif" font-weight="bold" letter-spacing="3">TAMBAYAN CAFÉ</text>
+<path d="M154 423h248" stroke="#d7a17d" stroke-width="2" opacity=".7"/>
+<!-- large rainy city windows -->
+<g>
+ <rect x="1090" y="120" width="405" height="520" rx="9" fill="url(#windowSky)" stroke="#d6a3b6" stroke-width="13"/>
+ <g clip-path="url(#roomClip)">
+  <path d="M1097 505 1097 372l40-45 42 45v133m5 0V290l54-55 52 55v215m-2 0V350l43-38 45 38v155m-1 0V258l58-63 58 63v247m-3 0V335l45-42 45 42v170" fill="#202d4a"/>
+  <g fill="#f4c18b" opacity=".88"><path d="M1112 391h8v14h-8zm0 27h8v14h-8zm75-151h9v14h-9zm21 0h9v14h-9zm0 28h9v14h-9zm48 72h8v13h-8zm20 0h8v13h-8zm65-115h9v14h-9zm22 0h9v14h-9zm0 28h9v14h-9zm75 65h9v14h-9zm0 27h9v14h-9z"/></g>
+  <circle cx="1390" cy="220" r="54" fill="#f8dfbd" opacity=".9"/><circle cx="1412" cy="201" r="51" fill="#4c4c79"/>
+  <g stroke="#c5d8f3" stroke-linecap="round" opacity=".48"><path d="M1135 156l-24 68m87-54-19 55m93-40-23 75m85-57-20 65m100-58-21 70m44 30-16 46m-245 28-13 37m160-20-14 40" stroke-width="4"/></g>
+  <g fill="#f7c2a5" opacity=".2"><circle cx="1180" cy="205" r="42" filter="url(#softGlow)"/><circle cx="1350" cy="405" r="58" filter="url(#softGlow)"/></g>
+ </g>
+ <path d="M1225 120V640M1360 120V640M1090 292H1495M1090 465H1495" stroke="#d5a3b7" stroke-width="12"/>
+ <path d="M1102 630H1485" stroke="#f1c5aa" stroke-width="7"/>
+</g>
+<!-- back bar and shelves -->
+<rect x="470" y="365" width="520" height="190" rx="12" fill="#35283f" stroke="#b77e96" stroke-width="6"/>
+<path d="M490 385H970M490 455H970" stroke="#e4b58f" stroke-width="7"/>
+<g fill="#e9c59d"><rect x="505" y="397" width="190" height="7" rx="3"/><rect x="725" y="397" width="215" height="7" rx="3"/><rect x="505" y="468" width="180" height="7" rx="3"/><rect x="725" y="468" width="205" height="7" rx="3"/></g>
+<g>
+ <g fill="#9f788f"><rect x="520" y="410" width="23" height="39" rx="5"/><rect x="551" y="416" width="27" height="33" rx="5"/><rect x="590" y="405" width="24" height="44" rx="5"/><rect x="745" y="411" width="22" height="38" rx="5"/><rect x="779" y="417" width="25" height="32" rx="5"/><rect x="815" y="407" width="23" height="42" rx="5"/></g>
+ <g fill="#d9a878"><path d="M521 410h21v7h-21zm31 6h26v7h-26zm38-11h24v7h-24zm155 6h22v7h-22zm34 6h25v7h-25zm36-10h23v7h-23z"/></g>
+ <g fill="#c8a8b6"><rect x="525" y="480" width="21" height="45" rx="5"/><rect x="560" y="488" width="22" height="37" rx="5"/><rect x="595" y="478" width="25" height="47" rx="5"/><rect x="750" y="484" width="22" height="41" rx="5"/><rect x="785" y="477" width="23" height="48" rx="5"/><rect x="822" y="487" width="21" height="38" rx="5"/></g>
+</g>
+<!-- chalkboard menu -->
+<rect x="690" y="305" width="280" height="132" rx="12" fill="#253b3a" stroke="#d8b28e" stroke-width="7"/>
+<text x="720" y="340" fill="#f8ddb8" font-family="Georgia,serif" font-size="24" font-weight="bold">TODAY'S MENU</text>
+<g stroke="#e9d4b7" stroke-width="3" opacity=".8"><path d="M720 360h215M720 383h160M720 406h190"/></g>
+<g fill="#f6d4a6" font-size="13" font-family="sans-serif"><text x="720" y="378">House coffee · Matcha · Cocoa</text><text x="720" y="401">Milk tea · Fresh pastry</text></g>
+<!-- pendant lamps and pools of light -->
+<g>
+ <path d="M570 90v120m330-120v110" stroke="#241b30" stroke-width="8"/>
+ <path d="M525 208q45 65 90 0Z" fill="#edb67e" stroke="#ffe0b0" stroke-width="5"/>
+ <path d="M865 198q35 58 70 0Z" fill="#edb67e" stroke="#ffe0b0" stroke-width="5"/>
+ <ellipse cx="570" cy="275" rx="170" ry="115" fill="url(#warmPool)"/>
+ <ellipse cx="900" cy="255" rx="140" ry="95" fill="url(#warmPool)"/>
+ <circle cx="570" cy="210" r="13" fill="#fff0c7" filter="url(#softGlow)"/>
+ <circle cx="900" cy="200" r="12" fill="#fff0c7" filter="url(#softGlow)"/>
+</g>
+<!-- service counter with dimensional front -->
+<ellipse cx="380" cy="672" rx="335" ry="48" fill="#21172c" opacity=".38" filter="url(#softShadow)"/>
+<path d="M85 560 570 560 670 620 180 620Z" fill="url(#counterTop)" stroke="#f7d4ac" stroke-width="6"/>
+<path d="M180 620 670 620 670 770 180 770Z" fill="url(#wood)" stroke="#55364d" stroke-width="7"/>
+<path d="M205 650H645M205 714H645" stroke="#f4c69b" stroke-opacity=".25" stroke-width="5"/>
+<path d="M180 620 670 620" stroke="#fff0d5" stroke-width="7"/>
+<!-- glass pastry case -->
+<path d="M320 520 520 520 565 558 365 558Z" fill="#f5d6b5" stroke="#fff0dc" stroke-width="5"/>
+<path d="M365 558 565 558 565 620 365 620Z" fill="#8c6475" stroke="#f1c49e" stroke-width="4"/>
+<path d="M375 565 555 565 555 612 375 612Z" fill="#4d3a51" opacity=".7"/>
+<g fill="#eeb476" stroke="#9c624e" stroke-width="3"><ellipse cx="405" cy="560" rx="23" ry="10"/><ellipse cx="465" cy="560" rx="23" ry="10"/><ellipse cx="525" cy="560" rx="23" ry="10"/></g>
+<g fill="#f5d8b1"><circle cx="400" cy="557" r="3"/><circle cx="460" cy="557" r="3"/><circle cx="520" cy="557" r="3"/></g>
+<!-- espresso machine, cups and small details -->
+<rect x="110" y="510" width="150" height="65" rx="10" fill="#d3c2b2" stroke="#fff0dc" stroke-width="5"/>
+<rect x="126" y="520" width="48" height="25" rx="5" fill="#4b3a4d"/><rect x="184" y="520" width="58" height="25" rx="5" fill="#786078"/>
+<path d="M145 575v18m62-18v18" stroke="#49394a" stroke-width="7"/><path d="M138 593h80" stroke="#f4c99d" stroke-width="5"/>
+<g fill="#f6e3cc" stroke="#b98b82" stroke-width="2"><path d="M274 562h28v30q-14 12-28 0Z"/><path d="M285 558v-11h18"/></g>
+<!-- reading corner: bookshelf -->
+<rect x="720" y="590" width="205" height="170" rx="9" fill="#55384f" stroke="#d49c88" stroke-width="6"/>
+<path d="M730 646H915M730 703H915" stroke="#e5b58e" stroke-width="7"/>
+<g><path d="M744 603h18v40h-18z" fill="#d68c8c"/><path d="M766 598h22v45h-22z" fill="#7c9c91"/><path d="M792 609h16v34h-16z" fill="#d6b276"/><path d="M813 601h23v42h-23z" fill="#8b7db0"/><path d="M841 606h18v37h-18z" fill="#c77d8b"/><path d="M865 598h24v45h-24z" fill="#6c9ca7"/></g>
+<g><path d="M744 654h22v46h-22z" fill="#8b7db0"/><path d="M770 659h18v41h-18z" fill="#d6b276"/><path d="M792 651h23v49h-23z" fill="#c77d8b"/><path d="M820 659h18v41h-18z" fill="#7c9c91"/><path d="M844 654h22v46h-22z" fill="#d68c8c"/><path d="M872 660h20v40h-20z" fill="#d6b276"/></g>
+<!-- lounge sofa and cushions -->
+<ellipse cx="1190" cy="785" rx="280" ry="53" fill="#21172c" opacity=".42" filter="url(#softShadow)"/>
+<path d="M970 610Q970 565 1020 565H1375Q1425 565 1425 615V755H970Z" fill="#503a68" stroke="#d7a0bc" stroke-width="8"/>
+<path d="M1000 600Q1000 580 1030 580H1175V705H1010Q990 705 990 680V620Q990 600 1000 600Z" fill="url(#sofa)" stroke="#b98bc0" stroke-width="4"/>
+<path d="M1190 580H1360Q1400 580 1400 620V680Q1400 705 1375 705H1190Z" fill="url(#sofa)" stroke="#b98bc0" stroke-width="4"/>
+<path d="M975 700H1420V770H975Z" fill="#76517f" stroke="#c68db5" stroke-width="5"/>
+<g fill="#f1c4d2" stroke="#dba9c4" stroke-width="3"><path d="M1040 612l54-18 42 36-42 44-54-24Z"/><path d="M1270 610l48-18 42 36-37 45-53-25Z"/></g>
+<path d="M1080 620q25 25 48 0m190 0q25 25 48 0" fill="none" stroke="#fff0e0" stroke-opacity=".35" stroke-width="3"/>
+<!-- coffee tables and drinks -->
+<ellipse cx="1120" cy="870" rx="180" ry="32" fill="#21172c" opacity=".35"/>
+<path d="M940 790 1120 748 1300 790 1120 832Z" fill="#d5a077" stroke="#f1c7a2" stroke-width="6"/>
+<path d="M1120 832v91" stroke="#805268" stroke-width="19"/><path d="M1000 793v18m240-18v18" stroke="#805268" stroke-width="11"/>
+<path d="M1080 775h34v32q-17 10-34 0Z" fill="#f6e9d6" stroke="#ad7b76" stroke-width="3"/><path d="M1114 782q18-2 10 15h-10" fill="none" stroke="#f6e9d6" stroke-width="4"/>
+<path d="M1160 774h30v33q-15 10-30 0Z" fill="#a5c4ad" stroke="#f0dfc8" stroke-width="3"/><path d="M1190 780q16 0 10 16h-10" fill="none" stroke="#f0dfc8" stroke-width="4"/>
+<!-- communal table foreground -->
+<ellipse cx="690" cy="900" rx="250" ry="35" fill="#21172c" opacity=".3"/>
+<path d="M450 820 690 765 930 820 690 875Z" fill="#d49a72" stroke="#f2c79f" stroke-width="6"/>
+<path d="M690 875v80" stroke="#805268" stroke-width="18"/>
+<g fill="#efe0cc" stroke="#ac7a73" stroke-width="3"><path d="M625 800h28v30q-14 10-28 0Z"/><path d="M730 800h28v30q-14 10-28 0Z"/></g>
 <!-- stools -->
-<g fill="#a66d72" stroke="#e5ad91" stroke-width="4"><path d="M630 675l55-15 55 15-55 18z"/><path d="M660 690v55m45-55v55" stroke="#684457" stroke-width="9"/><path d="M1320 650l48-13 48 13-48 17z"/><path d="M1344 668v54m45-54v54" stroke="#684457" stroke-width="9"/></g>
-<!-- staircase and mezzanine -->
-<path d="M1260 575 1510 365 1510 420 1290 620Z" fill="#6f4a70" stroke="#e3b18c" stroke-width="6"/>
-<path d="M1280 570 1310 545 1340 560 1310 585ZM1330 530 1360 505 1390 520 1360 545ZM1380 490 1410 465 1440 480 1410 505ZM1430 450 1460 425 1490 440 1460 465Z" fill="#e6b18e"/>
-<path d="M1250 570 1515 345" stroke="#f3cba3" stroke-width="10" fill="none"/>
-<!-- plants -->
-<g><path d="M90 700h90l-12 85h-66z" fill="#bd7e7e"/><g fill="#6eaa8a" stroke="#a8d3a0" stroke-width="3"><path d="M135 700Q65 630 100 595Q160 625 135 700ZM140 700Q145 600 195 590Q210 650 140 700ZM130 700Q80 655 65 675Q80 720 130 700Z"/></g></g>
-<g><path d="M1450 610h78l-10 78h-58z" fill="#bd7e7e"/><g fill="#6eaa8a" stroke="#a8d3a0" stroke-width="3"><path d="M1485 610Q1420 550 1450 515Q1505 550 1485 610ZM1490 610Q1495 520 1540 510Q1550 565 1490 610Z"/></g></g>
-<!-- pendant lights -->
-<g><path d="M390 90V185M870 90V170" stroke="#251b31" stroke-width="7"/><path d="M345 185Q390 245 435 185Z" fill="#e7ad79" stroke="#f9d5a5" stroke-width="5"/><path d="M830 170Q870 225 910 170Z" fill="#e7ad79" stroke="#f9d5a5" stroke-width="5"/><ellipse cx="390" cy="210" rx="95" ry="65" fill="#ffc98b" opacity=".16" filter="url(#glow)"/><ellipse cx="870" cy="200" rx="90" ry="55" fill="#ffc98b" opacity=".13" filter="url(#glow)"/></g>
-<!-- sleeping café cat -->
-<g transform="translate(245 650)"><ellipse cx="0" cy="0" rx="50" ry="20" fill="#24182b" opacity=".35"/><path d="M-40 -12Q-52 -48 -22 -40L-8 -28Q18 -48 42 -20Q55 12 15 18Q-25 25 -40 -12Z" fill="#e9c39f" stroke="#9d6d68" stroke-width="4"/><path d="M-25 -32l-4 -20 22 12M16 -30l16 -17 5 27" fill="#e9c39f" stroke="#9d6d68" stroke-width="4"/><path d="M-5 -2q8 8 16 0" fill="none" stroke="#76516a" stroke-width="3" stroke-linecap="round"/><text x="55" y="-25" fill="#f7d9b1" font-size="24">z z</text></g>
-<!-- room sign -->
-<rect x="95" y="125" width="270" height="74" rx="16" fill="#211a32" stroke="#d8a0bd" stroke-width="4"/><text x="120" y="172" fill="#f7d7ed" font-size="32" font-family="sans-serif" font-weight="800" letter-spacing="3">TAMBAYAN CAFÉ</text>
-<!-- foreground rug -->
-<path d="M440 760Q800 675 1120 760Q800 870 440 760Z" fill="#47335f" stroke="#bd87b1" stroke-width="6" opacity=".88"/><path d="M510 760Q800 700 1050 760Q800 830 510 760Z" fill="none" stroke="#d7a2be" stroke-opacity=".55" stroke-width="4"/>
+<g fill="#b67879" stroke="#f0bd9a" stroke-width="4"><path d="M610 700l47-14 47 14-47 18z"/><path d="M1240 810l46-13 46 13-46 18z"/></g>
+<g stroke="#70465b" stroke-width="9"><path d="M640 718v60m32-60v60M1260 828v55m31-55v55"/></g>
+<!-- plants and hanging vines -->
+<g><path d="M85 755h96l-14 100h-68Z" fill="#b87579" stroke="#e7b49a" stroke-width="4"/><path d="M133 755Q70 690 94 640Q150 662 133 755ZM137 754Q150 655 204 646Q220 704 137 754ZM130 758Q64 724 54 758Q85 790 130 758ZM140 750Q175 695 222 715Q205 758 140 750Z" fill="#679b7c" stroke="#a8c99a" stroke-width="4"/></g>
+<g><path d="M1460 680h80l-12 86h-56Z" fill="#b87579" stroke="#e7b49a" stroke-width="4"/><path d="M1497 680Q1430 610 1460 565Q1515 600 1497 680ZM1500 680Q1510 580 1560 575Q1570 635 1500 680Z" fill="#679b7c" stroke="#a8c99a" stroke-width="4"/></g>
+<g fill="none" stroke="#79a98b" stroke-width="5"><path d="M1010 100q20 80 2 130t-5 75m30-205q-20 80 0 125t10 75m-75-200q12 65-3 110"/></g>
+<g fill="#91bd94"><ellipse cx="1008" cy="170" rx="12" ry="24" transform="rotate(-40 1008 170)"/><ellipse cx="1028" cy="225" rx="12" ry="22" transform="rotate(35 1028 225)"/><ellipse cx="965" cy="205" rx="11" ry="21" transform="rotate(-35 965 205)"/></g>
+<!-- stairs to the loft -->
+<path d="M1430 600 1550 485 1550 545 1460 650Z" fill="#76506e" stroke="#e7b28f" stroke-width="7"/>
+<g fill="#e6b28f"><path d="M1440 600l27-25 30 14-27 25z"/><path d="M1470 570l27-25 30 14-27 25z"/><path d="M1500 540l27-25 23 12-23 24z"/></g>
+<path d="M1415 600 1565 455" stroke="#f2c99d" stroke-width="9" fill="none"/>
+<!-- little café cat -->
+<g transform="translate(285 815)"><ellipse cx="0" cy="3" rx="51" ry="17" fill="#21172c" opacity=".32"/><path d="M-42 -7Q-54 -43 -24 -38L-8 -27Q15 -47 39 -19Q56 10 17 19Q-25 27 -42 -7Z" fill="#e9c39f" stroke="#9d6d68" stroke-width="4"/><path d="M-27 -30l-5 -22 23 13M16 -29l17 -18 4 27" fill="#e9c39f" stroke="#9d6d68" stroke-width="4"/><path d="M-7 -2q8 8 16 0" fill="none" stroke="#76516a" stroke-width="3" stroke-linecap="round"/><text x="49" y="-22" fill="#f7d9b1" font-size="23">z z</text></g>
+<!-- rug with stitched border -->
+<path d="M365 930Q800 810 1260 920Q810 1040 365 930Z" fill="#49375f" stroke="#c38eb0" stroke-width="7" opacity=".9"/>
+<path d="M440 930Q800 838 1180 920Q810 1000 440 930Z" fill="none" stroke="#e2b4c8" stroke-opacity=".55" stroke-width="4" stroke-dasharray="9 9"/>
+<!-- ambient light pools -->
+<ellipse cx="480" cy="725" rx="370" ry="230" fill="url(#warmPool)" opacity=".45"/>
+<ellipse cx="1200" cy="770" rx="330" ry="230" fill="url(#warmPool)" opacity=".34"/>
+<!-- subtle foreground depth -->
+<path d="M0 965Q390 915 720 960T1600 955V1000H0Z" fill="#241b34" opacity=".25"/>
 </svg>
