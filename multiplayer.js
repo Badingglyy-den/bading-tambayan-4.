@@ -1798,6 +1798,50 @@ async function flushPlayerProgressSync() {
   await queuePlayerProgressSave(window.tambayanProgress.getState());
 }
 
+async function restoreMainProfilePhotoFromCloudProgress(progress) {
+  if (!client || !currentUser || !progress || typeof progress !== "object") return false;
+
+  // Older Avatar Studio saves kept the JPEG data URL inside player_progress.
+  // Restore only the signed-in user's own photo, and never replace an existing URL.
+  const photoData = String(progress.profile?.photo || "");
+  if (!/^data:image\\/jpeg;base64,/i.test(photoData)) return false;
+
+  const { data: existingProfile, error: profileReadError } = await client
+    .from("profiles")
+    .select("photo_url")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+  if (profileReadError) throw profileReadError;
+  if (existingProfile?.photo_url) return false;
+
+  const response = await fetch(photoData);
+  if (!response.ok) throw new Error("Could not read the saved profile photo.");
+  const photoBlob = await response.blob();
+  if (photoBlob.type !== "image/jpeg" || !photoBlob.size || photoBlob.size > 8 * 1024 * 1024) {
+    throw new Error("The saved profile photo is not a valid JPEG within the 8 MB limit.");
+  }
+
+  const photoPath = currentUser.id + "/main-profile.jpg";
+  const { error: uploadError } = await client.storage.from("profile-photos")
+    .upload(photoPath, photoBlob, {
+      contentType: "image/jpeg",
+      upsert: true,
+      cacheControl: "3600"
+    });
+  if (uploadError) throw uploadError;
+
+  const publicUrl = client.storage.from("profile-photos").getPublicUrl(photoPath).data?.publicUrl || "";
+  if (!publicUrl) throw new Error("The restored profile photo URL could not be created.");
+
+  const { error: profileUpdateError } = await client.from("profiles")
+    .update({ photo_url: publicUrl + "?v=" + Date.now() })
+    .eq("user_id", currentUser.id);
+  if (profileUpdateError) throw profileUpdateError;
+
+  console.info("[BT PROFILE] Restored main profile photo from cloud progress.");
+  return true;
+}
+
 async function syncPlayerProgress() {
   if (!client || !currentUser || !window.tambayanProgress) return;
 
@@ -1811,6 +1855,10 @@ async function syncPlayerProgress() {
     .maybeSingle();
 
   if (error) throw error;
+
+  if (cloudRow?.progress) {
+    await restoreMainProfilePhotoFromCloudProgress(cloudRow.progress);
+  }
 
   let mergedProgress = window.tambayanProgress.getState();
 
