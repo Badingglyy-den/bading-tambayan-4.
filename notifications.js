@@ -1,0 +1,218 @@
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  let client = null, user = null, channel = null, rows = [], open = false;
+
+  const style = document.createElement("style");
+  style.textContent = [
+    ".bt-notif-launcher{position:relative;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(190,160,235,.28);border-radius:13px;padding:9px 12px;background:rgba(93,65,130,.16);color:inherit;font:inherit;font-weight:800;cursor:pointer}",
+    ".bt-notif-launcher .bt-notif-count{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ed5c91;color:#fff;font-size:11px;line-height:18px;text-align:center}",
+    ".bt-notif-launcher .bt-notif-count.show{display:inline-block}",
+    ".bt-notif-panel{position:fixed;z-index:10050;top:76px;right:12px;width:min(390px,calc(100vw - 24px));max-height:min(72vh,620px);display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(190,160,235,.35);border-radius:18px;background:#17112b;color:#f8f2ff;box-shadow:0 18px 55px rgba(0,0,0,.42)}",
+    ".bt-notif-panel.open{display:flex}",
+    ".bt-notif-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;border-bottom:1px solid rgba(220,190,255,.15)}",
+    ".bt-notif-head strong{font-size:16px}.bt-notif-head button{border:0;background:transparent;color:#d9baff;font-weight:800;cursor:pointer}",
+    ".bt-notif-list{overflow:auto;padding:7px}",
+    ".bt-notif-item{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:transparent;color:inherit;text-align:left;cursor:pointer}",
+    ".bt-notif-item:hover{background:rgba(180,130,255,.12)}.bt-notif-item.unread{background:rgba(157,108,226,.14)}",
+    ".bt-notif-item strong{display:block;font-size:13px;line-height:1.35}.bt-notif-item p{margin:4px 0;color:#d3c8e2;font-size:12px;line-height:1.45}",
+    ".bt-notif-item small{color:#a99bbd;font-size:10px}.bt-notif-empty{padding:28px 15px;text-align:center;color:#c6b7d9;font-size:13px}",
+    ".bt-notif-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#f07db0;vertical-align:middle}",
+    ".bt-notification-focus{outline:3px solid rgba(238,151,204,.9)!important;box-shadow:0 0 0 7px rgba(238,151,204,.18)!important;transition:box-shadow .25s ease}",
+    "@media(max-width:600px){.bt-notif-panel{top:66px;right:8px;width:calc(100vw - 16px);max-height:70vh}.bt-notif-launcher{padding:8px 9px}.bt-notif-label{display:none}}"
+  ].join("");
+  document.head.appendChild(style);
+
+  function relativeTime(value) {
+    const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
+    if (seconds < 60) return "Just now";
+    if (seconds < 3600) return Math.floor(seconds / 60) + "m ago";
+    if (seconds < 86400) return Math.floor(seconds / 3600) + "h ago";
+    if (seconds < 604800) return Math.floor(seconds / 86400) + "d ago";
+    return new Date(value).toLocaleDateString();
+  }
+  function unreadCount() { return rows.filter(row => !row.read_at).length; }
+  function paintCount() {
+    const count = $("btNotifCount");
+    if (!count) return;
+    const n = unreadCount();
+    count.textContent = n > 99 ? "99+" : String(n);
+    count.classList.toggle("show", n > 0);
+    $("btNotificationsLauncher")?.setAttribute("aria-label", n ? "Notifications, " + n + " unread" : "Notifications");
+  }
+  function render() {
+    const list = $("btNotifList");
+    if (!list) return;
+    list.replaceChildren();
+    if (!user) {
+      const empty = document.createElement("div");
+      empty.className = "bt-notif-empty";
+      empty.textContent = "Sign in to see your notifications.";
+      list.appendChild(empty); paintCount(); return;
+    }
+    if (!rows.length) {
+      const empty = document.createElement("div");
+      empty.className = "bt-notif-empty";
+      empty.textContent = "You're all caught up. No notifications yet. 💜";
+      list.appendChild(empty); paintCount(); return;
+    }
+    rows.forEach(row => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "bt-notif-item" + (row.read_at ? "" : " unread");
+      const heading = document.createElement("strong");
+      heading.textContent = (row.read_at ? "" : "● ") + (row.title || "Bading Tambayan");
+      const body = document.createElement("p");
+      body.textContent = row.body || "";
+      const time = document.createElement("small");
+      time.textContent = relativeTime(row.created_at);
+      item.append(heading, body, time);
+      item.addEventListener("click", () => openNotification(row));
+      list.appendChild(item);
+    });
+    paintCount();
+  }
+  async function load() {
+    if (!client || !user) { rows = []; render(); return; }
+    const { data, error } = await client.from("notifications")
+      .select("id,actor_name,type,entity_type,entity_id,title,body,target_url,read_at,created_at")
+      .eq("recipient_id", user.id).order("created_at", { ascending: false }).limit(60);
+    if (error) { console.warn("Notification inbox could not load:", error); return; }
+    rows = data || []; render();
+  }
+  async function markRead(id) {
+    if (!client || !user) return;
+    const stamp = new Date().toISOString();
+    const { error } = await client.from("notifications").update({ read_at: stamp })
+      .eq("id", id).eq("recipient_id", user.id).is("read_at", null);
+    if (!error) rows = rows.map(row => row.id === id ? Object.assign({}, row, { read_at: stamp }) : row);
+  }
+  async function openNotification(row) {
+    await markRead(row.id); render();
+    let target;
+    try { target = new URL(row.target_url || "./", location.href); }
+    catch (_) { target = new URL("./", location.href); }
+    const appBase = new URL("./", location.href);
+    if (target.origin !== location.origin || !target.pathname.startsWith(appBase.pathname)) {
+      // Community/feedback rows may contain the canonical live-site URL even
+      // when the notification is opened from a preview installation.
+      const canonicalOrigin = "https://badingglyy-den.github.io";
+      const canonicalBasePath = "/bading-tambayan-4./";
+      const isCanonicalAppLink =
+        target.origin === canonicalOrigin && target.pathname.startsWith(canonicalBasePath);
+      if (isCanonicalAppLink) {
+        const mappedTarget = new URL(appBase.href);
+        mappedTarget.search = target.search;
+        mappedTarget.hash = target.hash;
+        target = mappedTarget;
+      } else {
+        target = appBase;
+      }
+    }
+    location.href = target.href;
+  }
+  async function markAllRead() {
+    if (!client || !user || !unreadCount()) return;
+    const stamp = new Date().toISOString();
+    const { error } = await client.from("notifications").update({ read_at: stamp })
+      .eq("recipient_id", user.id).is("read_at", null);
+    if (error) { console.warn("Could not mark notifications read:", error); return; }
+    rows = rows.map(row => row.read_at ? row : Object.assign({}, row, { read_at: stamp }));
+    render();
+  }
+  const launcher = document.createElement("button");
+  launcher.type = "button";
+  launcher.id = "btNotificationsLauncher";
+  launcher.className = "bt-notif-launcher";
+  launcher.innerHTML = '<span aria-hidden="true">🔔</span><span class="bt-notif-label">Alerts</span><b class="bt-notif-count" id="btNotifCount">0</b>';
+  launcher.setAttribute("aria-expanded", "false");
+  launcher.setAttribute("aria-controls", "btNotifPanel");
+  const actions = document.querySelector(".top-actions");
+  const inbox = $("btDmLauncher");
+  if (actions) actions.insertBefore(launcher, inbox || actions.firstChild);
+
+  const panel = document.createElement("section");
+  panel.id = "btNotifPanel";
+  panel.className = "bt-notif-panel";
+  panel.setAttribute("aria-label", "Notification center");
+  panel.innerHTML = '<div class="bt-notif-head"><strong>Notifications</strong><button type="button" id="btNotifReadAll">Mark all read</button></div><div class="bt-notif-list" id="btNotifList"><div class="bt-notif-empty">Loading notifications…</div></div>';
+  document.body.appendChild(panel);
+  launcher.addEventListener("click", async event => {
+    event.stopPropagation();
+    open = !open;
+    panel.classList.toggle("open", open);
+    launcher.setAttribute("aria-expanded", String(open));
+    if (open) await load();
+  });
+  panel.addEventListener("click", event => event.stopPropagation());
+  document.addEventListener("click", () => {
+    open = false; panel.classList.remove("open"); launcher.setAttribute("aria-expanded", "false");
+  });
+  $("btNotifReadAll").addEventListener("click", markAllRead);
+
+  async function attach() {
+    if (!window.tambayanSupabaseClient) { setTimeout(attach, 300); return; }
+    client = window.tambayanSupabaseClient;
+    const { data } = await client.auth.getSession();
+    user = data.session?.user || null;
+    await load();
+    const params = new URLSearchParams(location.search);
+    const openedNotification = params.get("openNotificationId");
+    if (openedNotification) {
+      await markRead(openedNotification);
+      await load();
+      const cleanUrl = new URL(location.href);
+      cleanUrl.searchParams.delete("openNotificationId");
+      history.replaceState(history.state, "", cleanUrl.href);
+    }
+    if (channel) client.removeChannel(channel);
+    if (user) {
+      channel = client.channel("bt-notifications-" + user.id)
+        .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, () => load())
+        .subscribe();
+    }
+    client.auth.onAuthStateChange(async (_event, session) => {
+      user = session?.user || null;
+      if (channel) { client.removeChannel(channel); channel = null; }
+      rows = [];
+      if (user) {
+        await load();
+        channel = client.channel("bt-notifications-" + user.id)
+          .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, () => load())
+          .subscribe();
+      } else render();
+    });
+  }
+  attach();
+
+  // Called after the originating database action succeeds. The database trigger
+  // creates the durable inbox row; this function only asks the server to push it.
+  window.btPushActivityNotification = async function(type, entityType, entityId) {
+    if (!client || !user || !entityId) return;
+    try {
+      let query = client.from("notifications").select("id")
+        .eq("actor_id", user.id).eq("type", type).eq("entity_type", entityType)
+        .order("created_at", { ascending: false }).limit(1);
+      if (type === "feedback_update") query = query.like("entity_id", String(entityId) + ":%");
+      else query = query.eq("entity_id", String(entityId));
+      const { data, error } = await query.maybeSingle();
+      if (error || !data?.id) return;
+      let senderEndpoint = null;
+      if ("serviceWorker" in navigator && "PushManager" in window) {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        senderEndpoint = subscription?.endpoint || null;
+      }
+      const { error: pushError } = await client.functions.invoke("send-activity-push", {
+        body: { notification_id: data.id, sender_endpoint: senderEndpoint }
+      });
+      if (pushError) console.warn("Activity push request failed:", pushError);
+    } catch (error) {
+      console.warn("Activity push could not be requested:", error);
+    }
+  };
+
+  window.addEventListener("beforeunload", () => {
+    if (channel && client) client.removeChannel(channel);
+  });
+})();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v83";
+const CACHE_NAME = "bading-tambayan-shell-v85";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -71,12 +71,12 @@ self.addEventListener("push", event => {
     body: payload.body || "You have a new message.",
     icon: "./app-icon.svg",
     badge: "./app-icon.svg",
-    tag: payload.eventId ? "tambayan-event-" + payload.eventId : (payload.messageId ? "tambayan-message-" + payload.messageId : (payload.roomId ? "tambayan-room-" + payload.roomId : "tambayan-chat")),
+    tag: payload.notificationId ? "tambayan-notification-" + payload.notificationId : (payload.eventId ? "tambayan-event-" + payload.eventId : (payload.messageId ? "tambayan-message-" + payload.messageId : (payload.roomId ? "tambayan-room-" + payload.roomId : "tambayan-chat"))),
     // Re-alert Android when a new private message replaces/updates a notification.
     renotify: true,
     silent: false,
     vibrate: [180, 100, 180],
-    data: { roomId: payload.roomId || null, conversationId: payload.conversationId || null, messageId: payload.messageId || null, url: payload.url || "./" }
+    data: { roomId: payload.roomId || null, conversationId: payload.conversationId || null, messageId: payload.messageId || null, notificationId: payload.notificationId || null, url: payload.url || "./" }
   };
 
   event.waitUntil(self.registration.showNotification(title, options));
@@ -96,10 +96,23 @@ self.addEventListener("notificationclick", event => {
     target = new URL(appScope);
   }
 
-  // Never let notification data send the app outside its own installed path.
+  // Keep notification links inside this installed version of the app.
+  // Activity rows currently store the canonical GitHub Pages URL, but a
+  // notification may be received by a Cloudflare preview installation.
   const scopeUrl = new URL(appScope);
+  const canonicalOrigin = "https://badingglyy-den.github.io";
+  const canonicalBasePath = "/bading-tambayan-4./";
   if (target.origin !== scopeUrl.origin || !target.pathname.startsWith(scopeUrl.pathname)) {
-    target = new URL(appScope);
+    const isCanonicalAppLink =
+      target.origin === canonicalOrigin && target.pathname.startsWith(canonicalBasePath);
+    if (isCanonicalAppLink) {
+      const mappedTarget = new URL(appScope);
+      mappedTarget.search = target.search;
+      mappedTarget.hash = target.hash;
+      target = mappedTarget;
+    } else {
+      target = new URL(appScope);
+    }
   }
 
   // Room ID is authoritative and works even when a notification has no URL.
@@ -110,6 +123,7 @@ self.addEventListener("notificationclick", event => {
 
   // Private-message notifications open the exact conversation after account restore.
   if (data.conversationId) target.searchParams.set("openDm", String(data.conversationId));
+  if (data.notificationId) target.searchParams.set("openNotificationId", String(data.notificationId));
 
   const targetUrl = target.href;
   event.waitUntil((async () => {

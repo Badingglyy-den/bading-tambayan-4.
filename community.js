@@ -197,6 +197,8 @@
       overflow-wrap: anywhere;
     }
 
+    #publicCommunity .community-comment-reply{margin:8px 0 0 22px;padding-left:12px;border-left:2px solid rgba(198,165,255,.38)}
+    #publicCommunity .community-reply-form{margin:8px 0 8px 22px}
     #publicCommunity .community-comment small {
       color: var(--muted, #b9aecb);
       display: block;
@@ -511,6 +513,7 @@
   let allCommunityComments = [];
   let allCommunityReactions = [];
   let myCommunityPostIds = new Set();
+  let myCommunityCommentIds = new Set();
   let myCommunityVotes = [];
   let myCommunityReactions = [];
   let activeCommunityFilter = "all";
@@ -677,17 +680,18 @@
     }
     const ids=posts.map(post=>post.id);
     const [cr,rr]=await Promise.all([
-      client.from("community_comments").select("id,post_id,author_name,author_avatar,content,created_at").in("post_id",ids).order("created_at",{ascending:true}),
+      client.from("community_comments").select("id,post_id,parent_comment_id,user_id,author_name,author_avatar,content,created_at").in("post_id",ids).order("created_at",{ascending:true}),
       client.from("community_reactions").select("id,post_id,reaction").in("post_id",ids)
     ]);
     if(cr.error)throw cr.error;if(rr.error)throw rr.error;
     const [ownPosts,ownVotes,ownReactions]=currentUser?await Promise.all([
       client.from("community_posts").select("id").eq("user_id",currentUser.id).in("id",ids),
-      client.from("community_comments").select("post_id,content").eq("user_id",currentUser.id).in("post_id",ids),
+      client.from("community_comments").select("id,post_id,content").eq("user_id",currentUser.id).in("post_id",ids),
       client.from("community_reactions").select("post_id,reaction").eq("user_id",currentUser.id).in("post_id",ids)
     ]):[{data:[]},{data:[]},{data:[]}];
     if(ownPosts.error)throw ownPosts.error;if(ownVotes.error)throw ownVotes.error;if(ownReactions.error)throw ownReactions.error;
     myCommunityPostIds=new Set((ownPosts.data||[]).map(item=>String(item.id)));
+    myCommunityCommentIds=new Set((ownVotes.data||[]).filter(item=>!isPollVote(item)).map(item=>String(item.id)));
     myCommunityVotes=ownVotes.data||[];
     myCommunityReactions=ownReactions.data||[];
     allCommunityPosts=posts;allCommunityComments=cr.data||[];allCommunityReactions=rr.data||[];
@@ -754,10 +758,15 @@
       const kindLabels={question:"QUESTION / DISCUSSION",activity:"COMMUNITY ACTIVITY",poll:"COMMUNITY POLL",prompt:"DAILY PROMPT",general:"COMMUNITY POST"};
       const deleteButton=myCommunityPostIds.has(String(post.id))?'<button class="secondary" data-delete-post="'+post.id+'" type="button">Delete</button>':"";
       const saved=savedPostIds.includes(String(post.id));
-      const commentsMarkup=postComments.map(comment=>{
+      const renderComment=(comment,isReply=false)=>{
         const anon=comment.author_name==="Anonymous";
-        return '<div class="community-comment"><b>'+(anon?"🕶️ Anonymous":escapeText((comment.author_avatar||"💜")+" "+comment.author_name))+'</b> '+escapeText(comment.content)+'<small>'+escapeText(formatDate(comment.created_at))+'</small></div>';
-      }).join("");
+        const canDelete=myCommunityCommentIds.has(String(comment.id))||myCommunityPostIds.has(String(post.id));
+        const replies=postComments.filter(item=>String(item.parent_comment_id||"")===String(comment.id));
+        const replyMarkup=!isReply?replies.map(reply=>renderComment(reply,true)).join(""):"";
+        const replyForm=membership&&!isReply?'<form class="community-comment-form community-reply-form" data-reply-form="'+comment.id+'" data-post-id="'+post.id+'" hidden><input maxlength="500" name="comment" placeholder="Write a reply..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Reply anonymously</label><button type="submit">Reply</button><button class="secondary" type="button" data-cancel-reply>Cancel</button></form>':"";
+        return '<div class="community-comment'+(isReply?' community-comment-reply':'')+'" data-comment-id="'+comment.id+'"><b>'+(anon?"🕶️ Anonymous":escapeText((comment.author_avatar||"💜")+" "+comment.author_name))+'</b> '+escapeText(comment.content)+(canDelete?' <button type="button" class="secondary community-delete-comment" data-delete-comment="'+comment.id+'" aria-label="Delete comment">Delete</button>':"")+(membership&&!isReply?' <button type="button" class="secondary" data-show-reply="'+comment.id+'">↳ Reply</button>':"")+'<small>'+escapeText(formatDate(comment.created_at))+'</small>'+replyForm+replyMarkup+'</div>';
+      };
+      const commentsMarkup=postComments.filter(comment=>!comment.parent_comment_id).map(comment=>renderComment(comment)).join("");
       let pollMarkup="";
       if(meta.kind==="poll"&&Array.isArray(meta.options)){
         const total=votes.length;
@@ -991,9 +1000,24 @@
     const pickerToggle = event.target.closest("[data-react-picker]");
     const reactionButton = event.target.closest("[data-react-post]");
     const deleteButton = event.target.closest("[data-delete-post]");
+    const deleteCommentButton = event.target.closest("[data-delete-comment]");
+    const replyToggle = event.target.closest("[data-show-reply]");
+    const cancelReply = event.target.closest("[data-cancel-reply]");
     const saveButton = event.target.closest("[data-save-post]");
     const voteButton = event.target.closest("[data-poll-vote]");
     const imageButton = event.target.closest("[data-community-image]");
+
+    if (replyToggle) {
+      if (!currentUser || !membership) { status("Join the community to reply.", true); return; }
+      const form=replyToggle.closest(".community-comment")?.querySelector(".community-reply-form");
+      if(form){form.hidden=!form.hidden;if(!form.hidden)form.elements.comment.focus();}
+      return;
+    }
+    if (cancelReply) {
+      const form=cancelReply.closest(".community-reply-form");
+      if(form){form.reset();form.hidden=true;}
+      return;
+    }
 
     if (imageButton) {
       const url = imageButton.dataset.communityImage;
@@ -1049,6 +1073,19 @@
       finally{busy=false;}
       return;
     }
+    if (deleteCommentButton) {
+      if (!currentUser || !membership || busy) return;
+      if (!window.confirm("Delete this comment?")) return;
+      busy = true;
+      try {
+        const { error } = await client.from("community_comments").delete().eq("id", Number(deleteCommentButton.dataset.deleteComment));
+        if (error) throw error;
+        status("Comment deleted.");
+        await refreshAll();
+      } catch (error) { status(error.message || "Could not delete that comment.", true); }
+      finally { busy = false; }
+      return;
+    }
     if (!reactionButton && !deleteButton) return;
     if (!currentUser || !membership) return;
     if (reactionButton ? reactionBusy : busy) return;
@@ -1098,6 +1135,7 @@
         } else {
           const { error } = await client.from("community_reactions").insert({ post_id: postId, user_id: currentUser.id, reaction: emoji });
           if (error) throw error;
+          window.btPushActivityNotification?.("community_reaction", "community_post", postId);
           allCommunityReactions = [...allCommunityReactions, {post_id: postId, reaction: emoji}];
           myCommunityReactions = [...myCommunityReactions, {post_id: postId, reaction: emoji}];
         }
@@ -1126,11 +1164,12 @@
   });
 
   $("communityFeed").addEventListener("submit", async event => {
-    const form = event.target.closest("[data-comment-form]");
+    const form = event.target.closest("[data-comment-form], [data-reply-form]");
 
-    if (!form || !membership || !currentUser || busy) return;
-
+    if (!form) return;
     event.preventDefault();
+    if (!membership || !currentUser) { status("Please sign in and join the community to comment.", true); return; }
+    if (busy) { status("Please wait for the current action to finish.", true); return; }
 
     const input = form.elements.comment;
     const content = input.value.trim();
@@ -1141,17 +1180,23 @@
 
     try {
       const anonymous=!!form.elements.anonymous?.checked;
-      const { error } = await client.from("community_comments").insert({
-        post_id: Number(form.dataset.commentForm),
+      const isReply=!!form.dataset.replyForm;
+      const postId=Number(isReply?form.dataset.postId:form.dataset.commentForm);
+      const payload={
+        post_id: postId,
         user_id: currentUser.id,
         author_name: anonymous ? "Anonymous" : membership.display_name,
         author_avatar: anonymous ? "🕶️" : (membership.avatar || "💜"),
         content
-      });
+      };
+      if(isReply)payload.parent_comment_id=Number(form.dataset.replyForm);
+      const { error } = await client.from("community_comments").insert(payload);
 
       if (error) throw error;
+      if(isReply)window.btPushActivityNotification?.("community_reply", "community_post", postId);
+      else window.btPushActivityNotification?.("community_comment", "community_post", postId);
 
-      status("Comment added.");
+      status(isReply?"Reply added.":"Comment added.");
       await refreshAll();
     } catch (error) {
       status(error.message || "Couldn't add your comment.", true);
@@ -1161,6 +1206,23 @@
   });
 
   $("communityRefresh").addEventListener("click", refreshAll);
+
+  function focusRequestedCommunityPost() {
+    const params = new URLSearchParams(location.search);
+    const postId = params.get("openPost");
+    if (!postId) return;
+    const focus = () => {
+      const target = document.querySelector('#publicCommunity .community-post[data-post-id="' + CSS.escape(postId) + '"]');
+      if (!target) return false;
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.add("bt-notification-focus");
+      const url = new URL(location.href);
+      url.searchParams.delete("openPost");
+      history.replaceState(history.state, "", url.href);
+      return true;
+    };
+    setTimeout(() => { if (!focus()) setTimeout(focus, 700); }, 350);
+  }
 
   async function startWithSession(session) {
     currentUser = session?.user || null;
@@ -1173,6 +1235,7 @@
     try {
       await loadMembership();
       await refreshAll();
+      focusRequestedCommunityPost();
 
       if (!membership) {
         status("You're browsing as a visitor. Join if you'd like to participate.");

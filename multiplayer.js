@@ -2889,7 +2889,7 @@ renderRoomList();
       pill.className="bt-message-reaction-pill"+(users.includes(currentUser.id)?" is-mine":"");
       pill.title=users.map(id=>reactingNames.get(id)||"Member").join(", ")+" · tap to toggle yours";
       pill.style.cssText="border:1px solid rgba(190,150,230,.3);border-radius:999px;padding:3px 8px;background:"+(users.includes(currentUser.id)?"rgba(190,140,255,.32)":"rgba(160,120,220,.16)")+";color:inherit;font:inherit;font-size:12px;cursor:pointer";
-      pill.onclick=async event=>{event.stopPropagation();try{if(users.includes(currentUser.id)){const {error:e}=await client.from(table).delete().eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji);if(e)throw e;}else{const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};const {error:e}=await client.from(table).insert(row);if(e&&e.code!=="23505")throw e;}const refreshed=await refreshBubbleReactions(item,message,kind);if(refreshed?.error)throw refreshed.error;}catch(e){console.warn("Reaction update failed:",e);alert("Could not update this reaction: "+(e?.message||"Please try again."));}};
+      pill.onclick=async event=>{event.stopPropagation();try{if(users.includes(currentUser.id)){const {error:e}=await client.from(table).delete().eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji);if(e)throw e;}else{const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};const {error:e}=await client.from(table).insert(row);if(e&&e.code!=="23505")throw e;if(!e)window.btPushActivityNotification?.(dm?"dm_reaction":"chat_reaction",dm?"dm_message":"chat_message",message.id);}const refreshed=await refreshBubbleReactions(item,message,kind);if(refreshed?.error)throw refreshed.error;}catch(e){console.warn("Reaction update failed:",e);alert("Could not update this reaction: "+(e?.message||"Please try again."));}};
       list.appendChild(pill);
     }
     list.hidden=!grouped.size;
@@ -2915,6 +2915,7 @@ renderRoomList();
           const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};
           const {error}=await client.from(table).insert(row);
           if(error&&error.code!=="23505")throw error;
+          if(!error)window.btPushActivityNotification?.(dm?"dm_reaction":"chat_reaction",dm?"dm_message":"chat_message",message.id);
         }
         const refreshed=await refreshBubbleReactions(item,message,kind);
         if(refreshed?.error)throw refreshed.error;
@@ -3763,10 +3764,10 @@ $("gateSignup").onclick = () => {
     button.disabled = false;
     button.textContent = Notification.permission === "granted"
       ? "🔔 Finish enabling notifications"
-      : "🔔 Enable chat notifications";
+      : "🔔 Enable all notifications";
     label.textContent = isIOS && !isStandalone
       ? "On iPhone, install the Home Screen app first to enable push notifications."
-      : "Get chat alerts even when Bading Tambayan is closed.";
+      : "Get chat, community, and feedback alerts even when Bading Tambayan is closed.";
   }
 
   // Remove this browser/device from push delivery before signing out.
@@ -3847,9 +3848,9 @@ $("gateSignup").onclick = () => {
     if (error) throw error;
 
     pushSubscriptionActive = true;
-    button.textContent = "🔔 Chat notifications enabled";
+    button.textContent = "🔔 Notifications enabled";
     button.disabled = true;
-    label.textContent = "You're all set! New chat messages can reach this device when the app is closed. 💜";
+    label.textContent = "You're all set! New messages, community activity, and feedback updates can reach this device when the app is closed. 💜";
   }
 
   $("onlineNotificationButton").onclick = async () => {
@@ -3899,9 +3900,9 @@ $("gateSignup").onclick = () => {
 
       pushSubscriptionActive = true;
       if (button && label) {
-        button.textContent = "🔔 Chat notifications enabled";
+        button.textContent = "🔔 Notifications enabled";
         button.disabled = true;
-        label.textContent = "Notifications are linked to this account on this device. 💜";
+        label.textContent = "Push notifications are linked to this account on this device. 💜";
       }
     } catch (error) {
       pushSubscriptionActive = false;
