@@ -112,7 +112,10 @@ h1 span{background:linear-gradient(100deg,#ffc1dc,#c6a7ff 60%,#9ad9ff);backgroun
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
 /* Interactive one-screen feature showcase */
-.right{grid-template-rows:auto 1fr!important;gap:8px!important}
+.right{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:8px!important;align-items:stretch!important}
+.showcase-tabs{grid-column:1!important;grid-row:1!important;width:100%;min-width:0}
+.showcase-panel{grid-column:1!important;grid-row:2!important;width:100%;min-width:0}
+.showcase-panel[hidden]{display:none!important}
 .showcase-tabs{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
 .showcase-tab{appearance:none;border:1px solid #ffffff25;border-radius:99px;padding:7px 11px;background:#ffffff09;color:#d9cce7;font:700 9px "DM Sans",sans-serif;cursor:pointer}
 .showcase-tab.active{color:#26152f;background:linear-gradient(100deg,#ffadd1,#c5a4ff);border-color:transparent}
