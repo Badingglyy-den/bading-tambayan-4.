@@ -473,6 +473,8 @@
       if (updateUrl) history.pushState({ view: "community", lounge: "hub" }, "", "#community");
     }
 
+    window.__btShowLoungeHub = showLoungeHub;
+
     function openLoungePanel(id, updateUrl = false) {
       const item = destinations.find(destination => destination.id === id);
       if (!item) return;
@@ -676,8 +678,7 @@
       if (viewId === "community" && parts[1] && window.__btOpenLoungePanel) {
         const loungeId = decodeURIComponent(parts[1]);
         if (loungeId === "hub") {
-          const back = loungeView?.querySelector(".lounge-back-button");
-          back?.click();
+          window.__btShowLoungeHub?.(false);
         } else {
           window.__btOpenLoungePanel(loungeId, false);
         }
