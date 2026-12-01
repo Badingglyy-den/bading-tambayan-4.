@@ -409,3 +409,58 @@
     background-position:54% center !important;
   }
 }
+
+
+/* Tambayan Virtual Café — custom isometric world, replacing the photographic hero */
+.vc-cafe-scene.vc-world-scene{
+  min-height:0!important;
+  height:auto;
+  aspect-ratio:16/9;
+  max-height:620px;
+  background:#29213d url("./virtual-cafe-world.svg") center center/100% 100% no-repeat!important;
+  border:1px solid rgba(222,174,219,.38)!important;
+  border-radius:22px!important;
+  box-shadow:0 24px 56px rgba(10,7,22,.42),inset 0 1px rgba(255,255,255,.13)!important;
+}
+.vc-world-scene:before{
+  background:linear-gradient(180deg,rgba(12,10,24,.03),transparent 48%,rgba(15,10,26,.16))!important;
+}
+.vc-world-scene:after{display:none!important}
+.vc-world-atmosphere{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.vc-world-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 28% 32%,rgba(255,198,126,.13),transparent 30%),radial-gradient(ellipse at 79% 35%,rgba(133,150,255,.15),transparent 30%);animation:vc-world-glow 8s ease-in-out infinite alternate}
+.vc-world-rain{position:absolute;inset:-20%;opacity:0;background:repeating-linear-gradient(105deg,transparent 0 22px,rgba(224,232,255,.27) 23px,transparent 25px 47px);transform:translate3d(0,0,0)}
+#virtualCafeView.vc-rainy .vc-world-rain{opacity:.7;animation:vc-world-rain 1.4s linear infinite}
+.vc-world-steam{position:absolute;left:35%;top:45%;font-size:36px;color:#fff0d2;opacity:.45;filter:blur(1px);animation:vc-world-steam 3.4s ease-in-out infinite}
+.vc-world-steam.second{left:39%;top:43%;animation-delay:-1.7s;font-size:27px}
+.vc-world-hitbox{position:absolute;z-index:5;display:block;padding:0;border:1px solid transparent;border-radius:18px;background:transparent;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
+.vc-world-hitbox:hover,.vc-world-hitbox:focus-visible,.vc-world-hitbox[aria-pressed=true]{outline:none;border-color:rgba(255,224,173,.85);background:rgba(255,213,160,.10);box-shadow:0 0 0 3px rgba(255,213,160,.12),0 0 26px rgba(255,193,134,.28)}
+.vc-hit-counter{left:8%;top:35%;width:35%;height:34%}
+.vc-hit-library{left:43%;top:35%;width:17%;height:20%}
+.vc-hit-window{right:5%;top:10%;width:27%;height:52%}
+.vc-hit-plants{left:2%;bottom:5%;width:15%;height:24%}
+.vc-hit-sofa{right:23%;bottom:23%;width:28%;height:23%}
+.vc-world-label{position:absolute;z-index:4;pointer-events:none;padding:5px 9px;border:1px solid rgba(255,225,190,.3);border-radius:99px;background:rgba(30,20,42,.58);color:#ffe6c8;font-size:clamp(8px,.85vw,12px);font-weight:900;letter-spacing:.12em;text-shadow:0 2px 5px #24142d;backdrop-filter:blur(5px)}
+.vc-label-counter{left:19%;top:67%}
+.vc-label-lounge{right:31%;top:68%}
+.vc-label-loft{right:12%;top:12%}
+.vc-world-scene .vc-photo-credit{font-size:9px;letter-spacing:.1em;opacity:.85}
+#virtualCafeView.vc-night .vc-world-scene{filter:brightness(.88) saturate(1.18)}
+#virtualCafeView.vc-night .vc-world-glow{opacity:.8}
+@keyframes vc-world-glow{from{opacity:.55}to{opacity:1}}
+@keyframes vc-world-rain{from{transform:translate3d(0,-3%,0)}to{transform:translate3d(3%,3%,0)}}
+@keyframes vc-world-steam{0%,100%{opacity:0;transform:translateY(7px) scale(.8)}45%{opacity:.48}70%{opacity:.2;transform:translateY(-16px) scale(1.2)}}
+@media(max-width:700px){
+ .vc-cafe-scene.vc-world-scene{aspect-ratio:4/3;max-height:none;min-height:0!important;border-radius:17px!important;background-size:cover!important;background-position:center center!important}
+ .vc-world-label{font-size:8px;padding:4px 6px}
+ .vc-hit-counter{left:5%;top:34%;width:40%;height:35%}
+ .vc-hit-library{left:43%;top:36%;width:18%;height:20%}
+ .vc-hit-window{right:3%;top:8%;width:30%;height:55%}
+ .vc-hit-plants{left:1%;bottom:3%;width:17%;height:24%}
+ .vc-hit-sofa{right:20%;bottom:22%;width:32%;height:24%}
+ .vc-label-counter{left:15%;top:68%}
+ .vc-label-lounge{right:28%;top:69%}
+ .vc-label-loft{right:8%;top:10%}
+}
+@media(prefers-reduced-motion:reduce){
+ .vc-world-glow,.vc-world-steam,#virtualCafeView.vc-rainy .vc-world-rain{animation:none!important}
+}
