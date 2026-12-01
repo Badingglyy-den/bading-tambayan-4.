@@ -333,3 +333,12 @@
  .vc-hotspot-sofa{left:55%;top:54%}
  .vc-scene-caption{margin:0 0 14px;padding:10px 13px}
 }
+
+/* Clean scene pass: artwork first, controls and discoveries below */
+.vc-cafe-scene{position:relative;overflow:hidden;min-height:clamp(240px,34vw,390px);margin:12px 0 18px;border:0!important;border-radius:22px!important;box-shadow:0 16px 36px rgba(0,0,0,.24)!important;background-position:center 54%;isolation:isolate}
+.vc-cafe-scene:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(13,12,24,.02) 45%,rgba(13,12,24,.22) 100%);pointer-events:none}
+.vc-cafe-scene .vc-scene-window-glow,.vc-cafe-scene .vc-scene-lamp,.vc-cafe-scene .vc-scene-steam-cup,.vc-cafe-scene .vc-scene-fireflies{pointer-events:none}
+.vc-photo-credit{position:absolute;z-index:3;right:12px;bottom:10px;top:auto;left:auto;padding:5px 9px;border-radius:20px;background:rgba(19,16,27,.5);font-size:10px;opacity:.72;backdrop-filter:blur(5px)}
+.vc-scene-caption{display:none!important}
+.vc-scene-hotspot{display:none!important}
+@media(max-width:560px){.vc-cafe-scene{min-height:235px;margin:10px 0 15px;border-radius:17px!important;background-position:center center}}
