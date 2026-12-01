@@ -71,12 +71,12 @@ self.addEventListener("push", event => {
     body: payload.body || "You have a new message.",
     icon: "./app-icon.svg",
     badge: "./app-icon.svg",
-    tag: payload.eventId ? "tambayan-event-" + payload.eventId : (payload.messageId ? "tambayan-message-" + payload.messageId : (payload.roomId ? "tambayan-room-" + payload.roomId : "tambayan-chat")),
+    tag: payload.notificationId ? "tambayan-notification-" + payload.notificationId : (payload.eventId ? "tambayan-event-" + payload.eventId : (payload.messageId ? "tambayan-message-" + payload.messageId : (payload.roomId ? "tambayan-room-" + payload.roomId : "tambayan-chat"))),
     // Re-alert Android when a new private message replaces/updates a notification.
     renotify: true,
     silent: false,
     vibrate: [180, 100, 180],
-    data: { roomId: payload.roomId || null, conversationId: payload.conversationId || null, messageId: payload.messageId || null, url: payload.url || "./" }
+    data: { roomId: payload.roomId || null, conversationId: payload.conversationId || null, messageId: payload.messageId || null, notificationId: payload.notificationId || null, url: payload.url || "./" }
   };
 
   event.waitUntil(self.registration.showNotification(title, options));
