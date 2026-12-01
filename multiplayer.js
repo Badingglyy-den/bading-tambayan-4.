@@ -1949,12 +1949,30 @@ if (accountEmailDisplay) {
         "Tambay";
       const localAvatar = savedProgress?.profile?.avatar || "💜";
 
+      // Ensure the overall Bading Tambayan identity exists independently
+      // of the Online Tambayan/chatroom profile. Older accounts may predate
+      // the public profiles sync, so seed it from the main saved game profile
+      // only when no main profile row exists yet.
+      const {data: mainProfile, error: mainProfileError} = await client
+        .from("profiles").select("user_id,display_name,avatar")
+        .eq("user_id", currentUser.id).maybeSingle();
+      if (mainProfileError) throw mainProfileError;
+      if (!mainProfile) {
+        const {error: seedProfileError} = await client.from("profiles").upsert({
+          user_id:currentUser.id,
+          display_name:localName.trim().slice(0,24)||"Tambay",
+          avatar:localAvatar
+        }, {onConflict:"user_id"});
+        if (seedProfileError) throw seedProfileError;
+      }
+
+      // This profile is exclusively for the Online Tambayan/chatroom.
       const { data: savedProfile, error: profileError } = await client
         .from("chat_profiles").select("display_name,avatar")
         .eq("user_id", currentUser.id).maybeSingle();
       if (profileError) throw profileError;
 
-      // Existing cloud profiles are authoritative; never replace them on login.
+      // Keep the chatroom identity independent from the main site profile.
       profile = savedProfile
         ? {
             display_name: (savedProfile.display_name || localName).trim().slice(0, 24) || "Tambay",
