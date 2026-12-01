@@ -39,3 +39,11 @@
 .vc-signin button{margin-top:8px}
 @media(max-width:560px){.vc-table-grid{grid-template-columns:1fr}.vc-table-card{min-height:125px}.vc-header{flex-direction:column}.vc-back{align-self:flex-start}.vc-compose{align-items:stretch}.vc-compose button{padding:10px}.vc-message{max-width:94%}}
 @media(prefers-reduced-motion:reduce){.vc-table-card,.virtual-cafe-card{transition:none}}
+
+/* Illustrated café atmosphere */
+.vc-cafe-scene{position:relative;isolation:isolate;min-height:clamp(190px,29vw,330px);margin:0 0 22px;overflow:hidden;border:1px solid rgba(235,194,151,.34);border-radius:20px;background:#241b37 url("./virtual-cafe-interior.svg") center 54%/cover no-repeat;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.vc-cafe-scene:after{content:"";position:absolute;inset:35% 0 0;z-index:-0;background:linear-gradient(0deg,rgba(16,14,31,.88),rgba(16,14,31,0))}
+.vc-cafe-scene-copy{position:absolute;left:clamp(16px,3vw,28px);bottom:clamp(15px,3vw,24px);z-index:1;max-width:80%;text-shadow:0 2px 12px rgba(0,0,0,.65)}
+.vc-cafe-scene-copy strong{display:block;color:#ffe0b6;font-size:clamp(1.05rem,2.5vw,1.45rem);letter-spacing:.01em}
+.vc-cafe-scene-copy span{display:block;margin-top:4px;color:#fff1df;font-size:.82rem;opacity:.92}
+@media(max-width:560px){.vc-cafe-scene{min-height:190px;margin-bottom:18px;background-position:53% center;border-radius:16px}.vc-cafe-scene-copy{max-width:92%}.vc-cafe-scene-copy span{font-size:.75rem}}
