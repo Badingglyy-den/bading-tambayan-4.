@@ -343,10 +343,52 @@
 .vc-scene-hotspot{display:none!important}
 @media(max-width:560px){.vc-cafe-scene{min-height:235px;margin:10px 0 15px;border-radius:17px!important;background-position:center center}}
 
-/* Adaptive high-detail café world canvas */
-.vc-cafe-scene{position:relative;background:#241d2a url("./virtual-cafe-interior.svg") center 55%/cover no-repeat;isolation:isolate}
-.vc-world-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0;border-radius:inherit}
-.vc-cafe-scene:after{z-index:1;pointer-events:none}
-.vc-scene-window-glow,.vc-scene-lamp,.vc-scene-steam-cup,.vc-scene-fireflies{display:none!important}
-.vc-photo-credit{z-index:2;pointer-events:none}
-@media(max-width:600px){.vc-cafe-scene{min-height:245px;background-image:none}}
+/* Premium illustrated café scene — static artwork first, lightweight atmosphere on top */
+.vc-cafe-scene{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:clamp(300px,38vw,460px);
+  background:#241d2a url("./virtual-cafe-interior.svg") center 54%/cover no-repeat;
+  border:1px solid rgba(242,205,163,.28)!important;
+  border-radius:24px!important;
+  box-shadow:0 24px 58px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,239,220,.16)!important;
+}
+.vc-cafe-scene:before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 17% 17%,rgba(255,199,128,.16),transparent 28%),
+    radial-gradient(ellipse at 78% 30%,rgba(135,165,219,.14),transparent 31%),
+    linear-gradient(180deg,rgba(16,12,24,.02) 45%,rgba(12,10,20,.34));
+}
+.vc-cafe-scene:after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(13,10,18,.10),transparent 28%,transparent 76%,rgba(13,10,18,.10));
+}
+.vc-scene-window-glow{
+  display:block!important;position:absolute;z-index:2;right:5%;top:5%;width:42%;height:58%;
+  pointer-events:none;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(159,183,231,.16),rgba(248,189,136,.07) 38%,transparent 72%);
+  filter:blur(18px);animation:vc-premium-glow 8s ease-in-out infinite alternate;
+}
+.vc-scene-lamp{display:block!important;z-index:2;pointer-events:none;opacity:.7}
+.vc-scene-steam-cup{display:block!important;z-index:2;pointer-events:none}
+.vc-scene-fireflies{display:block!important;z-index:2;pointer-events:none}
+.vc-photo-credit{z-index:3;pointer-events:none}
+#virtualCafeView.vc-rainy .vc-cafe-scene:after{
+  background:
+    repeating-linear-gradient(105deg,transparent 0 24px,rgba(219,231,255,.20) 25px,transparent 27px 48px),
+    linear-gradient(90deg,rgba(13,10,18,.10),transparent 70%);
+  animation:vc-rain-drift 1.5s linear infinite;
+}
+#virtualCafeView.vc-night .vc-cafe-scene{filter:brightness(.82) saturate(1.12)}
+#virtualCafeView.vc-night .vc-scene-window-glow{opacity:.6}
+@keyframes vc-premium-glow{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+@media(max-width:600px){
+  .vc-cafe-scene{min-height:clamp(275px,76vw,350px);background-position:center center;border-radius:18px!important}
+  .vc-scene-lamp{opacity:.55}
+}
+@media(prefers-reduced-motion:reduce){
+  .vc-scene-window-glow{animation:none}
+  #virtualCafeView.vc-rainy .vc-cafe-scene:after{animation:none}
+}
