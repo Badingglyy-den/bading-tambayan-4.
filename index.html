@@ -1702,6 +1702,25 @@ body .verse-map-panel .map-location:hover{
           <div class="vc-cafe-scene" role="img" aria-label="A warmly lit café with cozy seating and a moonlit city view">
             <div class="vc-cafe-scene-copy"><strong>Your little corner of the night ☕</strong><span>A seat is always waiting for you.</span></div>
           </div>
+          <div class="vc-atmosphere-bar" aria-label="Café atmosphere controls">
+            <div class="vc-atmosphere-intro"><span class="vc-live-dot"></span><span>Open late · Good company welcome</span></div>
+            <div class="vc-atmosphere-actions">
+              <button type="button" id="vcMenuToggle" aria-expanded="false" aria-controls="vcDrinkMenu">☕ Café menu</button>
+              <button type="button" id="vcRainToggle" aria-pressed="false">🌧️ Rainy window</button>
+              <button type="button" id="vcLightToggle" aria-pressed="false">🌙 Night lights</button>
+            </div>
+          </div>
+          <div class="vc-drink-menu" id="vcDrinkMenu" hidden>
+            <div><strong>Something to sip?</strong><span>Pick a virtual treat for your visit.</span></div>
+            <div class="vc-drink-options">
+              <button type="button" data-drink="☕ House coffee">☕ House coffee</button>
+              <button type="button" data-drink="🍵 Matcha latte">🍵 Matcha latte</button>
+              <button type="button" data-drink="🍫 Hot chocolate">🍫 Hot chocolate</button>
+              <button type="button" data-drink="🧋 Milk tea">🧋 Milk tea</button>
+              <button type="button" data-drink="🥐 Fresh pastry">🥐 Fresh pastry</button>
+            </div>
+            <p id="vcDrinkChoice" aria-live="polite">No order yet — take your time. 💜</p>
+          </div>
           <div id="vcContent"><p class="vc-status">Warming up the café…</p></div>
         </div>
       </div>
