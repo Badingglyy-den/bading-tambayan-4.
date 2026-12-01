@@ -786,3 +786,24 @@
 @media(prefers-reduced-motion:reduce){
  .vc-world-canvas:before,#virtualCafeView.vc-rainy .vc-world-canvas:before{animation:none}
 }
+
+/* Phase 4 — genuine WebGL 3D café environment */
+.vc-world-scene{position:relative;overflow:hidden;isolation:isolate;touch-action:pan-y}
+.vc-world-canvas{position:absolute!important;inset:0!important;background:none!important;overflow:hidden}
+.vc-three-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:1;touch-action:pan-y;cursor:grab}
+.vc-three-canvas:active{cursor:grabbing}
+.vc-world-canvas.vc-three-ready{background:#17172b!important}
+.vc-world-canvas.vc-three-ready:before{display:none!important}
+.vc-world-canvas.vc-three-ready .vc-player,
+.vc-world-canvas.vc-three-ready .vc-remote-players{display:none!important}
+.vc-world-canvas.vc-three-ready .vc-world-atmosphere{z-index:2;pointer-events:none;opacity:.12}
+.vc-world-canvas.vc-three-ready .vc-world-rain{opacity:0!important}
+.vc-world-scene .vc-world-hitbox{z-index:4}
+.vc-world-scene .vc-world-hint{z-index:5}
+.vc-world-scene .vc-photo-credit{z-index:5;pointer-events:none}
+.vc-world-scene .vc-view-controls{z-index:7}
+@media(max-width:700px){
+ .vc-world-scene{aspect-ratio:4/3!important;min-height:0!important}
+ .vc-three-canvas{touch-action:pan-y}
+}
+@media(prefers-reduced-motion:reduce){.vc-three-canvas{cursor:default}}
