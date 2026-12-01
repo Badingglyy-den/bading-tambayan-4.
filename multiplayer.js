@@ -2113,10 +2113,29 @@ if (accountEmailDisplay) {
     if (!client || !currentUser) throw new Error("Account connection is not ready.");
     const name = String(details?.name || "Tambay").trim().slice(0, 24) || "Tambay";
     const avatar = String(details?.avatar || "💜").slice(0, 8) || "💜";
+    const photoData = String(details?.photo || "");
+    let photoUrl = "";
+    if (photoData.startsWith("data:image/")) {
+      const response = await fetch(photoData);
+      const photoBlob = await response.blob();
+      const photoPath = currentUser.id + "/main-profile.jpg";
+      const { error: uploadError } = await client.storage.from("profile-photos")
+        .upload(photoPath, photoBlob, { contentType: "image/jpeg", upsert: true, cacheControl: "3600" });
+      if (uploadError) throw uploadError;
+      const publicUrl = client.storage.from("profile-photos").getPublicUrl(photoPath).data?.publicUrl || "";
+      photoUrl = publicUrl + "?v=" + Date.now();
+    }
+    const { data: oldProfile, error: oldProfileError } = await client.from("profiles")
+      .select("photo_url").eq("user_id", currentUser.id).maybeSingle();
+    if (oldProfileError) throw oldProfileError;
+    if (!photoData && oldProfile?.photo_url) {
+      await client.storage.from("profile-photos").remove([currentUser.id + "/main-profile.jpg"]);
+    }
     const { error } = await client.from("profiles").upsert({
       user_id: currentUser.id,
       display_name: name,
-      avatar
+      avatar,
+      photo_url: photoUrl || null
     }, { onConflict: "user_id" });
     if (error) throw error;
     return true;
@@ -5233,12 +5252,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       // Resolve conversation participants from main site profiles only.
       // This also updates the identity shown for older conversations/messages.
       const {data: publicProfiles, error: profileError} = await client.from("profiles")
-        .select("user_id,display_name,avatar").in("user_id",peers);
+        .select("user_id,display_name,avatar,photo_url").in("user_id",peers);
       if (profileError) throw profileError;
       const byId = new Map((publicProfiles || []).map(x => [x.user_id, {
         user_id:x.user_id,
         display_name:x.display_name||"Tambay",
-        avatar:x.avatar||"💜"
+        avatar:x.avatar||"💜",
+        photo_url:x.photo_url||""
       }]));
       for (const id of ids) {
         const peerId = (participants||[]).find(x=>x.conversation_id===id && x.user_id!==currentUser.id)?.user_id;
@@ -5310,12 +5330,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       // chat_profiles belongs to the separate Online Tambayan identity and must
       // never be used as a fallback for one-to-one private-message contacts.
       const {data: publicProfiles, error: profileError} = await client.from("profiles")
-        .select("user_id,display_name,avatar").neq("user_id",currentUser.id);
+        .select("user_id,display_name,avatar,photo_url").neq("user_id",currentUser.id);
       if (profileError) throw profileError;
       window.__btDmDirectory = (publicProfiles || []).map(x => ({
         user_id:x.user_id,
         display_name:x.display_name||"Tambay",
-        avatar:x.avatar||"💜"
+        avatar:x.avatar||"💜",
+        photo_url:x.photo_url||""
       })).sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
       renderDmDirectory();
     } catch(error) {
@@ -5345,7 +5366,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       const stamp=latest?.created_at?new Date(latest.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
       return `
       <button class="bt-dm-contact ${unread?"is-unread":""}" type="button" data-dm-conversation="${dmEscape(x.id)}">
-        <span class="bt-dm-avatar">${dmEscape(x.profile.avatar||"💜")}</span>
+        <span class="bt-dm-avatar">${x.profile.photo_url?'<img src="'+dmEscape(x.profile.photo_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':dmEscape(x.profile.avatar||"💜")}</span>
         <span style="min-width:0;flex:1"><strong>${dmEscape(x.profile.display_name||"Tambay")}</strong><small class="bt-dm-preview">${dmEscape(preview.slice(0,72))}${preview.length>72?"…":""}</small><small>${dmEscape(stamp)}</small></span>
         ${unread?'<span class="bt-dm-unread">'+(unread>99?"99+":unread)+'</span>':""}
       </button>`;
@@ -5372,7 +5393,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     html+='<div style="padding:10px 8px 4px;color:#c6b5d7;font-size:12px;font-weight:800">MEMBERS</div>';
     html+=matching.map(x=>`
       <button class="bt-dm-contact" type="button" data-dm-user="${dmEscape(x.user_id)}">
-        <span class="bt-dm-avatar">${dmEscape(x.avatar||"💜")}</span><span><strong>${dmEscape(x.display_name||"Tambay")}</strong><small>Start a private chat</small></span>
+        <span class="bt-dm-avatar">${x.photo_url?'<img src="'+dmEscape(x.photo_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':dmEscape(x.avatar||"💜")}</span><span><strong>${dmEscape(x.display_name||"Tambay")}</strong><small>Start a private chat</small></span>
       </button>`).join("");
     if(!html) html='<p style="padding:10px;color:#c6b5d7">No members found yet.</p>';
     list.innerHTML=html;
@@ -5448,7 +5469,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     if(peer) {
       dmActiveConversation=conversationId;
       dmActivePeer=peer;
-      $("btDmTitle").textContent=(peer.profile.avatar||"💜")+" "+(peer.profile.display_name||"Tambay");
+      $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(peer.profile.photo_url?'<img src="'+dmEscape(resolvedPeer.profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(resolvedPeer.profile.avatar||"💜"))+'</span> '+dmEscape(resolvedPeer.profile.display_name||"Tambay");
     }
     if(!peer) {
       try { await loadDmConversations(); } catch(error) {
@@ -5463,7 +5484,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
     dmActiveConversation=conversationId;
     dmActivePeer=resolvedPeer;
-    $("btDmTitle").textContent=(resolvedPeer.profile.avatar||"💜")+" "+(resolvedPeer.profile.display_name||"Tambay");
+    $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(resolvedPeer.profile.photo_url?'<img src="'+dmEscape(resolvedPeer.profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(resolvedPeer.profile.avatar||"💜"))+'</span> '+dmEscape(resolvedPeer.profile.display_name||"Tambay");
     loadDmConversationTheme(resolvedPeer.peerId);
     $("btDmInput").focus({preventScroll:true});
     try {
