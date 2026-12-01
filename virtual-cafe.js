@@ -10,6 +10,7 @@
   if (!view || !content || !openButton || !backButton) return;
 
   let user = null;
+  let myProfile = { display_name:"Tambay", avatar:"💜" };
   let activeTable = null;
   let messageChannel = null;
   let presenceChannel = null;
@@ -58,6 +59,9 @@
         avatar:"💜"
       });
       if (insertError && insertError.code !== "23505") throw insertError;
+      myProfile = { display_name:(user.user_metadata?.display_name || user.user_metadata?.name || "Tambay").slice(0,40), avatar:"💜" };
+    } else {
+      myProfile = { display_name:profile.display_name || "Tambay", avatar:profile.avatar || "💜" };
     }
     return true;
   }
@@ -294,12 +298,57 @@
       .subscribe();
 
     presenceChannel = db.channel("virtual-cafe-presence-" + table.id,{config:{presence:{key:user.id}}});
-    presenceChannel.on("presence",{event:"sync"},() => renderMembers(table.id).catch(console.warn));
-    presenceChannel.subscribe(async state => {
-      if (state === "SUBSCRIBED") {
-        await presenceChannel.track({user_id:user.id,online_at:new Date().toISOString()});
-      }
+    presenceChannel.on("presence",{event:"sync"},() => {
+      renderMembers(table.id).catch(console.warn);
+      renderRemotePlayers();
     });
+    presenceChannel.on("presence",{event:"join"},() => renderRemotePlayers());
+    presenceChannel.on("presence",{event:"leave"},() => renderRemotePlayers());
+    presenceChannel.subscribe(async state => {
+      if (state === "SUBSCRIBED") await publishPlayerState();
+    });
+  }
+
+  async function publishPlayerState() {
+    if (!presenceChannel || !activeTable || !user) return;
+    try {
+      await presenceChannel.track({
+        user_id:user.id,
+        display_name:myProfile.display_name || "Tambay",
+        avatar:myProfile.avatar || "💜",
+        x:playerX,
+        y:playerY,
+        action:isSeated ? "sit" : "walk",
+        online_at:new Date().toISOString()
+      });
+    } catch (error) { console.warn("Café avatar sync:",error); }
+  }
+
+  function renderRemotePlayers() {
+    if (!worldScene || !presenceChannel || !user) return;
+    let layer = worldScene.querySelector(".vc-remote-players");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.className = "vc-remote-players";
+      layer.setAttribute("aria-hidden","true");
+      worldScene.appendChild(layer);
+    }
+    const states = presenceChannel.presenceState();
+    const visitors = [];
+    Object.entries(states || {}).forEach(([key,entries]) => {
+      if (key === user.id) return;
+      (entries || []).forEach(entry => {
+        if (entry.user_id && entry.user_id !== user.id) visitors.push(entry);
+      });
+    });
+    layer.innerHTML = visitors.map(visitor => {
+      const x = Math.max(7,Math.min(93,Number(visitor.x) || 54));
+      const y = Math.max(56,Math.min(91,Number(visitor.y) || 82));
+      const name = escapeHtml(visitor.display_name || "Tambay");
+      const avatar = escapeHtml(visitor.avatar || "💜");
+      const seated = visitor.action === "sit" ? " is-seated" : "";
+      return '<div class="vc-remote-player' + seated + '" style="--player-x:' + x + '%;--player-y:' + y + '%"><span class="vc-remote-avatar">' + avatar + '</span><span class="vc-remote-body"></span><span class="vc-remote-name">' + name + '</span></div>';
+    }).join("");
   }
 
   async function leaveActive(removeMembership) {
@@ -373,6 +422,7 @@
     player.style.setProperty("--player-y",playerY+"%");
     player.classList.toggle("is-seated",isSeated);
     if (standButton) standButton.hidden = !isSeated;
+    publishPlayerState();
     if (worldHint) worldHint.textContent = isSeated ? "You're settled in. Enjoy the company. 💜" : (action || "You're exploring the café. Tap somewhere else to keep walking.");
   }
   if (worldScene && player) {
