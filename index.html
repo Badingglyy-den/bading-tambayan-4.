@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
 <link rel="stylesheet" href="sound-engine.css?v=1">
   <link rel="stylesheet" href="homepage-redesign.css?v=20261130-welcome-contrast2">
+  <link rel="stylesheet" href="member-pass-profile.css?v=1">
   <link rel="stylesheet" href="community-garden.css?v=1">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
@@ -648,7 +649,9 @@ body .verse-map-panel .map-location:hover{
   </header>
 
   <main id="home" class="shell">
-    <section class="hero panel profile-hero" aria-label="Your player profile">
+    <section class="hero panel profile-hero member-pass-card" aria-label="Your Universe Member Pass">
+      <div class="member-pass-heading"><div><p class="eyebrow">TAMBAYAN UNIVERSE</p><strong>✦ UNIVERSE MEMBER PASS</strong></div><span class="member-pass-seal" aria-hidden="true">✧</span></div>
+      <div class="member-pass-topline"><span>PERSONAL IDENTITY CARD</span><span>EXPLORER EDITION</span></div>
       <div class="profile-hero-top">
         <div class="profile-hero-avatar-wrap"><div id="profileHeroAvatar" class="profile-hero-avatar">💜</div><span class="profile-online-mark" aria-hidden="true"></span></div>
         <div class="profile-hero-identity">
@@ -658,10 +661,26 @@ body .verse-map-panel .map-location:hover{
         </div>
       </div>
       <div class="profile-hero-bio"><span class="profile-hero-bio-label">A LITTLE ABOUT ME</span><p id="profileHeroBio">Your introduction will live here. Tell the tambayan a little about yourself.</p></div>
+      <div class="member-pass-divider"><span>✦</span><span>YOUR ADVENTURE SO FAR</span><span>✦</span></div>
       <div class="profile-hero-bottom">
         <div class="profile-hero-stats"><span><b id="profileHeroLevel">1</b><small>LEVEL</small></span><span><b id="profileHeroStars">0</b><small>STARS</small></span><span><b id="profileHeroBadges">0</b><small>BADGES</small></span></div>
-        <button class="soft-btn profile-edit-btn" id="profileHeroEdit" type="button">Edit my profile ✎</button>
+        <button class="soft-btn profile-edit-btn" id="profileHeroEdit" type="button">Customize pass ✎</button>
       </div>
+      <div class="member-pass-footer"><span>✧ A LITTLE CORNER OF THE UNIVERSE</span><span>MADE OF MEMORIES & MAGIC</span></div>
+    </section>
+    <section class="member-journey-grid" aria-label="Your explorer passport and journal">
+      <article class="member-journey-panel member-passport">
+        <div class="member-journey-heading"><span class="member-journey-icon">🪐</span><div><p class="eyebrow">YOUR TRAVEL RECORD</p><h2>Universe Passport</h2></div></div>
+        <p class="member-journey-copy">Every world you visit leaves a little mark in your passport.</p>
+        <div class="passport-count"><strong id="profilePassportCount">0</strong><span>WORLDS VISITED</span></div>
+        <div class="passport-stamps" id="profilePassportStamps"><span class="passport-empty">Your first stamp is waiting. Explore a world to earn it ✦</span></div>
+      </article>
+      <article class="member-journey-panel member-journal">
+        <div class="member-journey-heading"><span class="member-journey-icon">📖</span><div><p class="eyebrow">YOUR LITTLE TIME CAPSULE</p><h2>Explorer’s Journal</h2></div></div>
+        <p class="member-journey-copy">Thoughts, discoveries, and moments saved along the way.</p>
+        <div class="journal-summary"><div><strong id="profileJournalCount">0</strong><span>ENTRIES</span></div><div><strong id="profileDiscoveryCount">0</strong><span>DISCOVERIES</span></div><div><strong id="profileAchievementCount">0</strong><span>MILESTONES</span></div></div>
+        <p class="journal-footnote">Your journey grows as you play, explore, and leave little pieces of yourself around the universe.</p>
+      </article>
     </section>
 
     <section class="stats-grid">
