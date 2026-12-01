@@ -4906,6 +4906,45 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       pointer-events: auto !important;
     }
   `;
+
+  /* Tablet layout: keep floating chat heads in a spaced horizontal dock,
+     safely inset from the iPad edges and clear of the content. */
+  dmStyle.textContent += `
+    @media (min-width: 601px) and (max-width: 1180px) and (pointer: coarse) {
+      #btDmDock {
+        right: max(24px, env(safe-area-inset-right)) !important;
+        bottom: max(24px, env(safe-area-inset-bottom)) !important;
+      }
+      #btDmHeads {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        flex-wrap: nowrap !important;
+        gap: 12px !important;
+        max-width: min(72vw, 520px) !important;
+        max-height: none !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        padding: 8px 10px 8px 8px !important;
+      }
+      .bt-dm-headitem,
+      .bt-dm-headbubble {
+        width: 52px !important;
+        height: 52px !important;
+        flex: 0 0 52px !important;
+      }
+      #btDmWindow {
+        right: 24px !important;
+        bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+        width: min(420px, calc(100vw - 48px)) !important;
+        height: min(62vh, 620px) !important;
+      }
+      #btDmPanel {
+        right: 24px !important;
+        width: min(380px, calc(100vw - 48px)) !important;
+      }
+    }
+  `;
   document.head.appendChild(dmStyle);
 
   let dmChannel = null;
