@@ -539,9 +539,9 @@ function render() {
   if (welcomeNameEl) welcomeNameEl.textContent = profileName;
   const heroName = $("profileHeroName"); if (heroName) heroName.textContent = profileName;
   const heroBio = $("profileHeroBio"); if (heroBio) heroBio.textContent = (state.profile.bio || "").trim() || "Your introduction will live here. Tell the tambayan a little about yourself.";
-  const favoriteWorld = $("profileFavoriteWorld"); if (favoriteWorld) favoriteWorld.textContent = (state.profile.favoriteWorld || "").trim() || "Still exploring";
-  const interests = $("profileInterests"); if (interests) interests.textContent = (state.profile.interests || "").trim() || "A little bit of everything";
-  const motto = $("profileMotto"); if (motto) motto.textContent = (state.profile.motto || "").trim() || "Made of stardust and stories.";
+  const favoriteWorld = $("profileHeroFavoriteWorld"); if (favoriteWorld) favoriteWorld.textContent = (state.profile.favoriteWorld || "").trim() || "Still exploring";
+  const interests = $("profileHeroInterests"); if (interests) interests.textContent = (state.profile.interests || "").trim() || "A little bit of everything";
+  const motto = $("profileHeroMotto"); if (motto) motto.textContent = (state.profile.motto || "").trim() || "Made of stardust and stories.";
   applyMemberPassTemplate();
   const heroAvatar = $("profileHeroAvatar");
   if (heroAvatar) {
