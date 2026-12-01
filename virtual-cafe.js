@@ -38,7 +38,7 @@
   }
 
 
-  const defaultAppearance = { skin:"#e8b99e", hair:"#39263f", outfit:"#9670b0", style:"soft", accessory:"none" };
+  const defaultAppearance = { skin:"#e8b99e", hair:"#39263f", outfit:"#9670b0", style:"soft", outfitStyle:"hoodie", expression:"smile", accessory:"none" };
   const appearancePalettes = {
     skin:[["Porcelain","#f3d7c4"],["Warm","#e8b99e"],["Honey","#c98e68"],["Brown","#925d45"],["Deep","#633e35"]],
     hair:[["Espresso","#39263f"],["Black","#24212c"],["Chestnut","#80513d"],["Copper","#bd704d"],["Blonde","#e1bd72"],["Lilac","#a88ac8"],["Pink","#d98ba9"],["Blue","#6f91c7"]],
@@ -52,22 +52,46 @@
       skin:valid("skin",next.skin) ? next.skin : defaultAppearance.skin,
       hair:valid("hair",next.hair) ? next.hair : defaultAppearance.hair,
       outfit:valid("outfit",next.outfit) ? next.outfit : defaultAppearance.outfit,
-      style:["soft","short","curly"].includes(next.style) ? next.style : "soft",
-      accessory:["none","flower","star"].includes(next.accessory) ? next.accessory : "none"
+      style:["soft","short","curly","bob","long","twin"].includes(next.style) ? next.style : defaultAppearance.style,
+      outfitStyle:["hoodie","sweater","dress","jacket"].includes(next.outfitStyle) ? next.outfitStyle : defaultAppearance.outfitStyle,
+      expression:["smile","happy","shy","cool"].includes(next.expression) ? next.expression : defaultAppearance.expression,
+      accessory:["none","flower","star","glasses","bow","headphones"].includes(next.accessory) ? next.accessory : defaultAppearance.accessory
     };
   }
   function characterSvg(look, seated=false) {
-    const a = normalizeAppearance(look);
-    const hairShapes = {
-      soft:'<path d="M17 34Q11 7 32 7Q54 7 48 35L45 31Q44 43 39 45L39 29Q30 34 19 29L20 44Q13 41 17 34Z" fill="'+a.hair+'"/><path d="M20 25Q27 13 39 18" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-linecap="round"/>',
-      short:'<path d="M17 32Q14 8 32 8Q50 8 47 32L42 26Q33 30 20 26Z" fill="'+a.hair+'"/><path d="M21 18Q31 10 41 18" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-linecap="round"/>',
-      curly:'<path d="M16 32Q10 17 20 13Q24 4 33 10Q44 5 49 18Q54 30 45 36L43 27Q33 31 20 27L19 37Z" fill="'+a.hair+'"/><g fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"><path d="M21 17q4-7 8 0m4-1q4-7 8 0m-18 9q4-6 8 0"/></g>'
+    const a=normalizeAppearance(look);
+    const hair={
+      soft:'<path d="M15 34Q10 7 32 7Q55 7 49 36L45 31Q44 44 39 45L39 28Q29 34 19 28L20 44Q12 41 15 34Z"/>',
+      short:'<path d="M16 32Q13 8 32 8Q51 8 48 32L43 26Q32 30 20 26Z"/>',
+      curly:'<path d="M15 33Q8 18 19 13Q23 3 33 10Q45 4 50 18Q56 31 45 38L43 27Q32 31 19 27Z"/>',
+      bob:'<path d="M15 30Q14 7 32 7Q51 7 49 31L47 49Q42 53 40 43L41 27Q31 32 20 27L21 44Q17 51 13 45Z"/>',
+      long:'<path d="M14 33Q10 6 32 7Q55 7 50 35L49 72Q43 78 40 65L41 28Q31 33 19 27L20 68Q15 76 11 68Z"/>',
+      twin:'<path d="M15 31Q13 7 32 8Q51 7 49 31L47 43Q41 47 39 38L40 27Q30 31 20 27L21 38Q17 47 12 42Z"/><path d="M16 34Q4 38 9 54Q17 59 19 44M48 34Q60 38 55 54Q47 59 45 44" fill="none" stroke="'+a.hair+'" stroke-width="7" stroke-linecap="round"/>'
     };
-    const accessory = a.accessory === "flower"
-      ? '<g transform="translate(45 17)"><circle r="3.2" fill="#e98cae"/><g fill="#ffd9e5"><circle cy="-5" r="3"/><circle cx="5" r="3"/><circle cy="5" r="3"/><circle cx="-5" r="3"/></g><circle r="1.8" fill="#f4ca72"/></g>'
-      : a.accessory === "star" ? '<path d="M45 9L47 15L53 16L48 20L49 26L44 22L39 26L40 20L35 16L42 15Z" fill="#f6d27b" stroke="#fff0bd" stroke-width="1"/>'
-      : a.accessory === "glasses" ? '<g fill="none" stroke="#503a53" stroke-width="2"><rect x="20" y="27" width="10" height="7" rx="3"/><rect x="34" y="27" width="10" height="7" rx="3"/><path d="M30 30h4"/></g>' : "";
-    return '<svg viewBox="0 0 64 100" aria-hidden="true" focusable="false"><defs><linearGradient id="vcSkinShade" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#5a2930" stop-opacity=".12"/></linearGradient><linearGradient id="vcOutfitShade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#24162f" stop-opacity=".2"/></linearGradient></defs>'+(seated ? '<ellipse cx="32" cy="94" rx="20" ry="5" fill="#171020" opacity=".24"/><path d="M23 75Q18 76 18 82L27 86Q32 88 35 83L32 78Z" fill="#f0d1b7"/><path d="M35 75Q43 75 46 81L40 87Q35 89 31 84L30 80Z" fill="#f0d1b7"/><path d="M18 81Q12 83 14 89L27 91Q31 90 30 86L24 83Z" fill="#40374c"/><path d="M39 82Q46 82 49 88L39 92Q34 92 33 88L36 84Z" fill="#40374c"/>' : '<ellipse cx="32" cy="94" rx="19" ry="5" fill="#171020" opacity=".28"/><path d="M23 78L30 78 30 91 19 94Q16 91 23 78ZM35 78L42 78 47 94 35 94Z" fill="#f0d1b7"/><path d="M19 91h12v4H18q-2-2 1-4Zm16 0h11l2 4H35Z" fill="#40374c"/>')+'<path d="M18 48Q32 41 46 48L52 76Q45 82 40 76L39 88H25L24 76Q18 82 12 76Z" fill="'+a.outfit+'" stroke="rgba(255,244,228,.78)" stroke-width="1.5"/><path d="M18 49Q32 44 46 49L48 57Q32 63 16 57Z" fill="url(#vcOutfitShade)"/><path d="M26 47L32 55 38 47" fill="none" stroke="rgba(255,239,222,.72)" stroke-width="2"/><path d="M19 53L11 72Q10 76 14 78L20 66M45 53L53 72Q54 76 50 78L44 66" fill="none" stroke="'+a.skin+'" stroke-width="6" stroke-linecap="round"/><path d="M21 72l-4 5m26-5 4 5" stroke="rgba(80,43,48,.18)" stroke-width="2" stroke-linecap="round"/><path d="M23 18Q32 10 42 19L46 34Q44 48 32 49Q20 48 18 34Z" fill="'+a.skin+'"/><path d="M23 20Q32 11 41 20L45 35Q43 45 36 47Q42 40 40 31Q31 29 24 24Z" fill="url(#vcSkinShade)"/><path d="M18 29Q16 10 32 8Q49 8 47 31L44 27Q39 22 37 19Q29 28 19 26Z" fill="'+a.hair+'"/>'+hairShapes[a.style]+'<ellipse cx="26.5" cy="34" rx="1.6" ry="2" fill="#493348"/><ellipse cx="37.5" cy="34" rx="1.6" ry="2" fill="#493348"/><circle cx="27" cy="33.5" r=".55" fill="#fff"/><circle cx="38" cy="33.5" r=".55" fill="#fff"/><path d="M29 41Q32 43 35 41" fill="none" stroke="#a96770" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="23" cy="39" rx="3" ry="1.5" fill="#e58c91" opacity=".22"/><ellipse cx="41" cy="39" rx="3" ry="1.5" fill="#e58c91" opacity=".22"/>'+accessory+'</svg>';
+    const accessory={
+      none:"",
+      flower:'<g transform="translate(46 16)"><circle r="3" fill="#e98cae"/><g fill="#ffe0e9"><circle cy="-5" r="3"/><circle cx="5" r="3"/><circle cy="5" r="3"/><circle cx="-5" r="3"/></g><circle r="1.7" fill="#f4ca72"/></g>',
+      star:'<path d="M46 8L48 14L54 15L49 19L50 25L45 21L40 25L41 19L36 15L43 14Z" fill="#f6d27b" stroke="#fff0bd"/>',
+      glasses:'<g fill="none" stroke="#503a53" stroke-width="2"><rect x="19" y="29" width="11" height="7" rx="3"/><rect x="34" y="29" width="11" height="7" rx="3"/><path d="M30 32h4"/></g>',
+      bow:'<path d="M42 15Q33 7 35 18Q37 24 44 19Q51 24 54 17Q55 8 46 15Z" fill="#e88eaf" stroke="#ffe1eb" stroke-width="1.2"/><circle cx="44" cy="17" r="2" fill="#f6d27b"/>',
+      headphones:'<path d="M14 33V27Q14 7 32 7Q50 7 50 27V33" fill="none" stroke="#59486e" stroke-width="4"/><rect x="11" y="29" width="7" height="13" rx="3" fill="#d7b2e8"/><rect x="46" y="29" width="7" height="13" rx="3" fill="#d7b2e8"/>'
+    }[a.accessory];
+    const tops={
+      hoodie:'<path d="M18 49Q32 43 46 49L53 77Q46 82 40 76L39 88H25L24 76Q18 82 11 77Z" fill="'+a.outfit+'" stroke="#f8e8d8" stroke-width="1.4"/><path d="M24 48Q32 60 40 48M25 58L27 69M39 58L37 69" fill="none" stroke="#f5e5d7" stroke-opacity=".65" stroke-width="1.8"/><path d="M28 52L28 58M36 52L36 58" stroke="#f5e5d7" stroke-width="1"/>',
+      sweater:'<path d="M18 49Q32 44 46 49L52 77Q45 82 40 76L39 88H25L24 76Q18 82 12 77Z" fill="'+a.outfit+'" stroke="#f8e8d8" stroke-width="1.4"/><path d="M18 57H46M20 63H44M24 70H40" stroke="#f5e5d7" stroke-opacity=".4" stroke-width="1.3"/>',
+      dress:'<path d="M25 48Q32 44 39 48L42 58Q48 65 52 83Q32 91 12 83Q16 65 22 58Z" fill="'+a.outfit+'" stroke="#f8e8d8" stroke-width="1.4"/><path d="M25 49Q32 59 39 49M17 76Q32 81 47 76" fill="none" stroke="#f5e5d7" stroke-opacity=".65" stroke-width="1.5"/>',
+      jacket:'<path d="M18 49Q32 43 46 49L52 77Q45 82 40 76L39 88H25L24 76Q18 82 12 77Z" fill="'+a.outfit+'" stroke="#f8e8d8" stroke-width="1.4"/><path d="M25 48L30 60L32 55L35 60L40 48M32 55V78" fill="none" stroke="#fff0df" stroke-width="1.6"/><circle cx="35" cy="66" r="1" fill="#f5d69c"/><circle cx="35" cy="72" r="1" fill="#f5d69c"/>'
+    }[a.outfitStyle];
+    const face={
+      smile:'<path d="M28 41Q32 44 36 41" fill="none" stroke="#a96770" stroke-width="1.6" stroke-linecap="round"/>',
+      happy:'<path d="M24 34q3-4 6 0m5 0q3-4 6 0M27 40Q32 47 37 40" fill="none" stroke="#493348" stroke-width="1.8" stroke-linecap="round"/>',
+      shy:'<path d="M28 42Q32 44 36 42" fill="none" stroke="#a96770" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="23" cy="39" rx="4" ry="2.4" fill="#e58c91" opacity=".55"/><ellipse cx="41" cy="39" rx="4" ry="2.4" fill="#e58c91" opacity=".55"/>',
+      cool:'<path d="M23 33h7m5 0h7M29 42h6" fill="none" stroke="#493348" stroke-width="1.7" stroke-linecap="round"/>'
+    }[a.expression];
+    const legs=seated
+      ? '<ellipse cx="32" cy="94" rx="21" ry="5" fill="#171020" opacity=".24"/><path d="M23 75Q18 76 18 82L27 86Q32 88 35 83L32 78Z" fill="'+a.skin+'"/><path d="M35 75Q43 75 46 81L40 87Q35 89 31 84L30 80Z" fill="'+a.skin+'"/><path d="M18 81Q12 83 14 89L27 91Q31 90 30 86L24 83Z" fill="#40374c"/><path d="M39 82Q46 82 49 88L39 92Q34 92 33 88L36 84Z" fill="#40374c"/>'
+      : '<ellipse cx="32" cy="94" rx="19" ry="5" fill="#171020" opacity=".25"/><path d="M23 78L30 78 30 91 19 94Q16 91 23 78ZM35 78L42 78 47 94 35 94Z" fill="'+a.skin+'"/><path d="M19 91h12v4H18q-2-2 1-4Zm16 0h11l2 4H35Z" fill="#40374c"/>';
+    return '<svg viewBox="0 0 64 100" aria-hidden="true" focusable="false"><defs><linearGradient id="vcSkinShade" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#5a2930" stop-opacity=".13"/></linearGradient><linearGradient id="vcOutfitShade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#24162f" stop-opacity=".2"/></linearGradient></defs>'+legs+tops+'<path d="M19 53L11 72Q10 76 14 78L20 66M45 53L53 72Q54 76 50 78L44 66" fill="none" stroke="'+a.skin+'" stroke-width="6" stroke-linecap="round"/><path d="M23 18Q32 10 42 19L46 34Q44 48 32 49Q20 48 18 34Z" fill="'+a.skin+'"/><path d="M23 20Q32 11 41 20L45 35Q43 45 36 47Q42 40 40 31Q31 29 24 24Z" fill="url(#vcSkinShade)"/><path d="M18 29Q16 10 32 8Q49 8 47 31L44 27Q39 22 37 19Q29 28 19 26Z" fill="'+a.hair+'"/><g fill="'+a.hair+'">'+hair[a.style]+'</g><ellipse cx="26.5" cy="34" rx="1.6" ry="2" fill="#493348"/><ellipse cx="37.5" cy="34" rx="1.6" ry="2" fill="#493348"/><circle cx="27" cy="33.5" r=".55" fill="#fff"/><circle cx="38" cy="33.5" r=".55" fill="#fff"/>'+face+'<ellipse cx="23" cy="39" rx="3" ry="1.5" fill="#e58c91" opacity=".25"/><ellipse cx="41" cy="39" rx="3" ry="1.5" fill="#e58c91" opacity=".25"/>'+accessory+'</svg>';
   }
   function renderLocalCharacter() {
     const body = player && player.querySelector(".vc-player-body");
@@ -75,13 +99,17 @@
     if (player) player.setAttribute("aria-label","Your customized café character");
   }
   function renderCharacterStudio() {
-    const host = $("vcCharacterOptions");
-    if (!host) return;
-    const sections = [["skin","Skin tone"],["hair","Hair color"],["outfit","Outfit color"]];
-    host.innerHTML = sections.map(([part,label]) => '<div class="vc-look-group"><strong>'+label+'</strong><div class="vc-look-swatches">'+appearancePalettes[part].map(([name,color]) => '<button type="button" class="vc-look-swatch" data-look-part="'+part+'" data-look-value="'+color+'" aria-label="'+name+'" title="'+name+'" style="--swatch:'+color+'"></button>').join("")+'</div></div>').join("")+
-      '<div class="vc-look-group"><strong>Hair style</strong><div class="vc-look-choices">'+[["soft","Soft"],["short","Short"],["curly","Curly"]].map(([value,label])=>'<button type="button" data-look-part="style" data-look-value="'+value+'">'+label+'</button>').join("")+'</div></div>'+
-      '<div class="vc-look-group"><strong>Accessory</strong><div class="vc-look-choices">'+[["none","None"],["flower","Flower"],["star","Star"]].map(([value,label])=>'<button type="button" data-look-part="accessory" data-look-value="'+value+'">'+label+'</button>').join("")+'</div></div>';
-    host.querySelectorAll("[data-look-part]").forEach(button => button.setAttribute("aria-pressed",String(playerAppearance[button.dataset.lookPart]===button.dataset.lookValue)));
+    const host=$("vcCharacterOptions"); if(!host) return;
+    const swatches=part=>'<div class="vc-look-swatches">'+appearancePalettes[part].map(([name,color])=>'<button type="button" class="vc-look-swatch" data-look-part="'+part+'" data-look-value="'+color+'" aria-label="'+name+'" title="'+name+'" style="--swatch:'+color+'" aria-pressed="'+(playerAppearance[part]===color)+'"></button>').join("")+'</div>';
+    const choices=(part,items)=>'<div class="vc-look-choices">'+items.map(([value,label])=>'<button type="button" data-look-part="'+part+'" data-look-value="'+value+'" aria-pressed="'+(playerAppearance[part]===value)+'">'+label+'</button>').join("")+'</div>';
+    host.innerHTML=
+      '<div class="vc-look-group"><strong>Skin tone</strong>'+swatches("skin")+'</div>'+
+      '<div class="vc-look-group"><strong>Hair color</strong>'+swatches("hair")+'</div>'+
+      '<div class="vc-look-group"><strong>Outfit color</strong>'+swatches("outfit")+'</div>'+
+      '<div class="vc-look-group"><strong>Hairstyle</strong>'+choices("style",[["soft","Wavy"],["short","Short"],["curly","Curly"],["bob","Bob"],["long","Long"],["twin","Twin tails"]])+'</div>'+
+      '<div class="vc-look-group"><strong>Clothing</strong>'+choices("outfitStyle",[["hoodie","Hoodie"],["sweater","Sweater"],["dress","Dress"],["jacket","Jacket"]])+'</div>'+
+      '<div class="vc-look-group"><strong>Expression</strong>'+choices("expression",[["smile","Smile"],["happy","Happy"],["shy","Shy"],["cool","Cool"]])+'</div>'+
+      '<div class="vc-look-group"><strong>Accessory</strong>'+choices("accessory",[["none","None"],["flower","Flower"],["star","Star"],["glasses","Glasses"],["bow","Bow"],["headphones","Headphones"]])+'</div>';
   }
   function applyAppearanceChoice(part,value) {
     playerAppearance=normalizeAppearance({...playerAppearance,[part]:value});
