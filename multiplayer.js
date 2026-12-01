@@ -4866,8 +4866,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     #btDmHeads{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:9px;margin-bottom:0;flex-wrap:nowrap;max-height:min(62vh,520px);max-width:58px;overflow-y:auto;overflow-x:visible;padding:4px 3px 4px 0;scrollbar-width:none}
     #btDmHeads::-webkit-scrollbar{display:none}
     .bt-dm-headitem{position:relative;width:48px;height:48px;flex:0 0 48px}
-    .bt-dm-headbubble{position:relative;width:48px;height:48px;border-radius:50%;border:2px solid #d8bfff;background:#45315b;color:white;font-size:21px;box-shadow:0 5px 18px #0008}
-    .bt-dm-headbubble small{position:absolute;right:-4px;top:-4px;background:#ff557d;color:white;border-radius:20px;font:bold 10px/16px sans-serif;min-width:16px;padding:0 3px}
+    .bt-dm-headbubble{position:relative;display:grid;place-items:center;box-sizing:border-box;flex:0 0 48px;width:48px;min-width:48px;max-width:48px;height:48px;min-height:48px;max-height:48px;padding:0!important;margin:0;border-radius:50%;border:2px solid #d8bfff;background:#45315b;color:white;font-size:21px;line-height:1;overflow:hidden;isolation:isolate;box-shadow:0 5px 18px #0008}
+    .bt-dm-headbubble>img{display:block!important;position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:100%!important;min-height:100%!important;object-fit:cover!important;object-position:center;border:0;border-radius:50%;padding:0!important;margin:0!important}
+    .bt-dm-headbubble small{position:absolute;right:-4px;top:-4px;z-index:2;background:#ff557d;color:white;border-radius:20px;font:bold 10px/16px sans-serif;min-width:16px;padding:0 3px}
     @media(max-width:600px){
       #btDmDock{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
       #btDmWindow{right:10px;bottom:calc(78px + env(safe-area-inset-bottom));width:calc(100vw - 20px);height:min(62vh,480px)}
@@ -4931,9 +4932,16 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       }
       .bt-dm-headitem,
       .bt-dm-headbubble {
+        box-sizing: border-box !important;
         width: 52px !important;
+        min-width: 52px !important;
+        max-width: 52px !important;
         height: 52px !important;
+        min-height: 52px !important;
+        max-height: 52px !important;
         flex: 0 0 52px !important;
+        padding: 0 !important;
+        overflow: hidden !important;
       }
       #btDmWindow {
         right: 24px !important;
