@@ -1000,7 +1000,9 @@
     const pickerToggle = event.target.closest("[data-react-picker]");
     const reactionButton = event.target.closest("[data-react-post]");
     const deleteButton = event.target.closest("[data-delete-post]");
-    const deleteCommentButton = event.target.closest("[data-delete-comment]");\n    const replyToggle = event.target.closest("[data-show-reply]");\n    const cancelReply = event.target.closest("[data-cancel-reply]");
+    const deleteCommentButton = event.target.closest("[data-delete-comment]");
+    const replyToggle = event.target.closest("[data-show-reply]");
+    const cancelReply = event.target.closest("[data-cancel-reply]");
     const saveButton = event.target.closest("[data-save-post]");
     const voteButton = event.target.closest("[data-poll-vote]");
     const imageButton = event.target.closest("[data-community-image]");
