@@ -587,3 +587,19 @@
 .vc-remote-name{bottom:-9px;max-width:110px}
 @media(max-width:560px){.vc-character-customizer{padding:12px}.vc-customizer-heading{align-items:flex-start}.vc-character-options{grid-template-columns:1fr}.vc-look-group{padding:2px 0}.vc-save-note{display:block;margin:7px 0 0}.vc-remote-character{width:34px;height:52px}}
 @media(prefers-reduced-motion:reduce){.vc-remote-character{transition:none}}
+
+/* Café viewport: single clean edge, zoom and fit controls */
+.vc-cafe-scene.vc-world-scene{border:0!important;outline:0!important;border-radius:14px!important;box-shadow:none!important;overflow:hidden!important;background:transparent!important;isolation:isolate}
+.vc-world-scene:before,.vc-world-scene:after{display:none!important;content:none!important}
+.vc-world-canvas{position:absolute;inset:0;width:100%;height:100%;background:#29213d url("./virtual-cafe-world.svg") center center/100% 100% no-repeat;transform:scale(1);transform-origin:50% 50%;transition:transform .22s ease}
+.vc-world-canvas>*{position:absolute}
+.vc-world-canvas .vc-world-atmosphere{inset:0}
+.vc-world-canvas .vc-world-hitbox{position:absolute}
+.vc-view-controls{position:absolute;z-index:12;right:10px;top:10px;display:flex;gap:5px;padding:5px;border:0;border-radius:12px;background:rgba(20,15,31,.78);box-shadow:0 3px 12px rgba(0,0,0,.2);backdrop-filter:blur(8px)}
+.vc-view-controls button{width:34px;height:34px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:rgba(255,255,255,.09);color:#fff;font-size:19px;font-weight:800;cursor:pointer}
+.vc-world-scene:fullscreen{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;border-radius:0!important;background:#21192f}
+.vc-level-card{margin:13px 0 3px;padding:10px 12px;border-radius:12px;background:rgba(24,18,35,.42)}
+.vc-level-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.78rem}.vc-level-top strong{color:#f3d3a5;font-size:1rem}.vc-level-top b{font-size:.72rem;color:#eac9a7}
+.vc-level-track{height:7px;margin:8px 0 5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.vc-level-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a77cc4,#f1c58c);transition:width .35s ease}
+.vc-level-card small{font-size:.67rem;opacity:.7}
+@media(max-width:560px){.vc-view-controls{right:7px;top:7px;gap:3px;padding:4px}.vc-view-controls button{width:31px;height:31px}}
