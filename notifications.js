@@ -92,8 +92,22 @@
     let target;
     try { target = new URL(row.target_url || "./", location.href); }
     catch (_) { target = new URL("./", location.href); }
-    if (target.origin !== location.origin || !target.pathname.startsWith(new URL("./", location.href).pathname)) {
-      target = new URL("./", location.href);
+    const appBase = new URL("./", location.href);
+    if (target.origin !== location.origin || !target.pathname.startsWith(appBase.pathname)) {
+      // Community/feedback rows may contain the canonical live-site URL even
+      // when the notification is opened from a preview installation.
+      const canonicalOrigin = "https://badingglyy-den.github.io";
+      const canonicalBasePath = "/bading-tambayan-4./";
+      const isCanonicalAppLink =
+        target.origin === canonicalOrigin && target.pathname.startsWith(canonicalBasePath);
+      if (isCanonicalAppLink) {
+        const mappedTarget = new URL(appBase.href);
+        mappedTarget.search = target.search;
+        mappedTarget.hash = target.hash;
+        target = mappedTarget;
+      } else {
+        target = appBase;
+      }
     }
     location.href = target.href;
   }
