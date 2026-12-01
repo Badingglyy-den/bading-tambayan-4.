@@ -1957,14 +1957,15 @@ if (accountEmailDisplay) {
         .from("profiles").select("user_id,display_name,avatar")
         .eq("user_id", currentUser.id).maybeSingle();
       if (mainProfileError) throw mainProfileError;
-      if (!mainProfile) {
-        const {error: seedProfileError} = await client.from("profiles").upsert({
-          user_id:currentUser.id,
-          display_name:localName.trim().slice(0,24)||"Tambay",
-          avatar:localAvatar
-        }, {onConflict:"user_id"});
-        if (seedProfileError) throw seedProfileError;
-      }
+      // The main game profile is the source of truth for the overall
+      // Bading Tambayan identity. Refresh the public profile on every login,
+      // including existing rows that may contain an old/stale nickname.
+      const {error: syncMainProfileError} = await client.from("profiles").upsert({
+        user_id:currentUser.id,
+        display_name:localName.trim().slice(0,24)||"Tambay",
+        avatar:localAvatar
+      }, {onConflict:"user_id"});
+      if (syncMainProfileError) throw syncMainProfileError;
 
       // This profile is exclusively for the Online Tambayan/chatroom.
       const { data: savedProfile, error: profileError } = await client
