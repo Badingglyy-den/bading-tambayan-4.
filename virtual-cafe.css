@@ -464,3 +464,39 @@
 @media(prefers-reduced-motion:reduce){
  .vc-world-glow,.vc-world-steam,#virtualCafeView.vc-rainy .vc-world-rain{animation:none!important}
 }
+
+
+/* Mobile art-direction correction: preserve full room composition and keep hotspots invisible */
+.vc-cafe-scene.vc-world-scene{
+  aspect-ratio:16/9!important;
+  background-size:100% 100%!important;
+  background-position:center center!important;
+}
+.vc-world-label{display:none!important}
+.vc-world-hitbox{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:none!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.vc-world-hitbox:hover{background:rgba(255,224,173,.035)!important}
+.vc-world-hitbox:focus-visible{
+  outline:2px solid rgba(255,224,173,.8)!important;
+  outline-offset:-5px;
+  border-radius:12px!important;
+  box-shadow:0 0 0 4px rgba(255,213,160,.08)!important;
+}
+.vc-world-hitbox[aria-pressed=true]{background:rgba(255,224,173,.045)!important}
+@media(max-width:700px){
+ .vc-cafe-scene.vc-world-scene{
+  aspect-ratio:16/9!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  background-size:100% 100%!important;
+  background-position:center center!important;
+ }
+ .vc-world-hitbox:focus-visible{outline-offset:-4px}
+}
