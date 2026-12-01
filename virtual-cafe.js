@@ -1,0 +1,323 @@
+(() => {
+  "use strict";
+
+  const client = () => window.tambayanSupabaseClient || null;
+  const $ = id => document.getElementById(id);
+  const view = $("virtualCafeView");
+  const content = $("vcContent");
+  const openButton = $("openVirtualCafe");
+  const backButton = $("vcBackToSpaces");
+  if (!view || !content || !openButton || !backButton) return;
+
+  let user = null;
+  let activeTable = null;
+  let messageChannel = null;
+  let presenceChannel = null;
+  let heartbeat = null;
+  let tablesCache = [];
+  let profileCache = new Map();
+  let busy = false;
+
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+
+  function status(message, isError) {
+    const node = $("vcStatus");
+    if (!node) return;
+    node.textContent = message || "";
+    node.style.color = isError ? "#ff9bb4" : "";
+  }
+
+  function showView(show) {
+    view.hidden = !show;
+    const grid = openButton.closest(".shared-spaces-grid");
+    if (grid) grid.hidden = show;
+    if (show) view.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  async function getIdentity() {
+    const db = client();
+    if (!db) throw new Error("The café connection is still starting. Refresh and try again.");
+    const { data, error } = await db.auth.getSession();
+    if (error) throw error;
+    user = data?.session?.user || null;
+    if (!user) return false;
+
+    const { data: profile, error: profileError } = await db
+      .from("chat_profiles")
+      .select("display_name,avatar")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (profileError) throw profileError;
+
+    if (!profile) {
+      const { error: insertError } = await db.from("chat_profiles").insert({
+        user_id:user.id,
+        display_name:(user.user_metadata?.display_name || user.user_metadata?.name || "Tambay").slice(0,40),
+        avatar:"💜"
+      });
+      if (insertError && insertError.code !== "23505") throw insertError;
+    }
+    return true;
+  }
+
+  function renderSignIn() {
+    content.innerHTML = '<div class="vc-signin"><strong>One quick thing before you enter ☕</strong><p>Sign in to join a table, see who's around and chat with the community.</p><button class="vc-action" id="vcOpenAccount" type="button">Open my account</button></div>';
+    $("vcOpenAccount").addEventListener("click", () => {
+      const accountButton = $("accountOpen");
+      if (accountButton) accountButton.click();
+    });
+  }
+
+  async function loadTables() {
+    const db = client();
+    const { data, error } = await db.from("cafe_tables")
+      .select("id,title,description,icon,sort_order")
+      .eq("is_active", true)
+      .order("sort_order", { ascending:true });
+    if (error) throw error;
+    tablesCache = data || [];
+
+    const { data: presenceRows, error: presenceError } = await db
+      .from("cafe_table_members")
+      .select("table_id,user_id,last_seen_at");
+    if (presenceError) throw presenceError;
+    const cutoff = Date.now() - 150000;
+    const counts = new Map();
+    (presenceRows || []).forEach(row => {
+      if (new Date(row.last_seen_at).getTime() >= cutoff) {
+        counts.set(row.table_id,(counts.get(row.table_id) || 0) + 1);
+      }
+    });
+
+    content.innerHTML = '<div class="vc-table-grid" id="vcTableGrid"></div><p class="vc-status" id="vcStatus" role="status" aria-live="polite">Choose a table to step inside. 💜</p>';
+    const grid = $("vcTableGrid");
+    tablesCache.forEach(table => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "vc-table-card";
+      button.innerHTML =
+        '<span class="vc-table-icon">' + escapeHtml(table.icon) + '</span>' +
+        '<strong>' + escapeHtml(table.title) + '</strong>' +
+        '<p>' + escapeHtml(table.description) + '</p>' +
+        '<span class="vc-table-meta"><i class="vc-live-dot"></i><span>' +
+        (counts.get(table.id) || 0) + ' here recently</span></span>';
+      button.addEventListener("click", () => enterTable(table));
+      grid.appendChild(button);
+    });
+  }
+
+  async function loadProfiles(ids) {
+    const missing = [...new Set(ids)].filter(id => id && !profileCache.has(id));
+    if (!missing.length) return;
+    const { data, error } = await client().from("chat_profiles")
+      .select("user_id,display_name,avatar").in("user_id",missing);
+    if (error) throw error;
+    (data || []).forEach(profile => profileCache.set(profile.user_id,profile));
+  }
+
+  async function renderMembers(tableId) {
+    const { data, error } = await client().from("cafe_table_members")
+      .select("user_id,last_seen_at")
+      .eq("table_id",tableId);
+    if (error) throw error;
+    const cutoff = Date.now() - 150000;
+    const active = (data || []).filter(row => new Date(row.last_seen_at).getTime() >= cutoff);
+    await loadProfiles(active.map(row => row.user_id));
+    const host = $("vcMembers");
+    if (!host) return;
+    host.innerHTML = '<strong>At this table:</strong> ' +
+      (active.length ? active.map(row => {
+        const profile = profileCache.get(row.user_id) || {};
+        const label = profile.display_name || "Tambay";
+        return '<span class="vc-member-chip">' + escapeHtml(profile.avatar || "💜") + ' ' + escapeHtml(label) + (row.user_id === user.id ? ' · you' : '') + '</span>';
+      }).join("") : '<span>Just you and a little breathing room.</span>');
+  }
+
+  function timeLabel(value) {
+    return new Date(value).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+  }
+
+  async function renderMessages(table) {
+    const { data, error } = await client().from("cafe_messages")
+      .select("id,user_id,content,created_at")
+      .eq("table_id",table.id)
+      .order("created_at",{ascending:false})
+      .limit(60);
+    if (error) throw error;
+    const messages = (data || []).reverse();
+    await loadProfiles(messages.map(item => item.user_id));
+    const host = $("vcMessages");
+    if (!host) return;
+    if (!messages.length) {
+      host.innerHTML = '<div class="vc-empty">This table is still quiet.<br>Be the first to say hello. ☕</div>';
+      return;
+    }
+    host.innerHTML = messages.map(item => {
+      const profile = profileCache.get(item.user_id) || {};
+      const name = profile.display_name || "Tambay";
+      return '<article class="vc-message' + (item.user_id === user.id ? ' mine' : '') + '">' +
+        '<strong class="vc-message-author">' + escapeHtml(profile.avatar || "💜") + ' ' + escapeHtml(name) + '</strong>' +
+        '<p>' + escapeHtml(item.content) + '</p><time>' + escapeHtml(timeLabel(item.created_at)) + '</time></article>';
+    }).join("");
+    host.scrollTop = host.scrollHeight;
+  }
+
+  async function enterTable(table) {
+    if (busy) return;
+    busy = true;
+    await leaveActive(false);
+    activeTable = table;
+    content.innerHTML = '<p class="vc-status" id="vcStatus">Pulling out a chair…</p>';
+    try {
+      const db = client();
+      const { error } = await db.from("cafe_table_members").upsert({
+        table_id:table.id,user_id:user.id,last_seen_at:new Date().toISOString()
+      },{onConflict:"table_id,user_id"});
+      if (error) throw error;
+
+      content.innerHTML =
+        '<div class="vc-room"><div class="vc-room-top"><div class="vc-room-title"><span>' + escapeHtml(table.icon) + '</span><div><h4>' + escapeHtml(table.title) + '</h4><small>' + escapeHtml(table.description) + '</small></div></div>' +
+        '<button class="vc-back" id="vcLeaveTable" type="button">← All tables</button></div>' +
+        '<div class="vc-members" id="vcMembers" aria-live="polite">Checking who's here…</div>' +
+        '<div class="vc-messages" id="vcMessages" aria-live="polite"><div class="vc-empty">Loading the conversation…</div></div>' +
+        '<form class="vc-compose" id="vcCompose"><textarea id="vcMessageInput" maxlength="1000" rows="2" placeholder="Say hello or join the conversation…" aria-label="Your café message"></textarea><button type="submit" id="vcSend">Send</button></form>' +
+        '<p class="vc-status" id="vcStatus" role="status" aria-live="polite">Be kind, make room for everyone. 💜</p></div>';
+
+      $("vcLeaveTable").addEventListener("click", async () => {
+        await leaveActive(true);
+        await loadTables();
+      });
+      $("vcCompose").addEventListener("submit", sendMessage);
+      $("vcMessageInput").addEventListener("keydown", event => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          $("vcCompose").requestSubmit();
+        }
+      });
+
+      await Promise.all([renderMembers(table.id),renderMessages(table)]);
+      subscribeToTable(table);
+      heartbeat = window.setInterval(async () => {
+        if (!activeTable || activeTable.id !== table.id) return;
+        await db.from("cafe_table_members").update({last_seen_at:new Date().toISOString()})
+          .eq("table_id",table.id).eq("user_id",user.id);
+        renderMembers(table.id).catch(error => console.warn("Café presence refresh:",error));
+      },45000);
+    } catch (error) {
+      console.error("Virtual Café entry failed:",error);
+      content.innerHTML = '<p class="vc-status" role="alert">' + escapeHtml(error.message || "Could not enter this table.") + '</p><button class="vc-action" id="vcRetry" type="button">Back to tables</button>';
+      $("vcRetry").addEventListener("click",loadTables);
+      activeTable = null;
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function sendMessage(event) {
+    event.preventDefault();
+    if (!activeTable) return;
+    const input = $("vcMessageInput");
+    const button = $("vcSend");
+    const value = input.value.trim();
+    if (!value) return;
+    button.disabled = true;
+    try {
+      const { error } = await client().from("cafe_messages").insert({
+        table_id:activeTable.id,user_id:user.id,content:value
+      });
+      if (error) throw error;
+      input.value = "";
+      status("Sent. Make yourself comfortable. ☕");
+    } catch (error) {
+      console.error("Virtual Café send failed:",error);
+      status(error.message || "Your message couldn't be sent. Please try again.",true);
+    } finally {
+      button.disabled = false;
+      input.focus();
+    }
+  }
+
+  function subscribeToTable(table) {
+    const db = client();
+    messageChannel = db.channel("virtual-cafe-messages-" + table.id)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"cafe_messages",filter:"table_id=eq." + table.id},async payload => {
+        if (!activeTable || activeTable.id !== table.id) return;
+        const msg = payload.new;
+        await loadProfiles([msg.user_id]);
+        const host = $("vcMessages");
+        if (!host || host.querySelector('[data-message-id="' + msg.id + '"]')) return;
+        const profile = profileCache.get(msg.user_id) || {};
+        const article = document.createElement("article");
+        article.className = "vc-message" + (msg.user_id === user.id ? " mine" : "");
+        article.dataset.messageId = msg.id;
+        article.innerHTML = '<strong class="vc-message-author">' + escapeHtml(profile.avatar || "💜") + ' ' + escapeHtml(profile.display_name || "Tambay") + '</strong><p>' + escapeHtml(msg.content) + '</p><time>' + escapeHtml(timeLabel(msg.created_at)) + '</time>';
+        if (host.querySelector(".vc-empty")) host.innerHTML = "";
+        host.appendChild(article);
+        host.scrollTop = host.scrollHeight;
+        if (msg.user_id !== user.id) document.dispatchEvent(new Event("tambayan:notification"));
+      })
+      .subscribe();
+
+    presenceChannel = db.channel("virtual-cafe-presence-" + table.id,{config:{presence:{key:user.id}}});
+    presenceChannel.on("presence",{event:"sync"},() => renderMembers(table.id).catch(console.warn));
+    presenceChannel.subscribe(async state => {
+      if (state === "SUBSCRIBED") {
+        await presenceChannel.track({user_id:user.id,online_at:new Date().toISOString()});
+      }
+    });
+  }
+
+  async function leaveActive(removeMembership) {
+    if (heartbeat) window.clearInterval(heartbeat);
+    heartbeat = null;
+    const db = client();
+    if (messageChannel) await db.removeChannel(messageChannel);
+    if (presenceChannel) await db.removeChannel(presenceChannel);
+    messageChannel = null;
+    presenceChannel = null;
+    if (removeMembership && activeTable && user) {
+      await db.from("cafe_table_members").delete().eq("table_id",activeTable.id).eq("user_id",user.id);
+    }
+    activeTable = null;
+  }
+
+  async function openCafe() {
+    showView(true);
+    content.innerHTML = '<p class="vc-status">Opening the café…</p>';
+    try {
+      const signedIn = await getIdentity();
+      if (!signedIn) {
+        renderSignIn();
+        return;
+      }
+      await loadTables();
+    } catch (error) {
+      console.error("Virtual Café setup failed:",error);
+      content.innerHTML = '<p class="vc-status" role="alert">' + escapeHtml(error.message || "The café couldn't open.") + '</p>';
+    }
+  }
+
+  openButton.addEventListener("click",openCafe);
+  backButton.addEventListener("click",async () => {
+    await leaveActive(true);
+    showView(false);
+  });
+  window.addEventListener("pagehide",() => {
+    if (heartbeat) window.clearInterval(heartbeat);
+    if (activeTable && user && client()) {
+      client().from("cafe_table_members").delete().eq("table_id",activeTable.id).eq("user_id",user.id);
+    }
+  });
+  document.addEventListener("visibilitychange",() => {
+    if (!document.hidden && activeTable) {
+      client().from("cafe_table_members").update({last_seen_at:new Date().toISOString()})
+        .eq("table_id",activeTable.id).eq("user_id",user.id);
+    }
+  });
+  window.addEventListener("hashchange",() => {
+    if (view.hidden) return;
+    if (location.hash !== "#hangout") leaveActive(true);
+  });
+})();
