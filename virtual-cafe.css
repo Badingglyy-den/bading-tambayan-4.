@@ -741,3 +741,24 @@
   .vc-zone-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
   .vc-zone-scene{width:100%;align-self:stretch;box-sizing:border-box;background-size:cover}
 }
+
+/* Avatar Studio v2: fuller character art and a clearer creator layout */
+.vc-player-body{width:42px;height:66px;display:block;filter:drop-shadow(0 2px 2px rgba(28,14,35,.22))}
+.vc-player-body svg{width:100%;height:100%;overflow:visible}
+.vc-player.is-seated{transform:translate(-50%,-52%) scale(.9)}
+.vc-player.is-seated .vc-player-body{animation:none;transform:none}
+.vc-remote-character{width:42px;height:62px;bottom:2px}
+.vc-remote-player.is-seated .vc-remote-character{height:56px;transform:none;transform-origin:center bottom}
+.vc-character-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.vc-look-group{min-width:0;padding:10px 11px;border:1px solid rgba(242,210,185,.12);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018))}
+.vc-look-group>strong{font-size:.76rem;letter-spacing:.025em}
+.vc-look-choices{gap:6px}
+.vc-look-choices button{min-height:32px;padding:7px 10px}
+.vc-look-choices button[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(255,224,187,.24)}
+.vc-look-swatch{width:31px;height:31px;cursor:pointer}
+.vc-player-body{animation:vc-player-idle 3.1s ease-in-out infinite}
+.vc-player.is-walking .vc-player-body{animation:vc-player-bob .34s ease-in-out infinite alternate}
+.vc-remote-character svg{width:100%;height:100%}
+@keyframes vc-player-bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-3px) rotate(2deg)}}
+@media(max-width:700px){.vc-character-options{grid-template-columns:1fr}.vc-look-group{padding:9px}}
+@media(prefers-reduced-motion:reduce){.vc-player-body,.vc-player.is-walking .vc-player-body{animation:none!important}}
