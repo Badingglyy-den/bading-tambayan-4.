@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v84";
+const CACHE_NAME = "bading-tambayan-shell-v85";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -96,10 +96,23 @@ self.addEventListener("notificationclick", event => {
     target = new URL(appScope);
   }
 
-  // Never let notification data send the app outside its own installed path.
+  // Keep notification links inside this installed version of the app.
+  // Activity rows currently store the canonical GitHub Pages URL, but a
+  // notification may be received by a Cloudflare preview installation.
   const scopeUrl = new URL(appScope);
+  const canonicalOrigin = "https://badingglyy-den.github.io";
+  const canonicalBasePath = "/bading-tambayan-4./";
   if (target.origin !== scopeUrl.origin || !target.pathname.startsWith(scopeUrl.pathname)) {
-    target = new URL(appScope);
+    const isCanonicalAppLink =
+      target.origin === canonicalOrigin && target.pathname.startsWith(canonicalBasePath);
+    if (isCanonicalAppLink) {
+      const mappedTarget = new URL(appScope);
+      mappedTarget.search = target.search;
+      mappedTarget.hash = target.hash;
+      target = mappedTarget;
+    } else {
+      target = new URL(appScope);
+    }
   }
 
   // Room ID is authoritative and works even when a notification has no URL.
