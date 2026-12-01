@@ -299,6 +299,33 @@
     }
   }
 
+  const menuToggle = $("vcMenuToggle");
+  const drinkMenu = $("vcDrinkMenu");
+  if (menuToggle && drinkMenu) {
+    menuToggle.addEventListener("click", () => {
+      const opening = drinkMenu.hidden;
+      drinkMenu.hidden = !opening;
+      menuToggle.setAttribute("aria-expanded",String(opening));
+    });
+    drinkMenu.querySelectorAll("[data-drink]").forEach(button => {
+      button.addEventListener("click", () => {
+        const choice = $("vcDrinkChoice");
+        if (choice) choice.textContent = "Coming right up: " + button.dataset.drink + ". Enjoy your visit! 💜";
+        drinkMenu.querySelectorAll("[data-drink]").forEach(item => item.setAttribute("aria-pressed",String(item === button)));
+      });
+    });
+  }
+  const rainToggle = $("vcRainToggle");
+  if (rainToggle) rainToggle.addEventListener("click", () => {
+    const enabled = view.classList.toggle("vc-rainy");
+    rainToggle.setAttribute("aria-pressed",String(enabled));
+  });
+  const lightToggle = $("vcLightToggle");
+  if (lightToggle) lightToggle.addEventListener("click", () => {
+    const enabled = view.classList.toggle("vc-night");
+    lightToggle.setAttribute("aria-pressed",String(enabled));
+  });
+
   openButton.addEventListener("click",openCafe);
   backButton.addEventListener("click",async () => {
     await leaveActive(true);
