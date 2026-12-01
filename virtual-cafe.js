@@ -120,7 +120,7 @@
       button.type = "button";
       button.className = "vc-zone-card vc-zone-" + zone.style;
       button.innerHTML =
-        '<span class="vc-zone-scene" aria-hidden="true"><span class="vc-zone-object">' + zone.icon + '</span><span class="vc-zone-presence"><i class="vc-live-dot"></i>' + (counts.get(table.id) || 0) + ' here</span></span>' +
+        '<span class="vc-zone-scene" aria-hidden="true"><span class="vc-zone-object">' + zone.icon + '</span><span class="vc-zone-presence"><i class="vc-live-dot"></i>' + (counts.get(table.id) || 0) + ' here</span><span class="vc-zone-guests">' + activePresence.filter(row => row.table_id === table.id).slice(0,3).map(row => '<i>' + escapeHtml((profileCache.get(row.user_id) || {}).avatar || "💜") + '</i>').join("") + '</span></span>' +
         '<span class="vc-zone-copy"><strong>' + escapeHtml(zone.name) + '</strong><span>' + escapeHtml(zone.subtitle) + '</span><em>Enter this corner <b aria-hidden="true">↗</b></em></span>';
       button.addEventListener("click", () => enterTable(table));
       zoneGrid.appendChild(button);
@@ -359,8 +359,7 @@
     lightToggle.setAttribute("aria-pressed",String(enabled));
   });
 
-  const objectDock = $("vcCafeObjects");
-  if (objectDock) objectDock.addEventListener("click", event => {
+  function handleCafeObject(event) {
     const button = event.target.closest("[data-cafe-object]");
     if (!button) return;
     const note = $("vcCafeDiscovery");
@@ -368,7 +367,8 @@
     const discoveries = {
       books:"A handwritten note is tucked between the pages: “You do not have to be productive to deserve a peaceful moment.” 📖",
       window:"Beyond the glass, the city keeps glowing. Somewhere out there, another person is finding their own little place to pause. 🌙",
-      plant:"A tiny new leaf is unfurling. A reminder that small things can still be growing, even on quiet days. 🌱"
+      plant:"A tiny new leaf is unfurling. A reminder that small things can still be growing, even on quiet days. 🌱",
+      sofa:"The soft sofa is saved for slow conversations, quiet company and the occasional afternoon nap. 🫶"
     };
     if (object === "barista") {
       const menu = $("vcDrinkMenu");
@@ -378,8 +378,15 @@
     } else if (note) {
       note.textContent = discoveries[object] || "Take your time and enjoy the café. 💜";
     }
-    objectDock.querySelectorAll("[data-cafe-object]").forEach(item => item.setAttribute("aria-pressed",String(item === button)));
-  });
+    document.querySelectorAll("[data-cafe-object]").forEach(item => item.setAttribute("aria-pressed",String(item === button)));
+    if (note && button.classList.contains("vc-scene-hotspot")) {
+      note.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",block:"nearest"});
+    }
+  }
+  const objectDock = $("vcCafeObjects");
+  const cafeScene = document.querySelector(".vc-cafe-scene");
+  if (objectDock) objectDock.addEventListener("click",handleCafeObject);
+  if (cafeScene) cafeScene.addEventListener("click",handleCafeObject);
 
   const soundToggle = $("vcSoundToggle");
   let ambienceContext = null;
