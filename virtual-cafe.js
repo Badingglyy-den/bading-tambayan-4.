@@ -352,12 +352,94 @@
     lightToggle.setAttribute("aria-pressed",String(enabled));
   });
 
+  const soundToggle = $("vcSoundToggle");
+  let ambienceContext = null;
+  let ambienceSource = null;
+  let ambienceGain = null;
+  let ambienceFilter = null;
+  let ambienceRoomTone = null;
+
+  async function stopAmbience() {
+    if (ambienceGain && ambienceContext) {
+      const now = ambienceContext.currentTime;
+      ambienceGain.gain.cancelScheduledValues(now);
+      ambienceGain.gain.setTargetAtTime(0,now,0.12);
+      if (ambienceRoomTone) ambienceRoomTone.gain.setTargetAtTime(0,now,0.1);
+      await new Promise(resolve => window.setTimeout(resolve,420));
+    }
+    try { if (ambienceSource) ambienceSource.stop(); } catch (_) {}
+    try { if (ambienceRoomTone) ambienceRoomTone.stop(); } catch (_) {}
+    if (ambienceContext) await ambienceContext.close().catch(() => {});
+    ambienceContext = ambienceSource = ambienceGain = ambienceFilter = ambienceRoomTone = null;
+  }
+
+  async function startAmbience() {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) throw new Error("Ambient sound is not supported by this browser.");
+    ambienceContext = new AudioCtor();
+    await ambienceContext.resume();
+    const sampleRate = ambienceContext.sampleRate;
+    const buffer = ambienceContext.createBuffer(1,sampleRate * 5,sampleRate);
+    const channel = buffer.getChannelData(0);
+    let last = 0;
+    for (let i=0;i<channel.length;i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.018 * white) / 1.018;
+      channel[i] = last * 3.5;
+    }
+    ambienceSource = ambienceContext.createBufferSource();
+    ambienceSource.buffer = buffer;
+    ambienceSource.loop = true;
+    ambienceFilter = ambienceContext.createBiquadFilter();
+    ambienceFilter.type = "lowpass";
+    ambienceFilter.frequency.value = 820;
+    ambienceFilter.Q.value = 0.55;
+    ambienceGain = ambienceContext.createGain();
+    ambienceGain.gain.value = 0;
+    ambienceSource.connect(ambienceFilter).connect(ambienceGain).connect(ambienceContext.destination);
+    ambienceSource.start();
+    ambienceGain.gain.setTargetAtTime(0.22,ambienceContext.currentTime,1.1);
+
+    ambienceRoomTone = ambienceContext.createOscillator();
+    const roomGain = ambienceContext.createGain();
+    roomGain.gain.value = 0;
+    ambienceRoomTone.type = "sine";
+    ambienceRoomTone.frequency.value = 92;
+    ambienceRoomTone.connect(roomGain).connect(ambienceContext.destination);
+    ambienceRoomTone.start();
+    roomGain.gain.setTargetAtTime(0.008,ambienceContext.currentTime,1.4);
+    ambienceRoomTone._gain = roomGain;
+  }
+
+  if (soundToggle) soundToggle.addEventListener("click",async () => {
+    soundToggle.disabled = true;
+    try {
+      if (ambienceContext) {
+        await stopAmbience();
+        soundToggle.textContent = "♫ Sound off";
+        soundToggle.setAttribute("aria-pressed","false");
+      } else {
+        await startAmbience();
+        soundToggle.textContent = "♫ Sound on";
+        soundToggle.setAttribute("aria-pressed","true");
+      }
+    } catch (error) {
+      console.warn("Café ambience:",error);
+      await stopAmbience();
+      soundToggle.textContent = "♫ Sound unavailable";
+      soundToggle.setAttribute("aria-pressed","false");
+    } finally {
+      soundToggle.disabled = false;
+    }
+  });
+
   openButton.addEventListener("click",openCafe);
   backButton.addEventListener("click",async () => {
     await leaveActive(true);
     showView(false);
   });
   window.addEventListener("pagehide",() => {
+    if (ambienceContext) stopAmbience();
     if (heartbeat) window.clearInterval(heartbeat);
     if (activeTable && user && client()) {
       client().from("cafe_table_members").delete().eq("table_id",activeTable.id).eq("user_id",user.id);
