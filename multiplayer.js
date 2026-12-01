@@ -1804,7 +1804,7 @@ async function restoreMainProfilePhotoFromCloudProgress(progress) {
   // Older Avatar Studio saves kept the JPEG data URL inside player_progress.
   // Restore only the signed-in user's own photo, and never replace an existing URL.
   const photoData = String(progress.profile?.photo || "");
-  if (!/^data:image\\/jpeg;base64,/i.test(photoData)) return false;
+  if (!photoData.startsWith("data:image/jpeg;base64,")) return false;
 
   const { data: existingProfile, error: profileReadError } = await client
     .from("profiles")
