@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="sound-engine.css?v=1">
   <link rel="stylesheet" href="homepage-redesign.css?v=20261130-welcome-contrast2">
   <link rel="stylesheet" href="community-garden.css?v=1">
-  <link rel="stylesheet" href="virtual-cafe.css?v=4">
+  <link rel="stylesheet" href="virtual-cafe.css?v=5">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
   <style id="tambayanverse-map-desktop-fix">
@@ -1721,6 +1721,16 @@ body .verse-map-panel .map-location:hover{
             </div>
             <p id="vcDrinkChoice" aria-live="polite">No order yet — take your time. 💜</p>
           </div>
+          <section class="vc-cafe-objects" id="vcCafeObjects" aria-label="Interactive café details">
+            <div class="vc-object-heading"><div><p class="vc-kicker">LITTLE DETAILS, LITTLE JOYS</p><h4>Take a closer look</h4></div><span>Explore the room</span></div>
+            <div class="vc-object-dock">
+              <button type="button" class="vc-object-button vc-object-barista" data-cafe-object="barista"><span aria-hidden="true">☕</span><span><strong>Barista counter</strong><small>See today's menu</small></span><b aria-hidden="true">↗</b></button>
+              <button type="button" class="vc-object-button" data-cafe-object="books"><span aria-hidden="true">📚</span><span><strong>Little library</strong><small>Find a quiet thought</small></span><b aria-hidden="true">↗</b></button>
+              <button type="button" class="vc-object-button" data-cafe-object="window"><span aria-hidden="true">🌧️</span><span><strong>Window seat</strong><small>Watch the city lights</small></span><b aria-hidden="true">↗</b></button>
+              <button type="button" class="vc-object-button" data-cafe-object="plant"><span aria-hidden="true">🪴</span><span><strong>Green corner</strong><small>A tiny moment of calm</small></span><b aria-hidden="true">↗</b></button>
+            </div>
+            <p class="vc-object-note" id="vcCafeDiscovery" role="status" aria-live="polite">The café is full of little corners. Tap around and make yourself at home. 💜</p>
+          </section>
           <div id="vcContent"><p class="vc-status">Warming up the café…</p></div>
         </div>
       </div>
@@ -2213,7 +2223,7 @@ body .verse-map-panel .map-location:hover{
   <script src="kindness.js?v=2"></script>
   <!-- Separate-screen navigation -->
   <script src="lounge.js?v=20261126-6"></script>
-  <script src="virtual-cafe.js?v=1"></script>
+  <script src="virtual-cafe.js?v=2"></script>
   <script src="community-garden.js?v=1"></script>
 <script src="layout.js?v=20261201-screen-restore1"></script>
   <script src="dopamine-district.js?v=20261130-account-save1"></script>
