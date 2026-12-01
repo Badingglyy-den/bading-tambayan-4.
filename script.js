@@ -913,7 +913,8 @@ $("saveProfile").onclick = async () => {
     if (typeof window.tambayanSyncPublicProfile === "function") {
       await window.tambayanSyncPublicProfile({
         name: state.profile.name,
-        avatar: state.profile.avatar
+        avatar: state.profile.avatar,
+        photo: state.profile.photo || ""
       });
     }
     $("profileDialog").close();
