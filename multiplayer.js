@@ -1798,6 +1798,50 @@ async function flushPlayerProgressSync() {
   await queuePlayerProgressSave(window.tambayanProgress.getState());
 }
 
+async function restoreMainProfilePhotoFromCloudProgress(progress) {
+  if (!client || !currentUser || !progress || typeof progress !== "object") return false;
+
+  // Older Avatar Studio saves kept the JPEG data URL inside player_progress.
+  // Restore only the signed-in user's own photo, and never replace an existing URL.
+  const photoData = String(progress.profile?.photo || "");
+  if (!photoData.startsWith("data:image/jpeg;base64,")) return false;
+
+  const { data: existingProfile, error: profileReadError } = await client
+    .from("profiles")
+    .select("photo_url")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+  if (profileReadError) throw profileReadError;
+  if (existingProfile?.photo_url) return false;
+
+  const response = await fetch(photoData);
+  if (!response.ok) throw new Error("Could not read the saved profile photo.");
+  const photoBlob = await response.blob();
+  if (photoBlob.type !== "image/jpeg" || !photoBlob.size || photoBlob.size > 8 * 1024 * 1024) {
+    throw new Error("The saved profile photo is not a valid JPEG within the 8 MB limit.");
+  }
+
+  const photoPath = currentUser.id + "/main-profile.jpg";
+  const { error: uploadError } = await client.storage.from("profile-photos")
+    .upload(photoPath, photoBlob, {
+      contentType: "image/jpeg",
+      upsert: true,
+      cacheControl: "3600"
+    });
+  if (uploadError) throw uploadError;
+
+  const publicUrl = client.storage.from("profile-photos").getPublicUrl(photoPath).data?.publicUrl || "";
+  if (!publicUrl) throw new Error("The restored profile photo URL could not be created.");
+
+  const { error: profileUpdateError } = await client.from("profiles")
+    .update({ photo_url: publicUrl + "?v=" + Date.now() })
+    .eq("user_id", currentUser.id);
+  if (profileUpdateError) throw profileUpdateError;
+
+  console.info("[BT PROFILE] Restored main profile photo from cloud progress.");
+  return true;
+}
+
 async function syncPlayerProgress() {
   if (!client || !currentUser || !window.tambayanProgress) return;
 
@@ -1811,6 +1855,10 @@ async function syncPlayerProgress() {
     .maybeSingle();
 
   if (error) throw error;
+
+  if (cloudRow?.progress) {
+    await restoreMainProfilePhotoFromCloudProgress(cloudRow.progress);
+  }
 
   let mergedProgress = window.tambayanProgress.getState();
 
@@ -1949,12 +1997,34 @@ if (accountEmailDisplay) {
         "Tambay";
       const localAvatar = savedProgress?.profile?.avatar || "💜";
 
+      // Ensure the overall Bading Tambayan identity exists independently
+      // of the Online Tambayan/chatroom profile. Older accounts may predate
+      // the public profiles sync, so seed it from the main saved game profile
+      // only when no main profile row exists yet.
+      const {data: mainProfile, error: mainProfileError} = await client
+        .from("profiles").select("user_id,display_name,avatar")
+        .eq("user_id", currentUser.id).maybeSingle();
+      if (mainProfileError) throw mainProfileError;
+      // Never overwrite an existing main profile during login. The saved
+      // progress cache may be stale or belong to a previous profile state;
+      // Avatar Studio's explicit Save action is the authoritative updater.
+      // Only seed legacy accounts that do not yet have a main profile row.
+      if (!mainProfile) {
+        const {error: seedMainProfileError} = await client.from("profiles").upsert({
+          user_id:currentUser.id,
+          display_name:localName.trim().slice(0,24)||"Tambay",
+          avatar:localAvatar
+        }, {onConflict:"user_id"});
+        if (seedMainProfileError) throw seedMainProfileError;
+      }
+
+      // This profile is exclusively for the Online Tambayan/chatroom.
       const { data: savedProfile, error: profileError } = await client
         .from("chat_profiles").select("display_name,avatar")
         .eq("user_id", currentUser.id).maybeSingle();
       if (profileError) throw profileError;
 
-      // Existing cloud profiles are authoritative; never replace them on login.
+      // Keep the chatroom identity independent from the main site profile.
       profile = savedProfile
         ? {
             display_name: (savedProfile.display_name || localName).trim().slice(0, 24) || "Tambay",
@@ -2091,10 +2161,29 @@ if (accountEmailDisplay) {
     if (!client || !currentUser) throw new Error("Account connection is not ready.");
     const name = String(details?.name || "Tambay").trim().slice(0, 24) || "Tambay";
     const avatar = String(details?.avatar || "💜").slice(0, 8) || "💜";
+    const photoData = String(details?.photo || "");
+    let photoUrl = "";
+    if (photoData.startsWith("data:image/")) {
+      const response = await fetch(photoData);
+      const photoBlob = await response.blob();
+      const photoPath = currentUser.id + "/main-profile.jpg";
+      const { error: uploadError } = await client.storage.from("profile-photos")
+        .upload(photoPath, photoBlob, { contentType: "image/jpeg", upsert: true, cacheControl: "3600" });
+      if (uploadError) throw uploadError;
+      const publicUrl = client.storage.from("profile-photos").getPublicUrl(photoPath).data?.publicUrl || "";
+      photoUrl = publicUrl + "?v=" + Date.now();
+    }
+    const { data: oldProfile, error: oldProfileError } = await client.from("profiles")
+      .select("photo_url").eq("user_id", currentUser.id).maybeSingle();
+    if (oldProfileError) throw oldProfileError;
+    if (!photoData && oldProfile?.photo_url) {
+      await client.storage.from("profile-photos").remove([currentUser.id + "/main-profile.jpg"]);
+    }
     const { error } = await client.from("profiles").upsert({
       user_id: currentUser.id,
       display_name: name,
-      avatar
+      avatar,
+      photo_url: photoUrl || null
     }, { onConflict: "user_id" });
     if (error) throw error;
     return true;
@@ -5208,21 +5297,17 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         .select("conversation_id,user_id").in("conversation_id",ids);
       if (pError) throw pError;
       const peers = [...new Set((participants||[]).map(x=>x.user_id).filter(id=>id!==currentUser.id))];
-      const [publicResult, chatResult] = await Promise.all([
-        client.from("profiles").select("user_id,display_name,avatar").in("user_id",peers),
-        client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id",peers)
-      ]);
-      if (publicResult.error && chatResult.error) throw publicResult.error;
-      const byId = new Map();
-      for (const x of chatResult.data || []) byId.set(x.user_id, x);
-      for (const x of publicResult.data || []) {
-        const fallback = byId.get(x.user_id);
-        byId.set(x.user_id, {
-          user_id: x.user_id,
-          display_name: x.display_name || fallback?.display_name || "Tambay",
-          avatar: x.avatar || fallback?.avatar || "💜"
-        });
-      }
+      // Resolve conversation participants from main site profiles only.
+      // This also updates the identity shown for older conversations/messages.
+      const {data: publicProfiles, error: profileError} = await client.from("profiles")
+        .select("user_id,display_name,avatar,photo_url").in("user_id",peers);
+      if (profileError) throw profileError;
+      const byId = new Map((publicProfiles || []).map(x => [x.user_id, {
+        user_id:x.user_id,
+        display_name:x.display_name||"Tambay",
+        avatar:x.avatar||"💜",
+        photo_url:x.photo_url||""
+      }]));
       for (const id of ids) {
         const peerId = (participants||[]).find(x=>x.conversation_id===id && x.user_id!==currentUser.id)?.user_id;
         if (peerId) next.set(id,{peerId,profile:byId.get(peerId)||{display_name:"Tambay",avatar:"💜"}});
@@ -5289,25 +5374,18 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         try { await refreshRoomList(); }
         catch (roomError) { console.warn("Could not refresh chatrooms for the inbox:", roomError); }
       }
-      const [publicResult, chatResult] = await Promise.all([
-        client.from("profiles").select("user_id,display_name,avatar").neq("user_id",currentUser.id),
-        client.from("chat_profiles").select("user_id,display_name,avatar").neq("user_id",currentUser.id)
-      ]);
-      if (publicResult.error && chatResult.error) throw publicResult.error;
-      const merged = new Map();
-      for (const x of chatResult.data || []) merged.set(x.user_id, {
-        user_id:x.user_id, display_name:x.display_name||"Tambay", avatar:x.avatar||"💜"
-      });
-      for (const x of publicResult.data || []) {
-        const fallback=merged.get(x.user_id);
-        merged.set(x.user_id, {
-          user_id:x.user_id,
-          display_name:x.display_name||fallback?.display_name||"Tambay",
-          avatar:x.avatar||fallback?.avatar||"💜"
-        });
-      }
-      window.__btDmDirectory = [...merged.values()]
-        .sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
+      // Private Messages always use the main Bading Tambayan profile.
+      // chat_profiles belongs to the separate Online Tambayan identity and must
+      // never be used as a fallback for one-to-one private-message contacts.
+      const {data: publicProfiles, error: profileError} = await client.from("profiles")
+        .select("user_id,display_name,avatar,photo_url").neq("user_id",currentUser.id);
+      if (profileError) throw profileError;
+      window.__btDmDirectory = (publicProfiles || []).map(x => ({
+        user_id:x.user_id,
+        display_name:x.display_name||"Tambay",
+        avatar:x.avatar||"💜",
+        photo_url:x.photo_url||""
+      })).sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
       renderDmDirectory();
     } catch(error) {
       $("btDmList").innerHTML='<p style="padding:10px;color:#ffc1d0">Could not load members: '+dmEscape(error.message)+'</p>';
@@ -5336,7 +5414,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       const stamp=latest?.created_at?new Date(latest.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
       return `
       <button class="bt-dm-contact ${unread?"is-unread":""}" type="button" data-dm-conversation="${dmEscape(x.id)}">
-        <span class="bt-dm-avatar">${dmEscape(x.profile.avatar||"💜")}</span>
+        <span class="bt-dm-avatar">${x.profile.photo_url?'<img src="'+dmEscape(x.profile.photo_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':dmEscape(x.profile.avatar||"💜")}</span>
         <span style="min-width:0;flex:1"><strong>${dmEscape(x.profile.display_name||"Tambay")}</strong><small class="bt-dm-preview">${dmEscape(preview.slice(0,72))}${preview.length>72?"…":""}</small><small>${dmEscape(stamp)}</small></span>
         ${unread?'<span class="bt-dm-unread">'+(unread>99?"99+":unread)+'</span>':""}
       </button>`;
@@ -5363,7 +5441,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     html+='<div style="padding:10px 8px 4px;color:#c6b5d7;font-size:12px;font-weight:800">MEMBERS</div>';
     html+=matching.map(x=>`
       <button class="bt-dm-contact" type="button" data-dm-user="${dmEscape(x.user_id)}">
-        <span class="bt-dm-avatar">${dmEscape(x.avatar||"💜")}</span><span><strong>${dmEscape(x.display_name||"Tambay")}</strong><small>Start a private chat</small></span>
+        <span class="bt-dm-avatar">${x.photo_url?'<img src="'+dmEscape(x.photo_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':dmEscape(x.avatar||"💜")}</span><span><strong>${dmEscape(x.display_name||"Tambay")}</strong><small>Start a private chat</small></span>
       </button>`).join("");
     if(!html) html='<p style="padding:10px;color:#c6b5d7">No members found yet.</p>';
     list.innerHTML=html;
@@ -5439,7 +5517,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     if(peer) {
       dmActiveConversation=conversationId;
       dmActivePeer=peer;
-      $("btDmTitle").textContent=(peer.profile.avatar||"💜")+" "+(peer.profile.display_name||"Tambay");
+      $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(peer.profile.photo_url?'<img src="'+dmEscape(peer.profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(peer.profile.avatar||"💜"))+'</span> '+dmEscape(peer.profile.display_name||"Tambay");
     }
     if(!peer) {
       try { await loadDmConversations(); } catch(error) {
@@ -5454,7 +5532,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
     dmActiveConversation=conversationId;
     dmActivePeer=resolvedPeer;
-    $("btDmTitle").textContent=(resolvedPeer.profile.avatar||"💜")+" "+(resolvedPeer.profile.display_name||"Tambay");
+    $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(resolvedPeer.profile.photo_url?'<img src="'+dmEscape(resolvedPeer.profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(resolvedPeer.profile.avatar||"💜"))+'</span> '+dmEscape(resolvedPeer.profile.display_name||"Tambay");
     loadDmConversationTheme(resolvedPeer.peerId);
     $("btDmInput").focus({preventScroll:true});
     try {
@@ -5810,7 +5888,17 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       button.type="button"; button.className="bt-dm-headbubble";
       button.title=peer.profile.display_name||"Private chat";
       button.setAttribute("aria-label","Open chat with "+(peer.profile.display_name||"member"));
-      button.textContent=peer.profile.avatar||"💜";
+      if (peer.profile.photo_url) {
+        const image = document.createElement("img");
+        image.src = peer.profile.photo_url;
+        image.alt = "";
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%";
+        button.appendChild(image);
+      } else {
+        button.textContent = peer.profile.avatar||"💜";
+      }
       if (dmUnreadConversations.has(id)) {
         const dot=document.createElement("small");
         const unreadCount = dmUnreadCounts.get(id) || 1;
