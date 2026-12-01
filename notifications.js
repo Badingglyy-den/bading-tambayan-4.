@@ -18,7 +18,8 @@
     ".bt-notif-item strong{display:block;font-size:13px;line-height:1.35}.bt-notif-item p{margin:4px 0;color:#d3c8e2;font-size:12px;line-height:1.45}",
     ".bt-notif-item small{color:#a99bbd;font-size:10px}.bt-notif-empty{padding:28px 15px;text-align:center;color:#c6b7d9;font-size:13px}",
     ".bt-notif-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#f07db0;vertical-align:middle}",
-    "@media(max-width:600px){.bt-notif-panel{top:66px;right:8px;width:calc(100vw - 16px);max-height:70vh}.bt-notif-launcher{padding:8px 9px}}"
+    ".bt-notification-focus{outline:3px solid rgba(238,151,204,.9)!important;box-shadow:0 0 0 7px rgba(238,151,204,.18)!important;transition:box-shadow .25s ease}",
+    "@media(max-width:600px){.bt-notif-panel{top:66px;right:8px;width:calc(100vw - 16px);max-height:70vh}.bt-notif-launcher{padding:8px 9px}.bt-notif-label{display:none}}"
   ].join("");
   document.head.appendChild(style);
 
@@ -141,6 +142,15 @@
     const { data } = await client.auth.getSession();
     user = data.session?.user || null;
     await load();
+    const params = new URLSearchParams(location.search);
+    const openedNotification = params.get("openNotificationId");
+    if (openedNotification) {
+      await markRead(openedNotification);
+      await load();
+      const cleanUrl = new URL(location.href);
+      cleanUrl.searchParams.delete("openNotificationId");
+      history.replaceState(history.state, "", cleanUrl.href);
+    }
     if (channel) client.removeChannel(channel);
     if (user) {
       channel = client.channel("bt-notifications-" + user.id)
