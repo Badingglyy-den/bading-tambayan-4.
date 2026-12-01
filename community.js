@@ -307,30 +307,48 @@
     #publicCommunity .community-image-close{display:block;margin:0 0 8px auto}
     #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr) 250px;gap:20px}
     #publicCommunity .community-panel{padding:clamp(16px,2.5vw,30px)}
-    /* Give every feed entry its own unmistakable card surface. */
+    /* Make the feed read as separate, tactile post cards. */
+    #publicCommunity #communityFeed{
+      display:flex;
+      flex-direction:column;
+      gap:22px;
+      padding:8px 0 18px;
+    }
     #publicCommunity .community-post{
       position:relative;
       isolation:isolate;
-      padding:clamp(18px,2.4vw,26px);
-      margin:28px 0;
-      border:1px solid rgba(245,160,210,.38);
-      border-radius:20px;
-      background:linear-gradient(145deg,rgba(37,49,58,.98),rgba(22,35,43,.98));
-      box-shadow:0 12px 30px rgba(0,0,0,.28);
+      width:100%;
+      padding:clamp(19px,3vw,28px);
+      margin:0 !important;
+      border:1.5px solid rgba(143,205,235,.58) !important;
+      border-radius:22px !important;
+      background:linear-gradient(145deg,#263e4c 0%,#1c303d 58%,#192b37 100%) !important;
+      box-shadow:0 12px 28px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.07) !important;
+      overflow:hidden;
     }
     #publicCommunity .community-post::before{
       content:"";
       position:absolute;
       z-index:-1;
-      left:-1px;
-      top:18px;
-      bottom:18px;
-      width:3px;
-      border-radius:0 5px 5px 0;
-      background:linear-gradient(180deg,#f5a6d2,#b99aff);
+      left:0;
+      top:0;
+      bottom:0;
+      width:5px;
+      background:linear-gradient(180deg,#ffb3d8,#bda2ff,#8edcff);
     }
-    #publicCommunity .community-post + .community-post{margin-top:32px}
+    #publicCommunity .community-post + .community-post{margin-top:0 !important}
     #publicCommunity .community-post-content{font-size:15px;line-height:1.75}
+    /* Remove the large frame around the page content, not the individual cards. */
+    main.shell{
+      border:0 !important;
+      outline:0 !important;
+      box-shadow:none !important;
+      border-radius:0 !important;
+    }
+    main.shell::before,main.shell::after{
+      content:none !important;
+      display:none !important;
+    }
     #publicCommunity .community-top h2{font-size:clamp(25px,4vw,36px)}
     #publicCommunity .community-member{font-size:13px;padding:12px 0}
     @media(max-width:700px){
