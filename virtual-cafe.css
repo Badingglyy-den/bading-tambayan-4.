@@ -41,7 +41,7 @@
 @media(prefers-reduced-motion:reduce){.vc-table-card,.virtual-cafe-card{transition:none}}
 
 /* Illustrated café atmosphere */
-.vc-cafe-scene{position:relative;isolation:isolate;min-height:clamp(190px,29vw,330px);margin:0 0 22px;overflow:hidden;border:1px solid rgba(235,194,151,.34);border-radius:20px;background:#241b37 url("./virtual-cafe-interior.svg") center 54%/cover no-repeat;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.vc-cafe-scene{position:relative;isolation:isolate;min-height:clamp(190px,29vw,330px);margin:0 0 22px;overflow:hidden;border:1px solid rgba(235,194,151,.34);border-radius:20px;background:#241b37 url("https://images.unsplash.com/photo-1760878471556-cee0135d51a5?auto=format&fit=crop&fm=jpg&q=82&w=2200") center 54%/cover no-repeat;box-shadow:0 14px 34px rgba(0,0,0,.22)}
 .vc-cafe-scene:after{content:"";position:absolute;inset:35% 0 0;z-index:-0;background:linear-gradient(0deg,rgba(16,14,31,.88),rgba(16,14,31,0))}
 .vc-cafe-scene-copy{position:absolute;left:clamp(16px,3vw,28px);bottom:clamp(15px,3vw,24px);z-index:1;max-width:80%;text-shadow:0 2px 12px rgba(0,0,0,.65)}
 .vc-cafe-scene-copy strong{display:block;color:#ffe0b6;font-size:clamp(1.05rem,2.5vw,1.45rem);letter-spacing:.01em}
@@ -68,3 +68,7 @@
 @keyframes vc-rain-drift{from{background-position:0 0,0 0}to{background-position:28px 70px,0 0}}
 @media(max-width:560px){.vc-atmosphere-bar{align-items:flex-start}.vc-atmosphere-actions{width:100%}.vc-atmosphere-actions button{flex:1}.vc-drink-menu{align-items:flex-start}.vc-drink-options{width:100%}.vc-drink-options button{flex:1 1 42%}}
 @media(prefers-reduced-motion:reduce){#virtualCafeView.vc-rainy .vc-cafe-scene:before{animation:none}}
+
+.vc-photo-credit{position:absolute;right:12px;bottom:10px;z-index:2;padding:4px 7px;border-radius:7px;background:rgba(15,12,20,.58);color:rgba(255,244,230,.75);font-size:.62rem}
+.vc-cafe-scene-copy{z-index:2;padding:10px 13px;border:1px solid rgba(255,239,220,.17);border-radius:13px;background:rgba(21,15,20,.48);backdrop-filter:blur(8px)}
+.vc-cafe-scene{background-position:center 52%;background-size:cover}
