@@ -5840,7 +5840,17 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       button.type="button"; button.className="bt-dm-headbubble";
       button.title=peer.profile.display_name||"Private chat";
       button.setAttribute("aria-label","Open chat with "+(peer.profile.display_name||"member"));
-      button.textContent=peer.profile.avatar||"💜";
+      if (peer.profile.photo_url) {
+        const image = document.createElement("img");
+        image.src = peer.profile.photo_url;
+        image.alt = "";
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%";
+        button.appendChild(image);
+      } else {
+        button.textContent = peer.profile.avatar||"💜";
+      }
       if (dmUnreadConversations.has(id)) {
         const dot=document.createElement("small");
         const unreadCount = dmUnreadCounts.get(id) || 1;
