@@ -23,6 +23,10 @@ drop policy if exists "Users can read their own notifications" on public.notific
 create policy "Users can read their own notifications"
   on public.notifications for select to authenticated
   using (recipient_id = auth.uid());
+drop policy if exists "Users can read notifications they triggered" on public.notifications;
+create policy "Users can read notifications they triggered"
+  on public.notifications for select to authenticated
+  using (actor_id = auth.uid());
 drop policy if exists "Users can mark their own notifications read" on public.notifications;
 create policy "Users can mark their own notifications read"
   on public.notifications for update to authenticated
