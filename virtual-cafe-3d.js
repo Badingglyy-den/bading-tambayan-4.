@@ -18,9 +18,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#17172b");
   scene.fog = new THREE.Fog("#17172b", 20, 39);
-  const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 100);
-  let orbit = 0.72, elevation = 0.62, distance = 23;
-  const target = new THREE.Vector3(0, 1.4, 0);
+  const camera = new THREE.PerspectiveCamera(47, 1, 0.1, 100);
+  let orbit = 0.72, elevation = 0.76, distance = 25;
+  const target = new THREE.Vector3(0, 1.15, 0);
   function placeCamera() {
     camera.position.set(Math.sin(orbit) * Math.cos(elevation) * distance, Math.sin(elevation) * distance + 1, Math.cos(orbit) * Math.cos(elevation) * distance);
     camera.lookAt(target);
@@ -54,7 +54,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (action === "right") orbit += 0.42;
     if (action === "up") elevation = Math.min(0.98, elevation + 0.10);
     if (action === "down") elevation = Math.max(0.30, elevation - 0.10);
-    if (action === "reset") { orbit = 0.72; elevation = 0.62; distance = 23; }
+    if (action === "reset") { orbit = 0.72; elevation = 0.76; distance = 25; }
     placeCamera();
   });
 
@@ -86,12 +86,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   box(room, 0, -.18, 0, 18, .35, 13, floorMat, false);
   for (let z = -5.8; z <= 5.8; z += 1.15) box(room, 0, .012, z, 17.9, .025, .025, mat("#a47b69"), false);
   box(room, 0, 3.1, -6.35, 18, 6.4, .35, wallMat, false);
-  box(room, -8.85, 3.1, 0, .3, 6.4, 12.8, wallMat, false);
-  box(room, 8.85, 3.1, 0, .3, 6.4, 12.8, wallMat, false);
-  box(room, 0, 6.25, 0, 18, .25, 13, darkWood, false);
-  // Warm timber beams and skirting.
-  for (let x = -8; x <= 8; x += 4) box(room, x, 5.95, -6.08, .22, .3, .5, wood);
-  box(room, 0, .16, -6.08, 17.8, .28, .18, brass);
+  // Open-sided layout: retain the rear feature wall, but remove the tall side walls and solid ceiling that made the café feel boxed in.\n  // Slim timber posts and low planter ledges define the space without blocking the view.\n  for (const x of [-8.65, 8.65]) {\n    box(room, x, 2.35, -5.95, .22, 4.7, .22, wood);\n    box(room, x, .48, .25, .42, .92, 8.8, darkWood);\n  }\n  // Open pergola-style rafters give a sense of shelter while keeping the top visually open.\n  for (let z = -5.7; z <= 4.8; z += 2.6) box(room, 0, 5.9, z, 17.2, .16, .22, wood);\n  for (let x = -8; x <= 8; x += 4) box(room, x, 5.82, -6.08, .22, .3, .5, wood);\n  box(room, 0, .16, -6.08, 17.8, .28, .18, brass);
 
   // Large rainy city window wall, divided into individual panes.
   for (let x = 1.7; x <= 7.5; x += 1.45) {
@@ -291,7 +286,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const action = e.target.closest("[data-view-action]")?.dataset.viewAction;
     if (action === "in") distance = Math.max(15, distance - 1.4);
     if (action === "out") distance = Math.min(30, distance + 1.4);
-    if (action === "reset") { distance = 23; orbit = .72; elevation = .62; }
+    if (action === "reset") { distance = 25; orbit = .72; elevation = .76; }
     if (action) placeCamera();
   });
 
