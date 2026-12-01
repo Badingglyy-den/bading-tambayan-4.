@@ -490,6 +490,7 @@
       const seated = visitor.action === "sit" ? " is-seated" : "";
       return '<div class="vc-remote-player' + seated + (visitor.action === "walk" ? ' is-walking' : '') + '" style="--player-x:' + x + '%;--player-y:' + y + '%">' + (visitor.emote ? '<span class="vc-emote-bubble">' + escapeHtml(visitor.emote) + '</span>' : '') + '<span class="vc-remote-character">' + characterSvg(visitor.appearance,visitor.action === "sit") + '</span><span class="vc-remote-name">' + name + '</span></div>';
     }).join("");
+    window.dispatchEvent(new CustomEvent("vc3d:remote-players",{detail:visitors}));
   }
 
   async function leaveActive(removeMembership) {
@@ -583,6 +584,7 @@
     if (standButton) standButton.hidden = !isSeated;
     const localBody=player && player.querySelector(".vc-player-body");
     if (localBody) localBody.innerHTML=characterSvg(playerAppearance,isSeated);
+    window.dispatchEvent(new CustomEvent("vc3d:local-player",{detail:{x:playerX,y:playerY,seated:isSeated}}));
     publishPlayerState();
     if (worldHint) worldHint.textContent = isSeated ? "You're settled in. Enjoy the company. 💜" : (action || "You're exploring the café. Tap somewhere else to keep walking.");
   }
