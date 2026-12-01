@@ -308,3 +308,28 @@
  .vc-hotspot-sofa{right:23%;bottom:15%}
 }
 @media(prefers-reduced-motion:reduce){.vc-scene-hotspot{transition:none}}
+
+/* Mobile composition correction: keep the illustrated room free of headline overlap */
+.vc-cafe-scene-copy{display:none!important}
+.vc-scene-caption{display:flex;flex-direction:column;gap:4px;margin:-5px 0 16px;padding:12px 15px 14px;border-left:2px solid rgba(231,188,139,.55);background:linear-gradient(90deg,rgba(255,255,255,.055),transparent);text-shadow:none}
+.vc-scene-caption .vc-scene-eyebrow{font-size:.68rem;font-weight:850;letter-spacing:.16em;color:#e8c49f}
+.vc-scene-caption strong{font-size:clamp(1.02rem,2.5vw,1.3rem);line-height:1.3;color:#fff0df}
+.vc-scene-caption>span:last-child{font-size:.82rem;color:#d8c9d0}
+.vc-scene-hotspot{z-index:5;min-width:48px}
+.vc-hotspot-library{left:8%;top:38%}
+.vc-hotspot-window{right:10%;top:38%}
+.vc-hotspot-counter{left:30%;top:54%;bottom:auto}
+.vc-hotspot-green{right:8%;top:54%;bottom:auto}
+.vc-hotspot-sofa{left:56%;top:54%;right:auto;bottom:auto}
+@media(max-width:560px){
+ .vc-cafe-scene{min-height:clamp(260px,66vw,340px);margin-bottom:10px}
+ .vc-scene-hotspot{min-width:44px;padding:6px 7px;gap:3px}
+ .vc-scene-hotspot span{font-size:19px}
+ .vc-scene-hotspot small{font-size:8px}
+ .vc-hotspot-library{left:6%;top:36%}
+ .vc-hotspot-window{right:7%;top:36%}
+ .vc-hotspot-counter{left:28%;top:54%}
+ .vc-hotspot-green{right:5%;top:54%}
+ .vc-hotspot-sofa{left:55%;top:54%}
+ .vc-scene-caption{margin:0 0 14px;padding:10px 13px}
+}
