@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="sound-engine.css?v=1">
   <link rel="stylesheet" href="homepage-redesign.css?v=20261130-welcome-contrast2">
   <link rel="stylesheet" href="community-garden.css?v=1">
-  <link rel="stylesheet" href="virtual-cafe.css?v=13">
+  <link rel="stylesheet" href="virtual-cafe.css?v=14">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
   <style id="tambayanverse-map-desktop-fix">
@@ -1699,9 +1699,17 @@ body .verse-map-panel .map-location:hover{
             <div><p class="vc-kicker">A LITTLE PLACE TO PAUSE</p><h3>Welcome to the Virtual Café ☕</h3><p>Pick a table, settle in, and enjoy a conversation. You can leave whenever you like.</p></div>
             <button class="vc-back" id="vcBackToSpaces" type="button">← Back to spaces</button>
           </div>
-          <div class="vc-cafe-scene" role="group" aria-label="Explore the café interior">
-            
-            <div class="vc-scene-window-glow" aria-hidden="true"></div><div class="vc-scene-lamp vc-scene-lamp-one" aria-hidden="true"></div><div class="vc-scene-lamp vc-scene-lamp-two" aria-hidden="true"></div><div class="vc-scene-steam-cup" aria-hidden="true"><i></i><i></i><i></i><span>☕</span></div><div class="vc-scene-fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="vc-photo-credit">A little world inside Tambayan</span>
+          <div class="vc-cafe-scene vc-world-scene" role="group" aria-label="Explore the illustrated café world">
+            <div class="vc-world-atmosphere" aria-hidden="true"><span class="vc-world-glow"></span><span class="vc-world-rain"></span><span class="vc-world-steam">〰</span><span class="vc-world-steam second">〰</span></div>
+            <button type="button" class="vc-world-hitbox vc-hit-counter" data-cafe-object="barista" aria-label="Explore the barista counter"></button>
+            <button type="button" class="vc-world-hitbox vc-hit-library" data-cafe-object="books" aria-label="Explore the little library"></button>
+            <button type="button" class="vc-world-hitbox vc-hit-window" data-cafe-object="window" aria-label="Look out the rainy city window"></button>
+            <button type="button" class="vc-world-hitbox vc-hit-plants" data-cafe-object="plant" aria-label="Explore the plant corner"></button>
+            <button type="button" class="vc-world-hitbox vc-hit-sofa" data-cafe-object="sofa" aria-label="Explore the sofa lounge"></button>
+            <span class="vc-world-label vc-label-counter" aria-hidden="true">☕ COUNTER</span>
+            <span class="vc-world-label vc-label-lounge" aria-hidden="true">✦ LOUNGE</span>
+            <span class="vc-world-label vc-label-loft" aria-hidden="true">↗ LOFT</span>
+            <span class="vc-photo-credit">TAMBAYAN UNIVERSE · VIRTUAL CAFÉ</span>
           </div>
           
           <div class="vc-atmosphere-bar" aria-label="Café atmosphere controls">
