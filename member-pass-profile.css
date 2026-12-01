@@ -101,3 +101,88 @@
 .journal-footnote{margin-top:15px!important;padding:13px 13px 13px 37px!important;border:1px solid #d7b7f02c;border-left:2px solid #e2bdff!important;border-radius:12px!important;background:linear-gradient(105deg,#c9a6ef12,#ffffff04)!important;color:#e0d3ef!important;font-size:10px!important;line-height:1.75!important}
 .journal-footnote:before{left:13px!important;top:13px!important;font-size:15px!important}
 @media(max-width:390px){.passport-stamp{flex-basis:calc(33.333% - 7px)}.journal-summary{gap:6px!important}.journal-summary>div{padding:11px 7px!important}.journal-summary strong{font-size:25px!important}.journal-summary span{font-size:6px!important;letter-spacing:.65px!important}}
+
+
+/* MEMBER PASS — collectible artifact treatment, not a generic profile panel */
+.member-pass-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid rgba(239,211,255,.78)!important;
+  border-radius:28px!important;
+  background:
+    radial-gradient(ellipse at 78% 12%,rgba(226,184,255,.25),transparent 26%),
+    radial-gradient(ellipse at 4% 90%,rgba(119,224,215,.12),transparent 32%),
+    linear-gradient(115deg,rgba(255,255,255,.035),transparent 34%,rgba(255,255,255,.025) 70%,transparent),
+    linear-gradient(135deg,#382354 0%,#21163c 43%,#15102d 100%)!important;
+  box-shadow:0 24px 60px #05020f88,inset 0 0 0 4px #f4ddff0a,inset 0 0 0 6px #f4ddff08,inset 0 1px 0 #ffffff30!important;
+}
+.member-pass-card:before{
+  content:"";position:absolute;z-index:-1;inset:9px;border:1px solid #f0d6ff30;border-radius:20px;
+  width:auto;height:auto;right:9px;top:9px;pointer-events:none;
+  background:
+    radial-gradient(circle at 0 0,#f7dcae 0 2px,transparent 3px),
+    radial-gradient(circle at 100% 0,#f7dcae 0 2px,transparent 3px),
+    radial-gradient(circle at 0 100%,#f7dcae 0 2px,transparent 3px),
+    radial-gradient(circle at 100% 100%,#f7dcae 0 2px,transparent 3px);
+  box-shadow:none;
+}
+.member-pass-card:after{
+  content:"✧";position:absolute;z-index:-1;right:25px;top:68px;width:150px;height:150px;
+  display:grid;place-items:center;border:1px solid #ead1ff17;border-radius:50%;
+  color:#f0d8ff13;font-size:112px;line-height:1;
+  box-shadow:0 0 0 13px #ead1ff08,0 0 0 27px #ead1ff05;
+}
+.member-pass-heading{position:relative;z-index:1;margin:0 -2px 15px!important;padding:3px 2px 14px!important;border-bottom:1px solid #efd9ff38!important}
+.member-pass-heading:after{content:"";position:absolute;left:0;bottom:-1px;width:74px;height:2px;background:linear-gradient(90deg,#f2d7a5,transparent)}
+.member-pass-heading .eyebrow{color:#e7cfff!important;font-size:8px!important;letter-spacing:2.8px!important}
+.member-pass-heading strong{font-size:clamp(15px,2.5vw,20px)!important;letter-spacing:1.7px!important;color:#fff8ff!important;text-shadow:0 2px 16px #e7c8ff44}
+.member-pass-seal{position:relative;width:54px!important;height:54px!important;border:1px solid #f2d9a7!important;background:radial-gradient(circle,#b18bce 0%,#5d417d 58%,#302047 100%)!important;color:#fff0c9!important;font-size:30px!important;box-shadow:0 0 0 4px #f3d9a51c,0 0 0 7px #f3d9a50b,0 7px 18px #07031188,inset 0 1px 8px #ffffff55!important}
+.member-pass-topline{position:relative;z-index:1;padding:10px 4px!important;border-top:0!important;border-bottom:1px solid #ead3ff38!important;color:#ddc9f0!important;font-size:8px!important;letter-spacing:2px!important}
+.member-pass-topline span:first-child{display:flex;align-items:center;gap:7px}
+.member-pass-topline span:first-child:before{content:"";width:6px;height:6px;border-radius:50%;background:#f0d39b;box-shadow:0 0 9px #f0d39b}
+.member-pass-topline span:last-child{padding:6px 11px!important;border:1px solid #f0d8a877!important;border-radius:5px!important;background:linear-gradient(110deg,#f0d8a71c,#f0d8a706)!important;color:#f5dfb7!important;font-size:7px!important;letter-spacing:1.4px!important}
+.member-pass-card .profile-hero-top{position:relative;z-index:1;padding:24px 7px 20px!important;gap:22px!important}
+.member-pass-card .profile-hero-avatar-wrap{padding:5px;border:1px solid #f2d6a7;border-radius:27px;background:linear-gradient(145deg,#e9cfa333,#e9cfa30a);box-shadow:0 0 0 4px #e9cfa30c,0 10px 25px #08031366}
+.member-pass-card .profile-hero-avatar{width:clamp(88px,14vw,116px)!important;height:clamp(88px,14vw,116px)!important;border:2px solid #f5e2ff!important;border-radius:21px!important;background:linear-gradient(145deg,#a884c5,#39234f)!important;box-shadow:inset 0 0 0 3px #ffffff16,0 0 24px #d6adff44!important}
+.member-pass-card .profile-hero-identity .eyebrow{display:inline-flex!important;padding:5px 10px!important;border:1px solid #d8b8ff55!important;border-radius:4px!important;background:#d8b8ff14!important;color:#f0dcff!important;font-size:8px!important;letter-spacing:1.7px!important}
+.member-pass-card .profile-hero-identity h1{font-size:clamp(27px,4.4vw,38px)!important;font-weight:900!important;letter-spacing:.1px!important;color:#fff9ff!important;text-shadow:0 3px 20px #d9b6ff55!important}
+.member-pass-card .profile-hero-greeting{max-width:460px!important;color:#dfd1ed!important;font-size:12px!important;line-height:1.75!important}
+.member-pass-card .profile-hero-equipped{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px!important}
+.member-pass-card .profile-hero-equipped>*{padding:5px 8px;border:1px solid #e3c8ff3c;border-radius:7px;background:#100a225c;color:#f0dfff;font-size:9px}
+.member-pass-card .profile-hero-bio{position:relative;z-index:1;margin:0 4px!important;padding:16px 18px 17px!important;border:1px solid #dcbfff55!important;border-radius:5px!important;background:linear-gradient(110deg,#130d2ac9,#38244b99)!important;box-shadow:inset 0 1px 0 #ffffff16,0 7px 18px #08031333!important}
+.member-pass-card .profile-hero-bio:before,.member-pass-card .profile-hero-bio:after{content:"✦";position:absolute;color:#eacb94;font-size:10px}
+.member-pass-card .profile-hero-bio:before{left:7px;top:6px}.member-pass-card .profile-hero-bio:after{right:7px;bottom:5px}
+.member-pass-card .profile-hero-bio-label{color:#f1d7a8!important;font-size:8px!important;letter-spacing:2px!important}
+.member-pass-card .profile-hero-bio p{margin-top:9px!important;color:#fff4ff!important;font-size:12px!important;line-height:1.8!important}
+.member-pass-divider{position:relative;z-index:1;margin:21px 7px 13px!important;color:#f0d6a9!important;font-size:8px!important;letter-spacing:2.3px!important}
+.member-pass-divider:before,.member-pass-divider:after{height:1px;background:linear-gradient(90deg,transparent,#e7c58c88)!important}
+.member-pass-divider:after{background:linear-gradient(90deg,#e7c58c88,transparent)!important}
+.member-pass-card .profile-hero-bottom{position:relative;z-index:1;margin:0 5px!important;padding:3px 0 0!important}
+.member-pass-card .profile-hero-stats{gap:0!important}
+.member-pass-card .profile-hero-stats span{min-width:80px!important;padding:7px 16px 7px 0!important;margin-right:14px!important}
+.member-pass-card .profile-hero-stats span+span:before{left:-10px!important;background:#f0d6a944!important}
+.member-pass-card .profile-hero-stats b{font-size:27px!important;color:#fff0ce!important;text-shadow:0 0 16px #f4cf8a44!important}
+.member-pass-card .profile-hero-stats small{color:#d7c3e9!important;font-size:7px!important;letter-spacing:2px!important}
+.member-pass-card .profile-edit-btn{border:1px solid #f0d6a9!important;border-radius:6px!important;background:linear-gradient(120deg,#9470ad,#634779)!important;color:#fff9ed!important;box-shadow:0 5px 0 #382348,0 8px 18px #08031366!important;font-size:10px!important;font-weight:900!important;letter-spacing:.7px}
+.member-pass-card .profile-edit-btn:active{transform:translateY(2px);box-shadow:0 3px 0 #382348,0 5px 12px #08031366!important}
+.member-pass-footer{position:relative;z-index:1;margin-top:21px!important;padding:13px 7px 1px!important;border-top:1px dashed #ead3ff55!important;color:#d2bee5!important;font-size:7px!important;letter-spacing:1.5px!important}
+.member-pass-footer span:first-child:before{content:"✦ ";color:#f0d39b}
+.member-pass-footer span:last-child{color:#f0d8a9!important}
+@media(max-width:640px){
+ .member-pass-card{padding:17px!important;border-radius:22px!important}
+ .member-pass-card:before{inset:7px;border-radius:16px}
+ .member-pass-card .profile-hero-top{gap:14px!important;padding:19px 5px 16px!important}
+ .member-pass-card .profile-hero-avatar-wrap{padding:4px;border-radius:21px}
+ .member-pass-card .profile-hero-avatar{width:78px!important;height:78px!important;border-radius:16px!important}
+ .member-pass-card .profile-hero-identity h1{font-size:25px!important}
+ .member-pass-card .profile-hero-greeting{font-size:10px!important}
+ .member-pass-card .profile-hero-stats span{min-width:0!important;flex:1;padding-right:8px!important;margin-right:8px!important}
+ .member-pass-card .profile-hero-stats b{font-size:22px!important}
+ .member-pass-card .profile-edit-btn{padding:9px 10px!important;font-size:9px!important}
+ .member-pass-footer{font-size:6px!important;letter-spacing:.7px!important}
+}
+@media(max-width:380px){
+ .member-pass-card .profile-hero-top{align-items:flex-start!important}
+ .member-pass-card .profile-hero-bottom{align-items:flex-start!important;flex-direction:column;gap:13px}
+ .member-pass-card .profile-hero-stats{width:100%}
+ .member-pass-card .profile-edit-btn{width:100%}
+}
