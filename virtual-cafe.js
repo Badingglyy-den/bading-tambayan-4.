@@ -56,7 +56,7 @@
       accessory:["none","flower","star"].includes(next.accessory) ? next.accessory : "none"
     };
   }
-  function characterSvg(look) {
+  function characterSvg(look, seated=false) {
     const a = normalizeAppearance(look);
     const hairShapes = {
       soft:'<path d="M17 34Q11 7 32 7Q54 7 48 35L45 31Q44 43 39 45L39 29Q30 34 19 29L20 44Q13 41 17 34Z" fill="'+a.hair+'"/><path d="M20 25Q27 13 39 18" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-linecap="round"/>',
@@ -67,11 +67,11 @@
       ? '<g transform="translate(45 17)"><circle r="3.2" fill="#e98cae"/><g fill="#ffd9e5"><circle cy="-5" r="3"/><circle cx="5" r="3"/><circle cy="5" r="3"/><circle cx="-5" r="3"/></g><circle r="1.8" fill="#f4ca72"/></g>'
       : a.accessory === "star" ? '<path d="M45 9L47 15L53 16L48 20L49 26L44 22L39 26L40 20L35 16L42 15Z" fill="#f6d27b" stroke="#fff0bd" stroke-width="1"/>'
       : a.accessory === "glasses" ? '<g fill="none" stroke="#503a53" stroke-width="2"><rect x="20" y="27" width="10" height="7" rx="3"/><rect x="34" y="27" width="10" height="7" rx="3"/><path d="M30 30h4"/></g>' : "";
-    return '<svg viewBox="0 0 64 100" aria-hidden="true" focusable="false"><defs><linearGradient id="vcSkinShade" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#5a2930" stop-opacity=".12"/></linearGradient><linearGradient id="vcOutfitShade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#24162f" stop-opacity=".2"/></linearGradient></defs><ellipse cx="32" cy="94" rx="19" ry="5" fill="#171020" opacity=".28"/><path d="M23 78L30 78 30 91 19 94Q16 91 23 78ZM35 78L42 78 47 94 35 94Z" fill="#f0d1b7"/><path d="M19 91h12v4H18q-2-2 1-4Zm16 0h11l2 4H35Z" fill="#40374c"/><path d="M18 48Q32 41 46 48L52 76Q45 82 40 76L39 88H25L24 76Q18 82 12 76Z" fill="'+a.outfit+'" stroke="rgba(255,244,228,.78)" stroke-width="1.5"/><path d="M18 49Q32 44 46 49L48 57Q32 63 16 57Z" fill="url(#vcOutfitShade)"/><path d="M26 47L32 55 38 47" fill="none" stroke="rgba(255,239,222,.72)" stroke-width="2"/><path d="M19 53L11 72Q10 76 14 78L20 66M45 53L53 72Q54 76 50 78L44 66" fill="none" stroke="'+a.skin+'" stroke-width="6" stroke-linecap="round"/><path d="M21 72l-4 5m26-5 4 5" stroke="rgba(80,43,48,.18)" stroke-width="2" stroke-linecap="round"/><path d="M23 18Q32 10 42 19L46 34Q44 48 32 49Q20 48 18 34Z" fill="'+a.skin+'"/><path d="M23 20Q32 11 41 20L45 35Q43 45 36 47Q42 40 40 31Q31 29 24 24Z" fill="url(#vcSkinShade)"/><path d="M18 29Q16 10 32 8Q49 8 47 31L44 27Q39 22 37 19Q29 28 19 26Z" fill="'+a.hair+'"/>'+hairShapes[a.style]+'<ellipse cx="26.5" cy="34" rx="1.6" ry="2" fill="#493348"/><ellipse cx="37.5" cy="34" rx="1.6" ry="2" fill="#493348"/><circle cx="27" cy="33.5" r=".55" fill="#fff"/><circle cx="38" cy="33.5" r=".55" fill="#fff"/><path d="M29 41Q32 43 35 41" fill="none" stroke="#a96770" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="23" cy="39" rx="3" ry="1.5" fill="#e58c91" opacity=".22"/><ellipse cx="41" cy="39" rx="3" ry="1.5" fill="#e58c91" opacity=".22"/>'+accessory+'</svg>';
+    return '<svg viewBox="0 0 64 100" aria-hidden="true" focusable="false"><defs><linearGradient id="vcSkinShade" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#5a2930" stop-opacity=".12"/></linearGradient><linearGradient id="vcOutfitShade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#24162f" stop-opacity=".2"/></linearGradient></defs>'+(seated ? '<ellipse cx="32" cy="94" rx="20" ry="5" fill="#171020" opacity=".24"/><path d="M23 75Q18 76 18 82L27 86Q32 88 35 83L32 78Z" fill="#f0d1b7"/><path d="M35 75Q43 75 46 81L40 87Q35 89 31 84L30 80Z" fill="#f0d1b7"/><path d="M18 81Q12 83 14 89L27 91Q31 90 30 86L24 83Z" fill="#40374c"/><path d="M39 82Q46 82 49 88L39 92Q34 92 33 88L36 84Z" fill="#40374c"/>' : '<ellipse cx="32" cy="94" rx="19" ry="5" fill="#171020" opacity=".28"/><path d="M23 78L30 78 30 91 19 94Q16 91 23 78ZM35 78L42 78 47 94 35 94Z" fill="#f0d1b7"/><path d="M19 91h12v4H18q-2-2 1-4Zm16 0h11l2 4H35Z" fill="#40374c"/>')+'<path d="M18 48Q32 41 46 48L52 76Q45 82 40 76L39 88H25L24 76Q18 82 12 76Z" fill="'+a.outfit+'" stroke="rgba(255,244,228,.78)" stroke-width="1.5"/><path d="M18 49Q32 44 46 49L48 57Q32 63 16 57Z" fill="url(#vcOutfitShade)"/><path d="M26 47L32 55 38 47" fill="none" stroke="rgba(255,239,222,.72)" stroke-width="2"/><path d="M19 53L11 72Q10 76 14 78L20 66M45 53L53 72Q54 76 50 78L44 66" fill="none" stroke="'+a.skin+'" stroke-width="6" stroke-linecap="round"/><path d="M21 72l-4 5m26-5 4 5" stroke="rgba(80,43,48,.18)" stroke-width="2" stroke-linecap="round"/><path d="M23 18Q32 10 42 19L46 34Q44 48 32 49Q20 48 18 34Z" fill="'+a.skin+'"/><path d="M23 20Q32 11 41 20L45 35Q43 45 36 47Q42 40 40 31Q31 29 24 24Z" fill="url(#vcSkinShade)"/><path d="M18 29Q16 10 32 8Q49 8 47 31L44 27Q39 22 37 19Q29 28 19 26Z" fill="'+a.hair+'"/>'+hairShapes[a.style]+'<ellipse cx="26.5" cy="34" rx="1.6" ry="2" fill="#493348"/><ellipse cx="37.5" cy="34" rx="1.6" ry="2" fill="#493348"/><circle cx="27" cy="33.5" r=".55" fill="#fff"/><circle cx="38" cy="33.5" r=".55" fill="#fff"/><path d="M29 41Q32 43 35 41" fill="none" stroke="#a96770" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="23" cy="39" rx="3" ry="1.5" fill="#e58c91" opacity=".22"/><ellipse cx="41" cy="39" rx="3" ry="1.5" fill="#e58c91" opacity=".22"/>'+accessory+'</svg>';
   }
   function renderLocalCharacter() {
     const body = player && player.querySelector(".vc-player-body");
-    if (body) body.innerHTML = characterSvg(playerAppearance);
+    if (body) body.innerHTML = characterSvg(playerAppearance,isSeated);
     if (player) player.setAttribute("aria-label","Your customized café character");
   }
   function renderCharacterStudio() {
@@ -460,7 +460,7 @@
       const y = Math.max(56,Math.min(91,Number(visitor.y) || 82));
       const name = escapeHtml(visitor.display_name || "Tambay");
       const seated = visitor.action === "sit" ? " is-seated" : "";
-      return '<div class="vc-remote-player' + seated + (visitor.action === "walk" ? ' is-walking' : '') + '" style="--player-x:' + x + '%;--player-y:' + y + '%">' + (visitor.emote ? '<span class="vc-emote-bubble">' + escapeHtml(visitor.emote) + '</span>' : '') + '<span class="vc-remote-character">' + characterSvg(visitor.appearance) + '</span><span class="vc-remote-name">' + name + '</span></div>';
+      return '<div class="vc-remote-player' + seated + (visitor.action === "walk" ? ' is-walking' : '') + '" style="--player-x:' + x + '%;--player-y:' + y + '%">' + (visitor.emote ? '<span class="vc-emote-bubble">' + escapeHtml(visitor.emote) + '</span>' : '') + '<span class="vc-remote-character">' + characterSvg(visitor.appearance,visitor.action === "sit") + '</span><span class="vc-remote-name">' + name + '</span></div>';
     }).join("");
   }
 
@@ -553,6 +553,8 @@
     if (walkTimer) window.clearTimeout(walkTimer);
     if (isWalking) walkTimer=window.setTimeout(() => { isWalking=false; if(player) player.classList.remove("is-walking"); publishPlayerState(); },460);
     if (standButton) standButton.hidden = !isSeated;
+    const localBody=player && player.querySelector(".vc-player-body");
+    if (localBody) localBody.innerHTML=characterSvg(playerAppearance,isSeated);
     publishPlayerState();
     if (worldHint) worldHint.textContent = isSeated ? "You're settled in. Enjoy the company. 💜" : (action || "You're exploring the café. Tap somewhere else to keep walking.");
   }
