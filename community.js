@@ -511,6 +511,7 @@
   let allCommunityComments = [];
   let allCommunityReactions = [];
   let myCommunityPostIds = new Set();
+  let myCommunityCommentIds = new Set();
   let myCommunityVotes = [];
   let myCommunityReactions = [];
   let activeCommunityFilter = "all";
@@ -677,17 +678,18 @@
     }
     const ids=posts.map(post=>post.id);
     const [cr,rr]=await Promise.all([
-      client.from("community_comments").select("id,post_id,author_name,author_avatar,content,created_at").in("post_id",ids).order("created_at",{ascending:true}),
+      client.from("community_comments").select("id,post_id,user_id,author_name,author_avatar,content,created_at").in("post_id",ids).order("created_at",{ascending:true}),
       client.from("community_reactions").select("id,post_id,reaction").in("post_id",ids)
     ]);
     if(cr.error)throw cr.error;if(rr.error)throw rr.error;
     const [ownPosts,ownVotes,ownReactions]=currentUser?await Promise.all([
       client.from("community_posts").select("id").eq("user_id",currentUser.id).in("id",ids),
-      client.from("community_comments").select("post_id,content").eq("user_id",currentUser.id).in("post_id",ids),
+      client.from("community_comments").select("id,post_id,content").eq("user_id",currentUser.id).in("post_id",ids),
       client.from("community_reactions").select("post_id,reaction").eq("user_id",currentUser.id).in("post_id",ids)
     ]):[{data:[]},{data:[]},{data:[]}];
     if(ownPosts.error)throw ownPosts.error;if(ownVotes.error)throw ownVotes.error;if(ownReactions.error)throw ownReactions.error;
     myCommunityPostIds=new Set((ownPosts.data||[]).map(item=>String(item.id)));
+    myCommunityCommentIds=new Set((ownVotes.data||[]).filter(item=>!isPollVote(item)).map(item=>String(item.id)));
     myCommunityVotes=ownVotes.data||[];
     myCommunityReactions=ownReactions.data||[];
     allCommunityPosts=posts;allCommunityComments=cr.data||[];allCommunityReactions=rr.data||[];
@@ -756,7 +758,8 @@
       const saved=savedPostIds.includes(String(post.id));
       const commentsMarkup=postComments.map(comment=>{
         const anon=comment.author_name==="Anonymous";
-        return '<div class="community-comment"><b>'+(anon?"🕶️ Anonymous":escapeText((comment.author_avatar||"💜")+" "+comment.author_name))+'</b> '+escapeText(comment.content)+'<small>'+escapeText(formatDate(comment.created_at))+'</small></div>';
+        const canDelete=myCommunityCommentIds.has(String(comment.id))||myCommunityPostIds.has(String(post.id));
+        return '<div class="community-comment" data-comment-id="'+comment.id+'"><b>'+(anon?"🕶️ Anonymous":escapeText((comment.author_avatar||"💜")+" "+comment.author_name))+'</b> '+escapeText(comment.content)+(canDelete?' <button type="button" class="secondary community-delete-comment" data-delete-comment="'+comment.id+'" aria-label="Delete comment">Delete</button>':"")+'<small>'+escapeText(formatDate(comment.created_at))+'</small></div>';
       }).join("");
       let pollMarkup="";
       if(meta.kind==="poll"&&Array.isArray(meta.options)){
@@ -991,6 +994,7 @@
     const pickerToggle = event.target.closest("[data-react-picker]");
     const reactionButton = event.target.closest("[data-react-post]");
     const deleteButton = event.target.closest("[data-delete-post]");
+    const deleteCommentButton = event.target.closest("[data-delete-comment]");
     const saveButton = event.target.closest("[data-save-post]");
     const voteButton = event.target.closest("[data-poll-vote]");
     const imageButton = event.target.closest("[data-community-image]");
@@ -1047,6 +1051,19 @@
         status("Vote counted! 💜");await refreshAll();
       }catch(error){status(error.message||"Couldn't save your vote.",true);}
       finally{busy=false;}
+      return;
+    }
+    if (deleteCommentButton) {
+      if (!currentUser || !membership || busy) return;
+      if (!window.confirm("Delete this comment?")) return;
+      busy = true;
+      try {
+        const { error } = await client.from("community_comments").delete().eq("id", Number(deleteCommentButton.dataset.deleteComment));
+        if (error) throw error;
+        status("Comment deleted.");
+        await refreshAll();
+      } catch (error) { status(error.message || "Could not delete that comment.", true); }
+      finally { busy = false; }
       return;
     }
     if (!reactionButton && !deleteButton) return;
@@ -1129,9 +1146,10 @@
   $("communityFeed").addEventListener("submit", async event => {
     const form = event.target.closest("[data-comment-form]");
 
-    if (!form || !membership || !currentUser || busy) return;
-
+    if (!form) return;
     event.preventDefault();
+    if (!membership || !currentUser) { status("Please sign in and join the community to comment.", true); return; }
+    if (busy) { status("Please wait for the current action to finish.", true); return; }
 
     const input = form.elements.comment;
     const content = input.value.trim();
