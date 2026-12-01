@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="sound-engine.css?v=1">
   <link rel="stylesheet" href="homepage-redesign.css?v=20261130-welcome-contrast2">
   <link rel="stylesheet" href="community-garden.css?v=1">
+  <link rel="stylesheet" href="virtual-cafe.css?v=1">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
   <style id="tambayanverse-map-desktop-fix">
@@ -1685,6 +1686,20 @@ body .verse-map-panel .map-location:hover{
             <p>A live chat space where you can see who's around, create or join rooms, and talk with other members in real time.</p>
             <strong class="shared-space-action">Enter Online Tambayan <span aria-hidden="true">↗</span></strong>
           </button>
+
+          <button class="tool-card panel shared-space-card virtual-cafe-card" type="button" id="openVirtualCafe" aria-label="Open Virtual Café">
+            <span aria-hidden="true">☕</span>
+            <h3>Virtual Café</h3>
+            <p>A cozy place to drop in, find a table that fits your mood, and talk with whoever's around.</p>
+            <strong class="shared-space-action">Find your table <span aria-hidden="true">↗</span></strong>
+          </button>
+        </div>
+        <div id="virtualCafeView" hidden aria-live="polite">
+          <div class="vc-header">
+            <div><p class="vc-kicker">A LITTLE PLACE TO PAUSE</p><h3>Welcome to the Virtual Café ☕</h3><p>Pick a table, settle in, and enjoy a conversation. You can leave whenever you like.</p></div>
+            <button class="vc-back" id="vcBackToSpaces" type="button">← Back to spaces</button>
+          </div>
+          <div id="vcContent"><p class="vc-status">Warming up the café…</p></div>
         </div>
       </div>
     </section>
@@ -2176,6 +2191,7 @@ body .verse-map-panel .map-location:hover{
   <script src="kindness.js?v=2"></script>
   <!-- Separate-screen navigation -->
   <script src="lounge.js?v=20261126-6"></script>
+  <script src="virtual-cafe.js?v=1"></script>
   <script src="community-garden.js?v=1"></script>
 <script src="layout.js?v=20261201-screen-restore1"></script>
   <script src="dopamine-district.js?v=20261130-account-save1"></script>
