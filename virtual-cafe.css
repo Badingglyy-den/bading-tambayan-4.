@@ -275,3 +275,36 @@
 @keyframes vc-firefly{from{opacity:.2;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(5px,-12px,0)}}
 @media(max-width:560px){.vc-cafe-scene{min-height:260px;background-position:center center}.vc-scene-steam-cup{left:17%;bottom:18%}}
 @media(prefers-reduced-motion:reduce){.vc-scene-window-glow,.vc-scene-lamp,.vc-scene-steam-cup i,.vc-scene-fireflies i{animation:none}}
+
+/* Clickable details within the illustrated café */
+.vc-cafe-scene{isolation:isolate}
+.vc-scene-hotspot{
+ position:absolute;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;
+ min-width:48px;padding:6px 8px;border:1px solid rgba(255,235,207,.38);border-radius:13px;
+ color:#fff1df;background:rgba(27,19,29,.58);box-shadow:0 5px 18px rgba(0,0,0,.22);
+ backdrop-filter:blur(8px);cursor:pointer;transition:transform .22s ease,background .22s ease,border-color .22s ease
+}
+.vc-scene-hotspot span{font-size:clamp(17px,2.5vw,24px);line-height:1}
+.vc-scene-hotspot small{font-size:9px;font-weight:850;letter-spacing:.02em;white-space:nowrap}
+.vc-scene-hotspot:hover,.vc-scene-hotspot:focus-visible,.vc-scene-hotspot[aria-pressed=true]{
+ transform:translateY(-4px) scale(1.04);background:rgba(112,76,67,.84);border-color:#ffdda9;outline:2px solid rgba(255,221,169,.25)
+}
+.vc-hotspot-library{left:9%;top:40%}
+.vc-hotspot-counter{left:34%;bottom:24%}
+.vc-hotspot-window{right:13%;top:40%}
+.vc-hotspot-green{right:5%;bottom:22%}
+.vc-hotspot-sofa{right:24%;bottom:17%}
+.vc-zone-guests{position:absolute;left:9px;bottom:8px;display:flex;align-items:center}
+.vc-zone-guests:empty{display:none}
+.vc-zone-guests i{display:grid;place-items:center;width:23px;height:23px;margin-left:-5px;border:1px solid rgba(255,239,220,.6);border-radius:50%;background:#382b3d;font-size:12px;font-style:normal;box-shadow:0 2px 7px rgba(0,0,0,.3)}
+.vc-zone-guests i:first-child{margin-left:0}
+@media(max-width:560px){
+ .vc-scene-hotspot{min-width:42px;padding:5px 6px;border-radius:10px}
+ .vc-scene-hotspot small{font-size:8px}
+ .vc-hotspot-library{left:5%;top:38%}
+ .vc-hotspot-counter{left:29%;bottom:19%}
+ .vc-hotspot-window{right:10%;top:37%}
+ .vc-hotspot-green{right:3%;bottom:19%}
+ .vc-hotspot-sofa{right:23%;bottom:15%}
+}
+@media(prefers-reduced-motion:reduce){.vc-scene-hotspot{transition:none}}
