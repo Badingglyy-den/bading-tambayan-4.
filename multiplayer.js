@@ -4911,9 +4911,11 @@ $("onlinePhotoInput").addEventListener("change", async event => {
      safely inset from the iPad edges and clear of the content. */
   dmStyle.textContent += `
     @media (min-width: 601px) and (max-width: 1180px) and (pointer: coarse) {
-      #btDmDock {
+      #btDmDock,
+      html.bt-android-standalone #btDmDock {
         right: max(24px, env(safe-area-inset-right)) !important;
-        bottom: max(24px, env(safe-area-inset-bottom)) !important;
+        /* Keep chat heads above the fixed bottom navigation on tablets. */
+        bottom: calc(112px + env(safe-area-inset-bottom)) !important;
       }
       #btDmHeads {
         flex-direction: row !important;
