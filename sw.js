@@ -110,6 +110,7 @@ self.addEventListener("notificationclick", event => {
 
   // Private-message notifications open the exact conversation after account restore.
   if (data.conversationId) target.searchParams.set("openDm", String(data.conversationId));
+  if (data.notificationId) target.searchParams.set("openNotificationId", String(data.notificationId));
 
   const targetUrl = target.href;
   event.waitUntil((async () => {
