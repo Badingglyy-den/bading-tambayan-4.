@@ -37,6 +37,84 @@
     if (show) view.scrollIntoView({ behavior:"smooth", block:"start" });
   }
 
+
+  const defaultAppearance = { skin:"#e8b99e", hair:"#39263f", outfit:"#9670b0", style:"soft", accessory:"none" };
+  const appearancePalettes = {
+    skin:[["Porcelain","#f3d7c4"],["Warm","#e8b99e"],["Honey","#c98e68"],["Brown","#925d45"],["Deep","#633e35"]],
+    hair:[["Espresso","#39263f"],["Black","#24212c"],["Chestnut","#80513d"],["Copper","#bd704d"],["Blonde","#e1bd72"],["Lilac","#a88ac8"],["Pink","#d98ba9"],["Blue","#6f91c7"]],
+    outfit:[["Lilac","#9670b0"],["Rose","#c77d91"],["Sage","#719b83"],["Sky","#6d9db5"],["Butter","#c5a15e"],["Berry","#855276"],["Cream","#c8b39a"],["Midnight","#4d526f"]]
+  };
+  let playerAppearance = { ...defaultAppearance };
+  function normalizeAppearance(value) {
+    const next = value && typeof value === "object" ? value : {};
+    const valid = (part,val) => appearancePalettes[part].some(item => item[1] === val);
+    return {
+      skin:valid("skin",next.skin) ? next.skin : defaultAppearance.skin,
+      hair:valid("hair",next.hair) ? next.hair : defaultAppearance.hair,
+      outfit:valid("outfit",next.outfit) ? next.outfit : defaultAppearance.outfit,
+      style:["soft","short","curly"].includes(next.style) ? next.style : "soft",
+      accessory:["none","flower","star"].includes(next.accessory) ? next.accessory : "none"
+    };
+  }
+  function characterSvg(look) {
+    const a = normalizeAppearance(look);
+    const hairShapes = {
+      soft:'<path d="M17 31Q13 7 32 8Q52 8 48 33L44 28 40 20Q32 27 20 27Z" fill="'+a.hair+'"/><path d="M17 27Q12 39 19 46L22 31M47 26Q52 39 44 46L42 30" fill="'+a.hair+'"/>',
+      short:'<path d="M17 30Q16 8 32 9Q49 9 47 29L41 24 37 19Q29 26 18 25Z" fill="'+a.hair+'"/>',
+      curly:'<path d="M16 29Q11 11 23 12Q27 4 36 10Q48 7 49 23Q54 32 45 36L43 24Q33 28 20 25L19 36Z" fill="'+a.hair+'"/>'
+    };
+    const accessory = a.accessory === "flower"
+      ? '<g transform="translate(44 16)"><circle r="3.2" fill="#f5a8c2"/><circle cx="0" cy="-4" r="2.5" fill="#ffd8e5"/><circle cx="4" cy="-1" r="2.5" fill="#ffd8e5"/><circle cx="2" cy="4" r="2.5" fill="#ffd8e5"/><circle cx="-3" cy="3" r="2.5" fill="#ffd8e5"/><circle cx="-4" cy="-2" r="2.5" fill="#ffd8e5"/></g>'
+      : a.accessory === "star" ? '<path d="M45 10L47 15L52 16L48 19L49 24L45 21L41 24L42 19L38 16L43 15Z" fill="#f7d27c"/>' : "";
+    return '<svg viewBox="0 0 64 96" aria-hidden="true" focusable="false"><ellipse cx="32" cy="89" rx="18" ry="5" fill="#171020" opacity=".28"/><path d="M23 77H30V89H20Q17 85 23 77ZM35 77H42L47 89H35Z" fill="#e7c4ad"/><path d="M19 48Q32 40 45 48L51 73 42 78 39 64 40 87H24L25 64 21 78 12 73Z" fill="'+a.outfit+'" stroke="rgba(255,239,220,.65)" stroke-width="1.5"/><path d="M20 52L12 69M44 52L52 69" stroke="'+a.skin+'" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="29" r="14" fill="'+a.skin+'"/>'+hairShapes[a.style]+'<circle cx="27" cy="31" r="1.35" fill="#463044"/><circle cx="37" cy="31" r="1.35" fill="#463044"/><path d="M29 37Q32 39 35 37" fill="none" stroke="#a86f75" stroke-width="1.4" stroke-linecap="round"/>'+accessory+'</svg>';
+  }
+  function renderLocalCharacter() {
+    const body = player && player.querySelector(".vc-player-body");
+    if (body) body.innerHTML = characterSvg(playerAppearance);
+    if (player) player.setAttribute("aria-label","Your customized café character");
+  }
+  function renderCharacterStudio() {
+    const host = $("vcCharacterOptions");
+    if (!host) return;
+    const sections = [["skin","Skin tone"],["hair","Hair color"],["outfit","Outfit color"]];
+    host.innerHTML = sections.map(([part,label]) => '<div class="vc-look-group"><strong>'+label+'</strong><div class="vc-look-swatches">'+appearancePalettes[part].map(([name,color]) => '<button type="button" class="vc-look-swatch" data-look-part="'+part+'" data-look-value="'+color+'" aria-label="'+name+'" title="'+name+'" style="--swatch:'+color+'"></button>').join("")+'</div></div>').join("")+
+      '<div class="vc-look-group"><strong>Hair style</strong><div class="vc-look-choices">'+[["soft","Soft"],["short","Short"],["curly","Curly"]].map(([value,label])=>'<button type="button" data-look-part="style" data-look-value="'+value+'">'+label+'</button>').join("")+'</div></div>'+
+      '<div class="vc-look-group"><strong>Accessory</strong><div class="vc-look-choices">'+[["none","None"],["flower","Flower"],["star","Star"]].map(([value,label])=>'<button type="button" data-look-part="accessory" data-look-value="'+value+'">'+label+'</button>').join("")+'</div></div>';
+    host.querySelectorAll("[data-look-part]").forEach(button => button.setAttribute("aria-pressed",String(playerAppearance[button.dataset.lookPart]===button.dataset.lookValue)));
+  }
+  function applyAppearanceChoice(part,value) {
+    playerAppearance=normalizeAppearance({...playerAppearance,[part]:value});
+    renderLocalCharacter();
+    renderCharacterStudio();
+    publishPlayerState();
+  }
+  const studioToggle=$("vcCustomizeButton");
+  const studioPanel=$("vcCharacterStudio");
+  if (studioToggle && studioPanel) {
+    studioToggle.addEventListener("click",() => {
+      studioPanel.hidden=!studioPanel.hidden;
+      studioToggle.setAttribute("aria-expanded",String(!studioPanel.hidden));
+      if (!studioPanel.hidden) renderCharacterStudio();
+    });
+    studioPanel.addEventListener("click",event => {
+      const choice=event.target.closest("[data-look-part]");
+      if (choice) applyAppearanceChoice(choice.dataset.lookPart,choice.dataset.lookValue);
+    });
+    const saveLook=$("vcSaveLook");
+    if (saveLook) saveLook.addEventListener("click",async () => {
+      saveLook.disabled=true;
+      try {
+        const {data,error}=await client().auth.updateUser({data:{cafe_avatar:playerAppearance}});
+        if (error) throw error;
+        if (data && data.user) user=data.user;
+        status("Your café look is saved to your account. It will follow you to your other devices. ✨");
+        await publishPlayerState();
+      } catch(error) {
+        status(error.message || "Could not save your character look.",true);
+      } finally { saveLook.disabled=false; }
+    });
+  }
+
   async function getIdentity() {
     const db = client();
     if (!db) throw new Error("The café connection is still starting. Refresh and try again.");
@@ -44,6 +122,8 @@
     if (error) throw error;
     user = data?.session?.user || null;
     if (!user) return false;
+    playerAppearance = normalizeAppearance(user.user_metadata?.cafe_avatar);
+    renderLocalCharacter();
 
     const { data: profile, error: profileError } = await db
       .from("chat_profiles")
@@ -316,6 +396,7 @@
         user_id:user.id,
         display_name:myProfile.display_name || "Tambay",
         avatar:myProfile.avatar || "💜",
+        appearance:playerAppearance,
         x:playerX,
         y:playerY,
         action:isSeated ? "sit" : "walk",
@@ -345,9 +426,8 @@
       const x = Math.max(7,Math.min(93,Number(visitor.x) || 54));
       const y = Math.max(56,Math.min(91,Number(visitor.y) || 82));
       const name = escapeHtml(visitor.display_name || "Tambay");
-      const avatar = escapeHtml(visitor.avatar || "💜");
       const seated = visitor.action === "sit" ? " is-seated" : "";
-      return '<div class="vc-remote-player' + seated + '" style="--player-x:' + x + '%;--player-y:' + y + '%"><span class="vc-remote-avatar">' + avatar + '</span><span class="vc-remote-body"></span><span class="vc-remote-name">' + name + '</span></div>';
+      return '<div class="vc-remote-player' + seated + '" style="--player-x:' + x + '%;--player-y:' + y + '%"><span class="vc-remote-character">' + characterSvg(visitor.appearance) + '</span><span class="vc-remote-name">' + name + '</span></div>';
     }).join("");
   }
 
