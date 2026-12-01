@@ -102,6 +102,7 @@ begin
   for v_member in
     select user_id from public.cafe_table_members
     where table_id = new.table_id and user_id <> new.user_id
+      and last_seen_at > now() - interval '2 minutes'
   loop
     perform public.bt_create_notification(
       v_member.user_id,new.user_id,v_sender,'cafe_message',
