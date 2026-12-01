@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 
 const defaultState = () => ({
   version: 42,
-  profile: { name: "Sis", avatar: "💜", passTemplate: "astral" },
+  profile: { name: "Sis", avatar: "💜", passTemplate: "milkyway" },
   xp: 0,
   stars: 20,
   gamesPlayed: 0,
@@ -512,9 +512,15 @@ function visit(id) {
 function applyMemberPassTemplate() {
   const card = document.querySelector(".member-pass-card");
   if (!card) return;
-  const allowed = ["astral", "garden", "royal", "archive"];
-  const selected = allowed.includes(state.profile?.passTemplate) ? state.profile.passTemplate : "astral";
-  card.classList.remove(...allowed.map(name => "member-pass-template--" + name));
+  const allowed = ["milkyway", "nebula", "solar", "ocean"];
+  const legacy = { astral: "milkyway", garden: "nebula", royal: "solar", archive: "ocean" };
+  let selected = state.profile?.passTemplate || "milkyway";
+  if (legacy[selected]) {
+    selected = legacy[selected];
+    state.profile.passTemplate = selected;
+  }
+  if (!allowed.includes(selected)) selected = "milkyway";
+  card.classList.remove("member-pass-template--astral","member-pass-template--garden","member-pass-template--royal","member-pass-template--archive",...allowed.map(name => "member-pass-template--" + name));
   card.classList.add("member-pass-template--" + selected);
   document.querySelectorAll("[data-pass-template]").forEach(button => {
     const active = button.dataset.passTemplate === selected;
@@ -533,6 +539,9 @@ function render() {
   if (welcomeNameEl) welcomeNameEl.textContent = profileName;
   const heroName = $("profileHeroName"); if (heroName) heroName.textContent = profileName;
   const heroBio = $("profileHeroBio"); if (heroBio) heroBio.textContent = (state.profile.bio || "").trim() || "Your introduction will live here. Tell the tambayan a little about yourself.";
+  const favoriteWorld = $("profileFavoriteWorld"); if (favoriteWorld) favoriteWorld.textContent = (state.profile.favoriteWorld || "").trim() || "Still exploring";
+  const interests = $("profileInterests"); if (interests) interests.textContent = (state.profile.interests || "").trim() || "A little bit of everything";
+  const motto = $("profileMotto"); if (motto) motto.textContent = (state.profile.motto || "").trim() || "Made of stardust and stories.";
   applyMemberPassTemplate();
   const heroAvatar = $("profileHeroAvatar");
   if (heroAvatar) {
@@ -924,6 +933,9 @@ function openProfileEditor() {
   applyMemberPassTemplate();
   $("profileName").value = state.profile.name || "";
   $("profileBio").value = state.profile.bio || "";
+  $("profileFavoriteWorld").value = state.profile.favoriteWorld || "";
+  $("profileInterests").value = state.profile.interests || "";
+  $("profileMotto").value = state.profile.motto || "";
   updateAvatarSelection(profileDraftAvatar);
   const photoStatus = $("profilePhotoStatus");
   if (photoStatus) photoStatus.textContent = state.profile.photo ? "A profile photo is saved to your account." : "No profile photo uploaded yet.";
@@ -941,6 +953,9 @@ $("saveProfile").onclick = async () => {
   state.profile.avatar = profileDraftAvatar || state.profile.avatar || "💜";
   state.profile.photo = profileDraftPhoto !== null ? profileDraftPhoto : (state.profile.photo || "");
   state.profile.bio = $("profileBio").value.trim().slice(0, 180);
+  state.profile.favoriteWorld = $("profileFavoriteWorld").value.trim().slice(0, 40);
+  state.profile.interests = $("profileInterests").value.trim().slice(0, 70);
+  state.profile.motto = $("profileMotto").value.trim().slice(0, 80);
   save();
   try {
     if (typeof window.tambayanSyncPublicProfile === "function") {
@@ -1064,7 +1079,7 @@ document.addEventListener("click", event => {
   const choice = event.target.closest("[data-pass-template]");
   if (!choice) return;
   const template = choice.dataset.passTemplate;
-  if (!["astral", "garden", "royal", "archive"].includes(template)) return;
+  if (!["milkyway", "nebula", "solar", "ocean"].includes(template)) return;
   state.profile.passTemplate = template;
   applyMemberPassTemplate();
   save();
