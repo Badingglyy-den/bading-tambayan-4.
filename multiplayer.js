@@ -4945,6 +4945,46 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       }
     }
   `;
+
+  /* Desktop/laptop layout: retain a compact vertical chat-head rail,
+     with generous edge clearance and a full-size conversation window. */
+  dmStyle.textContent += `
+    @media (min-width: 1181px) and (pointer: fine) {
+      #btDmDock {
+        right: 28px !important;
+        bottom: 28px !important;
+      }
+      #btDmHeads {
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        justify-content: flex-end !important;
+        gap: 12px !important;
+        max-width: 68px !important;
+        max-height: min(70vh, 680px) !important;
+        overflow-x: visible !important;
+        overflow-y: auto !important;
+        padding: 8px !important;
+      }
+      .bt-dm-headitem,
+      .bt-dm-headbubble {
+        width: 54px !important;
+        height: 54px !important;
+        flex: 0 0 54px !important;
+      }
+      #btDmWindow {
+        right: 104px !important;
+        bottom: 28px !important;
+        width: min(420px, calc(100vw - 160px)) !important;
+        height: min(640px, 76vh) !important;
+      }
+      #btDmPanel {
+        right: 28px !important;
+        bottom: 96px !important;
+        width: min(380px, calc(100vw - 56px)) !important;
+        max-height: min(72vh, 680px) !important;
+      }
+    }
+  `;
   document.head.appendChild(dmStyle);
 
   let dmChannel = null;
