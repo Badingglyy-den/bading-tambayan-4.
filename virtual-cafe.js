@@ -91,7 +91,33 @@
       }
     });
 
-    content.innerHTML = '<div class="vc-table-grid" id="vcTableGrid"></div><p class="vc-status" id="vcStatus" role="status" aria-live="polite">Choose a table to step inside. 💜</p>';
+    content.innerHTML =
+      '<section class="vc-explore" aria-labelledby="vcExploreTitle">' +
+        '<div class="vc-section-heading"><div><p class="vc-kicker">TAKE A LITTLE LOOK AROUND</p><h4 id="vcExploreTitle">Explore the café</h4><p>Choose a corner and settle into the kind of company you feel like today.</p></div><span class="vc-open-sign"><i></i> OPEN</span></div>' +
+        '<div class="vc-zone-grid" id="vcZoneGrid"></div>' +
+      '</section>' +
+      '<section class="vc-quick-tables" aria-labelledby="vcTablesTitle"><div class="vc-section-heading"><div><p class="vc-kicker">FIND YOUR PEOPLE</p><h4 id="vcTablesTitle">Or choose a table</h4></div></div><div class="vc-table-grid" id="vcTableGrid"></div></section>' +
+      '<p class="vc-status" id="vcStatus" role="status" aria-live="polite">Take your time. Your seat is waiting. 💜</p>';
+    const zones = [
+      { id:"quiet-corner", name:"Window-side nook", subtitle:"A quiet seat with a view", icon:"🪴", style:"quiet", action:"table" },
+      { id:"random-talk", name:"The communal table", subtitle:"Pull up a chair and say hello", icon:"💬", style:"communal", action:"table" },
+      { id:"late-night", name:"Rainy window seats", subtitle:"For thoughts after dark", icon:"🌙", style:"window", action:"table" },
+      { id:"study-work", name:"The reading loft", subtitle:"Books, focus and warm light", icon:"📚", style:"loft", action:"table" },
+      { id:"need-company", name:"The soft sofa corner", subtitle:"A little company goes a long way", icon:"🫶", style:"sofa", action:"table" }
+    ];
+    const zoneGrid = $("vcZoneGrid");
+    zones.forEach(zone => {
+      const table = tablesCache.find(item => item.id === zone.id);
+      if (!table) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "vc-zone-card vc-zone-" + zone.style;
+      button.innerHTML =
+        '<span class="vc-zone-scene" aria-hidden="true"><span class="vc-zone-object">' + zone.icon + '</span><span class="vc-zone-presence"><i class="vc-live-dot"></i>' + (counts.get(table.id) || 0) + ' here</span></span>' +
+        '<span class="vc-zone-copy"><strong>' + escapeHtml(zone.name) + '</strong><span>' + escapeHtml(zone.subtitle) + '</span><em>Enter this corner <b aria-hidden="true">↗</b></em></span>';
+      button.addEventListener("click", () => enterTable(table));
+      zoneGrid.appendChild(button);
+    });
     const grid = $("vcTableGrid");
     tablesCache.forEach(table => {
       const button = document.createElement("button");
