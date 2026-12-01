@@ -1098,6 +1098,7 @@
         } else {
           const { error } = await client.from("community_reactions").insert({ post_id: postId, user_id: currentUser.id, reaction: emoji });
           if (error) throw error;
+          window.btPushActivityNotification?.("community_reaction", "community_post", postId);
           allCommunityReactions = [...allCommunityReactions, {post_id: postId, reaction: emoji}];
           myCommunityReactions = [...myCommunityReactions, {post_id: postId, reaction: emoji}];
         }
@@ -1150,6 +1151,7 @@
       });
 
       if (error) throw error;
+      window.btPushActivityNotification?.("community_comment", "community_post", Number(form.dataset.commentForm));
 
       status("Comment added.");
       await refreshAll();
