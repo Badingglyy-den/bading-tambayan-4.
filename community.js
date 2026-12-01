@@ -307,8 +307,67 @@
     #publicCommunity .community-image-close{display:block;margin:0 0 8px auto}
     #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr) 250px;gap:20px}
     #publicCommunity .community-panel{padding:clamp(16px,2.5vw,30px)}
-    #publicCommunity .community-post{padding:clamp(16px,2vw,24px);margin:18px 0}
-    #publicCommunity .community-post-content{font-size:15px;line-height:1.75}
+    /* Give each post a clean outline and consistent inner spacing. */
+    #publicCommunity #communityFeed{
+      display:flex;
+      flex-direction:column;
+      gap:24px;
+      padding:10px 0 20px;
+    }
+    #publicCommunity .community-post{
+      position:relative;
+      width:100%;
+      box-sizing:border-box;
+      display:block;
+      padding:24px 22px !important;
+      margin:0 !important;
+      border:1.5px solid rgba(143,205,235,.62) !important;
+      border-radius:22px !important;
+      background:linear-gradient(145deg,#263e4c 0%,#1c303d 58%,#192b37 100%) !important;
+      box-shadow:0 12px 28px rgba(0,0,0,.30),inset 0 1px rgba(255,255,255,.07) !important;
+      overflow:hidden;
+    }
+    /* No decorative stripe: keep the card outline uninterrupted. */
+    #publicCommunity .community-post::before,
+    #publicCommunity .community-post::after{
+      content:none !important;
+      display:none !important;
+    }
+    #publicCommunity .community-post .community-author,
+    #publicCommunity .community-post .community-kind,
+    #publicCommunity .community-post .community-post-content,
+    #publicCommunity .community-post .community-post-images,
+    #publicCommunity .community-post .community-actions,
+    #publicCommunity .community-post .community-comments,
+    #publicCommunity .community-post .community-comment-form,
+    #publicCommunity .community-post .community-poll{
+      margin-left:0 !important;
+      margin-right:0 !important;
+      max-width:100%;
+      box-sizing:border-box;
+    }
+    #publicCommunity .community-post .community-post-content{
+      padding:10px 0 14px !important;
+      font-size:15px;
+      line-height:1.75;
+      overflow-wrap:anywhere;
+    }
+    #publicCommunity .community-post .community-author{margin-bottom:12px !important}
+    #publicCommunity .community-post .community-kind{display:inline-block;margin-bottom:10px !important}
+    #publicCommunity .community-post .community-actions{margin-top:12px !important}
+    #publicCommunity .community-post .community-comments{margin-top:12px !important}
+    #publicCommunity .community-post .community-comment-form{margin-top:12px !important}
+    /* Remove the large frame around the page content, not the individual cards. */
+    main.shell{
+      border:0 !important;
+      outline:0 !important;
+      box-shadow:none !important;
+      border-radius:0 !important;
+    }
+    main.shell::before,main.shell::after{
+      content:none !important;
+      display:none !important;
+    }
     #publicCommunity .community-top h2{font-size:clamp(25px,4vw,36px)}
     #publicCommunity .community-member{font-size:13px;padding:12px 0}
     @media(max-width:700px){
