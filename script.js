@@ -1505,17 +1505,49 @@ const colorEmojis = {
 };
 
 let colorAnswer = [];
+let colorPlaybackId = 0;
+let colorSequenceBusy = false;
 
 function newColorSequence() {
+  const runId = ++colorPlaybackId;
   colorAnswer = random(colorSets).slice();
-  $("colorSequence").textContent =
-    colorAnswer.map(color => colorEmojis[color]).join(" ");
+  colorSequenceBusy = true;
+  $("colorSequence").textContent = "";
   $("colorInput").value = "";
+  $("colorInput").disabled = true;
+  $("colorCheck").disabled = true;
   $("colorResult").textContent =
-    "Memorize the sequence, then type the color names in order.";
+    "Watch carefully — each color will flash one at a time.";
+  let index = 0;
+
+  function showNextColor() {
+    if (runId !== colorPlaybackId) return;
+    if (index >= colorAnswer.length) {
+      $("colorSequence").textContent = "";
+      colorSequenceBusy = false;
+      $("colorInput").disabled = false;
+      $("colorCheck").disabled = false;
+      $("colorInput").focus();
+      $("colorResult").textContent =
+        "Your turn! Type the color names in the exact order.";
+      return;
+    }
+
+    const color = colorAnswer[index++];
+    $("colorSequence").textContent = colorEmojis[color];
+    $("colorSequence").setAttribute("aria-label", "Color flash " + index);
+    setTimeout(() => {
+      if (runId !== colorPlaybackId) return;
+      $("colorSequence").textContent = "";
+      setTimeout(showNextColor, 220);
+    }, 650);
+  }
+
+  setTimeout(showNextColor, 350);
 }
 
 $("colorCheck").onclick = () => {
+  if (colorSequenceBusy) return;
   const guess = $("colorInput").value
     .trim()
     .toLowerCase()
@@ -1530,10 +1562,16 @@ $("colorCheck").onclick = () => {
   if (guess.join(" ") === colorAnswer.join(" ")) {
     $("colorResult").textContent = "Perfect memory! Color champion! 🎨";
     played();
-    newColorSequence();
+    $("colorInput").disabled = true;
+    $("colorCheck").disabled = true;
+    setTimeout(newColorSequence, 750);
   } else {
     $("colorResult").textContent =
-      "Not quite! Check the order and try again.";
+      "Not quite! The sequence was " +
+      colorAnswer.map(color => color.toUpperCase()).join(" → ") +
+      ". Press New sequence to try again.";
+    $("colorInput").disabled = true;
+    $("colorCheck").disabled = true;
   }
 };
 
