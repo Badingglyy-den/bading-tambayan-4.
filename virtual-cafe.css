@@ -72,3 +72,38 @@
 .vc-photo-credit{position:absolute;right:12px;bottom:10px;z-index:2;padding:4px 7px;border-radius:7px;background:rgba(15,12,20,.58);color:rgba(255,244,230,.75);font-size:.62rem}
 .vc-cafe-scene-copy{z-index:2;padding:10px 13px;border:1px solid rgba(255,239,220,.17);border-radius:13px;background:rgba(21,15,20,.48);backdrop-filter:blur(8px)}
 .vc-cafe-scene{background-position:center 52%;background-size:cover}
+
+/* Phase 2 — explore the café as a set of real destinations */
+.vc-explore,.vc-quick-tables{margin:22px 0}
+.vc-section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:13px}
+.vc-section-heading h4{margin:0;font-size:clamp(1.12rem,3vw,1.42rem);letter-spacing:-.02em}
+.vc-section-heading p:not(.vc-kicker){margin:5px 0 0;max-width:620px;font-size:.83rem;opacity:.72;line-height:1.45}
+.vc-section-heading .vc-kicker{margin-bottom:4px}
+.vc-open-sign{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid rgba(132,210,163,.25);border-radius:99px;background:rgba(92,173,122,.09);color:#a6e2b7;font-size:.67rem;font-weight:900;letter-spacing:.12em}
+.vc-open-sign i{width:7px;height:7px;border-radius:50%;background:#82d6a4;box-shadow:0 0 10px #82d6a4}
+.vc-zone-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.vc-zone-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;padding:0;border:1px solid rgba(230,197,165,.22);border-radius:17px;background:linear-gradient(160deg,rgba(74,51,62,.76),rgba(25,22,40,.97));color:inherit;text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.vc-zone-card:hover,.vc-zone-card:focus-visible{transform:translateY(-4px);border-color:rgba(238,195,151,.65);box-shadow:0 13px 28px rgba(0,0,0,.24);outline:none}
+.vc-zone-scene{position:relative;display:grid;place-items:center;min-height:112px;overflow:hidden;background-image:linear-gradient(180deg,rgba(19,15,25,.08),rgba(19,15,25,.36)),url("https://images.unsplash.com/photo-1760878471556-cee0135d51a5?auto=format&fit=crop&fm=jpg&q=78&w=900");background-size:cover;transition:background-position .35s ease}
+.vc-zone-card:hover .vc-zone-scene{background-position:65% center}
+.vc-zone-quiet .vc-zone-scene{background-position:4% 60%}
+.vc-zone-communal .vc-zone-scene{background-position:42% 48%}
+.vc-zone-window .vc-zone-scene{background-position:76% 30%}
+.vc-zone-loft .vc-zone-scene{background-position:90% 65%}
+.vc-zone-sofa .vc-zone-scene{background-position:58% 80%}
+.vc-zone-object{display:grid;place-items:center;width:43px;height:43px;border:1px solid rgba(255,255,255,.32);border-radius:50%;background:rgba(26,20,32,.57);box-shadow:0 5px 20px rgba(0,0,0,.25);font-size:1.35rem;backdrop-filter:blur(7px)}
+.vc-zone-presence{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:5px;padding:5px 7px;border-radius:99px;background:rgba(18,17,28,.72);font-size:.65rem;font-weight:800;backdrop-filter:blur(8px)}
+.vc-zone-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:11px;gap:5px}
+.vc-zone-copy strong{font-size:.86rem;line-height:1.25}
+.vc-zone-copy>span{min-height:2.3em;font-size:.72rem;line-height:1.4;opacity:.7}
+.vc-zone-copy em{display:flex;align-items:center;gap:5px;margin-top:6px;color:#f0c99f;font-size:.7rem;font-style:normal;font-weight:850}
+.vc-zone-copy em b{font-size:1rem}
+.vc-quick-tables{padding-top:8px;border-top:1px solid rgba(230,197,165,.12)}
+.vc-zone-card:active{transform:scale(.985)}
+.vc-cafe-scene:after{z-index:0}
+.vc-cafe-scene:before{z-index:1}
+.vc-cafe-scene:before{content:"";position:absolute;right:18%;top:12%;width:34px;height:30px;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse,rgba(255,224,174,.23),transparent 70%);filter:blur(3px)}
+.vc-cafe-scene-copy{z-index:2}
+@media(max-width:900px){.vc-zone-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.vc-zone-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vc-zone-scene{min-height:100px}.vc-zone-copy{padding:10px}.vc-zone-copy strong{font-size:.81rem}.vc-zone-copy>span{font-size:.69rem}.vc-section-heading{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.vc-zone-card,.vc-zone-scene{transition:none}}
