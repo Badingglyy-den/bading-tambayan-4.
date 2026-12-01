@@ -706,3 +706,12 @@
 .vc-world-canvas .vc-hit-window{right:5%;top:10%;width:27%;height:52%}
 .vc-world-canvas .vc-hit-plants{left:1%;bottom:4%;width:17%;height:24%}
 .vc-world-canvas .vc-hit-sofa{right:10%;bottom:17%;width:31%;height:29%}
+
+/* Seated pose: upright torso and bent legs, never a sideways/lying sprite. */
+.vc-player.is-seated{transform:translate(-50%,-80%) scale(.9)!important;height:82px}
+.vc-player.is-seated .vc-player-body{animation:none!important;transform:none!important;transform-origin:50% 85%}
+.vc-player.is-seated .vc-player-shadow{width:34px;height:7px;bottom:0}
+.vc-remote-player.is-seated{transform:translate(-50%,-88%)!important}
+.vc-remote-player.is-seated .vc-remote-character{height:72px!important;bottom:5px!important}
+.vc-remote-player.is-seated .vc-remote-character svg{transform:none!important}
+.vc-remote-player.is-seated .vc-remote-name{bottom:-5px}
