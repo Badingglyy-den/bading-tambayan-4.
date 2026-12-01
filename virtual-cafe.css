@@ -715,3 +715,29 @@
 .vc-remote-player.is-seated .vc-remote-character{height:72px!important;bottom:5px!important}
 .vc-remote-player.is-seated .vc-remote-character svg{transform:none!important}
 .vc-remote-player.is-seated .vc-remote-name{bottom:-5px}
+
+/* Dedicated tablet layout: avoid squeezing five café destinations across iPad. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .vc-zone-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .vc-zone-card{min-height:255px}
+  .vc-zone-scene{
+    display:grid!important;
+    align-self:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:150px!important;
+    flex:0 0 150px!important;
+    box-sizing:border-box!important;
+    background-size:cover!important;
+    background-position:center center!important;
+  }
+  .vc-zone-copy{padding:15px;gap:7px}
+  .vc-zone-copy strong{font-size:.98rem;line-height:1.3}
+  .vc-zone-copy>span{font-size:.82rem;min-height:2.6em}
+  .vc-zone-copy em{font-size:.78rem}
+  .vc-explore,.vc-quick-tables{margin:28px 0}
+}
+@media (min-width: 1181px) {
+  .vc-zone-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .vc-zone-scene{width:100%;align-self:stretch;box-sizing:border-box;background-size:cover}
+}
