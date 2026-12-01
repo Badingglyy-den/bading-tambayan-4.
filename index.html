@@ -1701,12 +1701,24 @@ body .verse-map-panel .map-location:hover{
           </div>
           <div class="vc-cafe-scene vc-world-scene" role="group" aria-label="Explore the illustrated café world">
             <div class="vc-world-atmosphere" aria-hidden="true"><span class="vc-world-glow"></span><span class="vc-world-rain"></span><span class="vc-world-steam">〰</span><span class="vc-world-steam second">〰</span></div>
-            <button type="button" class="vc-world-hitbox vc-hit-counter" data-cafe-object="barista" aria-label="Explore the barista counter"></button>
+            <div class="vc-player" id="vcPlayer" role="img" aria-label="Your café visitor" style="--player-x:54%;--player-y:82%"><span class="vc-player-shadow"></span><span class="vc-player-body">🧍</span><span class="vc-player-name">YOU</span></div>
+            <div class="vc-world-hint" aria-live="polite" id="vcWorldHint">Tap a spot to walk there · Tap furniture to interact</div>
+            <button type="button" class="vc-world-hitbox vc-hit-counter" data-cafe-object="barista" aria-label="Walk to and explore the barista counter"></button>
             <button type="button" class="vc-world-hitbox vc-hit-library" data-cafe-object="books" aria-label="Explore the little library"></button>
             <button type="button" class="vc-world-hitbox vc-hit-window" data-cafe-object="window" aria-label="Look out the rainy city window"></button>
             <button type="button" class="vc-world-hitbox vc-hit-plants" data-cafe-object="plant" aria-label="Explore the plant corner"></button>
             <button type="button" class="vc-world-hitbox vc-hit-sofa" data-cafe-object="sofa" aria-label="Explore the sofa lounge"></button>
             <span class="vc-photo-credit">TAMBAYAN UNIVERSE · VIRTUAL CAFÉ</span>
+          </div>
+          <div class="vc-walk-controls" aria-label="Café movement controls">
+            <span><strong>Explore the café</strong><small>Tap the floor or use the arrows to move</small></span>
+            <div class="vc-walk-pad" role="group" aria-label="Move your character">
+              <button type="button" data-walk="up" aria-label="Move up">↑</button>
+              <button type="button" data-walk="left" aria-label="Move left">←</button>
+              <button type="button" data-walk="down" aria-label="Move down">↓</button>
+              <button type="button" data-walk="right" aria-label="Move right">→</button>
+            </div>
+            <button type="button" id="vcStandButton" class="vc-stand-button" hidden>Stand up</button>
           </div>
           
           <div class="vc-atmosphere-bar" aria-label="Café atmosphere controls">
