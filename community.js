@@ -227,11 +227,15 @@
     }
 
     #publicCommunity .community-join-box {
-      display:none !important;
+      display:none;
       border: 1px dashed var(--line, #ffffff35);
       border-radius: 14px;
       padding: 15px;
       margin-top: 12px;
+    }
+    /* Show the profile/join panel only when the UI explicitly opens it. */
+    #publicCommunity .community-join-box:not([hidden]) {
+      display:block !important;
     }
 
     #publicCommunity .community-picker {
