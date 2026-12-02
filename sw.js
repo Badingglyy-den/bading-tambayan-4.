@@ -115,14 +115,18 @@ self.addEventListener("notificationclick", event => {
     }
   }
 
-  // Room ID is authoritative and works even when a notification has no URL.
-  if (data.roomId) {
+  // A private-message destination is exclusive: never carry a room route
+  // into a DM notification, even if a stale/mixed payload contains both IDs.
+  if (data.conversationId) {
+    target.searchParams.delete("openRoom");
+    target.searchParams.set("openDm", String(data.conversationId));
+    if (data.messageId) target.searchParams.set("openMessage", String(data.messageId));
+  } else if (data.roomId) {
+    // Room notifications open only the selected chatroom.
+    target.searchParams.delete("openDm");
     target.searchParams.set("openRoom", String(data.roomId));
+    if (data.messageId) target.searchParams.set("openMessage", String(data.messageId));
   }
-  if (data.messageId) target.searchParams.set("openMessage", String(data.messageId));
-
-  // Private-message notifications open the exact conversation after account restore.
-  if (data.conversationId) target.searchParams.set("openDm", String(data.conversationId));
   if (data.notificationId) target.searchParams.set("openNotificationId", String(data.notificationId));
 
   const targetUrl = target.href;
