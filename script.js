@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 
 const defaultState = () => ({
   version: 42,
-  profile: { name: "Sis", avatar: "💜" },
+  profile: { name: "Sis", avatar: "💜", passTemplate: "milkyway" },
   xp: 0,
   stars: 20,
   gamesPlayed: 0,
@@ -509,6 +509,26 @@ function visit(id) {
   }
 }
 
+function applyMemberPassTemplate() {
+  const card = document.querySelector(".member-pass-card");
+  if (!card) return;
+  const allowed = ["milkyway", "nebula", "solar", "ocean"];
+  const legacy = { astral: "milkyway", garden: "nebula", royal: "solar", archive: "ocean" };
+  let selected = state.profile?.passTemplate || "milkyway";
+  if (legacy[selected]) {
+    selected = legacy[selected];
+    state.profile.passTemplate = selected;
+  }
+  if (!allowed.includes(selected)) selected = "milkyway";
+  card.classList.remove("member-pass-template--astral","member-pass-template--garden","member-pass-template--royal","member-pass-template--archive",...allowed.map(name => "member-pass-template--" + name));
+  card.classList.add("member-pass-template--" + selected);
+  document.querySelectorAll("[data-pass-template]").forEach(button => {
+    const active = button.dataset.passTemplate === selected;
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
 function render() {
   $("starCount").textContent = state.stars;
   $("shopStars").textContent = state.stars;
@@ -519,6 +539,10 @@ function render() {
   if (welcomeNameEl) welcomeNameEl.textContent = profileName;
   const heroName = $("profileHeroName"); if (heroName) heroName.textContent = profileName;
   const heroBio = $("profileHeroBio"); if (heroBio) heroBio.textContent = (state.profile.bio || "").trim() || "Your introduction will live here. Tell the tambayan a little about yourself.";
+  const favoriteWorld = $("profileHeroFavoriteWorld"); if (favoriteWorld) favoriteWorld.textContent = (state.profile.favoriteWorld || "").trim() || "Still exploring";
+  const interests = $("profileHeroInterests"); if (interests) interests.textContent = (state.profile.interests || "").trim() || "A little bit of everything";
+  const motto = $("profileHeroMotto"); if (motto) motto.textContent = (state.profile.motto || "").trim() || "Made of stardust and stories.";
+  applyMemberPassTemplate();
   const heroAvatar = $("profileHeroAvatar");
   if (heroAvatar) {
     heroAvatar.dataset.frame = (state.equippedItems || {}).frame || "";
@@ -561,6 +585,23 @@ function render() {
   const heroLevel = $("profileHeroLevel"); if (heroLevel) heroLevel.textContent = level();
   const heroStars = $("profileHeroStars"); if (heroStars) heroStars.textContent = state.stars;
   const heroBadges = $("profileHeroBadges"); if (heroBadges) heroBadges.textContent = state.badges.length;
+  const passportCount = $("profilePassportCount");
+  if (passportCount) passportCount.textContent = (state.visited || []).length;
+  const passportStamps = $("profilePassportStamps");
+  if (passportStamps) {
+    const worldNames = { arcade:["🎮","Arcade"], comfort:["☁️","Comfort"], lab:["🧪","Wonder Lab"], library:["📚","Library"], diary:["📖","Diary"], lounge:["🛋️","Lounge"], atlas:["🗺️","Enchanted Atlas"], frontier:["🌌","Cosmic Frontier"], null:["🕯️","The Null"], dopamine:["🎡","Dopamine District"] };
+    const stamps = (state.visited || []).slice(0, 12).map(id => {
+      const known = worldNames[id] || ["✦", String(id).replaceAll("_"," ")];
+      return '<span class="passport-stamp" title="' + escapeHTML(known[1]) + '"><b>' + known[0] + '</b><small>' + escapeHTML(known[1]) + '</small></span>';
+    });
+    passportStamps.innerHTML = stamps.length ? stamps.join("") : '<span class="passport-empty">Your first stamp is waiting. Explore a world to earn it ✦</span>';
+  }
+  const journalCount = $("profileJournalCount");
+  if (journalCount) journalCount.textContent = (state.journalEntries || []).length;
+  const discoveryCount = $("profileDiscoveryCount");
+  if (discoveryCount) discoveryCount.textContent = (state.discoveries || []).length;
+  const achievementCount = $("profileAchievementCount");
+  if (achievementCount) achievementCount.textContent = (state.achievements || []).length + (state.badges || []).length;
   const equipped = state.equippedItems || {};
   const titleItem = shopItems.find(item => item.id === equipped.title);
   const profileTitle = $("equippedProfileTitle");
@@ -889,8 +930,12 @@ let profileDraftPhoto = null;
 function openProfileEditor() {
   profileDraftAvatar = state.profile.avatar || "💜";
   profileDraftPhoto = state.profile.photo || "";
+  applyMemberPassTemplate();
   $("profileName").value = state.profile.name || "";
   $("profileBio").value = state.profile.bio || "";
+  $("profileFavoriteWorld").value = state.profile.favoriteWorld || "";
+  $("profileInterests").value = state.profile.interests || "";
+  $("profileMotto").value = state.profile.motto || "";
   updateAvatarSelection(profileDraftAvatar);
   const photoStatus = $("profilePhotoStatus");
   if (photoStatus) photoStatus.textContent = state.profile.photo ? "A profile photo is saved to your account." : "No profile photo uploaded yet.";
@@ -908,6 +953,9 @@ $("saveProfile").onclick = async () => {
   state.profile.avatar = profileDraftAvatar || state.profile.avatar || "💜";
   state.profile.photo = profileDraftPhoto !== null ? profileDraftPhoto : (state.profile.photo || "");
   state.profile.bio = $("profileBio").value.trim().slice(0, 180);
+  state.profile.favoriteWorld = $("profileFavoriteWorld").value.trim().slice(0, 40);
+  state.profile.interests = $("profileInterests").value.trim().slice(0, 70);
+  state.profile.motto = $("profileMotto").value.trim().slice(0, 80);
   save();
   try {
     if (typeof window.tambayanSyncPublicProfile === "function") {
@@ -1026,6 +1074,17 @@ document.addEventListener("change", event => {
   toast(item ? item.name + " equipped! ✨" : "Equipment updated.");
 });
 
+
+document.addEventListener("click", event => {
+  const choice = event.target.closest("[data-pass-template]");
+  if (!choice) return;
+  const template = choice.dataset.passTemplate;
+  if (!["milkyway", "nebula", "solar", "ocean"].includes(template)) return;
+  state.profile.passTemplate = template;
+  applyMemberPassTemplate();
+  save();
+  toast("Member Pass design updated! ✨");
+});
 
 // The old Daily Message button was retired. Daily encouragement now lives in Daily Dispatch.
 
