@@ -10,9 +10,11 @@
     const style = document.createElement("style");
     style.id = "ownerMembersStyles";
     style.textContent = `
-      #ownerMembersLaunch{position:fixed;right:14px;bottom:86px;z-index:9990;border:1px solid #bca3ed;background:linear-gradient(135deg,#30204f,#674b91);color:#fff;border-radius:999px;padding:11px 16px;font-weight:800;box-shadow:0 8px 28px #24153c55;display:none}
-      .app-nav #ownerMembersLaunch{position:static!important;inset:auto!important;z-index:auto!important;display:block!important;flex:0 0 auto;min-height:42px;margin:0 2px;padding:10px 13px;border:1px solid rgba(188,163,237,.55);border-radius:13px;background:linear-gradient(135deg,#30204f,#674b91);color:#fff;font-size:11px;font-weight:850;box-shadow:0 3px 12px #24153c55;white-space:nowrap}
-      @media(max-width:850px){.app-nav #ownerMembersLaunch{flex:0 0 42px;width:42px;min-width:42px;min-height:46px;margin:0;padding:8px 0;font-size:0;line-height:1;border-radius:13px}.app-nav #ownerMembersLaunch::before{content:"⚙️";font-size:19px;line-height:1}}
+      #ownerMembersLaunch{display:none;flex:0 0 40px;width:40px;height:40px;min-width:40px;min-height:40px;margin:0 2px;padding:0;border:1px solid rgba(188,163,237,.58);border-radius:13px;background:linear-gradient(135deg,#30204f,#674b91);color:#fff;font-size:19px;line-height:1;box-shadow:0 3px 12px #24153c55;cursor:pointer;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+      .top-actions #ownerMembersLaunch{display:inline-flex!important}
+      .top-actions #ownerMembersLaunch:hover{filter:brightness(1.14);border-color:#d7c4ff}
+      .top-actions #ownerMembersLaunch:focus-visible{outline:2px solid #e1c5ff;outline-offset:3px}
+      @media(max-width:600px){.top-actions #ownerMembersLaunch{flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;margin:0;padding:0;font-size:17px;border-radius:11px}}
       .owner-settings-modal{position:fixed;inset:0;z-index:10000;background:#100b1dcc;backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}
       .owner-settings-modal.open{display:flex}
       .owner-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -60,7 +62,8 @@
     const launch = document.createElement("button");
     launch.id = "ownerMembersLaunch";
     launch.type = "button";
-    launch.textContent = "⚙️ Owner Settings";
+    launch.textContent = "⚙️";
+    launch.title = "Owner Settings";
     launch.setAttribute("aria-label", "Open owner settings");
     launch.addEventListener("click", openOwnerSettings);
     document.body.appendChild(launch);
@@ -158,19 +161,24 @@
   }
 
   function mountOwnerLauncher(launch) {
-    const nav = document.querySelector(".app-nav");
-    if (nav) { nav.appendChild(launch); return; }
-    if (!window.__btOwnerNavObserver) {
-      window.__btOwnerNavObserver = new MutationObserver(() => {
-        const readyNav = document.querySelector(".app-nav");
+    const mount = () => {
+      const actions = document.querySelector(".topbar .top-actions");
+      if (!actions) return false;
+      const inbox = $("btDmLauncher");
+      if (inbox && inbox.parentElement === actions) inbox.insertAdjacentElement("afterend", launch);
+      else actions.appendChild(launch);
+      return true;
+    };
+    if (mount()) return;
+    if (!window.__btOwnerHeaderObserver) {
+      window.__btOwnerHeaderObserver = new MutationObserver(() => {
         const button = $("ownerMembersLaunch");
-        if (readyNav && button) {
-          readyNav.appendChild(button);
-          window.__btOwnerNavObserver.disconnect();
-          window.__btOwnerNavObserver = null;
+        if (button && mount()) {
+          window.__btOwnerHeaderObserver.disconnect();
+          window.__btOwnerHeaderObserver = null;
         }
       });
-      window.__btOwnerNavObserver.observe(document.body, { childList: true, subtree: true });
+      window.__btOwnerHeaderObserver.observe(document.body, { childList: true, subtree: true });
     }
   }
 
