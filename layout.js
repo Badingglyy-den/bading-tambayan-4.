@@ -433,15 +433,14 @@
     }
   }
 
-  // World 11 is an overlay destination, so add it as a direct nav action
-  // rather than trying to move the overlay into a section view.
-  const atlasButton = document.createElement("button");
-  atlasButton.type = "button";
-  atlasButton.textContent = "✨ The Enchanted Atlas";
-  atlasButton.dataset.openEnchantedAtlas = "";
-  atlasButton.setAttribute("aria-label", "Open World 11: The Enchanted Atlas");
-  atlasButton.title = "The Enchanted Atlas";
-  nav.appendChild(atlasButton);
+  // World 11 is a dedicated dream overlay, so keep it in More destinations.
+  const dreamscapeButton = document.createElement("button");
+  dreamscapeButton.type = "button";
+  dreamscapeButton.textContent = "☁️ The Dreamscape";
+  dreamscapeButton.dataset.openDreamscape = "";
+  dreamscapeButton.setAttribute("aria-label", "Open World 11: The Dreamscape");
+  dreamscapeButton.title = "The Dreamscape";
+  nav.appendChild(dreamscapeButton);
 
   // Keep the primary navigation calm. Secondary destinations live in a single
   // accessible More menu instead of stretching the dock across the screen.
@@ -474,9 +473,9 @@
     morePanel.appendChild(button);
   });
 
-  atlasButton.classList.add("app-nav-more-item");
-  atlasButton.setAttribute("role", "menuitem");
-  morePanel.appendChild(atlasButton);
+  dreamscapeButton.classList.add("app-nav-more-item");
+  dreamscapeButton.setAttribute("role", "menuitem");
+  morePanel.appendChild(dreamscapeButton);
   nav.append(moreButton, morePanel);
 
   function setMoreOpen(open) {

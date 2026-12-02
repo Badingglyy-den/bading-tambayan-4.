@@ -191,7 +191,7 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #r
 }
 
 
-/* FINAL CONTRAST OVERRIDES — dark immersive Atlas and map panels.
+/* FINAL CONTRAST OVERRIDES — dark immersive Dreamscape and map panels.
    The shared light-theme heading rules above must not turn these panels' text
    near-black. Keep their intentionally dark surfaces and restore pale text. */
 html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
@@ -219,26 +219,26 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
   -webkit-text-fill-color:#d7b2ff!important;
 }
 
-/* Atlas screens intentionally use midnight/violet environments even while
+/* Dreamscape screens intentionally use midnight/violet environments even while
    the surrounding site uses a light palette. */
 html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
- #enchantedAtlasOverlay{
+ #dreamscapeOverlay{
   color:#f7f2ff!important;
 }
 html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
- #enchantedAtlasOverlay :is(h1,h2,h3,h4,h5,h6,p,li,label,small,span,strong,b,em,i,summary,figcaption,blockquote,output){
+ #dreamscapeOverlay :is(h1,h2,h3,h4,h5,h6,p,li,label,small,span,strong,b,em,i,summary,figcaption,blockquote,output){
   color:#f4efff!important;
   -webkit-text-fill-color:#f4efff!important;
   opacity:1!important;
   text-shadow:none!important;
 }
 html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
- #enchantedAtlasOverlay :is(.atlas-kicker,.atlas-control-hint,.atlas-footnote,.atlas-muted,.atlas-realm-card small,.atlas-notice){
+ #dreamscapeOverlay :is(.dream-kicker,.dream-control-hint,.dream-footnote,.dream-muted,.dream-realm-card small,.dream-notice){
   color:#d9cde8!important;
   -webkit-text-fill-color:#d9cde8!important;
 }
 html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
- #enchantedAtlasOverlay :is(.atlas-primary,.atlas-interact){
+ #dreamscapeOverlay :is(.dream-primary,.dream-interact){
   color:#241735!important;
   -webkit-text-fill-color:#241735!important;
 }
@@ -314,22 +314,22 @@ html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
   -webkit-text-fill-color:#d9cde8!important;
 }
 
-/* Atlas controls: dark glass buttons use pale text; luminous/pastel action
+/* Dreamscape controls: dark glass buttons use pale text; luminous/pastel action
    buttons use dark ink. Realm tiles remain pale-text on their dark glass. */
 html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
- #enchantedAtlasOverlay button:not(.atlas-primary):not(.atlas-interact){
+ #dreamscapeOverlay button:not(.dream-primary):not(.dream-interact){
   color:#f8f1ff!important;
   -webkit-text-fill-color:#f8f1ff!important;
   opacity:1!important;
 }
 html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
- #enchantedAtlasOverlay :is(.atlas-primary,.atlas-interact){
+ #dreamscapeOverlay :is(.dream-primary,.dream-interact){
   color:#241735!important;
   -webkit-text-fill-color:#241735!important;
   opacity:1!important;
 }
 html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
- #enchantedAtlasOverlay button:disabled{
+ #dreamscapeOverlay button:disabled{
   opacity:.55!important;
 }
 
