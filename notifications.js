@@ -135,6 +135,27 @@
   }
   async function openNotification(row) {
     await markRead(row.id); render();
+
+    // Older notification rows may still contain the generic Online Tambayan
+    // URL. Resolve the destination from the message itself so old and new
+    // alerts both open the originating room or private conversation.
+    const dmTypes = ["dm_message", "dm_reaction"];
+    const roomTypes = ["chat_message", "chat_reaction"];
+    let destination = null;
+    const messageId = String(row.entity_id || "");
+
+    if (messageId && dmTypes.includes(row.type)) {
+      const { data, error } = await client.from("dm_messages")
+        .select("id,conversation_id").eq("id", messageId).maybeSingle();
+      if (error) console.warn("Could not resolve DM notification destination:", error);
+      if (data?.conversation_id) destination = { key: "openDm", id: data.conversation_id };
+    } else if (messageId && roomTypes.includes(row.type)) {
+      const { data, error } = await client.from("messages")
+        .select("id,room_id").eq("id", messageId).maybeSingle();
+      if (error) console.warn("Could not resolve chatroom notification destination:", error);
+      if (data?.room_id) destination = { key: "openRoom", id: data.room_id };
+    }
+
     let target;
     try { target = new URL(row.target_url || "./", location.href); }
     catch (_) { target = new URL("./", location.href); }
@@ -152,8 +173,16 @@
         mappedTarget.hash = target.hash;
         target = mappedTarget;
       } else {
-        target = appBase;
+        target = new URL(appBase.href);
       }
+    }
+
+    // Prefer a freshly resolved message destination over a stale target_url.
+    if (destination) {
+      target.search = "";
+      target.searchParams.set(destination.key, String(destination.id));
+      target.searchParams.set("openMessage", messageId);
+      target.hash = "community/online";
     }
     location.href = target.href;
   }
