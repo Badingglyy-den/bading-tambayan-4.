@@ -35,3 +35,19 @@
 .observatory-fiction-note{font-size:10px;line-height:1.55;color:var(--muted);margin:13px 0 0}
 @media(max-width:650px){.observatory{padding:18px}.observatory-mark{width:48px;height:48px;flex-basis:48px;font-size:24px;border-radius:16px}.observatory-layout{grid-template-columns:1fr}.observatory-sky{min-height:235px}.observatory-constellation-list{grid-template-columns:repeat(2,minmax(0,1fr))}.observatory-bottom{grid-template-columns:1fr}.observatory-constellation-detail{padding:15px}}
 @media(prefers-reduced-motion:reduce){.observatory-constellation-choice{transition:none}}
+
+
+/* Temporary discoveries surfaced by the Living Universe engine. */
+.observatory-anomaly{display:flex;align-items:center;gap:15px;margin:16px 0;padding:16px;border:1px solid #c7a8ff55;border-radius:17px;background:radial-gradient(ellipse at 0 50%,#b89bff22,transparent 55%),linear-gradient(120deg,#211b38,#17172a);color:#f4efff;box-shadow:inset 0 1px #ffffff0b}
+.observatory-anomaly[hidden]{display:none}
+.observatory-anomaly-mark{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#c6a8ff20;border:1px solid #d7c4ff55;color:#f5eaff;font-size:27px;animation:observatorySignalPulse 2.8s ease-in-out infinite}
+.observatory-anomaly-copy{min-width:0}
+.observatory-anomaly-kicker{margin:0 0 5px;color:#d4baff;font-size:9px;font-weight:800;letter-spacing:1.4px}
+.observatory-anomaly-copy h3{margin:0 0 5px;color:#fff;font-size:16px}
+.observatory-anomaly-copy>p:not(.observatory-anomaly-kicker){margin:0;color:#d8d0e9;font-size:11px;line-height:1.55}
+.observatory-anomaly-action{margin-top:10px;padding:9px 13px;border:1px solid #c5a8ff77;border-radius:11px;background:#9c7bd733;color:#fff;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.observatory-anomaly-action:disabled{opacity:.65;cursor:wait}
+.observatory-anomaly-status{margin-top:8px!important;color:#e8d8ff!important;font-weight:700}
+@keyframes observatorySignalPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #c7a8ff00}50%{transform:scale(1.04);box-shadow:0 0 0 7px #c7a8ff0c}}
+@media(max-width:560px){.observatory-anomaly{align-items:flex-start;padding:13px}.observatory-anomaly-mark{flex-basis:40px;width:40px;height:40px;font-size:23px}}
+@media(prefers-reduced-motion:reduce){.observatory-anomaly-mark{animation:none}}

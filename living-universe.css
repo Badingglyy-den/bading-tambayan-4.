@@ -1,0 +1,53 @@
+.living-universe-hub{position:relative;overflow:hidden;margin:24px 0;padding:clamp(18px,3vw,28px);border:1px solid rgba(177,145,225,.3);border-radius:24px;background:radial-gradient(ellipse at 85% 0%,rgba(145,103,215,.2),transparent 42%),linear-gradient(145deg,#211735,#151020);color:#f7f0ff;box-shadow:0 14px 38px rgba(20,10,38,.16)}
+.living-universe-hub:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(circle at 12% 25%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 78% 18%,#d8bdff 0 1px,transparent 1.5px),radial-gradient(circle at 55% 82%,#fff 0 1px,transparent 1.5px);background-size:130px 110px,170px 150px,190px 160px}
+.living-universe-head,.living-universe-events{position:relative;z-index:1}
+.living-universe-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.living-universe-kicker{margin:0 0 6px;color:#cdb5f4;font-size:.72rem;font-weight:900;letter-spacing:.14em}
+.living-universe-head h2{margin:0;color:#fff;font-size:clamp(1.35rem,3vw,1.9rem)}
+.living-universe-intro{max-width:620px;margin:8px 0 0;color:#d8cce8;line-height:1.55}
+.living-universe-mark{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border:1px solid rgba(215,190,255,.35);border-radius:18px;background:rgba(170,130,235,.14);font-size:27px}
+.living-universe-meta{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 15px}
+.living-universe-meta span{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(205,180,245,.18);border-radius:999px;background:rgba(255,255,255,.055);color:#e8dcfa;font-size:.78rem;font-weight:800}
+#livingUniverseConnection[data-state="ready"]{color:#9be5bd}
+#livingUniverseConnection[data-state="error"]{color:#ffb2b2}
+.living-universe-events{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+.living-universe-event{min-width:0;padding:15px;border:1px solid rgba(208,184,245,.2);border-radius:17px;background:rgba(255,255,255,.055)}
+.living-universe-event.is-active{border-color:rgba(173,140,255,.52);background:linear-gradient(145deg,rgba(142,105,207,.2),rgba(255,255,255,.045))}
+.living-universe-event-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.living-universe-event-tag{color:#d9c4ff;font-size:.68rem;font-weight:900;letter-spacing:.1em}
+.living-universe-event-world{color:#c7b8d9;font-size:.72rem;text-transform:capitalize}
+.living-universe-event h3{margin:10px 0 6px;color:#fff;font-size:1.08rem}
+.living-universe-event-summary{margin:0;color:#dfd4ed;line-height:1.5;font-size:.91rem}
+.living-universe-event-time{display:block;margin-top:11px;color:#c9b9df}
+.living-universe-event-progress{margin-top:12px;padding-top:10px;border-top:1px solid rgba(220,200,255,.16);color:#bcebd0;font-size:.8rem;font-weight:800}
+.living-universe-empty{grid-column:1/-1;display:grid;justify-items:center;gap:6px;padding:22px 16px;border:1px dashed rgba(205,180,245,.26);border-radius:17px;background:rgba(255,255,255,.035);text-align:center;color:#ded2ed}
+.living-universe-empty p{max-width:520px;margin:0;color:#c6b8d8;line-height:1.5}
+.living-universe-empty-icon{color:#d7baff;font-size:2rem}
+@media(max-width:520px){.living-universe-hub{padding:16px;border-radius:19px}.living-universe-head{gap:10px}.living-universe-mark{flex-basis:44px;width:44px;height:44px;border-radius:14px;font-size:23px}.living-universe-meta span{font-size:.72rem}.living-universe-events{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.living-universe-hub *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Secret Realm: a small homepage portal that opens into a temporary world. */
+.living-universe-hub[hidden]{display:none!important}
+.living-universe-hub.is-open{position:fixed;inset:14px;z-index:1200;display:block!important;max-width:1100px;width:auto;margin:0 auto;max-height:calc(100dvh - 28px);overflow:auto;border-radius:26px;box-shadow:0 24px 100px rgba(4,2,12,.72);overscroll-behavior:contain}
+.living-universe-hub.is-open .living-universe-head{padding-right:38px}
+.living-universe-close{position:absolute;z-index:3;top:15px;right:15px;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(225,205,255,.25);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer}
+.secret-realm-bubble{position:fixed;z-index:1100;right:18px;bottom:22px;display:flex;align-items:center;gap:10px;max-width:min(310px,calc(100vw - 28px));padding:10px 15px 10px 10px;border:1px solid rgba(218,190,255,.5);border-radius:999px;background:linear-gradient(125deg,#30204a,#171225);color:#fff;text-align:left;box-shadow:0 10px 34px rgba(12,5,25,.42),inset 0 1px rgba(255,255,255,.12);cursor:pointer;animation:secretRealmFloat 4.5s ease-in-out infinite;transition:left 1.15s ease,right 1.15s ease,top 1.15s ease,bottom 1.15s ease,transform .65s ease}
+.secret-realm-bubble-orb{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:1px solid #e2caff8a;background:radial-gradient(circle at 35% 30%,#e6d4ff,#9873cf 42%,#44305e 76%);box-shadow:0 0 20px #bd9aff70;color:#fff;font-size:23px}
+.secret-realm-bubble-copy{display:grid;gap:2px;min-width:0}
+.secret-realm-bubble-copy strong{font-size:12px;letter-spacing:.03em}
+.secret-realm-bubble-copy small{overflow:hidden;color:#d9c9ee;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.secret-realm-bubble-spark{margin-left:auto;color:#e8d8ff;font-size:15px}
+.secret-realm-bubble.has-live-event{border-color:#f0d59b;box-shadow:0 0 0 3px #f0d59b1c,0 10px 34px rgba(12,5,25,.42)}
+.secret-realm-bubble.has-live-event .secret-realm-bubble-orb{background:radial-gradient(circle at 35% 30%,#fff0c9,#d5a94f 45%,#76502c 80%);border-color:#ffe4a8}
+.secret-realm-open{overflow:hidden}
+.secret-realm-quiet{min-height:190px;align-content:center}
+@keyframes secretRealmFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(max-width:600px){
+ .secret-realm-bubble{right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);padding:8px 12px 8px 8px}
+ .secret-realm-bubble-orb{flex-basis:38px;width:38px;height:38px}
+ .living-universe-hub.is-open{inset:7px;max-height:calc(100dvh - 14px);padding:18px 15px;border-radius:20px}
+ .living-universe-hub.is-open .living-universe-head{padding-right:30px}
+ .living-universe-close{top:10px;right:10px}
+}
+@media(prefers-reduced-motion:reduce){.secret-realm-bubble{animation:none}}
