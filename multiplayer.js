@@ -1711,16 +1711,27 @@ let pushSubscriptionActive = false;
   let backgroundNotificationCount = 0;
 let notificationQueue = Promise.resolve();
 
+async function refreshAllChatheadUnreadCounts() {
+  if (!client || !currentUser) return;
+  try {
+    await Promise.all([refreshUnreadCounts(), loadDmConversations()]);
+    renderRoomList();
+    renderDmHeads();
+    if (!$("btDmPanel")?.hidden) renderDmDirectory();
+  } catch (error) {
+    console.warn("Could not refresh chathead unread counts:", error);
+  }
+}
+
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     backgroundNotificationCount = 0;
     backgroundNotificationCounts.clear();
-
-    if (client && currentUser) {
-      refreshUnreadCounts().then(() => renderRoomList());
-    }
+    refreshAllChatheadUnreadCounts();
   }
 });
+window.addEventListener("focus", refreshAllChatheadUnreadCounts);
+window.addEventListener("pageshow", refreshAllChatheadUnreadCounts);
 
   // Keep the last active room per anonymous Supabase account on this device.
   const ACTIVE_ROOM_KEY = () => "tambayan_active_room_" + (currentUser?.id || "guest");
@@ -2213,6 +2224,7 @@ if (accountEmailDisplay) {
       joinedRooms = [];
       syncBackgroundRoomListeners();
       renderRoomList();
+      if (typeof renderDmHeads === "function") renderDmHeads();
       if (typeof renderDmDirectory === "function") await renderDmDirectory();
       return;
     }
@@ -5396,7 +5408,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         }
         if (msg.conversation_id === dmActiveConversation) {
           appendDmMessage(msg);
-          markDmRead(msg.conversation_id);
+          await markDmRead(msg.conversation_id);
         } else if (msg.sender_id !== currentUser.id) {
           const peer = dmConversations.get(msg.conversation_id);
           if (peer) {
@@ -5409,7 +5421,14 @@ $("onlinePhotoInput").addEventListener("change", async event => {
           renderDmHeads();
           showDmBrowserNotification(msg);
         }
-        loadDmConversations();
+        loadDmConversations().catch(error => console.warn("Could not refresh private chatheads:", error));
+      })
+      // Refresh when this user's read timestamp changes on another device.
+      .on("postgres_changes", {
+        event:"UPDATE", schema:"public", table:"dm_participants",
+        filter:"user_id=eq." + currentUser.id
+      }, () => {
+        loadDmConversations().catch(error => console.warn("Could not refresh read DM counts:", error));
       })
       .on("postgres_changes", {event:"INSERT",schema:"public",table:"dm_message_reactions"}, payload => {
         const reaction = payload.new;
@@ -5699,7 +5718,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       for(const message of [...(messagesResult.data||[])].reverse()) await appendDmMessage(message);
       if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
       $("btDmMessages").scrollTop=$("btDmMessages").scrollHeight;
-      markDmRead(conversationId);
+      await markDmRead(conversationId);
       dmUnreadConversations.delete(conversationId);
       dmUnreadCounts.delete(conversationId);
       dmHeads.delete(conversationId);
@@ -5890,14 +5909,16 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     } finally { button.disabled=false; input.focus(); }
   }
 
-  function markDmRead(conversationId) {
+  async function markDmRead(conversationId) {
     try { localStorage.setItem(dmReadKey(conversationId),new Date().toISOString()); } catch(_){}
     dmUnreadConversations.delete(conversationId);
     dmUnreadCounts.delete(conversationId);
-    if (client) client.rpc("mark_dm_read", {p_conversation_id:conversationId})
-      .then(({error}) => { if(error) console.warn("Could not sync DM read state:",error); });
     renderDmHeads();
     renderDmDirectory();
+    if (client) {
+      const { error } = await client.rpc("mark_dm_read", {p_conversation_id:conversationId});
+      if (error) console.warn("Could not sync DM read state:", error);
+    }
   }
 
   function minimizeDmWindow() {
