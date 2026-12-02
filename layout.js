@@ -359,6 +359,45 @@
       .app-nav-more-panel { scroll-behavior:auto; }
     }
   `;
+
+  style.textContent += `
+    .home-discovery-drawer {
+      margin:18px 0 24px; border:1px solid var(--line,rgba(255,255,255,.14));
+      border-radius:17px; background:rgba(255,255,255,.025); overflow:hidden;
+    }
+    .home-discovery-drawer > summary {
+      display:flex; align-items:center; gap:12px; min-height:68px;
+      padding:13px 16px; cursor:pointer; list-style:none;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .home-discovery-drawer > summary::-webkit-details-marker { display:none; }
+    .home-discovery-drawer-icon {
+      display:grid; place-items:center; flex:0 0 38px; height:38px;
+      border-radius:12px; background:rgba(167,124,232,.13);
+      color:var(--accent,#c6a5ff); font-size:22px;
+    }
+    .home-discovery-drawer > summary > span:nth-child(2) {
+      display:grid; gap:4px; min-width:0; flex:1;
+    }
+    .home-discovery-drawer summary strong { color:var(--text,#fff); font-size:13px; }
+    .home-discovery-drawer summary small { color:var(--muted,#b9aecb); font-size:11px; line-height:1.45; }
+    .home-discovery-drawer-chevron {
+      color:var(--accent,#c6a5ff); font-size:20px;
+      transition:transform .2s ease;
+    }
+    .home-discovery-drawer[open] .home-discovery-drawer-chevron { transform:rotate(180deg); }
+    .home-discovery-drawer-content { padding:0 12px 12px; }
+    .home-discovery-drawer-content > :first-child { margin-top:4px; }
+    @media(max-width:600px) {
+      .home-discovery-drawer { margin:14px 0 20px; }
+      .home-discovery-drawer > summary { min-height:62px; padding:11px 12px; }
+      .home-discovery-drawer summary small { font-size:10px; }
+      .home-discovery-drawer-content { padding:0 8px 8px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .home-discovery-drawer-chevron { transition:none; }
+    }
+  `;
   document.head.appendChild(style);
 
   const views = {};
@@ -395,6 +434,33 @@
       if (node) view.appendChild(node);
     }
   });
+
+  // Keep the homepage focused on the daily experience. Seasonal reference
+  // panels remain available, but are grouped behind one calm disclosure.
+  const homeView = views.home;
+  if (homeView && !homeView.querySelector(".home-discovery-drawer")) {
+    const secondaryIds = ["seasonal-calendar", "observatory", "mystery-mailbox"];
+    const secondarySections = secondaryIds
+      .map(id => homeView.querySelector("#" + id))
+      .filter(Boolean);
+    if (secondarySections.length) {
+      const drawer = document.createElement("details");
+      drawer.className = "home-discovery-drawer";
+      drawer.innerHTML = `
+        <summary>
+          <span class="home-discovery-drawer-icon" aria-hidden="true">✧</span>
+          <span><strong>More to discover</strong><small>Seasonal changes, the Observatory, and letters from the universe</small></span>
+          <span class="home-discovery-drawer-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="home-discovery-drawer-content"></div>
+      `;
+      const hub = homeView.querySelector("#livingUniverseHub");
+      const first = secondarySections[0];
+      (hub || first).insertAdjacentElement(hub ? "afterend" : "beforebegin", drawer);
+      const content = drawer.querySelector(".home-discovery-drawer-content");
+      secondarySections.forEach(section => content.appendChild(section));
+    }
+  }
 
   // World 11 is an overlay destination, so add it as a direct nav action
   // rather than trying to move the overlay into a section view.
