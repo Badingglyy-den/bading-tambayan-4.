@@ -1,0 +1,15 @@
+-- One-time, recipient-scoped capabilities for replying from Android Chrome notifications.
+-- Tokens are random, short-lived, single-use, and never readable by client roles.
+create table if not exists public.notification_reply_tokens (
+  token_hash text primary key,
+  recipient_id uuid not null references auth.users(id) on delete cascade,
+  target_type text not null check (target_type in ('room', 'dm')),
+  target_id text not null,
+  expires_at timestamptz not null,
+  used_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists notification_reply_tokens_expiry_idx
+  on public.notification_reply_tokens(expires_at);
+alter table public.notification_reply_tokens enable row level security;
+revoke all on public.notification_reply_tokens from anon, authenticated;
