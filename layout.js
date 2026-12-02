@@ -313,6 +313,64 @@
 
   `;
 
+
+  style.textContent += `
+    .app-nav { position: relative; overflow: visible; }
+    .app-nav .app-nav-primary { min-width: 92px; }
+    .app-nav-more-toggle { border-color: rgba(198,165,255,.28); background: rgba(167,124,232,.12); color: var(--text,#fff); }
+    .app-nav-more-toggle[aria-expanded="true"] { border-color: var(--accent,#c6a5ff); color: var(--accent,#c6a5ff); }
+    .app-nav-more-panel[hidden] { display:none !important; }
+    .app-nav-more-panel {
+      position:absolute; z-index:120; top:calc(100% + 9px); right:12px;
+      display:grid; grid-template-columns:repeat(2,minmax(150px,1fr)); gap:6px;
+      width:min(430px,calc(100vw - 24px)); max-height:min(65vh,560px);
+      overflow:auto; padding:10px; border:1px solid rgba(198,165,255,.25);
+      border-radius:17px; background:rgba(24,17,41,.98);
+      box-shadow:0 18px 48px rgba(0,0,0,.36); backdrop-filter:blur(18px);
+    }
+    .app-nav .app-nav-more-item {
+      display:flex; align-items:center; justify-content:flex-start;
+      width:100%; min-width:0; min-height:43px; padding:10px 12px;
+      border:1px solid rgba(255,255,255,.07); border-radius:11px;
+      background:rgba(255,255,255,.045); color:var(--text,#fff);
+      text-align:left; white-space:normal;
+    }
+    .app-nav .app-nav-more-item.active { border-color:var(--accent,#c6a5ff); }
+    @media(max-width:850px) {
+      .app-nav { justify-content:space-between !important; flex-wrap:nowrap !important; gap:4px !important; overflow:visible !important; }
+      .app-nav .app-nav-primary, .app-nav .app-nav-more-toggle {
+        flex:1 1 0; min-width:0; min-height:46px; padding:8px 5px; font-size:10px; text-align:center;
+        white-space:nowrap; line-height:1.15;
+      }
+      .app-nav .app-nav-primary[data-go="space"] {
+        padding-inline:2px; font-size:9px; letter-spacing:-.25px;
+      }
+      .app-nav-more-panel { top:auto; bottom:calc(100% + 10px); right:8px; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(390px,calc(100vw - 16px)); }
+    }
+    @media(max-width:370px) {
+      .app-nav .app-nav-primary, .app-nav .app-nav-more-toggle { font-size:9px; }
+      .app-nav .app-nav-primary[data-go="space"] { font-size:8px; letter-spacing:-.3px; }
+      .app-nav-more-panel { grid-template-columns:1fr; }
+    }
+    .home-discovery-drawer { margin:18px 0 24px; border:1px solid var(--line,rgba(255,255,255,.14)); border-radius:17px; background:rgba(255,255,255,.025); overflow:hidden; }
+    .home-discovery-drawer > summary { display:flex; align-items:center; gap:12px; min-height:68px; padding:13px 16px; cursor:pointer; list-style:none; -webkit-tap-highlight-color:transparent; }
+    .home-discovery-drawer > summary::-webkit-details-marker { display:none; }
+    .home-discovery-drawer-icon { display:grid; place-items:center; flex:0 0 38px; height:38px; border-radius:12px; background:rgba(167,124,232,.13); color:var(--accent,#c6a5ff); font-size:22px; }
+    .home-discovery-drawer > summary > span:nth-child(2) { display:grid; gap:4px; min-width:0; flex:1; }
+    .home-discovery-drawer summary strong { color:var(--text,#fff); font-size:13px; }
+    .home-discovery-drawer summary small { color:var(--muted,#b9aecb); font-size:11px; line-height:1.45; }
+    .home-discovery-drawer-chevron { color:var(--accent,#c6a5ff); font-size:20px; transition:transform .2s ease; }
+    .home-discovery-drawer[open] .home-discovery-drawer-chevron { transform:rotate(180deg); }
+    .home-discovery-drawer-content { padding:0 12px 12px; }
+    .home-discovery-drawer-content > :first-child { margin-top:4px; }
+    @media(max-width:600px) {
+      .home-discovery-drawer { margin:14px 0 20px; }
+      .home-discovery-drawer > summary { min-height:62px; padding:11px 12px; }
+      .home-discovery-drawer summary small { font-size:10px; }
+      .home-discovery-drawer-content { padding:0 8px 8px; }
+    }
+    @media(prefers-reduced-motion:reduce) { .home-discovery-drawer-chevron { transition:none; } }
+  `;
   document.head.appendChild(style);
 
   const views = {};
@@ -350,6 +408,31 @@
     }
   });
 
+  // Keep the homepage focused on the daily experience. Seasonal reference
+  // panels remain available, but are grouped behind one calm disclosure.
+  const homeView = views.home;
+  if (homeView && !homeView.querySelector(".home-discovery-drawer")) {
+    const secondaryIds = ["seasonal-calendar", "observatory", "mystery-mailbox"];
+    const secondarySections = secondaryIds.map(id => homeView.querySelector("#" + id)).filter(Boolean);
+    if (secondarySections.length) {
+      const drawer = document.createElement("details");
+      drawer.className = "home-discovery-drawer";
+      drawer.innerHTML = `
+        <summary>
+          <span class="home-discovery-drawer-icon" aria-hidden="true">✧</span>
+          <span><strong>More to discover</strong><small>Seasonal changes, the Observatory, and letters from the universe</small></span>
+          <span class="home-discovery-drawer-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="home-discovery-drawer-content"></div>
+      `;
+      const hub = homeView.querySelector("#livingUniverseHub");
+      const first = secondarySections[0];
+      (hub || first).insertAdjacentElement(hub ? "afterend" : "beforebegin", drawer);
+      const content = drawer.querySelector(".home-discovery-drawer-content");
+      secondarySections.forEach(section => content.appendChild(section));
+    }
+  }
+
   // World 11 is an overlay destination, so add it as a direct nav action
   // rather than trying to move the overlay into a section view.
   const atlasButton = document.createElement("button");
@@ -359,6 +442,61 @@
   atlasButton.setAttribute("aria-label", "Open World 11: The Enchanted Atlas");
   atlasButton.title = "The Enchanted Atlas";
   nav.appendChild(atlasButton);
+
+  // Keep the primary navigation calm. Secondary destinations live in a single
+  // accessible More menu instead of stretching the dock across the screen.
+  const primaryNav = new Set(["home", "map", "arcade", "community", "space"]);
+  const morePanel = document.createElement("div");
+  morePanel.className = "app-nav-more-panel";
+  morePanel.id = "appNavMorePanel";
+  morePanel.hidden = true;
+  morePanel.setAttribute("role", "group");
+  morePanel.setAttribute("aria-label", "More destinations");
+
+  const moreButton = document.createElement("button");
+  moreButton.type = "button";
+  moreButton.className = "app-nav-more-toggle";
+  moreButton.textContent = "☰ More";
+  moreButton.setAttribute("aria-controls", morePanel.id);
+  moreButton.setAttribute("aria-expanded", "false");
+  moreButton.setAttribute("aria-haspopup", "true");
+
+  nav.querySelectorAll("button[data-go]").forEach(button => {
+    const id = button.dataset.go;
+    if (primaryNav.has(id)) {
+      const labels = { home: "⌂ Home", map: "✧ Map", arcade: "🎮 Play", community: "♡ Lounge", space: "My Space" };
+      button.textContent = labels[id] || button.textContent;
+      button.classList.add("app-nav-primary");
+      return;
+    }
+    button.classList.add("app-nav-more-item");
+    button.setAttribute("role", "menuitem");
+    morePanel.appendChild(button);
+  });
+
+  atlasButton.classList.add("app-nav-more-item");
+  atlasButton.setAttribute("role", "menuitem");
+  morePanel.appendChild(atlasButton);
+  nav.append(moreButton, morePanel);
+
+  function setMoreOpen(open) {
+    morePanel.hidden = !open;
+    moreButton.setAttribute("aria-expanded", String(open));
+    moreButton.classList.toggle("active", open);
+  }
+  moreButton.addEventListener("click", () => setMoreOpen(morePanel.hidden));
+  document.addEventListener("click", event => {
+    if (!nav.contains(event.target)) setMoreOpen(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !morePanel.hidden) {
+      setMoreOpen(false);
+      moreButton.focus();
+    }
+  });
+  morePanel.addEventListener("click", event => {
+    if (event.target.closest("button")) setMoreOpen(false);
+  });
 
   header.insertAdjacentElement("afterend", nav);
 
