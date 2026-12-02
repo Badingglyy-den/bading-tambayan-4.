@@ -80,7 +80,7 @@
       .sort(() => Math.random() - 0.5);
     for (const index of order) {
       const spot = spots[index];
-      for (const side of ["left", "right", "top", "bottom"]) realmBubble.style[side] = "";
+      for (const side of ["left", "right", "top", "bottom"]) realmBubble.style[side] = "auto";
       Object.entries(spot).forEach(([key, value]) => {
         realmBubble.style[key] = typeof value === "number" ? value + "px" : value;
       });
