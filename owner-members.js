@@ -214,19 +214,25 @@
   }
   function closeDirectory() { $("ownerMembersModal")?.classList.remove("open"); }
 
+  let ownerInitStarted = false;
   function init() {
-    const email = (window.tambayanSupabaseClient?.auth ? "" : "");
     const client = window.tambayanSupabaseClient;
-    if (!client) return;
+    if (!client?.auth) {
+      setTimeout(init, 500);
+      return;
+    }
+    if (ownerInitStarted) return;
+    ownerInitStarted = true;
     client.auth.getUser().then(({ data }) => {
       if ((data.user?.email || "").toLowerCase() === OWNER) {
         ensureUI();
-        $("ownerMembersLaunch").style.display = "block";
+        const launch = $("ownerMembersLaunch");
+        if (launch) launch.style.display = "inline-flex";
       }
-    }).catch(() => {});
+    }).catch(() => { ownerInitStarted = false; });
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(init, 700));
-  else setTimeout(init, 700);
-  window.addEventListener("load", () => setTimeout(init, 1000));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(init, 250));
+  else setTimeout(init, 250);
+  window.addEventListener("load", () => setTimeout(init, 500));
 })();
