@@ -12,6 +12,7 @@
   const status = document.getElementById("observatoryAnomalyStatus");
   let currentEvent = null;
   let busy = false;
+  let feedback = "";
 
   function render() {
     const engine = window.BTLivingUniverse;
@@ -39,12 +40,14 @@
     action.hidden = false;
     action.disabled = busy;
     action.textContent = busy ? "Recording discovery…" : "Investigate the extra star";
-    status.hidden = true;
+    status.textContent = feedback;
+    status.hidden = !feedback;
   }
 
   action?.addEventListener("click", async () => {
     if (busy || !currentEvent || !window.BTLivingUniverse) return;
     busy = true;
+    feedback = "";
     render();
     try {
       await window.BTLivingUniverse.recordDiscovery(
@@ -52,25 +55,14 @@
         EVENT_KEY,
         { source: "observatory", interaction: "missing-star-signal" }
       );
-      status.textContent = "✦ Discovery recorded — you found the star that didn't belong.";
-      status.hidden = false;
+      feedback = "✦ Discovery recorded — you found the star that did not belong.";
     } catch (error) {
-      status.textContent = error?.message || "The signal could not be recorded. Please try again.";
-      status.hidden = false;
+      feedback = error?.message || "The signal could not be recorded. Please try again.";
     } finally {
       busy = false;
       render();
-      if (status && !status.hidden && !engineHasDiscovery()) {
-        status.hidden = false;
-      }
     }
   });
-
-  function engineHasDiscovery() {
-    return !!currentEvent && window.BTLivingUniverse?.getDiscoveries().some(item =>
-      item.event_id === currentEvent.id && item.discovery_key === EVENT_KEY
-    );
-  }
 
   window.addEventListener("bt:living-universe-updated", render);
   window.addEventListener("bt:living-universe-discovery", render);
