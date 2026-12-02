@@ -587,3 +587,22 @@
 @keyframes dreamPageDrift{from{translate:0 0;rotate:-5deg}to{translate:8px -9px;rotate:8deg}}
 @keyframes dreamTideRoll{from{translate:0 4px}to{translate:-10px -7px}}
 @media(prefers-reduced-motion:reduce){#dreamscapeOverlay .dream-living-environment *,#dreamscapeOverlay .dream-living-environment{animation:none!important;transition:none!important}}
+
+/* Fourth secret destination: the Dreamkeeper's Observatory */
+#dreamscapeOverlay .dream-observatory{position:relative;display:grid;grid-template-columns:minmax(120px,.7fr) minmax(0,2fr);gap:clamp(16px,3vw,30px);align-items:center;margin:22px 0;padding:clamp(18px,3vw,30px);overflow:hidden;border:1px solid rgba(224,202,255,.35);border-radius:26px;background:radial-gradient(ellipse at 18% 20%,rgba(167,133,255,.28),transparent 45%),linear-gradient(135deg,#211b3d,#11172d 72%);box-shadow:0 20px 48px rgba(0,0,0,.28)}
+#dreamscapeOverlay .dream-observatory-art{position:relative;display:grid;place-items:center;min-height:170px;border:1px solid rgba(231,213,255,.25);border-radius:22px;background:radial-gradient(circle,rgba(255,230,178,.2),transparent 58%),linear-gradient(160deg,#39305c,#151a36)}
+#dreamscapeOverlay .dream-observatory-art span{font-size:76px;color:#f8e8b8;text-shadow:0 0 26px #d8b8ff;animation:dreamObservatoryGlow 4s ease-in-out infinite alternate}
+#dreamscapeOverlay .dream-observatory-art i{position:absolute;top:15%;right:18%;font-size:28px;color:#fff0bd;font-style:normal}
+#dreamscapeOverlay .dream-observatory-art b{position:absolute;bottom:18%;left:18%;color:#d9c2ff;font-size:22px}
+#dreamscapeOverlay .dream-observatory-copy{position:relative;z-index:1}
+#dreamscapeOverlay .dream-observatory-copy h3{margin:4px 0 8px;color:#fff;font:700 clamp(23px,3vw,32px) Georgia,serif}
+#dreamscapeOverlay .dream-observatory-copy p{color:#d8cde9;line-height:1.65}
+#dreamscapeOverlay .dream-observatory-copy h4{margin:18px 0 6px;color:#f4e8ff}
+#dreamscapeOverlay .dreamkeeper-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+#dreamscapeOverlay .dreamkeeper-options button{min-height:54px;padding:11px;border:1px solid #cdbaff55;border-radius:13px;background:#ffffff0c;color:#fff;font-weight:700;cursor:pointer}
+#dreamscapeOverlay .dreamkeeper-options button:hover,#dreamscapeOverlay .dreamkeeper-options button:focus-visible{border-color:#f3dba1;background:#f3dba11c;outline:2px solid transparent}
+#dreamscapeOverlay .dreamkeeper-feedback{min-height:22px;margin:12px 0 0;color:#e5d5ff;font-size:13px}
+#dreamscapeOverlay .dreamkeeper-result{padding:14px;border:1px solid #e7d29b66;border-radius:14px;background:#e7d29b12;color:#fff0c9}
+@keyframes dreamObservatoryGlow{from{transform:scale(.96);filter:drop-shadow(0 0 8px #c8aaff66)}to{transform:scale(1.04);filter:drop-shadow(0 0 22px #f4dcaacc)}}
+@media(max-width:620px){#dreamscapeOverlay .dream-observatory{grid-template-columns:1fr}#dreamscapeOverlay .dream-observatory-art{min-height:115px}#dreamscapeOverlay .dream-observatory-art span{font-size:58px}#dreamscapeOverlay .dreamkeeper-options{grid-template-columns:1fr}#dreamscapeOverlay .dreamkeeper-options button{min-height:48px}}
+@media(prefers-reduced-motion:reduce){#dreamscapeOverlay .dream-observatory-art span{animation:none}}
