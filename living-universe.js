@@ -1,9 +1,10 @@
 (() => {
   "use strict";
 
-  const ROOT_ID = "livingUniverseHub";
   const state = { client: null, user: null, events: [], discoveries: [], channel: null, ready: false };
   const $ = id => document.getElementById(id);
+  let realmBubble = null;
+  let realmIsOpen = false;
 
   function setStatus(message, mode) {
     const node = $("livingUniverseConnection");
@@ -25,34 +26,96 @@
     return node;
   }
 
+  function getEventBuckets() {
+    const now = Date.now();
+    return {
+      active: state.events.filter(event =>
+        event.status === "active" &&
+        new Date(event.starts_at).getTime() <= now &&
+        new Date(event.ends_at).getTime() > now
+      ),
+      upcoming: state.events.filter(event =>
+        event.status === "scheduled" &&
+        new Date(event.starts_at).getTime() > now
+      )
+    };
+  }
+
+  function ensureRealmBubble() {
+    if (realmBubble || !document.body) return;
+    realmBubble = make("button", "secret-realm-bubble");
+    realmBubble.type = "button";
+    realmBubble.setAttribute("aria-controls", "livingUniverseHub");
+    realmBubble.setAttribute("aria-expanded", "false");
+    realmBubble.innerHTML = '<span class="secret-realm-bubble-orb" aria-hidden="true">✧</span><span class="secret-realm-bubble-copy"><strong>Secret Realm</strong><small id="secretRealmBubbleMessage">A little surprise may be waiting</small></span><span class="secret-realm-bubble-spark" aria-hidden="true">✦</span>';
+    realmBubble.addEventListener("click", openRealm);
+    document.body.appendChild(realmBubble);
+  }
+
+  function openRealm() {
+    const hub = $("livingUniverseHub");
+    if (!hub) return;
+    realmIsOpen = true;
+    hub.hidden = false;
+    hub.classList.add("is-open");
+    realmBubble?.setAttribute("aria-expanded", "true");
+    document.body.classList.add("secret-realm-open");
+    $("livingUniverseClose")?.focus({ preventScroll: true });
+  }
+
+  function closeRealm() {
+    const hub = $("livingUniverseHub");
+    if (!hub) return;
+    realmIsOpen = false;
+    hub.classList.remove("is-open");
+    hub.hidden = true;
+    realmBubble?.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("secret-realm-open");
+    realmBubble?.focus({ preventScroll: true });
+  }
+
+  function updateBubble(active, upcoming) {
+    ensureRealmBubble();
+    const message = $("secretRealmBubbleMessage");
+    if (!message) return;
+    if (active.length) {
+      message.textContent = active.length === 1 ? "A secret is waiting inside" : active.length + " surprises are waiting";
+      realmBubble?.classList.add("has-live-event");
+    } else if (upcoming.length) {
+      message.textContent = "Something special is on its way";
+      realmBubble?.classList.remove("has-live-event");
+    } else {
+      const teasers = [
+        "Your daily dose of mystery",
+        "A little surprise may appear today",
+        "There may be something hidden nearby",
+        "Check back for the next secret"
+      ];
+      const day = Math.floor(Date.now() / 86400000);
+      message.textContent = teasers[((day % teasers.length) + teasers.length) % teasers.length];
+      realmBubble?.classList.remove("has-live-event");
+    }
+  }
+
   function render() {
     const list = $("livingUniverseEvents");
     const total = $("livingUniverseDiscoveryCount");
     if (!list || !total) return;
     total.textContent = String(state.discoveries.length);
+    const { active, upcoming } = getEventBuckets();
+    updateBubble(active, upcoming);
 
     list.replaceChildren();
     if (!state.user) {
-      list.appendChild(make("p", "living-universe-empty", "Sign in to see the signals and discoveries waiting in your universe."));
+      list.appendChild(make("p", "living-universe-empty", "Sign in to explore the secrets and discoveries waiting in your universe."));
       return;
     }
 
-    const now = Date.now();
-    const active = state.events.filter(event =>
-      event.status === "active" &&
-      new Date(event.starts_at).getTime() <= now &&
-      new Date(event.ends_at).getTime() > now
-    );
-    const upcoming = state.events.filter(event =>
-      event.status === "scheduled" &&
-      new Date(event.starts_at).getTime() > now
-    );
-
     if (!active.length && !upcoming.length) {
-      const empty = make("div", "living-universe-empty");
+      const empty = make("div", "living-universe-empty secret-realm-quiet");
       empty.appendChild(make("span", "living-universe-empty-icon", "✧"));
-      empty.appendChild(make("strong", "", "The universe is quiet… for now."));
-      empty.appendChild(make("p", "", "The signal scanner is awake. When a new event appears, it will show up here."));
+      empty.appendChild(make("strong", "", "The Realm is quiet… but never empty."));
+      empty.appendChild(make("p", "", "No limited-time event is active right now. Check back for a new mystery, a hidden visitor, or a temporary doorway. The Realm changes as new events are released."));
       list.appendChild(empty);
       return;
     }
@@ -60,27 +123,32 @@
     active.forEach(event => {
       const card = make("article", "living-universe-event is-active");
       const top = make("div", "living-universe-event-top");
-      top.appendChild(make("span", "living-universe-event-tag", "✦ LIVE SIGNAL"));
+      top.appendChild(make("span", "living-universe-event-tag", "✦ LIVE NOW"));
       top.appendChild(make("span", "living-universe-event-world", event.world_key ? event.world_key.replace(/[-_]/g, " ") : "Across the universe"));
       card.appendChild(top);
       card.appendChild(make("h3", "", event.title || "An unusual signal"));
       card.appendChild(make("p", "living-universe-event-summary", event.summary || "Something is changing in the Tambayanverse."));
-      card.appendChild(make("small", "living-universe-event-time", "Ends " + dateLabel(event.ends_at)));
+      card.appendChild(make("small", "living-universe-event-time", "Until " + dateLabel(event.ends_at)));
       const found = state.discoveries.filter(item => item.event_id === event.id).length;
       const discoveries = Array.isArray(event.payload?.discoveries) ? event.payload.discoveries.length : 0;
       if (discoveries) card.appendChild(make("div", "living-universe-event-progress", found + " of " + discoveries + " discoveries recorded"));
       list.appendChild(card);
     });
 
-    upcoming.slice(0, 2).forEach(event => {
+    upcoming.slice(0, 4).forEach(event => {
       const card = make("article", "living-universe-event is-upcoming");
-      card.appendChild(make("span", "living-universe-event-tag", "◷ UPCOMING"));
-      card.appendChild(make("h3", "", event.title || "A new signal"));
+      card.appendChild(make("span", "living-universe-event-tag", "◷ COMING SOON"));
+      card.appendChild(make("h3", "", event.title || "A new surprise"));
       card.appendChild(make("p", "living-universe-event-summary", event.summary || "Something is on its way."));
-      card.appendChild(make("small", "living-universe-event-time", "Begins " + dateLabel(event.starts_at)));
+      card.appendChild(make("small", "living-universe-event-time", "Opens " + dateLabel(event.starts_at)));
       list.appendChild(card);
     });
   }
+
+  $("livingUniverseClose")?.addEventListener("click", closeRealm);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && realmIsOpen) closeRealm();
+  });
 
   async function refresh() {
     if (!state.client || !state.user) {
@@ -231,6 +299,9 @@
     if (!document.hidden && state.user) refresh();
   });
   window.addEventListener("focus", () => { if (state.user) refresh(); });
+  ensureRealmBubble();
+  const hub = $("livingUniverseHub");
+  if (hub) hub.hidden = true;
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => connect(0), { once: true });
   } else {
