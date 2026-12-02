@@ -724,6 +724,16 @@ body .verse-map-panel .map-location:hover{
     <div class="observatory-mark" aria-hidden="true">🔭</div>
   </div>
   <div class="observatory-seasonline"><span>✦</span><strong id="observatorySeason">Bloomtide sky</strong><span>·</span><span>Our sky changes with the seasons</span></div>
+  <div class="observatory-anomaly" id="observatoryAnomaly" hidden aria-live="polite">
+    <div class="observatory-anomaly-mark" aria-hidden="true">✧</div>
+    <div class="observatory-anomaly-copy">
+      <p class="observatory-anomaly-kicker">A TEMPORARY SIGNAL · LIVING UNIVERSE</p>
+      <h3 id="observatoryAnomalyTitle">Something is out of place in the sky</h3>
+      <p id="observatoryAnomalyCopy">A new discovery is waiting.</p>
+      <p class="observatory-anomaly-status" id="observatoryAnomalyStatus" hidden></p>
+      <button class="observatory-anomaly-action" id="observatoryAnomalyAction" type="button">Investigate the extra star</button>
+    </div>
+  </div>
   <div class="observatory-layout">
     <div class="observatory-sky" id="observatorySkyMap" aria-label="Interactive constellation illustration"></div>
     <div class="observatory-constellation-detail" aria-live="polite">
@@ -2246,6 +2256,7 @@ body .verse-map-panel .map-location:hover{
   <script src="site-feedback-wall.js?v=20261201-notification-hooks1"></script>
   <script src="notifications.js?v=20261202-standalone-chatroom1"></script>
   <script src="living-universe.js?v=1"></script>
+  <script src="living-universe-observatory.js?v=1"></script>
   <script src="site-visit-counter.js?v=20261129-unique-device1"></script>
 
 </body>                                                       </html>
