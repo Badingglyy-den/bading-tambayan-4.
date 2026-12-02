@@ -120,7 +120,10 @@ self.addEventListener("notificationclick", event => {
           method: "POST",
           mode: "cors",
           credentials: "omit",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": "sb_publishable_sDPQI0S05ykOaMye6_CrzA_zMOskR0P"
+          },
           body: JSON.stringify({ token: data.replyToken, text: replyText.slice(0, 2000) })
         });
         if (!response.ok) throw new Error("Reply request failed: " + response.status);
