@@ -606,3 +606,23 @@
 @keyframes dreamObservatoryGlow{from{transform:scale(.96);filter:drop-shadow(0 0 8px #c8aaff66)}to{transform:scale(1.04);filter:drop-shadow(0 0 22px #f4dcaacc)}}
 @media(max-width:620px){#dreamscapeOverlay .dream-observatory{grid-template-columns:1fr}#dreamscapeOverlay .dream-observatory-art{min-height:115px}#dreamscapeOverlay .dream-observatory-art span{font-size:58px}#dreamscapeOverlay .dreamkeeper-options{grid-template-columns:1fr}#dreamscapeOverlay .dreamkeeper-options button{min-height:48px}}
 @media(prefers-reduced-motion:reduce){#dreamscapeOverlay .dream-observatory-art span{animation:none}}
+
+/* Dreamkeeper Observatory: multi-chapter exploration */
+#dreamscapeOverlay .dreamkeeper-explore,#dreamscapeOverlay .dreamkeeper-chapter{margin:20px 0;padding:18px;border:1px solid rgba(225,207,255,.22);border-radius:18px;background:rgba(255,255,255,.045)}
+#dreamscapeOverlay .dreamkeeper-chapter-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#dreamscapeOverlay .dreamkeeper-chapter-head h4,#dreamscapeOverlay .dreamkeeper-chapter h4{margin:5px 0 8px;color:#fff;font:700 20px Georgia,serif}
+#dreamscapeOverlay .dreamkeeper-chapter-head>strong{color:#e8d8ff;font-size:12px}
+#dreamscapeOverlay .dreamkeeper-trace-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+#dreamscapeOverlay .dreamkeeper-trace{display:flex;min-height:124px;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:14px;border:1px solid rgba(213,190,255,.25);border-radius:15px;background:linear-gradient(145deg,rgba(155,123,215,.15),rgba(255,255,255,.035));color:#fff;text-align:left;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+#dreamscapeOverlay button.dreamkeeper-trace:hover,#dreamscapeOverlay button.dreamkeeper-trace:focus-visible{transform:translateY(-2px);border-color:#f1d99c;background:rgba(241,217,156,.1);outline:2px solid transparent}
+#dreamscapeOverlay .dreamkeeper-trace>span{font-size:24px;color:#e8d6ff}
+#dreamscapeOverlay .dreamkeeper-trace strong{font-size:14px}
+#dreamscapeOverlay .dreamkeeper-trace small{color:#c9bddb;line-height:1.4}
+#dreamscapeOverlay .dreamkeeper-trace.is-found{border-color:rgba(226,207,148,.5);background:rgba(226,207,148,.09)}
+#dreamscapeOverlay .dreamkeeper-trace.is-found>span{color:#f4dfa0}
+#dreamscapeOverlay .dreamkeeper-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+#dreamscapeOverlay .dreamkeeper-options button{min-height:58px;padding:12px;border:1px solid #cdbaff55;border-radius:13px;background:#ffffff0c;color:#fff;font-weight:700;cursor:pointer}
+#dreamscapeOverlay .dreamkeeper-options button:hover,#dreamscapeOverlay .dreamkeeper-options button:focus-visible{border-color:#f3dba1;background:#f3dba11c;outline:2px solid transparent}
+#dreamscapeOverlay .dreamkeeper-feedback{min-height:22px;margin:12px 0 0;color:#e5d5ff;font-size:13px;line-height:1.6}
+#dreamscapeOverlay .dreamkeeper-result{padding:16px;border:1px solid #e7d29b66;border-radius:14px;background:#e7d29b12;color:#fff0c9;line-height:1.7}
+@media(max-width:620px){#dreamscapeOverlay .dreamkeeper-trace-grid,#dreamscapeOverlay .dreamkeeper-options{grid-template-columns:1fr}#dreamscapeOverlay .dreamkeeper-trace{min-height:88px}}
