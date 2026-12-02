@@ -659,3 +659,12 @@
 @keyframes dreamLocketPulse{50%{transform:scale(1.18);filter:brightness(1.3)}}
 @media(max-width:620px){#dreamscapeOverlay .dreamkeeper-room{min-height:235px;padding:12px;grid-template-columns:1fr 1fr}#dreamscapeOverlay .dreamkeeper-room-window{top:36px;height:100px;width:48%}#dreamscapeOverlay .dreamkeeper-room-telescope{transform:scale(.82) rotate(-18deg);transform-origin:bottom center}#dreamscapeOverlay .dreamkeeper-room-locket{right:8%;bottom:48px;width:36px;height:36px}#dreamscapeOverlay .dreamkeeper-room-caption{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#dreamscapeOverlay .dreamkeeper-room *,#dreamscapeOverlay .dreamkeeper-room *:before,#dreamscapeOverlay .dreamkeeper-room *:after{animation:none!important;transition:none!important}}
+
+/* The hidden constellation is a discoverable story beat, not just a decorative effect. */
+#dreamscapeOverlay .dreamkeeper-hidden-secret{margin:14px 0;padding:17px;border:1px solid #f2dca966;border-radius:15px;background:radial-gradient(ellipse at 50% 0%,#d9c18a22,transparent 65%),linear-gradient(145deg,#282541,#1c203b);text-align:center}
+#dreamscapeOverlay .dreamkeeper-hidden-secret h4{color:#fff0c6}
+#dreamscapeOverlay .dreamkeeper-secret-button{width:100%;min-height:46px;padding:11px 15px;border:1px solid #f1d9a8aa;border-radius:12px;background:linear-gradient(135deg,#67527d,#3b355c);color:#fff4d7;font-weight:800;cursor:pointer;box-shadow:0 0 20px #e4c88a22}
+#dreamscapeOverlay .dreamkeeper-secret-button:focus-visible{outline:3px solid #f6dfa8;outline-offset:3px}
+#dreamscapeOverlay .dreamkeeper-room[data-constellation="true"] .dreamkeeper-constellation{opacity:1;filter:drop-shadow(0 0 9px #fff0bd)}
+#dreamscapeOverlay .dreamkeeper-room[data-constellation="true"] .dreamkeeper-room-window{box-shadow:0 0 0 2px #f2dca966,0 0 42px #f0d79b66}
+@media(prefers-reduced-motion:reduce){#dreamscapeOverlay .dreamkeeper-secret-button{transition:none}}
