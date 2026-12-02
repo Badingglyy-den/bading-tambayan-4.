@@ -67,7 +67,7 @@ Deno.serve(async (request) => {
 
     const [{ data: subscriptions, error: subscriptionsError }, { data: sender }] = await Promise.all([
       admin.from("push_subscriptions").select("user_id,endpoint,subscription").in("user_id", recipientIds),
-      admin.from("chat_profiles").select("display_name").eq("user_id", senderId).maybeSingle()
+      admin.from("profiles").select("display_name").eq("user_id", senderId).maybeSingle()
     ]);
     if (subscriptionsError) throw subscriptionsError;
 

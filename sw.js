@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v85";
+const CACHE_NAME = "bading-tambayan-shell-v86";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -71,11 +71,18 @@ self.addEventListener("push", event => {
     body: payload.body || "You have a new message.",
     icon: "./app-icon.svg",
     badge: "./app-icon.svg",
-    tag: payload.notificationId ? "tambayan-notification-" + payload.notificationId : (payload.eventId ? "tambayan-event-" + payload.eventId : (payload.messageId ? "tambayan-message-" + payload.messageId : (payload.roomId ? "tambayan-room-" + payload.roomId : "tambayan-chat"))),
+    // Keep one visible alert per private conversation or room. Each new message
+    // replaces its thread alert and renotifies instead of leaving stale alerts behind.
+    tag: payload.conversationId ? "bt-dm-" + payload.conversationId :
+      (payload.roomId ? "tambayan-room-" + payload.roomId :
+      (payload.notificationId ? "tambayan-notification-" + payload.notificationId :
+      (payload.eventId ? "tambayan-event-" + payload.eventId :
+      (payload.messageId ? "tambayan-message-" + payload.messageId : "tambayan-chat")))),
     // Re-alert Android when a new private message replaces/updates a notification.
     renotify: true,
     silent: false,
     vibrate: [180, 100, 180],
+    timestamp: Date.now(),
     data: { roomId: payload.roomId || null, conversationId: payload.conversationId || null, messageId: payload.messageId || null, notificationId: payload.notificationId || null, url: payload.url || "./" }
   };
 
@@ -131,8 +138,14 @@ self.addEventListener("notificationclick", event => {
       } catch (error) {
         console.warn("Notification reply could not be sent; opening the conversation:", error);
         const fallback = new URL(data.url || self.registration.scope, self.registration.scope);
-        if (data.roomId) fallback.searchParams.set("openRoom", String(data.roomId));
-        if (data.conversationId) fallback.searchParams.set("openDm", String(data.conversationId));
+        // A private-message destination always wins; never carry a room route
+        // into a DM notification, even if stale URL parameters are present.
+        if (data.conversationId) {
+          fallback.searchParams.delete("openRoom");
+          fallback.searchParams.set("openDm", String(data.conversationId));
+        } else if (data.roomId) {
+          fallback.searchParams.set("openRoom", String(data.roomId));
+        }
         if (data.messageId) fallback.searchParams.set("openMessage", String(data.messageId));
         return self.clients.openWindow(fallback.href);
       }
@@ -168,14 +181,16 @@ self.addEventListener("notificationclick", event => {
     }
   }
 
-  // Room ID is authoritative and works even when a notification has no URL.
-  if (data.roomId) {
+  // Private messages take priority and must open only their DM conversation.
+  // Remove any room route that may have been carried by a stale or malformed URL.
+  if (data.conversationId) {
+    target.searchParams.delete("openRoom");
+    target.searchParams.set("openDm", String(data.conversationId));
+  } else if (data.roomId) {
+    // Room ID is authoritative and works even when a notification has no URL.
     target.searchParams.set("openRoom", String(data.roomId));
   }
   if (data.messageId) target.searchParams.set("openMessage", String(data.messageId));
-
-  // Private-message notifications open the exact conversation after account restore.
-  if (data.conversationId) target.searchParams.set("openDm", String(data.conversationId));
   if (data.notificationId) target.searchParams.set("openNotificationId", String(data.notificationId));
 
   const targetUrl = target.href;
