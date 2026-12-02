@@ -75,10 +75,44 @@
   async function load() {
     if (!client || !user) { rows = []; render(); return; }
     const { data, error } = await client.from("notifications")
-      .select("id,actor_name,type,entity_type,entity_id,title,body,target_url,read_at,created_at")
+      .select("id,actor_id,actor_name,type,entity_type,entity_id,title,body,target_url,read_at,created_at")
       .eq("recipient_id", user.id).order("created_at", { ascending: false }).limit(60);
     if (error) { console.warn("Notification inbox could not load:", error); return; }
-    rows = data || []; render();
+
+    // DM notifications must use the main Tambayan profile. Online Tambayan's
+    // chat_profiles identity is intentionally separate and remains room-only.
+    const sourceRows = data || [];
+    const dmActorIds = [...new Set(sourceRows
+      .filter(row => row.type === "dm_message" || row.type === "dm_reaction")
+      .map(row => row.actor_id).filter(Boolean))];
+    const mainNames = new Map();
+    if (dmActorIds.length) {
+      const { data: mainProfiles, error: mainProfileError } = await client.from("profiles")
+        .select("user_id,display_name").in("user_id", dmActorIds);
+      if (mainProfileError) {
+        console.warn("Could not resolve main profiles for DM alerts:", mainProfileError);
+      } else {
+        for (const profile of mainProfiles || []) {
+          if (profile.display_name) mainNames.set(profile.user_id, profile.display_name);
+        }
+      }
+    }
+    rows = sourceRows.map(row => {
+      const mainName = mainNames.get(row.actor_id);
+      if (!mainName) return row;
+      const previousName = String(row.actor_name || "");
+      let body = String(row.body || "");
+      if (previousName && body.startsWith(previousName)) {
+        body = mainName + body.slice(previousName.length);
+      }
+      return {
+        ...row,
+        actor_name: mainName,
+        title: row.type === "dm_message" ? "Private message from " + mainName : row.title,
+        body
+      };
+    });
+    render();
   }
   async function markRead(id) {
     if (!client || !user) return;
@@ -108,6 +142,16 @@
       } else {
         target = appBase;
       }
+    }
+    // Route each chat alert to exactly one destination. DM alerts must not
+    // inherit the Online Tambayan hash, which would also activate the room view.
+    if (row.type === "dm_message" || row.type === "dm_reaction") {
+      target.searchParams.delete("openRoom");
+      if (row.entity_id) target.searchParams.set("openMessage", String(row.entity_id));
+      target.hash = "";
+    } else if (row.type === "chat_message" || row.type === "chat_reaction" || row.type === "room_join") {
+      target.searchParams.delete("openDm");
+      target.hash = "#community/online";
     }
     location.href = target.href;
   }
