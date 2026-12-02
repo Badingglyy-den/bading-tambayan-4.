@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { deliverPushBatch } from "../_shared/push.ts";
+import { createReplyTokens } from "../_shared/reply-token.ts";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
 
 const cors = {
@@ -94,15 +95,19 @@ Deno.serve(async (request) => {
     const rawContent = String(message.content || "");
     const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" :
       rawContent.startsWith("[[VOICE]]") ? "sent a voice message 🎙️" : rawContent.slice(0, 110);
-    const payload = JSON.stringify({
+    const replyTokens = await createReplyTokens(admin, recipientIds, "room", String(room_id));
+    const replyEndpoint = supabaseUrl + "/functions/v1/send-notification-reply";
+    const payloadForRecipient = (recipientId: string) => JSON.stringify({
       title: room?.room_name || "Bading Tambayan",
       body: (sender?.display_name || "A tambay friend") + ": " + preview,
       roomId: String(room_id),
       messageId: String(message.id),
+      replyToken: replyTokens.get(recipientId) || null,
+      replyEndpoint,
       url: new URL("./?openRoom=" + encodeURIComponent(String(room_id)), subject).toString()
     });
 
-    const delivery = await deliverPushBatch(admin, subscriptions || [], senderEndpoint, payload);
+    const delivery = await deliverPushBatch(admin, subscriptions || [], senderEndpoint, payloadForRecipient);
     return new Response(JSON.stringify({
       ...delivery,
       recipientMembers: recipientIds.length
