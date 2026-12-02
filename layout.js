@@ -459,10 +459,51 @@
 
     // The chat module inserts this section into the Lounge layout before this file runs.
     const onlinePanel = loungeLayout.querySelector("#onlineTambayan");
+    let chatroomPage = null;
     if (onlinePanel) {
       onlinePanel.dataset.loungePanel = "online";
       onlinePanel.hidden = true;
+
+      // Online Tambayan lives in its own full-screen destination, not inside
+      // the Lounge layout. Its existing room list, chat UI and data stay intact.
+      chatroomPage = document.createElement("section");
+      chatroomPage.id = "btChatroomPage";
+      chatroomPage.hidden = true;
+      chatroomPage.setAttribute("aria-label", "Online Tambayan conversation");
+      chatroomPage.innerHTML = `
+        <div class="bt-chatroom-page-header">
+          <button type="button" class="bt-chatroom-back">← Back to Tambayan Lounge</button>
+          <div><strong>Online Tambayan</strong><small>Your rooms, your conversations 💜</small></div>
+        </div>
+      `;
+      main.appendChild(chatroomPage);
+      chatroomPage.appendChild(onlinePanel);
+
+      chatroomPage.querySelector(".bt-chatroom-back").addEventListener("click", () => {
+        history.pushState({ view: "community" }, "", "#community");
+        activateFromHash();
+      });
     }
+
+    function openChatroomPage(roomId = "", updateUrl = false) {
+      if (!chatroomPage) return;
+      chatroomPage.hidden = false;
+      document.body.classList.add("bt-chatroom-page-open");
+      if (welcome) welcome.hidden = true;
+      if (updateUrl) {
+        const route = roomId ? "#chatroom/" + encodeURIComponent(String(roomId)) : "#chatroom";
+        history.pushState({ view: "chatroom", roomId: String(roomId || "") }, "", route);
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function closeChatroomPage() {
+      if (chatroomPage) chatroomPage.hidden = true;
+      document.body.classList.remove("bt-chatroom-page-open");
+    }
+
+    window.__btOpenChatroomPage = (roomId, updateUrl = false) => openChatroomPage(roomId, updateUrl);
+    window.__btCloseChatroomPage = closeChatroomPage;
 
     function showLoungeHub(updateUrl = false) {
       if (welcome) welcome.hidden = false;
@@ -476,6 +517,10 @@
     window.__btShowLoungeHub = showLoungeHub;
 
     function openLoungePanel(id, updateUrl = false) {
+      if (id === "online" && chatroomPage) {
+        openChatroomPage("", updateUrl);
+        return;
+      }
       const item = destinations.find(destination => destination.id === id);
       if (!item) return;
       if (welcome) welcome.hidden = true;
@@ -499,6 +544,43 @@
 
     showLoungeHub();
   }
+
+  const chatroomPageStyle = document.createElement("style");
+  chatroomPageStyle.id = "bt-chatroom-page-styles";
+  chatroomPageStyle.textContent = `
+    #btChatroomPage[hidden] { display:none !important; }
+    #btChatroomPage {
+      position:fixed; inset:0; z-index:10020; overflow:auto;
+      box-sizing:border-box; padding:calc(14px + env(safe-area-inset-top)) clamp(12px,2.5vw,30px) calc(24px + env(safe-area-inset-bottom));
+      background:var(--bg,#120d20); color:var(--text,#fff);
+      overscroll-behavior:contain;
+    }
+    .bt-chatroom-page-header {
+      display:flex; align-items:center; gap:14px; max-width:1180px;
+      margin:0 auto 12px; padding:4px 0 14px;
+      border-bottom:1px solid var(--line,rgba(255,255,255,.12));
+    }
+    .bt-chatroom-page-header>div { display:grid; gap:3px; }
+    .bt-chatroom-page-header strong { font-size:16px; }
+    .bt-chatroom-page-header small { color:var(--muted,#b9aecb); font-size:11px; }
+    .bt-chatroom-back {
+      flex:0 0 auto; min-height:40px; padding:9px 12px; border-radius:12px;
+      border:1px solid var(--line,rgba(255,255,255,.18));
+      background:var(--panel,#211735); color:var(--text,#fff);
+      font:inherit; font-size:12px; font-weight:800; cursor:pointer;
+    }
+    #btChatroomPage #onlineTambayan { max-width:1180px; margin:0 auto; }
+    #btChatroomPage #onlineTambayan>.section-heading { display:none; }
+    body.bt-chatroom-page-open { overflow:hidden; }
+    body.bt-chatroom-page-open .app-nav { display:none !important; }
+    @media(max-width:600px) {
+      #btChatroomPage { padding-left:10px; padding-right:10px; }
+      .bt-chatroom-page-header { align-items:flex-start; }
+      .bt-chatroom-page-header>div { padding-top:3px; }
+      .bt-chatroom-back { font-size:11px; padding:8px 10px; }
+    }
+  `;
+  document.head.appendChild(chatroomPageStyle);
 
   const loungeStyle = document.createElement("style");
   loungeStyle.id = "lounge-hub-navigation-styles";
@@ -670,6 +752,15 @@
     const parts = rawRoute.split("/");
     let route = parts[0];
     let viewId = routeMap[route];
+
+    // Chatrooms are a standalone conversation destination, independent of the Lounge.
+    if (route === "chatroom") {
+      if (window.__btOpenChatroomPage) {
+        window.__btOpenChatroomPage(parts[1] ? decodeURIComponent(parts[1]) : "", false);
+      }
+      return;
+    }
+    if (window.__btCloseChatroomPage) window.__btCloseChatroomPage();
 
     // Support readable deep links for Lounge destinations, e.g. #community/public.
     if (!viewId && route === "community") viewId = "community";
