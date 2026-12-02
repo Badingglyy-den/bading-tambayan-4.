@@ -177,8 +177,20 @@
       }
     }
 
-    // Prefer a freshly resolved message destination over a stale target_url.
-    if (destination) {
+    // DM conversations are opened by the DM dock on the normal app view.
+    // Do not route their page hash to Community/Online: that would also open
+    // the Online Tambayan page behind the private conversation.
+    if (dmTypes.includes(row.type)) {
+      if (destination) {
+        target.search = "";
+        target.searchParams.set("openDm", String(destination.id));
+        target.searchParams.set("openMessage", messageId);
+      }
+      // Keep an existing openDm query when message lookup is unavailable,
+      // but remove the stale #community/online route from older DM alerts.
+      target.hash = "";
+    } else if (destination) {
+      // Chatroom alerts intentionally enter Online Tambayan and the exact room.
       target.search = "";
       target.searchParams.set(destination.key, String(destination.id));
       target.searchParams.set("openMessage", messageId);
