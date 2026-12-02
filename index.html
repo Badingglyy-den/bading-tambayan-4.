@@ -2176,6 +2176,25 @@ body .verse-map-panel .map-location:hover{
             <p class="dream-feedback" id="dreamFeedback" role="status"></p>
           </div>
         </section>
+        <section class="dream-observatory" id="dreamkeeperObservatory" hidden aria-labelledby="dreamkeeperObservatoryTitle">
+          <div class="dream-observatory-art" aria-hidden="true"><span>✧</span><i>☾</i><b>✦</b></div>
+          <div class="dream-observatory-copy">
+            <p class="dream-eyebrow">THE FOURTH PLACE · SECRET DESTINATION</p>
+            <h3 id="dreamkeeperObservatoryTitle">The Dreamkeeper’s Observatory</h3>
+            <p>Beyond the three sanctuaries, a staircase appears among the stars. The three sigils you gathered are the only map to this forgotten place.</p>
+            <div id="dreamkeeperPuzzle">
+              <h4>Restore the lantern’s sequence</h4>
+              <p>The Dreamkeeper left three fragments: a promise, a voice, and a light. Which order brings the lantern back to life?</p>
+              <div class="dreamkeeper-options" id="dreamkeeperOptions">
+                <button type="button" data-dreamkeeper-order="0">Voice → Light → Promise</button>
+                <button type="button" data-dreamkeeper-order="1">Promise → Voice → Light</button>
+                <button type="button" data-dreamkeeper-order="2">Light → Promise → Voice</button>
+              </div>
+            </div>
+            <p class="dreamkeeper-feedback" id="dreamkeeperFeedback" role="status">The Observatory opens only after all three hidden sanctuaries have been discovered.</p>
+            <p class="dreamkeeper-result" id="dreamkeeperResult" hidden>✦ The lantern glows. The Dreamkeeper’s final message appears among the stars: every dream was never meant to be kept alone. What we remember becomes a light we can share.</p>
+          </div>
+        </section>
         <div class="dream-lower">
           <details class="dream-fold"><summary>📖 Dream Journal <span id="dreamJournalCount">0 entries</span></summary><div class="dream-fold-content" id="dreamJournal"><p>Your journal is waiting for its first memory.</p></div></details>
           <details class="dream-fold"><summary>✨ Memory Collection <span id="dreamCollectionCount">0 / 9</span></summary><div class="dream-fold-content"><div class="dream-memory-grid" id="dreamMemoryGrid"><p>Memories appear here as you discover them.</p></div></div></details>
