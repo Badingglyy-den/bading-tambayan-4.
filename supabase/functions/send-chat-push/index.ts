@@ -95,6 +95,7 @@ Deno.serve(async (request) => {
     const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" :
       rawContent.startsWith("[[VOICE]]") ? "sent a voice message 🎙️" : rawContent.slice(0, 110);
     const payload = JSON.stringify({
+      notificationType: "chatroom",
       title: room?.room_name || "Bading Tambayan",
       body: (sender?.display_name || "A tambay friend") + ": " + preview,
       roomId: String(room_id),
