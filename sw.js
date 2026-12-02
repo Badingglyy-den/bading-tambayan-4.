@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v85";
+const CACHE_NAME = "bading-tambayan-shell-v86";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -76,7 +76,7 @@ self.addEventListener("push", event => {
     renotify: true,
     silent: false,
     vibrate: [180, 100, 180],
-    data: { roomId: payload.roomId || null, conversationId: payload.conversationId || null, messageId: payload.messageId || null, notificationId: payload.notificationId || null, url: payload.url || "./" }
+    data: { notificationType: payload.notificationType || (payload.conversationId ? "dm" : (payload.roomId ? "chatroom" : null)), roomId: payload.roomId || null, conversationId: payload.conversationId || null, messageId: payload.messageId || null, notificationId: payload.notificationId || null, url: payload.url || "./" }
   };
 
   event.waitUntil(self.registration.showNotification(title, options));
@@ -115,14 +115,16 @@ self.addEventListener("notificationclick", event => {
     }
   }
 
-  // A private-message destination is exclusive: never carry a room route
-  // into a DM notification, even if a stale/mixed payload contains both IDs.
-  if (data.conversationId) {
+  // Notification type is authoritative and the two destinations are exclusive.
+  // A DM must never inherit a room route, even from an old or mixed URL.
+  const isDmNotification = data.notificationType === "dm" || !!data.conversationId;
+  const isRoomNotification = !isDmNotification &&
+    (data.notificationType === "chatroom" || !!data.roomId);
+  if (isDmNotification && data.conversationId) {
     target.searchParams.delete("openRoom");
     target.searchParams.set("openDm", String(data.conversationId));
     if (data.messageId) target.searchParams.set("openMessage", String(data.messageId));
-  } else if (data.roomId) {
-    // Room notifications open only the selected chatroom.
+  } else if (isRoomNotification && data.roomId) {
     target.searchParams.delete("openDm");
     target.searchParams.set("openRoom", String(data.roomId));
     if (data.messageId) target.searchParams.set("openMessage", String(data.messageId));
