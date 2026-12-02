@@ -340,11 +340,16 @@
       .app-nav { justify-content:space-between !important; flex-wrap:nowrap !important; gap:4px !important; overflow:visible !important; }
       .app-nav .app-nav-primary, .app-nav .app-nav-more-toggle {
         flex:1 1 0; min-width:0; min-height:46px; padding:8px 5px; font-size:10px; text-align:center;
+        white-space:nowrap; line-height:1.15;
+      }
+      .app-nav .app-nav-primary[data-go="space"] {
+        padding-inline:2px; font-size:9px; letter-spacing:-.25px;
       }
       .app-nav-more-panel { top:auto; bottom:calc(100% + 10px); right:8px; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(390px,calc(100vw - 16px)); }
     }
     @media(max-width:370px) {
       .app-nav .app-nav-primary, .app-nav .app-nav-more-toggle { font-size:9px; }
+      .app-nav .app-nav-primary[data-go="space"] { font-size:8px; letter-spacing:-.3px; }
       .app-nav-more-panel { grid-template-columns:1fr; }
     }
     .home-discovery-drawer { margin:18px 0 24px; border:1px solid var(--line,rgba(255,255,255,.14)); border-radius:17px; background:rgba(255,255,255,.025); overflow:hidden; }
@@ -459,7 +464,7 @@
   nav.querySelectorAll("button[data-go]").forEach(button => {
     const id = button.dataset.go;
     if (primaryNav.has(id)) {
-      const labels = { home: "⌂ Home", map: "✧ Map", arcade: "🎮 Play", community: "♡ Lounge", space: "✦ My Space" };
+      const labels = { home: "⌂ Home", map: "✧ Map", arcade: "🎮 Play", community: "♡ Lounge", space: "My Space" };
       button.textContent = labels[id] || button.textContent;
       button.classList.add("app-nav-primary");
       return;
