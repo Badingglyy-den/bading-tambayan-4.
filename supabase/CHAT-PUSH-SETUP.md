@@ -41,7 +41,7 @@ Use the Supabase CLI from the repository root so the shared helper imports are i
 
 The reply endpoint uses the existing Supabase service-role secret inside the Edge Function only. No new secret is required. Reply capabilities are random, recipient-scoped, expire after 10 minutes, are single-use, and are checked against current room/conversation membership before a message is inserted.
 
-Android Chrome can show a text-entry Reply action. Other browsers keep their existing notification behavior. iOS receives no new action and its notification options are intentionally unchanged.
+Android Chrome can show a text-entry Reply action. Other browsers keep their existing notification behavior. Apple Web Push endpoints receive the original notification payload without reply tokens; the iOS service-worker notification options and tap-to-open path remain unchanged.
 
 ## 4. Add Edge Function secrets
 
