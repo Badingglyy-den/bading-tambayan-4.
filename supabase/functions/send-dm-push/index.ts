@@ -64,9 +64,11 @@ Deno.serve(async (request) => {
     const recipientIds = participantIds.filter(id => id !== senderId);
     if (!recipientIds.length) return new Response(JSON.stringify({ sent: 0 }), { headers: cors });
 
+    // Private DMs use the main Bading Tambayan profile, not the
+    // separate Online Tambayan/chatroom identity.
     const [{ data: subscriptions, error: subscriptionsError }, { data: sender }] = await Promise.all([
       admin.from("push_subscriptions").select("user_id,endpoint,subscription").in("user_id", recipientIds),
-      admin.from("chat_profiles").select("display_name").eq("user_id", senderId).maybeSingle()
+      admin.from("profiles").select("display_name").eq("user_id", senderId).maybeSingle()
     ]);
     if (subscriptionsError) throw subscriptionsError;
 
@@ -75,6 +77,7 @@ Deno.serve(async (request) => {
     const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" :
       rawContent.startsWith("[[VOICE]]") ? "sent a voice message 🎙️" : rawContent.slice(0, 110);
     const payloadJson = JSON.stringify({
+      notificationType: "dm",
       title: "Private message from " + (sender?.display_name || "A tambay friend"),
       body: preview || "You received a private message.",
       messageId: String(message.id),
