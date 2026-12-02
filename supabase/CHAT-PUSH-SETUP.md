@@ -21,7 +21,23 @@ Both functions use the shared helper at `supabase/functions/_shared/push.ts`. De
 
 The functions validate the signed-in sender and verify room membership or private-conversation participation before sending to opted-in recipient devices.
 
-## 3. Add Edge Function secrets
+## 3. Enable secure notification replies
+
+Run the additional SQL migration:
+
+`supabase/migrations/202612020001_notification_reply_tokens.sql`
+
+Deploy these three functions together with the Supabase CLI so their shared imports are included:
+
+- `send-chat-push`
+- `send-dm-push`
+- `send-notification-reply`
+
+The reply endpoint uses the existing Supabase service-role secret inside the Edge Function only. No new secret is required. Reply capabilities are random, recipient-scoped, expire after 10 minutes, are single-use, and are checked against current room/conversation membership before a message is inserted.
+
+Android Chrome can show a text-entry Reply action. Other browsers keep their existing notification behavior. iOS receives no new action and its notification options are intentionally unchanged.
+
+## 4. Add Edge Function secrets
 
 In Supabase Dashboard → Edge Functions → Secrets, add:
 
@@ -31,7 +47,7 @@ In Supabase Dashboard → Edge Functions → Secrets, add:
 
 Supabase provides the project URL, anon key, and service-role key to Edge Functions automatically.
 
-## 4. Enable on each device
+## 5. Enable on each device
 
 After the SQL migration and function are deployed, open Bading Tambayan, sign in, open Online Tambayan, and tap **Enable chat notifications**.
 
