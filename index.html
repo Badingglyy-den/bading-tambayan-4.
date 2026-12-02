@@ -307,7 +307,7 @@
   <link rel="stylesheet" href="null-world-watcher-encounters.css?v=1">
   <link rel="stylesheet" href="null-world-finale.css?v=1">
   <link rel="stylesheet" href="null-world-mall-exploration.css?v=2">
-  <link rel="stylesheet" href="enchanted-atlas.css?v=24">
+  <link rel="stylesheet" href="dreamscape.css?v=1">
 
 <style id="cosmic-frontier-map-position">
 /* Keep World 08 on the same row as Rage Room without extending the map. */
@@ -317,7 +317,7 @@
     transform:translateX(-50%)!important;z-index:6!important;
   }
 
-  body .verse-map-panel .map-destinations > a.map-location.map-atlas{
+  body .verse-map-panel .map-destinations > a.map-location.map-dreamscape{
     bottom:2%!important;left:50%!important;right:auto!important;top:auto!important;
     transform:translateX(-50%)!important;z-index:6!important;
   }
@@ -339,7 +339,7 @@
   body .verse-map-panel .map-destinations > a.map-location.map-lab{top:40%!important;right:0!important;left:auto!important;bottom:auto!important;}
   body .verse-map-panel .map-destinations > a.map-location.map-diary{bottom:4%!important;left:3%!important;top:auto!important;right:auto!important;}
   body .verse-map-panel .map-destinations > a.map-location.map-library{bottom:4%!important;right:3%!important;top:auto!important;left:auto!important;}
-  body .verse-map-panel .map-destinations > a.map-location.map-atlas{top:80%!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:6!important;}
+  body .verse-map-panel .map-destinations > a.map-location.map-dreamscape{top:80%!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:6!important;}
 }
 
 <style id="tambayanverse-parchment-map">
@@ -450,7 +450,7 @@ body .verse-map-panel .map-location:hover{
   body .verse-map-panel .map-destinations>a.map-location.map-library{top:58%!important;right:3%!important;left:auto!important;bottom:auto!important;}
   body .verse-map-panel .map-destinations>a.map-location.map-dopamine{top:76%!important;left:3%!important;right:auto!important;bottom:auto!important;transform:none!important;}
   body .verse-map-panel .map-destinations>a.map-location.map-null{top:76%!important;right:3%!important;left:auto!important;bottom:auto!important;transform:none!important;}
-  body .verse-map-panel .map-destinations>a.map-location.map-atlas{top:90%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:7!important;}
+  body .verse-map-panel .map-destinations>a.map-location.map-dreamscape{top:90%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:7!important;}
 }
 </style>
 
@@ -869,7 +869,7 @@ body .verse-map-panel .map-location:hover{
       <a class="world-card dopamine" href="#dopamineDistrict"><span class="world-icon">🪩</span><span class="world-kicker">WORLD 09</span><h3>Dopamine District</h3><p>Quick games, sensory resets, little hunts, and a room to make your own.</p><b>Explore World 09 ↗</b></a>
       <a class="world-card null-world-card" href="#nullWorld"><span class="world-icon">◉</span><span class="world-kicker">WORLD 10 · FINAL DIMENSION</span><h3>The Null</h3><p>Explore a forgotten dimension that keeps expanding. New rooms, hidden levels, and deeper cases unlock as you investigate and solve its mysteries.</p><b>Enter the final world ↗</b></a>
       <a class="world-card" href="#feedbackWall"><span class="world-icon">📌</span><span class="world-kicker">COMMUNITY BOARD</span><h3>The Feedback Wall</h3><p>Pin suggestions, questions, bug reports, and feedback for our little universe.</p><b>Leave a note ↗</b></a>
-      <a class="world-card enchanted-atlas-card" href="#enchantedAtlasOverlay" data-open-enchanted-atlas><span class="world-icon">✨</span><span class="world-kicker">WORLD 11 · THE FORGOTTEN REALMS</span><h3>The Enchanted Atlas</h3><p>Become an Atlas Traveler. Discover five magical realms, ancient spells, hidden wonders and enchanted companions.</p><b>Open the Atlas ↗</b></a>
+      <a class="world-card dreamscape-card" href="#dreamscapeOverlay" data-open-dreamscape><span class="world-icon">☁️</span><span class="world-kicker">WORLD 11 · THE PLACES BETWEEN SLEEP</span><h3>The Dreamscape</h3><p>Wander through impossible places, solve gentle mysteries, and gather the memories hidden inside your dreams.</p><b>Enter the Dreamscape ↗</b></a>
     </section>
     
     <section class="section-heading" id="verse-map">
@@ -936,7 +936,7 @@ body .verse-map-panel .map-location:hover{
           <a class="map-location map-cosmic" href="#cosmicFrontier"><span>🚀</span><strong>Cosmic Frontier</strong><small>World 08</small></a>
           <a class="map-location map-dopamine" href="#dopamineDistrict"><span>🪩</span><strong>Dopamine District</strong><small>World 09</small></a>
           <a class="map-location map-null" href="#nullWorld"><span>◉</span><strong>The Null</strong><small>World 10 · Final</small></a>
-          <a class="map-location map-atlas" href="#enchantedAtlasOverlay" data-open-enchanted-atlas><span>✨</span><strong>The Enchanted Atlas</strong><small>World 11 · Magical Realms</small></a>
+          <a class="map-location map-dreamscape" href="#dreamscapeOverlay" data-open-dreamscape><span>☁️</span><strong>The Dreamscape</strong><small>World 11 · Dream Realms</small></a>
         </div>
       </div>
       <p class="map-caption">Every little world has a story. Which one will you visit?</p>
@@ -2120,48 +2120,61 @@ body .verse-map-panel .map-location:hover{
   <dialog id="settingsDialog" class="modal"><form method="dialog" class="modal-close"><button aria-label="Close">✕</button></form><p class="eyebrow">TAKE CARE OF YOUR DATA</p><h2>Backup & settings</h2><p>Export a JSON backup before clearing browser data or moving devices. When signed in, imported progress also syncs to your account.</p><div class="settings-actions"><button class="primary-btn" id="exportBtn" type="button">⬇ Export backup</button><label class="soft-btn file-label">⬆ Import backup<input type="file" id="importFile" accept=".json,application/json" hidden></label><button class="soft-btn" id="resetBtn" type="button">Reset all progress</button></div><p class="form-note" id="backupStatus" role="status" aria-live="polite"></p><p class="form-note">Your progress is saved on this device and synced to your account when signed in. Importing or resetting replaces the current account progress too. Export a backup first.</p></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <section id="enchantedAtlasOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="atlasTitle">
-    <div class="atlas-shell">
-      <header class="atlas-topbar">
-        <div class="atlas-brand"><span class="atlas-brand-mark">✧</span><span>THE ENCHANTED ATLAS<small style="display:block;font-size:.55rem;letter-spacing:.16em;color:#bfb1d4">A BADING TAMBAYAN WORLD</small></span></div>
-        <button class="atlas-close" id="atlasClose" type="button">✕ Close Atlas</button>
-      </header>
-      <section class="atlas-screen atlas-entrance" id="atlasEntrance">
-        <p class="atlas-kicker">A NEW WORLD IS CALLING</p>
-        <h1 id="atlasTitle"><span>Welcome, traveler</span>The Enchanted Atlas</h1>
-        <p class="atlas-lede">Beyond the familiar places lies a world that has been waiting to be found. Five realms. Forgotten magic. Countless little wonders. Your story begins when you open the Atlas.</p>
-        <div class="atlas-art-stage" aria-label="An enchanted floating sanctuary beneath a moonlit sky">
-          <div class="atlas-art-moon"></div><div class="atlas-art-island"></div><div class="atlas-art-castle"></div><div class="atlas-art-tree"></div><div class="atlas-art-water"></div><div class="atlas-art-portal"></div>
-          <span class="atlas-floating f1">✦</span><span class="atlas-floating f2">✧</span><span class="atlas-floating f3">✦</span>
+  <section id="dreamscapeOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="dreamTitle">
+  <div class="dream-shell">
+    <header class="dream-topbar">
+      <a class="dream-brand" href="#dreamscapeOverlay" aria-label="The Dreamscape home"><span>☾</span><span>THE DREAMSCAPE<small>A BADING TAMBAYAN WORLD</small></span></a>
+      <div class="dream-top-actions"><span class="dream-save-status" id="dreamSaveStatus" role="status">✦ Your dreams save as you wander</span><button class="dream-close" id="dreamClose" type="button">✕ Close</button></div>
+    </header>
+    <main class="dream-main">
+      <section class="dream-welcome" id="dreamWelcome">
+        <div class="dream-welcome-copy">
+          <p class="dream-eyebrow">WORLD 11 · THE PLACES BETWEEN SLEEP</p>
+          <h1 id="dreamTitle">The <em>Dreamscape</em></h1>
+          <p>Somewhere between the last thought of the day and the first light of morning, a little world is waiting. Follow the drifting lights, listen to the places that remember you, and collect the pieces of dreams left behind.</p>
+          <button class="dream-primary" id="dreamBegin" type="button">☁️ Step into a dream</button>
+          <small class="dream-note">A quiet adventure · Autosave enabled · Explore at your own pace</small>
         </div>
-        <div class="atlas-entrance-actions">
-          <button class="atlas-primary" id="atlasBegin" type="button">✧ Begin your journey</button>
-          <button class="atlas-secondary" id="atlasContinue" type="button" hidden>Continue journey ↗</button>
+        <div class="dream-sky-art" aria-label="A moonlit dream world with floating islands and glowing portals">
+          <div class="dream-moon"></div><div class="dream-cloud cloud-a"></div><div class="dream-cloud cloud-b"></div>
+          <div class="dream-island island-a"></div><div class="dream-island island-b"></div><div class="dream-castle"></div>
+          <i class="dream-star s-a">✦</i><i class="dream-star s-b">✧</i><i class="dream-star s-c">✦</i><i class="dream-star s-d">✧</i>
+          <div class="dream-portal"><span>✧</span></div>
         </div>
-        <small class="atlas-footnote">YOUR STORY IS YOURS TO DISCOVER · AUTOSAVE ENABLED</small>
       </section>
-      <section class="atlas-screen" id="atlasHub" hidden>
-        <div class="atlas-hub-head">
-          <div><p class="atlas-kicker">THE FIRST PLACE BETWEEN WORLDS</p><h2>The Astral Sanctuary</h2><p class="atlas-lede">The Atlas has awakened. Its pathways are quiet for now, but the magic is returning.</p></div>
-          <div class="atlas-traveler-card"><span class="atlas-traveler-emblem">🧭</span><span><small>YOUR IDENTITY</small><strong id="atlasTravelerName">Atlas Traveler</strong></span></div>
+      <section class="dream-hub" id="dreamHub" hidden>
+        <div class="dream-hub-heading">
+          <div><p class="dream-eyebrow">TAKE THE PATH THAT CALLS YOU</p><h2>Where shall we wander?</h2><p>Each dream holds three lost memories and one small mystery.</p></div>
+          <div class="dream-progress"><strong id="dreamProgressCount">0 / 9</strong><small>MEMORIES FOUND</small><span class="dream-progress-track"><i id="dreamProgressBar"></i></span></div>
         </div>
-        <div class="atlas-sanctuary-scene" id="atlasScene" role="img" aria-label="A preview of the Astral Sanctuary, with a glowing crystal at its heart">
-          <div class="atlas-hub-label"><strong>The Crystal Heart</strong><small>THE SANCTUARY IS WAKING</small></div>
-          <div class="atlas-hub-crystal"></div><div class="atlas-hub-ring"></div><div class="atlas-hub-path"></div><div class="atlas-hub-island"></div>
+        <div class="dream-destination-grid">
+          <button class="dream-destination garden" type="button" data-dream-open="cloud-garden"><span class="dream-destination-art">🌿</span><span class="dream-destination-copy"><small>DREAM 01</small><strong>The Cloud Garden</strong><em>Where forgotten wishes bloom</em><b class="dream-destination-status" data-dream-status="cloud-garden">3 memories · Unvisited</b></span><span class="dream-destination-arrow">↗</span></button>
+          <button class="dream-destination library" type="button" data-dream-open="echo-library"><span class="dream-destination-art">📚</span><span class="dream-destination-copy"><small>DREAM 02</small><strong>The Echo Library</strong><em>Where lost words find their way home</em><b class="dream-destination-status" data-dream-status="echo-library">3 memories · Unvisited</b></span><span class="dream-destination-arrow">↗</span></button>
+          <button class="dream-destination shore" type="button" data-dream-open="moonlit-shore"><span class="dream-destination-art">🌙</span><span class="dream-destination-copy"><small>DREAM 03</small><strong>The Moonlit Shore</strong><em>Where the tide carries old stories</em><b class="dream-destination-status" data-dream-status="moonlit-shore">3 memories · Unvisited</b></span><span class="dream-destination-arrow">↗</span></button>
         </div>
-        <div class="atlas-realm-heading"><div><p class="atlas-kicker">CHOOSE A PATH TO DISCOVER</p><h3>The Five Realms</h3></div><span class="atlas-kicker">01 / 05 AWAKENING</span></div>
-        <div class="atlas-realm-grid">
-          <button class="atlas-realm-card fairy" type="button" data-atlas-realm="fairywilds"><span class="atlas-realm-icon">🧚</span><strong>The Fairywilds</strong><small>Enchanted forests · Nature spirits</small><span class="atlas-realm-status">FIRST TO AWAKEN</span></button>
-          <button class="atlas-realm-card moon" type="button" data-atlas-realm="moonveil"><span class="atlas-realm-icon">🌙</span><strong>Moonveil Kingdom</strong><small>Witches · Ancient secrets</small><span class="atlas-realm-status">DORMANT GATE</span></button>
-          <button class="atlas-realm-card abyss" type="button" data-atlas-realm="abyssal"><span class="atlas-realm-icon">🧜</span><strong>Abyssal Kingdom</strong><small>Merfolk · Ocean mysteries</small><span class="atlas-realm-status">REALM 03 · READY</span></button>
-          <button class="atlas-realm-card dragon" type="button" data-atlas-realm="draconic"><span class="atlas-realm-icon">🐉</span><strong>Draconic Dominion</strong><small>Dragons · Elemental trials</small><span class="atlas-realm-status">REALM 04 · READY</span></button>
-          <button class="atlas-realm-card celestial" type="button" data-atlas-realm="celestial"><span class="atlas-realm-icon">🌌</span><strong>Celestial Expanse</strong><small>Star guardians · Cosmic magic</small><span class="atlas-realm-status">DORMANT GATE</span></button>
+        <section class="dream-scene" id="dreamScene" hidden aria-live="polite">
+          <div class="dream-scene-head"><button class="dream-back" id="dreamBack" type="button">← All dreams</button><span class="dream-scene-index" id="dreamSceneIndex">DREAM 01</span></div>
+          <div class="dream-scene-banner" id="dreamSceneBanner"><span id="dreamSceneIcon">🌿</span><div><h3 id="dreamSceneTitle">The Cloud Garden</h3><p id="dreamSceneIntro">A garden floating above a sea of clouds.</p></div></div>
+          <p class="dream-instruction">Look closely. Tap the places that shimmer to uncover a lost memory.</p>
+          <div class="dream-object-grid" id="dreamObjectGrid"></div>
+          <div class="dream-riddle" id="dreamRiddle">
+            <div><small>A LITTLE DREAM RIDDLE</small><h4 id="dreamRiddleQuestion">What can you keep after giving it away?</h4></div>
+            <div class="dream-riddle-options" id="dreamRiddleOptions"></div>
+            <p class="dream-feedback" id="dreamFeedback" role="status"></p>
+          </div>
+        </section>
+        <div class="dream-lower">
+          <details class="dream-fold"><summary>📖 Dream Journal <span id="dreamJournalCount">0 entries</span></summary><div class="dream-fold-content" id="dreamJournal"><p>Your journal is waiting for its first memory.</p></div></details>
+          <details class="dream-fold"><summary>✨ Memory Collection <span id="dreamCollectionCount">0 / 9</span></summary><div class="dream-fold-content"><div class="dream-memory-grid" id="dreamMemoryGrid"><p>Memories appear here as you discover them.</p></div></div></details>
+          <details class="dream-fold"><summary>🌙 Dream Challenges <span>Optional</span></summary><div class="dream-fold-content"><p>Find all three memories in any dream, then solve its riddle. Complete all three dreams to earn the title <strong>Keeper of Small Wonders</strong>.</p><p class="dream-challenge-status" id="dreamChallengeStatus">Three quiet places are waiting for you.</p></div></details>
         </div>
-        <div class="atlas-notice" id="atlasNotice" role="status" aria-live="polite"><strong>The Atlas is listening.</strong> Select a realm to read its first whisper. The Fairywilds will be our first fully playable realm.</div>
-        <div class="atlas-hub-actions"><button class="atlas-secondary" id="atlasBackToEntrance" type="button">← Return to entrance</button><span class="atlas-footnote">PHASE 1 · THE SANCTUARY HAS AWAKENED</span></div>
       </section>
-    </div>
-  </section>
+      <section class="dream-complete" id="dreamComplete" hidden>
+        <div class="dream-complete-mark">✧</div><p class="dream-eyebrow">THE DREAMS REMEMBER YOU</p><h2>Keeper of Small Wonders</h2><p>You found every lost memory and helped each dream find its ending. The Dreamscape will always keep a little light on for you.</p><button class="dream-primary" id="dreamReturn" type="button">Return to the Dreamscape</button>
+      </section>
+    </main>
+  </div>
+</section>
 
   <!-- Existing Bading Tambayan features -->
   <script src="script.js?v=20261201-color-memory-flash1"></script>
@@ -2223,7 +2236,7 @@ body .verse-map-panel .map-location:hover{
   }
 </script>
 
-  <script src="enchanted-atlas.js?v=20261130-account-save1"></script>
+  <script src="dreamscape.js?v=1"></script>
   <script src="null-world.js?v=20261130-account-save1"></script>
   <script src="site-feedback-wall.js?v=20261201-notification-hooks1"></script>
   <script src="notifications.js?v=20261202-standalone-chatroom1"></script>
