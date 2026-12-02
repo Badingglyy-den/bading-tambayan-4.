@@ -2092,7 +2092,7 @@ if (accountEmailDisplay) {
           document.documentElement.classList.remove("welcome-open");
           // Reveal the destination and its loading state immediately; let
           // the room history hydrate into the visible conversation.
-          showChatroomView();
+          showChatroomView(notificationRoom.id);
           await enterRoom(notificationRoom.id, notificationRoom.room_code, notificationRoom.room_name);
           if (notificationMessageId) {
             const targetMessage = $("onlineMessages")?.querySelector('[data-message-id="' + CSS.escape(notificationMessageId) + '"]');
@@ -2322,6 +2322,7 @@ if (accountEmailDisplay) {
         const room = joinedRooms.find(item => item.id === button.dataset.openRoom);
         if (!room) return;
         try {
+          showChatroomView(room.id);
           await enterRoom(room.id, room.room_code, room.room_name);
         } catch (error) {
           console.error(error);
@@ -2419,14 +2420,10 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
     }
             }
 
-  function showChatroomView() {
-    // First reveal the app's Tambayan Lounge view and its Online Tambayan
-    // panel; then select the Chat tab inside that panel.
-    if (typeof window.__btActivateAppView === "function") {
-      window.__btActivateAppView("community");
-    }
-    if (typeof window.__btOpenLoungePanel === "function") {
-      window.__btOpenLoungePanel("online");
+  function showChatroomView(roomId = currentRoom?.id || "") {
+    // Open the dedicated conversation destination without activating the Lounge.
+    if (typeof window.__btOpenChatroomPage === "function") {
+      window.__btOpenChatroomPage(roomId, Boolean(roomId));
     }
     if (typeof section.__btShowOnlineView === "function") {
       section.__btShowOnlineView("chat");
