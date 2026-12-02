@@ -1704,6 +1704,7 @@ let loadingOlderMessages = false;
   let isTyping = false;
   let joinedRooms = [];
   const backgroundRoomChannels = new Map();
+  let roomReadStateChannel = null;
   const roomUnreadCounts = new Map();
   const roomLatestMessages = new Map();
 const backgroundNotificationCounts = new Map();
@@ -2344,6 +2345,28 @@ if (accountEmailDisplay) {
   }
     function syncBackgroundRoomListeners() {
     if (!client || !currentUser) return;
+
+    // Read receipts can be created on another device. Listen once per signed-in
+    // user so every room head is refreshed immediately when its read state changes.
+    if (!roomReadStateChannel) {
+      roomReadStateChannel = client.channel("room-read-state-" + currentUser.id)
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "message_reads",
+          filter: "user_id=eq." + currentUser.id
+        }, async () => {
+          try {
+            await refreshUnreadCounts();
+            renderRoomList();
+            renderDmHeads();
+            if (!$("btDmPanel")?.hidden) await renderDmDirectory();
+          } catch (error) {
+            console.warn("Could not refresh room chathead read state:", error);
+          }
+        })
+        .subscribe();
+    }
 
     const joinedIds = new Set(joinedRooms.map(room => String(room.id)));
 
