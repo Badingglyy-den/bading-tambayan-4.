@@ -79,6 +79,24 @@ self.addEventListener("push", event => {
     data: { roomId: payload.roomId || null, conversationId: payload.conversationId || null, messageId: payload.messageId || null, notificationId: payload.notificationId || null, url: payload.url || "./" }
   };
 
+  // Chromium's Android-only text action extension. Do not add actions on iOS:
+  // Safari/iOS keeps the existing notification shape and click behavior unchanged.
+  const ua = self.navigator?.userAgent || "";
+  const isAndroidChrome = /Android/i.test(ua) && /Chrome\\/\\d+/i.test(ua) &&
+    !/EdgA|OPR|SamsungBrowser/i.test(ua);
+  if (isAndroidChrome && payload.replyToken && payload.replyEndpoint) {
+    options.actions = [{
+      action: "reply",
+      title: "Reply",
+      type: "text",
+      placeholder: "Write a reply..."
+    }];
+  }
+
+  options.data = Object.assign({}, options.data, {
+    replyToken: payload.replyToken || null,
+    replyEndpoint: payload.replyEndpoint || null
+  });
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
@@ -86,6 +104,39 @@ self.addEventListener("notificationclick", event => {
   event.notification.close();
 
   const data = event.notification.data || {};
+
+  // Chrome Android provides event.reply for text-type notification actions.
+  // Successful replies are sent directly from the worker without opening a window.
+  const replyText = typeof event.reply === "string" ? event.reply.trim() : "";
+  if (event.action === "reply" && replyText && data.replyToken && data.replyEndpoint) {
+    event.waitUntil((async () => {
+      try {
+        const endpoint = new URL(data.replyEndpoint);
+        if (endpoint.protocol !== "https:" ||
+            !endpoint.hostname.endsWith(".supabase.co") ||
+            endpoint.pathname !== "/functions/v1/send-notification-reply") {
+          throw new Error("Invalid reply endpoint");
+        }
+        const response = await fetch(endpoint.href, {
+          method: "POST",
+          mode: "cors",
+          credentials: "omit",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: data.replyToken, text: replyText.slice(0, 2000) })
+        });
+        if (!response.ok) throw new Error("Reply request failed: " + response.status);
+        return;
+      } catch (error) {
+        console.warn("Notification reply could not be sent; opening the conversation:", error);
+        const fallback = new URL(data.url || self.registration.scope, self.registration.scope);
+        if (data.roomId) fallback.searchParams.set("openRoom", String(data.roomId));
+        if (data.conversationId) fallback.searchParams.set("openDm", String(data.conversationId));
+        if (data.messageId) fallback.searchParams.set("openMessage", String(data.messageId));
+        return self.clients.openWindow(fallback.href);
+      }
+    })());
+    return;
+  }
   const appScope = self.registration.scope;
   let target;
 
