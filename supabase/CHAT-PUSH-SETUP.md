@@ -27,7 +27,11 @@ Run the additional SQL migration:
 
 `supabase/migrations/202612020001_notification_reply_tokens.sql`
 
-Deploy these three functions together with the Supabase CLI so their shared imports are included:
+Deploy the existing authenticated push functions normally. Deploy the new reply endpoint with JWT verification disabled because it authenticates each request using its own one-time, recipient-scoped capability token (not a Supabase user session):
+
+`supabase functions deploy send-notification-reply --no-verify-jwt`
+
+Deploy the three functions with the Supabase CLI so their shared imports are included:
 
 - `send-chat-push`
 - `send-dm-push`
