@@ -91,12 +91,11 @@ self.addEventListener("push", event => {
       type: "text",
       placeholder: "Write a reply..."
     }];
+    options.data = Object.assign({}, options.data, {
+      replyToken: payload.replyToken,
+      replyEndpoint: payload.replyEndpoint
+    });
   }
-
-  options.data = Object.assign({}, options.data, {
-    replyToken: payload.replyToken || null,
-    replyEndpoint: payload.replyEndpoint || null
-  });
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
