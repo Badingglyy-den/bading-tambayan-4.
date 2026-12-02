@@ -281,7 +281,7 @@
 
 /* DREAMSCAPE VISUAL PASS 03 — illustrated anime-fantasy environments */
 #dreamscapeOverlay .dream-sky-art{
-  background-image:linear-gradient(180deg,rgba(18,19,48,.02),rgba(17,20,48,.16)),url("./dreamscape-art/dreamscape-hero.svg");
+  background-image:linear-gradient(180deg,rgba(18,19,48,.02),rgba(17,20,48,.16)),url("https://anibg.com/i/s/bg-464/sunset-1920.jpg");
   background-size:cover;background-position:center 46%;border-color:#e8d4ff66;
   box-shadow:inset 0 0 70px #11152c55,0 28px 80px #090b1d88;
   animation:dreamHeroFloat 12s ease-in-out infinite alternate;
@@ -303,16 +303,16 @@
   background-size:cover;background-position:center;border:1px solid #fff5;
   box-shadow:0 8px 24px #090b1d66;font-size:0;
 }
-#dreamscapeOverlay .dream-destination.garden .dream-destination-art{background-image:url("./dreamscape-art/cloud-garden.svg")}
-#dreamscapeOverlay .dream-destination.library .dream-destination-art{background-image:url("./dreamscape-art/echo-library.svg")}
-#dreamscapeOverlay .dream-destination.shore .dream-destination-art{background-image:url("./dreamscape-art/moonlit-shore.svg")}
+#dreamscapeOverlay .dream-destination.garden .dream-destination-art{background-image:url("https://anibg.com/i/s/bg-464/sunset-1920.jpg")}
+#dreamscapeOverlay .dream-destination.library .dream-destination-art{background-image:url("https://anibg.com/i/s/bg-380/night-1920.jpg")}
+#dreamscapeOverlay .dream-destination.shore .dream-destination-art{background-image:url("https://anibg.com/i/s/bg-255/night-1920.jpg")}
 #dreamscapeOverlay .dream-destination-copy{position:relative;z-index:1}
 #dreamscapeOverlay .dream-destination:hover .dream-destination-art{transform:scale(1.035);filter:saturate(1.12);transition:transform .45s ease,filter .45s ease}
 #dreamscapeOverlay .dream-scene-banner{position:relative;isolation:isolate;overflow:hidden;min-height:250px;padding:clamp(18px,3vw,34px);background:#161a39}
 #dreamscapeOverlay .dream-scene-banner:before{inset:0!important;background-size:cover!important;background-position:center!important;transform:scale(1.015);animation:dreamSceneDrift 24s ease-in-out infinite alternate}
-#dreamscapeOverlay[data-dream-scene="cloud-garden"] .dream-scene-banner:before{background-image:url("./dreamscape-art/cloud-garden.svg")!important}
-#dreamscapeOverlay[data-dream-scene="echo-library"] .dream-scene-banner:before{background-image:url("./dreamscape-art/echo-library.svg")!important}
-#dreamscapeOverlay[data-dream-scene="moonlit-shore"] .dream-scene-banner:before{background-image:url("./dreamscape-art/moonlit-shore.svg")!important}
+#dreamscapeOverlay[data-dream-scene="cloud-garden"] .dream-scene-banner:before{background-image:url("https://anibg.com/i/s/bg-464/sunset-1920.jpg")!important}
+#dreamscapeOverlay[data-dream-scene="echo-library"] .dream-scene-banner:before{background-image:url("https://anibg.com/i/s/bg-380/night-1920.jpg")!important}
+#dreamscapeOverlay[data-dream-scene="moonlit-shore"] .dream-scene-banner:before{background-image:url("https://anibg.com/i/s/bg-255/night-1920.jpg")!important}
 #dreamscapeOverlay .dream-scene-banner:after{background:linear-gradient(90deg,#090c25dd 0%,#090c2555 58%,transparent 100%),linear-gradient(0deg,#090c2577,transparent 70%)}
 #dreamscapeOverlay .dream-scene-banner>span{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;border-radius:50%;background:#10152c88;border:1px solid #fff8;box-shadow:0 0 30px #fff5;font-size:28px}
 #dreamscapeOverlay .dream-scene-banner>div{position:relative;z-index:1;max-width:600px;text-shadow:0 2px 16px #08091f}
@@ -329,4 +329,89 @@
 }
 @media(prefers-reduced-motion:reduce){
  #dreamscapeOverlay .dream-sky-art,#dreamscapeOverlay .dream-sky-art:after,#dreamscapeOverlay .dream-scene-banner:before{animation:none!important}
+}
+
+
+/* DREAMSCAPE ART DIRECTION — full-resolution anime environment plates */
+#dreamscapeOverlay .dream-sky-art{
+  background-image:
+    linear-gradient(180deg,rgba(10,18,44,.04) 5%,rgba(12,17,42,.08) 48%,rgba(12,16,38,.56) 100%),
+    url("https://anibg.com/i/s/bg-464/sunset-1920.jpg")!important;
+  background-size:cover!important;background-position:center 48%!important;
+  min-height:clamp(310px,42vw,510px);
+  border:1px solid rgba(255,235,221,.35);
+  box-shadow:inset 0 -90px 100px rgba(10,15,38,.42),0 24px 70px rgba(7,10,28,.48);
+  transform:translateZ(0);will-change:background-position;
+}
+#dreamscapeOverlay .dream-sky-art:before{
+  content:"";position:absolute;inset:-2%;pointer-events:none;z-index:1;
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(255,240,220,.2),transparent 42%),
+    linear-gradient(180deg,transparent 48%,rgba(13,18,43,.22) 100%),
+    repeating-radial-gradient(circle at 18% 24%,rgba(255,248,225,.72) 0 1px,transparent 2px 42px);
+  mix-blend-mode:screen;opacity:.5;animation:dreamSkyMotes 18s linear infinite;
+}
+#dreamscapeOverlay .dream-sky-art:after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(110deg,transparent 24%,rgba(255,245,225,.12) 47%,transparent 66%);
+  transform:translateX(-120%);animation:dreamPlateGlint 15s ease-in-out infinite;
+}
+#dreamscapeOverlay .dream-destination-art{
+  position:relative;overflow:hidden;background-size:cover!important;background-position:center!important;
+  box-shadow:0 12px 30px rgba(7,10,30,.42),inset 0 0 0 1px rgba(255,255,255,.24);
+  transform:translateZ(0);
+}
+#dreamscapeOverlay .dream-destination.garden .dream-destination-art{
+  background-image:linear-gradient(180deg,rgba(22,28,50,.02),rgba(18,24,47,.2)),url("https://anibg.com/i/s/bg-464/sunset-1920.jpg")!important;
+}
+#dreamscapeOverlay .dream-destination.library .dream-destination-art{
+  background-image:linear-gradient(180deg,rgba(12,14,35,.04),rgba(12,14,35,.25)),url("https://anibg.com/i/s/bg-380/night-1920.jpg")!important;
+}
+#dreamscapeOverlay .dream-destination.shore .dream-destination-art{
+  background-image:linear-gradient(180deg,rgba(12,14,35,.02),rgba(12,14,35,.24)),url("https://anibg.com/i/s/bg-255/night-1920.jpg")!important;
+}
+#dreamscapeOverlay[data-dream-scene="cloud-garden"] .dream-scene-banner:before{
+  background-image:url("https://anibg.com/i/s/bg-464/sunset-1920.jpg")!important;
+  background-size:cover!important;background-position:center 48%!important;
+}
+#dreamscapeOverlay[data-dream-scene="echo-library"] .dream-scene-banner:before{
+  background-image:url("https://anibg.com/i/s/bg-380/night-1920.jpg")!important;
+  background-size:cover!important;background-position:center 48%!important;
+}
+#dreamscapeOverlay[data-dream-scene="moonlit-shore"] .dream-scene-banner:before{
+  background-image:url("https://anibg.com/i/s/bg-255/night-1920.jpg")!important;
+  background-size:cover!important;background-position:center 48%!important;
+}
+#dreamscapeOverlay .dream-scene-banner{
+  min-height:clamp(250px,35vw,390px);isolation:isolate;
+  box-shadow:inset 0 -80px 90px rgba(8,12,31,.38),0 18px 50px rgba(8,12,31,.3);
+}
+#dreamscapeOverlay .dream-scene-banner:before{
+  inset:-2%!important;transform:scale(1.02);
+  animation:dreamSceneCamera 28s ease-in-out infinite alternate;
+  filter:saturate(1.08) contrast(1.04);
+}
+#dreamscapeOverlay .dream-scene-banner:after{
+  background:linear-gradient(90deg,rgba(8,12,32,.86) 0%,rgba(8,12,32,.42) 52%,rgba(8,12,32,.08) 100%),linear-gradient(0deg,rgba(8,12,32,.45),transparent 55%);
+}
+#dreamscapeOverlay .dream-scene-banner h3{
+  text-shadow:0 3px 24px rgba(4,7,24,.82),0 1px 3px rgba(4,7,24,.9);
+}
+#dreamscapeOverlay .dream-scene-banner p{
+  text-shadow:0 2px 12px rgba(4,7,24,.9);
+}
+#dreamscapeOverlay .dream-destination-art:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.18),transparent 34%,transparent 72%,rgba(5,9,28,.28));
+}
+@keyframes dreamSkyMotes{from{transform:translate3d(0,0,0)}to{transform:translate3d(2.5%,1.5%,0)}}
+@keyframes dreamPlateGlint{0%,70%{transform:translateX(-125%)}88%,100%{transform:translateX(125%)}}
+@keyframes dreamSceneCamera{from{transform:scale(1.02) translate3d(-.3%,0,0)}to{transform:scale(1.1) translate3d(.4%,-.4%,0)}}
+@media(max-width:760px){
+ #dreamscapeOverlay .dream-sky-art{min-height:270px;background-position:center!important}
+ #dreamscapeOverlay .dream-scene-banner{min-height:220px}
+ #dreamscapeOverlay .dream-scene-banner:after{background:linear-gradient(0deg,rgba(8,12,32,.86),rgba(8,12,32,.2) 100%)}
+}
+@media(prefers-reduced-motion:reduce){
+ #dreamscapeOverlay .dream-sky-art:before,#dreamscapeOverlay .dream-sky-art:after,#dreamscapeOverlay .dream-scene-banner:before{animation:none!important}
 }
