@@ -143,6 +143,9 @@
     const roomTypes = ["chat_message", "chat_reaction"];
     let destination = null;
     const messageId = String(row.entity_id || "");
+    if (row.type === "room_join" && messageId) {
+      destination = { key: "openRoom", id: messageId };
+    }
 
     if (messageId && dmTypes.includes(row.type)) {
       const { data, error } = await client.from("dm_messages")
@@ -190,11 +193,15 @@
       // but remove the stale #community/online route from older DM alerts.
       target.hash = "";
     } else if (destination) {
-      // Chatroom alerts intentionally enter Online Tambayan and the exact room.
+      // Chatroom alerts open the standalone conversation page, not the Lounge.
       target.search = "";
       target.searchParams.set(destination.key, String(destination.id));
-      target.searchParams.set("openMessage", messageId);
-      target.hash = "community/online";
+      if (roomTypes.includes(row.type) && messageId) {
+        target.searchParams.set("openMessage", messageId);
+      } else {
+        target.searchParams.delete("openMessage");
+      }
+      target.hash = "chatroom/" + encodeURIComponent(String(destination.id));
     }
     location.href = target.href;
   }
