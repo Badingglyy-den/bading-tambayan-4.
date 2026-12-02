@@ -9,7 +9,7 @@ export async function deliverPushBatch(
   admin: any,
   subscriptions: any[],
   senderEndpoint: string,
-  payload: string | ((recipientUserId: string) => string)
+  payload: string | ((recipient: any) => string)
 ) {
   const publicKey = Deno.env.get("VAPID_PUBLIC_KEY")!;
   const privateKey = Deno.env.get("VAPID_PRIVATE_KEY")!;
@@ -27,7 +27,7 @@ export async function deliverPushBatch(
 
   await Promise.all(recipients.map(async (row) => {
     try {
-      const recipientPayload = typeof payload === "function" ? payload(row.user_id) : payload;
+      const recipientPayload = typeof payload === "function" ? payload(row) : payload;
       await webpush.sendNotification(row.subscription, recipientPayload, {
         TTL: 60,
         urgency: "high"
