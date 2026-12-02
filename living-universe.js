@@ -5,6 +5,8 @@
   const $ = id => document.getElementById(id);
   let realmBubble = null;
   let realmIsOpen = false;
+  let bubbleMoveTimer = null;
+  let lastBubbleSpot = -1;
 
   function setStatus(message, mode) {
     const node = $("livingUniverseConnection");
@@ -41,6 +43,66 @@
     };
   }
 
+  function bubbleOverlapsFixedUI(rect) {
+    return [...document.querySelectorAll("body *")].some(node => {
+      if (node === realmBubble || node.closest("#livingUniverseHub")) return false;
+      const style = getComputedStyle(node);
+      if (style.position !== "fixed" || style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0) return false;
+      const z = Number.parseInt(style.zIndex, 10);
+      if (!Number.isFinite(z) || z < 10) return false;
+      const other = node.getBoundingClientRect();
+      if (!other.width || !other.height) return false;
+      return rect.left < other.right + 10 && rect.right > other.left - 10 &&
+        rect.top < other.bottom + 10 && rect.bottom > other.top - 10;
+    });
+  }
+
+  function moveRealmBubble() {
+    if (!realmBubble || realmIsOpen || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const mobile = window.innerWidth <= 600;
+    const edge = 14;
+    const spots = mobile ? [
+      { left: edge, top: 108 },
+      { right: edge, top: 108 },
+      { left: edge, bottom: 104 },
+      { right: edge, bottom: 104 },
+      { left: edge, top: Math.round(window.innerHeight * 0.36) },
+      { right: edge, top: Math.round(window.innerHeight * 0.36) }
+    ] : [
+      { left: 20, top: 112 },
+      { right: 20, top: 112 },
+      { left: 20, bottom: 24 },
+      { right: 20, bottom: 24 },
+      { left: 20, top: Math.round(window.innerHeight * 0.43) },
+      { right: 20, top: Math.round(window.innerHeight * 0.43) }
+    ];
+    const order = spots.map((_, index) => index).filter(index => index !== lastBubbleSpot)
+      .sort(() => Math.random() - 0.5);
+    for (const index of order) {
+      const spot = spots[index];
+      for (const side of ["left", "right", "top", "bottom"]) realmBubble.style[side] = "";
+      Object.entries(spot).forEach(([key, value]) => {
+        realmBubble.style[key] = typeof value === "number" ? value + "px" : value;
+      });
+      const rect = realmBubble.getBoundingClientRect();
+      const withinScreen = rect.left >= 6 && rect.top >= 6 &&
+        rect.right <= window.innerWidth - 6 && rect.bottom <= window.innerHeight - 6;
+      if (withinScreen && !bubbleOverlapsFixedUI(rect)) {
+        lastBubbleSpot = index;
+        return;
+      }
+    }
+    for (const side of ["left", "right", "top", "bottom"]) realmBubble.style[side] = "";
+  }
+
+  function scheduleBubbleMove(delay) {
+    window.clearTimeout(bubbleMoveTimer);
+    bubbleMoveTimer = window.setTimeout(() => {
+      moveRealmBubble();
+      scheduleBubbleMove(75000 + Math.floor(Math.random() * 60000));
+    }, delay);
+  }
+
   function ensureRealmBubble() {
     if (realmBubble || !document.body) return;
     realmBubble = make("button", "secret-realm-bubble");
@@ -50,12 +112,14 @@
     realmBubble.innerHTML = '<span class="secret-realm-bubble-orb" aria-hidden="true">✧</span><span class="secret-realm-bubble-copy"><strong>Secret Realm</strong><small id="secretRealmBubbleMessage">A little surprise may be waiting</small></span><span class="secret-realm-bubble-spark" aria-hidden="true">✦</span>';
     realmBubble.addEventListener("click", openRealm);
     document.body.appendChild(realmBubble);
+    scheduleBubbleMove(9000);
   }
 
   function openRealm() {
     const hub = $("livingUniverseHub");
     if (!hub) return;
     realmIsOpen = true;
+    window.clearTimeout(bubbleMoveTimer);
     hub.hidden = false;
     hub.classList.add("is-open");
     realmBubble?.setAttribute("aria-expanded", "true");
@@ -72,6 +136,7 @@
     realmBubble?.setAttribute("aria-expanded", "false");
     document.body.classList.remove("secret-realm-open");
     realmBubble?.focus({ preventScroll: true });
+    scheduleBubbleMove(18000);
   }
 
   function updateBubble(active, upcoming) {
