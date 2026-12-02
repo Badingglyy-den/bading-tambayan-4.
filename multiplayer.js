@@ -5686,7 +5686,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       // Fetch history and read status together instead of waiting on two network round trips.
       const [messagesResult,readResult]=await Promise.all([
         client.from("dm_messages").select("id,conversation_id,sender_id,content,created_at,reply_to")
-          .eq("conversation_id",conversationId).order("created_at",{ascending:true}).limit(100),
+          .eq("conversation_id",conversationId)
+          .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100),
         client.from("dm_participants").select("last_read_at")
           .eq("conversation_id",conversationId).eq("user_id",resolvedPeer.peerId).limit(1)
       ]);
@@ -5694,7 +5695,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       if(messagesResult.error) throw messagesResult.error;
       dmPeerLastReadAt=readResult.data?.[0]?.last_read_at||null;
       $("btDmMessages").innerHTML="";
-      for(const message of messagesResult.data||[]) await appendDmMessage(message);
+      // The query returns newest-first; reverse it so the chat renders chronologically.
+      for(const message of [...(messagesResult.data||[])].reverse()) await appendDmMessage(message);
       if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
       $("btDmMessages").scrollTop=$("btDmMessages").scrollHeight;
       markDmRead(conversationId);
