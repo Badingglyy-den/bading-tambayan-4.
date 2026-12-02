@@ -82,19 +82,22 @@ Deno.serve(async (request) => {
     if (recipientsError) throw recipientsError;
     const recipientIds = (recipients || []).map((item: { user_id: string }) => item.user_id);
     if (recipientIds.length) {
-      const [{ data: subscriptions, error: subscriptionsError }, { data: room }] = await Promise.all([
-        admin.from("push_subscriptions").select("user_id,endpoint,subscription").in("user_id", recipientIds),
-        capability.target_type === "room"
-          ? admin.from("rooms").select("room_name").eq("id", targetId).maybeSingle()
-          : Promise.resolve({ data: null })
-      ]);
+      const { data: subscriptions, error: subscriptionsError } = await admin
+        .from("push_subscriptions").select("user_id,endpoint,subscription").in("user_id", recipientIds);
       if (subscriptionsError) throw subscriptionsError;
+      let roomName: string | null = null;
+      if (capability.target_type === "room") {
+        const { data: room, error: roomError } = await admin.from("rooms")
+          .select("room_name").eq("id", targetId).maybeSingle();
+        if (roomError) throw roomError;
+        roomName = room?.room_name || null;
+      }
       const replyTokens = await createReplyTokens(admin, recipientIds, capability.target_type, targetId);
       const replyEndpoint = supabaseUrl + "/functions/v1/send-notification-reply";
       const preview = content.slice(0, 110);
       const payloadForRecipient = (recipient: { user_id: string; endpoint: string }) => JSON.stringify({
         title: capability.target_type === "room"
-          ? (room?.room_name || "Bading Tambayan")
+          ? (roomName || "Bading Tambayan")
           : "Private message from " + (sender?.display_name || "A tambay friend"),
         body: capability.target_type === "room"
           ? (sender?.display_name || "A tambay friend") + ": " + preview
