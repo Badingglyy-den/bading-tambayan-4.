@@ -64,6 +64,9 @@ create policy "Members can record their own active event discoveries"
         and event.status = 'active'
         and event.starts_at <= now()
         and event.ends_at > now()
+        and event.payload->'discoveries' @> jsonb_build_array(
+          jsonb_build_object('key', bt_world_event_discoveries.discovery_key)
+        )
     )
   );
 
