@@ -23,7 +23,7 @@ function renderObservatory(){
  $("dreamkeeperEncounter").hidden=!unlocked||!save.observatorySolved&& !save.observatoryEncounter;
  $("dreamkeeperResult").hidden=!save.observatorySolved;
  $("dreamkeeperClueCount").textContent=clues+" / 3 traces discovered";
- $("dreamkeeperClues").innerHTML=["The Star Map","The Empty Hourglass","The Keeper’s Locket"].map((name,i)=>'<div class="dreamkeeper-trace '+(save.observatoryClues.includes(i)?"is-found":"")+'"><span>'+(save.observatoryClues.includes(i)?"✦":"✧")+'</span><strong>'+name+'</strong><small>'+(save.observatoryClues.includes(i)?"Recorded in your journal":"Still waiting to be found")+'</small></div>').join("");
+ $("dreamkeeperClues").innerHTML=["The Star Map","The Empty Hourglass","The Keeper’s Locket"].map((name,i)=>'<button type="button" class="dreamkeeper-trace '+(save.observatoryClues.includes(i)?"is-found":"")+'" data-observatory-trace="'+i+'" '+(save.observatoryClues.includes(i)?"disabled":"")+'><span>'+(save.observatoryClues.includes(i)?"✦":"✧")+'</span><strong>'+name+'</strong><small>'+(save.observatoryClues.includes(i)?"Recorded in your journal":"Inspect this object")+'</small></button>').join("");
  $("dreamkeeperFeedback").textContent=clues===3?"All three traces are aligned. The lantern’s sequence can now be restored.":(clues===0?"Three traces are hidden in the Observatory. Explore each one.":clues+" trace"+(clues===1?"":"s")+" found. Keep exploring.");
  $("dreamkeeperEncounter").hidden=!save.observatoryEncounter||save.observatorySolved;
  $("dreamkeeperResult").hidden=!save.observatorySolved;
