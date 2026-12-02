@@ -525,3 +525,15 @@
 .dream-ending-choices span{font-size:.88rem;line-height:1.5;color:rgba(244,239,255,.82)}
 .dream-ending-result{max-width:680px;margin:24px auto;padding:22px;border:1px solid rgba(220,197,255,.3);border-radius:18px;background:rgba(28,27,59,.55);color:#fff;line-height:1.75}
 @media(max-width:680px){.dream-ending-choices{grid-template-columns:1fr;gap:10px;margin:20px 0}.dream-ending-choices button{min-height:unset;padding:17px}.dream-ending-result{padding:18px}}
+
+/* Three distinct dream-only rituals */
+#dreamscapeOverlay .dream-wonder{margin:18px 0 20px;padding:clamp(17px,3vw,25px);border:1px solid rgba(222,198,255,.3);border-radius:22px;background:radial-gradient(ellipse at 8% 0%,rgba(172,224,197,.16),transparent 48%),linear-gradient(145deg,rgba(44,39,83,.76),rgba(16,23,53,.88));box-shadow:0 16px 38px rgba(4,7,25,.24),inset 0 1px rgba(255,255,255,.09)}
+#dreamscapeOverlay .dream-wonder-heading small{color:#e7d3ff;font-size:9px;font-weight:900;letter-spacing:.2em}
+#dreamscapeOverlay .dream-wonder-heading h4{margin:7px 0;color:#fff2df;font:700 clamp(20px,3vw,27px) Georgia,serif}
+#dreamscapeOverlay .dream-wonder-heading p{margin:0;color:#d8d0e9;line-height:1.65;font-size:13px}
+#dreamscapeOverlay .dream-wonder-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+#dreamscapeOverlay .dream-wonder-options button{min-height:58px;padding:12px;border:1px solid rgba(225,208,255,.28);border-radius:14px;background:rgba(255,255,255,.07);color:#fff4e8;font-weight:700;line-height:1.4;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+#dreamscapeOverlay .dream-wonder-options button:hover:not(:disabled),#dreamscapeOverlay .dream-wonder-options button:focus-visible{transform:translateY(-2px);border-color:#f1d9ff;background:rgba(198,168,255,.18);outline:none}
+#dreamscapeOverlay .dream-wonder-options button:disabled{opacity:.72;cursor:default}
+#dreamscapeOverlay .dream-wonder-feedback{min-height:1.4em;margin:12px 0 0;color:#e9d8ff;font-size:12px;line-height:1.6}
+@media(max-width:620px){#dreamscapeOverlay .dream-wonder-options{grid-template-columns:1fr}#dreamscapeOverlay .dream-wonder-options button{min-height:48px}}
