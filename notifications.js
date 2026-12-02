@@ -180,6 +180,13 @@
       }
     }
 
+    // Older room alerts may already contain openRoom even when the message
+    // lookup is unavailable (for example, a deleted or no-longer-visible message).
+    if (!destination && roomTypes.includes(row.type)) {
+      const legacyRoomId = target.searchParams.get("openRoom");
+      if (legacyRoomId) destination = { key: "openRoom", id: legacyRoomId };
+    }
+
     // DM conversations are opened by the DM dock on the normal app view.
     // Do not route their page hash to Community/Online: that would also open
     // the Online Tambayan page behind the private conversation.
