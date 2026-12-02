@@ -514,3 +514,14 @@
 @media(prefers-reduced-motion:reduce){
  #dreamscapeOverlay .dream-object-art>span,#dreamscapeOverlay .dream-object-art>i{animation:none!important}
 }
+
+
+/* The Waking Door: final Dreamscape choice */
+.dream-ending-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px auto 18px;max-width:880px;text-align:left}
+.dream-ending-choices button{min-height:124px;padding:20px 18px;border:1px solid rgba(220,197,255,.34);border-radius:18px;background:linear-gradient(145deg,rgba(73,54,111,.72),rgba(27,30,62,.88));color:#fff;text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.dream-ending-choices button:hover,.dream-ending-choices button:focus-visible{transform:translateY(-3px);border-color:rgba(239,218,255,.9);box-shadow:0 12px 32px rgba(7,8,29,.28);outline:none}
+.dream-ending-choices strong,.dream-ending-choices span{display:block}
+.dream-ending-choices strong{font-family:Georgia,serif;font-size:1.05rem;margin-bottom:9px;color:#fff}
+.dream-ending-choices span{font-size:.88rem;line-height:1.5;color:rgba(244,239,255,.82)}
+.dream-ending-result{max-width:680px;margin:24px auto;padding:22px;border:1px solid rgba(220,197,255,.3);border-radius:18px;background:rgba(28,27,59,.55);color:#fff;line-height:1.75}
+@media(max-width:680px){.dream-ending-choices{grid-template-columns:1fr;gap:10px;margin:20px 0}.dream-ending-choices button{min-height:unset;padding:17px}.dream-ending-result{padding:18px}}
