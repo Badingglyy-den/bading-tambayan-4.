@@ -1704,6 +1704,7 @@ let loadingOlderMessages = false;
   let isTyping = false;
   let joinedRooms = [];
   const backgroundRoomChannels = new Map();
+  let roomReadStateChannel = null;
   const roomUnreadCounts = new Map();
   const roomLatestMessages = new Map();
 const backgroundNotificationCounts = new Map();
@@ -1711,16 +1712,26 @@ let pushSubscriptionActive = false;
   let backgroundNotificationCount = 0;
 let notificationQueue = Promise.resolve();
 
+async function refreshRoomChatheadUnreadCounts() {
+  if (!client || !currentUser) return;
+  try {
+    await refreshUnreadCounts();
+    renderRoomList();
+    if (typeof renderDmHeads === "function") renderDmHeads();
+  } catch (error) {
+    console.warn("Could not refresh room chathead unread counts:", error);
+  }
+}
+
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     backgroundNotificationCount = 0;
     backgroundNotificationCounts.clear();
-
-    if (client && currentUser) {
-      refreshUnreadCounts().then(() => renderRoomList());
-    }
+    refreshRoomChatheadUnreadCounts();
   }
 });
+window.addEventListener("focus", refreshRoomChatheadUnreadCounts);
+window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
 
   // Keep the last active room per anonymous Supabase account on this device.
   const ACTIVE_ROOM_KEY = () => "tambayan_active_room_" + (currentUser?.id || "guest");
@@ -2213,6 +2224,7 @@ if (accountEmailDisplay) {
       joinedRooms = [];
       syncBackgroundRoomListeners();
       renderRoomList();
+      if (typeof renderDmHeads === "function") renderDmHeads();
       if (typeof renderDmDirectory === "function") await renderDmDirectory();
       return;
     }
@@ -2333,6 +2345,26 @@ if (accountEmailDisplay) {
   }
     function syncBackgroundRoomListeners() {
     if (!client || !currentUser) return;
+
+    // Refresh room unread totals when this user marks messages read on another device.
+    if (!roomReadStateChannel) {
+      roomReadStateChannel = client.channel("room-read-state-" + currentUser.id)
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "message_reads",
+          filter: "user_id=eq." + currentUser.id
+        }, async () => {
+          try {
+            await refreshUnreadCounts();
+            renderRoomList();
+            if (typeof renderDmHeads === "function") renderDmHeads();
+          } catch (error) {
+            console.warn("Could not refresh room chathead read state:", error);
+          }
+        })
+        .subscribe();
+    }
 
     const joinedIds = new Set(joinedRooms.map(room => String(room.id)));
 
@@ -2495,6 +2527,9 @@ renderRoomList();
     typingUsers.clear();
 
     await loadMessages();
+    // Only the latest 50 messages are rendered; mark the full room history
+    // read so older unread messages cannot leave a chathead badge stuck.
+    await markRoomHistoryRead(roomId);
     await refreshRoomList();
     renderRoomList();
 
@@ -2613,6 +2648,47 @@ renderRoomList();
     }
 
     await Promise.all(tasks);
+  }
+
+  // Opening a chatroom marks the entire room history as read, not only
+  // the latest 50 messages rendered in the chat window. Otherwise older
+  // unread messages can leave a chathead badge stuck at a small number.
+  async function markRoomHistoryRead(roomId) {
+    if (!client || !currentUser || !roomId) return;
+    const pageSize = 500;
+    let offset = 0;
+
+    try {
+      while (true) {
+        const { data, error } = await client.from("messages")
+          .select("id")
+          .eq("room_id", roomId)
+          .neq("user_id", currentUser.id)
+          .order("created_at", { ascending: true })
+          .range(offset, offset + pageSize - 1);
+
+        if (error) throw error;
+        const rows = (data || []).map(message => ({
+          message_id: message.id,
+          user_id: currentUser.id
+        }));
+
+        if (rows.length) {
+          const { error: receiptError } = await client.from("message_reads")
+            .upsert(rows, { onConflict: "message_id,user_id", ignoreDuplicates: true });
+          if (receiptError) throw receiptError;
+        }
+
+        if (!data || data.length < pageSize) break;
+        offset += pageSize;
+      }
+
+      await refreshUnreadCounts();
+      renderRoomList();
+      if (typeof renderDmHeads === "function") renderDmHeads();
+    } catch (error) {
+      console.warn("Could not mark the full chatroom history as read:", error);
+    }
   }
 
   async function loadMessages() {
