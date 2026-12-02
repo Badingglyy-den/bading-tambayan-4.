@@ -7,9 +7,9 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-02-dreamscape-world";
+const UPDATE_ID="2026-12-03-dreamscape-wonders";
 const notes=[
-{icon:"☁️",title:"World 11 has become The Dreamscape",text:"The Enchanted Atlas has been replaced by three quiet dream destinations: The Cloud Garden, The Echo Library, and The Moonlit Shore. Find nine lost memories, solve dream riddles, and keep your discoveries in a personal Dream Journal and Memory Collection."},
+{icon:"☁️",title:"World 11 has become The Dreamscape",text:"The Enchanted Atlas has been replaced by three quiet dream destinations: The Cloud Garden, The Echo Library, and The Moonlit Shore. Find nine lost memories, awaken three destination-specific wonders—the Windflowers, the Missing Line, and the Silver Tide—then solve each dream’s riddle. Keep your discoveries in a personal Dream Journal and Memory Collection."},
 {icon:"🧩",title:"Advanced Operations are open in four worlds",text:"Take on a multi-evidence museum investigation, a chained four-lock field hunt, a fuel-limited deep-space navigation mission, a controlled-variable laboratory simulation, and a six-round working-memory challenge. Progress is saved separately on this device."},
 {icon:"🧩",title:"More puzzles, riddles, and detective rounds",text:"The Arcade now has a much larger mix of riddles, odd-one-out questions, number and letter patterns, and evidence-based mini cases. The Tambayan game corner also has more roleplay mysteries, plot starters, hot takes, and courtroom debates."},
 {icon:"🏅",title:"The Badge & Collection system has grown",text:"Explore new world-themed badges, track collection completion, claim bonus stars and collector badges for completed sets, and view earned badges in one showcase. Existing progress is preserved."},
