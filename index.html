@@ -2181,18 +2181,39 @@ body .verse-map-panel .map-location:hover{
           <div class="dream-observatory-copy">
             <p class="dream-eyebrow">THE FOURTH PLACE · SECRET DESTINATION</p>
             <h3 id="dreamkeeperObservatoryTitle">The Dreamkeeper’s Observatory</h3>
-            <p>Beyond the three sanctuaries, a staircase appears among the stars. The three sigils you gathered are the only map to this forgotten place.</p>
-            <div id="dreamkeeperPuzzle">
+            <p>Three sanctuaries brought you here. Now explore the forgotten observatory, uncover the traces left behind, and discover who has been guiding your journey.</p>
+            <section class="dreamkeeper-explore" id="dreamkeeperExplore">
+              <div class="dreamkeeper-chapter-head"><div><p class="dream-eyebrow">CHAPTER I · THE QUIET ROOM</p><h4>Search the Observatory</h4></div><strong id="dreamkeeperClueCount">0 / 3 traces discovered</strong></div>
+              <p>A star map rests beside an empty hourglass. A locket is tucked beneath the old telescope. Inspect each object; the room changes as its story comes together.</p>
+              <div class="dreamkeeper-trace-grid" id="dreamkeeperClues">
+                <button type="button" class="dreamkeeper-trace" data-observatory-trace="0"><span>✧</span><strong>The Star Map</strong><small>Inspect the folded map</small></button>
+                <button type="button" class="dreamkeeper-trace" data-observatory-trace="1"><span>⌛</span><strong>The Empty Hourglass</strong><small>Listen to the silent glass</small></button>
+                <button type="button" class="dreamkeeper-trace" data-observatory-trace="2"><span>♡</span><strong>The Keeper’s Locket</strong><small>Open the hidden locket</small></button>
+              </div>
+            </section>
+            <section id="dreamkeeperPuzzle" class="dreamkeeper-chapter" hidden>
+              <p class="dream-eyebrow">CHAPTER II · THE LANTERN ENGINE</p>
               <h4>Restore the lantern’s sequence</h4>
-              <p>The Dreamkeeper left three fragments: a promise, a voice, and a light. Which order brings the lantern back to life?</p>
+              <p>The map gives direction, the hourglass gives a pause, and the locket gives a reason. Which order brings the lantern back to life?</p>
               <div class="dreamkeeper-options" id="dreamkeeperOptions">
                 <button type="button" data-dreamkeeper-order="0">Voice → Light → Promise</button>
                 <button type="button" data-dreamkeeper-order="1">Promise → Voice → Light</button>
                 <button type="button" data-dreamkeeper-order="2">Light → Promise → Voice</button>
               </div>
-            </div>
+            </section>
+            <section id="dreamkeeperEncounter" class="dreamkeeper-chapter dreamkeeper-encounter" hidden>
+              <p class="dream-eyebrow">CHAPTER III · THE FIGURE IN THE STARS</p>
+              <h4>Someone is waiting beyond the lantern.</h4>
+              <p>“You found the things I left behind,” the figure says. “But tell me—what were they really for?”</p>
+              <div id="dreamkeeperEncounterChoice" class="dreamkeeper-options">
+                <button type="button" data-dreamkeeper-encounter="keep">To keep every memory safe, forever.</button>
+                <button type="button" data-dreamkeeper-encounter="share">To help one dream reach another.</button>
+                <button type="button" data-dreamkeeper-encounter="forget">To leave the past behind.</button>
+              </div>
+              <p id="dreamkeeperEncounterFeedback" class="dreamkeeper-feedback" role="status">The figure waits for your answer.</p>
+            </section>
             <p class="dreamkeeper-feedback" id="dreamkeeperFeedback" role="status">The Observatory opens only after all three hidden sanctuaries have been discovered.</p>
-            <p class="dreamkeeper-result" id="dreamkeeperResult" hidden>✦ The lantern glows. The Dreamkeeper’s final message appears among the stars: every dream was never meant to be kept alone. What we remember becomes a light we can share.</p>
+            <p class="dreamkeeper-result" id="dreamkeeperResult" hidden>✦ The lantern glows. The Dreamkeeper’s final gift is yours: every dream was never meant to be kept alone. What we remember becomes a light we can share.</p>
           </div>
         </section>
         <div class="dream-lower">
