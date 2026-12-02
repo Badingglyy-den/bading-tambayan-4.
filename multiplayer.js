@@ -5686,7 +5686,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       // Fetch history and read status together instead of waiting on two network round trips.
       const [messagesResult,readResult]=await Promise.all([
         client.from("dm_messages").select("id,conversation_id,sender_id,content,created_at,reply_to")
-          .eq("conversation_id",conversationId).order("created_at",{ascending:true}).limit(100),
+          .eq("conversation_id",conversationId)
+          .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100),
         client.from("dm_participants").select("last_read_at")
           .eq("conversation_id",conversationId).eq("user_id",resolvedPeer.peerId).limit(1)
       ]);
@@ -5694,7 +5695,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       if(messagesResult.error) throw messagesResult.error;
       dmPeerLastReadAt=readResult.data?.[0]?.last_read_at||null;
       $("btDmMessages").innerHTML="";
-      for(const message of messagesResult.data||[]) await appendDmMessage(message);
+      // The query returns newest-first; reverse it so the chat renders chronologically.
+      for(const message of [...(messagesResult.data||[])].reverse()) await appendDmMessage(message);
       if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
       $("btDmMessages").scrollTop=$("btDmMessages").scrollHeight;
       markDmRead(conversationId);
@@ -5728,6 +5730,18 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     viewer.style.display = "flex";
   }
 
+  function dmMessagePreviewText(message) {
+    const raw = String(message?.content || "");
+    if (raw.startsWith("[[PHOTO]]")) return "📷 Photo";
+    if (raw.startsWith("[[VOICE]]")) return "🎙️ Voice message";
+    return raw.slice(0, 100) || "Message";
+  }
+
+  function dmReplySenderLabel(message) {
+    if (message?.sender_id === currentUser?.id) return "You";
+    return dmActivePeer?.profile?.display_name || "Tambay";
+  }
+
   async function appendDmMessage(message) {
     const box=$("btDmMessages");
     if(!box || message.conversation_id!==dmActiveConversation) return;
@@ -5751,11 +5765,39 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       const body=document.createElement("span"); body.textContent=raw; item.appendChild(body);
     }
     if(message.reply_to) {
-      const quote=document.createElement("small"); quote.className="bt-dm-quote"; quote.textContent="↪ Reply to message #"+message.reply_to; item.prepend(quote);
+      const quote=document.createElement("small");
+      quote.className="bt-dm-quote";
+      quote.textContent="↪ Loading replied message…";
+      item.prepend(quote);
+      try {
+        const {data: quoted, error: quoteError} = await client.from("dm_messages")
+          .select("id,sender_id,content")
+          .eq("id", message.reply_to)
+          .eq("conversation_id", message.conversation_id)
+          .maybeSingle();
+        quote.textContent = !quoteError && quoted
+          ? "↪ " + dmReplySenderLabel(quoted) + ": " + dmMessagePreviewText(quoted)
+          : "↪ Original message unavailable";
+      } catch (_) {
+        quote.textContent = "↪ Original message unavailable";
+      }
     }
     const actions=document.createElement("div"); actions.className="bt-dm-message-actions";
     const reply=document.createElement("button"); reply.type="button"; reply.textContent="↩ Reply";
-    reply.onclick=()=>{ dmReplyTo=message.id; const composer=$("btDmReplyComposer"); composer.hidden=false; composer.textContent="Replying to message #"+message.id+" "; const cancel=document.createElement("button"); cancel.type="button"; cancel.textContent="Cancel"; cancel.onclick=()=>{dmReplyTo=null;composer.hidden=true;}; composer.appendChild(cancel); $("btDmInput").focus(); };
+    reply.onclick=()=>{
+      dmReplyTo=message.id;
+      const composer=$("btDmReplyComposer");
+      composer.replaceChildren();
+      const label=document.createElement("span");
+      label.textContent="Replying to "+dmReplySenderLabel(message)+": "+dmMessagePreviewText(message);
+      const cancel=document.createElement("button");
+      cancel.type="button";
+      cancel.textContent="Cancel";
+      cancel.onclick=()=>{dmReplyTo=null;composer.hidden=true;composer.replaceChildren();};
+      composer.append(label,cancel);
+      composer.hidden=false;
+      $("btDmInput").focus();
+    };
     actions.append(reply); item.appendChild(actions);
     attachBubbleReactionGesture(item,message,"dm");
     const time=document.createElement("small"); time.className="bt-dm-time";
@@ -5802,7 +5844,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const content=(kind==="photo"?"[[PHOTO]]":"[[VOICE]]")+path;
     const {data,error}=await client.from("dm_messages").insert({conversation_id:dmActiveConversation,sender_id:currentUser.id,content,reply_to:dmReplyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
     if(error) { await client.storage.from("dm-media").remove([path]); throw error; }
-    dmReplyTo=null; $("btDmReplyComposer").hidden=true; await appendDmMessage(data); requestDmPushForMessage(data.id); loadDmConversations();
+    dmReplyTo=null; $("btDmReplyComposer").hidden=true; $("btDmReplyComposer").replaceChildren(); await appendDmMessage(data); requestDmPushForMessage(data.id); loadDmConversations();
   }
 
   async function sendDmPhoto(event) {
@@ -5878,7 +5920,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         conversation_id:dmActiveConversation,sender_id:currentUser.id,content,reply_to:dmReplyTo
       }).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
       if(error) throw error;
-      input.value=""; dmReplyTo=null; $("btDmReplyComposer").hidden=true;
+      input.value=""; dmReplyTo=null; $("btDmReplyComposer").hidden=true; $("btDmReplyComposer").replaceChildren();
       await appendDmMessage(data);
       // Request a background push for the other participant's registered devices.
       requestDmPushForMessage(data.id);
