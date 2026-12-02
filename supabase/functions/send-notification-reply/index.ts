@@ -92,7 +92,7 @@ Deno.serve(async (request) => {
       const replyTokens = await createReplyTokens(admin, recipientIds, capability.target_type, targetId);
       const replyEndpoint = supabaseUrl + "/functions/v1/send-notification-reply";
       const preview = content.slice(0, 110);
-      const payloadForRecipient = (nextRecipientId: string) => JSON.stringify({
+      const payloadForRecipient = (recipient: { user_id: string; endpoint: string }) => JSON.stringify({
         title: capability.target_type === "room"
           ? (room?.room_name || "Bading Tambayan")
           : "Private message from " + (sender?.display_name || "A tambay friend"),
@@ -101,8 +101,10 @@ Deno.serve(async (request) => {
           : preview,
         roomId: capability.target_type === "room" ? targetId : null,
         conversationId: capability.target_type === "dm" ? targetId : null,
-        replyToken: replyTokens.get(nextRecipientId) || null,
-        replyEndpoint,
+        ...(recipient.endpoint.includes("push.apple.com") ? {} : {
+          replyToken: replyTokens.get(recipient.user_id) || null,
+          replyEndpoint
+        }),
         url: capability.target_type === "room"
           ? new URL("./?openRoom=" + encodeURIComponent(targetId), "https://badingglyy-den.github.io/bading-tambayan-4./").toString()
           : "https://badingglyy-den.github.io/bading-tambayan-4./"
