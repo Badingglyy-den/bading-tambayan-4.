@@ -17,6 +17,7 @@
     ".bt-notif-item:hover{background:rgba(180,130,255,.12)}.bt-notif-item.unread{background:rgba(157,108,226,.14)}",
     ".bt-notif-item strong{display:block;font-size:13px;line-height:1.35}.bt-notif-item p{margin:4px 0;color:#d3c8e2;font-size:12px;line-height:1.45}",
     ".bt-notif-item small{color:#a99bbd;font-size:10px}.bt-notif-empty{padding:28px 15px;text-align:center;color:#c6b7d9;font-size:13px}",
+    ".bt-notif-actor{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#e8dcfa;font-size:11px;font-weight:800}.bt-notif-actor-avatar{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:rgba(190,160,235,.2);font-size:15px}.bt-notif-actor-avatar img{width:100%;height:100%;object-fit:cover}"
     ".bt-notif-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#f07db0;vertical-align:middle}",
     ".bt-notification-focus{outline:3px solid rgba(238,151,204,.9)!important;box-shadow:0 0 0 7px rgba(238,151,204,.18)!important;transition:box-shadow .25s ease}",
     "@media(max-width:600px){.bt-notif-panel{top:66px;right:8px;width:calc(100vw - 16px);max-height:70vh}.bt-notif-launcher{padding:8px 9px}.bt-notif-label{display:none}}"
@@ -60,13 +61,26 @@
       const item = document.createElement("button");
       item.type = "button";
       item.className = "bt-notif-item" + (row.read_at ? "" : " unread");
+      const actor = document.createElement("div");
+      actor.className = "bt-notif-actor";
+      const actorAvatar = document.createElement("span");
+      actorAvatar.className = "bt-notif-actor-avatar";
+      if (row.actor_photo_url) {
+        const image = document.createElement("img");
+        image.src = row.actor_photo_url;
+        image.alt = "";
+        actorAvatar.appendChild(image);
+      } else actorAvatar.textContent = row.actor_avatar || "💜";
+      const actorName = document.createElement("span");
+      actorName.textContent = row.actor_display_name || row.actor_name || "A tambay friend";
+      actor.append(actorAvatar, actorName);
       const heading = document.createElement("strong");
       heading.textContent = (row.read_at ? "" : "● ") + (row.title || "Bading Tambayan");
       const body = document.createElement("p");
       body.textContent = row.body || "";
       const time = document.createElement("small");
       time.textContent = relativeTime(row.created_at);
-      item.append(heading, body, time);
+      item.append(actor, heading, body, time);
       item.addEventListener("click", () => openNotification(row));
       list.appendChild(item);
     });
@@ -75,10 +89,42 @@
   async function load() {
     if (!client || !user) { rows = []; render(); return; }
     const { data, error } = await client.from("notifications")
-      .select("id,actor_name,type,entity_type,entity_id,title,body,target_url,read_at,created_at")
+      .select("id,actor_id,actor_name,type,entity_type,entity_id,title,body,target_url,read_at,created_at")
       .eq("recipient_id", user.id).order("created_at", { ascending: false }).limit(60);
     if (error) { console.warn("Notification inbox could not load:", error); return; }
-    rows = data || []; render();
+    rows = data || [];
+    await hydrateActorProfiles();
+    render();
+  }
+  async function hydrateActorProfiles() {
+    if (!client || !user || !rows.length) return;
+    const actorIds = [...new Set(rows.map(row => row.actor_id).filter(Boolean))];
+    if (!actorIds.length) return;
+    const dmRows = rows.filter(row => ["dm_message", "dm_reaction"].includes(row.type));
+    const roomRows = rows.filter(row => ["chat_message", "chat_reaction", "room_join"].includes(row.type));
+    const idsFor = list => [...new Set(list.map(row => row.actor_id).filter(Boolean))];
+    const [mainResult, chatResult] = await Promise.all([
+      idsFor(dmRows).length
+        ? client.from("profiles").select("user_id,display_name,avatar,photo_url").in("user_id", idsFor(dmRows))
+        : Promise.resolve({ data: [], error: null }),
+      idsFor(roomRows).length
+        ? client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", idsFor(roomRows))
+        : Promise.resolve({ data: [], error: null })
+    ]);
+    if (mainResult.error) console.warn("Could not load DM notification profiles:", mainResult.error);
+    if (chatResult.error) console.warn("Could not load chatroom notification profiles:", chatResult.error);
+    const mainById = new Map((mainResult.data || []).map(profile => [profile.user_id, profile]));
+    const chatById = new Map((chatResult.data || []).map(profile => [profile.user_id, profile]));
+    rows = rows.map(row => {
+      const isDm = ["dm_message", "dm_reaction"].includes(row.type);
+      const profile = (isDm ? mainById : chatById).get(row.actor_id);
+      if (!profile) return row;
+      return Object.assign({}, row, {
+        actor_display_name: profile.display_name || row.actor_name || "A tambay friend",
+        actor_avatar: profile.avatar || "💜",
+        actor_photo_url: isDm ? (profile.photo_url || "") : ""
+      });
+    });
   }
   async function markRead(id) {
     if (!client || !user) return;
