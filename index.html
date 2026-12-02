@@ -2181,7 +2181,14 @@ body .verse-map-panel .map-location:hover{
         </div>
       </section>
       <section class="dream-complete" id="dreamComplete" hidden>
-        <div class="dream-complete-mark">✧</div><p class="dream-eyebrow">THE DREAMS REMEMBER YOU</p><h2>Keeper of Small Wonders</h2><p>You found every lost memory and helped each dream find its ending. The Dreamscape will always keep a little light on for you.</p><button class="dream-primary" id="dreamReturn" type="button">Return to the Dreamscape</button>
+        <div class="dream-complete-mark">✧</div><p class="dream-eyebrow">THE WAKING DOOR · FINAL CHAPTER</p><h2>The dreams have one last question.</h2><p>You found every lost memory and helped each dream find its ending. Now choose what you will carry beyond the Dreamscape.</p>
+        <div class="dream-ending-choices" id="dreamEndingChoices">
+          <button type="button" data-dream-ending="release"><strong>Let the dreams go</strong><span>Release every memory into the night sky.</span></button>
+          <button type="button" data-dream-ending="keep"><strong>Keep the lantern</strong><span>Carry these little wonders with you.</span></button>
+          <button type="button" data-dream-ending="balance"><strong>Walk between worlds</strong><span>Keep their lessons, while letting the dreams be free.</span></button>
+        </div>
+        <p class="dream-ending-result" id="dreamEndingText" hidden aria-live="polite"></p>
+        <button class="dream-primary" id="dreamReturn" type="button" hidden>Return to the Dreamscape</button>
       </section>
     </main>
   </div>
@@ -2247,7 +2254,7 @@ body .verse-map-panel .map-location:hover{
   }
 </script>
 
-  <script src="dreamscape.js?v=5"></script>
+  <script src="dreamscape.js?v=6"></script>
   <script src="null-world.js?v=20261130-account-save1"></script>
   <script src="site-feedback-wall.js?v=20261201-notification-hooks1"></script>
   <script src="notifications.js?v=20261202-standalone-chatroom1"></script>
