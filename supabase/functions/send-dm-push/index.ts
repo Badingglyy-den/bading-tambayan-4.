@@ -77,6 +77,7 @@ Deno.serve(async (request) => {
     const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" :
       rawContent.startsWith("[[VOICE]]") ? "sent a voice message 🎙️" : rawContent.slice(0, 110);
     const payloadJson = JSON.stringify({
+      notificationType: "dm",
       title: "Private message from " + (sender?.display_name || "A tambay friend"),
       body: preview || "You received a private message.",
       messageId: String(message.id),
