@@ -717,3 +717,24 @@
 @keyframes dreamFinaleBridge{0%,100%{transform:translateY(0) rotateY(-3deg)}50%{transform:translateY(-17px) rotateY(3deg)}}
 @media(max-width:620px){#dreamscapeOverlay .dream-finale-scene{height:360px;margin:20px auto 14px;border-radius:20px}#dreamscapeOverlay .dream-finale-worlds{left:3%;right:3%;bottom:20%;gap:2%}#dreamscapeOverlay .dream-finale-world{height:118px;padding:9px 3px 15px;gap:8px}#dreamscapeOverlay .dream-finale-world:nth-child(2){height:145px}#dreamscapeOverlay .dream-finale-world>b{font-size:9px;line-height:1.2}#dreamscapeOverlay .dream-finale-lantern{bottom:40%;width:36px;height:48px}#dreamscapeOverlay .dream-finale-scene-caption{font-size:7px;letter-spacing:.12em}#dreamscapeOverlay .dream-ending-result{padding:17px;line-height:1.7}}
 @media(prefers-reduced-motion:reduce){#dreamscapeOverlay .dream-finale-scene,#dreamscapeOverlay .dream-finale-scene *{animation:none!important;transition:none!important}}
+
+/* Finale entrance choreography: reveal the sky, constellation, realms, then lantern. */
+#dreamscapeOverlay .dream-finale-moon{animation:dreamFinaleMoonArrive 1.8s .18s cubic-bezier(.2,.8,.2,1) both,dreamFinaleMoon 7s 2s ease-in-out infinite}
+#dreamscapeOverlay .dream-finale-constellation{animation:dreamFinaleConstellation 2.1s .55s ease-out both}
+#dreamscapeOverlay .dream-finale-stars{animation:dreamFinaleStarfield 1.5s .35s ease-out both}
+#dreamscapeOverlay .dream-finale-world{opacity:0;animation:dreamFinaleWorldRise 1.15s cubic-bezier(.18,.78,.25,1) both,dreamFinaleFloat 5s 1.25s ease-in-out infinite}
+#dreamscapeOverlay .dream-finale-world:nth-child(1){animation-delay:.7s,.7s}
+#dreamscapeOverlay .dream-finale-world:nth-child(2){animation-delay:.95s,.95s}
+#dreamscapeOverlay .dream-finale-world:nth-child(3){animation-delay:1.2s,1.2s}
+#dreamscapeOverlay .dream-finale-lantern{animation:dreamFinaleLanternArrive 1.3s 1.55s cubic-bezier(.2,.8,.2,1) both,dreamFinaleLantern 3s 2.85s ease-in-out infinite}
+#dreamscapeOverlay .dream-finale-scene[data-ending="release"] .dream-finale-world{animation:dreamFinaleWorldRise 1.15s cubic-bezier(.18,.78,.25,1) both,dreamFinaleRelease 8s 1.25s ease-in-out infinite}
+#dreamscapeOverlay .dream-finale-scene[data-ending="keep"] .dream-finale-lantern{animation:dreamFinaleLanternArrive 1.3s 1.55s cubic-bezier(.2,.8,.2,1) both,dreamFinaleKeepLight 4s 2.85s ease-in-out infinite}
+#dreamscapeOverlay .dream-finale-scene[data-ending="balance"] .dream-finale-aurora{animation:dreamFinaleAurora 12s ease-in-out infinite alternate,dreamFinaleBridgeGlow 5s ease-in-out infinite}
+@keyframes dreamFinaleMoonArrive{from{opacity:0;transform:translate(-50%,22px) scale(.65);filter:blur(8px)}to{opacity:1;transform:translate(-50%,0) scale(1);filter:blur(0)}}
+@keyframes dreamFinaleConstellation{from{opacity:0;filter:blur(8px);transform:translate(-50%,14px) scale(.75)}to{opacity:.8;filter:blur(0);transform:translate(-50%,0) scale(1)}}
+@keyframes dreamFinaleStarfield{from{opacity:0}to{opacity:1}}
+@keyframes dreamFinaleWorldRise{from{opacity:0;transform:translateY(44px) scale(.86);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes dreamFinaleLanternArrive{from{opacity:0;transform:translate(-50%,28px) scale(.5);filter:brightness(2)}to{opacity:1;transform:translate(-50%,0) scale(1);filter:brightness(1)}}
+@keyframes dreamFinaleKeepLight{0%,100%{transform:translateX(-50%) scale(1.16);box-shadow:0 0 28px #fff2c8,0 0 95px #f5dcaacc}50%{transform:translateX(-50%) scale(1.34);box-shadow:0 0 42px #fff8dd,0 0 125px #f5dcaaff}}
+@keyframes dreamFinaleBridgeGlow{50%{opacity:1;filter:blur(16px) brightness(1.35)}}
+@media(prefers-reduced-motion:reduce){#dreamscapeOverlay .dream-finale-moon,#dreamscapeOverlay .dream-finale-constellation,#dreamscapeOverlay .dream-finale-stars,#dreamscapeOverlay .dream-finale-world,#dreamscapeOverlay .dream-finale-lantern{animation:none!important;opacity:1!important;filter:none!important}}
