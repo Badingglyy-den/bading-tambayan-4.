@@ -488,6 +488,7 @@
     function openChatroomPage(roomId = "", updateUrl = false) {
       if (!chatroomPage) return;
       chatroomPage.hidden = false;
+      if (onlinePanel) onlinePanel.hidden = false;
       document.body.classList.add("bt-chatroom-page-open");
       if (welcome) welcome.hidden = true;
       if (updateUrl) {
