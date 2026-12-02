@@ -2533,6 +2533,9 @@ renderRoomList();
     typingUsers.clear();
 
     await loadMessages();
+    // The message window only loads the newest 50 items. Mark older unread
+    // history too, so the room's unread badge can genuinely return to zero.
+    await markRoomHistoryRead(roomId);
     await refreshRoomList();
     renderRoomList();
 
@@ -2651,6 +2654,47 @@ renderRoomList();
     }
 
     await Promise.all(tasks);
+  }
+
+  // Opening a chatroom marks the entire room history as read, not only
+  // the latest 50 messages rendered in the chat window. Otherwise older
+  // unread messages can leave a chathead badge stuck at a small number.
+  async function markRoomHistoryRead(roomId) {
+    if (!client || !currentUser || !roomId) return;
+    const pageSize = 500;
+    let offset = 0;
+
+    try {
+      while (true) {
+        const { data, error } = await client.from("messages")
+          .select("id")
+          .eq("room_id", roomId)
+          .neq("user_id", currentUser.id)
+          .order("created_at", { ascending: true })
+          .range(offset, offset + pageSize - 1);
+
+        if (error) throw error;
+        const rows = (data || []).map(message => ({
+          message_id: message.id,
+          user_id: currentUser.id
+        }));
+
+        if (rows.length) {
+          const { error: receiptError } = await client.from("message_reads")
+            .upsert(rows, { onConflict: "message_id,user_id", ignoreDuplicates: true });
+          if (receiptError) throw receiptError;
+        }
+
+        if (!data || data.length < pageSize) break;
+        offset += pageSize;
+      }
+
+      await refreshUnreadCounts();
+      renderRoomList();
+      if (typeof renderDmHeads === "function") renderDmHeads();
+    } catch (error) {
+      console.warn("Could not mark the full chatroom history as read:", error);
+    }
   }
 
   async function loadMessages() {
