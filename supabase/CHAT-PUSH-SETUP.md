@@ -27,15 +27,17 @@ Run the additional SQL migration:
 
 `supabase/migrations/202612020001_notification_reply_tokens.sql`
 
-Deploy the existing authenticated push functions normally. Deploy the new reply endpoint with JWT verification disabled because it authenticates each request using its own one-time, recipient-scoped capability token (not a Supabase user session):
+Deploy the two existing authenticated push functions normally, including their shared imports:
+
+`supabase functions deploy send-chat-push`
+
+`supabase functions deploy send-dm-push`
+
+Deploy the new reply endpoint with JWT verification disabled because it authenticates each request using its own one-time, recipient-scoped capability token (not a Supabase user session):
 
 `supabase functions deploy send-notification-reply --no-verify-jwt`
 
-Deploy the three functions with the Supabase CLI so their shared imports are included:
-
-- `send-chat-push`
-- `send-dm-push`
-- `send-notification-reply`
+Use the Supabase CLI from the repository root so the shared helper imports are included.
 
 The reply endpoint uses the existing Supabase service-role secret inside the Edge Function only. No new secret is required. Reply capabilities are random, recipient-scoped, expire after 10 minutes, are single-use, and are checked against current room/conversation membership before a message is inserted.
 
