@@ -139,3 +139,120 @@
  #dreamscapeOverlay .dream-object{min-height:128px}
 }
 @media(prefers-reduced-motion:reduce){#dreamscapeOverlay .dream-destination:before{transition:none}}
+
+
+/* DREAMSCAPE ANIME ENVIRONMENT PASS — artwork layers only; controls and layout retained */
+#dreamscapeOverlay .dream-sky-art{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 52% 82%,#fff0d9aa 0 2%,transparent 19%),
+    radial-gradient(ellipse at 18% 68%,#f6b9e777 0 3%,transparent 28%),
+    radial-gradient(ellipse at 82% 48%,#9fd8f066 0 4%,transparent 30%),
+    radial-gradient(circle at 72% 17%,#fff4d9 0 5%,#f3d8ff 5.4% 5.8%,transparent 6.3%),
+    linear-gradient(180deg,#182b58 0%,#5d6fa4 42%,#d49ec6 76%,#f1c8d5 100%);
+}
+#dreamscapeOverlay .dream-sky-art:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 8% 75%,#fff8f0 0 7%,transparent 19%),
+    radial-gradient(ellipse at 24% 82%,#fff8f0 0 8%,transparent 20%),
+    radial-gradient(ellipse at 91% 72%,#fff8f0 0 8%,transparent 20%),
+    radial-gradient(ellipse at 72% 83%,#fff8f0 0 7%,transparent 19%),
+    repeating-linear-gradient(115deg,transparent 0 70px,#fff4ff0b 71px 73px,transparent 74px 140px);
+  filter:blur(2px);
+}
+#dreamscapeOverlay .dream-sky-art:after{
+  content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:linear-gradient(180deg,#10142a00 55%,#13152e66 100%),radial-gradient(ellipse at center,transparent 48%,#10132d66 100%);
+}
+#dreamscapeOverlay .dream-island{
+  background:
+    radial-gradient(ellipse at 50% 0%,#fff0d9 0 2%,transparent 25%),
+    linear-gradient(180deg,#8d9bc5 0%,#53678f 28%,#303b65 62%,#1a2445 100%);
+  box-shadow:inset 0 9px 20px #fff9,inset 0 -22px 28px #101a3caa,0 28px 42px #070b20aa;
+}
+#dreamscapeOverlay .dream-island:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(160deg,transparent 0 17px,#d4d9f01a 18px 19px,transparent 20px 35px);
+  clip-path:inherit;
+}
+#dreamscapeOverlay .dream-castle{
+  background:
+    linear-gradient(90deg,#35416e,#d4c5e7 48%,#5b6797),
+    linear-gradient(#fff,#fff);
+  filter:drop-shadow(0 0 7px #fff1d6) drop-shadow(0 0 22px #c9aaffaa);
+}
+#dreamscapeOverlay .dream-portal{
+  background:radial-gradient(ellipse at 50% 70%,#f8d7ff99,transparent 66%),linear-gradient(180deg,#c8b9ff33,#6e7fdc66);
+  border-color:#f5eaff;
+  box-shadow:0 0 16px #fff,0 0 42px #b8a5ff,0 0 85px #c5b6ff99,inset 0 0 25px #fff9;
+}
+#dreamscapeOverlay .dream-cloud{background:linear-gradient(90deg,transparent,#fff4f8cc,#c8e8ffbb,#fff4f8cc,transparent);filter:blur(14px);opacity:.8}
+#dreamscapeOverlay .dream-moon{box-shadow:0 0 22px #fff6d9,0 0 70px #f4ddffbb,0 0 140px #c6baff77}
+#dreamscapeOverlay .dream-star{color:#fff8d9;text-shadow:0 0 7px #fff,0 0 20px #f5caff,0 0 38px #bcaaff}
+#dreamscapeOverlay .dream-destination{isolation:isolate}
+#dreamscapeOverlay .dream-destination.garden:before{
+  background:
+    radial-gradient(ellipse at 48% 90%,#fff0c9 0 2%,transparent 3%),
+    radial-gradient(ellipse at 50% 100%,#9dc8a7 0 19%,transparent 20%),
+    radial-gradient(ellipse at 25% 64%,#f8b8d7 0 5%,transparent 6%),
+    radial-gradient(ellipse at 75% 58%,#f8c7e5 0 5%,transparent 6%),
+    radial-gradient(circle at 20% 25%,#fff5dd 0 2%,transparent 3%),
+    radial-gradient(circle at 82% 18%,#fff5dd 0 2%,transparent 3%),
+    linear-gradient(180deg,#8ec3df 0%,#c6b5e6 48%,#6378a0 100%);
+}
+#dreamscapeOverlay .dream-destination.library:before{
+  background:
+    radial-gradient(ellipse at 50% 48%,#ffda8b99 0 5%,transparent 25%),
+    repeating-linear-gradient(90deg,transparent 0 9%,#d8a96d99 9.5% 12%,#35284e 12.5% 14%,transparent 14.5% 23%),
+    linear-gradient(180deg,#514a83 0%,#292c54 70%,#171c38 100%);
+}
+#dreamscapeOverlay .dream-destination.shore:before{
+  background:
+    radial-gradient(circle at 77% 22%,#fff3d4 0 8%,#e4dcff 8.5% 9.5%,transparent 10%),
+    repeating-linear-gradient(168deg,transparent 0 16px,#a9e8ff33 17px 19px,transparent 20px 34px),
+    linear-gradient(180deg,#17295b 0%,#455c8c 50%,#18294e 100%);
+}
+#dreamscapeOverlay .dream-scene-banner{
+  background-color:#1b2445;
+  background-size:cover;
+  background-position:center 48%;
+}
+#dreamscapeOverlay[data-dream-scene="cloud-garden"] .dream-scene-banner{
+  background-image:
+    linear-gradient(90deg,#101a35aa 0%,#101a3533 75%),
+    radial-gradient(ellipse at 72% 80%,#f5c7df 0 7%,transparent 8%),
+    radial-gradient(ellipse at 30% 100%,#9fd8c4 0 20%,transparent 21%),
+    radial-gradient(circle at 82% 20%,#fff1d5 0 5%,transparent 6%),
+    linear-gradient(145deg,#a9d9ed,#d5b8e6 52%,#637cac);
+}
+#dreamscapeOverlay[data-dream-scene="echo-library"] .dream-scene-banner{
+  background-image:
+    linear-gradient(90deg,#17132b99,#17132b22),
+    radial-gradient(circle at 76% 34%,#ffd98b 0 5%,transparent 24%),
+    repeating-linear-gradient(90deg,transparent 0 10%,#c58e55 10.5% 13%,#302548 13.5% 15%,transparent 15.5% 24%),
+    linear-gradient(145deg,#544b78,#252b51);
+}
+#dreamscapeOverlay[data-dream-scene="moonlit-shore"] .dream-scene-banner{
+  background-image:
+    linear-gradient(90deg,#101a35aa,#101a3522),
+    radial-gradient(circle at 78% 22%,#fff4d6 0 7%,#d9d5ff 8% 9%,transparent 10%),
+    repeating-linear-gradient(170deg,transparent 0 17px,#b9eaff33 18px 20px,transparent 21px 38px),
+    linear-gradient(145deg,#263e70,#647da7 55%,#1b294c);
+}
+#dreamscapeOverlay .dream-object{
+  background:
+    radial-gradient(ellipse at 50% 0%,#d8c5ff20,transparent 68%),
+    linear-gradient(145deg,#ffffff12,#ffffff04);
+}
+#dreamscapeOverlay .dream-object span{
+  text-shadow:0 0 12px #fff7,0 0 22px #c5aaff99;
+}
+@keyframes dreamAnimePetalDrift{0%{transform:translate3d(0,-8px,0) rotate(0);opacity:0}15%{opacity:.8}100%{transform:translate3d(24px,38px,0) rotate(95deg);opacity:0}}
+@keyframes dreamAnimeGlow{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.14) saturate(1.16)}}
+#dreamscapeOverlay .dream-sky-art .dream-star{animation:dreamTwinkle 2.8s ease-in-out infinite alternate,dreamAnimeGlow 5s ease-in-out infinite}
+#dreamscapeOverlay .dream-portal{animation:dreamPulse 3s ease-in-out infinite,dreamAnimeGlow 6s ease-in-out infinite}
+@media(max-width:760px){
+  #dreamscapeOverlay .dream-sky-art{background-position:center}
+  #dreamscapeOverlay .dream-scene-banner{background-position:center}
+}
