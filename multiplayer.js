@@ -1712,15 +1712,14 @@ let pushSubscriptionActive = false;
   let backgroundNotificationCount = 0;
 let notificationQueue = Promise.resolve();
 
-async function refreshAllChatheadUnreadCounts() {
+async function refreshRoomChatheadUnreadCounts() {
   if (!client || !currentUser) return;
   try {
-    await Promise.all([refreshUnreadCounts(), loadDmConversations()]);
+    await refreshUnreadCounts();
     renderRoomList();
-    renderDmHeads();
-    if (!$("btDmPanel")?.hidden) renderDmDirectory();
+    if (typeof renderDmHeads === "function") renderDmHeads();
   } catch (error) {
-    console.warn("Could not refresh chathead unread counts:", error);
+    console.warn("Could not refresh room chathead unread counts:", error);
   }
 }
 
@@ -1728,11 +1727,11 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     backgroundNotificationCount = 0;
     backgroundNotificationCounts.clear();
-    refreshAllChatheadUnreadCounts();
+    refreshRoomChatheadUnreadCounts();
   }
 });
-window.addEventListener("focus", refreshAllChatheadUnreadCounts);
-window.addEventListener("pageshow", refreshAllChatheadUnreadCounts);
+window.addEventListener("focus", refreshRoomChatheadUnreadCounts);
+window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
 
   // Keep the last active room per anonymous Supabase account on this device.
   const ACTIVE_ROOM_KEY = () => "tambayan_active_room_" + (currentUser?.id || "guest");
@@ -2346,8 +2345,7 @@ if (accountEmailDisplay) {
     function syncBackgroundRoomListeners() {
     if (!client || !currentUser) return;
 
-    // Read receipts can be created on another device. Listen once per signed-in
-    // user so every room head is refreshed immediately when its read state changes.
+    // Refresh room unread totals when this user marks messages read on another device.
     if (!roomReadStateChannel) {
       roomReadStateChannel = client.channel("room-read-state-" + currentUser.id)
         .on("postgres_changes", {
@@ -2359,8 +2357,7 @@ if (accountEmailDisplay) {
           try {
             await refreshUnreadCounts();
             renderRoomList();
-            renderDmHeads();
-            if (!$("btDmPanel")?.hidden) await renderDmDirectory();
+            if (typeof renderDmHeads === "function") renderDmHeads();
           } catch (error) {
             console.warn("Could not refresh room chathead read state:", error);
           }
@@ -2533,8 +2530,8 @@ renderRoomList();
     typingUsers.clear();
 
     await loadMessages();
-    // The message window only loads the newest 50 items. Mark older unread
-    // history too, so the room's unread badge can genuinely return to zero.
+    // Only the latest 50 messages are rendered; mark the full room history
+    // read so older unread messages cannot leave a chathead badge stuck.
     await markRoomHistoryRead(roomId);
     await refreshRoomList();
     renderRoomList();
@@ -5467,7 +5464,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     await loadDmConversations();
     if (dmChannel) await client.removeChannel(dmChannel);
     dmChannel = client.channel("bt-direct-messages-" + currentUser.id)
-      .on("postgres_changes", {event:"INSERT",schema:"public",table:"dm_messages"}, async payload => {
+      .on("postgres_changes", {event:"INSERT",schema:"public",table:"dm_messages"}, payload => {
         const msg = payload.new;
         if (!msg || !dmConversations.has(msg.conversation_id)) return;
         if (msg.sender_id !== currentUser.id && !document.hidden) {
@@ -5475,7 +5472,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         }
         if (msg.conversation_id === dmActiveConversation) {
           appendDmMessage(msg);
-          await markDmRead(msg.conversation_id);
+          markDmRead(msg.conversation_id);
         } else if (msg.sender_id !== currentUser.id) {
           const peer = dmConversations.get(msg.conversation_id);
           if (peer) {
@@ -5488,14 +5485,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
           renderDmHeads();
           showDmBrowserNotification(msg);
         }
-        loadDmConversations().catch(error => console.warn("Could not refresh private chatheads:", error));
-      })
-      // Refresh when this user's read timestamp changes on another device.
-      .on("postgres_changes", {
-        event:"UPDATE", schema:"public", table:"dm_participants",
-        filter:"user_id=eq." + currentUser.id
-      }, () => {
-        loadDmConversations().catch(error => console.warn("Could not refresh read DM counts:", error));
+        loadDmConversations();
       })
       .on("postgres_changes", {event:"INSERT",schema:"public",table:"dm_message_reactions"}, payload => {
         const reaction = payload.new;
@@ -5785,7 +5775,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       for(const message of [...(messagesResult.data||[])].reverse()) await appendDmMessage(message);
       if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
       $("btDmMessages").scrollTop=$("btDmMessages").scrollHeight;
-      await markDmRead(conversationId);
+      markDmRead(conversationId);
       dmUnreadConversations.delete(conversationId);
       dmUnreadCounts.delete(conversationId);
       dmHeads.delete(conversationId);
@@ -5976,16 +5966,14 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     } finally { button.disabled=false; input.focus(); }
   }
 
-  async function markDmRead(conversationId) {
+  function markDmRead(conversationId) {
     try { localStorage.setItem(dmReadKey(conversationId),new Date().toISOString()); } catch(_){}
     dmUnreadConversations.delete(conversationId);
     dmUnreadCounts.delete(conversationId);
+    if (client) client.rpc("mark_dm_read", {p_conversation_id:conversationId})
+      .then(({error}) => { if(error) console.warn("Could not sync DM read state:",error); });
     renderDmHeads();
     renderDmDirectory();
-    if (client) {
-      const { error } = await client.rpc("mark_dm_read", {p_conversation_id:conversationId});
-      if (error) console.warn("Could not sync DM read state:", error);
-    }
   }
 
   function minimizeDmWindow() {
