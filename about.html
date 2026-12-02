@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100b20">
+<meta name="description" content="Discover Bading Tambayan: your main profile, separate community and chatroom identities, live chat, private messages, games and worlds.">
+<title>Inside Bading Tambayan ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#100b20;--ink:#fff9ff;--muted:#c9bdd8;--pink:#ffacd1;--violet:#c4a4ff;--line:#ffffff20}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0}
+body{overflow:hidden;background:radial-gradient(ellipse at 8% 5%,#7545a34d,transparent 35%),radial-gradient(ellipse at 95% 90%,#bd438440,transparent 34%),var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}
+.page{height:100svh;max-width:1440px;margin:auto;padding:clamp(10px,2vh,20px) clamp(14px,4vw,58px);display:grid;grid-template-rows:auto 1fr auto;gap:clamp(8px,1.5vh,15px);position:relative;isolation:isolate}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.04em;font-size:13px}
+.mark{width:31px;height:31px;border:1px solid #e4c6ff55;border-radius:11px;background:linear-gradient(145deg,#bd8aff40,#ff9bc930);display:grid;place-items:center;font-size:18px}
+.topnote{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#d8c6e8}
+main{min-height:0;display:grid;grid-template-columns:minmax(280px,.88fr) minmax(420px,1.12fr);gap:clamp(14px,2.5vw,34px);align-items:stretch}
+.intro{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.eyebrow{align-self:flex-start;border:1px solid #ff9bc938;background:#ff9bc915;color:#ffc0df;border-radius:99px;padding:6px 10px;font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+h1{font:800 clamp(34px,4.2vw,60px)/.98 Manrope,sans-serif;letter-spacing:-.06em;margin:13px 0 10px}
+h1 span{background:linear-gradient(100deg,#ffc1dc,#c6a7ff 60%,#9ad9ff);background-clip:text;color:transparent}
+.lead{margin:0;color:var(--muted);font-size:clamp(11px,1.05vw,14px);line-height:1.55;max-width:570px}
+.lead strong{color:white}
+.section-label{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#d9c6ed;font-weight:800;margin:16px 0 8px}
+.identities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.identity{min-width:0;border:1px solid var(--line);border-radius:13px;padding:9px 8px;background:linear-gradient(145deg,#ffffff10,#ffffff05)}
+.identity .ico{font-size:18px;display:block;margin-bottom:5px}
+.identity b{display:block;font-size:clamp(9px,.9vw,12px);line-height:1.2;margin-bottom:4px}
+.identity p{margin:0;color:#c8bad8;font-size:clamp(8px,.75vw,10px);line-height:1.35}
+.identity.mainid{border-color:#f5a9d955;background:linear-gradient(145deg,#ff9bc91b,#ffffff06)}
+.hint{font-size:9px;color:#b9a9cb;line-height:1.4;margin:8px 0 0}
+.hint strong{color:#f7d9ed}
+.right{display:grid;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.demo{min-height:0;border:1px solid #ffffff24;border-radius:18px;background:linear-gradient(145deg,#211633eF,#171126f2);box-shadow:0 14px 40px #05020c38;overflow:hidden;display:flex;flex-direction:column}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid #ffffff16;background:#ffffff07}
+.demo-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800}
+.demo-title .symbol{width:25px;height:25px;border-radius:8px;background:#ffffff12;display:grid;place-items:center;font-size:14px}
+.pill{font-size:8px;border-radius:99px;padding:4px 7px;color:#b8f4d3;background:#69dba51b;border:1px solid #69dba52e;white-space:nowrap}
+.room-body{padding:9px 11px;display:grid;grid-template-columns:1fr auto;gap:8px;min-height:0;flex:1}
+.chat-feed{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.msg{font-size:9px;line-height:1.35;color:#e8def1}
+.msg b{color:#ffc2df;font-size:9px}
+.msg .bubble{display:inline-block;margin-top:2px;padding:5px 7px;border-radius:9px;background:#ffffff0d;color:#ded2e9}
+.msg.mine{text-align:right}.msg.mine b{color:#cdb7ff}.msg.mine .bubble{background:#9b77d52b}
+.room-side{border-left:1px solid #ffffff16;padding-left:9px;display:flex;flex-direction:column;justify-content:center;gap:6px;color:#c9bad9;font-size:8px;white-space:nowrap}
+.room-side strong{color:#fff;font-size:8px}
+.room-input{margin:0 10px 9px;padding:6px 9px;border-radius:9px;border:1px solid #ffffff19;background:#ffffff08;color:#9f91b0;font-size:8px}
+.dm-body{padding:9px 11px;display:grid;grid-template-columns:minmax(92px,.72fr) 1.28fr;gap:9px;min-height:0;flex:1}
+.inbox{border-right:1px solid #ffffff16;padding-right:8px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.inbox-label{font-size:8px;color:#b7a7c9;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.person{display:flex;align-items:center;gap:5px;font-size:8px;color:#e9def3;min-width:0}
+.avatar{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e99bc7,#8562bd);font-size:11px;flex:none}
+.person small{display:block;color:#a99ab9;font-size:7px}
+.thread{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.thread-top{font-size:8px;color:#f4d6eb;font-weight:800}
+.dm-bubble{font-size:8px;line-height:1.35;padding:6px 8px;border-radius:10px;background:#ffffff10;color:#e8ddec;max-width:92%;align-self:flex-start}
+.dm-bubble.sent{align-self:flex-end;background:#8f6acb3d;color:#f8eaff}
+.dm-compose{font-size:8px;color:#9f91b0;border:1px solid #ffffff19;border-radius:8px;padding:5px 7px;margin-top:1px}
+.caption{font-size:8px;color:#b8a8c9;padding:0 11px 8px}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #ffffff18;padding-top:8px}
+.bottom-note{font-size:9px;color:#c8b9d7}
+.cta{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#24132f;font-weight:900;font-size:10px;padding:9px 13px;border-radius:10px;background:linear-gradient(105deg,#ffadd1,#c5a4ff);white-space:nowrap}
+@media(max-width:760px){
+ .page{padding:9px 12px 8px;gap:7px}
+ header .brand{font-size:11px}.mark{width:27px;height:27px}.topnote{font-size:8px;letter-spacing:.08em}
+ main{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:8px}
+ .intro{justify-content:flex-start}
+ h1{font-size:clamp(29px,8vw,43px);margin:8px 0 6px}
+ .lead{font-size:10px;line-height:1.38;max-width:650px}
+ .section-label{margin:9px 0 5px;font-size:8px}
+ .identities{gap:5px}
+ .identity{padding:7px 6px;border-radius:10px}
+ .identity .ico{font-size:15px;margin-bottom:3px}
+ .identity b{font-size:9px;margin-bottom:2px}
+ .identity p{font-size:8px;line-height:1.25}
+ .hint{font-size:7px;margin-top:4px}
+ .right{grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:7px}
+ .demo{border-radius:13px}
+ .demo-head{padding:7px 8px}.demo-title{font-size:9px;gap:5px}.demo-title .symbol{width:21px;height:21px;font-size:12px}
+ .pill{font-size:7px;padding:3px 5px}
+ .room-body{padding:7px 7px;grid-template-columns:1fr;gap:5px}
+ .chat-feed{gap:6px}.msg,.msg b{font-size:8px}.msg .bubble{padding:4px 5px}
+ .room-side{display:none}
+ .room-input{margin:0 7px 7px;font-size:7px;padding:5px 6px}
+ .dm-body{padding:7px 7px;grid-template-columns:1fr;gap:5px}
+ .inbox{display:none}
+ .thread{gap:7px}.thread-top{font-size:8px}.dm-bubble{font-size:8px;padding:6px}
+ .dm-compose{font-size:7px;padding:5px}
+ .caption{font-size:7px;padding:0 7px 7px;line-height:1.3}
+ .bottom{padding-top:6px}.bottom-note{font-size:8px}.cta{font-size:9px;padding:8px 10px}
+}
+@media(max-width:370px){
+ .page{padding-left:9px;padding-right:9px}
+ h1{font-size:28px}.lead{font-size:9px}
+ .identity{padding:6px 5px}.identity b{font-size:8px}.identity p{font-size:7px}
+ .demo-title{font-size:8px}.msg,.msg b,.dm-bubble{font-size:7px}
+}
+@media(max-height:650px) and (max-width:760px){
+ .page{gap:5px;padding-top:6px;padding-bottom:5px}
+ h1{font-size:27px;margin:5px 0}
+ .lead{font-size:9px;line-height:1.3}
+ .section-label{margin:6px 0 4px}
+ .identity{padding:5px}.identity .ico{font-size:13px}.identity p{font-size:7px}
+ .hint{display:none}
+ .right{min-height:0}
+ .caption{font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Interactive one-screen feature showcase */
+.right{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:8px!important;align-items:stretch!important}
+.showcase-tabs{grid-column:1!important;grid-row:1!important;width:100%;min-width:0}
+.showcase-panel{grid-column:1!important;grid-row:2!important;width:100%;min-width:0}
+.showcase-panel[hidden]{display:none!important}
+.showcase-tabs{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.showcase-tab{appearance:none;border:1px solid #ffffff25;border-radius:99px;padding:7px 11px;background:#ffffff09;color:#d9cce7;font:700 9px "DM Sans",sans-serif;cursor:pointer}
+.showcase-tab.active{color:#26152f;background:linear-gradient(100deg,#ffadd1,#c5a4ff);border-color:transparent}
+.showcase-panel{min-height:0;height:100%}
+.showcase-panel[hidden]{display:none!important}
+#panel-connect{display:grid;grid-template-rows:1fr 1fr;gap:9px}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
+.feature-card{min-width:0;min-height:0;border:1px solid #ffffff22;border-radius:15px;padding:clamp(8px,1.4vw,15px);background:linear-gradient(145deg,#ffffff12,#ffffff05);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.feature-card>span{font-size:clamp(17px,2.2vw,27px);margin-bottom:5px}
+.feature-card b{font-size:clamp(9px,1vw,13px);line-height:1.2;color:#fff}
+.feature-card p{font-size:clamp(8px,.85vw,11px);line-height:1.4;color:#cbbdd9;margin:5px 0 0}
+@media(max-width:760px){
+ .showcase-tabs{gap:4px;justify-content:space-between}
+ .showcase-tab{padding:6px 8px;font-size:8px}
+ .feature-grid{gap:6px}
+ .feature-card{padding:7px;border-radius:11px}
+ .feature-card>span{font-size:17px;margin-bottom:2px}
+ .feature-card b{font-size:8px}
+ .feature-card p{font-size:7px;line-height:1.25;margin-top:3px}
+}
+
+</style>
+</head>
+<body>
+<div class="page">
+<header><div class="brand"><span class="mark">✦</span><span>BADING TAMBAYAN</span></div><div class="topnote">your space • your pace • your people ♡</div></header>
+<main>
+<section class="intro">
+ <div class="eyebrow">♡ more than just a website</div>
+ <h1>One tambayan.<br><span>Different ways</span> to belong.</h1>
+ <p class="lead">Bading Tambayan is an online hangout to <strong>play, explore, create and connect</strong>. Sign in with one account, then enjoy different spaces — each with its own profile identity and purpose.</p>
+ <div class="section-label">Three profile identities · one login</div>
+ <div class="identities">
+  <article class="identity mainid"><span class="ico">🏡</span><b>Main profile</b><p>Your overall BT identity. This is the name and photo people see in Private Messages.</p></article>
+  <article class="identity"><span class="ico">💬</span><b>Chatroom profile</b><p>Your separate nickname and avatar for the live Online Tambayan room.</p></article>
+  <article class="identity"><span class="ico">🌷</span><b>Community profile</b><p>Your identity for community spaces and interactions.</p></article>
+ </div>
+ <p class="hint"><strong>Good to know:</strong> These profiles serve different spaces. Changing one doesn't automatically change the others.</p>
+</section>
+<section class="right" aria-label="Explore Bading Tambayan">
+ <div class="showcase-tabs" role="tablist" aria-label="Explore features">
+  <button class="showcase-tab active" type="button" data-panel="overview" role="tab" aria-selected="true">✦ Overview</button>
+  <button class="showcase-tab" type="button" data-panel="connect" role="tab" aria-selected="false">💬 Connect</button>
+  <button class="showcase-tab" type="button" data-panel="worlds" role="tab" aria-selected="false">🌌 Worlds</button>
+  <button class="showcase-tab" type="button" data-panel="play" role="tab" aria-selected="false">🎮 Play</button>
+  <button class="showcase-tab" type="button" data-panel="create" role="tab" aria-selected="false">✨ Create</button>
+  <button class="showcase-tab" type="button" data-panel="discover" role="tab" aria-selected="false">🔎 Discover</button>
+ </div>
+ <div class="showcase-panel feature-grid active" id="panel-overview" role="tabpanel">
+  <article class="feature-card"><span>🌌</span><b>Explore the Tambayanverse</b><p>Step into themed worlds, uncover hidden rooms, follow clues and discover new places as you go.</p></article>
+  <article class="feature-card"><span>🎮</span><b>Play games & challenges</b><p>Try puzzles, memory games, spot-the-difference, quick challenges, daily activities and more.</p></article>
+  <article class="feature-card"><span>✨</span><b>Create your own things</b><p>Make creatures, crafts, diary entries and keepsakes. Collect progress and make the space yours.</p></article>
+  <article class="feature-card"><span>💞</span><b>Find your people</b><p>Join community activities, hang out in the live chatroom and have private conversations.</p></article>
+  <article class="feature-card"><span>🗝️</span><b>Secrets are part of the fun</b><p>Look for hidden corners, solve mysteries, unlock surprises and see what else each world holds.</p></article>
+  <article class="feature-card"><span>🪐</span><b>Always more to discover</b><p>The Tambayan keeps growing — new experiences, rooms and little surprises await exploration.</p></article>
+ </div>
+ <div class="showcase-panel active" id="panel-connect" role="tabpanel" hidden>
+ <article class="demo">
+  <div class="demo-head"><div class="demo-title"><span class="symbol">🌐</span> Online Tambayan · Chatroom</div><span class="pill">● LIVE ROOM</span></div>
+  <div class="room-body">
+   <div class="chat-feed">
+    <div class="msg"><b>🌻 sunnybee</b><br><span class="bubble">hellooo, who's around? 👀</span></div>
+    <div class="msg"><b>🐸 matcha</b><br><span class="bubble">just chilling here haha</span></div>
+    <div class="msg mine"><b>✨ your chat profile</b><br><span class="bubble">hiii everyone! 💗</span></div>
+   </div>
+   <aside class="room-side"><strong>IN THE ROOM</strong><span>🟢 sunnybee</span><span>🟢 matcha</span><span>🟢 you</span></aside>
+  </div>
+  <div class="room-input">Say something to everyone in the room…</div>
+  <div class="caption">A shared live space: join the room, see who's around, and chat with people together.</div>
+ </article>
+ <article class="demo">
+  <div class="demo-head"><div class="demo-title"><span class="symbol">✉️</span> Private Messages</div><span class="pill" style="color:#d9c5ff;background:#b99aff18;border-color:#b99aff35">JUST BETWEEN YOU</span></div>
+  <div class="dm-body">
+   <div class="inbox"><div class="inbox-label">Your inbox</div><div class="person"><span class="avatar">🌷</span><span>lilac<small>see you later!</small></span></div><div class="person"><span class="avatar">🐱</span><span>mimi<small>sent a photo</small></span></div><div class="person"><span class="avatar">🦋</span><span>bluehour<small>hey hey</small></span></div></div>
+   <div class="thread"><div class="thread-top">🌷 lilac · private chat</div><div class="dm-bubble">hiii! wanna play a game later?</div><div class="dm-bubble sent">sure!! message me when you're ready 💗</div><div class="dm-compose">Write a private message…</div></div>
+  </div>
+  <div class="caption">Open a member's profile or your inbox to start a one-to-one conversation. Your main BT profile appears here.</div>
+ </article>
+</div>
+ <div class="showcase-panel feature-grid" id="panel-worlds" role="tabpanel" hidden>
+  <article class="feature-card world-feature"><span>🎮</span><b>01 · Chaos Arcade</b><p>Quick games, puzzles, reaction tests and brain teasers.</p></article>
+  <article class="feature-card world-feature"><span>🫂</span><b>02 · Comfort Corner</b><p>Gentle reminders, breathing activities and a place to let things out.</p></article>
+  <article class="feature-card world-feature"><span>🧪</span><b>03 · Experiment Lab</b><p>Make creatures, design little crafts and try playful inventions.</p></article>
+  <article class="feature-card world-feature"><span>🔮</span><b>04 · Mystery Library</b><p>Strange files, riddles, secret codes and stories to solve.</p></article>
+  <article class="feature-card world-feature"><span>📔</span><b>05 · Confession Room</b><p>A personal corner for thoughts, letters and keepsakes.</p></article>
+  <article class="feature-card world-feature"><span>🌟</span><b>06 · Tambayan Lounge</b><p>Group prompts and activities made for playing together.</p></article>
+  <article class="feature-card world-feature"><span>🔥</span><b>07 · Rage Room</b><p>A playful outlet for letting off steam.</p></article>
+  <article class="feature-card world-feature"><span>🚀</span><b>08–11 · Beyond</b><p>Cosmic Frontier, Dopamine District, The Null and the Enchanted Atlas — bigger worlds with more to uncover.</p></article>
+ </div>
+ <div class="showcase-panel feature-grid" id="panel-play" role="tabpanel" hidden>
+  <article class="feature-card"><span>🧠</span><b>Brain & memory games</b><p>Memory Match, Color Memory, Pattern Panic, riddles and code-breaking.</p></article>
+  <article class="feature-card"><span>🔎</span><b>Look closer</b><p>Spot the Difference, Odd One Out and Emoji Detective challenge your eyes and instincts.</p></article>
+  <article class="feature-card"><span>⚡</span><b>Quick challenges</b><p>Reaction tests, quick math, word scrambles, higher-or-lower and more.</p></article>
+  <article class="feature-card"><span>📅</span><b>Daily Tambayan</b><p>Five daily challenges, streaks and little rewards to make each visit different.</p></article>
+ </div>
+ <div class="showcase-panel feature-grid" id="panel-create" role="tabpanel" hidden>
+  <article class="feature-card"><span>🧬</span><b>Create a Creature</b><p>Mix features and personality to build your own little specimen.</p></article>
+  <article class="feature-card"><span>✂️</span><b>Digital Craft Table</b><p>Make a small visual creation and save your design.</p></article>
+  <article class="feature-card"><span>📔</span><b>Diary & Keepsakes</b><p>Keep entries, letters and meaningful little moments in your own space.</p></article>
+  <article class="feature-card"><span>🏆</span><b>Progress & Collections</b><p>Collect badges, track discoveries and see your progress as you explore.</p></article>
+ </div>
+ <div class="showcase-panel feature-grid" id="panel-discover" role="tabpanel" hidden>
+  <article class="feature-card"><span>🌷</span><b>Community Garden</b><p>Daily Poll, Mood Garden, Wish Tree, Garden Notes and shared moments.</p></article>
+  <article class="feature-card"><span>📌</span><b>Community Board</b><p>Find community spaces, share feedback and take part in shared activities.</p></article>
+  <article class="feature-card"><span>✉️</span><b>Mystery Mailbox</b><p>Open little letters and revisit the ones you've received.</p></article>
+  <article class="feature-card"><span>🪐</span><b>Seasons & Observatory</b><p>Seasonal changes, sky-watching prompts and small discoveries along the way.</p></article>
+  <article class="feature-card"><span>🗝️</span><b>Hidden Rooms</b><p>Explore the Forgotten Attic, inspect clues and uncover keepsakes.</p></article>
+  <article class="feature-card"><span>🧭</span><b>Secret Hunt & more</b><p>Some corners are waiting to be found as the Tambayanverse grows.</p></article>
+ </div>
+</section>
+</main>
+<div class="bottom"><span class="bottom-note">🎮 Play games · 🌌 Explore worlds · 💞 Meet people · ✨ Make it yours</span><a class="cta" href="./index.html">Come on in ↗</a></div>
+</div>
+
+<script>
+document.querySelectorAll(".showcase-tab").forEach(function(tab){
+ tab.addEventListener("click",function(){
+  var name=tab.getAttribute("data-panel");
+  document.querySelectorAll(".showcase-tab").forEach(function(item){
+   var active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",active?"true":"false");
+  });
+  document.querySelectorAll(".showcase-panel").forEach(function(panel){
+   var active=panel.id==="panel-"+name;panel.hidden=!active;panel.classList.toggle("active",active);
+  });
+ });
+});
+</script>
+
+</body>
+</html>
