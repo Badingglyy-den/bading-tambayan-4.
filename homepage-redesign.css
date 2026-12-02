@@ -6150,3 +6150,32 @@ html.welcome-open #btDmLauncher{display:none!important}
 .welcome-universe .welcome-universe-signoff {
   color: #d9cbe8 !important;
 }
+
+
+/* Main homepage profile avatar: slightly larger rounded square.
+   Deliberately scoped to the profile hero; header and chatroom avatars stay compact. */
+#home .profile-hero-avatar-wrap {
+  flex: 0 0 96px !important;
+  width: 96px !important;
+  height: 96px !important;
+}
+#home .profile-hero-avatar {
+  border-radius: 21px !important;
+  font-size: 46px !important;
+}
+#home .profile-hero-avatar .profile-photo-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+@media (max-width: 600px) {
+  #home .profile-hero-avatar-wrap {
+    flex-basis: 78px !important;
+    width: 78px !important;
+    height: 78px !important;
+  }
+  #home .profile-hero-avatar {
+    border-radius: 18px !important;
+    font-size: 38px !important;
+  }
+}
