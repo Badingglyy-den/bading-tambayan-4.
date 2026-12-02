@@ -97,13 +97,16 @@ Deno.serve(async (request) => {
       rawContent.startsWith("[[VOICE]]") ? "sent a voice message 🎙️" : rawContent.slice(0, 110);
     const replyTokens = await createReplyTokens(admin, recipientIds, "room", String(room_id));
     const replyEndpoint = supabaseUrl + "/functions/v1/send-notification-reply";
-    const payloadForRecipient = (recipientId: string) => JSON.stringify({
+    const payloadForRecipient = (recipient: { user_id: string; endpoint: string }) => JSON.stringify({
       title: room?.room_name || "Bading Tambayan",
       body: (sender?.display_name || "A tambay friend") + ": " + preview,
       roomId: String(room_id),
       messageId: String(message.id),
-      replyToken: replyTokens.get(recipientId) || null,
-      replyEndpoint,
+      // Apple Web Push devices receive the original payload without reply metadata.
+      ...(recipient.endpoint.includes("push.apple.com") ? {} : {
+        replyToken: replyTokens.get(recipient.user_id) || null,
+        replyEndpoint
+      }),
       url: new URL("./?openRoom=" + encodeURIComponent(String(room_id)), subject).toString()
     });
 
