@@ -307,7 +307,7 @@
   <link rel="stylesheet" href="null-world-watcher-encounters.css?v=1">
   <link rel="stylesheet" href="null-world-finale.css?v=1">
   <link rel="stylesheet" href="null-world-mall-exploration.css?v=2">
-  <link rel="stylesheet" href="dreamscape.css?v=9">
+  <link rel="stylesheet" href="dreamscape.css?v=10">
 
 <style id="cosmic-frontier-map-position">
 /* Keep World 08 on the same row as Rage Room without extending the map. */
@@ -2185,6 +2185,15 @@ body .verse-map-panel .map-location:hover{
             <section class="dreamkeeper-explore" id="dreamkeeperExplore">
               <div class="dreamkeeper-chapter-head"><div><p class="dream-eyebrow">CHAPTER I · THE QUIET ROOM</p><h4>Search the Observatory</h4></div><strong id="dreamkeeperClueCount">0 / 3 traces discovered</strong></div>
               <p>A star map rests beside an empty hourglass. A locket is tucked beneath the old telescope. Inspect each object; the room changes as its story comes together.</p>
+              <div class="dreamkeeper-room" id="dreamkeeperRoom" data-traces="0" aria-label="Illustrated observatory room. Inspect the three objects below to reveal its secrets.">
+                <div class="dreamkeeper-room-stars" aria-hidden="true"><i>✦</i><i>·</i><i>✧</i><i>·</i><i>✦</i><i>·</i><i>✧</i></div>
+                <div class="dreamkeeper-room-window" aria-hidden="true"><span class="dreamkeeper-constellation"></span><span class="dreamkeeper-moon">☾</span></div>
+                <div class="dreamkeeper-room-telescope" aria-hidden="true"><span></span><i></i></div>
+                <div class="dreamkeeper-room-hourglass" aria-hidden="true"><span>⌛</span><i></i></div>
+                <div class="dreamkeeper-room-locket" aria-hidden="true">♡</div>
+                <div class="dreamkeeper-room-floor" aria-hidden="true"></div>
+                <p class="dreamkeeper-room-caption" id="dreamkeeperRoomCaption">The room is quiet. Three forgotten objects are waiting to be understood.</p>
+              </div>
               <div class="dreamkeeper-trace-grid" id="dreamkeeperClues">
                 <button type="button" class="dreamkeeper-trace" data-observatory-trace="0"><span>✧</span><strong>The Star Map</strong><small>Inspect the folded map</small></button>
                 <button type="button" class="dreamkeeper-trace" data-observatory-trace="1"><span>⌛</span><strong>The Empty Hourglass</strong><small>Listen to the silent glass</small></button>
@@ -2296,7 +2305,7 @@ body .verse-map-panel .map-location:hover{
   }
 </script>
 
-  <script src="dreamscape.js?v=11"></script>
+  <script src="dreamscape.js?v=12"></script>
   <script src="null-world.js?v=20261130-account-save1"></script>
   <script src="site-feedback-wall.js?v=20261201-notification-hooks1"></script>
   <script src="notifications.js?v=20261202-standalone-chatroom1"></script>
