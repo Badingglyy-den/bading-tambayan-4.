@@ -5400,7 +5400,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     await loadDmConversations();
     if (dmChannel) await client.removeChannel(dmChannel);
     dmChannel = client.channel("bt-direct-messages-" + currentUser.id)
-      .on("postgres_changes", {event:"INSERT",schema:"public",table:"dm_messages"}, payload => {
+      .on("postgres_changes", {event:"INSERT",schema:"public",table:"dm_messages"}, async payload => {
         const msg = payload.new;
         if (!msg || !dmConversations.has(msg.conversation_id)) return;
         if (msg.sender_id !== currentUser.id && !document.hidden) {
