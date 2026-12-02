@@ -82,7 +82,7 @@ self.addEventListener("push", event => {
   // Chromium's Android-only text action extension. Do not add actions on iOS:
   // Safari/iOS keeps the existing notification shape and click behavior unchanged.
   const ua = self.navigator?.userAgent || "";
-  const isAndroidChrome = /Android/i.test(ua) && /Chrome\\/\\d+/i.test(ua) &&
+  const isAndroidChrome = /Android/i.test(ua) && /Chrome\/\d+/i.test(ua) &&
     !/EdgA|OPR|SamsungBrowser/i.test(ua);
   if (isAndroidChrome && payload.replyToken && payload.replyEndpoint) {
     options.actions = [{
