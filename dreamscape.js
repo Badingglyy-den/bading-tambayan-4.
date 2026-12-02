@@ -27,6 +27,5 @@ root.addEventListener("click",e=>{if(e.target===root)close();});
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-dreamscape]");if(!trigger)return;e.preventDefault();open();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!root.hidden)close();});
 window.Dreamscape={open,close,getSave:()=>JSON.parse(JSON.stringify(save))};
-if(location.hash==="#dreamscapeOverlay")open();
-persist();showWelcome();
+persist();if(location.hash==="#dreamscapeOverlay")open();else showWelcome();
 })();
