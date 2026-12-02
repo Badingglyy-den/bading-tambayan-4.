@@ -1,4 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { deliverPushBatch } from "../_shared/push.ts";
+import { createReplyTokens } from "../_shared/reply-token.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -66,6 +68,46 @@ Deno.serve(async (request) => {
     if (insertError) {
       console.error("Notification reply insert failed:", insertError.message);
       return json({ error: "Reply could not be sent. Open the conversation to try again." }, 500);
+    }
+
+    // Keep the normal push experience for the other members, including another
+    // fresh one-time reply capability for the next notification.
+    const recipientQuery = capability.target_type === "room"
+      ? admin.from("room_members").select("user_id").eq("room_id", targetId).neq("user_id", recipientId)
+      : admin.from("dm_participants").select("user_id").eq("conversation_id", targetId).neq("user_id", recipientId);
+    const [{ data: recipients, error: recipientsError }, { data: sender }] = await Promise.all([
+      recipientQuery,
+      admin.from("chat_profiles").select("display_name").eq("user_id", recipientId).maybeSingle()
+    ]);
+    if (recipientsError) throw recipientsError;
+    const recipientIds = (recipients || []).map((item: { user_id: string }) => item.user_id);
+    if (recipientIds.length) {
+      const [{ data: subscriptions, error: subscriptionsError }, { data: room }] = await Promise.all([
+        admin.from("push_subscriptions").select("user_id,endpoint,subscription").in("user_id", recipientIds),
+        capability.target_type === "room"
+          ? admin.from("rooms").select("room_name").eq("id", targetId).maybeSingle()
+          : Promise.resolve({ data: null })
+      ]);
+      if (subscriptionsError) throw subscriptionsError;
+      const replyTokens = await createReplyTokens(admin, recipientIds, capability.target_type, targetId);
+      const replyEndpoint = supabaseUrl + "/functions/v1/send-notification-reply";
+      const preview = content.slice(0, 110);
+      const payloadForRecipient = (nextRecipientId: string) => JSON.stringify({
+        title: capability.target_type === "room"
+          ? (room?.room_name || "Bading Tambayan")
+          : "Private message from " + (sender?.display_name || "A tambay friend"),
+        body: capability.target_type === "room"
+          ? (sender?.display_name || "A tambay friend") + ": " + preview
+          : preview,
+        roomId: capability.target_type === "room" ? targetId : null,
+        conversationId: capability.target_type === "dm" ? targetId : null,
+        replyToken: replyTokens.get(nextRecipientId) || null,
+        replyEndpoint,
+        url: capability.target_type === "room"
+          ? new URL("./?openRoom=" + encodeURIComponent(targetId), "https://badingglyy-den.github.io/bading-tambayan-4./").toString()
+          : "https://badingglyy-den.github.io/bading-tambayan-4./"
+      });
+      await deliverPushBatch(admin, subscriptions || [], "", payloadForRecipient);
     }
 
     return json({ sent: true });
