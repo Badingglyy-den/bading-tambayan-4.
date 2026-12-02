@@ -415,3 +415,102 @@
 @media(prefers-reduced-motion:reduce){
  #dreamscapeOverlay .dream-sky-art:before,#dreamscapeOverlay .dream-sky-art:after,#dreamscapeOverlay .dream-scene-banner:before{animation:none!important}
 }
+
+
+/* DREAMSCAPE PASS 04 — inspectable, illustrated memory artifacts */
+#dreamscapeOverlay .dream-object-grid{gap:14px;align-items:stretch}
+#dreamscapeOverlay .dream-object{
+ position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;
+ min-height:206px;padding:9px 9px 13px;overflow:hidden;text-align:left;
+ border:1px solid rgba(231,213,255,.24);border-radius:19px;
+ background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 54%,rgba(8,12,32,.5));
+ box-shadow:0 12px 28px rgba(4,7,24,.2),inset 0 1px rgba(255,255,255,.12);
+ transition:transform .38s cubic-bezier(.2,.75,.2,1),border-color .38s,box-shadow .38s,filter .38s;
+}
+#dreamscapeOverlay .dream-object:before{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:.0;
+ background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.19) 48%,transparent 70%);
+ transform:translateX(-110%);transition:opacity .3s;
+}
+#dreamscapeOverlay .dream-object:hover:not(:disabled){
+ transform:translateY(-5px);border-color:rgba(246,221,255,.68);
+ box-shadow:0 18px 38px rgba(3,6,22,.36),0 0 26px rgba(192,160,255,.12),inset 0 1px rgba(255,255,255,.2);
+}
+#dreamscapeOverlay .dream-object:hover:not(:disabled):before{opacity:1;animation:dreamArtifactSheen 1.1s ease forwards}
+#dreamscapeOverlay .dream-object-art{
+ position:relative;display:grid;place-items:center;overflow:hidden;width:100%;height:116px;
+ border-radius:13px;border:1px solid rgba(255,255,255,.24);
+ background-size:cover;background-position:center;
+ box-shadow:inset 0 -34px 40px rgba(7,10,31,.35),inset 0 0 22px rgba(255,255,255,.14);
+ isolation:isolate;
+}
+#dreamscapeOverlay .dream-object-art:before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:radial-gradient(circle at 50% 45%,rgba(255,242,213,.48),transparent 37%),linear-gradient(145deg,rgba(16,20,48,.05),rgba(10,14,34,.45));
+}
+#dreamscapeOverlay .dream-object-art:after{
+ content:"";position:absolute;inset:8px;border:1px solid rgba(255,239,214,.3);border-radius:9px;
+ clip-path:polygon(0 0,34% 0,34% 2px,66% 2px,66% 0,100% 0,100% 100%,66% 100%,66% calc(100% - 2px),34% calc(100% - 2px),34% 100%,0 100%);
+ pointer-events:none;
+}
+#dreamscapeOverlay .dream-object[data-dream-scene="cloud-garden"] .dream-object-art{background-image:url("https://anibg.com/i/s/bg-464/sunset-1920.jpg")}
+#dreamscapeOverlay .dream-object[data-dream-scene="echo-library"] .dream-object-art{background-image:url("https://anibg.com/i/s/bg-380/night-1920.jpg")}
+#dreamscapeOverlay .dream-object[data-dream-scene="moonlit-shore"] .dream-object-art{background-image:url("https://anibg.com/i/s/bg-255/night-1920.jpg")}
+#dreamscapeOverlay .dream-object[data-dream-kind="1"] .dream-object-art{background-position:72% 38%}
+#dreamscapeOverlay .dream-object[data-dream-kind="2"] .dream-object-art{background-position:28% 70%}
+#dreamscapeOverlay .dream-object-art>span{
+ display:grid;place-items:center;width:62px;height:62px;border-radius:50%;
+ font-size:34px;background:radial-gradient(circle,rgba(255,248,229,.96),rgba(224,202,255,.44) 60%,rgba(255,255,255,.02) 72%);
+ filter:drop-shadow(0 4px 16px rgba(255,235,201,.7));
+ animation:dreamArtifactFloat 4.8s ease-in-out infinite;
+}
+#dreamscapeOverlay .dream-object-art>i{
+ position:absolute;right:12px;top:10px;color:#fff2ce;font-size:16px;font-style:normal;
+ text-shadow:0 0 14px #fff,0 0 26px #f6d4ff;animation:dreamArtifactTwinkle 2.4s ease-in-out infinite alternate;
+}
+#dreamscapeOverlay .dream-object strong{padding:0 4px;color:#fff6eb;font:700 13px Georgia,serif;letter-spacing:.01em}
+#dreamscapeOverlay .dream-object small{padding:0 4px;margin:0;color:#cbbfe2;font-size:10px;letter-spacing:.025em}
+#dreamscapeOverlay .dream-object.is-found{border-color:rgba(142,238,207,.55);background:linear-gradient(150deg,rgba(116,218,190,.15),rgba(255,255,255,.035));}
+#dreamscapeOverlay .dream-object.is-found .dream-object-art{filter:saturate(.72) brightness(.88)}
+#dreamscapeOverlay .dream-object.is-found .dream-object-art:before{background:linear-gradient(145deg,rgba(118,234,204,.18),rgba(9,17,37,.28))}
+#dreamscapeOverlay .dream-discovery[hidden]{display:none!important}
+#dreamscapeOverlay .dream-discovery{
+ position:relative;z-index:4;display:grid;place-items:center;margin:16px 0 20px;padding:12px;
+ border:1px solid rgba(240,220,255,.2);border-radius:24px;
+ background:radial-gradient(ellipse at 50% 0%,rgba(191,157,255,.18),transparent 58%),rgba(7,11,31,.82);
+ backdrop-filter:blur(18px);box-shadow:0 24px 55px rgba(2,4,18,.4),inset 0 1px rgba(255,255,255,.1);
+}
+#dreamscapeOverlay .dream-discovery-card{position:relative;width:min(100%,520px);padding:26px 24px 22px;text-align:center}
+#dreamscapeOverlay .dream-discovery-close{
+ position:absolute;right:0;top:0;width:34px;height:34px;border:1px solid #fff3;border-radius:50%;
+ color:#fff;background:#ffffff12;font-size:23px;cursor:pointer;
+}
+#dreamscapeOverlay .dream-discovery-seal{
+ display:grid;place-items:center;width:94px;height:94px;margin:2px auto 16px;border-radius:50%;
+ border:1px solid rgba(255,233,198,.65);
+ background:radial-gradient(circle,rgba(255,245,219,.28),rgba(173,145,224,.18) 52%,rgba(255,255,255,.025) 72%);
+ box-shadow:0 0 0 8px rgba(226,204,255,.045),0 0 45px rgba(220,190,255,.22),inset 0 0 26px rgba(255,239,209,.2);
+}
+#dreamscapeOverlay .dream-discovery-seal span{font-size:45px;filter:drop-shadow(0 0 18px rgba(255,229,184,.85));animation:dreamArtifactFloat 4s ease-in-out infinite}
+#dreamscapeOverlay .dream-discovery-eyebrow{margin:0 0 8px;color:#ddc3ff;font-size:9px;font-weight:900;letter-spacing:.22em}
+#dreamscapeOverlay .dream-discovery-card h4{margin:0;color:#fff2df;font:700 clamp(24px,4vw,32px) Georgia,serif}
+#dreamscapeOverlay .dream-discovery-card>p:not(.dream-discovery-eyebrow){max-width:390px;margin:10px auto 0;color:#d5cce5;font-size:13px;line-height:1.75}
+#dreamscapeOverlay .dream-discovery-rule{display:flex;align-items:center;gap:12px;max-width:210px;margin:18px auto;color:#f3dcae}
+#dreamscapeOverlay .dream-discovery-rule:before,#dreamscapeOverlay .dream-discovery-rule:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#e7c98f)}
+#dreamscapeOverlay .dream-discovery-rule:after{transform:rotate(180deg)}
+#dreamscapeOverlay .dream-collect{min-height:46px;padding:0 22px;border-radius:999px}
+#dreamscapeOverlay .dream-discovery.is-revealing .dream-discovery-card{animation:dreamDiscoveryRise .48s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dreamArtifactFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes dreamArtifactTwinkle{from{opacity:.45;transform:scale(.82)}to{opacity:1;transform:scale(1.15)}}
+@keyframes dreamArtifactSheen{to{transform:translateX(110%)}}
+@keyframes dreamDiscoveryRise{from{opacity:0;transform:translateY(16px) scale(.97);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-width:760px){
+ #dreamscapeOverlay .dream-object{min-height:182px;padding:8px}
+ #dreamscapeOverlay .dream-object-art{height:96px}
+ #dreamscapeOverlay .dream-object-art>span{width:54px;height:54px;font-size:30px}
+ #dreamscapeOverlay .dream-discovery{padding:8px}
+ #dreamscapeOverlay .dream-discovery-card{padding:25px 12px 17px}
+}
+@media(prefers-reduced-motion:reduce){
+ #dreamscapeOverlay .dream-object-art>span,#dreamscapeOverlay .dream-object-art>i{animation:none!important}
+}
