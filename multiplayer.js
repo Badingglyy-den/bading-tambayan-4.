@@ -4988,6 +4988,73 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   `;
   document.head.appendChild(dmStyle);
 
+  // Keep the private conversation inside the actually visible mobile viewport.
+  // visualViewport tracks the on-screen keyboard on Android Chrome and iOS Safari.
+  const dmViewportStyle = document.createElement("style");
+  dmViewportStyle.textContent = `
+    @media (max-width: 600px) {
+      #btDmWindow.bt-dm-viewport-aware {
+        bottom: calc(var(--bt-dm-vv-bottom, 0px) + 8px + env(safe-area-inset-bottom)) !important;
+        height: min(480px, max(220px, calc(var(--bt-dm-vv-height, 100dvh) - 16px - env(safe-area-inset-bottom)))) !important;
+        max-height: calc(var(--bt-dm-vv-height, 100dvh) - 16px - env(safe-area-inset-bottom)) !important;
+      }
+      #btDmWindow.bt-dm-keyboard-open {
+        border-bottom-left-radius: 14px;
+        border-bottom-right-radius: 14px;
+      }
+      #btDmWindow #btDmMessages {
+        min-height: 0;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      #btDmWindow #btDmForm {
+        flex: 0 0 auto;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+      }
+    }
+  `;
+  document.head.appendChild(dmViewportStyle);
+
+  const dmVisualViewport = window.visualViewport;
+  let dmViewportFrame = 0;
+  function updateDmVisibleViewport() {
+    if (window.innerWidth > 600) return;
+    if (dmViewportFrame) cancelAnimationFrame(dmViewportFrame);
+    dmViewportFrame = requestAnimationFrame(() => {
+      dmViewportFrame = 0;
+      const vv = window.visualViewport;
+      const root = document.documentElement;
+      const height = Math.round(vv?.height || window.innerHeight);
+      const offsetTop = Math.max(0, Math.round(vv?.offsetTop || 0));
+      const bottomInset = Math.max(0, Math.round(window.innerHeight - height - offsetTop));
+      root.style.setProperty("--bt-dm-vv-height", height + "px");
+      root.style.setProperty("--bt-dm-vv-bottom", bottomInset + "px");
+      const input = document.getElementById("btDmInput");
+      const keyboardLikelyOpen = !!input && document.activeElement === input &&
+        height < window.innerHeight - 100;
+      const win = document.getElementById("btDmWindow");
+      if (win) {
+        win.classList.toggle("bt-dm-viewport-aware", true);
+        win.classList.toggle("bt-dm-keyboard-open", keyboardLikelyOpen);
+      }
+    });
+  }
+  if (dmVisualViewport) {
+    dmVisualViewport.addEventListener("resize", updateDmVisibleViewport, { passive: true });
+    dmVisualViewport.addEventListener("scroll", updateDmVisibleViewport, { passive: true });
+  }
+  window.addEventListener("resize", updateDmVisibleViewport, { passive: true });
+  document.addEventListener("focusin", event => {
+    if (event.target?.id === "btDmInput") updateDmVisibleViewport();
+  });
+  document.addEventListener("focusout", event => {
+    if (event.target?.id === "btDmInput") {
+      // Let the browser finish its keyboard-dismiss animation before restoring height.
+      setTimeout(updateDmVisibleViewport, 180);
+    }
+  });
+  updateDmVisibleViewport();
+
   let dmChannel = null;
   let dmConversations = new Map();
   let dmActiveConversation = null;
