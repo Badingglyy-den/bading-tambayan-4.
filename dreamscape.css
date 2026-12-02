@@ -277,3 +277,56 @@
   repeating-linear-gradient(170deg,transparent 0 17px,#bceaff33 18px 20px,transparent 21px 38px),
   linear-gradient(145deg,#253d70,#667fa8 54%,#19294d);
 }
+
+
+/* DREAMSCAPE VISUAL PASS 03 — illustrated anime-fantasy environments */
+#dreamscapeOverlay .dream-sky-art{
+  background-image:linear-gradient(180deg,rgba(18,19,48,.02),rgba(17,20,48,.16)),url("./dreamscape-art/dreamscape-hero.svg");
+  background-size:cover;background-position:center 46%;border-color:#e8d4ff66;
+  box-shadow:inset 0 0 70px #11152c55,0 28px 80px #090b1d88;
+  animation:dreamHeroFloat 12s ease-in-out infinite alternate;
+}
+#dreamscapeOverlay .dream-sky-art>.dream-moon,
+#dreamscapeOverlay .dream-sky-art>.dream-cloud,
+#dreamscapeOverlay .dream-sky-art>.dream-island,
+#dreamscapeOverlay .dream-sky-art>.dream-castle,
+#dreamscapeOverlay .dream-sky-art>.dream-star,
+#dreamscapeOverlay .dream-sky-art>.dream-portal{display:none!important}
+#dreamscapeOverlay .dream-sky-art:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 25%,#fff2 48%,transparent 68%);
+  transform:translateX(-120%);animation:dreamArtworkGlint 12s ease-in-out infinite;
+}
+#dreamscapeOverlay .dream-destination{position:relative;overflow:hidden;isolation:isolate;min-height:154px}
+#dreamscapeOverlay .dream-destination-art{
+  flex-basis:112px;width:112px;height:104px;border-radius:14px;flex-shrink:0;
+  background-size:cover;background-position:center;border:1px solid #fff5;
+  box-shadow:0 8px 24px #090b1d66;font-size:0;
+}
+#dreamscapeOverlay .dream-destination.garden .dream-destination-art{background-image:url("./dreamscape-art/cloud-garden.svg")}
+#dreamscapeOverlay .dream-destination.library .dream-destination-art{background-image:url("./dreamscape-art/echo-library.svg")}
+#dreamscapeOverlay .dream-destination.shore .dream-destination-art{background-image:url("./dreamscape-art/moonlit-shore.svg")}
+#dreamscapeOverlay .dream-destination-copy{position:relative;z-index:1}
+#dreamscapeOverlay .dream-destination:hover .dream-destination-art{transform:scale(1.035);filter:saturate(1.12);transition:transform .45s ease,filter .45s ease}
+#dreamscapeOverlay .dream-scene-banner{position:relative;isolation:isolate;overflow:hidden;min-height:250px;padding:clamp(18px,3vw,34px);background:#161a39}
+#dreamscapeOverlay .dream-scene-banner:before{inset:0!important;background-size:cover!important;background-position:center!important;transform:scale(1.015);animation:dreamSceneDrift 24s ease-in-out infinite alternate}
+#dreamscapeOverlay[data-dream-scene="cloud-garden"] .dream-scene-banner:before{background-image:url("./dreamscape-art/cloud-garden.svg")!important}
+#dreamscapeOverlay[data-dream-scene="echo-library"] .dream-scene-banner:before{background-image:url("./dreamscape-art/echo-library.svg")!important}
+#dreamscapeOverlay[data-dream-scene="moonlit-shore"] .dream-scene-banner:before{background-image:url("./dreamscape-art/moonlit-shore.svg")!important}
+#dreamscapeOverlay .dream-scene-banner:after{background:linear-gradient(90deg,#090c25dd 0%,#090c2555 58%,transparent 100%),linear-gradient(0deg,#090c2577,transparent 70%)}
+#dreamscapeOverlay .dream-scene-banner>span{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;border-radius:50%;background:#10152c88;border:1px solid #fff8;box-shadow:0 0 30px #fff5;font-size:28px}
+#dreamscapeOverlay .dream-scene-banner>div{position:relative;z-index:1;max-width:600px;text-shadow:0 2px 16px #08091f}
+#dreamscapeOverlay .dream-scene-banner h3{font-family:Georgia,serif;font-size:clamp(25px,4vw,40px);letter-spacing:-.025em}
+#dreamscapeOverlay .dream-scene-banner p{max-width:560px;line-height:1.65;color:#f4eaff}
+@keyframes dreamHeroFloat{from{background-position:center 43%;transform:translateY(0)}to{background-position:center 48%;transform:translateY(-5px)}}
+@keyframes dreamArtworkGlint{0%,68%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
+@keyframes dreamSceneDrift{from{transform:scale(1.015) translateX(-.5%)}to{transform:scale(1.09) translateX(.5%)}}
+@media(max-width:760px){
+ #dreamscapeOverlay .dream-sky-art{min-height:290px;background-position:center}
+ #dreamscapeOverlay .dream-destination{min-height:112px}
+ #dreamscapeOverlay .dream-destination-art{flex-basis:92px;width:92px;height:82px}
+ #dreamscapeOverlay .dream-scene-banner{min-height:220px}
+}
+@media(prefers-reduced-motion:reduce){
+ #dreamscapeOverlay .dream-sky-art,#dreamscapeOverlay .dream-sky-art:after,#dreamscapeOverlay .dream-scene-banner:before{animation:none!important}
+}
