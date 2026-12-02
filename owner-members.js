@@ -12,7 +12,7 @@
     style.textContent = `
       #ownerMembersLaunch{position:fixed;right:14px;bottom:86px;z-index:9990;border:1px solid #bca3ed;background:linear-gradient(135deg,#30204f,#674b91);color:#fff;border-radius:999px;padding:11px 16px;font-weight:800;box-shadow:0 8px 28px #24153c55;display:none}
       .app-nav #ownerMembersLaunch{position:static!important;inset:auto!important;z-index:auto!important;display:block!important;flex:0 0 auto;min-height:42px;margin:0 2px;padding:10px 13px;border:1px solid rgba(188,163,237,.55);border-radius:13px;background:linear-gradient(135deg,#30204f,#674b91);color:#fff;font-size:11px;font-weight:850;box-shadow:0 3px 12px #24153c55;white-space:nowrap}
-      @media(max-width:850px){.app-nav #ownerMembersLaunch{min-height:46px;padding:11px 13px}}
+      @media(max-width:850px){.app-nav #ownerMembersLaunch{flex:0 0 42px;width:42px;min-width:42px;min-height:46px;margin:0;padding:8px 0;font-size:0;line-height:1;border-radius:13px}.app-nav #ownerMembersLaunch::before{content:"⚙️";font-size:19px;line-height:1}}
       .owner-settings-modal{position:fixed;inset:0;z-index:10000;background:#100b1dcc;backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}
       .owner-settings-modal.open{display:flex}
       .owner-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
