@@ -31,7 +31,7 @@ function draw(){ctx.clearRect(0,0,640,400);({cafe:drawCafe,bakery:drawBakery,gar
 // A deliberately readable 16-bit-style avatar: hair silhouette, face, outfit, hands and shoes.
 function drawAvatar(cx,baseY){
  const bob=(tick%36<18)?0:1,walking=tick<player.movingUntil,step=walking&&Math.floor(tick/3)%2===0;
- const ox=cx-16,oy=baseY-40+bob;
+ const ox=cx-16,oy=baseY-52+bob;
  const px=(x,y,w,h,color)=>rect(ox+x*2,oy+y*2,w*2,h*2,color);
  // soft ground shadow
  rect(cx-13,baseY-2,26,4,'#45364c');
