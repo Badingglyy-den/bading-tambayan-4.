@@ -7063,7 +7063,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       color: #eee4ff !important;
       -webkit-text-fill-color: #eee4ff !important;
       box-shadow: none !important;
-      font: 700 12px/1.2 inherit !important;
+      font-family: inherit !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      line-height: 1.2 !important;
       letter-spacing: .01em !important;
       white-space: nowrap !important;
       opacity: 1 !important;
