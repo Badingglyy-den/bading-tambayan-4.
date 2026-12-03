@@ -5275,6 +5275,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   let dmTypingIdleTimer = null;
   let dmTypingHideTimer = null;
   let dmTypingActive = false;
+  let dmTypingLastSentAt = 0;
 
   function dmThemeStorageKey(peerId) { return "bt_dm_theme_" + currentUser.id + "_" + String(peerId); }
   function applyDmConversationTheme(peerId, themeId) {
@@ -5932,15 +5933,20 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const channel = dmTypingChannel;
     if (!channel || !dmActiveConversation || dmTypingConversation !== dmActiveConversation) return;
     if (dmTypingIdleTimer) clearTimeout(dmTypingIdleTimer);
-    if (isTyping && !dmTypingActive) {
-      dmTypingActive = true;
-      channel.send({ type:"broadcast", event:"typing", payload:{
-        sender_id:currentUser.id, is_typing:true
-      }}).catch(error => console.warn("Could not send DM typing status:", error));
+    if (isTyping) {
+      const now = Date.now();
+      if (!dmTypingActive || now - dmTypingLastSentAt >= 2000) {
+        dmTypingActive = true;
+        dmTypingLastSentAt = now;
+        channel.send({ type:"broadcast", event:"typing", payload:{
+          sender_id:currentUser.id, is_typing:true
+        }}).catch(error => console.warn("Could not send DM typing status:", error));
+      }
     }
     if (!isTyping) {
       if (dmTypingActive) {
         dmTypingActive = false;
+        dmTypingLastSentAt = 0;
         channel.send({ type:"broadcast", event:"typing", payload:{
           sender_id:currentUser.id, is_typing:false
         }}).catch(() => {});
