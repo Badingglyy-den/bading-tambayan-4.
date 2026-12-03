@@ -4676,99 +4676,110 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   document.head.appendChild(replyControlStyle);
 
   // ONLINE TAMBAYAN — RESPONSIVE COMPOSER
-  // Phones retain the established stacked input + action toolbar.
-  // Tablet layouts use a compact input-and-toolbar row.
+  // Keep the text field visually separate from its action toolbar.
+  // The actual form has direct child controls (not an .online-compose-actions wrapper).
   const tabletComposerStyle = document.createElement("style");
   tabletComposerStyle.textContent = `
     @media (min-width: 761px) {
-      #onlineTambayan #onlineMessageForm.online-compose {
+      #onlineTambayan form#onlineMessageForm.online-compose {
         display: grid !important;
-        grid-template-columns: minmax(0, 1fr) auto !important;
-        grid-template-rows: auto !important;
+        grid-template-columns: 46px minmax(0, 1fr) 44px 46px 78px !important;
+        grid-template-rows: minmax(48px, auto) 46px !important;
         align-items: center !important;
-        gap: 10px !important;
+        gap: 8px !important;
         width: 100% !important;
         min-width: 0 !important;
+        padding: 10px !important;
         box-sizing: border-box !important;
       }
       #onlineTambayan #onlineMessageForm > #onlineMessageInput {
-        grid-column: 1 !important;
+        grid-column: 1 / -1 !important;
         grid-row: 1 !important;
+        display: block !important;
         width: 100% !important;
         min-width: 0 !important;
         max-width: none !important;
         height: 48px !important;
         min-height: 48px !important;
         margin: 0 !important;
+        padding: 10px 14px !important;
         box-sizing: border-box !important;
+        background: rgba(20, 12, 34, .34) !important;
+        border: 1px solid rgba(220, 200, 255, .42) !important;
+        border-radius: 13px !important;
       }
-      #onlineTambayan #onlineMessageForm > .online-compose-actions {
-        grid-column: 2 !important;
-        grid-row: 1 !important;
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        justify-content: flex-end !important;
-        gap: 7px !important;
-        width: auto !important;
-        min-width: 0 !important;
+      #onlineTambayan #onlineMessageForm > .online-photo-button {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        display: grid !important;
+        place-items: center !important;
+        width: 46px !important;
+        min-width: 46px !important;
+        height: 46px !important;
+        min-height: 46px !important;
         margin: 0 !important;
         padding: 0 !important;
+        box-sizing: border-box !important;
+        border-radius: 12px !important;
       }
-      #onlineTambayan .online-compose-actions > .online-photo-button,
-      #onlineTambayan .online-compose-actions > #onlineEmojiToggle,
-      #onlineTambayan .online-compose-actions > #onlineVoiceRecordButton {
-        display: inline-flex !important;
-        flex: 0 0 42px !important;
-        width: 42px !important;
-        min-width: 42px !important;
-        max-width: 42px !important;
-        height: 44px !important;
-        min-height: 44px !important;
-        max-height: 44px !important;
-        align-items: center !important;
-        justify-content: center !important;
+      #onlineTambayan #onlineMessageForm > #onlineEmojiToggle {
+        grid-column: 3 !important;
+        grid-row: 2 !important;
+        display: grid !important;
+        place-items: center !important;
+        width: 44px !important;
+        min-width: 44px !important;
+        height: 46px !important;
+        min-height: 46px !important;
         margin: 0 !important;
-        padding: 4px !important;
+        padding: 0 !important;
         box-sizing: border-box !important;
       }
-      #onlineTambayan .online-compose-actions > button[type="submit"] {
-        display: inline-flex !important;
-        flex: 0 0 68px !important;
-        width: 68px !important;
-        min-width: 68px !important;
-        max-width: 68px !important;
-        height: 44px !important;
-        min-height: 44px !important;
-        align-items: center !important;
-        justify-content: center !important;
+      #onlineTambayan #onlineMessageForm > #onlineVoiceRecordButton {
+        grid-column: 4 !important;
+        grid-row: 2 !important;
+        display: grid !important;
+        place-items: center !important;
+        width: 46px !important;
+        min-width: 46px !important;
+        height: 46px !important;
+        min-height: 46px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+      }
+      #onlineTambayan #onlineMessageForm > button[type="submit"] {
+        grid-column: 5 !important;
+        grid-row: 2 !important;
+        display: grid !important;
+        place-items: center !important;
+        width: 78px !important;
+        min-width: 78px !important;
+        height: 46px !important;
+        min-height: 46px !important;
         margin: 0 !important;
         padding: 0 8px !important;
-        white-space: nowrap !important;
         box-sizing: border-box !important;
+        white-space: nowrap !important;
       }
+      #onlineTambayan #onlineMessageForm > input[type="file"] { display: none !important; }
     }
-    @media (min-width: 761px) and (max-width: 980px) {
-      #onlineTambayan #onlineMessageForm.online-compose {
-        gap: 7px !important;
+    @media (min-width: 761px) and (max-width: 900px) {
+      #onlineTambayan form#onlineMessageForm.online-compose {
+        grid-template-columns: 42px minmax(0, 1fr) 40px 42px 68px !important;
+        gap: 6px !important;
       }
-      #onlineTambayan .online-compose-actions {
-        gap: 5px !important;
+      #onlineTambayan #onlineMessageForm > .online-photo-button {
+        width:42px !important; min-width:42px !important;
       }
-      #onlineTambayan .online-compose-actions > .online-photo-button,
-      #onlineTambayan .online-compose-actions > #onlineEmojiToggle,
-      #onlineTambayan .online-compose-actions > #onlineVoiceRecordButton {
-        flex-basis: 38px !important;
-        width: 38px !important;
-        min-width: 38px !important;
-        max-width: 38px !important;
+      #onlineTambayan #onlineMessageForm > #onlineEmojiToggle {
+        width:40px !important; min-width:40px !important;
       }
-      #onlineTambayan .online-compose-actions > button[type="submit"] {
-        flex-basis: 60px !important;
-        width: 60px !important;
-        min-width: 60px !important;
-        max-width: 60px !important;
+      #onlineTambayan #onlineMessageForm > #onlineVoiceRecordButton {
+        width:42px !important; min-width:42px !important;
+      }
+      #onlineTambayan #onlineMessageForm > button[type="submit"] {
+        width:68px !important; min-width:68px !important;
       }
     }
     #onlineTambayan .online-message-actions {
