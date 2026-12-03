@@ -5203,6 +5203,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         box-sizing: border-box !important;
       }
       #onlineTambayan #onlineMessageForm .online-compose-actions > .online-photo-button,
+      #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
       #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
       #onlineTambayan #onlineMessageForm .online-compose-actions > button[type="submit"] {
         display: inline-flex !important;
@@ -5226,6 +5227,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       #onlineTambayan #onlineMessageForm.online-compose { gap: 7px !important; }
       #onlineTambayan #onlineMessageForm > .online-compose-actions { gap: 6px !important; }
       #onlineTambayan #onlineMessageForm .online-compose-actions > .online-photo-button,
+      #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
       #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
       #onlineTambayan #onlineMessageForm .online-compose-actions > button[type="submit"] {
         flex-basis: 44px !important;
@@ -7036,5 +7038,69 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
   `;
   document.head.appendChild(chatActionContrastStyle);
+
+
+  // CONSISTENT MESSAGE ACTION DESIGN — Edit, Reply, and React.
+  // Keep the three actions visually aligned in chatroom messages on every screen.
+  const messageActionConsistencyStyle = document.createElement("style");
+  messageActionConsistencyStyle.textContent = `
+    #onlineTambayan .online-message-actions .online-edit-button,
+    #onlineTambayan .online-message-actions .online-reply-button,
+    #onlineTambayan .online-message-actions .online-react-button {
+      display: inline-flex !important;
+      flex: 0 0 auto !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      min-width: 0 !important;
+      min-height: 34px !important;
+      height: 34px !important;
+      margin: 0 !important;
+      padding: 6px 11px !important;
+      border: 1px solid rgba(205,181,255,.30) !important;
+      border-radius: 10px !important;
+      background: rgba(169,139,255,.13) !important;
+      color: #eee4ff !important;
+      -webkit-text-fill-color: #eee4ff !important;
+      box-shadow: none !important;
+      font: 700 12px/1.2 inherit !important;
+      letter-spacing: .01em !important;
+      white-space: nowrap !important;
+      opacity: 1 !important;
+      text-shadow: none !important;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease !important;
+    }
+    #onlineTambayan .online-message-actions .online-edit-button:hover,
+    #onlineTambayan .online-message-actions .online-reply-button:hover,
+    #onlineTambayan .online-message-actions .online-react-button:hover,
+    #onlineTambayan .online-message-actions .online-edit-button:focus-visible,
+    #onlineTambayan .online-message-actions .online-reply-button:focus-visible,
+    #onlineTambayan .online-message-actions .online-react-button:focus-visible {
+      background: rgba(169,139,255,.25) !important;
+      border-color: rgba(220,195,255,.58) !important;
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+      outline: none !important;
+    }
+    #onlineTambayan .online-message-actions .online-edit-button:active,
+    #onlineTambayan .online-message-actions .online-reply-button:active,
+    #onlineTambayan .online-message-actions .online-react-button:active {
+      transform: scale(.97) !important;
+    }
+    @media (max-width: 420px) {
+      #onlineTambayan .online-message-actions {
+        gap: 6px !important;
+      }
+      #onlineTambayan .online-message-actions .online-edit-button,
+      #onlineTambayan .online-message-actions .online-reply-button,
+      #onlineTambayan .online-message-actions .online-react-button {
+        min-height: 32px !important;
+        height: 32px !important;
+        padding: 5px 9px !important;
+        font-size: 11px !important;
+      }
+    }
+  `;
+  document.head.appendChild(messageActionConsistencyStyle);
 
 })();
