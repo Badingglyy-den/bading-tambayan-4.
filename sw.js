@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v86";
+const CACHE_NAME = "bading-tambayan-shell-v87";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -58,6 +58,87 @@ self.addEventListener("fetch", event => {
   }
 });
 
+// Keep a short, device-local message history so rapid messages in the same
+// conversation can be displayed together in one Android Chrome notification.
+function openNotificationThreadDb() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("bt-notification-threads", 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("threads")) db.createObjectStore("threads");
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("Could not open notification history"));
+  });
+}
+
+async function appendNotificationMessage(payload) {
+  const threadKey = payload.conversationId
+    ? "dm:" + String(payload.conversationId)
+    : payload.roomId ? "room:" + String(payload.roomId) : null;
+  if (!threadKey) return null;
+
+  const now = Date.now();
+  const messageId = String(payload.messageId || now);
+  const messageText = String(payload.body || "You have a new message.")
+    .replace(/\s+/g, " ").slice(0, 180);
+  const db = await openNotificationThreadDb();
+
+  return new Promise((resolve, reject) => {
+    let summary = null;
+    const transaction = db.transaction("threads", "readwrite");
+    const store = transaction.objectStore("threads");
+    const request = store.get(threadKey);
+
+    request.onsuccess = () => {
+      const previous = Array.isArray(request.result) ? request.result : [];
+      const recent = previous.filter(item =>
+        item && typeof item.at === "number" && now - item.at <= 10 * 60 * 1000
+      );
+      if (!recent.some(item => item.id === messageId)) {
+        recent.push({ id: messageId, text: messageText, at: now });
+      }
+      const bounded = recent.slice(-30);
+      store.put(bounded, threadKey);
+      summary = { threadKey, messages: bounded, count: bounded.length };
+    };
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve(summary);
+    };
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error || new Error("Could not update notification history"));
+    };
+    transaction.onabort = () => {
+      db.close();
+      reject(transaction.error || new Error("Notification history update was aborted"));
+    };
+  });
+}
+
+async function clearNotificationThread(threadKey) {
+  if (!threadKey) return;
+  const db = await openNotificationThreadDb();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("threads", "readwrite");
+    transaction.objectStore("threads").delete(threadKey);
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error || new Error("Could not clear notification history"));
+    };
+    transaction.onabort = () => {
+      db.close();
+      reject(transaction.error || new Error("Notification history clear was aborted"));
+    };
+  });
+}
+
 self.addEventListener("push", event => {
   let payload = {};
   try {
@@ -84,7 +165,7 @@ self.addEventListener("push", event => {
   const isAndroidChrome = /Android/i.test(ua) && /Chrome\/\d+/i.test(ua) &&
     !/EdgA|OPR|SamsungBrowser/i.test(ua);
   if (isAndroidChrome) {
-    // Thread grouping and timestamps are Android-only to preserve iOS alerts.
+    // Use one notification tag per conversation, for both DMs and chatrooms.
     if (payload.conversationId) options.tag = "bt-dm-" + payload.conversationId;
     else if (payload.roomId) options.tag = "tambayan-room-" + payload.roomId;
     options.timestamp = Date.now();
@@ -102,7 +183,27 @@ self.addEventListener("push", event => {
     });
   }
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil((async () => {
+    if (isAndroidChrome && (payload.conversationId || payload.roomId)) {
+      try {
+        const thread = await appendNotificationMessage(payload);
+        if (thread) {
+          const visible = thread.messages.slice(-3);
+          const earlierCount = Math.max(0, thread.count - visible.length);
+          options.body = (earlierCount ? "+" + earlierCount + " earlier message(s)\n" : "") +
+            visible.map(item => item.text).join("\n");
+          options.data = Object.assign({}, options.data, {
+            threadKey: thread.threadKey,
+            threadCount: thread.count
+          });
+        }
+      } catch (error) {
+        // If local history is unavailable, still deliver the normal single-message alert.
+        console.warn("Could not bundle chat notification previews:", error);
+      }
+    }
+    await self.registration.showNotification(title, options);
+  })());
 });
 
 self.addEventListener("notificationclick", event => {
@@ -111,10 +212,13 @@ self.addEventListener("notificationclick", event => {
   const data = event.notification.data || {};
 
   // Android Chrome returns typed text on the notificationclick event.
-  // A failed/expired reply falls back to the exact conversation in the app.
+  // A failed/expired reply falls back to the exact DM or room.
   const replyText = typeof event.reply === "string" ? event.reply.trim() : "";
   if (event.action === "reply" && replyText && data.replyToken && data.replyEndpoint) {
     event.waitUntil((async () => {
+      if (data.threadKey) {
+        try { await clearNotificationThread(data.threadKey); } catch (_) {}
+      }
       try {
         const endpoint = new URL(data.replyEndpoint);
         if (endpoint.protocol !== "https:" ||
@@ -190,6 +294,9 @@ self.addEventListener("notificationclick", event => {
 
   const targetUrl = target.href;
   event.waitUntil((async () => {
+    if (data.threadKey) {
+      try { await clearNotificationThread(data.threadKey); } catch (_) {}
+    }
     const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
 
     for (const client of clients) {
