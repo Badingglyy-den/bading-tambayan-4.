@@ -71,17 +71,11 @@ self.addEventListener("push", event => {
     body: payload.body || "You have a new message.",
     icon: "./app-icon.svg",
     badge: "./app-icon.svg",
-    // Keep one alert per private conversation or room while preserving other alert types.
-    tag: payload.conversationId ? "bt-dm-" + payload.conversationId :
-      (payload.roomId ? "tambayan-room-" + payload.roomId :
-      (payload.notificationId ? "tambayan-notification-" + payload.notificationId :
-      (payload.eventId ? "tambayan-event-" + payload.eventId :
-      (payload.messageId ? "tambayan-message-" + payload.messageId : "tambayan-chat")))),
+    tag: payload.notificationId ? "tambayan-notification-" + payload.notificationId : (payload.eventId ? "tambayan-event-" + payload.eventId : (payload.messageId ? "tambayan-message-" + payload.messageId : (payload.roomId ? "tambayan-room-" + payload.roomId : "tambayan-chat"))),
     // Re-alert Android when a new private message replaces/updates a notification.
     renotify: true,
     silent: false,
     vibrate: [180, 100, 180],
-    timestamp: Date.now(),
     data: { roomId: payload.roomId || null, conversationId: payload.conversationId || null, messageId: payload.messageId || null, notificationId: payload.notificationId || null, url: payload.url || "./" }
   };
 
@@ -89,6 +83,12 @@ self.addEventListener("push", event => {
   const ua = self.navigator?.userAgent || "";
   const isAndroidChrome = /Android/i.test(ua) && /Chrome\\/\\d+/i.test(ua) &&
     !/EdgA|OPR|SamsungBrowser/i.test(ua);
+  if (isAndroidChrome) {
+    // Thread grouping and timestamps are Android-only to preserve iOS alerts.
+    if (payload.conversationId) options.tag = "bt-dm-" + payload.conversationId;
+    else if (payload.roomId) options.tag = "tambayan-room-" + payload.roomId;
+    options.timestamp = Date.now();
+  }
   if (isAndroidChrome && payload.replyToken && payload.replyEndpoint) {
     options.actions = [{
       action: "reply",
