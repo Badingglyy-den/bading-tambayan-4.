@@ -15,3 +15,7 @@ create index if not exists notification_reply_tokens_expiry_idx
 
 alter table public.notification_reply_tokens enable row level security;
 revoke all on public.notification_reply_tokens from anon, authenticated;
+
+-- Edge Functions use the service_role client for token lifecycle operations.
+-- Keep client roles revoked; only the server-side role receives table access.
+grant select, insert, update, delete on table public.notification_reply_tokens to service_role;
