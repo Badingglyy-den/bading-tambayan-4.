@@ -5203,6 +5203,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
     #btDmHeads::-webkit-scrollbar { display: none !important; }
     #btDmHeads .bt-dm-headbubble {
+      touch-action: none !important;
+      cursor: grab !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
       position: relative !important;
       display: grid !important;
       place-items: center !important;
