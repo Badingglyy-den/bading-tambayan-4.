@@ -5158,6 +5158,89 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   `;
   document.head.appendChild(mobileComposerStructureStyle);
 
+  // TABLET + DESKTOP FINAL OVERRIDE.
+  // Controls are moved into .online-compose-actions above, so style that wrapper
+  // (not the controls as direct form children) to prevent left-side pile-ups.
+  const tabletDesktopComposerFinalStyle = document.createElement("style");
+  tabletDesktopComposerFinalStyle.textContent = `
+    @media screen and (min-width: 761px) {
+      #onlineTambayan #onlineMessageForm.online-compose {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: stretch !important;
+        gap: 10px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
+      #onlineTambayan #onlineMessageForm > #onlineMessageInput {
+        display: block !important;
+        order: 0 !important;
+        flex: 1 1 0% !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        max-height: 48px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+      }
+      #onlineTambayan #onlineMessageForm > .online-compose-actions {
+        display: flex !important;
+        flex: 0 0 auto !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 8px !important;
+        width: auto !important;
+        min-width: max-content !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+      }
+      #onlineTambayan #onlineMessageForm .online-compose-actions > .online-photo-button,
+      #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
+      #onlineTambayan #onlineMessageForm .online-compose-actions > button[type="submit"] {
+        display: inline-flex !important;
+        flex: 0 0 48px !important;
+        width: 48px !important;
+        min-width: 48px !important;
+        max-width: 48px !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        max-height: 48px !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        white-space: nowrap !important;
+      }
+      #onlineTambayan #onlineMessageForm > #onlinePhotoInput { display: none !important; }
+    }
+    @media screen and (min-width: 761px) and (max-width: 900px) {
+      #onlineTambayan #onlineMessageForm.online-compose { gap: 7px !important; }
+      #onlineTambayan #onlineMessageForm > .online-compose-actions { gap: 6px !important; }
+      #onlineTambayan #onlineMessageForm .online-compose-actions > .online-photo-button,
+      #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
+      #onlineTambayan #onlineMessageForm .online-compose-actions > button[type="submit"] {
+        flex-basis: 44px !important;
+        width: 44px !important;
+        min-width: 44px !important;
+        max-width: 44px !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
+      }
+    }
+  `;
+  document.head.appendChild(tabletDesktopComposerFinalStyle);
+
+
 
   // PERSONAL CHAT THEME: keep message text and reply controls readable on every palette.
   const chatThemeContrastStyle = document.createElement("style");
