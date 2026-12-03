@@ -593,11 +593,52 @@ body .verse-map-panel .map-location:hover{
       <button class="soft-btn full-btn" id="gateSignup" type="button">
         Create an account
       </button>
+      <button class="guest-explore-button" id="gateGuest" type="button">✧ Explore as Guest</button>
     </div>
-
 
     <p class="auth-gate-footer">✦ Kalma. Kalat. Kilig. ✦</p>
   </div>
+  <section class="bt-guest-preview" id="btGuestPreview" hidden aria-label="Guest preview of Tambayan Universe">
+    <header class="bt-guest-header">
+      <button type="button" class="bt-guest-back" id="guestBack">← Back</button>
+      <div class="bt-guest-counter-slot" id="guestCounterSlot"></div>
+      <span class="bt-guest-eyebrow">A LITTLE LOOK AROUND</span>
+      <h1>Welcome to the <em>Tambayanverse</em></h1>
+      <p>Eleven worlds, little discoveries, and a community made for your kind of chaos. Wander through the previews before deciding to join.</p>
+    </header>
+    <section class="bt-guest-demo">
+      <div><span class="bt-guest-tag">TRY A MINI DEMO</span><h2>Find the odd star ✦</h2><p>One tile is a little different. Can you spot it? This is just for fun — no stars, XP, or account progress are awarded in guest mode.</p></div>
+      <div class="bt-guest-demo-tiles" id="guestDemoTiles" aria-label="Choose the differently colored star">
+        <button type="button" aria-label="Star tile 1">✦</button><button type="button" aria-label="Star tile 2">✦</button><button type="button" aria-label="Star tile 3">✦</button><button type="button" aria-label="Star tile 4">✦</button>
+      </div>
+      <p id="guestDemoStatus" role="status" aria-live="polite">Tap the star that looks different.</p>
+      <button type="button" class="bt-guest-reset" id="guestDemoReset">Try another round</button>
+    </section>
+    <section class="bt-guest-worlds">
+      <div class="bt-guest-section-title"><span class="bt-guest-tag">THE UNIVERSE MAP</span><h2>Eleven places to discover</h2><p>These are previews only. The full worlds and member activities open after you create an account.</p></div>
+      <div class="bt-guest-world-grid">
+        <article><span>🎮</span><small>WORLD 01</small><h3>The Chaos Arcade</h3><p>Games, brain teasers, and skill challenges.</p></article>
+        <article><span>🫂</span><small>WORLD 02</small><h3>The Comfort Corner</h3><p>Gentle reminders and a soft place to land.</p></article>
+        <article><span>🧪</span><small>WORLD 03</small><h3>The Experiment Lab</h3><p>Curious tests, meters, and playful experiments.</p></article>
+        <article><span>🔮</span><small>WORLD 04</small><h3>The Mystery Library</h3><p>Fortunes, secrets, and strange little truths.</p></article>
+        <article><span>📔</span><small>WORLD 05</small><h3>The Confession Room</h3><p>Private letters, journal entries, and keepsakes.</p></article>
+        <article><span>🌟</span><small>WORLD 06</small><h3>Tambayan Lounge</h3><p>Daily activities, discoveries, and shared fun.</p></article>
+        <article><span>🔥</span><small>WORLD 07</small><h3>The Rage Room</h3><p>Let off steam in a playful interactive space.</p></article>
+        <article><span>🚀</span><small>WORLD 08</small><h3>The Cosmic Frontier</h3><p>Explore planets and begin cosmic missions.</p></article>
+        <article><span>🪩</span><small>WORLD 09</small><h3>Dopamine District</h3><p>Quick games, sensory resets, and little hunts.</p></article>
+        <article><span>◉</span><small>WORLD 10 · FINAL DIMENSION</small><h3>The Null</h3><p>A growing mystery with hidden rooms and deeper cases.</p></article>
+        <article><span>☁️</span><small>WORLD 11 · DREAM REALMS</small><h3>The Dreamscape</h3><p>Impossible places and gentle mysteries between dreams.</p></article>
+      </div>
+    </section>
+    <section class="bt-guest-locked">
+      <span>🔐</span><div><small>MEMBERS-ONLY SPACES</small><h2>There's more behind the doors.</h2><p>Private messages, live chatrooms, community posting, your personal profile, saved progress, stars, achievements, daily rewards, and collectibles stay protected until you join.</p></div>
+    </section>
+    <footer class="bt-guest-join">
+      <p>Your own corner of the Tambayanverse is waiting.</p>
+      <button type="button" class="primary-btn full-btn" id="guestCreateAccount">Create your free account</button>
+      <button type="button" class="soft-btn full-btn" id="guestLogin">I already have an account</button>
+    </footer>
+  </section>
   </div>
 
   <section id="welcomeUniverse" class="welcome-universe" role="dialog" aria-modal="true" aria-labelledby="welcomeUniverseTitle" hidden>
