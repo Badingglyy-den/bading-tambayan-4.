@@ -5269,6 +5269,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   let dmVoicePreviewBlob = null;
   let dmVoicePreviewUrl = null;
   let dmPeerLastReadAt = null;
+  let dmSeenPollTimer = null;
 
   function dmThemeStorageKey(peerId) { return "bt_dm_theme_" + currentUser.id + "_" + String(peerId); }
   function applyDmConversationTheme(peerId, themeId) {
@@ -5481,6 +5482,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       event.stopPropagation();
       // Hide first so storage/render errors can never leave the window stuck open.
       win.hidden = true;
+      stopDmSeenPolling();
       const closingConversation = dmActiveConversation;
       dmActiveConversation = null;
       dmActivePeer = null;
@@ -5838,7 +5840,49 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
   }
 
+  function stopDmSeenPolling() {
+    if (dmSeenPollTimer) clearInterval(dmSeenPollTimer);
+    dmSeenPollTimer = null;
+  }
+
+  function refreshDmSeenLabels() {
+    const box = $("btDmMessages");
+    if (!box) return;
+    box.querySelectorAll(".bt-dm-time[data-created-at]").forEach(time => {
+      if (time.dataset.mine !== "true") return;
+      const createdAt = new Date(time.dataset.createdAt);
+      const seenAt = dmPeerLastReadAt ? new Date(dmPeerLastReadAt) : null;
+      const seen = seenAt && !Number.isNaN(seenAt.getTime()) &&
+        !Number.isNaN(createdAt.getTime()) && seenAt >= createdAt;
+      time.textContent = time.dataset.clockLabel + (seen ? " · Seen" : " · Sent");
+    });
+  }
+
+  function startDmSeenPolling(conversationId, peerId) {
+    stopDmSeenPolling();
+    const poll = async () => {
+      if (!client || !currentUser || document.hidden ||
+          dmActiveConversation !== conversationId || !peerId) return;
+      try {
+        const { data, error } = await client.from("dm_participants")
+          .select("last_read_at")
+          .eq("conversation_id", conversationId)
+          .eq("user_id", peerId)
+          .maybeSingle();
+        if (error) throw error;
+        if (dmActiveConversation !== conversationId) return;
+        dmPeerLastReadAt = data?.last_read_at || null;
+        refreshDmSeenLabels();
+      } catch (error) {
+        console.warn("Could not refresh private-message Seen status:", error);
+      }
+    };
+    poll();
+    dmSeenPollTimer = setInterval(poll, 5000);
+  }
+
   async function openDmConversation(conversationId) {
+    stopDmSeenPolling();
     ensureDmDock();
     conversationId = String(conversationId || "");
     if (!conversationId) throw new Error("This conversation has no valid ID. Please refresh your inbox.");
@@ -5899,6 +5943,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
       $("btDmMessages").scrollTop=$("btDmMessages").scrollHeight;
       markDmRead(conversationId);
+      startDmSeenPolling(conversationId, resolvedPeer.peerId);
       dmUnreadConversations.delete(conversationId);
       dmUnreadCounts.delete(conversationId);
       dmHeads.delete(conversationId);
@@ -6025,7 +6070,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     actions.append(reply); item.appendChild(actions);
     attachBubbleReactionGesture(item,message,"dm");
     const time=document.createElement("small"); time.className="bt-dm-time";
-    time.textContent=new Date(message.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(mine && dmPeerLastReadAt && new Date(dmPeerLastReadAt)>=new Date(message.created_at)?" · Seen":" · Sent");
+    time.dataset.createdAt = message.created_at || "";
+    time.dataset.mine = mine ? "true" : "false";
+    time.dataset.clockLabel = new Date(message.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    time.textContent = time.dataset.clockLabel + (mine && dmPeerLastReadAt && new Date(dmPeerLastReadAt)>=new Date(message.created_at) ? " · Seen" : " · Sent");
     item.appendChild(time); box.appendChild(item); box.scrollTop=box.scrollHeight;
     refreshDmMessageReactions(message.id);
   }
@@ -6168,6 +6216,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     // The visual action must happen before persistence or rendering work.
     const win = $("btDmWindow");
     if (win) win.hidden = true;
+    stopDmSeenPolling();
     const conversationId = dmActiveConversation;
     const peer = dmActivePeer;
     dmActiveConversation = null;
