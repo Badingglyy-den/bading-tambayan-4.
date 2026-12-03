@@ -2548,6 +2548,9 @@ renderRoomList();
         await appendMessage(payload.new);
       })
       .on("postgres_changes", {
+        event: "UPDATE", schema: "public", table: "messages", filter: "room_id=eq." + roomId
+      }, payload => { updateEditedMessageBubble(payload.new, "room"); })
+      .on("postgres_changes", {
         event: "INSERT", schema: "public", table: "chat_message_reactions",
         filter: "room_id=eq." + roomId
       }, payload => {
@@ -3065,6 +3068,113 @@ renderRoomList();
     },true);
   }
 
+
+  function updateEditedMessageBubble(row, kind) {
+    if (!row || !row.id) return;
+    const selector = kind === "dm"
+      ? '[data-dm-message="' + CSS.escape(String(row.id)) + '"]'
+      : '.online-message[data-message-id="' + CSS.escape(String(row.id)) + '"]';
+    const item = document.querySelector(selector);
+    if (!item) return;
+    const content = item.querySelector(kind === "dm" ? ".bt-dm-message-content" : ".online-message-content");
+    if (!content) return;
+    content.textContent = String(row.content || "");
+    let marker = item.querySelector(".bt-message-edited");
+    if (!marker) {
+      marker = document.createElement("small");
+      marker.className = "bt-message-edited";
+      marker.textContent = "Edited";
+      marker.style.cssText = "display:inline-block;margin:4px 0 0 5px;font-size:10px;opacity:.68;font-style:italic";
+      content.after(marker);
+    }
+  }
+
+  async function beginInlineMessageEdit(message, item, kind, contentNode) {
+    if (!message || !item || !contentNode || !currentUser) return;
+    const ownerId = kind === "dm" ? message.sender_id : message.user_id;
+    const raw = String(message.content || "");
+    if (ownerId !== currentUser.id || raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) return;
+    if (item.querySelector(".bt-inline-message-editor")) return;
+
+    const editor = document.createElement("div");
+    editor.className = "bt-inline-message-editor";
+    editor.style.cssText = "display:grid;gap:7px;margin-top:7px;width:100%";
+    const field = document.createElement("textarea");
+    field.value = raw;
+    field.rows = Math.max(2, Math.min(5, raw.split("\n").length));
+    field.setAttribute("aria-label", "Edit your message");
+    field.style.cssText = "box-sizing:border-box;width:100%;min-width:0;resize:vertical;padding:9px 10px;border:1px solid rgba(198,154,255,.55);border-radius:10px;background:rgba(12,8,25,.55);color:inherit;font:inherit";
+    const controls = document.createElement("div");
+    controls.style.cssText = "display:flex;gap:7px;flex-wrap:wrap";
+    const save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "Save edit";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = "Cancel";
+    [save, cancel].forEach(button => {
+      button.style.cssText = "min-height:30px;padding:5px 10px;border:1px solid rgba(198,154,255,.28);border-radius:8px;background:rgba(169,139,255,.16);color:inherit;font:inherit;font-size:12px;cursor:pointer";
+    });
+    controls.append(save, cancel);
+    editor.append(field, controls);
+    contentNode.hidden = true;
+    contentNode.after(editor);
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+
+    const close = () => {
+      editor.remove();
+      contentNode.hidden = false;
+    };
+    cancel.onclick = close;
+    save.onclick = async () => {
+      const next = field.value.trim();
+      if (!next) {
+        field.focus();
+        return;
+      }
+      if (next === raw) {
+        close();
+        return;
+      }
+      save.disabled = cancel.disabled = true;
+      save.textContent = "Saving…";
+      try {
+        let query = kind === "dm"
+          ? client.from("dm_messages").update({ content: next }).eq("id", message.id)
+              .eq("conversation_id", message.conversation_id).eq("sender_id", currentUser.id)
+          : client.from("messages").update({ content: next }).eq("id", message.id)
+              .eq("user_id", currentUser.id);
+        const { data, error } = await query.select("id,content").maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error("The message was not updated. Check your connection or message permissions, then try again.");
+        message.content = data.content;
+        close();
+        contentNode.textContent = String(data.content || "");
+        updateEditedMessageBubble({ id: message.id, content: data.content }, kind);
+        let note = item.querySelector(".bt-message-edit-status");
+        if (!note) {
+          note = document.createElement("small");
+          note.className = "bt-message-edit-status";
+          note.style.cssText = "display:block;margin-top:4px;color:#cdb6f4;font-size:11px";
+          item.appendChild(note);
+        }
+        note.textContent = "Message updated";
+      } catch (error) {
+        save.disabled = cancel.disabled = false;
+        save.textContent = "Save edit";
+        let note = item.querySelector(".bt-message-edit-status");
+        if (!note) {
+          note = document.createElement("small");
+          note.className = "bt-message-edit-status";
+          note.style.cssText = "display:block;margin-top:4px;color:#ffb6c5;font-size:11px";
+          editor.after(note);
+        }
+        note.textContent = error?.message || "Could not update this message.";
+      }
+    };
+  }
+
   async function appendMessage(message, notify = false, markRead = true) {
     if (!message) return;
     message = { ...message, room_id: message.room_id || currentRoom?.id };
@@ -3133,7 +3243,7 @@ renderRoomList();
         · ${safeText(time)}
       </small>
       <div class="online-message-content">${safeText(message.content)}</div>
-      <div class="online-message-actions"><button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
+      <div class="online-message-actions">${mine && !String(message.content || "").startsWith("[[PHOTO]]") && !String(message.content || "").startsWith("[[VOICE]]") ? `<button type="button" class="online-edit-button">✎ Edit</button>` : ""}<button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
       ${mine ? `<span class="online-message-receipt">${receiptMessageIds.has(id) ? "✓✓ Seen" : "✓ Sent"}</span>` : ""}
     `;
     if (message.reply_to) {
@@ -3159,6 +3269,8 @@ renderRoomList();
     // Message colors are controlled by the active personal theme CSS.
     item.querySelector(".online-reply-button").onclick = () => { replyToMessage = { id: message.id, senderName: who || "Tambay", content: message.content || "" }; renderReplyComposer(); $("onlineMessageInput").focus(); };
     item.querySelector(".online-react-button").onclick = event => { event.preventDefault(); event.stopPropagation(); showBubbleReactionPicker(item,message,"room"); };
+    const editButton = item.querySelector(".online-edit-button");
+    if (editButton) editButton.onclick = () => beginInlineMessageEdit(message, item, "room", contentEl);
     const deleteButton = item.querySelector(".online-delete-photo-button");
     if (deleteButton) deleteButton.onclick = () => deleteOwnPhoto(message, item);
 
@@ -4556,6 +4668,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     #onlineTambayan .online-voice-preview-actions button { margin: 0; }
     #onlineTambayan .online-voice-discard-button { background: rgba(255,255,255,.1); color: #fff; }
     #onlineTambayan .online-message-actions button { margin: 0; }
+    #onlineTambayan .online-edit-button { color: #e8d8ff; border-color: rgba(198,154,255,.3); }
+    #onlineTambayan .bt-inline-message-editor textarea { max-width: 100%; }
+    .bt-dm-message-content { overflow-wrap: anywhere; }
+    .bt-dm-message-actions .bt-dm-edit-button { border: 1px solid rgba(198,154,255,.3); }
   `;
   document.head.appendChild(replyControlStyle);
 
@@ -5467,6 +5583,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     await loadDmConversations();
     if (dmChannel) await client.removeChannel(dmChannel);
     dmChannel = client.channel("bt-direct-messages-" + currentUser.id)
+      .on("postgres_changes", {event:"UPDATE",schema:"public",table:"dm_messages"}, payload => {
+        const msg = payload.new;
+        if (msg?.conversation_id === dmActiveConversation) updateEditedMessageBubble(msg, "dm");
+      })
       .on("postgres_changes", {event:"INSERT",schema:"public",table:"dm_messages"}, payload => {
         const msg = payload.new;
         if (!msg || !dmConversations.has(msg.conversation_id)) return;
@@ -5870,7 +5990,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         }
       } else { const failed=document.createElement("span"); failed.textContent=raw.startsWith("[[PHOTO]]")?"📷 Photo unavailable":"🎙️ Voice message unavailable"; item.appendChild(failed); }
     } else {
-      const body=document.createElement("span"); body.textContent=raw; item.appendChild(body);
+      const body=document.createElement("span"); body.className="bt-dm-message-content"; body.textContent=raw; item.appendChild(body);
     }
     if(message.reply_to) {
       const {data:original,error:quoteError}=await client.from("dm_messages")
@@ -5895,6 +6015,11 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       item.prepend(quote);
     }
     const actions=document.createElement("div"); actions.className="bt-dm-message-actions";
+    if(mine && !raw.startsWith("[[PHOTO]]") && !raw.startsWith("[[VOICE]]")) {
+      const edit=document.createElement("button"); edit.type="button"; edit.textContent="✎ Edit";
+      edit.onclick=()=>beginInlineMessageEdit(message,item,"dm",item.querySelector(".bt-dm-message-content"));
+      actions.append(edit);
+    }
     const reply=document.createElement("button"); reply.type="button"; reply.textContent="↩ Reply";
     reply.onclick=()=>setDmReplyTarget(message);
     actions.append(reply); item.appendChild(actions);
