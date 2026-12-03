@@ -81,7 +81,7 @@ self.addEventListener("push", event => {
 
   // Chromium Android supports text actions; do not alter Apple/iOS notifications.
   const ua = self.navigator?.userAgent || "";
-  const isAndroidChrome = /Android/i.test(ua) && /Chrome\\/\\d+/i.test(ua) &&
+  const isAndroidChrome = /Android/i.test(ua) && /Chrome\/\d+/i.test(ua) &&
     !/EdgA|OPR|SamsungBrowser/i.test(ua);
   if (isAndroidChrome) {
     // Thread grouping and timestamps are Android-only to preserve iOS alerts.
