@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v85";
+const CACHE_NAME = "bading-tambayan-shell-v86";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -71,13 +71,36 @@ self.addEventListener("push", event => {
     body: payload.body || "You have a new message.",
     icon: "./app-icon.svg",
     badge: "./app-icon.svg",
-    tag: payload.notificationId ? "tambayan-notification-" + payload.notificationId : (payload.eventId ? "tambayan-event-" + payload.eventId : (payload.messageId ? "tambayan-message-" + payload.messageId : (payload.roomId ? "tambayan-room-" + payload.roomId : "tambayan-chat"))),
+    // Keep one alert per private conversation or room while preserving other alert types.
+    tag: payload.conversationId ? "bt-dm-" + payload.conversationId :
+      (payload.roomId ? "tambayan-room-" + payload.roomId :
+      (payload.notificationId ? "tambayan-notification-" + payload.notificationId :
+      (payload.eventId ? "tambayan-event-" + payload.eventId :
+      (payload.messageId ? "tambayan-message-" + payload.messageId : "tambayan-chat")))),
     // Re-alert Android when a new private message replaces/updates a notification.
     renotify: true,
     silent: false,
     vibrate: [180, 100, 180],
+    timestamp: Date.now(),
     data: { roomId: payload.roomId || null, conversationId: payload.conversationId || null, messageId: payload.messageId || null, notificationId: payload.notificationId || null, url: payload.url || "./" }
   };
+
+  // Chromium Android supports text actions; do not alter Apple/iOS notifications.
+  const ua = self.navigator?.userAgent || "";
+  const isAndroidChrome = /Android/i.test(ua) && /Chrome\\/\\d+/i.test(ua) &&
+    !/EdgA|OPR|SamsungBrowser/i.test(ua);
+  if (isAndroidChrome && payload.replyToken && payload.replyEndpoint) {
+    options.actions = [{
+      action: "reply",
+      title: "Reply",
+      type: "text",
+      placeholder: "Write a reply..."
+    }];
+    options.data = Object.assign({}, options.data, {
+      replyToken: payload.replyToken,
+      replyEndpoint: payload.replyEndpoint
+    });
+  }
 
   event.waitUntil(self.registration.showNotification(title, options));
 });
@@ -86,6 +109,45 @@ self.addEventListener("notificationclick", event => {
   event.notification.close();
 
   const data = event.notification.data || {};
+
+  // Android Chrome returns typed text on the notificationclick event.
+  // A failed/expired reply falls back to the exact conversation in the app.
+  const replyText = typeof event.reply === "string" ? event.reply.trim() : "";
+  if (event.action === "reply" && replyText && data.replyToken && data.replyEndpoint) {
+    event.waitUntil((async () => {
+      try {
+        const endpoint = new URL(data.replyEndpoint);
+        if (endpoint.protocol !== "https:" ||
+            endpoint.hostname !== "lieisalrqexbqvgjwekv.supabase.co" ||
+            endpoint.pathname !== "/functions/v1/send-notification-reply") {
+          throw new Error("Invalid reply endpoint");
+        }
+        const response = await fetch(endpoint.href, {
+          method: "POST",
+          mode: "cors",
+          credentials: "omit",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": "sb_publishable_sDPQI0S05ykOaMye6_CrzA_zMOskR0P"
+          },
+          body: JSON.stringify({ token: data.replyToken, text: replyText.slice(0, 2000) })
+        });
+        if (!response.ok) throw new Error("Reply request failed: " + response.status);
+      } catch (error) {
+        console.warn("Notification reply could not be sent; opening the conversation:", error);
+        const fallback = new URL(self.registration.scope);
+        if (data.conversationId) {
+          fallback.searchParams.set("openDm", String(data.conversationId));
+        } else if (data.roomId) {
+          fallback.searchParams.set("openRoom", String(data.roomId));
+        }
+        if (data.messageId) fallback.searchParams.set("openMessage", String(data.messageId));
+        await self.clients.openWindow(fallback.href);
+      }
+    })());
+    return;
+  }
+
   const appScope = self.registration.scope;
   let target;
 
@@ -115,14 +177,15 @@ self.addEventListener("notificationclick", event => {
     }
   }
 
-  // Room ID is authoritative and works even when a notification has no URL.
-  if (data.roomId) {
+  // A DM destination takes priority; never open a room behind a private message.
+  if (data.conversationId) {
+    target.searchParams.delete("openRoom");
+    target.searchParams.set("openDm", String(data.conversationId));
+  } else if (data.roomId) {
+    target.searchParams.delete("openDm");
     target.searchParams.set("openRoom", String(data.roomId));
   }
   if (data.messageId) target.searchParams.set("openMessage", String(data.messageId));
-
-  // Private-message notifications open the exact conversation after account restore.
-  if (data.conversationId) target.searchParams.set("openDm", String(data.conversationId));
   if (data.notificationId) target.searchParams.set("openNotificationId", String(data.notificationId));
 
   const targetUrl = target.href;
