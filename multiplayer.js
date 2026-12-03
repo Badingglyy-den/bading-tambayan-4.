@@ -5597,6 +5597,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
 
   // Keep the private conversation inside the actually visible mobile viewport.
   // visualViewport tracks the on-screen keyboard on Android Chrome and iOS Safari.
+  // Keep the mobile DM window stable while the on-screen keyboard animates.
+  // Android/iOS can fire many visualViewport resize/scroll events per frame;
+  // coalesce them and avoid repositioning the window during viewport scrolling.
   const dmViewportStyle = document.createElement("style");
   dmViewportStyle.textContent = `
     @media (max-width: 600px) {
@@ -5604,6 +5607,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         bottom: calc(var(--bt-dm-vv-bottom, 0px) + 8px + env(safe-area-inset-bottom)) !important;
         height: min(480px, max(220px, calc(var(--bt-dm-vv-height, 100dvh) - 16px - env(safe-area-inset-bottom)))) !important;
         max-height: calc(var(--bt-dm-vv-height, 100dvh) - 16px - env(safe-area-inset-bottom)) !important;
+        transition: none !important;
+        animation: none !important;
+        will-change: auto !important;
       }
       #btDmWindow.bt-dm-keyboard-open {
         border-bottom-left-radius: 14px;
@@ -5623,19 +5629,28 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   document.head.appendChild(dmViewportStyle);
 
   const dmVisualViewport = window.visualViewport;
-  let dmViewportFrame = 0;
-  function updateDmVisibleViewport() {
+  let dmViewportTimer = 0;
+  let dmLastViewportHeight = 0;
+  let dmLastViewportBottom = -1;
+  function updateDmVisibleViewport(delay = 90) {
     if (window.innerWidth > 600) return;
-    if (dmViewportFrame) cancelAnimationFrame(dmViewportFrame);
-    dmViewportFrame = requestAnimationFrame(() => {
-      dmViewportFrame = 0;
+    if (dmViewportTimer) clearTimeout(dmViewportTimer);
+    dmViewportTimer = setTimeout(() => {
+      dmViewportTimer = 0;
       const vv = window.visualViewport;
       const root = document.documentElement;
       const height = Math.round(vv?.height || window.innerHeight);
       const offsetTop = Math.max(0, Math.round(vv?.offsetTop || 0));
       const bottomInset = Math.max(0, Math.round(window.innerHeight - height - offsetTop));
-      root.style.setProperty("--bt-dm-vv-height", height + "px");
-      root.style.setProperty("--bt-dm-vv-bottom", bottomInset + "px");
+      // Ignore tiny browser rounding changes; they cause visible one-pixel jumps.
+      if (Math.abs(height - dmLastViewportHeight) > 2) {
+        root.style.setProperty("--bt-dm-vv-height", height + "px");
+        dmLastViewportHeight = height;
+      }
+      if (Math.abs(bottomInset - dmLastViewportBottom) > 2) {
+        root.style.setProperty("--bt-dm-vv-bottom", bottomInset + "px");
+        dmLastViewportBottom = bottomInset;
+      }
       const input = document.getElementById("btDmInput");
       const keyboardLikelyOpen = !!input && document.activeElement === input &&
         height < window.innerHeight - 100;
@@ -5644,23 +5659,24 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         win.classList.toggle("bt-dm-viewport-aware", true);
         win.classList.toggle("bt-dm-keyboard-open", keyboardLikelyOpen);
       }
-    });
+    }, delay);
   }
   if (dmVisualViewport) {
-    dmVisualViewport.addEventListener("resize", updateDmVisibleViewport, { passive: true });
-    dmVisualViewport.addEventListener("scroll", updateDmVisibleViewport, { passive: true });
+    // Resize is enough to follow the keyboard. A scroll listener makes the
+    // entire conversation jump when the visual viewport pans while typing.
+    dmVisualViewport.addEventListener("resize", () => updateDmVisibleViewport(110), { passive: true });
   }
-  window.addEventListener("resize", updateDmVisibleViewport, { passive: true });
+  window.addEventListener("resize", () => updateDmVisibleViewport(120), { passive: true });
   document.addEventListener("focusin", event => {
-    if (event.target?.id === "btDmInput") updateDmVisibleViewport();
+    if (event.target?.id === "btDmInput") updateDmVisibleViewport(80);
   });
   document.addEventListener("focusout", event => {
     if (event.target?.id === "btDmInput") {
-      // Let the browser finish its keyboard-dismiss animation before restoring height.
-      setTimeout(updateDmVisibleViewport, 180);
+      // Wait for the keyboard's closing animation before restoring the window.
+      updateDmVisibleViewport(260);
     }
   });
-  updateDmVisibleViewport();
+  updateDmVisibleViewport(0);
 
   let dmChannel = null;
   let dmConversations = new Map();
@@ -5763,84 +5779,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     `;
     document.body.appendChild(dock);
 
-    // Allow the floating chathead stack to be repositioned by touch, pen, or mouse.
-    // Store viewport coordinates locally so placement is remembered on this device.
-    const dmDockPositionKey = "bt_dm_dock_position_v1";
-    const restoreDmDockPosition = () => {
-      try {
-        const saved = JSON.parse(localStorage.getItem(dmDockPositionKey) || "null");
-        if (!saved || !Number.isFinite(saved.x) || !Number.isFinite(saved.y)) return;
-        const maxX = Math.max(8, window.innerWidth - dock.offsetWidth - 8);
-        const maxY = Math.max(8, window.innerHeight - dock.offsetHeight - 8);
-        dock.style.setProperty("left", Math.max(8, Math.min(saved.x, maxX)) + "px", "important");
-        dock.style.setProperty("top", Math.max(8, Math.min(saved.y, maxY)) + "px", "important");
-        dock.style.setProperty("right", "auto", "important");
-        dock.style.setProperty("bottom", "auto", "important");
-      } catch (_) {}
-    };
-    requestAnimationFrame(restoreDmDockPosition);
-    if (!dock.dataset.dmDragReady) {
-      dock.dataset.dmDragReady = "1";
-      let drag = null;
-      let suppressNextHeadClick = false;
-      dock.addEventListener("pointerdown", event => {
-        const head = event.target instanceof Element ? event.target.closest("#btDmHeads .bt-dm-headbubble") : null;
-        if (!head || event.button !== 0 || event.isPrimary === false) return;
-        const rect = dock.getBoundingClientRect();
-        drag = { pointerId:event.pointerId, startX:event.clientX, startY:event.clientY,
-          left:rect.left, top:rect.top, moved:false, head };
-        try { head.setPointerCapture(event.pointerId); } catch (_) {}
-      });
-      dock.addEventListener("pointermove", event => {
-        if (!drag || event.pointerId !== drag.pointerId) return;
-        const dx=event.clientX-drag.startX, dy=event.clientY-drag.startY;
-        if (!drag.moved && Math.hypot(dx,dy)<7) return;
-        drag.moved=true;
-        const maxX=Math.max(8,window.innerWidth-dock.offsetWidth-8);
-        const maxY=Math.max(8,window.innerHeight-dock.offsetHeight-8);
-        const x=Math.max(8,Math.min(drag.left+dx,maxX));
-        const y=Math.max(8,Math.min(drag.top+dy,maxY));
-        dock.style.setProperty("left",x+"px","important");
-        dock.style.setProperty("top",y+"px","important");
-        dock.style.setProperty("right","auto","important");
-        dock.style.setProperty("bottom","auto","important");
-        dock.style.setProperty("touch-action","none");
-        suppressNextHeadClick=true;
-        event.preventDefault();
-      });
-      const finishDockDrag = event => {
-        if (!drag || (event && event.pointerId !== drag.pointerId)) return;
-        const moved=drag.moved;
-        drag=null;
-        if (moved) {
-          const rect=dock.getBoundingClientRect();
-          try { localStorage.setItem(dmDockPositionKey,JSON.stringify({x:rect.left,y:rect.top})); } catch (_) {}
-          window.setTimeout(()=>{ suppressNextHeadClick=false; },0);
-        }
-      };
-      dock.addEventListener("pointerup",finishDockDrag);
-      dock.addEventListener("pointercancel",finishDockDrag);
-      dock.addEventListener("click",event => {
-        if (!suppressNextHeadClick) return;
-        const head=event.target instanceof Element ? event.target.closest("#btDmHeads .bt-dm-headbubble") : null;
-        if (head) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.(); }
-        suppressNextHeadClick=false;
-      },true);
-      window.addEventListener("resize",() => {
-        try {
-          const saved=JSON.parse(localStorage.getItem(dmDockPositionKey)||"null");
-          if (!saved) return;
-          const maxX=Math.max(8,window.innerWidth-dock.offsetWidth-8);
-          const maxY=Math.max(8,window.innerHeight-dock.offsetHeight-8);
-          const x=Math.max(8,Math.min(saved.x,maxX)), y=Math.max(8,Math.min(saved.y,maxY));
-          dock.style.setProperty("left",x+"px","important");
-          dock.style.setProperty("top",y+"px","important");
-          localStorage.setItem(dmDockPositionKey,JSON.stringify({x,y}));
-        } catch (_) {}
-      });
-    }
-
-
+    // Individual chatheads are positioned and dragged independently.
+    // Each conversation/room keeps its own viewport position on this device.
     // Route the inbox's critical actions from one stable parent in capture
     // phase. This avoids relying on handlers attached to controls that may be
     // replaced or affected by other page-level delegated listeners.
@@ -6929,6 +6869,12 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       const roomHead = target?.closest("[data-dm-room-head]");
       const control = roomRow || roomHead;
       if (!control) return;
+      if (Number(control.dataset.btSuppressClickUntil || 0) > Date.now()) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation?.();
+        return;
+      }
       const roomId = String(control.dataset.dmRoom || control.dataset.dmRoomHead || "");
       if (!roomId) return;
       event.preventDefault();
@@ -6946,9 +6892,91 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }, true);
   }
 
+  const dmIndividualHeadPositionsKey = "bt_dm_individual_head_positions_v1";
+  function readDmIndividualHeadPositions() {
+    try {
+      const value = JSON.parse(localStorage.getItem(dmIndividualHeadPositionsKey) || "{}");
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch (_) { return {}; }
+  }
+  function saveDmIndividualHeadPosition(key, x, y) {
+    try {
+      const positions = readDmIndividualHeadPositions();
+      positions[key] = { x, y };
+      localStorage.setItem(dmIndividualHeadPositionsKey, JSON.stringify(positions));
+    } catch (error) {
+      console.warn("[BT DM] Could not save individual chathead position:", error);
+    }
+  }
+  function placeIndividualDmHead(button, key, index) {
+    const saved = readDmIndividualHeadPositions()[key];
+    const size = window.innerWidth <= 600 ? 50 : 54;
+    const tabletRow = window.matchMedia?.("(min-width: 601px) and (max-width: 1180px) and (pointer: coarse)").matches;
+    const defaultX = tabletRow
+      ? window.innerWidth - 76 - index * (size + 12)
+      : window.innerWidth - size - 14;
+    const defaultY = tabletRow
+      ? window.innerHeight - size - 28
+      : window.innerHeight - size - 28 - index * (size + 10);
+    const maxX = Math.max(8, window.innerWidth - size - 8);
+    const maxY = Math.max(8, window.innerHeight - size - 8);
+    const x = Math.max(8, Math.min(Number.isFinite(saved?.x) ? saved.x : defaultX, maxX));
+    const y = Math.max(8, Math.min(Number.isFinite(saved?.y) ? saved.y : defaultY, maxY));
+    button.style.setProperty("position", "fixed", "important");
+    button.style.setProperty("left", x + "px", "important");
+    button.style.setProperty("top", y + "px", "important");
+    button.style.setProperty("right", "auto", "important");
+    button.style.setProperty("bottom", "auto", "important");
+    button.style.setProperty("z-index", String(2147483645 + Math.min(index, 2)), "important");
+    button.style.setProperty("touch-action", "none", "important");
+    button.style.setProperty("cursor", "grab", "important");
+    button.dataset.btHeadPositionKey = key;
+    if (button.dataset.btIndividualDragReady) return;
+    button.dataset.btIndividualDragReady = "1";
+    let drag = null;
+    button.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || event.isPrimary === false) return;
+      const rect = button.getBoundingClientRect();
+      drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
+        left: rect.left, top: rect.top, moved: false };
+      try { button.setPointerCapture(event.pointerId); } catch (_) {}
+    });
+    button.addEventListener("pointermove", event => {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      const dx = event.clientX - drag.startX;
+      const dy = event.clientY - drag.startY;
+      if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+      drag.moved = true;
+      const rect = button.getBoundingClientRect();
+      const maxX = Math.max(8, window.innerWidth - rect.width - 8);
+      const maxY = Math.max(8, window.innerHeight - rect.height - 8);
+      const x = Math.max(8, Math.min(drag.left + dx, maxX));
+      const y = Math.max(8, Math.min(drag.top + dy, maxY));
+      button.style.setProperty("left", x + "px", "important");
+      button.style.setProperty("top", y + "px", "important");
+      button.style.setProperty("cursor", "grabbing", "important");
+      event.preventDefault();
+    });
+    const finishIndividualHeadDrag = event => {
+      if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+      const moved = drag.moved;
+      drag = null;
+      button.style.setProperty("cursor", "grab", "important");
+      if (moved) {
+        const rect = button.getBoundingClientRect();
+        saveDmIndividualHeadPosition(key, rect.left, rect.top);
+        button.dataset.btSuppressClickUntil = String(Date.now() + 450);
+        event?.preventDefault?.();
+      }
+    };
+    button.addEventListener("pointerup", finishIndividualHeadDrag);
+    button.addEventListener("pointercancel", finishIndividualHeadDrag);
+  }
+
   function renderDmHeads(hasNew=false) {
     const box=$("btDmHeads"); if(!box) return;
     box.innerHTML="";
+    let individualHeadIndex = 0;
     for(const [id,peer] of dmHeads) {
       const button=document.createElement("button");
       button.type="button"; button.className="bt-dm-headbubble";
@@ -6971,7 +6999,11 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         dot.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
         button.appendChild(dot);
       }
-      button.onclick=()=>openDmConversation(id);
+      button.onclick=()=> {
+        if (Number(button.dataset.btSuppressClickUntil || 0) > Date.now()) return;
+        openDmConversation(id);
+      };
+      placeIndividualDmHead(button, "dm:" + id, individualHeadIndex++);
       box.appendChild(button);
     }
     // Room heads appear while joined chatrooms have unread messages.
@@ -6992,10 +7024,11 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
+        if (Number(button.dataset.btSuppressClickUntil || 0) > Date.now()) return;
         openRoomChathead(roomId);
       });
       button.style.pointerEvents = "auto";
-      button.style.touchAction = "manipulation";
+      placeIndividualDmHead(button, "room:" + roomId, individualHeadIndex++);
       box.appendChild(button);
     }
     const unread=$("btDmUnread");
