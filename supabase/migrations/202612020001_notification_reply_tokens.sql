@@ -19,3 +19,8 @@ revoke all on public.notification_reply_tokens from anon, authenticated;
 -- Edge Functions use the service_role client for token lifecycle operations.
 -- Keep client roles revoked; only the server-side role receives table access.
 grant select, insert, update, delete on table public.notification_reply_tokens to service_role;
+
+-- The notification reply Edge Function inserts on behalf of the authenticated
+-- recipient after validating its single-use capability and current membership.
+grant insert on table public.dm_messages to service_role;
+grant insert on table public.messages to service_role;
