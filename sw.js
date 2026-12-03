@@ -43,18 +43,26 @@ self.addEventListener("fetch", event => {
   // Cache same-origin static assets only. Supabase and external services are untouched.
   if (/\.(?:css|js|svg|png|jpg|jpeg|webp|woff2?)$/i.test(url.pathname) ||
       url.pathname.endsWith("manifest.webmanifest")) {
-    // Network-first: always try to load the newest app assets, then fall back
-    // to the cached copy only when offline. This prevents installed apps from
-    // staying stuck on old JavaScript or CSS after a deployment.
-    event.respondWith(
+    // Serve a previously downloaded asset immediately, while refreshing it
+    // quietly in the background. A cache miss still waits for the network.
+    // HTML navigation remains network-first above so deployments are discovered
+    // promptly; query-string versioning on assets also gives new files new keys.
+    const refreshPromise = caches.open(CACHE_NAME).then(cache =>
       fetch(request).then(response => {
         if (response && response.ok && response.type === "basic") {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          return cache.put(request, copy).then(() => response);
         }
         return response;
-      }).catch(() => caches.match(request))
-    );
+      })
+    ).catch(() => null);
+
+    event.waitUntil(refreshPromise.then(() => {}));
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      return (await refreshPromise) || Response.error();
+    })());
   }
 });
 
