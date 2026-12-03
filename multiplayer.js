@@ -1959,6 +1959,13 @@ try {
 }
 
 if (!currentUser || currentUser.is_anonymous) {
+  // Drop any legacy anonymous-auth session before entering the public preview.
+  // Guests use the public anon role only; no authenticated guest JWT is retained.
+  if (currentUser?.is_anonymous) {
+    const { error: guestSignOutError } = await client.auth.signOut();
+    if (guestSignOutError) throw guestSignOutError;
+    currentUser = null;
+  }
   // Guests remain inside the dedicated preview gate. The real app DOM stays
   // hidden by auth-locked CSS, and no account progress/profile sync is started.
   document.documentElement.classList.remove("auth-checking");
