@@ -4675,6 +4675,118 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   `;
   document.head.appendChild(replyControlStyle);
 
+  // ONLINE TAMBAYAN — TABLET-SAFE CHAT COMPOSER
+  // Keep photo, text, emoji, voice and send controls in one stable row.
+  const tabletComposerStyle = document.createElement("style");
+  tabletComposerStyle.textContent = `
+    #onlineTambayan form#onlineMessageForm.online-compose {
+      display: grid !important;
+      grid-template-columns: 44px minmax(0, 1fr) 42px 44px 76px !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      gap: 7px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm > .online-photo-button {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      display: grid !important;
+      place-items: center !important;
+      width: 44px !important;
+      min-width: 44px !important;
+      max-width: 44px !important;
+      height: 44px !important;
+      min-height: 44px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+      border-radius: 12px !important;
+      cursor: pointer !important;
+    }
+    #onlineTambayan #onlineMessageForm #onlineMessageInput {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      height: 46px !important;
+      min-height: 46px !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm #onlineEmojiToggle {
+      grid-column: 3 !important;
+      grid-row: 1 !important;
+      width: 42px !important;
+      min-width: 42px !important;
+      max-width: 42px !important;
+      height: 44px !important;
+      min-height: 44px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm #onlineVoiceRecordButton {
+      grid-column: 4 !important;
+      grid-row: 1 !important;
+      width: 44px !important;
+      min-width: 44px !important;
+      max-width: 44px !important;
+      height: 44px !important;
+      min-height: 44px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm > button[type="submit"] {
+      grid-column: 5 !important;
+      grid-row: 1 !important;
+      width: 76px !important;
+      min-width: 76px !important;
+      max-width: 76px !important;
+      height: 44px !important;
+      min-height: 44px !important;
+      margin: 0 !important;
+      padding: 0 8px !important;
+      box-sizing: border-box !important;
+      white-space: nowrap !important;
+    }
+    #onlineTambayan .online-message-actions {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      min-width: 0 !important;
+    }
+    #onlineTambayan .online-message-actions button {
+      flex: 0 1 auto !important;
+      min-width: 0 !important;
+      white-space: nowrap !important;
+    }
+    @media (max-width: 420px) {
+      #onlineTambayan form#onlineMessageForm.online-compose {
+        grid-template-columns: 40px minmax(0,1fr) 38px 40px 66px !important;
+        gap: 5px !important;
+      }
+      #onlineTambayan #onlineMessageForm > .online-photo-button {
+        width:40px !important; min-width:40px !important; max-width:40px !important;
+      }
+      #onlineTambayan #onlineMessageForm #onlineEmojiToggle {
+        width:38px !important; min-width:38px !important; max-width:38px !important;
+      }
+      #onlineTambayan #onlineMessageForm #onlineVoiceRecordButton {
+        width:40px !important; min-width:40px !important; max-width:40px !important;
+      }
+      #onlineTambayan #onlineMessageForm > button[type="submit"] {
+        width:66px !important; min-width:66px !important; max-width:66px !important;
+      }
+    }
+  `;
+  document.head.appendChild(tabletComposerStyle);
+
+
 
   const cozyMobileChatStyle = document.createElement("style");
   cozyMobileChatStyle.textContent = `
