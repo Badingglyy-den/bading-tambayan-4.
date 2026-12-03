@@ -90,7 +90,7 @@ function drawAvatar(cx,baseY){
 function drawHuman(cx,baseY,palette,phase){
  const [hair,skin,shirt,bottom,apron]=palette;
  const sway=Math.round(Math.sin((phase+cx)/13));
- const ox=Math.round(cx-18),oy=baseY-62+sway;
+ const ox=Math.round(cx-18),oy=baseY-73+sway;
  const p=(x,y,w,h,col)=>rect(ox+x*3,oy+y*3,w*3,h*3,col);
  rect(cx-14,baseY-2,28,4,'#46364a');
  // Hair and head
