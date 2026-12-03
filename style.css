@@ -3898,3 +3898,20 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .bt-guest-join button{max-width:360px;margin:6px auto}
 @media(max-width:700px){.bt-guest-demo{display:grid;grid-template-columns:1fr}.bt-guest-demo-tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:340px}.bt-guest-demo-tiles button{font-size:25px}.bt-guest-world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-guest-back{position:static;display:inline-block;margin-bottom:12px}.bt-guest-counter-slot{justify-content:center}.bt-guest-locked{align-items:flex-start}}
 @media(max-width:380px){.bt-guest-world-grid{grid-template-columns:1fr}.bt-guest-preview{padding:16px}}
+
+
+/* Guest preview must override the higher-specificity authenticated gate layout. */
+html.auth-locked #authGate.guest-preview-mode {
+  display: block !important;
+  place-items: initial !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+html.auth-locked #authGate.guest-preview-mode > .bt-guest-preview:not([hidden]) {
+  display: block !important;
+  visibility: visible !important;
+  width: min(100%, 1120px) !important;
+  min-height: 100vh;
+  margin: 0 auto !important;
+}
