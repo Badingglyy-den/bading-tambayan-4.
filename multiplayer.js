@@ -4927,11 +4927,17 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     .bt-dm-emoji{display:flex;gap:5px;overflow-x:auto;padding:6px 10px}
     .bt-dm-emoji[hidden]{display:none!important}
     .bt-dm-emoji button{border:0;background:#40334f;border-radius:8px;padding:5px;font-size:17px}
-    #btDmReplyComposer{padding:7px 10px;background:#493365;color:#fff;font-size:12px}
-    #btDmReplyComposer button{margin-left:8px;border:0;border-radius:7px;padding:3px 7px}
+    #btDmReplyComposer{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#493365;color:#fff;font-size:12px;border-left:3px solid #c69aff}
+    #btDmReplyComposer[hidden]{display:none!important}
+    #btDmReplyComposer .bt-dm-reply-label{flex:0 0 auto;color:#e5d2ff}
+    #btDmReplyComposer .bt-dm-reply-preview{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
+    #btDmReplyComposer .bt-dm-reply-cancel{flex:0 0 28px;width:28px;height:28px;margin:0;border:0;border-radius:50%;padding:0;background:#ffffff20;color:inherit;font-size:19px;line-height:1}
     .bt-dm-message-actions{display:flex;gap:5px;margin-top:5px}
     .bt-dm-message-actions button{border:0;border-radius:7px;padding:3px 7px;background:#ffffff22;color:inherit;font-size:11px}
-    .bt-dm-quote{display:block;opacity:.75;font-size:11px;margin-bottom:5px}
+    .bt-dm-quote{display:flex;flex-direction:column;gap:2px;width:100%;margin:0 0 7px;padding:6px 9px;border:0;border-left:3px solid #c69aff;border-radius:0 8px 8px 0;background:rgba(120,85,155,.13);color:inherit;text-align:left;font:inherit;cursor:pointer}
+    .bt-dm-quote strong{font-size:10px;opacity:.8}
+    .bt-dm-quote span{font-size:12px;opacity:.95;overflow-wrap:anywhere}
+    .bt-dm-quote-target{outline:2px solid #c69aff;outline-offset:2px}
     .bt-dm-photo{display:block;max-width:100%;max-height:220px;border-radius:9px;object-fit:contain}
     .bt-dm-audio{display:block;max-width:230px;width:100%}
     #btDmForm{display:flex;gap:7px;padding:10px;border-top:1px solid #5a476b}
@@ -5803,6 +5809,47 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     viewer.style.display = "flex";
   }
 
+  function dmReplyPreviewText(content) {
+    const raw=String(content||"");
+    if(raw.startsWith("[[PHOTO]]")) return "📷 Photo";
+    if(raw.startsWith("[[VOICE]]")) return "🎙️ Voice message";
+    return raw.trim().replace(/\\s+/g," ").slice(0,110) || "Message";
+  }
+
+  function dmSenderLabel(senderId) {
+    if(senderId===currentUser?.id) return "You";
+    return dmActivePeer?.profile?.display_name || "Them";
+  }
+
+  function clearDmReplyComposer() {
+    dmReplyTo=null;
+    const composer=$("btDmReplyComposer");
+    if(composer) { composer.hidden=true; composer.replaceChildren(); }
+  }
+
+  function setDmReplyTarget(message) {
+    if(!message?.id) return;
+    dmReplyTo=message.id;
+    const composer=$("btDmReplyComposer");
+    if(!composer) return;
+    composer.replaceChildren();
+    const label=document.createElement("strong");
+    label.className="bt-dm-reply-label";
+    label.textContent="Replying to "+dmSenderLabel(message.sender_id);
+    const preview=document.createElement("span");
+    preview.className="bt-dm-reply-preview";
+    preview.textContent=dmReplyPreviewText(message.content);
+    const cancel=document.createElement("button");
+    cancel.type="button";
+    cancel.className="bt-dm-reply-cancel";
+    cancel.textContent="×";
+    cancel.setAttribute("aria-label","Cancel reply");
+    cancel.onclick=clearDmReplyComposer;
+    composer.append(label,preview,cancel);
+    composer.hidden=false;
+    $("btDmInput").focus();
+  }
+
   async function appendDmMessage(message) {
     const box=$("btDmMessages");
     if(!box || message.conversation_id!==dmActiveConversation) return;
@@ -5826,11 +5873,30 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       const body=document.createElement("span"); body.textContent=raw; item.appendChild(body);
     }
     if(message.reply_to) {
-      const quote=document.createElement("small"); quote.className="bt-dm-quote"; quote.textContent="↪ Reply to message #"+message.reply_to; item.prepend(quote);
+      const {data:original,error:quoteError}=await client.from("dm_messages")
+        .select("id,sender_id,content")
+        .eq("conversation_id",message.conversation_id)
+        .eq("id",message.reply_to)
+        .maybeSingle();
+      const quote=document.createElement("button");
+      quote.type="button";
+      quote.className="bt-dm-quote";
+      quote.title="Jump to the message being replied to";
+      const quoteLabel=document.createElement("strong");
+      quoteLabel.textContent=original ? dmSenderLabel(original.sender_id) : "Replied message";
+      const quoteText=document.createElement("span");
+      quoteText.textContent=original ? dmReplyPreviewText(original.content) : "Original message unavailable";
+      quote.append(quoteLabel,quoteText);
+      if(original) quote.onclick=()=>{
+        const target=box.querySelector('[data-dm-message="'+CSS.escape(String(original.id))+'"]');
+        if(target) { target.scrollIntoView({behavior:"smooth",block:"center"}); target.classList.add("bt-dm-quote-target"); window.setTimeout(()=>target.classList.remove("bt-dm-quote-target"),1400); }
+      };
+      if(quoteError) console.warn("Could not load the original DM reply target:",quoteError);
+      item.prepend(quote);
     }
     const actions=document.createElement("div"); actions.className="bt-dm-message-actions";
     const reply=document.createElement("button"); reply.type="button"; reply.textContent="↩ Reply";
-    reply.onclick=()=>{ dmReplyTo=message.id; const composer=$("btDmReplyComposer"); composer.hidden=false; composer.textContent="Replying to message #"+message.id+" "; const cancel=document.createElement("button"); cancel.type="button"; cancel.textContent="Cancel"; cancel.onclick=()=>{dmReplyTo=null;composer.hidden=true;}; composer.appendChild(cancel); $("btDmInput").focus(); };
+    reply.onclick=()=>setDmReplyTarget(message);
     actions.append(reply); item.appendChild(actions);
     attachBubbleReactionGesture(item,message,"dm");
     const time=document.createElement("small"); time.className="bt-dm-time";
@@ -5877,7 +5943,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const content=(kind==="photo"?"[[PHOTO]]":"[[VOICE]]")+path;
     const {data,error}=await client.from("dm_messages").insert({conversation_id:dmActiveConversation,sender_id:currentUser.id,content,reply_to:dmReplyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
     if(error) { await client.storage.from("dm-media").remove([path]); throw error; }
-    dmReplyTo=null; $("btDmReplyComposer").hidden=true; await appendDmMessage(data); requestDmPushForMessage(data.id); loadDmConversations();
+    clearDmReplyComposer(); await appendDmMessage(data); requestDmPushForMessage(data.id); loadDmConversations();
   }
 
   async function sendDmPhoto(event) {
@@ -5953,7 +6019,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         conversation_id:dmActiveConversation,sender_id:currentUser.id,content,reply_to:dmReplyTo
       }).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
       if(error) throw error;
-      input.value=""; dmReplyTo=null; $("btDmReplyComposer").hidden=true;
+      input.value=""; clearDmReplyComposer();
       await appendDmMessage(data);
       // Request a background push for the other participant's registered devices.
       requestDmPushForMessage(data.id);
