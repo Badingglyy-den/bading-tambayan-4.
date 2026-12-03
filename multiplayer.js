@@ -2548,6 +2548,9 @@ renderRoomList();
         await appendMessage(payload.new);
       })
       .on("postgres_changes", {
+        event: "UPDATE", schema: "public", table: "messages", filter: "room_id=eq." + roomId
+      }, payload => { updateEditedMessageBubble(payload.new, "room"); })
+      .on("postgres_changes", {
         event: "INSERT", schema: "public", table: "chat_message_reactions",
         filter: "room_id=eq." + roomId
       }, payload => {
@@ -3065,6 +3068,113 @@ renderRoomList();
     },true);
   }
 
+
+  function updateEditedMessageBubble(row, kind) {
+    if (!row || !row.id) return;
+    const selector = kind === "dm"
+      ? '[data-dm-message="' + CSS.escape(String(row.id)) + '"]'
+      : '.online-message[data-message-id="' + CSS.escape(String(row.id)) + '"]';
+    const item = document.querySelector(selector);
+    if (!item) return;
+    const content = item.querySelector(kind === "dm" ? ".bt-dm-message-content" : ".online-message-content");
+    if (!content) return;
+    content.textContent = String(row.content || "");
+    let marker = item.querySelector(".bt-message-edited");
+    if (!marker) {
+      marker = document.createElement("small");
+      marker.className = "bt-message-edited";
+      marker.textContent = "Edited";
+      marker.style.cssText = "display:inline-block;margin:4px 0 0 5px;font-size:10px;opacity:.68;font-style:italic";
+      content.after(marker);
+    }
+  }
+
+  async function beginInlineMessageEdit(message, item, kind, contentNode) {
+    if (!message || !item || !contentNode || !currentUser) return;
+    const ownerId = kind === "dm" ? message.sender_id : message.user_id;
+    const raw = String(message.content || "");
+    if (ownerId !== currentUser.id || raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) return;
+    if (item.querySelector(".bt-inline-message-editor")) return;
+
+    const editor = document.createElement("div");
+    editor.className = "bt-inline-message-editor";
+    editor.style.cssText = "display:grid;gap:7px;margin-top:7px;width:100%";
+    const field = document.createElement("textarea");
+    field.value = raw;
+    field.rows = Math.max(2, Math.min(5, raw.split("\n").length));
+    field.setAttribute("aria-label", "Edit your message");
+    field.style.cssText = "box-sizing:border-box;width:100%;min-width:0;resize:vertical;padding:9px 10px;border:1px solid rgba(198,154,255,.55);border-radius:10px;background:rgba(12,8,25,.55);color:inherit;font:inherit";
+    const controls = document.createElement("div");
+    controls.style.cssText = "display:flex;gap:7px;flex-wrap:wrap";
+    const save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "Save edit";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = "Cancel";
+    [save, cancel].forEach(button => {
+      button.style.cssText = "min-height:30px;padding:5px 10px;border:1px solid rgba(198,154,255,.28);border-radius:8px;background:rgba(169,139,255,.16);color:inherit;font:inherit;font-size:12px;cursor:pointer";
+    });
+    controls.append(save, cancel);
+    editor.append(field, controls);
+    contentNode.hidden = true;
+    contentNode.after(editor);
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+
+    const close = () => {
+      editor.remove();
+      contentNode.hidden = false;
+    };
+    cancel.onclick = close;
+    save.onclick = async () => {
+      const next = field.value.trim();
+      if (!next) {
+        field.focus();
+        return;
+      }
+      if (next === raw) {
+        close();
+        return;
+      }
+      save.disabled = cancel.disabled = true;
+      save.textContent = "Saving…";
+      try {
+        let query = kind === "dm"
+          ? client.from("dm_messages").update({ content: next }).eq("id", message.id)
+              .eq("conversation_id", message.conversation_id).eq("sender_id", currentUser.id)
+          : client.from("messages").update({ content: next }).eq("id", message.id)
+              .eq("user_id", currentUser.id);
+        const { data, error } = await query.select("id,content").maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error("The message was not updated. Check your connection or message permissions, then try again.");
+        message.content = data.content;
+        close();
+        contentNode.textContent = String(data.content || "");
+        updateEditedMessageBubble({ id: message.id, content: data.content }, kind);
+        let note = item.querySelector(".bt-message-edit-status");
+        if (!note) {
+          note = document.createElement("small");
+          note.className = "bt-message-edit-status";
+          note.style.cssText = "display:block;margin-top:4px;color:#cdb6f4;font-size:11px";
+          item.appendChild(note);
+        }
+        note.textContent = "Message updated";
+      } catch (error) {
+        save.disabled = cancel.disabled = false;
+        save.textContent = "Save edit";
+        let note = item.querySelector(".bt-message-edit-status");
+        if (!note) {
+          note = document.createElement("small");
+          note.className = "bt-message-edit-status";
+          note.style.cssText = "display:block;margin-top:4px;color:#ffb6c5;font-size:11px";
+          editor.after(note);
+        }
+        note.textContent = error?.message || "Could not update this message.";
+      }
+    };
+  }
+
   async function appendMessage(message, notify = false, markRead = true) {
     if (!message) return;
     message = { ...message, room_id: message.room_id || currentRoom?.id };
@@ -3133,7 +3243,7 @@ renderRoomList();
         · ${safeText(time)}
       </small>
       <div class="online-message-content">${safeText(message.content)}</div>
-      <div class="online-message-actions"><button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
+      <div class="online-message-actions">${mine && !String(message.content || "").startsWith("[[PHOTO]]") && !String(message.content || "").startsWith("[[VOICE]]") ? `<button type="button" class="online-edit-button">✎ Edit</button>` : ""}<button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
       ${mine ? `<span class="online-message-receipt">${receiptMessageIds.has(id) ? "✓✓ Seen" : "✓ Sent"}</span>` : ""}
     `;
     if (message.reply_to) {
@@ -3159,6 +3269,8 @@ renderRoomList();
     // Message colors are controlled by the active personal theme CSS.
     item.querySelector(".online-reply-button").onclick = () => { replyToMessage = { id: message.id, senderName: who || "Tambay", content: message.content || "" }; renderReplyComposer(); $("onlineMessageInput").focus(); };
     item.querySelector(".online-react-button").onclick = event => { event.preventDefault(); event.stopPropagation(); showBubbleReactionPicker(item,message,"room"); };
+    const editButton = item.querySelector(".online-edit-button");
+    if (editButton) editButton.onclick = () => beginInlineMessageEdit(message, item, "room", contentEl);
     const deleteButton = item.querySelector(".online-delete-photo-button");
     if (deleteButton) deleteButton.onclick = () => deleteOwnPhoto(message, item);
 
@@ -4556,6 +4668,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     #onlineTambayan .online-voice-preview-actions button { margin: 0; }
     #onlineTambayan .online-voice-discard-button { background: rgba(255,255,255,.1); color: #fff; }
     #onlineTambayan .online-message-actions button { margin: 0; }
+    #onlineTambayan .online-edit-button { color: #e8d8ff; border-color: rgba(198,154,255,.3); }
+    #onlineTambayan .bt-inline-message-editor textarea { max-width: 100%; }
+    .bt-dm-message-content { overflow-wrap: anywhere; }
+    .bt-dm-message-actions .bt-dm-edit-button { border: 1px solid rgba(198,154,255,.3); }
   `;
   document.head.appendChild(replyControlStyle);
 
@@ -5153,6 +5269,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   let dmVoicePreviewBlob = null;
   let dmVoicePreviewUrl = null;
   let dmPeerLastReadAt = null;
+  let dmSeenPollTimer = null;
+  let dmTypingChannel = null;
+  let dmTypingConversation = null;
+  let dmTypingIdleTimer = null;
+  let dmTypingHideTimer = null;
+  let dmTypingActive = false;
+  let dmTypingLastSentAt = 0;
 
   function dmThemeStorageKey(peerId) { return "bt_dm_theme_" + currentUser.id + "_" + String(peerId); }
   function applyDmConversationTheme(peerId, themeId) {
@@ -5277,6 +5400,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       <div class="bt-dm-head"><span id="btDmTitle">Private chat</span><span class="bt-dm-head-actions"><button type="button" id="btDmThemeToggle" aria-label="Change this conversation theme" title="Change chat theme">🎨</button> <button type="button" id="btDmMinimize" aria-label="Minimize">−</button> <button type="button" id="btDmClose" aria-label="Close chat">×</button></span></div>
       <div id="btDmThemePanel" class="bt-dm-theme-panel" hidden><div class="bt-dm-theme-panel-title"><strong>Conversation theme</strong><span>Only you see this change</span></div><div id="btDmThemeOptions" class="bt-dm-theme-options"></div></div>
       <div id="btDmMessages" aria-live="polite"></div>
+      <div id="btDmTyping" class="bt-dm-typing" role="status" aria-live="polite" hidden></div>
       <div id="btDmReplyComposer" hidden></div>
       <div class="bt-dm-tools">
         <label for="btDmPhoto" title="Send photo">📷</label><input id="btDmPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
@@ -5301,6 +5425,14 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       #btDmWindow { background:var(--bt-dm-bg,#21182f); color:var(--bt-dm-fg,#f7efff); border-color:var(--bt-dm-border,#b99ae2); transition:background-color .2s ease,color .2s ease,border-color .2s ease; }
       #btDmWindow .bt-dm-head { background:linear-gradient(120deg,var(--bt-dm-header,#493365),var(--bt-dm-bubble,#40334f)); color:var(--bt-dm-fg,#fff); }
       #btDmWindow #btDmMessages { background:var(--bt-dm-bg,#21182f); }
+      #btDmWindow .bt-dm-typing { min-height:0; padding:0 14px; color:var(--bt-dm-muted,#c6b5d7); background:var(--bt-dm-bg,#21182f); font-size:12px; font-style:italic; }
+      #btDmWindow .bt-dm-typing:not([hidden]) { padding-top:5px; padding-bottom:7px; }
+      #btDmWindow .bt-dm-typing-dots { display:inline-flex; gap:3px; margin-left:4px; vertical-align:middle; }
+      #btDmWindow .bt-dm-typing-dots i { width:4px;height:4px;border-radius:50%;background:currentColor;animation:btDmTypingPulse .9s infinite ease-in-out; }
+      #btDmWindow .bt-dm-typing-dots i:nth-child(2) { animation-delay:.15s; }
+      #btDmWindow .bt-dm-typing-dots i:nth-child(3) { animation-delay:.3s; }
+      @keyframes btDmTypingPulse { 0%,60%,100% { opacity:.35; transform:translateY(0); } 30% { opacity:1; transform:translateY(-3px); } }
+      @media (prefers-reduced-motion:reduce) { #btDmWindow .bt-dm-typing-dots i { animation:none; opacity:.75; } }
       #btDmWindow .bt-dm-bubble { background:var(--bt-dm-bubble,#40334f); color:var(--bt-dm-fg,#f7efff); }
       #btDmWindow .bt-dm-bubble.mine { background:var(--bt-dm-mine,#9c79c9); color:var(--bt-dm-mine-fg,#1d1428); }
       #btDmWindow #btDmForm, #btDmWindow .bt-dm-tools { background:var(--bt-dm-panel,#302342); border-color:var(--bt-dm-border,#5a476b); color:var(--bt-dm-fg,#f7efff); }
@@ -5365,6 +5497,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       event.stopPropagation();
       // Hide first so storage/render errors can never leave the window stuck open.
       win.hidden = true;
+      stopDmSeenPolling();
+      leaveDmTypingChannel();
       const closingConversation = dmActiveConversation;
       dmActiveConversation = null;
       dmActivePeer = null;
@@ -5387,6 +5521,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     $("btDmEnableNotifications").onclick = requestDmNotifications;
     $("btDmSearch").addEventListener("input", renderDmDirectory);
     $("btDmForm").onsubmit = sendDirectMessage;
+    $("btDmInput").addEventListener("input", () => {
+      sendDmTypingState(Boolean($("btDmInput").value.trim()));
+    });
     const dmEmojiPanel = $("btDmEmoji");
     const dmEmojiToggle = $("btDmEmojiToggle");
     dmEmojiToggle.onclick = () => {
@@ -5467,6 +5604,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     await loadDmConversations();
     if (dmChannel) await client.removeChannel(dmChannel);
     dmChannel = client.channel("bt-direct-messages-" + currentUser.id)
+      .on("postgres_changes", {event:"UPDATE",schema:"public",table:"dm_messages"}, payload => {
+        const msg = payload.new;
+        if (msg?.conversation_id === dmActiveConversation) updateEditedMessageBubble(msg, "dm");
+      })
       .on("postgres_changes", {event:"INSERT",schema:"public",table:"dm_messages"}, payload => {
         const msg = payload.new;
         if (!msg || !dmConversations.has(msg.conversation_id)) return;
@@ -5718,7 +5859,141 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
   }
 
+  function stopDmSeenPolling() {
+    if (dmSeenPollTimer) clearInterval(dmSeenPollTimer);
+    dmSeenPollTimer = null;
+  }
+
+  function clearDmTypingTimers() {
+    if (dmTypingIdleTimer) clearTimeout(dmTypingIdleTimer);
+    if (dmTypingHideTimer) clearTimeout(dmTypingHideTimer);
+    dmTypingIdleTimer = null;
+    dmTypingHideTimer = null;
+  }
+
+  async function stopDmTyping() {
+    clearDmTypingTimers();
+    const channel = dmTypingChannel;
+    dmTypingActive = false;
+    if (channel && dmTypingConversation) {
+      try {
+        await channel.send({ type:"broadcast", event:"typing", payload:{
+          sender_id:currentUser?.id, is_typing:false
+        }});
+      } catch (_) {}
+    }
+    const indicator = $("btDmTyping");
+    if (indicator) { indicator.hidden = true; indicator.textContent = ""; }
+  }
+
+  async function leaveDmTypingChannel() {
+    clearDmTypingTimers();
+    await stopDmTyping();
+    const channel = dmTypingChannel;
+    dmTypingChannel = null;
+    dmTypingConversation = null;
+    if (channel && client) {
+      try { await client.removeChannel(channel); } catch (error) {
+        console.warn("Could not close DM typing channel:", error);
+      }
+    }
+  }
+
+  async function joinDmTypingChannel(conversationId) {
+    await leaveDmTypingChannel();
+    if (!client || !currentUser || !conversationId) return;
+    const channel = client.channel("bt-dm-typing-" + conversationId, {
+      config:{ broadcast:{ self:false, ack:false } }
+    });
+    dmTypingChannel = channel;
+    dmTypingConversation = conversationId;
+    channel.on("broadcast", { event:"typing" }, payload => {
+      const data = payload?.payload || {};
+      if (data.sender_id === currentUser.id || dmActiveConversation !== conversationId) return;
+      const indicator = $("btDmTyping");
+      if (!indicator) return;
+      if (dmTypingHideTimer) clearTimeout(dmTypingHideTimer);
+      if (data.is_typing) {
+        const peerName = dmActivePeer?.profile?.display_name || "They";
+        indicator.innerHTML = dmEscape(peerName) + ' is typing<span class="bt-dm-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+        indicator.hidden = false;
+        dmTypingHideTimer = setTimeout(() => { indicator.hidden = true; }, 3200);
+      } else {
+        indicator.hidden = true;
+      }
+    });
+    channel.subscribe(status => {
+      if (status === "SUBSCRIBED" && dmTypingChannel === channel) {
+        // Channel is ready; typing events are sent only while the user is active.
+      }
+    });
+  }
+
+  function sendDmTypingState(isTyping) {
+    const channel = dmTypingChannel;
+    if (!channel || !dmActiveConversation || dmTypingConversation !== dmActiveConversation) return;
+    if (dmTypingIdleTimer) clearTimeout(dmTypingIdleTimer);
+    if (isTyping) {
+      const now = Date.now();
+      if (!dmTypingActive || now - dmTypingLastSentAt >= 2000) {
+        dmTypingActive = true;
+        dmTypingLastSentAt = now;
+        channel.send({ type:"broadcast", event:"typing", payload:{
+          sender_id:currentUser.id, is_typing:true
+        }}).catch(error => console.warn("Could not send DM typing status:", error));
+      }
+    }
+    if (!isTyping) {
+      if (dmTypingActive) {
+        dmTypingActive = false;
+        dmTypingLastSentAt = 0;
+        channel.send({ type:"broadcast", event:"typing", payload:{
+          sender_id:currentUser.id, is_typing:false
+        }}).catch(() => {});
+      }
+      return;
+    }
+    dmTypingIdleTimer = setTimeout(() => sendDmTypingState(false), 1700);
+  }
+
+  function refreshDmSeenLabels() {
+    const box = $("btDmMessages");
+    if (!box) return;
+    box.querySelectorAll(".bt-dm-time[data-created-at]").forEach(time => {
+      if (time.dataset.mine !== "true") return;
+      const createdAt = new Date(time.dataset.createdAt);
+      const seenAt = dmPeerLastReadAt ? new Date(dmPeerLastReadAt) : null;
+      const seen = seenAt && !Number.isNaN(seenAt.getTime()) &&
+        !Number.isNaN(createdAt.getTime()) && seenAt >= createdAt;
+      time.textContent = time.dataset.clockLabel + (seen ? " · Seen" : " · Sent");
+    });
+  }
+
+  function startDmSeenPolling(conversationId, peerId) {
+    stopDmSeenPolling();
+    const poll = async () => {
+      if (!client || !currentUser || document.hidden ||
+          dmActiveConversation !== conversationId || !peerId) return;
+      try {
+        const { data, error } = await client.from("dm_participants")
+          .select("last_read_at")
+          .eq("conversation_id", conversationId)
+          .eq("user_id", peerId)
+          .maybeSingle();
+        if (error) throw error;
+        if (dmActiveConversation !== conversationId) return;
+        dmPeerLastReadAt = data?.last_read_at || null;
+        refreshDmSeenLabels();
+      } catch (error) {
+        console.warn("Could not refresh private-message Seen status:", error);
+      }
+    };
+    poll();
+    dmSeenPollTimer = setInterval(poll, 5000);
+  }
+
   async function openDmConversation(conversationId) {
+    stopDmSeenPolling();
     ensureDmDock();
     conversationId = String(conversationId || "");
     if (!conversationId) throw new Error("This conversation has no valid ID. Please refresh your inbox.");
@@ -5758,6 +6033,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
     dmActiveConversation=conversationId;
     dmActivePeer=resolvedPeer;
+    await joinDmTypingChannel(conversationId);
     $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(resolvedPeer.profile.photo_url?'<img src="'+dmEscape(resolvedPeer.profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(resolvedPeer.profile.avatar||"💜"))+'</span> '+dmEscape(resolvedPeer.profile.display_name||"Tambay");
     loadDmConversationTheme(resolvedPeer.peerId);
     $("btDmInput").focus({preventScroll:true});
@@ -5779,6 +6055,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
       $("btDmMessages").scrollTop=$("btDmMessages").scrollHeight;
       markDmRead(conversationId);
+      startDmSeenPolling(conversationId, resolvedPeer.peerId);
       dmUnreadConversations.delete(conversationId);
       dmUnreadCounts.delete(conversationId);
       dmHeads.delete(conversationId);
@@ -5870,7 +6147,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         }
       } else { const failed=document.createElement("span"); failed.textContent=raw.startsWith("[[PHOTO]]")?"📷 Photo unavailable":"🎙️ Voice message unavailable"; item.appendChild(failed); }
     } else {
-      const body=document.createElement("span"); body.textContent=raw; item.appendChild(body);
+      const body=document.createElement("span"); body.className="bt-dm-message-content"; body.textContent=raw; item.appendChild(body);
     }
     if(message.reply_to) {
       const {data:original,error:quoteError}=await client.from("dm_messages")
@@ -5895,12 +6172,20 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       item.prepend(quote);
     }
     const actions=document.createElement("div"); actions.className="bt-dm-message-actions";
+    if(mine && !raw.startsWith("[[PHOTO]]") && !raw.startsWith("[[VOICE]]")) {
+      const edit=document.createElement("button"); edit.type="button"; edit.textContent="✎ Edit";
+      edit.onclick=()=>beginInlineMessageEdit(message,item,"dm",item.querySelector(".bt-dm-message-content"));
+      actions.append(edit);
+    }
     const reply=document.createElement("button"); reply.type="button"; reply.textContent="↩ Reply";
     reply.onclick=()=>setDmReplyTarget(message);
     actions.append(reply); item.appendChild(actions);
     attachBubbleReactionGesture(item,message,"dm");
     const time=document.createElement("small"); time.className="bt-dm-time";
-    time.textContent=new Date(message.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(mine && dmPeerLastReadAt && new Date(dmPeerLastReadAt)>=new Date(message.created_at)?" · Seen":" · Sent");
+    time.dataset.createdAt = message.created_at || "";
+    time.dataset.mine = mine ? "true" : "false";
+    time.dataset.clockLabel = new Date(message.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    time.textContent = time.dataset.clockLabel + (mine && dmPeerLastReadAt && new Date(dmPeerLastReadAt)>=new Date(message.created_at) ? " · Seen" : " · Sent");
     item.appendChild(time); box.appendChild(item); box.scrollTop=box.scrollHeight;
     refreshDmMessageReactions(message.id);
   }
@@ -6012,6 +6297,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     event.preventDefault();
     const input=$("btDmInput"), content=input.value.trim();
     if(!content || !dmActiveConversation) return;
+    sendDmTypingState(false);
     const button=$("btDmForm").querySelector("button");
     button.disabled=true;
     try {
@@ -6043,6 +6329,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     // The visual action must happen before persistence or rendering work.
     const win = $("btDmWindow");
     if (win) win.hidden = true;
+    stopDmSeenPolling();
+    leaveDmTypingChannel();
     const conversationId = dmActiveConversation;
     const peer = dmActivePeer;
     dmActiveConversation = null;
