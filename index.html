@@ -2,7 +2,29 @@
 <html lang="en">
 <head>
   <script>
-  document.documentElement.classList.add("auth-locked", "auth-checking");
+  (function () {
+    var root = document.documentElement;
+    root.classList.add("auth-locked", "auth-checking");
+
+    // Fail-safe: never leave the app as a blank background if an external
+    // auth dependency or a startup script fails before the login gate appears.
+    window.setTimeout(function () {
+      if (!root.classList.contains("auth-checking")) return;
+      root.classList.remove("auth-checking");
+      root.classList.add("auth-locked");
+      var gate = document.getElementById("authGate");
+      if (gate) {
+        gate.style.setProperty("display", "grid", "important");
+        gate.style.setProperty("visibility", "visible", "important");
+        var description = gate.querySelector(".auth-gate-description");
+        if (description) {
+          description.textContent = "The universe is taking a little longer to reconnect. Your account and saved progress are safe. Please refresh and try again. 💜";
+        }
+      }
+      var splash = document.getElementById("btStartupSplash");
+      if (splash) splash.remove();
+    }, 12000);
+  })();
 </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
