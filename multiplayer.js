@@ -4789,6 +4789,100 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   `;
   document.head.appendChild(tabletComposerStyle);
 
+  // Final tablet/desktop override: one stable row, equal-height controls,
+  // and a flexible message field. This avoids grid auto-placement pile-ups.
+  const composerEqualSizeStyle = document.createElement("style");
+  composerEqualSizeStyle.textContent = `
+    @media screen and (min-width: 700px) and (min-height: 600px) {
+      #onlineTambayan form#onlineMessageForm.online-compose {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 10px !important;
+        box-sizing: border-box !important;
+      }
+      #onlineTambayan #onlineMessageForm > .online-photo-button,
+      #onlineTambayan #onlineMessageForm > #onlineVoiceRecordButton,
+      #onlineTambayan #onlineMessageForm > button[type="submit"] {
+        display: inline-flex !important;
+        flex: 0 0 48px !important;
+        width: 48px !important;
+        min-width: 48px !important;
+        max-width: 48px !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        max-height: 48px !important;
+        align-items: center !important;
+        justify-content: center !important;
+        align-self: stretch !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        border-radius: 12px !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+      }
+      #onlineTambayan #onlineMessageForm > #onlineMessageInput {
+        display: block !important;
+        flex: 1 1 0% !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        max-height: 48px !important;
+        align-self: stretch !important;
+        margin: 0 !important;
+        padding: 0 14px !important;
+        box-sizing: border-box !important;
+        border: 1px solid rgba(220,200,255,.42) !important;
+        border-radius: 12px !important;
+        line-height: normal !important;
+      }
+      #onlineTambayan #onlineMessageForm > input[type="file"] {
+        display: none !important;
+      }
+    }
+    @media screen and (min-width: 700px) and (max-height: 599px) {
+      #onlineTambayan form#onlineMessageForm.online-compose {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 7px !important;
+      }
+      #onlineTambayan #onlineMessageForm > .online-photo-button,
+      #onlineTambayan #onlineMessageForm > #onlineVoiceRecordButton,
+      #onlineTambayan #onlineMessageForm > button[type="submit"] {
+        flex: 0 0 44px !important;
+        width: 44px !important;
+        min-width: 44px !important;
+        max-width: 44px !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+      }
+      #onlineTambayan #onlineMessageForm > #onlineMessageInput {
+        flex: 1 1 0% !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
+        box-sizing: border-box !important;
+      }
+    }
+  `;
+  document.head.appendChild(composerEqualSizeStyle);
+
+
 
   const cozyMobileChatStyle = document.createElement("style");
   cozyMobileChatStyle.textContent = `
