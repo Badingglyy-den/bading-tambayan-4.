@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { deliverPushBatch } from "../_shared/push.ts";
+import { createReplyTokens } from "../_shared/reply-token.ts";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
 
 const cors = {
@@ -74,15 +75,23 @@ Deno.serve(async (request) => {
     const rawContent = String(message.content || "");
     const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" :
       rawContent.startsWith("[[VOICE]]") ? "sent a voice message 🎙️" : rawContent.slice(0, 110);
-    const payloadJson = JSON.stringify({
+    const subscribedUserIds = [...new Set((subscriptions || []).map((row) => row.user_id))];
+    const replyTokens = await createReplyTokens(admin, subscribedUserIds, "dm", String(message.conversation_id));
+    const replyEndpoint = supabaseUrl + "/functions/v1/send-notification-reply";
+    const payloadForRecipient = (recipient: { user_id: string; endpoint: string }) => JSON.stringify({
       title: "Private message from " + (sender?.display_name || "A tambay friend"),
       body: preview || "You received a private message.",
       messageId: String(message.id),
       conversationId: String(message.conversation_id),
+      // Apple Web Push receives the original payload without reply metadata.
+      ...(recipient.endpoint.includes("push.apple.com") ? {} : {
+        replyToken: replyTokens.get(recipient.user_id) || null,
+        replyEndpoint
+      }),
       url: "https://badingglyy-den.github.io/bading-tambayan-4./"
     });
 
-    const delivery = await deliverPushBatch(admin, subscriptions || [], senderEndpoint, payloadJson);
+    const delivery = await deliverPushBatch(admin, subscriptions || [], senderEndpoint, payloadForRecipient);
     return new Response(JSON.stringify(delivery), { headers: cors });
   } catch (error) {
     console.error("send-dm-push failed:", error);
