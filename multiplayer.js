@@ -5466,6 +5466,84 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     `;
     document.body.appendChild(dock);
 
+    // Allow the floating chathead stack to be repositioned by touch, pen, or mouse.
+    // Store viewport coordinates locally so placement is remembered on this device.
+    const dmDockPositionKey = "bt_dm_dock_position_v1";
+    const restoreDmDockPosition = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(dmDockPositionKey) || "null");
+        if (!saved || !Number.isFinite(saved.x) || !Number.isFinite(saved.y)) return;
+        const maxX = Math.max(8, window.innerWidth - dock.offsetWidth - 8);
+        const maxY = Math.max(8, window.innerHeight - dock.offsetHeight - 8);
+        dock.style.setProperty("left", Math.max(8, Math.min(saved.x, maxX)) + "px", "important");
+        dock.style.setProperty("top", Math.max(8, Math.min(saved.y, maxY)) + "px", "important");
+        dock.style.setProperty("right", "auto", "important");
+        dock.style.setProperty("bottom", "auto", "important");
+      } catch (_) {}
+    };
+    requestAnimationFrame(restoreDmDockPosition);
+    if (!dock.dataset.dmDragReady) {
+      dock.dataset.dmDragReady = "1";
+      let drag = null;
+      let suppressNextHeadClick = false;
+      dock.addEventListener("pointerdown", event => {
+        const head = event.target instanceof Element ? event.target.closest("#btDmHeads .bt-dm-headbubble") : null;
+        if (!head || event.button !== 0 || event.isPrimary === false) return;
+        const rect = dock.getBoundingClientRect();
+        drag = { pointerId:event.pointerId, startX:event.clientX, startY:event.clientY,
+          left:rect.left, top:rect.top, moved:false, head };
+        try { head.setPointerCapture(event.pointerId); } catch (_) {}
+      });
+      dock.addEventListener("pointermove", event => {
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        const dx=event.clientX-drag.startX, dy=event.clientY-drag.startY;
+        if (!drag.moved && Math.hypot(dx,dy)<7) return;
+        drag.moved=true;
+        const maxX=Math.max(8,window.innerWidth-dock.offsetWidth-8);
+        const maxY=Math.max(8,window.innerHeight-dock.offsetHeight-8);
+        const x=Math.max(8,Math.min(drag.left+dx,maxX));
+        const y=Math.max(8,Math.min(drag.top+dy,maxY));
+        dock.style.setProperty("left",x+"px","important");
+        dock.style.setProperty("top",y+"px","important");
+        dock.style.setProperty("right","auto","important");
+        dock.style.setProperty("bottom","auto","important");
+        dock.style.setProperty("touch-action","none");
+        suppressNextHeadClick=true;
+        event.preventDefault();
+      });
+      const finishDockDrag = event => {
+        if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+        const moved=drag.moved;
+        drag=null;
+        if (moved) {
+          const rect=dock.getBoundingClientRect();
+          try { localStorage.setItem(dmDockPositionKey,JSON.stringify({x:rect.left,y:rect.top})); } catch (_) {}
+          window.setTimeout(()=>{ suppressNextHeadClick=false; },0);
+        }
+      };
+      dock.addEventListener("pointerup",finishDockDrag);
+      dock.addEventListener("pointercancel",finishDockDrag);
+      dock.addEventListener("click",event => {
+        if (!suppressNextHeadClick) return;
+        const head=event.target instanceof Element ? event.target.closest("#btDmHeads .bt-dm-headbubble") : null;
+        if (head) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.(); }
+        suppressNextHeadClick=false;
+      },true);
+      window.addEventListener("resize",() => {
+        try {
+          const saved=JSON.parse(localStorage.getItem(dmDockPositionKey)||"null");
+          if (!saved) return;
+          const maxX=Math.max(8,window.innerWidth-dock.offsetWidth-8);
+          const maxY=Math.max(8,window.innerHeight-dock.offsetHeight-8);
+          const x=Math.max(8,Math.min(saved.x,maxX)), y=Math.max(8,Math.min(saved.y,maxY));
+          dock.style.setProperty("left",x+"px","important");
+          dock.style.setProperty("top",y+"px","important");
+          localStorage.setItem(dmDockPositionKey,JSON.stringify({x,y}));
+        } catch (_) {}
+      });
+    }
+
+
     // Route the inbox's critical actions from one stable parent in capture
     // phase. This avoids relying on handlers attached to controls that may be
     // replaced or affected by other page-level delegated listeners.
