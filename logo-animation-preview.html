@@ -3,28 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17112f">
-<title>Tambayan Universe · Logo Animation Preview</title>
+<meta name="theme-color" content="#100c22">
+<title>Tambayan Universe · Animated Startup Preview</title>
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0}
-body{overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 48%,#38245f 0%,#211638 34%,#17112f 72%,#100d20 100%);color:#f5eaff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-.scene{position:relative;isolation:isolate;width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
-.aurora{position:absolute;width:min(76vw,620px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(177,125,255,.22),rgba(155,100,230,.08) 42%,transparent 70%);filter:blur(14px);animation:breathe 5s ease-in-out infinite}
-.halo{position:absolute;width:min(52vw,390px);aspect-ratio:1;border:1px solid rgba(220,190,255,.23);border-radius:50%;box-shadow:0 0 28px rgba(174,125,255,.12),inset 0 0 28px rgba(174,125,255,.08);animation:halo-in 1.8s cubic-bezier(.2,.8,.2,1) both,halo-pulse 5s 1.8s ease-in-out infinite}
-.halo:before,.halo:after{content:"";position:absolute;inset:9%;border:1px solid rgba(220,190,255,.12);border-radius:50%;transform:rotate(-24deg) scaleX(.78)}
+body{overflow:hidden;background:#100c22;color:#f5eaff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.scene{position:relative;isolation:isolate;width:100%;height:100%;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#38245f 0%,#211638 34%,#17112f 72%,#100c22 100%)}
+.aurora{position:absolute;width:min(80vw,650px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(177,125,255,.24),rgba(155,100,230,.08) 43%,transparent 70%);filter:blur(16px);animation:breathe 5.5s ease-in-out infinite}
+.halo{position:absolute;width:min(62vw,430px);aspect-ratio:1;border:1px solid rgba(220,190,255,.24);border-radius:50%;box-shadow:0 0 28px rgba(174,125,255,.14),inset 0 0 28px rgba(174,125,255,.08);animation:halo-in 1.8s cubic-bezier(.2,.8,.2,1) both,halo-pulse 5s 1.8s ease-in-out infinite}
+.halo:before,.halo:after{content:"";position:absolute;inset:9%;border:1px solid rgba(220,190,255,.13);border-radius:50%;transform:rotate(-24deg) scaleX(.78)}
 .halo:after{inset:-9%;transform:rotate(28deg) scaleX(.82);border-color:rgba(220,190,255,.09)}
-.logo{position:relative;z-index:2;font-size:clamp(76px,15vw,128px);line-height:1;color:#e8ceff;text-shadow:0 0 12px rgba(214,174,255,.8),0 0 34px rgba(174,116,255,.72),0 0 74px rgba(151,95,255,.45);animation:logo-reveal 1.35s cubic-bezier(.16,1,.3,1) both,logo-float 4.8s 1.35s ease-in-out infinite}
-.sweep{position:absolute;z-index:3;width:min(35vw,250px);height:2px;top:50%;left:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);filter:blur(1px);transform:translate(-180%,-50%) rotate(-28deg);animation:sweep 2.4s 1.15s ease-in-out both;pointer-events:none}
+.logo-wrap{position:relative;z-index:2;width:min(38vw,210px);min-width:116px;aspect-ratio:1;display:grid;place-items:center;animation:logo-reveal 1.35s cubic-bezier(.16,1,.3,1) both,logo-float 5s 1.35s ease-in-out infinite}
+.logo{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 12px rgba(214,174,255,.72)) drop-shadow(0 0 34px rgba(174,116,255,.5))}
+.sweep{position:absolute;z-index:3;width:min(55vw,320px);height:3px;top:50%;left:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);filter:blur(1px);transform:translate(-180%,-50%) rotate(-28deg);animation:sweep 2.4s 1.15s ease-in-out both;pointer-events:none}
 .star{position:absolute;color:#e9d6ff;text-shadow:0 0 12px #c99aff;opacity:0;animation:twinkle var(--dur,3.4s) var(--delay,0s) ease-in-out infinite}
-.star:nth-child(1){top:22%;left:24%;font-size:17px;--delay:.2s}
-.star:nth-child(2){top:30%;right:22%;font-size:12px;--delay:1s;--dur:3.8s}
-.star:nth-child(3){bottom:25%;left:29%;font-size:13px;--delay:1.5s;--dur:4.2s}
-.star:nth-child(4){bottom:23%;right:26%;font-size:18px;--delay:.7s}
-.star:nth-child(5){top:17%;right:38%;font-size:9px;--delay:2s}
-.star:nth-child(6){bottom:17%;left:47%;font-size:10px;--delay:2.4s}
-.star:nth-child(7){top:54%;left:16%;font-size:9px;--delay:1.8s}
-.star:nth-child(8){top:58%;right:15%;font-size:11px;--delay:.4s}
+.star:nth-of-type(1){top:22%;left:24%;font-size:17px;--delay:.2s}
+.star:nth-of-type(2){top:30%;right:22%;font-size:12px;--delay:1s;--dur:3.8s}
+.star:nth-of-type(3){bottom:25%;left:29%;font-size:13px;--delay:1.5s;--dur:4.2s}
+.star:nth-of-type(4){bottom:23%;right:26%;font-size:18px;--delay:.7s}
+.star:nth-of-type(5){top:17%;right:38%;font-size:9px;--delay:2s}
+.star:nth-of-type(6){bottom:17%;left:47%;font-size:10px;--delay:2.4s}
+.star:nth-of-type(7){top:54%;left:16%;font-size:9px;--delay:1.8s}
+.star:nth-of-type(8){top:58%;right:15%;font-size:11px;--delay:.4s}
 @keyframes logo-reveal{0%{opacity:0;transform:scale(.72);filter:blur(9px)}65%{opacity:1;filter:blur(0)}100%{transform:scale(1)}}
 @keyframes logo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes halo-in{0%{opacity:0;transform:scale(.72)}100%{opacity:1;transform:scale(1)}}
@@ -32,18 +33,19 @@ body{overflow:hidden;display:grid;place-items:center;background:radial-gradient(
 @keyframes breathe{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.08);opacity:1}}
 @keyframes sweep{0%{transform:translate(-180%,-50%) rotate(-28deg);opacity:0}18%{opacity:.9}100%{transform:translate(180%,-50%) rotate(-28deg);opacity:0}}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.6)}45%{opacity:.9;transform:scale(1.15)}65%{opacity:.35;transform:scale(.85)}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}.logo{opacity:1;transform:none}.halo{opacity:1;transform:none}}
+@media(max-width:420px){.halo{width:min(72vw,360px)}.logo-wrap{width:min(43vw,180px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}.logo-wrap{opacity:1;transform:none}.halo{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<main class="scene" aria-label="Tambayan Universe animated logo preview">
+<main class="scene" aria-label="Tambayan Universe animated startup screen preview">
   <div class="aurora" aria-hidden="true"></div>
   <div class="halo" aria-hidden="true"></div>
   <span class="star" aria-hidden="true">✦</span><span class="star" aria-hidden="true">✧</span>
   <span class="star" aria-hidden="true">✦</span><span class="star" aria-hidden="true">✧</span>
   <span class="star" aria-hidden="true">·</span><span class="star" aria-hidden="true">✦</span>
   <span class="star" aria-hidden="true">·</span><span class="star" aria-hidden="true">✧</span>
-  <div class="logo" aria-label="Tambayan Universe logo">✦</div>
+  <div class="logo-wrap"><img class="logo" src="./app-icon.png" alt="Tambayan Universe logo"></div>
   <div class="sweep" aria-hidden="true"></div>
 </main>
 </body>
