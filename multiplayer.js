@@ -5181,6 +5181,125 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       }
     }
   `;
+
+  /* Responsive chathead sizing and avatar containment.
+     Reset global button/image rules so every platform renders the same circle. */
+  dmStyle.textContent += `
+    #btDmDock, #btDmHeads { box-sizing: border-box; }
+    #btDmDock {
+      width: max-content;
+      max-width: calc(100vw - 16px);
+      padding: 0;
+    }
+    #btDmHeads {
+      box-sizing: border-box !important;
+      width: 66px !important;
+      max-width: 66px !important;
+      min-width: 0 !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    #btDmHeads::-webkit-scrollbar { display: none !important; }
+    #btDmHeads .bt-dm-headbubble {
+      touch-action: none !important;
+      cursor: grab !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      position: relative !important;
+      display: grid !important;
+      place-items: center !important;
+      box-sizing: border-box !important;
+      width: 54px !important;
+      height: 54px !important;
+      min-width: 54px !important;
+      min-height: 54px !important;
+      max-width: 54px !important;
+      max-height: 54px !important;
+      flex: 0 0 54px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      border: 2px solid #d8bfff !important;
+      border-radius: 50% !important;
+      line-height: 1 !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      background: #45315b !important;
+      isolation: isolate;
+    }
+    #btDmHeads .bt-dm-headbubble > img {
+      position: absolute !important;
+      inset: 0 !important;
+      display: block !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      max-width: none !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      object-fit: cover !important;
+      object-position: center center !important;
+    }
+    #btDmHeads .bt-dm-headbubble > small {
+      z-index: 2 !important;
+      right: -5px !important;
+      top: -5px !important;
+      display: grid !important;
+      place-items: center !important;
+      box-sizing: border-box !important;
+      min-width: 19px !important;
+      height: 19px !important;
+      padding: 0 4px !important;
+      border: 2px solid #21182f !important;
+      font: 800 10px/1 sans-serif !important;
+      pointer-events: none !important;
+    }
+    @media (max-width: 600px) {
+      #btDmDock {
+        right: max(10px, env(safe-area-inset-right)) !important;
+        bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+      }
+      #btDmHeads {
+        width: 62px !important;
+        max-width: 62px !important;
+        max-height: min(56vh, 420px) !important;
+        padding: 4px 4px 4px 0 !important;
+        gap: 8px !important;
+      }
+      #btDmHeads .bt-dm-headbubble {
+        width: 50px !important;
+        height: 50px !important;
+        min-width: 50px !important;
+        min-height: 50px !important;
+        max-width: 50px !important;
+        max-height: 50px !important;
+        flex-basis: 50px !important;
+      }
+    }
+    @media (min-width: 601px) and (max-width: 1180px) {
+      #btDmHeads {
+        width: auto !important;
+        max-width: min(76vw, 520px) !important;
+        max-height: none !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+      }
+    }
+    @media (min-width: 1181px) {
+      #btDmHeads {
+        width: 70px !important;
+        max-width: 70px !important;
+      }
+    }
+  `;
+
   document.head.appendChild(dmStyle);
 
   // Keep the private conversation inside the actually visible mobile viewport.
@@ -5350,6 +5469,84 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       </section>
     `;
     document.body.appendChild(dock);
+
+    // Allow the floating chathead stack to be repositioned by touch, pen, or mouse.
+    // Store viewport coordinates locally so placement is remembered on this device.
+    const dmDockPositionKey = "bt_dm_dock_position_v1";
+    const restoreDmDockPosition = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(dmDockPositionKey) || "null");
+        if (!saved || !Number.isFinite(saved.x) || !Number.isFinite(saved.y)) return;
+        const maxX = Math.max(8, window.innerWidth - dock.offsetWidth - 8);
+        const maxY = Math.max(8, window.innerHeight - dock.offsetHeight - 8);
+        dock.style.setProperty("left", Math.max(8, Math.min(saved.x, maxX)) + "px", "important");
+        dock.style.setProperty("top", Math.max(8, Math.min(saved.y, maxY)) + "px", "important");
+        dock.style.setProperty("right", "auto", "important");
+        dock.style.setProperty("bottom", "auto", "important");
+      } catch (_) {}
+    };
+    requestAnimationFrame(restoreDmDockPosition);
+    if (!dock.dataset.dmDragReady) {
+      dock.dataset.dmDragReady = "1";
+      let drag = null;
+      let suppressNextHeadClick = false;
+      dock.addEventListener("pointerdown", event => {
+        const head = event.target instanceof Element ? event.target.closest("#btDmHeads .bt-dm-headbubble") : null;
+        if (!head || event.button !== 0 || event.isPrimary === false) return;
+        const rect = dock.getBoundingClientRect();
+        drag = { pointerId:event.pointerId, startX:event.clientX, startY:event.clientY,
+          left:rect.left, top:rect.top, moved:false, head };
+        try { head.setPointerCapture(event.pointerId); } catch (_) {}
+      });
+      dock.addEventListener("pointermove", event => {
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        const dx=event.clientX-drag.startX, dy=event.clientY-drag.startY;
+        if (!drag.moved && Math.hypot(dx,dy)<7) return;
+        drag.moved=true;
+        const maxX=Math.max(8,window.innerWidth-dock.offsetWidth-8);
+        const maxY=Math.max(8,window.innerHeight-dock.offsetHeight-8);
+        const x=Math.max(8,Math.min(drag.left+dx,maxX));
+        const y=Math.max(8,Math.min(drag.top+dy,maxY));
+        dock.style.setProperty("left",x+"px","important");
+        dock.style.setProperty("top",y+"px","important");
+        dock.style.setProperty("right","auto","important");
+        dock.style.setProperty("bottom","auto","important");
+        dock.style.setProperty("touch-action","none");
+        suppressNextHeadClick=true;
+        event.preventDefault();
+      });
+      const finishDockDrag = event => {
+        if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+        const moved=drag.moved;
+        drag=null;
+        if (moved) {
+          const rect=dock.getBoundingClientRect();
+          try { localStorage.setItem(dmDockPositionKey,JSON.stringify({x:rect.left,y:rect.top})); } catch (_) {}
+          window.setTimeout(()=>{ suppressNextHeadClick=false; },0);
+        }
+      };
+      dock.addEventListener("pointerup",finishDockDrag);
+      dock.addEventListener("pointercancel",finishDockDrag);
+      dock.addEventListener("click",event => {
+        if (!suppressNextHeadClick) return;
+        const head=event.target instanceof Element ? event.target.closest("#btDmHeads .bt-dm-headbubble") : null;
+        if (head) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.(); }
+        suppressNextHeadClick=false;
+      },true);
+      window.addEventListener("resize",() => {
+        try {
+          const saved=JSON.parse(localStorage.getItem(dmDockPositionKey)||"null");
+          if (!saved) return;
+          const maxX=Math.max(8,window.innerWidth-dock.offsetWidth-8);
+          const maxY=Math.max(8,window.innerHeight-dock.offsetHeight-8);
+          const x=Math.max(8,Math.min(saved.x,maxX)), y=Math.max(8,Math.min(saved.y,maxY));
+          dock.style.setProperty("left",x+"px","important");
+          dock.style.setProperty("top",y+"px","important");
+          localStorage.setItem(dmDockPositionKey,JSON.stringify({x,y}));
+        } catch (_) {}
+      });
+    }
+
 
     // Route the inbox's critical actions from one stable parent in capture
     // phase. This avoids relying on handlers attached to controls that may be
