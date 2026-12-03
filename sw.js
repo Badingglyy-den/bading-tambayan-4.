@@ -235,10 +235,14 @@ self.addEventListener("push", event => {
         if (thread) {
           const visible = thread.messages.slice(-3);
           const earlierCount = Math.max(0, thread.count - visible.length);
-          // Keep previews on separate lines so the expanded Android
-          // notification visibly contains each recent message.
-          options.body = (earlierCount ? "+" + earlierCount + " earlier message(s)\n" : "") +
-            visible.map(item => item.text).join("\n");
+          // Android notification layouts can collapse newline-separated body text.
+          // Use a single-line preview and put the total count in the title so the
+          // bundled-message count remains visible even in the compact notification.
+          if (thread.count > 1) {
+            options.title = title + " · " + thread.count + " messages";
+          }
+          const previewText = visible.map(item => item.text).join("  •  ");
+          options.body = (earlierCount ? "+" + earlierCount + " earlier · " : "") + previewText;
           options.data = Object.assign({}, options.data, {
             threadKey: thread.threadKey,
             threadCount: thread.count,
