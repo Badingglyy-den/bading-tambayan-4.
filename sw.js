@@ -72,7 +72,7 @@ function openNotificationThreadDb() {
   });
 }
 
-async function appendNotificationMessage(payload) {
+async function appendNotificationMessage(payload, priorMessages = []) {
   const threadKey = payload.conversationId
     ? "dm:" + String(payload.conversationId)
     : payload.roomId ? "room:" + String(payload.roomId) : null;
@@ -91,14 +91,24 @@ async function appendNotificationMessage(payload) {
     const request = store.get(threadKey);
 
     request.onsuccess = () => {
-      const previous = Array.isArray(request.result) ? request.result : [];
-      const recent = previous.filter(item =>
-        item && typeof item.at === "number" && now - item.at <= 10 * 60 * 1000
-      );
-      if (!recent.some(item => item.id === messageId)) {
-        recent.push({ id: messageId, text: messageText, at: now });
+      // Merge IndexedDB history with the currently visible notification's
+      // saved previews. This recovers the thread even if local storage was
+      // cleared or a previous push completed before its DB write.
+      const previous = [
+        ...(Array.isArray(request.result) ? request.result : []),
+        ...(Array.isArray(priorMessages) ? priorMessages : [])
+      ];
+      const byId = new Map();
+      previous.forEach(item => {
+        if (item && item.id && typeof item.at === "number" &&
+            now - item.at <= 10 * 60 * 1000) byId.set(String(item.id), item);
+      });
+      if (!byId.has(messageId)) {
+        byId.set(messageId, { id: messageId, text: messageText, at: now });
       }
-      const bounded = recent.slice(-30);
+      const bounded = Array.from(byId.values())
+        .sort((a, b) => a.at - b.at)
+        .slice(-30);
       store.put(bounded, threadKey);
       summary = { threadKey, messages: bounded, count: bounded.length };
     };
@@ -186,15 +196,53 @@ self.addEventListener("push", event => {
   event.waitUntil((async () => {
     if (isAndroidChrome && (payload.conversationId || payload.roomId)) {
       try {
-        const thread = await appendNotificationMessage(payload);
+        // Read the existing notification for this exact thread before
+        // replacing it. Its saved previews provide a second recovery source
+        // alongside IndexedDB.
+        const existing = await self.registration.getNotifications({ tag: options.tag });
+        const priorMessages = existing.flatMap(notification =>
+          Array.isArray(notification.data?.threadMessages)
+            ? notification.data.threadMessages
+            : []
+        );
+        let thread;
+        try {
+          thread = await appendNotificationMessage(payload, priorMessages);
+        } catch (storageError) {
+          console.warn("Notification history storage unavailable; using visible notification history:", storageError);
+          const now = Date.now();
+          const messageId = String(payload.messageId || now);
+          const byId = new Map(priorMessages
+            .filter(item => item && item.id && typeof item.at === "number" &&
+              now - item.at <= 10 * 60 * 1000)
+            .map(item => [String(item.id), item]));
+          if (!byId.has(messageId)) {
+            byId.set(messageId, {
+              id: messageId,
+              text: String(payload.body || "You have a new message.").replace(/\s+/g, " ").slice(0, 180),
+              at: now
+            });
+          }
+          const messages = Array.from(byId.values()).sort((a, b) => a.at - b.at).slice(-30);
+          thread = {
+            threadKey: payload.conversationId
+              ? "dm:" + String(payload.conversationId)
+              : "room:" + String(payload.roomId),
+            messages,
+            count: messages.length
+          };
+        }
         if (thread) {
           const visible = thread.messages.slice(-3);
           const earlierCount = Math.max(0, thread.count - visible.length);
+          // Keep previews on separate lines so the expanded Android
+          // notification visibly contains each recent message.
           options.body = (earlierCount ? "+" + earlierCount + " earlier message(s)\n" : "") +
             visible.map(item => item.text).join("\n");
           options.data = Object.assign({}, options.data, {
             threadKey: thread.threadKey,
-            threadCount: thread.count
+            threadCount: thread.count,
+            threadMessages: thread.messages
           });
         }
       } catch (error) {
