@@ -5270,6 +5270,11 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   let dmVoicePreviewUrl = null;
   let dmPeerLastReadAt = null;
   let dmSeenPollTimer = null;
+  let dmTypingChannel = null;
+  let dmTypingConversation = null;
+  let dmTypingIdleTimer = null;
+  let dmTypingHideTimer = null;
+  let dmTypingActive = false;
 
   function dmThemeStorageKey(peerId) { return "bt_dm_theme_" + currentUser.id + "_" + String(peerId); }
   function applyDmConversationTheme(peerId, themeId) {
@@ -5394,6 +5399,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       <div class="bt-dm-head"><span id="btDmTitle">Private chat</span><span class="bt-dm-head-actions"><button type="button" id="btDmThemeToggle" aria-label="Change this conversation theme" title="Change chat theme">🎨</button> <button type="button" id="btDmMinimize" aria-label="Minimize">−</button> <button type="button" id="btDmClose" aria-label="Close chat">×</button></span></div>
       <div id="btDmThemePanel" class="bt-dm-theme-panel" hidden><div class="bt-dm-theme-panel-title"><strong>Conversation theme</strong><span>Only you see this change</span></div><div id="btDmThemeOptions" class="bt-dm-theme-options"></div></div>
       <div id="btDmMessages" aria-live="polite"></div>
+      <div id="btDmTyping" class="bt-dm-typing" role="status" aria-live="polite" hidden></div>
       <div id="btDmReplyComposer" hidden></div>
       <div class="bt-dm-tools">
         <label for="btDmPhoto" title="Send photo">📷</label><input id="btDmPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
@@ -5418,6 +5424,14 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       #btDmWindow { background:var(--bt-dm-bg,#21182f); color:var(--bt-dm-fg,#f7efff); border-color:var(--bt-dm-border,#b99ae2); transition:background-color .2s ease,color .2s ease,border-color .2s ease; }
       #btDmWindow .bt-dm-head { background:linear-gradient(120deg,var(--bt-dm-header,#493365),var(--bt-dm-bubble,#40334f)); color:var(--bt-dm-fg,#fff); }
       #btDmWindow #btDmMessages { background:var(--bt-dm-bg,#21182f); }
+      #btDmWindow .bt-dm-typing { min-height:0; padding:0 14px; color:var(--bt-dm-muted,#c6b5d7); background:var(--bt-dm-bg,#21182f); font-size:12px; font-style:italic; }
+      #btDmWindow .bt-dm-typing:not([hidden]) { padding-top:5px; padding-bottom:7px; }
+      #btDmWindow .bt-dm-typing-dots { display:inline-flex; gap:3px; margin-left:4px; vertical-align:middle; }
+      #btDmWindow .bt-dm-typing-dots i { width:4px;height:4px;border-radius:50%;background:currentColor;animation:btDmTypingPulse .9s infinite ease-in-out; }
+      #btDmWindow .bt-dm-typing-dots i:nth-child(2) { animation-delay:.15s; }
+      #btDmWindow .bt-dm-typing-dots i:nth-child(3) { animation-delay:.3s; }
+      @keyframes btDmTypingPulse { 0%,60%,100% { opacity:.35; transform:translateY(0); } 30% { opacity:1; transform:translateY(-3px); } }
+      @media (prefers-reduced-motion:reduce) { #btDmWindow .bt-dm-typing-dots i { animation:none; opacity:.75; } }
       #btDmWindow .bt-dm-bubble { background:var(--bt-dm-bubble,#40334f); color:var(--bt-dm-fg,#f7efff); }
       #btDmWindow .bt-dm-bubble.mine { background:var(--bt-dm-mine,#9c79c9); color:var(--bt-dm-mine-fg,#1d1428); }
       #btDmWindow #btDmForm, #btDmWindow .bt-dm-tools { background:var(--bt-dm-panel,#302342); border-color:var(--bt-dm-border,#5a476b); color:var(--bt-dm-fg,#f7efff); }
@@ -5483,6 +5497,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       // Hide first so storage/render errors can never leave the window stuck open.
       win.hidden = true;
       stopDmSeenPolling();
+      leaveDmTypingChannel();
       const closingConversation = dmActiveConversation;
       dmActiveConversation = null;
       dmActivePeer = null;
@@ -5505,6 +5520,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     $("btDmEnableNotifications").onclick = requestDmNotifications;
     $("btDmSearch").addEventListener("input", renderDmDirectory);
     $("btDmForm").onsubmit = sendDirectMessage;
+    $("btDmInput").addEventListener("input", () => {
+      sendDmTypingState(Boolean($("btDmInput").value.trim()));
+    });
     const dmEmojiPanel = $("btDmEmoji");
     const dmEmojiToggle = $("btDmEmojiToggle");
     dmEmojiToggle.onclick = () => {
@@ -5845,6 +5863,93 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     dmSeenPollTimer = null;
   }
 
+  function clearDmTypingTimers() {
+    if (dmTypingIdleTimer) clearTimeout(dmTypingIdleTimer);
+    if (dmTypingHideTimer) clearTimeout(dmTypingHideTimer);
+    dmTypingIdleTimer = null;
+    dmTypingHideTimer = null;
+  }
+
+  async function stopDmTyping() {
+    clearDmTypingTimers();
+    const channel = dmTypingChannel;
+    dmTypingActive = false;
+    if (channel && dmTypingConversation) {
+      try {
+        await channel.send({ type:"broadcast", event:"typing", payload:{
+          sender_id:currentUser?.id, is_typing:false
+        }});
+      } catch (_) {}
+    }
+    const indicator = $("btDmTyping");
+    if (indicator) { indicator.hidden = true; indicator.textContent = ""; }
+  }
+
+  async function leaveDmTypingChannel() {
+    clearDmTypingTimers();
+    await stopDmTyping();
+    const channel = dmTypingChannel;
+    dmTypingChannel = null;
+    dmTypingConversation = null;
+    if (channel && client) {
+      try { await client.removeChannel(channel); } catch (error) {
+        console.warn("Could not close DM typing channel:", error);
+      }
+    }
+  }
+
+  async function joinDmTypingChannel(conversationId) {
+    await leaveDmTypingChannel();
+    if (!client || !currentUser || !conversationId) return;
+    const channel = client.channel("bt-dm-typing-" + conversationId, {
+      config:{ broadcast:{ self:false, ack:false } }
+    });
+    dmTypingChannel = channel;
+    dmTypingConversation = conversationId;
+    channel.on("broadcast", { event:"typing" }, payload => {
+      const data = payload?.payload || {};
+      if (data.sender_id === currentUser.id || dmActiveConversation !== conversationId) return;
+      const indicator = $("btDmTyping");
+      if (!indicator) return;
+      if (dmTypingHideTimer) clearTimeout(dmTypingHideTimer);
+      if (data.is_typing) {
+        const peerName = dmActivePeer?.profile?.display_name || "They";
+        indicator.innerHTML = dmEscape(peerName) + ' is typing<span class="bt-dm-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+        indicator.hidden = false;
+        dmTypingHideTimer = setTimeout(() => { indicator.hidden = true; }, 3200);
+      } else {
+        indicator.hidden = true;
+      }
+    });
+    channel.subscribe(status => {
+      if (status === "SUBSCRIBED" && dmTypingChannel === channel) {
+        // Channel is ready; typing events are sent only while the user is active.
+      }
+    });
+  }
+
+  function sendDmTypingState(isTyping) {
+    const channel = dmTypingChannel;
+    if (!channel || !dmActiveConversation || dmTypingConversation !== dmActiveConversation) return;
+    if (dmTypingIdleTimer) clearTimeout(dmTypingIdleTimer);
+    if (isTyping && !dmTypingActive) {
+      dmTypingActive = true;
+      channel.send({ type:"broadcast", event:"typing", payload:{
+        sender_id:currentUser.id, is_typing:true
+      }}).catch(error => console.warn("Could not send DM typing status:", error));
+    }
+    if (!isTyping) {
+      if (dmTypingActive) {
+        dmTypingActive = false;
+        channel.send({ type:"broadcast", event:"typing", payload:{
+          sender_id:currentUser.id, is_typing:false
+        }}).catch(() => {});
+      }
+      return;
+    }
+    dmTypingIdleTimer = setTimeout(() => sendDmTypingState(false), 1700);
+  }
+
   function refreshDmSeenLabels() {
     const box = $("btDmMessages");
     if (!box) return;
@@ -5922,6 +6027,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
     dmActiveConversation=conversationId;
     dmActivePeer=resolvedPeer;
+    await joinDmTypingChannel(conversationId);
     $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(resolvedPeer.profile.photo_url?'<img src="'+dmEscape(resolvedPeer.profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(resolvedPeer.profile.avatar||"💜"))+'</span> '+dmEscape(resolvedPeer.profile.display_name||"Tambay");
     loadDmConversationTheme(resolvedPeer.peerId);
     $("btDmInput").focus({preventScroll:true});
@@ -6185,6 +6291,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     event.preventDefault();
     const input=$("btDmInput"), content=input.value.trim();
     if(!content || !dmActiveConversation) return;
+    sendDmTypingState(false);
     const button=$("btDmForm").querySelector("button");
     button.disabled=true;
     try {
@@ -6217,6 +6324,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const win = $("btDmWindow");
     if (win) win.hidden = true;
     stopDmSeenPolling();
+    leaveDmTypingChannel();
     const conversationId = dmActiveConversation;
     const peer = dmActivePeer;
     dmActiveConversation = null;
