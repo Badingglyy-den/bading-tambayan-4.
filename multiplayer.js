@@ -5597,6 +5597,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
 
   // Keep the private conversation inside the actually visible mobile viewport.
   // visualViewport tracks the on-screen keyboard on Android Chrome and iOS Safari.
+  // Keep the mobile DM window stable while the on-screen keyboard animates.
+  // Android/iOS can fire many visualViewport resize/scroll events per frame;
+  // coalesce them and avoid repositioning the window during viewport scrolling.
   const dmViewportStyle = document.createElement("style");
   dmViewportStyle.textContent = `
     @media (max-width: 600px) {
@@ -5604,6 +5607,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         bottom: calc(var(--bt-dm-vv-bottom, 0px) + 8px + env(safe-area-inset-bottom)) !important;
         height: min(480px, max(220px, calc(var(--bt-dm-vv-height, 100dvh) - 16px - env(safe-area-inset-bottom)))) !important;
         max-height: calc(var(--bt-dm-vv-height, 100dvh) - 16px - env(safe-area-inset-bottom)) !important;
+        transition: none !important;
+        animation: none !important;
+        will-change: auto !important;
       }
       #btDmWindow.bt-dm-keyboard-open {
         border-bottom-left-radius: 14px;
@@ -5623,19 +5629,28 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   document.head.appendChild(dmViewportStyle);
 
   const dmVisualViewport = window.visualViewport;
-  let dmViewportFrame = 0;
-  function updateDmVisibleViewport() {
+  let dmViewportTimer = 0;
+  let dmLastViewportHeight = 0;
+  let dmLastViewportBottom = -1;
+  function updateDmVisibleViewport(delay = 90) {
     if (window.innerWidth > 600) return;
-    if (dmViewportFrame) cancelAnimationFrame(dmViewportFrame);
-    dmViewportFrame = requestAnimationFrame(() => {
-      dmViewportFrame = 0;
+    if (dmViewportTimer) clearTimeout(dmViewportTimer);
+    dmViewportTimer = setTimeout(() => {
+      dmViewportTimer = 0;
       const vv = window.visualViewport;
       const root = document.documentElement;
       const height = Math.round(vv?.height || window.innerHeight);
       const offsetTop = Math.max(0, Math.round(vv?.offsetTop || 0));
       const bottomInset = Math.max(0, Math.round(window.innerHeight - height - offsetTop));
-      root.style.setProperty("--bt-dm-vv-height", height + "px");
-      root.style.setProperty("--bt-dm-vv-bottom", bottomInset + "px");
+      // Ignore tiny browser rounding changes; they cause visible one-pixel jumps.
+      if (Math.abs(height - dmLastViewportHeight) > 2) {
+        root.style.setProperty("--bt-dm-vv-height", height + "px");
+        dmLastViewportHeight = height;
+      }
+      if (Math.abs(bottomInset - dmLastViewportBottom) > 2) {
+        root.style.setProperty("--bt-dm-vv-bottom", bottomInset + "px");
+        dmLastViewportBottom = bottomInset;
+      }
       const input = document.getElementById("btDmInput");
       const keyboardLikelyOpen = !!input && document.activeElement === input &&
         height < window.innerHeight - 100;
@@ -5644,23 +5659,24 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         win.classList.toggle("bt-dm-viewport-aware", true);
         win.classList.toggle("bt-dm-keyboard-open", keyboardLikelyOpen);
       }
-    });
+    }, delay);
   }
   if (dmVisualViewport) {
-    dmVisualViewport.addEventListener("resize", updateDmVisibleViewport, { passive: true });
-    dmVisualViewport.addEventListener("scroll", updateDmVisibleViewport, { passive: true });
+    // Resize is enough to follow the keyboard. A scroll listener makes the
+    // entire conversation jump when the visual viewport pans while typing.
+    dmVisualViewport.addEventListener("resize", () => updateDmVisibleViewport(110), { passive: true });
   }
-  window.addEventListener("resize", updateDmVisibleViewport, { passive: true });
+  window.addEventListener("resize", () => updateDmVisibleViewport(120), { passive: true });
   document.addEventListener("focusin", event => {
-    if (event.target?.id === "btDmInput") updateDmVisibleViewport();
+    if (event.target?.id === "btDmInput") updateDmVisibleViewport(80);
   });
   document.addEventListener("focusout", event => {
     if (event.target?.id === "btDmInput") {
-      // Let the browser finish its keyboard-dismiss animation before restoring height.
-      setTimeout(updateDmVisibleViewport, 180);
+      // Wait for the keyboard's closing animation before restoring the window.
+      updateDmVisibleViewport(260);
     }
   });
-  updateDmVisibleViewport();
+  updateDmVisibleViewport(0);
 
   let dmChannel = null;
   let dmConversations = new Map();
