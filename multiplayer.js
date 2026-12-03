@@ -5181,6 +5181,121 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       }
     }
   `;
+
+  /* Responsive chathead sizing and avatar containment.
+     Reset global button/image rules so every platform renders the same circle. */
+  dmStyle.textContent += `
+    #btDmDock, #btDmHeads { box-sizing: border-box; }
+    #btDmDock {
+      width: max-content;
+      max-width: calc(100vw - 16px);
+      padding: 0;
+    }
+    #btDmHeads {
+      box-sizing: border-box !important;
+      width: 66px !important;
+      max-width: 66px !important;
+      min-width: 0 !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    #btDmHeads::-webkit-scrollbar { display: none !important; }
+    #btDmHeads .bt-dm-headbubble {
+      position: relative !important;
+      display: grid !important;
+      place-items: center !important;
+      box-sizing: border-box !important;
+      width: 54px !important;
+      height: 54px !important;
+      min-width: 54px !important;
+      min-height: 54px !important;
+      max-width: 54px !important;
+      max-height: 54px !important;
+      flex: 0 0 54px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      border: 2px solid #d8bfff !important;
+      border-radius: 50% !important;
+      line-height: 1 !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      background: #45315b !important;
+      isolation: isolate;
+    }
+    #btDmHeads .bt-dm-headbubble > img {
+      position: absolute !important;
+      inset: 0 !important;
+      display: block !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      max-width: none !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      object-fit: cover !important;
+      object-position: center center !important;
+    }
+    #btDmHeads .bt-dm-headbubble > small {
+      z-index: 2 !important;
+      right: -5px !important;
+      top: -5px !important;
+      display: grid !important;
+      place-items: center !important;
+      box-sizing: border-box !important;
+      min-width: 19px !important;
+      height: 19px !important;
+      padding: 0 4px !important;
+      border: 2px solid #21182f !important;
+      font: 800 10px/1 sans-serif !important;
+      pointer-events: none !important;
+    }
+    @media (max-width: 600px) {
+      #btDmDock {
+        right: max(10px, env(safe-area-inset-right)) !important;
+        bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+      }
+      #btDmHeads {
+        width: 62px !important;
+        max-width: 62px !important;
+        max-height: min(56vh, 420px) !important;
+        padding: 4px 4px 4px 0 !important;
+        gap: 8px !important;
+      }
+      #btDmHeads .bt-dm-headbubble {
+        width: 50px !important;
+        height: 50px !important;
+        min-width: 50px !important;
+        min-height: 50px !important;
+        max-width: 50px !important;
+        max-height: 50px !important;
+        flex-basis: 50px !important;
+      }
+    }
+    @media (min-width: 601px) and (max-width: 1180px) {
+      #btDmHeads {
+        width: auto !important;
+        max-width: min(76vw, 520px) !important;
+        max-height: none !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+      }
+    }
+    @media (min-width: 1181px) {
+      #btDmHeads {
+        width: 70px !important;
+        max-width: 70px !important;
+      }
+    }
+  `;
+
   document.head.appendChild(dmStyle);
 
   // Keep the private conversation inside the actually visible mobile viewport.
