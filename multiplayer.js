@@ -1959,140 +1959,27 @@ try {
 }
 
 if (!currentUser || currentUser.is_anonymous) {
-  // Drop any legacy anonymous-auth session before entering the public preview.
-  // Guests use the public anon role only; no authenticated guest JWT is retained.
-  if (currentUser?.is_anonymous) {
-    const { error: guestSignOutError } = await client.auth.signOut();
-    if (guestSignOutError) throw guestSignOutError;
-    currentUser = null;
-  }
-  // Guests remain inside the dedicated preview gate. The real app DOM stays
-  // hidden by auth-locked CSS, and no account progress/profile sync is started.
   document.documentElement.classList.remove("auth-checking");
   document.documentElement.classList.add("auth-locked");
-  const gate = $("authGate");
-  if (gate) gate.style.display = "grid";
 
+  // Visitors go straight to the actual email/password form.
+  const gate = $("authGate");
+  if (gate) gate.style.display = "none";
   const dialog = $("accountDialog");
-  const openAccountDialog = mode => {
-    if (!dialog) return;
-    const signup = mode === "signup";
-    $("accountTitle").textContent = signup ? "Join Bading Tambayan! 💜" : "Welcome back! 💜";
-    $("accountDescription").textContent = signup
-      ? "Create your free account and come on in."
-      : "Log in to continue your Bading Tambayan journey.";
+  if (dialog && !dialog.open) {
+    $("accountTitle").textContent = "Welcome back! 💜";
+    $("accountDescription").textContent = "Log in to continue your Bading Tambayan journey.";
     $("accountEmail").style.display = "";
     $("accountPassword").style.display = "";
-    $("accountLogin").style.display = signup ? "none" : "";
-    $("accountSignup").style.display = signup ? "" : "none";
-    $("accountForgot").style.display = signup ? "none" : "";
+    $("accountLogin").style.display = "";
+    $("accountSignup").style.display = "";
+    $("accountForgot").style.display = "";
     $("accountNewPasswordLabel").style.display = "none";
     $("accountNewPassword").style.display = "none";
     $("accountChangePassword").style.display = "none";
     $("accountStatus").textContent = "";
-    if (!dialog.open) dialog.showModal();
-  };
-
-  $("gateLogin").onclick = () => openAccountDialog("login");
-  $("gateSignup").onclick = () => openAccountDialog("signup");
-  $("guestLogin").onclick = () => openAccountDialog("login");
-  $("guestCreateAccount").onclick = () => openAccountDialog("signup");
-
-  $("accountLogin").onclick = async () => {
-    const email = $("accountEmail").value.trim();
-    const password = $("accountPassword").value;
-    const message = $("accountStatus");
-    if (!email || !password) { message.textContent = "Please enter your email and password."; return; }
-    try {
-      message.textContent = "Logging in...";
-      const { error } = await client.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      message.textContent = "Welcome back! Reconnecting... 💜";
-      try { localStorage.removeItem("tambayanWelcomeShown"); } catch (_) {}
-      window.location.reload();
-    } catch (error) { message.textContent = error.message || "Login failed. Please try again."; }
-  };
-
-  $("accountSignup").onclick = async () => {
-    const email = $("accountEmail").value.trim();
-    const password = $("accountPassword").value;
-    const message = $("accountStatus");
-    if (!email || !password) { message.textContent = "Please enter your email and password."; return; }
-    if (password.length < 8) { message.textContent = "Password must be at least 8 characters."; return; }
-    try {
-      message.textContent = "Creating your account...";
-      const { data, error } = await client.auth.signUp({
-        email, password,
-        options: { emailRedirectTo: "https://badingglyy-den.github.io/bading-tambayan-4./" }
-      });
-      if (error) throw error;
-      message.textContent = data.session
-        ? "Account created! Welcome to Bading Tambayan! 💜"
-        : "Verification email sent! Please confirm your email before logging in. 💜";
-      if (data.session) window.location.reload();
-    } catch (error) { message.textContent = error.message || "Account creation failed. Please try again."; }
-  };
-
-  $("accountForgot").onclick = async () => {
-    const email = $("accountEmail").value.trim();
-    const message = $("accountStatus");
-    if (!email) { message.textContent = "Enter your email address first."; return; }
-    try {
-      message.textContent = "Sending password reset email...";
-      const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: "https://badingglyy-den.github.io/bading-tambayan-4./"
-      });
-      if (error) throw error;
-      message.textContent = "Password reset instructions have been sent to your email. 💜";
-    } catch (error) { message.textContent = error.message || "Could not send the reset email."; }
-  };
-
-  const guestButton = $("gateGuest");
-  const guestPreview = $("btGuestPreview");
-  const guestBack = $("guestBack");
-  const showGuestPreview = () => {
-    if (!guestPreview) return;
-    $("authGate").classList.add("guest-preview-mode");
-    guestPreview.hidden = false;
-    document.documentElement.classList.add("bt-guest-mode");
-    const counter = $("btVisitCounter");
-    const slot = $("guestCounterSlot");
-    if (counter && slot && counter.parentElement !== slot) slot.appendChild(counter);
-    startGuestDemo();
-    window.scrollTo(0, 0);
-  };
-  if (guestButton) guestButton.addEventListener("click", showGuestPreview);
-  if (guestBack) guestBack.addEventListener("click", () => {
-    $("authGate").classList.remove("guest-preview-mode");
-    guestPreview.hidden = true;
-    document.documentElement.classList.remove("bt-guest-mode");
-    window.scrollTo(0, 0);
-  });
-
-  function startGuestDemo() {
-    const tiles = Array.from(document.querySelectorAll("#guestDemoTiles button"));
-    const status = $("guestDemoStatus");
-    if (!tiles.length || !status) return;
-    const odd = Math.floor(Math.random() * tiles.length);
-    tiles.forEach((tile, i) => {
-      tile.dataset.odd = i === odd ? "yes" : "no";
-      tile.disabled = false;
-      tile.classList.remove("is-correct", "is-wrong");
-    });
-    status.textContent = "Tap the star that looks different.";
+    dialog.showModal();
   }
-  $("guestDemoTiles")?.addEventListener("click", event => {
-    const tile = event.target.closest("button");
-    if (!tile || tile.disabled) return;
-    if (tile.dataset.odd === "yes") {
-      tile.classList.add("is-correct");
-      $("guestDemoStatus").textContent = "You found it! ✨ No rewards are saved in guest mode.";
-    } else {
-      tile.classList.add("is-wrong");
-      $("guestDemoStatus").textContent = "Not that one — look closely and try again.";
-    }
-  });
-  $("guestDemoReset")?.addEventListener("click", startGuestDemo);
   return;
 }
 
