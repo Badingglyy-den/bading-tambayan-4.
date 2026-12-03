@@ -3859,7 +3859,7 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 
 
 /* GUEST PREVIEW — isolated public teaser; the authenticated app remains locked. */
-.guest-explore-button{width:100%;min-height:48px;border:1px solid rgba(207,174,255,.35);border-radius:14px;background:rgba(255,255,255,.07);color:#f2e8ff;font:700 14px/1.2 inherit;cursor:pointer;transition:transform .2s ease,background .2s ease}
+.guest-explore-button{width:100%;min-height:48px;border:1px solid rgba(207,174,255,.35);border-radius:14px;background:rgba(255,255,255,.07);color:#f2e8ff;font:inherit;font-size:14px;font-weight:700;line-height:1.2;cursor:pointer;transition:transform .2s ease,background .2s ease}
 .guest-explore-button:hover{transform:translateY(-2px);background:rgba(190,145,255,.15)}
 .auth-gate.guest-preview-mode{display:block!important;place-items:initial;padding:0;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,rgba(130,78,190,.28),transparent 55%),#100d20}
 .auth-gate.guest-preview-mode .auth-gate-card{display:none}
