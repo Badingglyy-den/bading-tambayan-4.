@@ -3590,7 +3590,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
         }
       }
       const { data, error } = await client.functions.invoke("send-chat-push", {
-        body: { room_id: roomId, message_id: messageId, sender_endpoint: senderEndpoint }
+        body: { room_id: roomId, message_id: messageId, sender_endpoint: senderEndpoint, sender_origin: location.origin }
       });
       if (error) {
         console.warn("Chat push delivery could not be requested:", error);
@@ -4027,7 +4027,7 @@ $("gateSignup").onclick = () => {
     const { error } = await client.from("push_subscriptions").upsert({
       user_id: currentUser.id,
       endpoint: subscription.endpoint,
-      subscription: json,
+      subscription: { ...json, app_origin: location.origin },
       updated_at: new Date().toISOString()
     }, { onConflict: "endpoint" });
     if (error) throw error;
@@ -4078,7 +4078,7 @@ $("gateSignup").onclick = () => {
       const { error } = await client.from("push_subscriptions").upsert({
         user_id: currentUser.id,
         endpoint: subscription.endpoint,
-        subscription: subscription.toJSON(),
+        subscription: { ...subscription.toJSON(), app_origin: location.origin },
         updated_at: new Date().toISOString()
       }, { onConflict: "endpoint" });
       if (error) throw error;
@@ -6636,7 +6636,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         senderEndpoint = subscription?.endpoint || null;
       }
       const { data, error } = await client.functions.invoke("send-dm-push", {
-        body: { dm_message_id: messageId, sender_endpoint: senderEndpoint }
+        body: { dm_message_id: messageId, sender_endpoint: senderEndpoint, sender_origin: location.origin }
       });
       if (error) {
         console.warn("Private-message push request failed:", error);

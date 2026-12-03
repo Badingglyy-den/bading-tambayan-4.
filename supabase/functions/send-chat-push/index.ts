@@ -50,7 +50,7 @@ Deno.serve(async (request) => {
       return new Response(JSON.stringify({ error: "A signed-in account is required" }), { status: 401, headers: cors });
     }
 
-    const { room_id, message_id, sender_endpoint } = await request.json();
+    const { room_id, message_id, sender_endpoint, sender_origin } = await request.json();
     if (!room_id || !message_id) return new Response(JSON.stringify({ error: "Missing room_id or message_id" }), { status: 400, headers: cors });
 
     const { data: message, error: messageError } = await admin
@@ -91,11 +91,29 @@ Deno.serve(async (request) => {
       .in("user_id", recipientIds);
     if (subscriptionsError) throw subscriptionsError;
 
+    const canonicalAppOrigin = "https://badingglyy-den.github.io";
+    let senderOrigin = canonicalAppOrigin;
+    try {
+      if (typeof sender_origin === "string" && sender_origin.trim()) {
+        senderOrigin = new URL(sender_origin).origin;
+      }
+    } catch (_) {
+      return new Response(JSON.stringify({ error: "Invalid sender origin" }), { status: 400, headers: cors });
+    }
+    // Push subscriptions are origin-scoped. A Cloudflare preview and the
+    // production PWA must not both receive the same event: the old worker
+    // could otherwise show a second, unbundled notification.
+    const matchingSubscriptions = (subscriptions || []).filter((row) => {
+      const registeredOrigin = row.subscription?.app_origin;
+      return registeredOrigin
+        ? registeredOrigin === senderOrigin
+        : senderOrigin === canonicalAppOrigin;
+    });
     const senderEndpoint = typeof sender_endpoint === "string" ? sender_endpoint : "";
     const rawContent = String(message.content || "");
     const preview = rawContent.startsWith("[[PHOTO]]") ? "sent a photo 📷" :
       rawContent.startsWith("[[VOICE]]") ? "sent a voice message 🎙️" : rawContent.slice(0, 110);
-    const subscribedUserIds = [...new Set((subscriptions || []).map((row) => row.user_id))];
+    const subscribedUserIds = [...new Set(matchingSubscriptions.map((row) => row.user_id))];
     const replyTokens = await createReplyTokens(admin, subscribedUserIds, "room", String(room_id));
     const replyEndpoint = supabaseUrl + "/functions/v1/send-notification-reply";
     const payloadForRecipient = (recipient: { user_id: string; endpoint: string }) => JSON.stringify({
@@ -111,7 +129,7 @@ Deno.serve(async (request) => {
       url: new URL("./?openRoom=" + encodeURIComponent(String(room_id)), subject).toString()
     });
 
-    const delivery = await deliverPushBatch(admin, subscriptions || [], senderEndpoint, payloadForRecipient);
+    const delivery = await deliverPushBatch(admin, matchingSubscriptions, senderEndpoint, payloadForRecipient);
     return new Response(JSON.stringify({
       ...delivery,
       recipientMembers: recipientIds.length
