@@ -532,6 +532,35 @@ body .verse-map-panel .map-location:hover{
   <link rel="stylesheet" href="world-declutter.css?v=1">
 </head>
 <body>
+<div id="btStartupSplash" class="bt-startup-splash" aria-hidden="true">
+  <div class="bt-startup-aurora"></div>
+  <div class="bt-startup-orbit"></div>
+  <span class="bt-startup-star bt-startup-star-a">✦</span>
+  <span class="bt-startup-star bt-startup-star-b">✧</span>
+  <span class="bt-startup-star bt-startup-star-c">✦</span>
+  <span class="bt-startup-star bt-startup-star-d">✧</span>
+  <span class="bt-startup-star bt-startup-star-e">·</span>
+  <span class="bt-startup-star bt-startup-star-f">✦</span>
+  <div class="bt-startup-logo-wrap"><img src="./app-icon.png" alt="" class="bt-startup-logo"></div>
+  <div class="bt-startup-sweep"></div>
+</div>
+<script>
+(() => {
+  const splash = document.getElementById("btStartupSplash");
+  if (!splash) return;
+  const beginExit = () => {
+    window.setTimeout(() => {
+      splash.classList.add("is-leaving");
+      window.setTimeout(() => splash.remove(), 700);
+    }, 1650);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", beginExit, { once: true });
+  } else {
+    beginExit();
+  }
+})();
+</script>
   <main id="bt-maintenance-screen" role="alert" aria-live="polite">
     <span class="bt-maintenance-spark spark-a" aria-hidden="true">✦</span>
     <span class="bt-maintenance-spark spark-b" aria-hidden="true">✧</span>
