@@ -3466,6 +3466,13 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     img.className = "bt-sticker-message"; img.loading = "lazy";
     contentEl.appendChild(img);
   } else contentEl.textContent = "✨ Sticker";
+} else if (String(message.content || "").startsWith("[[VIDEO]]")) {
+  const path = message.content.slice(9);
+  const { data, error } = await client.storage.from("chat-photos").createSignedUrl(path, 3600);
+  contentEl.textContent = "";
+  if (!error && data?.signedUrl) {
+    const video = document.createElement("video"); video.src = data.signedUrl; video.controls = true; video.playsInline = true; video.preload = "metadata"; video.className = "online-chat-photo"; contentEl.appendChild(video);
+  } else contentEl.textContent = "🎬 Video unavailable";
 } else if (String(message.content || "").startsWith("[[PHOTO]]")) {
   const path = message.content.slice(9);
 
@@ -6784,6 +6791,11 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         const img=document.createElement("img"); img.src=sticker.src; img.alt=sticker.label+" sticker";
         img.className="bt-sticker-message"; img.loading="lazy"; item.appendChild(img);
       } else { const body=document.createElement("span"); body.textContent="✨ Sticker"; item.appendChild(body); }
+    } else if(raw.startsWith("[[VIDEO]]")) {
+      const path=raw.slice(9);
+      const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
+      if(!error && data?.signedUrl) { const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.playsInline=true; video.preload="metadata"; video.className="bt-dm-photo"; item.appendChild(video); }
+      else { const failed=document.createElement("span"); failed.textContent="🎬 Video unavailable"; item.appendChild(failed); }
     } else if(raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) {
       const path=raw.slice(raw.indexOf("]]")+2);
       const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
