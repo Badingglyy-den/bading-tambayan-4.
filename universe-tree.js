@@ -208,6 +208,7 @@
       tree3d.renderer.render(tree3d.scene,tree3d.camera);
     }else if(!state.reduced && now-state.last>32){state.last=now;drawScene(state.ctx,state.width,state.height,now);}
     else if(state.reduced && !state.last){drawScene(state.ctx,state.width,state.height,0);state.last=now;}
+    if(state.reduced){state.raf=0;return;}
     state.raf=requestAnimationFrame(animate);
   }
   function init(){
