@@ -1336,7 +1336,7 @@
             <div class="online-code" id="onlineRoomCode"></div>
           </div>
           <div class="online-room-actions">
-            <button type="button" id="onlineLeaveRoom">Back to room list</button>
+            <button type="button" data-open-media-album="room" title="Open shared media album">▦ Media</button><button type="button" id="onlineLeaveRoom">Back to room list</button>
             <button type="button" id="onlineLeaveMembership" class="online-danger-button">Leave chatroom</button>
           </div>
         </div>
@@ -3174,6 +3174,163 @@ renderRoomList();
       }
     };
   }
+
+
+  // Shared media album: reads existing chat messages and signs their existing storage paths.
+  let btMediaAlbumItems = [];
+  let btMediaAlbumScope = null;
+  let btMediaAlbumFilter = "all";
+  function ensureMediaAlbumStyles() {
+    if (document.getElementById("btMediaAlbumStyles")) return;
+    const style = document.createElement("style");
+    style.id = "btMediaAlbumStyles";
+    style.textContent = `
+      #btMediaAlbum { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:12px; background:rgba(8,7,17,.82); backdrop-filter:blur(12px); }
+      #btMediaAlbum[hidden] { display:none!important; }
+      #btMediaAlbum .bt-ma-shell { width:min(920px,100%); max-height:min(88vh,900px); display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(210,183,255,.22); border-radius:22px; background:linear-gradient(145deg,#211a32,#111827); color:#fff; box-shadow:0 24px 80px rgba(0,0,0,.48); }
+      #btMediaAlbum .bt-ma-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-bottom:1px solid rgba(255,255,255,.1); }
+      #btMediaAlbum .bt-ma-head strong { display:block; font:600 19px Georgia,serif; }
+      #btMediaAlbum .bt-ma-head small { display:block; margin-top:4px; color:#c5b8d6; font-size:11px; }
+      #btMediaAlbum button { font:inherit; cursor:pointer; }
+      #btMediaAlbum .bt-ma-close { width:38px; height:38px; border:1px solid rgba(255,255,255,.18); border-radius:12px; background:rgba(255,255,255,.08); color:#fff; font-size:23px; }
+      #btMediaAlbum .bt-ma-tabs { display:flex; gap:8px; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,.08); }
+      #btMediaAlbum .bt-ma-tab { padding:8px 13px; border:1px solid rgba(255,255,255,.14); border-radius:99px; background:rgba(255,255,255,.05); color:#e9def7; font-size:12px; font-weight:800; }
+      #btMediaAlbum .bt-ma-tab[aria-pressed="true"] { background:#d9c2ff; border-color:#d9c2ff; color:#281b3a; }
+      #btMediaAlbum .bt-ma-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:10px; padding:14px; overflow:auto; overscroll-behavior:contain; }
+      #btMediaAlbum .bt-ma-card { min-width:0; overflow:hidden; padding:0; border:1px solid rgba(255,255,255,.12); border-radius:13px; background:rgba(255,255,255,.055); color:#fff; text-align:left; }
+      #btMediaAlbum .bt-ma-thumb { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#151521; }
+      #btMediaAlbum .bt-ma-meta { display:block; padding:8px; }
+      #btMediaAlbum .bt-ma-meta b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+      #btMediaAlbum .bt-ma-meta small { display:block; margin-top:4px; color:#bfb3d1; font-size:10px; }
+      #btMediaAlbum .bt-ma-empty { grid-column:1/-1; padding:36px 14px; color:#c7bad9; text-align:center; font-size:13px; line-height:1.6; }
+      #btMediaAlbum .bt-ma-viewer { position:fixed; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.94); }
+      #btMediaAlbum .bt-ma-viewer[hidden] { display:none!important; }
+      #btMediaAlbum .bt-ma-viewer-media { max-width:100%; max-height:72vh; object-fit:contain; }
+      #btMediaAlbum .bt-ma-viewer-actions { position:absolute; left:12px; right:12px; bottom:max(14px,env(safe-area-inset-bottom)); display:flex; justify-content:center; gap:9px; }
+      #btMediaAlbum .bt-ma-viewer-actions button { padding:10px 14px; border:1px solid rgba(255,255,255,.22); border-radius:12px; background:rgba(255,255,255,.12); color:#fff; font-weight:800; }
+      #btMediaAlbum .bt-ma-viewer-actions button:last-child { background:#d9c2ff; color:#281b3a; }
+      @media(max-width:520px) { #btMediaAlbum { padding:0; align-items:stretch; } #btMediaAlbum .bt-ma-shell { max-height:100%; border-radius:0; padding-bottom:env(safe-area-inset-bottom); } #btMediaAlbum .bt-ma-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding:10px; } #btMediaAlbum .bt-ma-meta { padding:6px; } #btMediaAlbum .bt-ma-meta b { font-size:10px; } }
+    `;
+    document.head.appendChild(style);
+  }
+  function closeMediaAlbum() {
+    const modal = document.getElementById("btMediaAlbum");
+    if (modal) modal.hidden = true;
+    btMediaAlbumScope = null;
+  }
+  function renderMediaAlbumGrid() {
+    const modal = document.getElementById("btMediaAlbum");
+    if (!modal) return;
+    const grid = modal.querySelector(".bt-ma-grid");
+    grid.replaceChildren();
+    const items = btMediaAlbumItems.filter(item => btMediaAlbumFilter === "all" || item.kind === btMediaAlbumFilter);
+    if (!items.length) {
+      const empty = document.createElement("div"); empty.className = "bt-ma-empty";
+      empty.textContent = btMediaAlbumFilter === "videos" ? "No videos have been shared in this conversation yet." : "No shared media here yet. Photos and videos sent in this chat will appear here.";
+      grid.appendChild(empty); return;
+    }
+    for (const item of items) {
+      const card = document.createElement("button"); card.type = "button"; card.className = "bt-ma-card";
+      const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
+      media.className = "bt-ma-thumb"; media.src = item.url; media.alt = item.kind === "videos" ? "Shared video" : "Shared photo";
+      if (item.kind === "videos") { media.muted = true; media.playsInline = true; media.preload = "metadata"; }
+      else media.loading = "lazy";
+      const meta = document.createElement("span"); meta.className = "bt-ma-meta";
+      const sender = document.createElement("b"); sender.textContent = item.sender || "Tambay";
+      const date = document.createElement("small"); date.textContent = item.created_at ? new Date(item.created_at).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+      meta.append(sender,date); card.append(media,meta);
+      card.addEventListener("click", () => showMediaAlbumViewer(item));
+      grid.appendChild(card);
+    }
+  }
+  function showMediaAlbumViewer(item) {
+    const modal = document.getElementById("btMediaAlbum"); if (!modal) return;
+    const viewer = modal.querySelector(".bt-ma-viewer"); const stage = viewer.querySelector(".bt-ma-viewer-stage"); stage.replaceChildren();
+    const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
+    media.className = "bt-ma-viewer-media"; media.src = item.url; media.alt = "Shared " + (item.kind === "videos" ? "video" : "photo");
+    if (item.kind === "videos") { media.controls = true; media.autoplay = true; media.playsInline = true; }
+    stage.appendChild(media);
+    viewer.querySelector(".bt-ma-viewer-caption").textContent = (item.sender || "Tambay") + " · " + (item.created_at ? new Date(item.created_at).toLocaleString() : "");
+    viewer.hidden = false;
+    viewer.querySelector("[data-ma-back]").onclick = () => { const v=stage.querySelector("video"); if(v)v.pause(); viewer.hidden=true; };
+    viewer.querySelector("[data-ma-jump]").onclick = async () => {
+      const scope = btMediaAlbumScope;
+      const v=stage.querySelector("video"); if(v)v.pause();
+      viewer.hidden=true; modal.hidden=true;
+      try {
+        if (scope?.kind === "dm") {
+          let target = document.querySelector('#btDmMessages [data-dm-message="' + CSS.escape(String(item.id)) + '"]');
+          if (!target) {
+            const {data,error}=await client.from("dm_messages").select("id,conversation_id,sender_id,content,created_at,reply_to").eq("id",item.id).eq("conversation_id",scope.id).maybeSingle();
+            if(error)throw error; if(data) { await appendDmMessage(data); const box=$("btDmMessages"); const bubbles=[...box.querySelectorAll(".bt-dm-bubble")].sort((a,b)=>(Date.parse(a.dataset.createdAt||"")||0)-(Date.parse(b.dataset.createdAt||"")||0)); bubbles.forEach(el=>box.appendChild(el)); }
+            target=document.querySelector('#btDmMessages [data-dm-message="' + CSS.escape(String(item.id)) + '"]');
+          }
+          if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("bt-dm-quote-target");}
+        } else if (scope?.kind === "room") {
+          let target=document.querySelector('#onlineMessages [data-message-id="' + CSS.escape(String(item.id)) + '"]');
+          if(!target) {
+            const {data,error}=await client.from("messages").select("id,user_id,content,created_at,reply_to").eq("id",item.id).eq("room_id",scope.id).maybeSingle();
+            if(error)throw error; if(data)await appendMessage(data,false,false);
+            target=document.querySelector('#onlineMessages [data-message-id="' + CSS.escape(String(item.id)) + '"]');
+          }
+          if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("bt-dm-quote-target");}
+        }
+      } catch(error) { console.warn("Could not jump to the original media message:",error); }
+    };
+  }
+  async function openMediaAlbum(kind, id, title) {
+    if (!client || !currentUser || !id) return;
+    ensureMediaAlbumStyles();
+    let modal=document.getElementById("btMediaAlbum");
+    if(!modal) {
+      modal=document.createElement("div"); modal.id="btMediaAlbum"; modal.hidden=true;
+      modal.innerHTML='<section class="bt-ma-shell" role="dialog" aria-modal="true" aria-label="Shared media album"><header class="bt-ma-head"><div><strong>Media album</strong><small class="bt-ma-subtitle">Shared in this conversation</small></div><button type="button" class="bt-ma-close" aria-label="Close media album">×</button></header><nav class="bt-ma-tabs" aria-label="Media filters"><button type="button" class="bt-ma-tab" data-ma-filter="all" aria-pressed="true">All</button><button type="button" class="bt-ma-tab" data-ma-filter="photos" aria-pressed="false">Photos</button><button type="button" class="bt-ma-tab" data-ma-filter="videos" aria-pressed="false">Videos</button></nav><div class="bt-ma-grid" aria-live="polite"><div class="bt-ma-empty">Loading shared media…</div></div><div class="bt-ma-viewer" hidden><div class="bt-ma-viewer-stage"></div><div class="bt-ma-viewer-actions"><button type="button" data-ma-back>Back to album</button><button type="button" data-ma-jump>Jump to message</button></div><span class="bt-ma-viewer-caption" style="position:absolute;top:16px;left:16px;right:16px;text-align:center;color:#fff;font-size:12px"></span></div></section>';
+      document.body.appendChild(modal);
+      modal.querySelector(".bt-ma-close").onclick=closeMediaAlbum;
+      modal.addEventListener("click",event=>{if(event.target===modal)closeMediaAlbum();});
+      modal.querySelectorAll("[data-ma-filter]").forEach(button=>button.addEventListener("click",()=>{btMediaAlbumFilter=button.dataset.maFilter;modal.querySelectorAll("[data-ma-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));renderMediaAlbumGrid();}));
+    }
+    btMediaAlbumScope={kind,id:String(id)}; btMediaAlbumFilter="all"; btMediaAlbumItems=[];
+    modal.querySelector(".bt-ma-subtitle").textContent=title+" · Photos and videos shared here";
+    modal.querySelector(".bt-ma-grid").innerHTML='<div class="bt-ma-empty">Loading shared media…</div>';
+    modal.querySelector(".bt-ma-viewer").hidden=true; modal.hidden=false;
+    try {
+      const table=kind==="dm"?"dm_messages":"messages",scopeCol=kind==="dm"?"conversation_id":"room_id",bucket=kind==="dm"?"dm-media":"chat-photos";
+      const rows=[];
+      for(const marker of ["[[PHOTO]]","[[VIDEO]]"]) {
+        let offset=0;
+        while(true) {
+          let query=client.from(table).select(kind==="dm"?"id,conversation_id,sender_id,content,created_at":"id,room_id,user_id,content,created_at").eq(scopeCol,id).like("content",marker+"%").order("created_at",{ascending:false}).range(offset,offset+499);
+          const {data,error}=await query;if(error)throw error;
+          rows.push(...(data||[]));if(!data||data.length<500)break;offset+=500;
+        }
+      }
+      rows.sort((a,b)=>(Date.parse(b.created_at||"")||0)-(Date.parse(a.created_at||"")||0));
+      const paths=rows.map(row=>String(row.content).slice(row.content.indexOf("]]")+2));
+      const {data:signed,error:signedError}=paths.length?await client.storage.from(bucket).createSignedUrls(paths,3600):{data:[],error:null};
+      if(signedError)throw signedError;
+      for(let i=0;i<rows.length;i++) {
+        const row=rows[i],raw=String(row.content||""),path=raw.slice(raw.indexOf("]]")+2),signedUrl=(signed||[]).find(entry=>entry.path===path)?.signedUrl;
+        if(!signedUrl)continue;
+        let sender="You";
+        if(kind==="dm") sender=row.sender_id===currentUser.id?"You":(dmActivePeer?.profile?.display_name||"Them");
+        else {const p=await getMessageProfile(row.user_id);sender=row.user_id===currentUser.id?"You":(p.display_name||"Tambay");}
+        btMediaAlbumItems.push({id:row.id,kind:raw.startsWith("[[VIDEO]]")?"videos":"photos",url:signedUrl,sender,created_at:row.created_at});
+      }
+      if(btMediaAlbumScope?.kind!==kind||btMediaAlbumScope?.id!==String(id))return;
+      renderMediaAlbumGrid();
+    } catch(error) {
+      const grid=modal.querySelector(".bt-ma-grid");grid.replaceChildren();const msg=document.createElement("div");msg.className="bt-ma-empty";msg.textContent=error?.message||"Could not load the shared media album.";grid.appendChild(msg);
+    }
+  }
+  document.addEventListener("click", event => {
+    const button=event.target instanceof Element?event.target.closest("[data-open-media-album]"):null;
+    if(!button)return;
+    event.preventDefault();event.stopPropagation();
+    const kind=button.dataset.openMediaAlbum;
+    if(kind==="dm"&&dmActiveConversation)openMediaAlbum("dm",dmActiveConversation,dmActivePeer?.profile?.display_name||"Private chat");
+    if(kind==="room"&&currentRoom)openMediaAlbum("room",currentRoom.id,currentRoom.name||"Chatroom");
+  }, true);
 
   async function appendMessage(message, notify = false, markRead = true) {
     if (!message) return;
@@ -5874,7 +6031,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     win.id = "btDmWindow";
     win.hidden = true;
     win.innerHTML = `
-      <div class="bt-dm-head"><span id="btDmTitle">Private chat</span><span class="bt-dm-head-actions"><button type="button" id="btDmThemeToggle" aria-label="Change this conversation theme" title="Change chat theme">🎨</button> <button type="button" id="btDmMinimize" aria-label="Minimize">−</button> <button type="button" id="btDmClose" aria-label="Close chat">×</button></span></div>
+      <div class="bt-dm-head"><span id="btDmTitle">Private chat</span><span class="bt-dm-head-actions"><button type="button" data-open-media-album="dm" aria-label="Open shared media album" title="Shared media">▦</button> <button type="button" id="btDmThemeToggle" aria-label="Change this conversation theme" title="Change chat theme">🎨</button> <button type="button" id="btDmMinimize" aria-label="Minimize">−</button> <button type="button" id="btDmClose" aria-label="Close chat">×</button></span></div>
       <div id="btDmThemePanel" class="bt-dm-theme-panel" hidden><div class="bt-dm-theme-panel-title"><strong>Conversation theme</strong><span>Only you see this change</span></div><div id="btDmThemeOptions" class="bt-dm-theme-options"></div></div>
       <div id="btDmMessages" aria-live="polite"></div>
       <div id="btDmTyping" class="bt-dm-typing" role="status" aria-live="polite" hidden></div>
@@ -6613,7 +6770,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const item=document.createElement("div");
     const mine=message.sender_id===currentUser.id;
     item.className="bt-dm-bubble bt-message-enter"+(mine?" mine":"");
-    item.dataset.dmMessage=String(message.id);
+    item.dataset.dmMessage=String(message.id); item.dataset.createdAt=message.created_at||"";
     const raw=String(message.content||"");
     if(raw.startsWith("[[MEME]]")) {
       const meme = window.BTMemeCatalog?.find(item => item.id === raw.slice(8));
