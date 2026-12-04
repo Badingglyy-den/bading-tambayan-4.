@@ -38,3 +38,9 @@
   margin:0 !important;padding:0 !important;border-radius:11px !important;
   background:linear-gradient(145deg,#bd8cff,#9461df) !important;color:#241532 !important;
 }
+
+/* Vol. 4 collection tab: distinct cover-like treatment without changing the existing categories. */
+.bt-sticker-tabs .bt-sticker-tab:nth-child(2){background:linear-gradient(115deg,#f2b16b,#d97ca5 55%,#8e70cf);border-color:#ffe0bb;color:#24152f;font-weight:950;box-shadow:0 3px 12px #d98b8b45}
+.bt-sticker-tabs .bt-sticker-tab:nth-child(2)[aria-pressed=true]{outline:2px solid #fff1d6;outline-offset:2px;filter:saturate(1.15)}
+.bt-sticker-head{background:radial-gradient(ellipse at 88% 0%,#a77ad044,transparent 52%)}
+.bt-sticker-choice:focus-visible,.bt-sticker-tab:focus-visible,.bt-sticker-fav:focus-visible{outline:3px solid #ffe29b;outline-offset:2px}
