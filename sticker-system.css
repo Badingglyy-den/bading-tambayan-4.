@@ -1,7 +1,7 @@
 /* Tambayanverse Stickers — Mga Beh! Vol. 1 */
 .bt-sticker-open{display:inline-flex!important;align-items:center;justify-content:center;min-width:42px;min-height:42px;padding:7px 10px!important;border:1px solid rgba(190,150,245,.35)!important;border-radius:12px!important;background:linear-gradient(145deg,#5b3b88,#35224f)!important;color:#fff!important;font-size:20px!important;line-height:1!important;box-shadow:0 4px 12px #170d2b35!important;touch-action:manipulation}
 .bt-sticker-open:active{transform:scale(.96)}
-.bt-sticker-backdrop{position:fixed;inset:0;z-index:1001000;background:rgba(10,6,20,.48);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}
+.bt-sticker-backdrop{position:fixed;inset:0;z-index:2147483647;background:rgba(10,6,20,.48);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}
 .bt-sticker-picker{width:min(520px,100%);max-height:min(72vh,620px);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(202,171,255,.42);border-radius:22px;background:linear-gradient(155deg,#241735,#171126);color:#fff;box-shadow:0 22px 70px #08041099}
 .bt-sticker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px 10px}
 .bt-sticker-head strong{font-size:16px}.bt-sticker-head small{display:block;color:#d2bee9;font-size:11px;margin-top:3px}
