@@ -6334,6 +6334,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       // Hide first so storage/render errors can never leave the window stuck open.
       win.hidden = true;
       win.classList.remove("bt-dm-maximized");
+      document.documentElement.classList.remove("bt-chat-fullscreen-open");
+      document.body.style.removeProperty("overflow");
       stopDmSeenPolling();
       leaveDmTypingChannel();
       const closingConversation = dmActiveConversation;
