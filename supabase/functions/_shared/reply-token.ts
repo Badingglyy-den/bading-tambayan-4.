@@ -27,7 +27,7 @@ export async function createReplyTokens(
       recipient_id: recipientId,
       target_type: targetType,
       target_id: targetId,
-      expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString()
+      expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
     };
   }));
 

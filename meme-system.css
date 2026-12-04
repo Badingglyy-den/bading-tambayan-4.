@@ -24,3 +24,10 @@
 @media(prefers-reduced-motion:reduce){.bt-meme-message{animation:none}}
 
 .bt-meme-upload-row{padding:0 14px 10px}.bt-meme-upload{width:100%;min-height:40px;border:1px dashed #f0b9d6aa;border-radius:11px;background:#ffffff10;color:#ffe2c4;font:inherit;font-size:12px;font-weight:800;touch-action:manipulation}.bt-meme-upload:active{transform:scale(.99)}
+
+/* Match meme launcher to the shared dropdown action style. */
+#onlineTambayan .online-tools-menu > .bt-meme-open,
+#btDmWindow .bt-dm-tools-menu > .bt-meme-open {
+  background:rgba(255,255,255,.10)!important;color:#fff!important;border-color:rgba(255,255,255,.14)!important;
+  box-shadow:none!important;border-radius:10px!important;font:700 13px/1.2 system-ui,sans-serif!important;
+}

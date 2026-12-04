@@ -213,7 +213,7 @@ if(!container)return;
 let b=existingRoot?.querySelector(".bt-sticker-open")||container.querySelector(".bt-sticker-open");
 if(!b){
 b=document.createElement("button");
-b.type="button";b.className="bt-sticker-open";b.textContent="✨";
+b.type="button";b.className="bt-sticker-open";b.textContent="✨ Sticker";
 b.title="Mga sticker";b.setAttribute("aria-label","Buksan ang sticker collection");
 b.addEventListener("click",()=>openPicker(targetMode));
 }
@@ -222,11 +222,11 @@ if(b.parentElement!==container)container.appendChild(b);
 function scan(){
 const room=document.getElementById("onlineMessageForm");
 if(room){
-const actions=room.querySelector(".online-compose-actions");
-ensureButton(actions||room,"room",room);
+const menu=room.querySelector(".online-tools-menu");
+if(menu)ensureButton(menu,"room",room);
 }
 const dmWindow=document.getElementById("btDmWindow");
-const dmTools=dmWindow?.querySelector(".bt-dm-tools");
+const dmTools=dmWindow?.querySelector(".bt-dm-tools-menu");
 if(dmTools)ensureButton(dmTools,"dm",dmWindow);
 }
 function scheduleScan(){

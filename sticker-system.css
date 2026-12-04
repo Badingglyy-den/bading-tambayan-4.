@@ -56,3 +56,27 @@
 /* Keep the original Vol. 4 cover styling after the new Vol. 5 tab is inserted. */
 .bt-sticker-tabs .bt-sticker-tab:nth-child(3){background:linear-gradient(115deg,#f2b16b,#d97ca5 55%,#8e70cf);border-color:#ffe0bb;color:#24152f;font-weight:950;box-shadow:0 3px 12px #d98b8b45}
 .bt-sticker-tabs .bt-sticker-tab:nth-child(3)[aria-pressed=true]{outline:2px solid #fff1d6;outline-offset:2px;filter:saturate(1.15)}
+
+/* Sticker and meme launchers share the same compact menu-item treatment. */
+#onlineTambayan .online-tools-menu > .bt-sticker-open,
+#onlineTambayan .online-tools-menu > .bt-meme-open,
+#btDmWindow .bt-dm-tools-menu > .bt-sticker-open,
+#btDmWindow .bt-dm-tools-menu > .bt-meme-open {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;max-width:none!important;min-height:42px!important;height:42px!important;
+  flex:initial!important;margin:0!important;padding:8px 6px!important;border:1px solid rgba(255,255,255,.14)!important;
+  border-radius:10px!important;background:rgba(255,255,255,.10)!important;color:#fff!important;
+  box-shadow:none!important;font:700 13px/1.2 system-ui,sans-serif!important;white-space:nowrap!important;
+}
+#onlineTambayan .online-compose-actions > #onlineEmojiToggle,
+#onlineTambayan .online-compose-actions > #onlineVoiceRecordButton {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:42px!important;min-width:42px!important;height:44px!important;min-height:44px!important;
+  flex:0 0 42px!important;margin:0!important;padding:0!important;border-radius:12px!important;
+}
+#btDmWindow .bt-dm-tools > #btDmEmojiToggle,
+#btDmWindow .bt-dm-tools > #btDmVoice {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;
+  flex:0 0 42px!important;margin:0!important;padding:0!important;border-radius:11px!important;
+}

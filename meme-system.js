@@ -68,8 +68,8 @@ function renderGrid(){grid.replaceChildren();let list=memes.filter(m=>{const q=q
 function close(){backdrop?.remove();backdrop=null;}
 backdrop.querySelector(".bt-meme-close").onclick=close;backdrop.addEventListener("click",e=>{if(e.target===backdrop)close();});input.addEventListener("input",()=>{query=input.value;renderGrid();});renderTabs();renderGrid();input.focus();
 }
-function ensure(container,mode,root){if(!container)return;let b=root?.querySelector(".bt-meme-open")||container.querySelector(".bt-meme-open");if(!b){b=document.createElement("button");b.type="button";b.className="bt-meme-open";b.textContent="😂";b.title="Open Meme Library";b.setAttribute("aria-label","Open Meme Library");b.addEventListener("click",()=>open(mode));}if(b.parentElement!==container)container.appendChild(b);}
-function scan(){const form=document.getElementById("onlineMessageForm");if(form){const actions=form.querySelector(".online-compose-actions");ensure(actions||form,"room",form);}const dm=document.getElementById("btDmWindow"),tools=dm?.querySelector(".bt-dm-tools");if(tools)ensure(tools,"dm",dm);}
+function ensure(container,mode,root){if(!container)return;let b=root?.querySelector(".bt-meme-open")||container.querySelector(".bt-meme-open");if(!b){b=document.createElement("button");b.type="button";b.className="bt-meme-open";b.textContent="😂 Meme";b.title="Open Meme Library";b.setAttribute("aria-label","Open Meme Library");b.addEventListener("click",()=>open(mode));}if(b.parentElement!==container)container.appendChild(b);}
+function scan(){const form=document.getElementById("onlineMessageForm");if(form){const menu=form.querySelector(".online-tools-menu");if(menu)ensure(menu,"room",form);}const dm=document.getElementById("btDmWindow"),tools=dm?.querySelector(".bt-dm-tools-menu");if(tools)ensure(tools,"dm",dm);}
 function schedule(){scan();requestAnimationFrame(scan);}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});else schedule();
 new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
