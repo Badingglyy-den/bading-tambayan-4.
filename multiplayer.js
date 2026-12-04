@@ -5711,6 +5711,87 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   `;
   document.head.appendChild(keyboardFitStyle);
 
+
+  // Full-screen baseline applies even while the keyboard is closed.
+  // The keyboard class only substitutes the visible viewport height when needed.
+  const fullscreenChatLayoutStyle = document.createElement("style");
+  fullscreenChatLayoutStyle.textContent = `
+    #btDmWindow.bt-dm-maximized {
+      position: fixed !important; inset: 0 !important;
+      width: 100vw !important; height: 100dvh !important;
+      max-width: none !important; max-height: none !important;
+      margin: 0 !important; padding: 0 !important;
+      border: 0 !important; border-radius: 0 !important;
+      display: flex !important; flex-direction: column !important;
+      overflow: hidden !important; box-sizing: border-box !important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmMessages {
+      flex: 1 1 0 !important; min-height: 0 !important;
+      height: auto !important; max-height: none !important;
+      overflow-y: auto !important; overscroll-behavior: contain !important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmForm {
+      flex: 0 0 auto !important;
+      padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    }
+    #onlineRoom.bt-room-maximized {
+      position: fixed !important; inset: 0 !important;
+      width: 100vw !important; height: 100dvh !important;
+      max-width: none !important; max-height: none !important;
+      min-width: 0 !important; min-height: 0 !important;
+      margin: 0 !important; padding: 0 !important;
+      border: 0 !important; border-radius: 0 !important;
+      display: flex !important; flex-direction: column !important;
+      overflow: hidden !important; box-sizing: border-box !important;
+    }
+    #onlineRoom.bt-room-maximized .online-room-top {
+      position: relative !important; flex: 0 0 auto !important;
+      margin: 0 !important;
+      padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left)) !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns {
+      display: grid !important;
+      grid-template-columns: minmax(0,1fr) minmax(190px,260px) !important;
+      flex: 1 1 0 !important; height: auto !important;
+      min-height: 0 !important; margin: 0 !important;
+      overflow: hidden !important; align-items: stretch !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+      display: flex !important; flex-direction: column !important;
+      min-height: 0 !important; height: 100% !important;
+      overflow: hidden !important; box-sizing: border-box !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessages {
+      flex: 1 1 0 !important; min-height: 0 !important;
+      height: auto !important; max-height: none !important;
+      overflow-y: auto !important; overscroll-behavior: contain !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    #onlineRoom.bt-room-maximized .online-compose {
+      flex: 0 0 auto !important;
+      padding-bottom: max(8px,env(safe-area-inset-bottom)) !important;
+    }
+    @media(max-width:760px) {
+      #onlineRoom.bt-room-maximized .online-columns {
+        grid-template-columns: minmax(0,1fr) !important;
+        grid-template-rows: minmax(0,1fr) auto !important;
+      }
+      #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+        min-height: 0 !important; height: 100% !important;
+      }
+      #onlineRoom.bt-room-maximized #onlineMessages { min-height: 0 !important; }
+      #onlineRoom.bt-room-maximized .online-columns > .online-box:last-child {
+        max-height: 18dvh !important; min-height: 0 !important;
+        overflow-y: auto !important;
+      }
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized .online-columns {
+      height: auto !important; flex: 1 1 0 !important;
+      min-height: 0 !important;
+    }
+  `;
+  document.head.appendChild(fullscreenChatLayoutStyle);
+
   const chatVisualViewport = window.visualViewport;
   let chatViewportFrame = 0;
   function updateChatKeyboardViewport() {
