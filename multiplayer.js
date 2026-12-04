@@ -3436,13 +3436,57 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   const { data, error } = await client.storage.from("chat-voice").createSignedUrl(path, 3600);
   contentEl.textContent = "";
   if (!error && data?.signedUrl) {
+    const voice = document.createElement("div");
+    voice.className = "bt-dm-voice-card";
     const audio = document.createElement("audio");
-    audio.controls = true;
     audio.preload = "metadata";
     audio.src = data.signedUrl;
-    audio.className = "online-chat-voice";
-    audio.setAttribute("aria-label", "Voice message");
-    contentEl.appendChild(audio);
+    audio.className = "bt-dm-audio-engine";
+    const play = document.createElement("button");
+    play.type = "button";
+    play.className = "bt-dm-voice-play";
+    play.textContent = "▶";
+    play.setAttribute("aria-label", "Play voice message");
+    const info = document.createElement("span");
+    info.className = "bt-dm-voice-info";
+    info.textContent = "Voice message · Tap to play";
+    const download = document.createElement("a");
+    download.className = "bt-dm-voice-download";
+    download.href = data.signedUrl;
+    download.download = "voice-message";
+    download.textContent = "↓ Download";
+    download.setAttribute("aria-label", "Download voice message");
+    play.onclick = async () => {
+      if (audio.paused) {
+        try { await audio.play(); }
+        catch (playError) { info.textContent = "Unable to play audio in this browser"; }
+      } else audio.pause();
+    };
+    voice.onclick = event => {
+      if (event.target.closest("a,button")) return;
+      play.click();
+    };
+    audio.onplay = () => {
+      play.textContent = "Ⅱ";
+      play.setAttribute("aria-label", "Pause voice message");
+      info.textContent = "Playing voice message…";
+    };
+    audio.onpause = () => {
+      play.textContent = "▶";
+      play.setAttribute("aria-label", "Play voice message");
+      if (!audio.ended) info.textContent = "Voice message · Tap to play";
+    };
+    audio.onended = () => {
+      play.textContent = "▶";
+      play.setAttribute("aria-label", "Play voice message");
+      info.textContent = "Voice message · Tap to replay";
+    };
+    audio.onerror = () => {
+      info.textContent = "Voice message unavailable";
+      play.disabled = true;
+    };
+    voice.append(audio, play, info, download);
+    contentEl.appendChild(voice);
   } else {
     contentEl.textContent = "🎙️ Voice message unavailable";
   }
