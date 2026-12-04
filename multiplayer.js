@@ -1350,15 +1350,10 @@
             <p class="online-typing" id="onlineTypingIndicator" aria-live="polite"></p>
             <div id="onlineReplyComposer" class="online-reply-composer" hidden></div>
             <form class="online-compose" id="onlineMessageForm">
-  <label for="onlinePhotoInput" class="online-photo-button" title="Send a photo">
-    📷
-  </label>
-  <input
-    id="onlinePhotoInput"
-    type="file"
-    accept="image/jpeg,image/png,image/webp,image/gif"
-    hidden
-  >
+  <label for="onlinePhotoInput" class="online-photo-button" title="Choose a photo from gallery">🖼️</label>
+  <input id="onlinePhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+  <label for="onlineCameraInput" class="online-photo-button online-camera-button" title="Take a photo">📷</label>
+  <input id="onlineCameraInput" type="file" accept="image/*" capture="environment" hidden>
   <input id="onlineMessageInput" maxlength="1000" placeholder="Say something...">
   <button type="button" id="onlineVoiceRecordButton" class="online-voice-record-button" aria-label="Start voice recording" title="Record a voice message">🎙️</button>
   <button type="submit">Send</button>
@@ -3751,6 +3746,92 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     notifyRoomMembers(roomId, insertedMessage.id);
   }
 
+  let btPhotoDraft = null;
+  let btPhotoDraftUrl = null;
+
+  function closePhotoDraft() {
+    const modal = document.getElementById("btPhotoSendPreview");
+    if (modal) modal.remove();
+    if (btPhotoDraftUrl) URL.revokeObjectURL(btPhotoDraftUrl);
+    btPhotoDraftUrl = null;
+    btPhotoDraft = null;
+  }
+
+  function openPhotoDraft(file, target, cameraInputId) {
+    if (!file) return;
+    if (!file.type?.startsWith("image/")) {
+      status("Please choose an image.", true);
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      status("Photo must be 5MB or smaller.", true);
+      return;
+    }
+    closePhotoDraft();
+    btPhotoDraft = { file, target, cameraInputId };
+    btPhotoDraftUrl = URL.createObjectURL(file);
+    const modal = document.createElement("div");
+    modal.id = "btPhotoSendPreview";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Preview photo before sending");
+    modal.innerHTML = `
+      <div class="bt-photo-preview-card">
+        <div class="bt-photo-preview-heading"><strong>Preview your photo</strong><button type="button" data-photo-cancel aria-label="Close preview">×</button></div>
+        <img class="bt-photo-preview-image" alt="Photo ready to send">
+        <p>Make sure this is the photo you want to share.</p>
+        <div class="bt-photo-preview-actions">
+          <button type="button" data-photo-retake>↻ Retake</button>
+          <button type="button" data-photo-send>Send photo</button>
+        </div>
+      </div>`;
+    const style = document.createElement("style");
+    style.textContent = `
+      #btPhotoSendPreview{position:fixed;inset:0;z-index:100500;background:rgba(8,5,18,.88);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+      #btPhotoSendPreview .bt-photo-preview-card{width:min(100%,460px);max-height:92dvh;overflow:auto;background:#211735;color:#fff;border:1px solid rgba(194,158,255,.35);border-radius:20px;padding:16px;box-shadow:0 20px 70px #0009}
+      #btPhotoSendPreview .bt-photo-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:1.05rem}
+      #btPhotoSendPreview button{border:0;border-radius:12px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer;background:#bd9aff;color:#211432}
+      #btPhotoSendPreview [data-photo-cancel]{font-size:24px;padding:3px 10px;background:rgba(255,255,255,.1);color:white}
+      #btPhotoSendPreview .bt-photo-preview-image{display:block;width:100%;max-height:62dvh;object-fit:contain;margin:12px auto;border-radius:12px;background:#100b1c}
+      #btPhotoSendPreview p{color:#d6c9e9;font-size:.9rem}
+      #btPhotoSendPreview .bt-photo-preview-actions{display:flex;gap:10px}
+      #btPhotoSendPreview .bt-photo-preview-actions button{flex:1}
+      #btPhotoSendPreview [data-photo-retake]{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)}
+      #btPhotoSendPreview button:disabled{opacity:.55;cursor:wait}
+    `;
+    modal.querySelector("img").src = btPhotoDraftUrl;
+    modal.appendChild(style);
+    modal.addEventListener("click", event => {
+      if (event.target === modal || event.target.closest("[data-photo-cancel]")) closePhotoDraft();
+      if (event.target.closest("[data-photo-retake]")) {
+        const inputId = btPhotoDraft?.cameraInputId;
+        closePhotoDraft();
+        if (inputId) {
+          const input = document.getElementById(inputId);
+          if (input) { input.value = ""; input.click(); }
+        }
+      }
+      if (event.target.closest("[data-photo-send]")) {
+        const sendButton = modal.querySelector("[data-photo-send]");
+        const draft = btPhotoDraft;
+        if (!draft) return;
+        sendButton.disabled = true;
+        sendButton.textContent = "Sending…";
+        Promise.resolve(draft.target === "dm"
+          ? uploadDmMedia(draft.file, "photo")
+          : sendPhoto(draft.file))
+          .then(() => { closePhotoDraft(); status("Photo sent!"); })
+          .catch(error => {
+            sendButton.disabled = false;
+            sendButton.textContent = "Send photo";
+            status(error.message || "Photo couldn't be sent.", true);
+          });
+      }
+    });
+    document.body.appendChild(modal);
+    modal.querySelector("[data-photo-send]").focus();
+  }
+
   async function sendPhoto(file) {
   if (!client || !currentRoom || !currentUser) return;
 
@@ -4373,19 +4454,14 @@ $("gateSignup").onclick = () => {
     loadOlderMessages();
   }
 });
-$("onlinePhotoInput").addEventListener("change", async event => {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  try {
-    await sendPhoto(file);
-    status("Photo sent!");
-  } catch (error) {
-    status(error.message || "Photo couldn't be sent.", true);
-  }
-
+function handleRoomPhotoSelection(event) {
+  const file = event.target.files?.[0];
+  const isCamera = event.target.id === "onlineCameraInput";
   event.target.value = "";
-});
+  if (file) openPhotoDraft(file, "room", isCamera ? "onlineCameraInput" : null);
+}
+$("onlinePhotoInput").addEventListener("change", handleRoomPhotoSelection);
+$("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   $("onlineVoiceRecordButton").addEventListener("click", () => {
     if (voiceRecorder && voiceRecorder.state === "recording") stopVoiceRecording();
     else startVoiceRecording();
@@ -4825,6 +4901,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     #onlineTambayan .online-compose input { flex: 1; min-width: 0; margin: 0; }
     #onlineTambayan .online-compose button { margin: 0; }
     #onlineTambayan .online-photo-button { flex: 0 0 42px; margin: 0; }
+    #onlineTambayan .online-camera-button { background:linear-gradient(135deg,#e1c7ff,#b58bff); }
     #onlineTambayan .online-reactions { padding-top: 10px; }
     #onlineTambayan :is(input,button):focus-visible {
       outline: 2px solid #d6baff;
@@ -5327,12 +5404,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   const mobileComposer = document.querySelector("#onlineTambayan #onlineMessageForm");
   if (mobileComposer && !mobileComposer.querySelector(".online-compose-actions")) {
     const photoLabel = mobileComposer.querySelector(".online-photo-button");
+    const cameraLabel = mobileComposer.querySelector(".online-camera-button");
     const emojiButton = mobileComposer.querySelector("#onlineEmojiToggle");
     const micButton = mobileComposer.querySelector("#onlineVoiceRecordButton");
     const sendButton = mobileComposer.querySelector('button[type="submit"]');
     const actions = document.createElement("div");
     actions.className = "online-compose-actions";
-    [photoLabel, emojiButton, micButton, sendButton].forEach(control => {
+    [photoLabel, cameraLabel, emojiButton, micButton, sendButton].forEach(control => {
       if (control) actions.appendChild(control);
     });
     mobileComposer.appendChild(actions);
@@ -6449,7 +6527,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       <div id="btDmTyping" class="bt-dm-typing" role="status" aria-live="polite" hidden></div>
       <div id="btDmReplyComposer" hidden></div>
       <div class="bt-dm-tools">
-        <label for="btDmPhoto" title="Send photo">📷</label><input id="btDmPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        <label for="btDmPhoto" title="Choose a photo from gallery">🖼️</label><input id="btDmPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        <label for="btDmCamera" title="Take a photo">📷</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
         <button type="button" id="btDmVoice" title="Record voice message">🎙️</button>
         <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false">😊</button>
         <span id="btDmVoiceStatus" hidden>Recording…</span>
@@ -6601,7 +6680,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       dmEmojiPanel.hidden = true;
       dmEmojiToggle.setAttribute("aria-expanded", "false");
     });
-    $("btDmPhoto").onchange = sendDmPhoto;
+    $("btDmPhoto").onchange = event => handleDmPhotoSelection(event, false);
+    $("btDmCamera").onchange = event => handleDmPhotoSelection(event, true);
     $("btDmVoice").onclick = toggleDmVoiceRecording;
     $("btDmVoiceDiscard").onclick = clearDmVoicePreview;
     $("btDmVoiceSend").onclick = sendDmVoicePreview;
@@ -7333,10 +7413,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     clearDmReplyComposer(); await appendDmMessage(data); requestDmPushForMessage(data.id); loadDmConversations();
   }
 
-  async function sendDmPhoto(event) {
-    const file=event.target.files?.[0]; event.target.value="";
-    if(!file) return;
-    try { await uploadDmMedia(file,"photo"); } catch(error) { alert(error.message||"Could not send photo."); }
+  function handleDmPhotoSelection(event, fromCamera) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) openPhotoDraft(file, "dm", fromCamera ? "btDmCamera" : null);
   }
 
   async function clearDmVoicePreview() {
