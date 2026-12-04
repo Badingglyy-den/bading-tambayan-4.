@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v112";
+const CACHE_NAME = "bading-tambayan-shell-v113";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -202,11 +202,17 @@ self.addEventListener("push", event => {
   }
 
   event.waitUntil((async () => {
-    if (isAndroidChrome && (payload.conversationId || payload.roomId)) {
+    // Display the push immediately. Do not make the actual alert depend on
+    // IndexedDB, getNotifications(), or Android thread-bundling work: those
+    // operations can be slow or unavailable while the PWA is fully closed.
+    await self.registration.showNotification(title, options);
+
+    if (!isAndroidChrome || (!payload.conversationId && !payload.roomId)) return;
+
+    let enhancementAllowed = true;
+    let timeoutId;
+    const enhancement = (async () => {
       try {
-        // Read the existing notification for this exact thread before
-        // replacing it. Its saved previews provide a second recovery source
-        // alongside IndexedDB.
         const existing = await self.registration.getNotifications({ tag: options.tag });
         const priorMessages = existing.flatMap(notification =>
           Array.isArray(notification.data?.threadMessages)
@@ -227,7 +233,7 @@ self.addEventListener("push", event => {
           if (!byId.has(messageId)) {
             byId.set(messageId, {
               id: messageId,
-              text: String(payload.body || "You have a new message.").replace(/\s+/g, " ").slice(0, 180),
+              text: String(payload.body || "You have a new chat message.").replace(/\s+/g, " ").slice(0, 180),
               at: now
             });
           }
@@ -240,29 +246,40 @@ self.addEventListener("push", event => {
             count: messages.length
           };
         }
-        if (thread) {
-          const visible = thread.messages.slice(-3);
-          const earlierCount = Math.max(0, thread.count - visible.length);
-          // Android notification layouts can collapse newline-separated body text.
-          // Use a single-line preview and put the total count in the title so the
-          // bundled-message count remains visible even in the compact notification.
-          if (thread.count > 1) {
-            options.title = title + " · " + thread.count + " messages";
-          }
-          const previewText = visible.map(item => item.text).join("  •  ");
-          options.body = (earlierCount ? "+" + earlierCount + " earlier · " : "") + previewText;
-          options.data = Object.assign({}, options.data, {
-            threadKey: thread.threadKey,
-            threadCount: thread.count,
-            threadMessages: thread.messages
-          });
-        }
+        if (!enhancementAllowed || !thread) return;
+
+        const visible = thread.messages.slice(-3);
+        const earlierCount = Math.max(0, thread.count - visible.length);
+        if (thread.count > 1) options.title = title + " · " + thread.count + " messages";
+        const previewText = visible.map(item => item.text).join("  •  ");
+        options.body = (earlierCount ? "+" + earlierCount + " earlier · " : "") + previewText;
+        options.data = Object.assign({}, options.data, {
+          threadKey: thread.threadKey,
+          threadCount: thread.count,
+          threadMessages: thread.messages
+        });
+        // Replace the already-visible notification without playing a second alert.
+        options.renotify = false;
+        await self.registration.showNotification(title, options);
       } catch (error) {
-        // If local history is unavailable, still deliver the normal single-message alert.
         console.warn("Could not bundle chat notification previews:", error);
       }
+    })();
+
+    // Give optional Android grouping a short budget. The first alert is already
+    // visible, so a slow local database cannot hold the push event hostage.
+    try {
+      const result = await Promise.race([
+        enhancement.then(() => "complete"),
+        new Promise(resolve => {
+          timeoutId = setTimeout(() => resolve("timeout"), 1200);
+        })
+      ]);
+      if (timeoutId) clearTimeout(timeoutId);
+      if (result === "timeout") enhancementAllowed = false;
+    } catch (_) {
+      if (timeoutId) clearTimeout(timeoutId);
     }
-    await self.registration.showNotification(title, options);
   })());
 });
 
