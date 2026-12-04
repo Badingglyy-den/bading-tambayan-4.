@@ -29,7 +29,7 @@ export async function deliverPushBatch(
     try {
       const recipientPayload = typeof payload === "function" ? payload(row) : payload;
       await webpush.sendNotification(row.subscription, recipientPayload, {
-        TTL: 60,
+        TTL: 86400,
         urgency: "high"
       });
       sent += 1;
