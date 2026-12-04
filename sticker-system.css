@@ -24,3 +24,16 @@
 .bt-sticker-card{position:relative;min-width:0}
 .bt-sticker-card .bt-sticker-choice{width:100%;height:100%}
 .bt-sticker-fav{position:absolute;top:6px;right:6px;width:28px;height:28px;border:1px solid #ffffff35;border-radius:50%;background:#241735e8;color:#ffe38b;font-size:17px;line-height:1}
+
+/* Keep sticker launchers inside the existing action rows on both composers. */
+#onlineTambayan .online-compose-actions > .bt-sticker-open {
+  flex:0 0 44px !important;width:44px !important;min-width:44px !important;max-width:44px !important;
+  height:44px !important;min-height:44px !important;margin:0 !important;padding:0 !important;
+  border-radius:12px !important;background:linear-gradient(145deg,#bd8cff,#9461df) !important;
+  color:#241532 !important;box-shadow:0 5px 14px #12091e40 !important;
+}
+#btDmWindow .bt-dm-tools > .bt-sticker-open {
+  flex:0 0 42px !important;width:42px !important;min-width:42px !important;height:42px !important;
+  margin:0 !important;padding:0 !important;border-radius:11px !important;
+  background:linear-gradient(145deg,#bd8cff,#9461df) !important;color:#241532 !important;
+}
