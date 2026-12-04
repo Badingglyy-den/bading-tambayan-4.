@@ -339,9 +339,6 @@ self.addEventListener("notificationclick", event => {
   const replyText = typeof event.reply === "string" ? event.reply.trim() : "";
   if (event.action === "reply" && replyText && data.replyToken && data.replyEndpoint) {
     event.waitUntil((async () => {
-      if (data.threadKey) {
-        try { await clearNotificationThread(data.threadKey); } catch (_) {}
-      }
       try {
         const endpoint = new URL(data.replyEndpoint);
         if (endpoint.protocol !== "https:" ||
@@ -360,6 +357,13 @@ self.addEventListener("notificationclick", event => {
           body: JSON.stringify({ token: data.replyToken, text: replyText.slice(0, 2000) })
         });
         if (!response.ok) throw new Error("Reply request failed: " + response.status);
+        // Send first. Notification-history cleanup is optional and must never
+        // delay a background inline reply while the app is closed.
+        if (data.threadKey) {
+          try { await clearNotificationThread(data.threadKey); } catch (cleanupError) {
+            console.warn("Reply sent, but notification history could not be cleared:", cleanupError);
+          }
+        }
       } catch (error) {
         console.warn("Notification reply could not be sent; opening the conversation:", error);
         const fallback = new URL(self.registration.scope);
