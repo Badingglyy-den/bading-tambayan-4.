@@ -5433,7 +5433,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (action === emojiButton) {
         if (emojiPanel) emojiPanel.hidden = false;
         emojiButton.setAttribute("aria-expanded", "true");
-      } else if (action.tagName === "LABEL") closeTools();
+      } else if (action.tagName === "LABEL" || action.matches(".bt-meme-open,.bt-sticker-open")) closeTools();
     });
     document.addEventListener("click", event => { if (!tools.contains(event.target)) closeTools(); });
     document.addEventListener("keydown", event => { if (event.key === "Escape") closeTools(); });
@@ -6799,7 +6799,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       dmToolsToggle.setAttribute("aria-expanded", dmToolsMenu.hidden ? "false" : "true");
     };
     dmToolsMenu.addEventListener("click", event => {
-      if (event.target.closest("label") || event.target.closest("#btDmVoice")) closeDmTools();
+      if (event.target.closest("label,.bt-meme-open,.bt-sticker-open")) closeDmTools();
     });
     win.addEventListener("click", event => { if (!event.target.closest(".bt-dm-tools")) closeDmTools(); });
     win.addEventListener("keydown", event => { if (event.key === "Escape") closeDmTools(); });
