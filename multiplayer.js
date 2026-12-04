@@ -5400,20 +5400,41 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   document.head.appendChild(composerAlignmentFix);
 
 
-  // MOBILE COMPOSER: put action controls in a dedicated, left-aligned toolbar.
+  // Unified Tools dropdown for the Online Tambayan composer.
   const mobileComposer = document.querySelector("#onlineTambayan #onlineMessageForm");
   if (mobileComposer && !mobileComposer.querySelector(".online-compose-actions")) {
-    const photoLabel = mobileComposer.querySelector(".online-photo-button");
+    const photoLabel = mobileComposer.querySelector(".online-photo-button:not(.online-camera-button)");
     const cameraLabel = mobileComposer.querySelector(".online-camera-button");
     const emojiButton = mobileComposer.querySelector("#onlineEmojiToggle");
     const micButton = mobileComposer.querySelector("#onlineVoiceRecordButton");
     const sendButton = mobileComposer.querySelector('button[type="submit"]');
-    const actions = document.createElement("div");
-    actions.className = "online-compose-actions";
-    [photoLabel, cameraLabel, emojiButton, micButton, sendButton].forEach(control => {
-      if (control) actions.appendChild(control);
+    const tools = document.createElement("div");
+    tools.className = "online-compose-actions";
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "online-tools-toggle";
+    toggle.id = "onlineToolsToggle"; toggle.textContent = "＋ Tools";
+    toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-controls", "onlineToolsMenu");
+    const menu = document.createElement("div");
+    menu.className = "online-tools-menu"; menu.id = "onlineToolsMenu"; menu.hidden = true;
+    [photoLabel, cameraLabel, emojiButton, micButton].forEach(control => { if (control) menu.appendChild(control); });
+    tools.append(toggle, menu);
+    if (sendButton) tools.appendChild(sendButton);
+    mobileComposer.appendChild(tools);
+    const closeTools = () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); };
+    toggle.addEventListener("click", () => {
+      menu.hidden = !menu.hidden;
+      toggle.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
     });
-    mobileComposer.appendChild(actions);
+    menu.addEventListener("click", event => {
+      const action = event.target.closest("label,button");
+      if (!action) return;
+      if (action === emojiButton) {
+        closeTools(); if (emojiPanel) emojiPanel.hidden = false;
+        emojiButton.setAttribute("aria-expanded", "true");
+      } else if (action === micButton || action.tagName === "LABEL") closeTools();
+    });
+    document.addEventListener("click", event => { if (!tools.contains(event.target)) closeTools(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeTools(); });
   }
 
   const mobileComposerStructureStyle = document.createElement("style");
@@ -5491,6 +5512,21 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   `;
   document.head.appendChild(mobileComposerStructureStyle);
+
+  const unifiedRoomToolsStyle = document.createElement("style");
+  unifiedRoomToolsStyle.textContent = `
+    #onlineTambayan #onlineMessageForm .online-compose-actions {position:relative !important;display:flex !important;align-items:center !important;justify-content:flex-end !important;gap:8px !important;width:100% !important;min-width:0 !important;flex:0 0 auto !important;overflow:visible !important}
+    #onlineTambayan #onlineMessageForm .online-tools-toggle {display:inline-flex !important;align-items:center !important;justify-content:center !important;min-width:48px !important;min-height:44px !important;padding:8px 13px !important;border:1px solid rgba(255,255,255,.28) !important;border-radius:12px !important;background:rgba(119,80,160,.18) !important;color:inherit !important;font-size:14px !important;font-weight:700 !important;white-space:nowrap !important}
+    #onlineTambayan #onlineMessageForm .online-tools-menu {position:absolute !important;left:0 !important;bottom:calc(100% + 8px) !important;z-index:10020 !important;display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:7px !important;width:min(240px,calc(100vw - 64px)) !important;padding:10px !important;border:1px solid rgba(190,160,225,.55) !important;border-radius:14px !important;background:#21182f !important;color:#fff !important;box-shadow:0 12px 34px rgba(0,0,0,.35) !important;box-sizing:border-box !important}
+    #onlineTambayan #onlineMessageForm .online-tools-menu[hidden] {display:none !important}
+    #onlineTambayan #onlineMessageForm .online-tools-menu > label,#onlineTambayan #onlineMessageForm .online-tools-menu > button {display:flex !important;align-items:center !important;justify-content:center !important;min-width:0 !important;min-height:42px !important;margin:0 !important;padding:8px !important;border:1px solid rgba(255,255,255,.14) !important;border-radius:10px !important;background:rgba(255,255,255,.10) !important;color:#fff !important;font-size:14px !important;white-space:nowrap !important}
+    #onlineTambayan #onlineMessageForm .online-tools-menu > input[type=file] {display:none !important}
+    #onlineTambayan #onlineMessageForm button[type=submit] {flex:0 0 auto !important;min-width:68px !important;min-height:44px !important;margin:0 !important;white-space:nowrap !important}
+    #onlineTambayan .online-reactions {max-height:min(30vh,220px) !important;overflow:auto !important;margin-top:8px !important;border-radius:12px !important}
+    #onlineTambayan .online-reactions[hidden] {display:none !important}
+    @media(max-width:760px) {#onlineTambayan #onlineMessageForm .online-compose-actions {justify-content:flex-start !important}}
+  `;
+  document.head.appendChild(unifiedRoomToolsStyle);
 
   // TABLET + DESKTOP FINAL OVERRIDE.
   // Controls are moved into .online-compose-actions above, so style that wrapper
@@ -6089,8 +6125,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     .bt-dm-bubble{max-width:85%;align-self:flex-start;padding:9px 11px;border-radius:13px 13px 13px 4px;background:#40334f;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}
     .bt-dm-bubble.mine{align-self:flex-end;background:#9c79c9;color:#1d1428;border-radius:13px 13px 4px 13px}
     .bt-dm-time{display:block;margin-top:4px;font-size:10px;opacity:.7;text-align:right}
-    .bt-dm-tools{display:flex;align-items:center;gap:12px;padding:7px 10px 0;color:#f7efff}
-    .bt-dm-tools label,.bt-dm-tools button{border:0;background:#bd8cff;color:#241532;border-radius:10px;padding:8px 11px;font-size:18px;min-width:42px;min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+    .bt-dm-tools{position:relative;display:flex;align-items:center;gap:8px;padding:7px 10px 0;color:#f7efff}
+    .bt-dm-tools > button{border:1px solid #8e70ae;background:#40334f;color:#fff;border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+    .bt-dm-tools-menu{position:absolute;left:10px;bottom:calc(100% + 8px);z-index:20;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:min(240px,calc(100vw - 64px));padding:10px;border:1px solid #8e70ae;border-radius:14px;background:#21182f;box-shadow:0 12px 34px #08040dcc;box-sizing:border-box}
+    .bt-dm-tools-menu[hidden]{display:none!important}
+    .bt-dm-tools-menu label,.bt-dm-tools-menu button{border:1px solid #ffffff20;background:#40334f;color:#fff;border-radius:10px;padding:9px 8px;font-size:13px;font-weight:650;min-width:0;min-height:42px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+    .bt-dm-tools-menu input[type=file]{display:none!important}
     .bt-dm-voice-preview{padding:9px 11px;background:#302342;border-top:1px solid #755d8d}
     .bt-dm-voice-preview[hidden]{display:none!important}
     .bt-dm-voice-preview audio{display:block;width:100%;max-width:100%;height:38px}
@@ -6604,10 +6644,13 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       <div id="btDmTyping" class="bt-dm-typing" role="status" aria-live="polite" hidden></div>
       <div id="btDmReplyComposer" hidden></div>
       <div class="bt-dm-tools">
-        <label for="btDmPhoto" title="Choose a photo from gallery">🖼️</label><input id="btDmPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
-        <label for="btDmCamera" title="Take a photo">📷</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
-        <button type="button" id="btDmVoice" title="Record voice message">🎙️</button>
-        <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false">😊</button>
+        <button type="button" id="btDmToolsToggle" aria-label="Open message tools" aria-expanded="false" aria-controls="btDmToolsMenu">＋ Tools</button>
+        <div class="bt-dm-tools-menu" id="btDmToolsMenu" hidden>
+          <label for="btDmPhoto" title="Choose a photo from gallery">🖼️ Photo</label><input id="btDmPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+          <label for="btDmCamera" title="Take a photo">📷 Camera</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
+          <button type="button" id="btDmVoice" title="Record voice message">🎙️ Voice</button>
+          <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false">😊 Emoji</button>
+        </div>
         <span id="btDmVoiceStatus" hidden>Recording…</span>
       </div>
       <div id="btDmVoicePreview" class="bt-dm-voice-preview" hidden>
@@ -6746,11 +6789,24 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     $("btDmInput").addEventListener("input", () => {
       sendDmTypingState(Boolean($("btDmInput").value.trim()));
     });
+    const dmToolsMenu = $("btDmToolsMenu");
+    const dmToolsToggle = $("btDmToolsToggle");
+    const closeDmTools = () => { dmToolsMenu.hidden = true; dmToolsToggle.setAttribute("aria-expanded", "false"); };
+    dmToolsToggle.onclick = () => {
+      dmToolsMenu.hidden = !dmToolsMenu.hidden;
+      dmToolsToggle.setAttribute("aria-expanded", dmToolsMenu.hidden ? "false" : "true");
+    };
+    dmToolsMenu.addEventListener("click", event => {
+      if (event.target.closest("label") || event.target.closest("#btDmVoice")) closeDmTools();
+    });
+    win.addEventListener("click", event => { if (!event.target.closest(".bt-dm-tools")) closeDmTools(); });
+    win.addEventListener("keydown", event => { if (event.key === "Escape") closeDmTools(); });
     const dmEmojiPanel = $("btDmEmoji");
     const dmEmojiToggle = $("btDmEmojiToggle");
     dmEmojiToggle.onclick = () => {
       dmEmojiPanel.hidden = !dmEmojiPanel.hidden;
       dmEmojiToggle.setAttribute("aria-expanded", dmEmojiPanel.hidden ? "false" : "true");
+      if (!dmEmojiPanel.hidden) closeDmTools();
     };
     dmEmojiPanel.querySelectorAll("[data-dm-emoji]").forEach(button => button.onclick = () => {
       const input = $("btDmInput"); input.value += button.dataset.dmEmoji; input.focus();
