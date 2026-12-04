@@ -55,20 +55,33 @@ backdrop.addEventListener("click",e=>{if(e.target===backdrop)close()});
 input.addEventListener("input",()=>{search=input.value;renderGrid()});
 renderTabs();renderGrid();input.focus();
 }
-function addButton(container,targetMode){
-if(!container||container.querySelector(".bt-sticker-open"))return;
-const b=document.createElement("button");
+function ensureButton(container,targetMode,existingRoot){
+if(!container)return;
+let b=existingRoot?.querySelector(".bt-sticker-open")||container.querySelector(".bt-sticker-open");
+if(!b){
+b=document.createElement("button");
 b.type="button";b.className="bt-sticker-open";b.textContent="✨";
 b.title="Mga sticker";b.setAttribute("aria-label","Buksan ang sticker collection");
 b.addEventListener("click",()=>openPicker(targetMode));
-container.appendChild(b);
+}
+if(b.parentElement!==container)container.appendChild(b);
 }
 function scan(){
 const room=document.getElementById("onlineMessageForm");
-if(room)addButton(room.querySelector(".online-compose-actions")||room,"room");
-const dmTools=document.querySelector("#btDmWindow .bt-dm-tools");
-if(dmTools)addButton(dmTools,"dm");
+if(room){
+const actions=room.querySelector(".online-compose-actions");
+ensureButton(actions||room,"room",room);
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",scan);else scan();
-new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+const dmWindow=document.getElementById("btDmWindow");
+const dmTools=dmWindow?.querySelector(".bt-dm-tools");
+if(dmTools)ensureButton(dmTools,"dm",dmWindow);
+}
+function scheduleScan(){
+scan();
+requestAnimationFrame(scan);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",scheduleScan,{once:true});else scheduleScan();
+new MutationObserver(scheduleScan).observe(document.documentElement,{childList:true,subtree:true});
+window.addEventListener("load",scheduleScan,{once:true});
+
 })();
