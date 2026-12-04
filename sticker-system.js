@@ -26,6 +26,19 @@ const stickers=[
 {id:"laban-lang",label:"LABAN LANG!",emoji:"💪",category:"Bongga",accent:"#e0a04e"},
 {id:"teka-muna",label:"TEKA MUNA",emoji:"✋",category:"Kalokohan",accent:"#69a9d3"},
 {id:"goodnight-beh",label:"NIGHTY BEH!",emoji:"🌙",category:"Araw-araw",accent:"#7768bd"}
+,
+{id:"kainis-beh",label:"KAINIS BEH!",emoji:"😤",category:"Kalokohan",accent:"#d77c91"},
+{id:"luh-beh",label:"LUH?!",emoji:"😳",category:"Patama",accent:"#8d78cb"},
+{id:"good-vibes",label:"GOOD VIBES LANG",emoji:"🌈",category:"Araw-araw",accent:"#67b9b1"},
+{id:"labyu-beh",label:"LABYU BEH",emoji:"💗",category:"Lambing",accent:"#df79ae"},
+{id:"sige-na",label:"SIGE NA NGA",emoji:"🙄",category:"Patama",accent:"#8b75c7"},
+{id:"kaya-mo-yan",label:"KAYA MO 'YAN",emoji:"💪",category:"Bongga",accent:"#e5a34e"},
+{id:"teka-lang",label:"TEKA LANG HA",emoji:"🤔",category:"Kalokohan",accent:"#69a8d1"},
+{id:"sana-ol",label:"SANA OL!",emoji:"🥹",category:"Lambing",accent:"#e7a0c0"},
+{id:"solid-beh",label:"SOLID KA!",emoji:"🤝",category:"Lambing",accent:"#72bba9"},
+{id:"shet-beh",label:"SHET BEH!",emoji:"✨",category:"Bongga",accent:"#c277dc"},
+{id:"sorry-beh",label:"SORRY NA BEH",emoji:"🥺",category:"Drama",accent:"#829bd6"},
+{id:"bye-muna",label:"BYE MUNA!",emoji:"👋",category:"Araw-araw",accent:"#79b6d5"}
 ];
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function svgFor(s){
@@ -53,7 +66,19 @@ const art={
 "thank-you-beh":"<path d=\"M210 62C175 17 112 49 130 112Q145 158 210 207Q275 158 290 112C308 49 245 17 210 62Z\" fill=\"#f7b0cb\" stroke=\"#713f70\" stroke-width=\"10\"/><circle cx=\"178\" cy=\"132\" r=\"8\" fill=\"#713f70\"/><circle cx=\"242\" cy=\"132\" r=\"8\" fill=\"#713f70\"/><path d=\"M185 158q25 27 50 0\" fill=\"none\" stroke=\"#a84970\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M120 191q-23-15-29 9m209-9q23-15 29 9\" fill=\"none\" stroke=\"#f7b0cb\" stroke-width=\"18\" stroke-linecap=\"round\"/><path d=\"M210 28l8-17m-76 34-14-13m164 13 14-13\" stroke=\"#ffe58a\" stroke-width=\"8\" stroke-linecap=\"round\"/>",
 "laban-lang":"<path d=\"M210 48L236 94 288 84 267 135 307 169 252 180 244 235 210 192 176 235 168 180 113 169 153 135 132 84 184 94Z\" fill=\"#ffd15c\" stroke=\"#8b5a35\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M181 145q14-12 28 0m9 0q14-12 28 0\" fill=\"none\" stroke=\"#654536\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M187 169q23 18 46 0\" fill=\"none\" stroke=\"#9c4c59\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M105 104l-18-18m228 18 18-18\" stroke=\"#ff8db8\" stroke-width=\"10\" stroke-linecap=\"round\"/>",
 "teka-muna":"<path d=\"M210 54Q153 54 153 115V206Q153 238 184 238H236Q267 238 267 206V115Q267 54 210 54Z\" fill=\"#f1c39e\" stroke=\"#70485a\" stroke-width=\"10\"/><path d=\"M177 140q14-13 28 0m10 0q14-13 28 0\" fill=\"none\" stroke=\"#493b35\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M187 175q23 16 46 0\" fill=\"none\" stroke=\"#9c4c59\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M121 126l-20-20m198 20 20-20\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M95 76l10-18 10 18-10 18zm210 0 10-18 10 18-10 18z\" fill=\"#ffd86e\"/>",
-"goodnight-beh":"<path d=\"M210 42Q158 42 147 101Q137 159 184 204Q232 246 280 207Q226 213 208 171Q190 132 219 98Q239 72 269 73Q245 42 210 42Z\" fill=\"#ffe08a\" stroke=\"#805d39\" stroke-width=\"10\"/><circle cx=\"194\" cy=\"132\" r=\"6\" fill=\"#805d39\"/><path d=\"M202 150q15 12 28 0\" fill=\"none\" stroke=\"#805d39\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M300 70l8-17 8 17 17 8-17 8-8 17-8-17-17-8zM112 150l6-13 6 13 13 6-13 6-6 13-6-13-13-6z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"3\"/>"
+"goodnight-beh":"<path d=\"M210 42Q158 42 147 101Q137 159 184 204Q232 246 280 207Q226 213 208 171Q190 132 219 98Q239 72 269 73Q245 42 210 42Z\" fill=\"#ffe08a\" stroke=\"#805d39\" stroke-width=\"10\"/><circle cx=\"194\" cy=\"132\" r=\"6\" fill=\"#805d39\"/><path d=\"M202 150q15 12 28 0\" fill=\"none\" stroke=\"#805d39\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M300 70l8-17 8 17 17 8-17 8-8 17-8-17-17-8zM112 150l6-13 6 13 13 6-13 6-6 13-6-13-13-6z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"3\"/>",
+"kainis-beh":undefined,
+"luh-beh":undefined,
+"good-vibes":undefined,
+"labyu-beh":undefined,
+"sige-na":undefined,
+"kaya-mo-yan":undefined,
+"teka-lang":undefined,
+"sana-ol":undefined,
+"solid-beh":undefined,
+"shet-beh":undefined,
+"sorry-beh":undefined,
+"bye-muna":undefined
 };
 const artMarkup=art[s.id]||art["omg-beh"];
 const label=esc(s.label);
@@ -69,7 +94,7 @@ function read(key){try{return JSON.parse(localStorage.getItem(key)||"[]").filter
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value.slice(0,30)))}catch(_){}}
 let active="Lahat",search="",backdrop=null;
 function openPicker(targetMode){if(backdrop){backdrop.remove();backdrop=null;return;}
-backdrop=document.createElement("div");backdrop.className="bt-sticker-backdrop";backdrop.innerHTML='<section class="bt-sticker-picker" role="dialog" aria-modal="true" aria-label="Tambayanverse stickers"><header class="bt-sticker-head"><div><strong>Mga Beh! 💜</strong><small>Vol. 1 · Pili ka ng reaction</small></div><button type="button" class="bt-sticker-close" aria-label="Isara">×</button></header><div class="bt-sticker-tools"><input class="bt-sticker-search" type="search" placeholder="Hanapin ang sticker…" aria-label="Hanapin ang sticker"></div><nav class="bt-sticker-tabs" aria-label="Sticker categories"></nav><div class="bt-sticker-grid"></div></section>';
+backdrop=document.createElement("div");backdrop.className="bt-sticker-backdrop";backdrop.innerHTML='<section class="bt-sticker-picker" role="dialog" aria-modal="true" aria-label="Tambayanverse stickers"><header class="bt-sticker-head"><div><strong>Mga Beh! 💜</strong><small>Vol. 1 + Vol. 2 · 36 reactions</small></div><button type="button" class="bt-sticker-close" aria-label="Isara">×</button></header><div class="bt-sticker-tools"><input class="bt-sticker-search" type="search" placeholder="Hanapin ang sticker…" aria-label="Hanapin ang sticker"></div><nav class="bt-sticker-tabs" aria-label="Sticker categories"></nav><div class="bt-sticker-grid"></div></section>';
 document.body.appendChild(backdrop);
 const panel=backdrop.querySelector(".bt-sticker-picker"),tabs=backdrop.querySelector(".bt-sticker-tabs"),grid=backdrop.querySelector(".bt-sticker-grid"),input=backdrop.querySelector(".bt-sticker-search");
 function renderTabs(){tabs.replaceChildren();cats.forEach(cat=>{const b=document.createElement("button");b.type="button";b.className="bt-sticker-tab";b.textContent=cat;b.setAttribute("aria-pressed",String(active===cat));b.onclick=()=>{active=cat;renderTabs();renderGrid()};tabs.appendChild(b)})}
