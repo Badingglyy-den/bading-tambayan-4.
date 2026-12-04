@@ -68,7 +68,11 @@ self.addEventListener("fetch", event => {
 
 // Keep a short, device-local message history so rapid messages in the same
 // conversation can be displayed together in one Android Chrome notification.
-function messageKeySafe(value) {\n  return String(value).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || String(Date.now());\n}\n\nfunction openNotificationThreadDb() {
+function messageKeySafe(value) {
+  return String(value).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || String(Date.now());
+}
+
+function openNotificationThreadDb() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("bt-notification-threads", 1);
     request.onupgradeneeded = () => {
