@@ -1978,13 +1978,22 @@ if (!currentUser || currentUser.is_anonymous) {
   const enter = $("enterUniverseButton");
   if (screen && gate && enter) {
     screen.hidden = false;
+    screen.style.display = "grid";
+    gate.style.display = "none";
     document.documentElement.classList.add("welcome-open");
     enter.onclick = () => {
+      if (enter.dataset.btEntering === "1") return;
+      enter.dataset.btEntering = "1";
       screen.classList.add("is-entering");
       window.setTimeout(() => {
+        // Explicitly switch the two screens so browser CSS/hidden-attribute
+        // precedence cannot leave visitors on a blank page.
         screen.hidden = true;
+        screen.style.display = "none";
         screen.classList.remove("is-entering");
         document.documentElement.classList.remove("welcome-open", "auth-welcome-first");
+        gate.hidden = false;
+        gate.style.display = "grid";
         // Avoid showing the separate first-login welcome again immediately
         // after this visitor completes authentication.
         try { localStorage.setItem("tambayanWelcomeShown", "yes"); } catch (_) {}
