@@ -4349,6 +4349,7 @@ $("gateSignup").onclick = () => {
       }
       container.classList.add("bt-room-overlay");
       room.classList.add("bt-room-maximized");
+      updateChatKeyboardViewport();
       document.documentElement.classList.add("bt-chat-fullscreen-open");
       document.body.style.setProperty("overflow", "hidden");
     } else {
@@ -5807,6 +5808,70 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       const isChatInput = active?.id === "btDmInput" || active?.id === "onlineMessageInput";
       const keyboardOpen = !!isChatInput && height < window.innerHeight - 100;
       document.documentElement.classList.toggle("bt-chat-keyboard-open", keyboardOpen);
+
+      // Set the maximized chat roots to the measured viewport itself.
+      // This avoids relying on percentage/dvh sizing inherited from app cards
+      // or mobile browser viewport calculations that can leave a blank strip.
+      const viewportHeight = Math.max(180, Math.round(keyboardOpen ? height : (window.innerHeight || height)));
+      const viewportTop = keyboardOpen ? top : 0;
+      const applyViewport = (element, enabled) => {
+        if (!element) return;
+        if (enabled) {
+          element.style.setProperty("position", "fixed", "important");
+          element.style.setProperty("top", viewportTop + "px", "important");
+          element.style.setProperty("right", "0px", "important");
+          element.style.setProperty("bottom", "auto", "important");
+          element.style.setProperty("left", "0px", "important");
+          element.style.setProperty("width", "100vw", "important");
+          element.style.setProperty("height", viewportHeight + "px", "important");
+          element.style.setProperty("min-height", "0px", "important");
+          element.style.setProperty("max-height", "none", "important");
+          element.style.setProperty("margin", "0px", "important");
+          element.style.setProperty("transform", "none", "important");
+          element.style.setProperty("box-sizing", "border-box", "important");
+        } else {
+          ["position","top","right","bottom","left","width","height","min-height","max-height","margin","transform","box-sizing"]
+            .forEach(property => element.style.removeProperty(property));
+        }
+      };
+      const dmWindow = document.getElementById("btDmWindow");
+      const roomWindow = document.getElementById("onlineRoom");
+      const dmMaximized = !!dmWindow?.classList.contains("bt-dm-maximized");
+      const roomMaximized = !!roomWindow?.classList.contains("bt-room-maximized");
+      applyViewport(dmWindow, dmMaximized);
+      applyViewport(roomWindow, roomMaximized);
+
+      if (roomMaximized) {
+        const columns = roomWindow.querySelector(".online-columns");
+        const chatBox = columns?.querySelector(".online-box:first-child");
+        const roomMessages = document.getElementById("onlineMessages");
+        if (columns) {
+          columns.style.setProperty("display", "grid", "important");
+          columns.style.setProperty("flex", "1 1 0", "important");
+          columns.style.setProperty("height", "auto", "important");
+          columns.style.setProperty("min-height", "0", "important");
+        }
+        if (chatBox) {
+          chatBox.style.setProperty("display", "flex", "important");
+          chatBox.style.setProperty("flex-direction", "column", "important");
+          chatBox.style.setProperty("height", "100%", "important");
+          chatBox.style.setProperty("min-height", "0", "important");
+        }
+        if (roomMessages) {
+          roomMessages.style.setProperty("flex", "1 1 0", "important");
+          roomMessages.style.setProperty("height", "auto", "important");
+          roomMessages.style.setProperty("min-height", "0", "important");
+          roomMessages.style.setProperty("max-height", "none", "important");
+          roomMessages.style.setProperty("overflow-y", "auto", "important");
+        }
+      } else if (roomWindow) {
+        [roomWindow.querySelector(".online-columns"),
+         roomWindow.querySelector(".online-columns > .online-box:first-child"),
+         document.getElementById("onlineMessages")].filter(Boolean).forEach(element => {
+          ["display","flex","flex-direction","height","min-height","max-height","overflow-y"]
+            .forEach(property => element.style.removeProperty(property));
+        });
+      }
       if (keyboardOpen) {
         const messages = active.id === "btDmInput"
           ? document.getElementById("btDmMessages")
@@ -6467,6 +6532,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       dmMaximizeButton.onclick = event => {
         event.preventDefault(); event.stopPropagation();
         const maximized = win.classList.toggle("bt-dm-maximized");
+        updateChatKeyboardViewport();
         document.documentElement.classList.toggle("bt-chat-fullscreen-open", maximized);
         document.body.style.setProperty("overflow", maximized ? "hidden" : "");
         dmMaximizeButton.textContent = maximized ? "❐" : "⛶";
