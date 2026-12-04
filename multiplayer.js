@@ -4413,10 +4413,28 @@ $("gateSignup").onclick = () => {
 
     try {
       const registration = await navigator.serviceWorker.ready;
-      // A previous logout intentionally unsubscribes this device. If the
-      // account signs back in and notification permission is still granted,
-      // create a fresh endpoint and link it to the newly signed-in account.
+      // A push provider can invalidate an endpoint (HTTP 404/410). The
+      // server removes that stale row, but the browser may still temporarily
+      // return the old PushSubscription. Do not blindly upsert that same
+      // endpoint again: check whether this exact device endpoint is still
+      // registered for this account, and renew it if the server removed it.
       let subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        const { data: existingRegistration, error: lookupError } = await client
+          .from("push_subscriptions")
+          .select("endpoint")
+          .eq("user_id", currentUser.id)
+          .eq("endpoint", subscription.endpoint)
+          .maybeSingle();
+        if (lookupError) throw lookupError;
+
+        if (!existingRegistration) {
+          console.info("Push endpoint is no longer registered on the server; renewing this device subscription.");
+          await subscription.unsubscribe();
+          subscription = null;
+        }
+      }
+
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
