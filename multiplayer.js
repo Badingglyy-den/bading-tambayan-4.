@@ -2,6 +2,13 @@
 (() => {
   "use strict";
 
+  // iOS/iPadOS can offer Camera and Photo Library from one native photo picker.
+  // Keep the dedicated Camera shortcut on Android and other platforms.
+  const isAppleTouchDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isAppleTouchDevice) document.documentElement.classList.add("bt-ios-camera-picker");
+
+
   // Install the Inbox tap listener before any feature initialization runs.
   // The handler resolves its dependencies only when the user taps, after the
   // rest of this script has had a chance to finish initializing.
@@ -42,6 +49,12 @@
 
   const style = document.createElement("style");
   style.textContent = `
+    /* iOS uses the native Photo picker for both library selection and camera capture. */
+    html.bt-ios-camera-picker #onlineTambayan label[for="onlineCameraInput"],
+    html.bt-ios-camera-picker label[for="btDmCamera"] {
+      display: none !important;
+    }
+
     #onlineTambayan { margin: 28px 0 42px; }
     #onlineTambayan .online-panel {
       background: var(--panel, #21183b);
@@ -1351,7 +1364,7 @@
             <div id="onlineReplyComposer" class="online-reply-composer" hidden></div>
             <form class="online-compose" id="onlineMessageForm">
   <label for="onlinePhotoInput" class="online-photo-button" title="Choose a photo from gallery">🖼️</label>
-  <input id="onlinePhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+  <input id="onlinePhotoInput" type="file" accept="image/*" hidden>
   <label for="onlineCameraInput" class="online-photo-button online-camera-button" title="Take a photo">📷</label>
   <input id="onlineCameraInput" type="file" accept="image/*" capture="environment" hidden>
   <input id="onlineMessageInput" maxlength="1000" placeholder="Say something...">
@@ -6648,7 +6661,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       <div class="bt-dm-tools">
         <button type="button" id="btDmToolsToggle" aria-label="Open message tools" aria-expanded="false" aria-controls="btDmToolsMenu">＋ Tools</button>
         <div class="bt-dm-tools-menu" id="btDmToolsMenu" hidden>
-          <label for="btDmPhoto" title="Choose a photo from gallery">🖼️ Photo</label><input id="btDmPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+          <label for="btDmPhoto" title="Choose a photo from gallery">🖼️ Photo</label><input id="btDmPhoto" type="file" accept="image/*" hidden>
           <label for="btDmCamera" title="Take a photo">📷 Camera</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
         </div>
         <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false" title="Emojis">😊</button>
