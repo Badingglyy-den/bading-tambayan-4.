@@ -7150,6 +7150,22 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
   });
 
+  document.addEventListener("bt:send-meme-upload", async event => {
+    const file = event.detail?.file;
+    const target = String(event.detail?.target || "");
+    try {
+      if (!file || !file.type?.startsWith("image/")) throw new Error("Please choose a valid meme image.");
+      if (file.size > 5 * 1024 * 1024) throw new Error("Meme images must be 5 MB or smaller.");
+      if (target === "dm" && dmActiveConversation) await uploadDmMedia(file, "photo");
+      else if (target === "room" && currentRoom) await sendPhoto(file);
+      else throw new Error("Open a DM or Chatroom first.");
+      status("Meme photo sent to the chat.");
+    } catch (error) {
+      console.warn("Meme photo could not be sent:", error);
+      status(error.message || "Meme photo could not be sent.", true);
+    }
+  });
+
   // Make message action buttons distinct and readable in every personal theme.
   const chatActionContrastStyle = document.createElement("style");
   chatActionContrastStyle.textContent = `
