@@ -1336,7 +1336,7 @@
             <div class="online-code" id="onlineRoomCode"></div>
           </div>
           <div class="online-room-actions">
-            <button type="button" id="onlineLeaveRoom">Back to room list</button>
+            <button type="button" data-open-media-album="room" title="Open shared media album">▦ Media</button><button type="button" id="onlineLeaveRoom">Back to room list</button>
             <button type="button" id="onlineLeaveMembership" class="online-danger-button">Leave chatroom</button>
           </div>
         </div>
@@ -3175,6 +3175,163 @@ renderRoomList();
     };
   }
 
+
+  // Shared media album: reads existing chat messages and signs their existing storage paths.
+  let btMediaAlbumItems = [];
+  let btMediaAlbumScope = null;
+  let btMediaAlbumFilter = "all";
+  function ensureMediaAlbumStyles() {
+    if (document.getElementById("btMediaAlbumStyles")) return;
+    const style = document.createElement("style");
+    style.id = "btMediaAlbumStyles";
+    style.textContent = `
+      #btMediaAlbum { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:12px; background:rgba(8,7,17,.82); backdrop-filter:blur(12px); }
+      #btMediaAlbum[hidden] { display:none!important; }
+      #btMediaAlbum .bt-ma-shell { width:min(920px,100%); max-height:min(88vh,900px); display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(210,183,255,.22); border-radius:22px; background:linear-gradient(145deg,#211a32,#111827); color:#fff; box-shadow:0 24px 80px rgba(0,0,0,.48); }
+      #btMediaAlbum .bt-ma-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-bottom:1px solid rgba(255,255,255,.1); }
+      #btMediaAlbum .bt-ma-head strong { display:block; font:600 19px Georgia,serif; }
+      #btMediaAlbum .bt-ma-head small { display:block; margin-top:4px; color:#c5b8d6; font-size:11px; }
+      #btMediaAlbum button { font:inherit; cursor:pointer; }
+      #btMediaAlbum .bt-ma-close { width:38px; height:38px; border:1px solid rgba(255,255,255,.18); border-radius:12px; background:rgba(255,255,255,.08); color:#fff; font-size:23px; }
+      #btMediaAlbum .bt-ma-tabs { display:flex; gap:8px; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,.08); }
+      #btMediaAlbum .bt-ma-tab { padding:8px 13px; border:1px solid rgba(255,255,255,.14); border-radius:99px; background:rgba(255,255,255,.05); color:#e9def7; font-size:12px; font-weight:800; }
+      #btMediaAlbum .bt-ma-tab[aria-pressed="true"] { background:#d9c2ff; border-color:#d9c2ff; color:#281b3a; }
+      #btMediaAlbum .bt-ma-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:10px; padding:14px; overflow:auto; overscroll-behavior:contain; }
+      #btMediaAlbum .bt-ma-card { min-width:0; overflow:hidden; padding:0; border:1px solid rgba(255,255,255,.12); border-radius:13px; background:rgba(255,255,255,.055); color:#fff; text-align:left; }
+      #btMediaAlbum .bt-ma-thumb { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#151521; }
+      #btMediaAlbum .bt-ma-meta { display:block; padding:8px; }
+      #btMediaAlbum .bt-ma-meta b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+      #btMediaAlbum .bt-ma-meta small { display:block; margin-top:4px; color:#bfb3d1; font-size:10px; }
+      #btMediaAlbum .bt-ma-empty { grid-column:1/-1; padding:36px 14px; color:#c7bad9; text-align:center; font-size:13px; line-height:1.6; }
+      #btMediaAlbum .bt-ma-viewer { position:fixed; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.94); }
+      #btMediaAlbum .bt-ma-viewer[hidden] { display:none!important; }
+      #btMediaAlbum .bt-ma-viewer-media { max-width:100%; max-height:72vh; object-fit:contain; }
+      #btMediaAlbum .bt-ma-viewer-actions { position:absolute; left:12px; right:12px; bottom:max(14px,env(safe-area-inset-bottom)); display:flex; justify-content:center; gap:9px; }
+      #btMediaAlbum .bt-ma-viewer-actions button { padding:10px 14px; border:1px solid rgba(255,255,255,.22); border-radius:12px; background:rgba(255,255,255,.12); color:#fff; font-weight:800; }
+      #btMediaAlbum .bt-ma-viewer-actions button:last-child { background:#d9c2ff; color:#281b3a; }
+      @media(max-width:520px) { #btMediaAlbum { padding:0; align-items:stretch; } #btMediaAlbum .bt-ma-shell { max-height:100%; border-radius:0; padding-bottom:env(safe-area-inset-bottom); } #btMediaAlbum .bt-ma-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding:10px; } #btMediaAlbum .bt-ma-meta { padding:6px; } #btMediaAlbum .bt-ma-meta b { font-size:10px; } }
+    `;
+    document.head.appendChild(style);
+  }
+  function closeMediaAlbum() {
+    const modal = document.getElementById("btMediaAlbum");
+    if (modal) modal.hidden = true;
+    btMediaAlbumScope = null;
+  }
+  function renderMediaAlbumGrid() {
+    const modal = document.getElementById("btMediaAlbum");
+    if (!modal) return;
+    const grid = modal.querySelector(".bt-ma-grid");
+    grid.replaceChildren();
+    const items = btMediaAlbumItems.filter(item => btMediaAlbumFilter === "all" || item.kind === btMediaAlbumFilter);
+    if (!items.length) {
+      const empty = document.createElement("div"); empty.className = "bt-ma-empty";
+      empty.textContent = btMediaAlbumFilter === "videos" ? "No videos have been shared in this conversation yet." : "No shared media here yet. Photos and videos sent in this chat will appear here.";
+      grid.appendChild(empty); return;
+    }
+    for (const item of items) {
+      const card = document.createElement("button"); card.type = "button"; card.className = "bt-ma-card";
+      const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
+      media.className = "bt-ma-thumb"; media.src = item.url; media.alt = item.kind === "videos" ? "Shared video" : "Shared photo";
+      if (item.kind === "videos") { media.muted = true; media.playsInline = true; media.preload = "metadata"; }
+      else media.loading = "lazy";
+      const meta = document.createElement("span"); meta.className = "bt-ma-meta";
+      const sender = document.createElement("b"); sender.textContent = item.sender || "Tambay";
+      const date = document.createElement("small"); date.textContent = item.created_at ? new Date(item.created_at).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+      meta.append(sender,date); card.append(media,meta);
+      card.addEventListener("click", () => showMediaAlbumViewer(item));
+      grid.appendChild(card);
+    }
+  }
+  function showMediaAlbumViewer(item) {
+    const modal = document.getElementById("btMediaAlbum"); if (!modal) return;
+    const viewer = modal.querySelector(".bt-ma-viewer"); const stage = viewer.querySelector(".bt-ma-viewer-stage"); stage.replaceChildren();
+    const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
+    media.className = "bt-ma-viewer-media"; media.src = item.url; media.alt = "Shared " + (item.kind === "videos" ? "video" : "photo");
+    if (item.kind === "videos") { media.controls = true; media.autoplay = true; media.playsInline = true; }
+    stage.appendChild(media);
+    viewer.querySelector(".bt-ma-viewer-caption").textContent = (item.sender || "Tambay") + " · " + (item.created_at ? new Date(item.created_at).toLocaleString() : "");
+    viewer.hidden = false;
+    viewer.querySelector("[data-ma-back]").onclick = () => { const v=stage.querySelector("video"); if(v)v.pause(); viewer.hidden=true; modal.hidden=false; };
+    viewer.querySelector("[data-ma-jump]").onclick = async () => {
+      const scope = btMediaAlbumScope;
+      const v=stage.querySelector("video"); if(v)v.pause();
+      viewer.hidden=true; modal.hidden=true;
+      try {
+        if (scope?.kind === "dm") {
+          let target = document.querySelector('#btDmMessages [data-dm-message="' + CSS.escape(String(item.id)) + '"]');
+          if (!target) {
+            const {data,error}=await client.from("dm_messages").select("id,conversation_id,sender_id,content,created_at,reply_to").eq("id",item.id).eq("conversation_id",scope.id).maybeSingle();
+            if(error)throw error; if(data) { await appendDmMessage(data); const box=$("btDmMessages"); const bubbles=[...box.querySelectorAll(".bt-dm-bubble")].sort((a,b)=>(Date.parse(a.dataset.createdAt||"")||0)-(Date.parse(b.dataset.createdAt||"")||0)); bubbles.forEach(el=>box.appendChild(el)); }
+            target=document.querySelector('#btDmMessages [data-dm-message="' + CSS.escape(String(item.id)) + '"]');
+          }
+          if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("bt-dm-quote-target");}
+        } else if (scope?.kind === "room") {
+          let target=document.querySelector('#onlineMessages [data-message-id="' + CSS.escape(String(item.id)) + '"]');
+          if(!target) {
+            const {data,error}=await client.from("messages").select("id,user_id,content,created_at,reply_to").eq("id",item.id).eq("room_id",scope.id).maybeSingle();
+            if(error)throw error; if(data)await appendMessage(data,false,false);
+            target=document.querySelector('#onlineMessages [data-message-id="' + CSS.escape(String(item.id)) + '"]');
+          }
+          if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("bt-dm-quote-target");}
+        }
+      } catch(error) { console.warn("Could not jump to the original media message:",error); }
+    };
+  }
+  async function openMediaAlbum(kind, id, title) {
+    if (!client || !currentUser || !id) return;
+    ensureMediaAlbumStyles();
+    let modal=document.getElementById("btMediaAlbum");
+    if(!modal) {
+      modal=document.createElement("div"); modal.id="btMediaAlbum"; modal.hidden=true;
+      modal.innerHTML='<section class="bt-ma-shell" role="dialog" aria-modal="true" aria-label="Shared media album"><header class="bt-ma-head"><div><strong>Media album</strong><small class="bt-ma-subtitle">Shared in this conversation</small></div><button type="button" class="bt-ma-close" aria-label="Close media album">×</button></header><nav class="bt-ma-tabs" aria-label="Media filters"><button type="button" class="bt-ma-tab" data-ma-filter="all" aria-pressed="true">All</button><button type="button" class="bt-ma-tab" data-ma-filter="photos" aria-pressed="false">Photos</button><button type="button" class="bt-ma-tab" data-ma-filter="videos" aria-pressed="false">Videos</button></nav><div class="bt-ma-grid" aria-live="polite"><div class="bt-ma-empty">Loading shared media…</div></div><div class="bt-ma-viewer" hidden><div class="bt-ma-viewer-stage"></div><div class="bt-ma-viewer-actions"><button type="button" data-ma-back>Back to album</button><button type="button" data-ma-jump>Jump to message</button></div><span class="bt-ma-viewer-caption" style="position:absolute;top:16px;left:16px;right:16px;text-align:center;color:#fff;font-size:12px"></span></div></section>';
+      document.body.appendChild(modal);
+      modal.querySelector(".bt-ma-close").onclick=closeMediaAlbum;
+      modal.addEventListener("click",event=>{if(event.target===modal)closeMediaAlbum();});
+      modal.querySelectorAll("[data-ma-filter]").forEach(button=>button.addEventListener("click",()=>{btMediaAlbumFilter=button.dataset.maFilter;modal.querySelectorAll("[data-ma-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));renderMediaAlbumGrid();}));
+    }
+    btMediaAlbumScope={kind,id:String(id)}; btMediaAlbumFilter="all"; btMediaAlbumItems=[];
+    modal.querySelector(".bt-ma-subtitle").textContent=title+" · Photos and videos shared here";
+    modal.querySelector(".bt-ma-grid").innerHTML='<div class="bt-ma-empty">Loading shared media…</div>';
+    modal.querySelector(".bt-ma-viewer").hidden=true; modal.hidden=false;
+    try {
+      const table=kind==="dm"?"dm_messages":"messages",scopeCol=kind==="dm"?"conversation_id":"room_id",bucket=kind==="dm"?"dm-media":"chat-photos";
+      const rows=[];
+      for(const marker of ["[[PHOTO]]","[[VIDEO]]"]) {
+        let offset=0;
+        while(true) {
+          let query=client.from(table).select(kind==="dm"?"id,conversation_id,sender_id,content,created_at":"id,room_id,user_id,content,created_at").eq(scopeCol,id).like("content",marker+"%").order("created_at",{ascending:false}).range(offset,offset+499);
+          const {data,error}=await query;if(error)throw error;
+          rows.push(...(data||[]));if(!data||data.length<500)break;offset+=500;
+        }
+      }
+      rows.sort((a,b)=>(Date.parse(b.created_at||"")||0)-(Date.parse(a.created_at||"")||0));
+      const paths=rows.map(row=>String(row.content).slice(row.content.indexOf("]]")+2));
+      const {data:signed,error:signedError}=paths.length?await client.storage.from(bucket).createSignedUrls(paths,3600):{data:[],error:null};
+      if(signedError)throw signedError;
+      for(let i=0;i<rows.length;i++) {
+        const row=rows[i],raw=String(row.content||""),path=raw.slice(raw.indexOf("]]")+2),signedUrl=(signed||[]).find(entry=>entry.path===path)?.signedUrl;
+        if(!signedUrl)continue;
+        let sender="You";
+        if(kind==="dm") sender=row.sender_id===currentUser.id?"You":(dmActivePeer?.profile?.display_name||"Them");
+        else {const p=await getMessageProfile(row.user_id);sender=row.user_id===currentUser.id?"You":(p.display_name||"Tambay");}
+        btMediaAlbumItems.push({id:row.id,kind:raw.startsWith("[[VIDEO]]")?"videos":"photos",url:signedUrl,sender,created_at:row.created_at});
+      }
+      if(btMediaAlbumScope?.kind!==kind||btMediaAlbumScope?.id!==String(id))return;
+      renderMediaAlbumGrid();
+    } catch(error) {
+      const grid=modal.querySelector(".bt-ma-grid");grid.replaceChildren();const msg=document.createElement("div");msg.className="bt-ma-empty";msg.textContent=error?.message||"Could not load the shared media album.";grid.appendChild(msg);
+    }
+  }
+  document.addEventListener("click", event => {
+    const button=event.target instanceof Element?event.target.closest("[data-open-media-album]"):null;
+    if(!button)return;
+    event.preventDefault();event.stopPropagation();
+    const kind=button.dataset.openMediaAlbum;
+    if(kind==="dm"&&dmActiveConversation)openMediaAlbum("dm",dmActiveConversation,dmActivePeer?.profile?.display_name||"Private chat");
+    if(kind==="room"&&currentRoom)openMediaAlbum("room",currentRoom.id,currentRoom.name||"Chatroom");
+  }, true);
+
   async function appendMessage(message, notify = false, markRead = true) {
     if (!message) return;
     message = { ...message, room_id: message.room_id || currentRoom?.id };
@@ -3197,7 +3354,7 @@ renderRoomList();
       const notificationName = cachedSender?.display_name || "New message";
       const rawMessagePreview = String(message.content || "");
       const messagePreview = rawMessagePreview.startsWith("[[VOICE]]") ? "🎙️ Voice message" :
-        rawMessagePreview.startsWith("[[PHOTO]]") ? "📷 Photo" : rawMessagePreview.startsWith("[[STICKER]]") ? "✨ Sticker" : rawMessagePreview.slice(0, 180);
+        rawMessagePreview.startsWith("[[PHOTO]]") ? "📷 Photo" : rawMessagePreview.startsWith("[[STICKER]]") ? "✨ Sticker" : rawMessagePreview.startsWith("[[MEME]]") ? "😂 Meme" : rawMessagePreview.slice(0, 180);
       const count = backgroundNotificationCount;
 
       notificationQueue = notificationQueue
@@ -3255,7 +3412,7 @@ renderRoomList();
         quote.className = "online-reply-preview";
         const quotedContent = String(quoted.data.content || "");
         const quotedPreview = quotedContent.startsWith("[[PHOTO]]") ? "📷 Photo" :
-          quotedContent.startsWith("[[VOICE]]") ? "🎙️ Voice message" : quotedContent.startsWith("[[STICKER]]") ? "✨ Sticker" : quotedContent.slice(0, 100);
+          quotedContent.startsWith("[[VOICE]]") ? "🎙️ Voice message" : quotedContent.startsWith("[[STICKER]]") ? "✨ Sticker" : quotedContent.startsWith("[[MEME]]") ? "😂 Meme" : quotedContent.slice(0, 100);
         quote.textContent = (quotedProfile.display_name || "Tambay") + ": " + quotedPreview;
         quote.style.cssText = "display:block;width:100%;text-align:left;margin:6px 0;padding:7px 10px;border-left:3px solid #c69aff;border-radius:8px;background:rgba(160,110,220,.12);color:inherit;font-size:12px;";
         quote.onclick = () => {
@@ -3289,6 +3446,16 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   } else {
     contentEl.textContent = "🎙️ Voice message unavailable";
   }
+} else if (String(message.content || "").startsWith("[[MEME]]")) {
+  const memeId = String(message.content || "").slice(8);
+  const meme = window.BTMemeCatalog?.find(item => item.id === memeId);
+  contentEl.textContent = "";
+  if (meme) {
+    const img = document.createElement("img");
+    img.src = meme.src; img.alt = meme.label + " meme";
+    img.className = "bt-meme-message"; img.loading = "lazy";
+    contentEl.appendChild(img);
+  } else contentEl.textContent = "😂 Meme";
 } else if (String(message.content || "").startsWith("[[STICKER]]")) {
   const stickerId = String(message.content || "").slice(11);
   const sticker = window.BTStickerCatalog?.find(item => item.id === stickerId);
@@ -3299,6 +3466,13 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     img.className = "bt-sticker-message"; img.loading = "lazy";
     contentEl.appendChild(img);
   } else contentEl.textContent = "✨ Sticker";
+} else if (String(message.content || "").startsWith("[[VIDEO]]")) {
+  const path = message.content.slice(9);
+  const { data, error } = await client.storage.from("chat-photos").createSignedUrl(path, 3600);
+  contentEl.textContent = "";
+  if (!error && data?.signedUrl) {
+    const video = document.createElement("video"); video.src = data.signedUrl; video.controls = true; video.playsInline = true; video.preload = "metadata"; video.className = "online-chat-photo"; contentEl.appendChild(video);
+  } else contentEl.textContent = "🎬 Video unavailable";
 } else if (String(message.content || "").startsWith("[[PHOTO]]")) {
   const path = message.content.slice(9);
 
@@ -3637,6 +3811,19 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     notifyRoomMembers(roomId, insertedMessage.id);
   }
 
+  async function sendMemeToRoom(memeId) {
+    if (!client || !currentRoom || !currentUser) throw new Error("Open a chatroom first.");
+    if (!window.BTMemeCatalog?.some(item => item.id === memeId)) throw new Error("Meme not found.");
+    const roomId = currentRoom.id;
+    const { data: insertedMessage, error } = await client.from("messages").insert({
+      room_id: roomId, user_id: currentUser.id, content: "[[MEME]]" + memeId,
+      ...(replyToMessage ? { reply_to: replyToMessage.id } : {})
+    }).select("id").single();
+    if (error) throw error;
+    replyToMessage = null; renderReplyComposer();
+    notifyRoomMembers(roomId, insertedMessage.id);
+  }
+
   async function sendMessage(content) {
     if (!client || !currentRoom) return;
     const text = String(content || "").trim().slice(0, 1000);
@@ -3657,7 +3844,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     if (!replyToMessage) { banner.hidden = true; banner.textContent = ""; return; }
     const replyContent = String(replyToMessage.content);
     const preview = replyContent.startsWith("[[PHOTO]]") ? "📷 Photo" :
-      replyContent.startsWith("[[VOICE]]") ? "🎙️ Voice message" : replyContent.slice(0, 100);
+      replyContent.startsWith("[[VOICE]]") ? "🎙️ Voice message" : replyContent.startsWith("[[MEME]]") ? "😂 Meme" : replyContent.startsWith("[[STICKER]]") ? "✨ Sticker" : replyContent.slice(0, 100);
     banner.hidden = false; banner.textContent = "Replying to " + replyToMessage.senderName + ": " + preview + "  ×";
     banner.onclick = () => { replyToMessage = null; renderReplyComposer(); };
   }
@@ -4128,6 +4315,7 @@ $("gateSignup").onclick = () => {
 
   $("onlineCreateRoom").onclick = createRoom;
   $("onlineJoinRoom").onclick = joinRoom;
+
   $("onlineLeaveRoom").onclick = () => leaveRoom();
   // This button removes membership; the adjacent button only returns to the room list.
   $("onlineLeaveMembership").onclick = leaveChatroom;
@@ -5268,6 +5456,48 @@ $("onlinePhotoInput").addEventListener("change", async event => {
 
 
 
+  // Give the normal (non-maximized) room conversation more usable space.
+  const roomConversationSizingStyle = document.createElement("style");
+  roomConversationSizingStyle.textContent = `
+    #onlineTambayan .online-room {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    #onlineTambayan .online-columns {
+      grid-template-columns: minmax(0,1fr) minmax(210px,220px) !important;
+      gap: 14px !important;
+    }
+    #onlineTambayan .online-columns > .online-box:first-child {
+      min-width: 0 !important;
+      padding: 18px !important;
+    }
+    #onlineTambayan .online-messages {
+      height: clamp(420px,62vh,700px) !important;
+      min-height: 420px !important;
+      max-height: 700px !important;
+    }
+    @media(max-width:760px) {
+      #onlineTambayan .online-columns {
+        grid-template-columns: minmax(0,1fr) !important;
+      }
+      #onlineTambayan .online-columns > .online-box:first-child {
+        padding: 14px !important;
+      }
+      #onlineTambayan .online-messages {
+        height: min(68vh,620px) !important;
+        min-height: 400px !important;
+        max-height: 620px !important;
+      }
+    }
+    @media(max-height:650px) and (max-width:760px) {
+      #onlineTambayan .online-messages {
+        height: 62vh !important;
+        min-height: 320px !important;
+      }
+    }
+  `;
+  document.head.appendChild(roomConversationSizingStyle);
+
   // PERSONAL CHAT THEME: keep message text and reply controls readable on every palette.
   const chatThemeContrastStyle = document.createElement("style");
   chatThemeContrastStyle.textContent = `
@@ -5309,6 +5539,318 @@ $("onlinePhotoInput").addEventListener("change", async event => {
 
 
 
+
+  // MAXIMIZED CONVERSATION LAYOUTS — reversible, viewport-aware, and local to the open chat.
+  const conversationMaximizeStyle = document.createElement("style");
+  conversationMaximizeStyle.textContent = `
+    #btDmWindow.bt-dm-maximized {
+      top: max(0px, env(safe-area-inset-top)) !important;
+      right: max(0px, env(safe-area-inset-right)) !important;
+      bottom: max(0px, env(safe-area-inset-bottom)) !important;
+      left: max(0px, env(safe-area-inset-left)) !important;
+      width: auto !important; height: auto !important;
+      max-width: none !important; max-height: none !important;
+      border-radius: 0 !important; z-index: 2147483647 !important;
+      transform: none !important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmMessages {
+      min-height: 0 !important; flex: 1 1 auto !important;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    }
+    #btDmWindow.bt-dm-maximized #btDmForm { flex: 0 0 auto; }
+    #btDmWindow .bt-dm-head-actions { display:flex; align-items:center; gap:5px; }
+    #btDmWindow .bt-dm-head-actions button { min-width:34px; min-height:34px; }
+    #onlineRoom.bt-room-maximized {
+      position: fixed !important; inset: 0 !important; z-index: 2147483000 !important;
+      width: 100vw !important; height: 100vh !important; height: 100dvh !important;
+      max-height: 100dvh !important; margin: 0 !important;
+      padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+      box-sizing: border-box !important; border-radius: 0 !important;
+      overflow: auto !important; overscroll-behavior: contain; background: #171122 !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns {
+      grid-template-columns: minmax(0,1fr) minmax(190px,260px) !important;
+      align-items: stretch !important; min-height: 0;
+    }
+    #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+      display:flex; flex-direction:column; min-height:min(72dvh,760px);
+    }
+    #onlineRoom.bt-room-maximized #onlineMessages {
+      flex:1 1 auto; min-height:260px; height:auto !important; max-height:none !important;
+      overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+    }
+    #onlineRoom.bt-room-maximized .online-room-top {
+      position:sticky; top:0; z-index:3; background:linear-gradient(145deg,#211735,#171122);
+    }
+    @media(max-width:760px) {
+      #onlineRoom.bt-room-maximized { overflow-y:auto !important; }
+      #onlineRoom.bt-room-maximized .online-columns { grid-template-columns:minmax(0,1fr) !important; }
+      #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child { min-height:72dvh; }
+      #onlineRoom.bt-room-maximized #onlineMessages { min-height:48dvh; }
+      #onlineRoom.bt-room-maximized .online-columns > .online-box:last-child { max-height:30dvh; overflow:auto; }
+      #onlineRoom.bt-room-maximized .online-room-top { flex-wrap:wrap; }
+      #onlineRoom.bt-room-maximized .online-room-actions { display:flex; flex-wrap:wrap; width:100%; }
+      #onlineRoom.bt-room-maximized .online-room-actions button { flex:1 1 auto; min-width:0; }
+    }
+  `;
+  document.head.appendChild(conversationMaximizeStyle);
+
+  // Hard viewport override: avoid inherited widget sizing, entrance transforms,
+  // and mobile browser viewport quirks from keeping either chat inside a card.
+  const trueFullscreenStyle = document.createElement("style");
+  trueFullscreenStyle.textContent = `
+    #btDmWindow.bt-dm-maximized {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      min-width: 0 !important; min-height: 0 !important;
+      max-width: none !important; max-height: none !important;
+      margin: 0 !important; padding: 0 !important;
+      border: 0 !important; border-radius: 0 !important;
+      box-sizing: border-box !important;
+      transform: none !important; animation: none !important;
+      overflow: hidden !important;
+      display: flex !important; flex-direction: column !important;
+    }
+    #btDmWindow.bt-dm-maximized .bt-dm-head {
+      flex: 0 0 auto !important;
+      padding-top: max(12px, env(safe-area-inset-top)) !important;
+      padding-left: max(12px, env(safe-area-inset-left)) !important;
+      padding-right: max(12px, env(safe-area-inset-right)) !important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmMessages {
+      flex: 1 1 0 !important; height: auto !important;
+      min-height: 0 !important; max-height: none !important;
+      overflow-y: auto !important;
+      padding-bottom: 12px !important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmForm {
+      flex: 0 0 auto !important;
+      padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    }
+    #onlineRoom.bt-room-maximized {
+      position: fixed !important; inset: 0 !important;
+      width: 100vw !important; height: 100vh !important; height: 100dvh !important;
+      min-width: 0 !important; min-height: 0 !important;
+      max-width: none !important; max-height: none !important;
+      margin: 0 !important; padding: 0 !important;
+      border: 0 !important; border-radius: 0 !important;
+      box-sizing: border-box !important;
+      transform: none !important; filter: none !important;
+      overflow: auto !important; z-index: 2147483647 !important;
+    }
+    #onlineRoom.bt-room-maximized .online-room-top {
+      padding-top: max(12px, env(safe-area-inset-top)) !important;
+      padding-left: max(12px, env(safe-area-inset-left)) !important;
+      padding-right: max(12px, env(safe-area-inset-right)) !important;
+    }
+    @media(max-width:760px) {
+      #onlineRoom.bt-room-maximized { overflow-y: auto !important; }
+      #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+        min-height: calc(100dvh - 130px) !important;
+      }
+      #onlineRoom.bt-room-maximized #onlineMessages { min-height: 45dvh !important; }
+    }
+  `;
+  document.head.appendChild(trueFullscreenStyle);
+
+  // Messenger-style keyboard fitting for maximized DM and room views.
+  // VisualViewport reports the actually visible area after the mobile keyboard opens.
+  const keyboardFitStyle = document.createElement("style");
+  keyboardFitStyle.textContent = `
+    html.bt-chat-keyboard-open #btDmWindow.bt-dm-maximized {
+      top: var(--bt-chat-vv-top, 0px) !important;
+      height: var(--bt-chat-vv-height, 100dvh) !important;
+      bottom: auto !important;
+      max-height: var(--bt-chat-vv-height, 100dvh) !important;
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized {
+      top: var(--bt-chat-vv-top, 0px) !important;
+      height: var(--bt-chat-vv-height, 100dvh) !important;
+      max-height: var(--bt-chat-vv-height, 100dvh) !important;
+      bottom: auto !important;
+      overflow: hidden !important;
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized .online-columns {
+      height: calc(var(--bt-chat-vv-height, 100dvh) - 100px) !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+      min-height: 0 !important; height: 100% !important;
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized #onlineMessages {
+      flex: 1 1 0 !important; min-height: 0 !important;
+      height: auto !important; max-height: none !important;
+      overflow-y: auto !important;
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized .online-compose {
+      flex: 0 0 auto !important;
+      padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    }
+  `;
+  document.head.appendChild(keyboardFitStyle);
+
+
+  // Full-screen baseline applies even while the keyboard is closed.
+  // The keyboard class only substitutes the visible viewport height when needed.
+  const fullscreenChatLayoutStyle = document.createElement("style");
+  fullscreenChatLayoutStyle.textContent = `
+    #btDmWindow.bt-dm-maximized {
+      position: fixed !important; inset: 0 !important;
+      width: 100vw !important; height: 100dvh !important;
+      max-width: none !important; max-height: none !important;
+      margin: 0 !important; padding: 0 !important;
+      border: 0 !important; border-radius: 0 !important;
+      display: flex !important; flex-direction: column !important;
+      overflow: hidden !important; box-sizing: border-box !important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmMessages {
+      flex: 1 1 0 !important; min-height: 0 !important;
+      height: auto !important; max-height: none !important;
+      overflow-y: auto !important; overscroll-behavior: contain !important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmForm {
+      flex: 0 0 auto !important;
+      padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    }
+    #onlineRoom.bt-room-maximized {
+      position: fixed !important; inset: 0 !important;
+      width: 100vw !important; height: 100dvh !important;
+      max-width: none !important; max-height: none !important;
+      min-width: 0 !important; min-height: 0 !important;
+      margin: 0 !important; padding: 0 !important;
+      border: 0 !important; border-radius: 0 !important;
+      display: flex !important; flex-direction: column !important;
+      overflow: hidden !important; box-sizing: border-box !important;
+    }
+    #onlineRoom.bt-room-maximized .online-room-top {
+      position: relative !important; flex: 0 0 auto !important;
+      margin: 0 !important;
+      padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left)) !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns {
+      display: grid !important;
+      grid-template-columns: minmax(0,1fr) !important;
+      grid-template-rows: minmax(0,1fr) !important;
+      flex: 1 1 0 !important; height: 0 !important;
+      min-height: 0 !important; margin: 0 !important;
+      overflow: hidden !important; align-items: stretch !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns > .online-box:last-child {
+      display: none !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+      grid-column: 1 !important; grid-row: 1 !important;
+      width: 100% !important; min-width: 0 !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+      display: flex !important; flex-direction: column !important;
+      min-height: 0 !important; height: 100% !important;
+      overflow: hidden !important; box-sizing: border-box !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessages {
+      flex: 1 1 0 !important; min-height: 0 !important;
+      height: auto !important; max-height: none !important;
+      overflow-y: auto !important; overscroll-behavior: contain !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    #onlineRoom.bt-room-maximized .online-compose {
+      flex: 0 0 auto !important;
+      padding-bottom: max(8px,env(safe-area-inset-bottom)) !important;
+    }
+    @media(max-width:760px) {
+      #onlineRoom.bt-room-maximized .online-columns {
+        grid-template-columns: minmax(0,1fr) !important;
+        grid-template-rows: minmax(0,1fr) !important;
+      }
+      #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+        min-height: 0 !important; height: 100% !important;
+      }
+      #onlineRoom.bt-room-maximized #onlineMessages { min-height: 0 !important; }
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized .online-columns {
+      height: auto !important; flex: 1 1 0 !important;
+      min-height: 0 !important;
+    }
+  `;
+  document.head.appendChild(fullscreenChatLayoutStyle);
+
+  const chatVisualViewport = window.visualViewport;
+  let chatViewportFrame = 0;
+  function updateChatKeyboardViewport() {
+    if (chatViewportFrame) cancelAnimationFrame(chatViewportFrame);
+    chatViewportFrame = requestAnimationFrame(() => {
+      chatViewportFrame = 0;
+      const vv = window.visualViewport;
+      const height = Math.max(180, Math.round(vv?.height || window.innerHeight));
+      const top = Math.max(0, Math.round(vv?.offsetTop || 0));
+      document.documentElement.style.setProperty("--bt-chat-vv-height", height + "px");
+      document.documentElement.style.setProperty("--bt-chat-vv-top", top + "px");
+      const active = document.activeElement;
+      const isChatInput = active?.id === "btDmInput" || active?.id === "onlineMessageInput";
+      const keyboardOpen = !!isChatInput && height < window.innerHeight - 100;
+      document.documentElement.classList.toggle("bt-chat-keyboard-open", keyboardOpen);
+
+      // Set the maximized chat roots to the measured viewport itself.
+      // This avoids relying on percentage/dvh sizing inherited from app cards
+      // or mobile browser viewport calculations that can leave a blank strip.
+      const viewportHeight = Math.max(180, Math.round(keyboardOpen ? height : (window.innerHeight || height)));
+      const viewportTop = keyboardOpen ? top : 0;
+      const applyViewport = (element, enabled) => {
+        if (!element) return;
+        if (enabled) {
+          element.style.setProperty("position", "fixed", "important");
+          element.style.setProperty("top", viewportTop + "px", "important");
+          element.style.setProperty("right", "0px", "important");
+          element.style.setProperty("bottom", "auto", "important");
+          element.style.setProperty("left", "0px", "important");
+          element.style.setProperty("width", "100vw", "important");
+          element.style.setProperty("height", viewportHeight + "px", "important");
+          element.style.setProperty("min-height", "0px", "important");
+          element.style.setProperty("max-height", "none", "important");
+          element.style.setProperty("margin", "0px", "important");
+          element.style.setProperty("transform", "none", "important");
+          element.style.setProperty("box-sizing", "border-box", "important");
+        } else {
+          ["position","top","right","bottom","left","width","height","min-height","max-height","margin","transform","box-sizing"]
+            .forEach(property => element.style.removeProperty(property));
+        }
+      };
+      const dmWindow = document.getElementById("btDmWindow");
+      const dmMaximized = !!dmWindow?.classList.contains("bt-dm-maximized");
+      applyViewport(dmWindow, dmMaximized);
+
+      if (keyboardOpen) {
+        const messages = active.id === "btDmInput"
+          ? document.getElementById("btDmMessages")
+          : document.getElementById("onlineMessages");
+        if (messages) messages.scrollTop = messages.scrollHeight;
+      }
+    });
+  }
+  if (chatVisualViewport) {
+    chatVisualViewport.addEventListener("resize", updateChatKeyboardViewport, { passive: true });
+    chatVisualViewport.addEventListener("scroll", updateChatKeyboardViewport, { passive: true });
+  }
+  window.addEventListener("resize", updateChatKeyboardViewport, { passive: true });
+  document.addEventListener("focusin", event => {
+    if (event.target?.id === "btDmInput" || event.target?.id === "onlineMessageInput") {
+      updateChatKeyboardViewport();
+    }
+  });
+  document.addEventListener("focusout", event => {
+    if (event.target?.id === "btDmInput" || event.target?.id === "onlineMessageInput") {
+      setTimeout(updateChatKeyboardViewport, 280);
+    }
+  });
+  updateChatKeyboardViewport();
+
+
+
   // WEBSITE-WIDE PRIVATE MESSAGING / FLOATING CHAT HEADS
   const dmStyle = document.createElement("style");
   dmStyle.textContent = `
@@ -5343,8 +5885,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     .bt-dm-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:50%;background:#59436d;font-size:20px}
     .bt-dm-contact strong,.bt-dm-contact small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .bt-dm-contact small{color:#c6b5d7;font-size:12px;margin-top:3px}
-    #btDmWindow{position:fixed;right:88px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:100502;pointer-events:auto;width:min(350px,calc(100vw - 28px));height:min(470px,65vh);border:1px solid #b99ae2;border-radius:18px;background:#21182f;color:#f7efff;box-shadow:0 16px 55px #08040dbb;overflow:hidden;display:flex;flex-direction:column}
-    #btDmMessages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+    #btDmWindow{position:fixed;right:88px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:100502;pointer-events:auto;width:min(350px,calc(100vw - 28px));height:min(470px,65vh);border:1px solid #b99ae2;border-radius:18px;background:#21182f;color:#f7efff;box-shadow:0 16px 55px #08040dbb;overflow:visible;display:flex;flex-direction:column}
+    #btDmMessages{flex:1;overflow-y:auto;overflow-x:visible;padding:12px;display:flex;flex-direction:column;gap:8px}
     .bt-dm-bubble{max-width:85%;align-self:flex-start;padding:9px 11px;border-radius:13px 13px 13px 4px;background:#40334f;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}
     .bt-dm-bubble.mine{align-self:flex-end;background:#9c79c9;color:#1d1428;border-radius:13px 13px 4px 13px}
     .bt-dm-time{display:block;margin-top:4px;font-size:10px;opacity:.7;text-align:right}
@@ -5372,7 +5914,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     .bt-dm-quote span{font-size:12px;opacity:.95;overflow-wrap:anywhere}
     .bt-dm-quote-target{outline:2px solid #c69aff;outline-offset:2px}
     .bt-dm-photo{display:block;max-width:100%;max-height:220px;border-radius:9px;object-fit:contain}
-    .bt-dm-audio{display:block;max-width:230px;width:100%}
+    .bt-dm-audio-engine{display:none!important}
+    .bt-dm-voice-card{display:flex;align-items:center;gap:9px;width:min(100%,300px);max-width:100%;min-height:54px;box-sizing:border-box;padding:8px 10px;border:1px solid #9878bd;border-radius:13px;background:linear-gradient(135deg,#4a3560,#302342);color:#fff;cursor:pointer;touch-action:manipulation}
+    .bt-dm-voice-play{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:#c49aff;color:#241532;font-size:16px;font-weight:900;display:grid;place-items:center}
+    .bt-dm-voice-play:disabled{opacity:.45}
+    .bt-dm-voice-info{flex:1;min-width:0;font-size:12px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+    .bt-dm-voice-download{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 8px;border-radius:9px;background:#ffffff1c;color:#fff;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap}
+    .bt-dm-voice-download:focus-visible,.bt-dm-voice-play:focus-visible{outline:2px solid #fff;outline-offset:2px}
     #btDmForm{display:flex;gap:7px;padding:10px;border-top:1px solid #5a476b}
     #btDmInput{flex:1;min-width:0;border:1px solid #705a83;border-radius:12px;padding:10px;background:#171020;color:white;font:inherit;font-size:16px}
     #btDmForm button{border:0;border-radius:11px;background:#bd8cff;color:#211331;font-weight:800;padding:0 14px}
@@ -5851,7 +6399,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     win.id = "btDmWindow";
     win.hidden = true;
     win.innerHTML = `
-      <div class="bt-dm-head"><span id="btDmTitle">Private chat</span><span class="bt-dm-head-actions"><button type="button" id="btDmThemeToggle" aria-label="Change this conversation theme" title="Change chat theme">🎨</button> <button type="button" id="btDmMinimize" aria-label="Minimize">−</button> <button type="button" id="btDmClose" aria-label="Close chat">×</button></span></div>
+      <div class="bt-dm-head"><span id="btDmTitle">Private chat</span><span class="bt-dm-head-actions"><button type="button" data-open-media-album="dm" aria-label="Open shared media album" title="Shared media">▦</button> <button type="button" id="btDmMaximize" aria-label="Maximize chat" title="Maximize">⛶</button> <button type="button" id="btDmThemeToggle" aria-label="Change this conversation theme" title="Change chat theme">🎨</button> <button type="button" id="btDmMinimize" aria-label="Minimize">−</button> <button type="button" id="btDmClose" aria-label="Close chat">×</button></span></div>
       <div id="btDmThemePanel" class="bt-dm-theme-panel" hidden><div class="bt-dm-theme-panel-title"><strong>Conversation theme</strong><span>Only you see this change</span></div><div id="btDmThemeOptions" class="bt-dm-theme-options"></div></div>
       <div id="btDmMessages" aria-live="polite"></div>
       <div id="btDmTyping" class="bt-dm-typing" role="status" aria-live="polite" hidden></div>
@@ -5934,6 +6482,23 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     };
     // Use direct handlers, matching the working theme control. Explicitly
     // reset mobile hit-testing so global site button styles cannot disable them.
+
+    const dmMaximizeButton = $("btDmMaximize");
+    if (dmMaximizeButton) {
+      dmMaximizeButton.type = "button";
+      dmMaximizeButton.style.cssText += ";position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;min-width:36px;min-height:36px;cursor:pointer";
+      dmMaximizeButton.onclick = event => {
+        event.preventDefault(); event.stopPropagation();
+        const maximized = win.classList.toggle("bt-dm-maximized");
+        updateChatKeyboardViewport();
+        document.documentElement.classList.toggle("bt-chat-fullscreen-open", maximized);
+        document.body.style.setProperty("overflow", maximized ? "hidden" : "");
+        dmMaximizeButton.textContent = maximized ? "❐" : "⛶";
+        dmMaximizeButton.title = maximized ? "Restore chat size" : "Maximize chat";
+        dmMaximizeButton.setAttribute("aria-label", maximized ? "Restore chat size" : "Maximize chat");
+        dmMaximizeButton.setAttribute("aria-pressed", maximized ? "true" : "false");
+      };
+    }
     const dmMinimizeButton = $("btDmMinimize");
     const dmCloseButton = $("btDmClose");
     [dmMinimizeButton, dmCloseButton].forEach(button => {
@@ -5951,6 +6516,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       event.stopPropagation();
       // Hide first so storage/render errors can never leave the window stuck open.
       win.hidden = true;
+      win.classList.remove("bt-dm-maximized");
+      document.documentElement.classList.remove("bt-chat-fullscreen-open");
+      document.body.style.removeProperty("overflow");
       stopDmSeenPolling();
       leaveDmTypingChannel();
       const closingConversation = dmActiveConversation;
@@ -6460,6 +7028,11 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       throw new Error("Private chat UI diagnostic — missing: " + (missing.join(", ") || "none") + (duplicates.length ? "; duplicate IDs: " + duplicates.join(", ") : "") + ". Please send me this exact message.");
     }
     const openVersion=++dmOpenVersion;
+    win.classList.remove("bt-dm-maximized");
+    document.documentElement.classList.remove("bt-chat-fullscreen-open");
+    document.body.style.removeProperty("overflow");
+    const maximizeControl = $("btDmMaximize");
+    if (maximizeControl) { maximizeControl.textContent = "⛶"; maximizeControl.title = "Maximize chat"; maximizeControl.setAttribute("aria-pressed","false"); }
     // Reveal the chat immediately; resolve missing peer details and history after it is visible.
     panel.hidden=true;
     win.hidden=false;
@@ -6545,6 +7118,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     if(raw.startsWith("[[PHOTO]]")) return "📷 Photo";
     if(raw.startsWith("[[VOICE]]")) return "🎙️ Voice message";
     if(raw.startsWith("[[STICKER]]")) return "✨ Sticker";
+    if(raw.startsWith("[[MEME]]")) return "😂 Meme";
     return raw.trim().replace(/\\s+/g," ").slice(0,110) || "Message";
   }
 
@@ -6589,14 +7163,25 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const item=document.createElement("div");
     const mine=message.sender_id===currentUser.id;
     item.className="bt-dm-bubble bt-message-enter"+(mine?" mine":"");
-    item.dataset.dmMessage=String(message.id);
+    item.dataset.dmMessage=String(message.id); item.dataset.createdAt=message.created_at||"";
     const raw=String(message.content||"");
-    if(raw.startsWith("[[STICKER]]")) {
+    if(raw.startsWith("[[MEME]]")) {
+      const meme = window.BTMemeCatalog?.find(item => item.id === raw.slice(8));
+      if (meme) {
+        const img=document.createElement("img"); img.src=meme.src; img.alt=meme.label+" meme";
+        img.className="bt-meme-message"; img.loading="lazy"; item.appendChild(img);
+      } else { const body=document.createElement("span"); body.textContent="😂 Meme"; item.appendChild(body); }
+    } else if(raw.startsWith("[[STICKER]]")) {
       const sticker = window.BTStickerCatalog?.find(item => item.id === raw.slice(11));
       if (sticker) {
         const img=document.createElement("img"); img.src=sticker.src; img.alt=sticker.label+" sticker";
         img.className="bt-sticker-message"; img.loading="lazy"; item.appendChild(img);
       } else { const body=document.createElement("span"); body.textContent="✨ Sticker"; item.appendChild(body); }
+    } else if(raw.startsWith("[[VIDEO]]")) {
+      const path=raw.slice(9);
+      const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
+      if(!error && data?.signedUrl) { const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.playsInline=true; video.preload="metadata"; video.className="bt-dm-photo"; item.appendChild(video); }
+      else { const failed=document.createElement("span"); failed.textContent="🎬 Video unavailable"; item.appendChild(failed); }
     } else if(raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) {
       const path=raw.slice(raw.indexOf("]]")+2);
       const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
@@ -6604,7 +7189,19 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         if(raw.startsWith("[[PHOTO]]")) {
           const img=document.createElement("img"); img.src=data.signedUrl; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(data.signedUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(data.signedUrl);}}; item.appendChild(img);
         } else {
-          const audio=document.createElement("audio"); audio.controls=true; audio.src=data.signedUrl; audio.className="bt-dm-audio"; item.appendChild(audio);
+          const voice=document.createElement("div"); voice.className="bt-dm-voice-card";
+          const audio=document.createElement("audio"); audio.preload="metadata"; audio.src=data.signedUrl; audio.className="bt-dm-audio-engine";
+          const play=document.createElement("button"); play.type="button"; play.className="bt-dm-voice-play"; play.textContent="▶";
+          play.setAttribute("aria-label","Play voice message");
+          const info=document.createElement("span"); info.className="bt-dm-voice-info"; info.textContent="Voice message · Tap to play";
+          const download=document.createElement("a"); download.className="bt-dm-voice-download"; download.href=data.signedUrl; download.download="voice-message"; download.textContent="↓ Download"; download.setAttribute("aria-label","Download voice message");
+          play.onclick=async()=>{ if(audio.paused){ try{await audio.play();}catch(error){info.textContent="Unable to play audio in this browser";} } else audio.pause(); };
+          voice.onclick=event=>{ if(event.target.closest("a,button")) return; play.click(); };
+          audio.onplay=()=>{play.textContent="Ⅱ";play.setAttribute("aria-label","Pause voice message");info.textContent="Playing voice message…";};
+          audio.onpause=()=>{play.textContent="▶";play.setAttribute("aria-label","Play voice message");if(!audio.ended)info.textContent="Voice message · Tap to play";};
+          audio.onended=()=>{play.textContent="▶";play.setAttribute("aria-label","Play voice message");info.textContent="Voice message · Tap to replay";};
+          audio.onerror=()=>{info.textContent="Voice message unavailable";play.disabled=true;};
+          voice.append(audio,play,info,download); item.appendChild(voice);
         }
       } else { const failed=document.createElement("span"); failed.textContent=raw.startsWith("[[PHOTO]]")?"📷 Photo unavailable":"🎙️ Voice message unavailable"; item.appendChild(failed); }
     } else {
@@ -6767,6 +7364,18 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     requestDmPushForMessage(data.id); loadDmConversations();
   }
 
+  async function sendMemeToDm(memeId) {
+    if (!client || !currentUser || !dmActiveConversation) throw new Error("Open a private conversation first.");
+    if (!window.BTMemeCatalog?.some(item => item.id === memeId)) throw new Error("Meme not found.");
+    const { data, error } = await client.from("dm_messages").insert({
+      conversation_id: dmActiveConversation, sender_id: currentUser.id,
+      content: "[[MEME]]" + memeId, reply_to: dmReplyTo
+    }).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
+    if (error) throw error;
+    clearDmReplyComposer(); await appendDmMessage(data);
+    requestDmPushForMessage(data.id); loadDmConversations();
+  }
+
   async function sendDirectMessage(event) {
     event.preventDefault();
     const input=$("btDmInput"), content=input.value.trim();
@@ -6802,7 +7411,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   function minimizeDmWindow() {
     // The visual action must happen before persistence or rendering work.
     const win = $("btDmWindow");
-    if (win) win.hidden = true;
+    if (win) { win.hidden = true; win.classList.remove("bt-dm-maximized"); }
+    document.documentElement.classList.remove("bt-chat-fullscreen-open");
+    document.body.style.removeProperty("overflow");
     stopDmSeenPolling();
     leaveDmTypingChannel();
     const conversationId = dmActiveConversation;
@@ -7092,6 +7703,35 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     } catch (error) {
       console.warn("Sticker could not be sent:", error);
       status(error.message || "Hindi naipadala ang sticker.", true);
+    }
+  });
+
+  document.addEventListener("bt:send-meme", async event => {
+    const memeId = String(event.detail?.id || "");
+    const target = String(event.detail?.target || "");
+    try {
+      if (target === "dm" && dmActiveConversation) await sendMemeToDm(memeId);
+      else if (target === "room" && currentRoom) await sendMemeToRoom(memeId);
+      else status("Magbukas muna ng DM o Chatroom para makapagpadala ng meme.", true);
+    } catch (error) {
+      console.warn("Meme could not be sent:", error);
+      status(error.message || "Hindi naipadala ang meme.", true);
+    }
+  });
+
+  document.addEventListener("bt:send-meme-upload", async event => {
+    const file = event.detail?.file;
+    const target = String(event.detail?.target || "");
+    try {
+      if (!file || !file.type?.startsWith("image/")) throw new Error("Please choose a valid meme image.");
+      if (file.size > 5 * 1024 * 1024) throw new Error("Meme images must be 5 MB or smaller.");
+      if (target === "dm" && dmActiveConversation) await uploadDmMedia(file, "photo");
+      else if (target === "room" && currentRoom) await sendPhoto(file);
+      else throw new Error("Open a DM or Chatroom first.");
+      status("Meme photo sent to the chat.");
+    } catch (error) {
+      console.warn("Meme photo could not be sent:", error);
+      status(error.message || "Meme photo could not be sent.", true);
     }
   });
 
