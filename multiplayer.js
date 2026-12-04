@@ -1336,7 +1336,7 @@
             <div class="online-code" id="onlineRoomCode"></div>
           </div>
           <div class="online-room-actions">
-            <button type="button" id="onlineRoomMaximize" aria-label="Maximize chatroom" title="Maximize chatroom">⛶ Maximize</button><button type="button" data-open-media-album="room" title="Open shared media album">▦ Media</button><button type="button" id="onlineLeaveRoom">Back to room list</button>
+            <button type="button" data-open-media-album="room" title="Open shared media album">▦ Media</button><button type="button" id="onlineLeaveRoom">Back to room list</button>
             <button type="button" id="onlineLeaveMembership" class="online-danger-button">Leave chatroom</button>
           </div>
         </div>
@@ -2507,8 +2507,6 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
   }
 
   async function enterRoom(roomId, code, roomName, connectedNotice = "") {
-    $("onlineRoom")?.classList.remove("bt-room-maximized");
-
     await leaveRoom(false);
     currentRoom = { id: roomId, code, name: roomName };
 saveActiveRoom(currentRoom);
@@ -3861,10 +3859,6 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     } catch (error) { if (button) button.disabled = false; status(error.message || "Photo could not be deleted.", true); }
   }
   async function leaveRoom(updateStatus = true) {
-    $("onlineRoom")?.classList.remove("bt-room-maximized");
-    restoreRoomFullscreenContainer();
-    const roomMaximizeControl = $("onlineRoomMaximize");
-    if (roomMaximizeControl) { roomMaximizeControl.textContent = "⛶ Maximize"; roomMaximizeControl.setAttribute("aria-pressed","false"); }
     clearTimeout(typingTimer);
     typingTimer = null;
     if (isTyping) {
@@ -4322,76 +4316,6 @@ $("gateSignup").onclick = () => {
   $("onlineCreateRoom").onclick = createRoom;
   $("onlineJoinRoom").onclick = joinRoom;
 
-  let btRoomFullscreenPlaceholder = null;
-  let btRoomFullscreenRoom = null;
-  let btRoomPortalStyle = null;
-  function syncRoomPortalStyles(enabled) {
-    if (enabled) {
-      if (btRoomPortalStyle) return;
-      const scopedRules = [...document.querySelectorAll("style")]
-        .map(node => node.textContent || "")
-        .filter(css => css.includes("#onlineTambayan"))
-        .map(css => css.replaceAll("#onlineTambayan", "#onlineRoom.bt-room-maximized"));
-      if (scopedRules.length) {
-        btRoomPortalStyle = document.createElement("style");
-        btRoomPortalStyle.id = "btRoomPortalScopedStyles";
-        btRoomPortalStyle.textContent = scopedRules.join("\\n");
-        document.head.appendChild(btRoomPortalStyle);
-      }
-    } else {
-      btRoomPortalStyle?.remove();
-      btRoomPortalStyle = null;
-    }
-  }
-  function restoreRoomFullscreenContainer() {
-    const room = btRoomFullscreenRoom;
-    if (room && btRoomFullscreenPlaceholder?.parentNode) {
-      btRoomFullscreenPlaceholder.parentNode.insertBefore(room, btRoomFullscreenPlaceholder);
-      btRoomFullscreenPlaceholder.remove();
-    }
-    btRoomFullscreenPlaceholder = null;
-    btRoomFullscreenRoom = null;
-    document.documentElement.classList.remove("bt-chat-fullscreen-open");
-    document.body.style.removeProperty("overflow");
-  }
-  function setRoomFullscreen(enabled) {
-    const room = $("onlineRoom");
-    if (!room) return false;
-    if (enabled) {
-      if (!btRoomFullscreenPlaceholder) {
-        btRoomFullscreenPlaceholder = document.createComment("online-tambayan-room-position");
-        room.parentNode?.insertBefore(btRoomFullscreenPlaceholder, room);
-        btRoomFullscreenRoom = room;
-        // Portal only the active conversation, not the Online Tambayan page.
-        document.body.appendChild(room);
-      }
-      room.classList.add("bt-room-maximized");
-      syncRoomPortalStyles(true);
-      room.style.setProperty("display", "flex", "important");
-      updateChatKeyboardViewport();
-      document.documentElement.classList.add("bt-chat-fullscreen-open");
-      document.body.style.setProperty("overflow", "hidden");
-    } else {
-      syncRoomPortalStyles(false);
-      room.classList.remove("bt-room-maximized");
-      room.style.removeProperty("display");
-      updateChatKeyboardViewport();
-      restoreRoomFullscreenContainer();
-    }
-    return true;
-  }
-  $("onlineRoomMaximize").onclick = event => {
-    event.preventDefault();
-    const room = $("onlineRoom");
-    if (!room) return;
-    const maximized = !room.classList.contains("bt-room-maximized");
-    if (!setRoomFullscreen(maximized)) return;
-    const button = $("onlineRoomMaximize");
-    button.textContent = maximized ? "❐ Restore" : "⛶ Maximize";
-    button.title = maximized ? "Restore chatroom size" : "Maximize chatroom";
-    button.setAttribute("aria-label", maximized ? "Restore chatroom size" : "Maximize chatroom");
-    button.setAttribute("aria-pressed", maximized ? "true" : "false");
-  };
   $("onlineLeaveRoom").onclick = () => leaveRoom();
   // This button removes membership; the adjacent button only returns to the room list.
   $("onlineLeaveMembership").onclick = leaveChatroom;
@@ -5855,43 +5779,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         }
       };
       const dmWindow = document.getElementById("btDmWindow");
-      const roomWindow = document.getElementById("onlineRoom");
       const dmMaximized = !!dmWindow?.classList.contains("bt-dm-maximized");
-      const roomMaximized = !!roomWindow?.classList.contains("bt-room-maximized");
       applyViewport(dmWindow, dmMaximized);
-      applyViewport(roomWindow, roomMaximized);
 
-      if (roomMaximized) {
-        const columns = roomWindow.querySelector(".online-columns");
-        const chatBox = columns?.querySelector(".online-box:first-child");
-        const roomMessages = document.getElementById("onlineMessages");
-        if (columns) {
-          columns.style.setProperty("display", "grid", "important");
-          columns.style.setProperty("flex", "1 1 0", "important");
-          columns.style.setProperty("height", "auto", "important");
-          columns.style.setProperty("min-height", "0", "important");
-        }
-        if (chatBox) {
-          chatBox.style.setProperty("display", "flex", "important");
-          chatBox.style.setProperty("flex-direction", "column", "important");
-          chatBox.style.setProperty("height", "100%", "important");
-          chatBox.style.setProperty("min-height", "0", "important");
-        }
-        if (roomMessages) {
-          roomMessages.style.setProperty("flex", "1 1 0", "important");
-          roomMessages.style.setProperty("height", "auto", "important");
-          roomMessages.style.setProperty("min-height", "0", "important");
-          roomMessages.style.setProperty("max-height", "none", "important");
-          roomMessages.style.setProperty("overflow-y", "auto", "important");
-        }
-      } else if (roomWindow) {
-        [roomWindow.querySelector(".online-columns"),
-         roomWindow.querySelector(".online-columns > .online-box:first-child"),
-         document.getElementById("onlineMessages")].filter(Boolean).forEach(element => {
-          ["display","flex","flex-direction","height","min-height","max-height","overflow-y"]
-            .forEach(property => element.style.removeProperty(property));
-        });
-      }
       if (keyboardOpen) {
         const messages = active.id === "btDmInput"
           ? document.getElementById("btDmMessages")
