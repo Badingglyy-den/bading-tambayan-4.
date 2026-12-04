@@ -3197,7 +3197,7 @@ renderRoomList();
       const notificationName = cachedSender?.display_name || "New message";
       const rawMessagePreview = String(message.content || "");
       const messagePreview = rawMessagePreview.startsWith("[[VOICE]]") ? "🎙️ Voice message" :
-        rawMessagePreview.startsWith("[[PHOTO]]") ? "📷 Photo" : rawMessagePreview.slice(0, 180);
+        rawMessagePreview.startsWith("[[PHOTO]]") ? "📷 Photo" : rawMessagePreview.startsWith("[[STICKER]]") ? "✨ Sticker" : rawMessagePreview.slice(0, 180);
       const count = backgroundNotificationCount;
 
       notificationQueue = notificationQueue
@@ -3243,7 +3243,7 @@ renderRoomList();
         · ${safeText(time)}
       </small>
       <div class="online-message-content">${safeText(message.content)}</div>
-      <div class="online-message-actions">${mine && !String(message.content || "").startsWith("[[PHOTO]]") && !String(message.content || "").startsWith("[[VOICE]]") ? `<button type="button" class="online-edit-button">✎ Edit</button>` : ""}<button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
+      <div class="online-message-actions">${mine && !String(message.content || "").startsWith("[[PHOTO]]") && !String(message.content || "").startsWith("[[VOICE]]") && !String(message.content || "").startsWith("[[STICKER]]") ? `<button type="button" class="online-edit-button">✎ Edit</button>` : ""}<button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
       ${mine ? `<span class="online-message-receipt">${receiptMessageIds.has(id) ? "✓✓ Seen" : "✓ Sent"}</span>` : ""}
     `;
     if (message.reply_to) {
@@ -3289,6 +3289,16 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   } else {
     contentEl.textContent = "🎙️ Voice message unavailable";
   }
+} else if (String(message.content || "").startsWith("[[STICKER]]")) {
+  const stickerId = String(message.content || "").slice(10);
+  const sticker = window.BTStickerCatalog?.find(item => item.id === stickerId);
+  contentEl.textContent = "";
+  if (sticker) {
+    const img = document.createElement("img");
+    img.src = sticker.src; img.alt = sticker.label + " sticker";
+    img.className = "bt-sticker-message"; img.loading = "lazy";
+    contentEl.appendChild(img);
+  } else contentEl.textContent = "✨ Sticker";
 } else if (String(message.content || "").startsWith("[[PHOTO]]")) {
   const path = message.content.slice(9);
 
@@ -3611,6 +3621,20 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     } catch (error) {
       console.warn("Chat push delivery could not be requested:", error);
     }
+  }
+
+  async function sendStickerToRoom(stickerId) {
+    if (!client || !currentRoom || !currentUser) throw new Error("Open a chatroom first.");
+    const sticker = window.BTStickerCatalog?.find(item => item.id === stickerId);
+    if (!sticker) throw new Error("Sticker not found.");
+    const roomId = currentRoom.id;
+    const { data: insertedMessage, error } = await client.from("messages").insert({
+      room_id: roomId, user_id: currentUser.id, content: "[[STICKER]]" + stickerId,
+      ...(replyToMessage ? { reply_to: replyToMessage.id } : {})
+    }).select("id").single();
+    if (error) throw error;
+    replyToMessage = null; renderReplyComposer();
+    notifyRoomMembers(roomId, insertedMessage.id);
   }
 
   async function sendMessage(content) {
@@ -6520,6 +6544,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const raw=String(content||"");
     if(raw.startsWith("[[PHOTO]]")) return "📷 Photo";
     if(raw.startsWith("[[VOICE]]")) return "🎙️ Voice message";
+    if(raw.startsWith("[[STICKER]]")) return "✨ Sticker";
     return raw.trim().replace(/\\s+/g," ").slice(0,110) || "Message";
   }
 
@@ -6566,7 +6591,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     item.className="bt-dm-bubble bt-message-enter"+(mine?" mine":"");
     item.dataset.dmMessage=String(message.id);
     const raw=String(message.content||"");
-    if(raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) {
+    if(raw.startsWith("[[STICKER]]")) {
+      const sticker = window.BTStickerCatalog?.find(item => item.id === raw.slice(10));
+      if (sticker) {
+        const img=document.createElement("img"); img.src=sticker.src; img.alt=sticker.label+" sticker";
+        img.className="bt-sticker-message"; img.loading="lazy"; item.appendChild(img);
+      } else { const body=document.createElement("span"); body.textContent="✨ Sticker"; item.appendChild(body); }
+    } else if(raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) {
       const path=raw.slice(raw.indexOf("]]")+2);
       const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
       if(!error && data?.signedUrl) {
@@ -6602,7 +6633,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       item.prepend(quote);
     }
     const actions=document.createElement("div"); actions.className="bt-dm-message-actions";
-    if(mine && !raw.startsWith("[[PHOTO]]") && !raw.startsWith("[[VOICE]]")) {
+    if(mine && !raw.startsWith("[[PHOTO]]") && !raw.startsWith("[[VOICE]]") && !raw.startsWith("[[STICKER]]")) {
       const edit=document.createElement("button"); edit.type="button"; edit.textContent="✎ Edit";
       edit.onclick=()=>beginInlineMessageEdit(message,item,"dm",item.querySelector(".bt-dm-message-content"));
       actions.append(edit);
@@ -6721,6 +6752,19 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
       alert(error.message||"Microphone access was unavailable.");
     }
+  }
+
+  async function sendStickerToDm(stickerId) {
+    if (!client || !currentUser || !dmActiveConversation) throw new Error("Open a private conversation first.");
+    const sticker = window.BTStickerCatalog?.find(item => item.id === stickerId);
+    if (!sticker) throw new Error("Sticker not found.");
+    const { data, error } = await client.from("dm_messages").insert({
+      conversation_id: dmActiveConversation, sender_id: currentUser.id,
+      content: "[[STICKER]]" + stickerId, reply_to: dmReplyTo
+    }).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
+    if (error) throw error;
+    clearDmReplyComposer(); await appendDmMessage(data);
+    requestDmPushForMessage(data.id); loadDmConversations();
   }
 
   async function sendDirectMessage(event) {
@@ -7037,6 +7081,18 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       unread.hidden=!count; unread.textContent=count>99?"99+":String(count);
     }
   }
+
+  document.addEventListener("bt:send-sticker", async event => {
+    const stickerId = String(event.detail?.id || "");
+    try {
+      if (dmActiveConversation) await sendStickerToDm(stickerId);
+      else if (currentRoom) await sendStickerToRoom(stickerId);
+      else status("Magbukas muna ng DM o Chatroom para makapagpadala ng sticker.", true);
+    } catch (error) {
+      console.warn("Sticker could not be sent:", error);
+      status(error.message || "Hindi naipadala ang sticker.", true);
+    }
+  });
 
   // Make message action buttons distinct and readable in every personal theme.
   const chatActionContrastStyle = document.createElement("style");
