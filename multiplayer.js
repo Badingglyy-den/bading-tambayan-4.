@@ -3252,7 +3252,7 @@ renderRoomList();
     stage.appendChild(media);
     viewer.querySelector(".bt-ma-viewer-caption").textContent = (item.sender || "Tambay") + " · " + (item.created_at ? new Date(item.created_at).toLocaleString() : "");
     viewer.hidden = false;
-    viewer.querySelector("[data-ma-back]").onclick = () => { const v=stage.querySelector("video"); if(v)v.pause(); viewer.hidden=true; };
+    viewer.querySelector("[data-ma-back]").onclick = () => { const v=stage.querySelector("video"); if(v)v.pause(); viewer.hidden=true; modal.hidden=false; };
     viewer.querySelector("[data-ma-jump]").onclick = async () => {
       const scope = btMediaAlbumScope;
       const v=stage.querySelector("video"); if(v)v.pause();
