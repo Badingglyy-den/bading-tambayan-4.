@@ -4324,6 +4324,25 @@ $("gateSignup").onclick = () => {
 
   let btRoomFullscreenPlaceholder = null;
   let btRoomFullscreenRoom = null;
+  let btRoomPortalStyle = null;
+  function syncRoomPortalStyles(enabled) {
+    if (enabled) {
+      if (btRoomPortalStyle) return;
+      const scopedRules = [...document.querySelectorAll("style")]
+        .map(node => node.textContent || "")
+        .filter(css => css.includes("#onlineTambayan"))
+        .map(css => css.replaceAll("#onlineTambayan", "#onlineRoom.bt-room-maximized"));
+      if (scopedRules.length) {
+        btRoomPortalStyle = document.createElement("style");
+        btRoomPortalStyle.id = "btRoomPortalScopedStyles";
+        btRoomPortalStyle.textContent = scopedRules.join("\\n");
+        document.head.appendChild(btRoomPortalStyle);
+      }
+    } else {
+      btRoomPortalStyle?.remove();
+      btRoomPortalStyle = null;
+    }
+  }
   function restoreRoomFullscreenContainer() {
     const room = btRoomFullscreenRoom;
     if (room && btRoomFullscreenPlaceholder?.parentNode) {
@@ -4347,11 +4366,13 @@ $("gateSignup").onclick = () => {
         document.body.appendChild(room);
       }
       room.classList.add("bt-room-maximized");
+      syncRoomPortalStyles(true);
       room.style.setProperty("display", "flex", "important");
       updateChatKeyboardViewport();
       document.documentElement.classList.add("bt-chat-fullscreen-open");
       document.body.style.setProperty("overflow", "hidden");
     } else {
+      syncRoomPortalStyles(false);
       room.classList.remove("bt-room-maximized");
       room.style.removeProperty("display");
       updateChatKeyboardViewport();
