@@ -4323,7 +4323,6 @@ $("gateSignup").onclick = () => {
   $("onlineJoinRoom").onclick = joinRoom;
 
   let btRoomFullscreenPlaceholder = null;
-  let btRoomFullscreenContainer = null;
   let btRoomFullscreenRoom = null;
   function restoreRoomFullscreenContainer() {
     const room = btRoomFullscreenRoom;
@@ -4332,28 +4331,21 @@ $("gateSignup").onclick = () => {
       btRoomFullscreenPlaceholder.remove();
     }
     btRoomFullscreenPlaceholder = null;
-    btRoomFullscreenContainer = null;
     btRoomFullscreenRoom = null;
-    $("onlineTambayan")?.classList.remove("bt-room-overlay");
     document.documentElement.classList.remove("bt-chat-fullscreen-open");
     document.body.style.removeProperty("overflow");
   }
   function setRoomFullscreen(enabled) {
     const room = $("onlineRoom");
-    const container = $("onlineTambayan");
-    if (!room || !container) return false;
+    if (!room) return false;
     if (enabled) {
       if (!btRoomFullscreenPlaceholder) {
         btRoomFullscreenPlaceholder = document.createComment("online-tambayan-room-position");
         room.parentNode?.insertBefore(btRoomFullscreenPlaceholder, room);
-        btRoomFullscreenContainer = container;
         btRoomFullscreenRoom = room;
-        // Make the room a direct child of the portal root. This prevents
-        // intermediate panel wrappers from hiding it in the fullscreen state.
-        container.appendChild(room);
-        document.body.appendChild(container);
+        // Portal only the active conversation, not the Online Tambayan page.
+        document.body.appendChild(room);
       }
-      container.classList.add("bt-room-overlay");
       room.classList.add("bt-room-maximized");
       room.style.setProperty("display", "flex", "important");
       updateChatKeyboardViewport();
@@ -5652,13 +5644,6 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       flex: 0 0 auto !important;
       padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
     }
-    #onlineTambayan.bt-room-overlay {
-      position: static !important; width: 100% !important;
-      max-width: none !important; margin: 0 !important; padding: 0 !important;
-      transform: none !important; filter: none !important;
-    }
-    #onlineTambayan.bt-room-overlay > :not(.online-room) { display: none !important; }
-    #onlineTambayan.bt-room-overlay > .online-room { display: flex !important; }
     #onlineRoom.bt-room-maximized {
       position: fixed !important; inset: 0 !important;
       width: 100vw !important; height: 100vh !important; height: 100dvh !important;
@@ -5762,10 +5747,18 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
     #onlineRoom.bt-room-maximized .online-columns {
       display: grid !important;
-      grid-template-columns: minmax(0,1fr) minmax(190px,260px) !important;
-      flex: 1 1 0 !important; height: auto !important;
+      grid-template-columns: minmax(0,1fr) !important;
+      grid-template-rows: minmax(0,1fr) !important;
+      flex: 1 1 0 !important; height: 0 !important;
       min-height: 0 !important; margin: 0 !important;
       overflow: hidden !important; align-items: stretch !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns > .online-box:last-child {
+      display: none !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+      grid-column: 1 !important; grid-row: 1 !important;
+      width: 100% !important; min-width: 0 !important;
     }
     #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
       display: flex !important; flex-direction: column !important;
@@ -5785,16 +5778,12 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     @media(max-width:760px) {
       #onlineRoom.bt-room-maximized .online-columns {
         grid-template-columns: minmax(0,1fr) !important;
-        grid-template-rows: minmax(0,1fr) auto !important;
+        grid-template-rows: minmax(0,1fr) !important;
       }
       #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
         min-height: 0 !important; height: 100% !important;
       }
       #onlineRoom.bt-room-maximized #onlineMessages { min-height: 0 !important; }
-      #onlineRoom.bt-room-maximized .online-columns > .online-box:last-child {
-        max-height: 18dvh !important; min-height: 0 !important;
-        overflow-y: auto !important;
-      }
     }
     html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized .online-columns {
       height: auto !important; flex: 1 1 0 !important;
