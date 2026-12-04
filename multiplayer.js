@@ -3787,7 +3787,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
       </div>`;
     const style = document.createElement("style");
     style.textContent = `
-      #btPhotoSendPreview{position:fixed;inset:0;z-index:100500;background:rgba(8,5,18,.88);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+      #btPhotoSendPreview{position:fixed;inset:0;z-index:2147483647;background:rgba(8,5,18,.88);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
       #btPhotoSendPreview .bt-photo-preview-card{width:min(100%,460px);max-height:92dvh;overflow:auto;background:#211735;color:#fff;border:1px solid rgba(194,158,255,.35);border-radius:20px;padding:16px;box-shadow:0 20px 70px #0009}
       #btPhotoSendPreview .bt-photo-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:1.05rem}
       #btPhotoSendPreview button{border:0;border-radius:12px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer;background:#bd9aff;color:#211432}
@@ -7361,7 +7361,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       viewer.setAttribute("role", "dialog");
       viewer.setAttribute("aria-modal", "true");
       viewer.setAttribute("aria-label", "Private photo viewer");
-      viewer.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(8,5,14,.94);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;";
+      viewer.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(8,5,14,.94);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;";
       viewer.innerHTML = '<button type="button" aria-label="Close photo" style="position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:28px;z-index:2">×</button><img alt="Private photo enlarged" style="max-width:100%;max-height:88vh;object-fit:contain;border-radius:10px;box-shadow:0 12px 48px rgba(0,0,0,.5)">';
       viewer.querySelector("button").onclick = () => { viewer.remove(); };
       viewer.addEventListener("click", event => { if (event.target === viewer) viewer.remove(); });
