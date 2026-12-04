@@ -9,7 +9,7 @@ const memes=[
 ["luh-bakit","LUH, BAKIT?","Pinoy","#9dd6c6","🤨","Confused"],
 ["dasal-malala","DASAL MALALA","Pinoy","#b9a5f2","🙏","Pray"],
 ["beh-chika","BEH, CHIKA MUNA","Pinoy","#f2c47e","🤫","Whisper"],
-["sige-na nga","SIGE NA NGA","Pinoy","#a8c9f2","😮‍💨","Sigh"],
+["sige-na-nga","SIGE NA NGA","Pinoy","#a8c9f2","😮‍💨","Sigh"],
 ["ayoko-na-talga","AYOKO NA TALAGA","Pinoy","#f29b91","😩","Exhausted"],
 ["noted-with-thanks","NOTED WITH THANKS","Pinoy","#9bd5c1","🙂","Polite"],
 ["good-luck-sa-atin","GOOD LUCK SA ATIN","Pinoy","#e7a5d0","🫠","Melting"],
