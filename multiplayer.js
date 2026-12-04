@@ -6592,7 +6592,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     item.dataset.dmMessage=String(message.id);
     const raw=String(message.content||"");
     if(raw.startsWith("[[STICKER]]")) {
-      const sticker = window.BTStickerCatalog?.find(item => item.id === raw.slice(10));
+      const sticker = window.BTStickerCatalog?.find(item => item.id === raw.slice(11));
       if (sticker) {
         const img=document.createElement("img"); img.src=sticker.src; img.alt=sticker.label+" sticker";
         img.className="bt-sticker-message"; img.loading="lazy"; item.appendChild(img);
