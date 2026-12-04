@@ -39,7 +39,15 @@ backdrop.addEventListener("click",e=>{if(e.target===backdrop)close()});
 input.addEventListener("input",()=>{search=input.value;renderGrid()});
 renderTabs();renderGrid();input.focus();
 }
-function addButton(form,before,targetMode){if(!form||form.querySelector(".bt-sticker-open"))return;const b=document.createElement("button");b.type="button";b.className="bt-sticker-open";b.textContent="✨";b.title="Mga sticker";b.setAttribute("aria-label","Buksan ang sticker collection");b.addEventListener("click",()=>openPicker(targetMode));form.insertBefore(b,before||form.querySelector('button[type="submit"]')||null);}
+function addButton(form,before,targetMode){
+if(!form||form.querySelector(".bt-sticker-open"))return;
+const b=document.createElement("button");
+b.type="button";b.className="bt-sticker-open";b.textContent="✨";
+b.title="Mga sticker";b.setAttribute("aria-label","Buksan ang sticker collection");
+b.addEventListener("click",()=>openPicker(targetMode));
+const anchor=before&&before.parentNode===form?before:form.querySelector('button[type="submit"]');
+if(anchor)form.insertBefore(b,anchor);else form.appendChild(b);
+}
 function scan(){const room=document.getElementById("onlineMessageForm");if(room)addButton(room,document.getElementById("onlineVoiceRecordButton"),"room");const dm=document.getElementById("btDmForm");if(dm)addButton(dm,document.getElementById("btDmVoice"),"dm");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",scan);else scan();
 new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
