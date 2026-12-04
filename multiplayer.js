@@ -1968,25 +1968,31 @@ try {
 
 if (!currentUser || currentUser.is_anonymous) {
   document.documentElement.classList.remove("auth-checking");
-  document.documentElement.classList.add("auth-locked");
+  document.documentElement.classList.add("auth-locked", "auth-welcome-first");
 
-  // Visitors go straight to the actual email/password form.
+  // Public visitors see the Tambayanverse introduction before being asked
+  // to log in or create an account. This changes only the entry UI; it does
+  // not read, write, migrate, or reset any player progress.
+  const screen = $("welcomeUniverse");
   const gate = $("authGate");
-  if (gate) gate.style.display = "none";
-  const dialog = $("accountDialog");
-  if (dialog && !dialog.open) {
-    $("accountTitle").textContent = "Welcome back! 💜";
-    $("accountDescription").textContent = "Log in to continue your Bading Tambayan journey.";
-    $("accountEmail").style.display = "";
-    $("accountPassword").style.display = "";
-    $("accountLogin").style.display = "";
-    $("accountSignup").style.display = "";
-    $("accountForgot").style.display = "";
-    $("accountNewPasswordLabel").style.display = "none";
-    $("accountNewPassword").style.display = "none";
-    $("accountChangePassword").style.display = "none";
-    $("accountStatus").textContent = "";
-    dialog.showModal();
+  const enter = $("enterUniverseButton");
+  if (screen && gate && enter) {
+    screen.hidden = false;
+    document.documentElement.classList.add("welcome-open");
+    enter.onclick = () => {
+      screen.classList.add("is-entering");
+      window.setTimeout(() => {
+        screen.hidden = true;
+        screen.classList.remove("is-entering");
+        document.documentElement.classList.remove("welcome-open", "auth-welcome-first");
+        // Avoid showing the separate first-login welcome again immediately
+        // after this visitor completes authentication.
+        try { localStorage.setItem("tambayanWelcomeShown", "yes"); } catch (_) {}
+        window.scrollTo(0, 0);
+      }, 560);
+    };
+  } else if (gate) {
+    document.documentElement.classList.remove("auth-welcome-first");
   }
   return;
 }
