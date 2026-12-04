@@ -3197,7 +3197,7 @@ renderRoomList();
       const notificationName = cachedSender?.display_name || "New message";
       const rawMessagePreview = String(message.content || "");
       const messagePreview = rawMessagePreview.startsWith("[[VOICE]]") ? "🎙️ Voice message" :
-        rawMessagePreview.startsWith("[[PHOTO]]") ? "📷 Photo" : rawMessagePreview.startsWith("[[STICKER]]") ? "✨ Sticker" : rawMessagePreview.slice(0, 180);
+        rawMessagePreview.startsWith("[[PHOTO]]") ? "📷 Photo" : rawMessagePreview.startsWith("[[STICKER]]") ? "✨ Sticker" : rawMessagePreview.startsWith("[[MEME]]") ? "😂 Meme" : rawMessagePreview.slice(0, 180);
       const count = backgroundNotificationCount;
 
       notificationQueue = notificationQueue
@@ -3255,7 +3255,7 @@ renderRoomList();
         quote.className = "online-reply-preview";
         const quotedContent = String(quoted.data.content || "");
         const quotedPreview = quotedContent.startsWith("[[PHOTO]]") ? "📷 Photo" :
-          quotedContent.startsWith("[[VOICE]]") ? "🎙️ Voice message" : quotedContent.startsWith("[[STICKER]]") ? "✨ Sticker" : quotedContent.slice(0, 100);
+          quotedContent.startsWith("[[VOICE]]") ? "🎙️ Voice message" : quotedContent.startsWith("[[STICKER]]") ? "✨ Sticker" : quotedContent.startsWith("[[MEME]]") ? "😂 Meme" : quotedContent.slice(0, 100);
         quote.textContent = (quotedProfile.display_name || "Tambay") + ": " + quotedPreview;
         quote.style.cssText = "display:block;width:100%;text-align:left;margin:6px 0;padding:7px 10px;border-left:3px solid #c69aff;border-radius:8px;background:rgba(160,110,220,.12);color:inherit;font-size:12px;";
         quote.onclick = () => {
@@ -3680,7 +3680,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     if (!replyToMessage) { banner.hidden = true; banner.textContent = ""; return; }
     const replyContent = String(replyToMessage.content);
     const preview = replyContent.startsWith("[[PHOTO]]") ? "📷 Photo" :
-      replyContent.startsWith("[[VOICE]]") ? "🎙️ Voice message" : replyContent.slice(0, 100);
+      replyContent.startsWith("[[VOICE]]") ? "🎙️ Voice message" : replyContent.startsWith("[[MEME]]") ? "😂 Meme" : replyContent.startsWith("[[STICKER]]") ? "✨ Sticker" : replyContent.slice(0, 100);
     banner.hidden = false; banner.textContent = "Replying to " + replyToMessage.senderName + ": " + preview + "  ×";
     banner.onclick = () => { replyToMessage = null; renderReplyComposer(); };
   }
@@ -6568,6 +6568,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     if(raw.startsWith("[[PHOTO]]")) return "📷 Photo";
     if(raw.startsWith("[[VOICE]]")) return "🎙️ Voice message";
     if(raw.startsWith("[[STICKER]]")) return "✨ Sticker";
+    if(raw.startsWith("[[MEME]]")) return "😂 Meme";
     return raw.trim().replace(/\\s+/g," ").slice(0,110) || "Message";
   }
 
