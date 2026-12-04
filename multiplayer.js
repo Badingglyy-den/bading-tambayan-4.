@@ -5649,7 +5649,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       max-width: none !important; margin: 0 !important; padding: 0 !important;
       transform: none !important; filter: none !important;
     }
-    #onlineTambayan.bt-room-overlay > :not(.online-room) { display: none !important; }
+    #onlineTambayan.bt-room-overlay > :not(.online-panel) { display: none !important; }
+    #onlineTambayan.bt-room-overlay > .online-panel > :not(.online-room) { display: none !important; }
     #onlineRoom.bt-room-maximized {
       position: fixed !important; inset: 0 !important;
       width: 100vw !important; height: 100vh !important; height: 100dvh !important;
