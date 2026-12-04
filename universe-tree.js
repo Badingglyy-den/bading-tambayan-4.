@@ -94,37 +94,33 @@
   function drawScene(ctx,pw,ph,time,preview=false){
     if(!ctx)return;const w=preview?pw:state.width,h=preview?ph:state.height,dpr=preview?1:state.dpr||1;
     ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
-    const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#0b1730");sky.addColorStop(.42,"#252047");sky.addColorStop(.76,"#27304c");sky.addColorStop(1,"#0c1727");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-    const aurora=ctx.createRadialGradient(w*.5,h*.28,2,w*.5,h*.34,w*.62);aurora.addColorStop(0,"rgba(188,128,255,.26)");aurora.addColorStop(.55,"rgba(76,153,183,.12)");aurora.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=aurora;ctx.fillRect(0,0,w,h);
-    for(let i=0;i<105;i++){const x=seeded(i+8)*w,y=seeded(i+181)*h*.72,a=.25+.55*(.5+.5*Math.sin(time*.0015+i));ctx.globalAlpha=a;ctx.fillStyle=i%7===0?"#f6dca8":"#e9e3ff";ctx.beginPath();ctx.arc(x,y,i%9===0?1.5:.7,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
-    // Distant floating islands and waterfalls.
-    for(let i=0;i<4;i++){const x=w*(.08+i*.27),y=h*(.48+(i%2)*.09),scale=.55+(i%3)*.16;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle="#18243b";ctx.beginPath();ctx.moveTo(-72,0);ctx.quadraticCurveTo(-42,-28,0,-19);ctx.quadraticCurveTo(43,-29,72,0);ctx.lineTo(26,34);ctx.lineTo(4,67);ctx.lineTo(-24,29);ctx.closePath();ctx.fill();ctx.strokeStyle="rgba(166,206,218,.24)";ctx.lineWidth=2;ctx.stroke();ctx.restore();}
-    // Main floating sanctuary island.
-    const groundY=h*.79;ctx.save();ctx.fillStyle="#17253b";ctx.beginPath();ctx.moveTo(w*.12,groundY);ctx.quadraticCurveTo(w*.5,groundY-h*.17,w*.88,groundY);ctx.lineTo(w*.76,h*.91);ctx.lineTo(w*.65,h*.96);ctx.lineTo(w*.5,h*.92);ctx.lineTo(w*.32,h*.98);ctx.lineTo(w*.2,h*.9);ctx.closePath();ctx.fill();ctx.strokeStyle="rgba(187,155,226,.38)";ctx.lineWidth=2;ctx.stroke();
-    const islandGlow=ctx.createLinearGradient(0,groundY,0,h);islandGlow.addColorStop(0,"rgba(121,202,196,.35)");islandGlow.addColorStop(1,"rgba(25,41,66,0)");ctx.fillStyle=islandGlow;ctx.fillRect(w*.15,groundY,w*.7,h-groundY);ctx.restore();
-    // Cascading water threads.
-    for(let i=0;i<5;i++){const x=w*(.25+i*.12),start=groundY+4;ctx.beginPath();ctx.moveTo(x,start);ctx.bezierCurveTo(x-12,start+22,x+18,h*.91,x+(i%2?8:-8),h*1.03);ctx.strokeStyle=i%2?"rgba(133,220,226,.55)":"rgba(201,176,255,.42)";ctx.lineWidth=2+i%2;ctx.shadowColor="#9adfe9";ctx.shadowBlur=10;ctx.stroke();}ctx.shadowBlur=0;
-    // Tree trunk with layered roots.
-    const cx=w*.5,base=groundY-5,top=h*.12;
-    ctx.save();ctx.lineCap="round";
-    for(let i=0;i<7;i++){const spread=(i-3)*.07;ctx.beginPath();ctx.moveTo(cx,base);ctx.bezierCurveTo(cx+spread*w*.35,base-h*.2,cx-spread*w*.16,top+h*.25,cx+spread*w*.2,top+h*.05);ctx.strokeStyle=i%2?"#6f536f":"#a27a8e";ctx.lineWidth=13-i*.9;ctx.shadowColor="#bd8df0";ctx.shadowBlur=7;ctx.stroke();}
-    ctx.shadowBlur=0;
-    for(let i=0;i<8;i++){const side=i%2?1:-1;ctx.beginPath();ctx.moveTo(cx+(i-4)*3,base-4);ctx.bezierCurveTo(cx+side*35,base+4,cx+side*(65+i*7),base+12,cx+side*(90+i*8),base+5);ctx.strokeStyle=i%2?"#80627c":"#aa8192";ctx.lineWidth=8-i*.45;ctx.stroke();}
-    // Branch architecture.
-    for(let i=0;i<5;i++){const y=base-h*(.25+i*.095),side=i%2?1:-1;branch(ctx,cx+(i-2)*4,y,Math.min(w*.24,95+i*7),side*(.45+i*.08)-Math.PI/2,8-i*.9,4,30+i*19);}
-    // Crown silhouette layers.
-    for(let i=0;i<9;i++){const a=i/9*Math.PI*2,rx=w*.19,ry=h*.23,x=cx+Math.cos(a)*rx,y=top+h*.19+Math.sin(a)*ry;glow(ctx,x,y,42,"#9d78d2",.26);leafCluster(ctx,x,y,i*43+9);}
-    glow(ctx,cx,top+h*.22,46,"#f5d8a0",.75);glow(ctx,cx,base-h*.42,23,"#c6a0ff",.5);
-    ctx.restore();
-    // Crystal growths on the island.
-    for(let i=0;i<13;i++){const x=w*(.2+seeded(i+90)*.6),y=groundY+seeded(i+120)*18,hh=8+seeded(i+33)*24;ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x,y-hh);ctx.lineTo(x+6,y);ctx.closePath();ctx.fillStyle=i%2?"rgba(190,153,255,.8)":"rgba(143,220,218,.8)";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;}
-    // Floating motes.
-    for(let i=0;i<34;i++){const x=(seeded(i+401)*w+Math.sin(time*.00045+i)*14+w)%w,y=(seeded(i+811)*h*.75+Math.cos(time*.0005+i)*12)%h*.8;glow(ctx,x,y,2.5+seeded(i+12)*2,i%4===0?"#f5d59b":"#d7b5ff",.42+.25*Math.sin(time*.001+i));}
-    // Location tint gives the four chambers their own atmosphere.
-    if(state.location==="roots"){ctx.fillStyle="rgba(36,151,174,.12)";ctx.fillRect(0,0,w,h);}
-    if(state.location==="canopy"){ctx.fillStyle="rgba(196,131,220,.12)";ctx.fillRect(0,0,w,h);}
-    if(state.location==="heart"){glow(ctx,cx,top+h*.22,90,"#f4d29c",.35);}
-    if(state.location==="observatory"){ctx.fillStyle="rgba(89,105,196,.18)";ctx.fillRect(0,0,w,h);}
+    const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#101c27");sky.addColorStop(.48,"#263c3a");sky.addColorStop(1,"#101d20");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    const moonX=w*.78,moonY=h*.17;glow(ctx,moonX,moonY,27,"#f4e9c9",.55);ctx.fillStyle="#f4edda";ctx.beginPath();ctx.arc(moonX,moonY,11,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<85;i++){const x=seeded(i+8)*w,y=seeded(i+181)*h*.48;ctx.globalAlpha=.22+.35*(.5+.5*Math.sin(time*.001+i));ctx.fillStyle="#e5e8d6";ctx.fillRect(x,y,1,1);}ctx.globalAlpha=1;
+    // Distant forest layers create depth behind the main tree.
+    for(let layer=0;layer<3;layer++){const count=9+layer*3,base=h*(.69+layer*.045);for(let i=0;i<count;i++){const x=(i+.35)*w/count+(seeded(i+layer*41)-.5)*22,scale=(.55+seeded(i+layer*19)*.7)*(layer===0?.8:1);ctx.save();ctx.translate(x,base);ctx.scale(scale,scale);ctx.fillStyle=layer===0?"#172d2b":layer===1?"#132623":"#0d1c1d";ctx.fillRect(-5,-h*.25,10,h*.25);for(let j=0;j<4;j++){ctx.beginPath();ctx.arc((j-1.5)*13,-h*(.17+(j%2)*.045),22,0,Math.PI*2);ctx.fill();}ctx.restore();}}
+    // Forest floor and soft moonlit clearing.
+    const ground=h*.82;const mist=ctx.createRadialGradient(w*.5,ground,2,w*.5,ground,w*.58);mist.addColorStop(0,"rgba(181,207,157,.18)");mist.addColorStop(1,"rgba(181,207,157,0)");ctx.fillStyle=mist;ctx.fillRect(0,ground-h*.25,w,h*.4);
+    ctx.fillStyle="#101d1b";ctx.beginPath();ctx.moveTo(0,ground);ctx.quadraticCurveTo(w*.5,ground-h*.07,w,ground);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+    // One unmistakable old forest tree: broad trunk, exposed roots and a rounded crown.
+    const cx=w*.5,base=ground+8,top=h*.08;
+    ctx.lineCap="round";ctx.lineJoin="round";
+    for(let i=0;i<7;i++){const side=i%2?1:-1,spread=42+i*10;ctx.beginPath();ctx.moveTo(cx+(i-3)*4,base);ctx.bezierCurveTo(cx+side*24,base-2,cx+side*spread,base+12,cx+side*(spread+22),base+5);ctx.strokeStyle=i%2?"#493d2c":"#66513a";ctx.lineWidth=10-i*.65;ctx.stroke();}
+    const trunk=ctx.createLinearGradient(cx-45,0,cx+40,0);trunk.addColorStop(0,"#40352b");trunk.addColorStop(.48,"#826347");trunk.addColorStop(1,"#4a392b");
+    ctx.beginPath();ctx.moveTo(cx-28,base);ctx.bezierCurveTo(cx-20,base-h*.23,cx-37,top+h*.31,cx-10,top+h*.12);ctx.quadraticCurveTo(cx,top+h*.02,cx+13,top+h*.13);ctx.bezierCurveTo(cx+29,base-h*.26,cx+18,base-h*.13,cx+32,base);ctx.closePath();ctx.fillStyle=trunk;ctx.fill();
+    // Bark ridges.
+    for(let i=0;i<7;i++){const x=cx-19+i*6;ctx.beginPath();ctx.moveTo(x,base-5);ctx.quadraticCurveTo(x-8,base-h*.38,x+(i%2?4:-3),top+h*.18);ctx.strokeStyle=i%2?"rgba(211,174,126,.3)":"rgba(20,24,19,.3)";ctx.lineWidth=2.2;ctx.stroke();}
+    // Strong, natural branches reaching into the canopy.
+    const branch2=(x,y,len,angle,width,depth,seed)=>{const ex=x+Math.cos(angle)*len,ey=y+Math.sin(angle)*len;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo((x+ex)/2+(seeded(seed)-.5)*len*.18,(y+ey)/2,ex,ey);ctx.strokeStyle="#5a4632";ctx.lineWidth=width;ctx.stroke();if(depth>0){branch2(ex,ey,len*.72,angle-.35,width*.68,depth-1,seed+3);branch2(ex,ey,len*.7,angle+.34,width*.66,depth-1,seed+9);}};
+    branch2(cx-8,base-h*.48,w*.22,-2.55,12,3,4);branch2(cx+8,base-h*.52,w*.23,-.58,12,3,17);branch2(cx-3,base-h*.66,w*.16,-1.9,9,2,27);branch2(cx+3,base-h*.68,w*.17,-1.25,9,2,38);
+    // A full leafy crown in layered greens, not crystals or floating objects.
+    const clusters=[[-.2,.23,.17],[.02,.13,.19],[-.36,.32,.14],[.35,.3,.16],[-.42,.49,.13],[-.12,.49,.18],[.2,.48,.18],[.43,.5,.13],[-.03,.69,.14],[.25,.68,.12]];
+    clusters.forEach((p,i)=>{const x=cx+p[0]*w,y=top+p[1]*h,r=p[2]*Math.min(w,h);const g=ctx.createRadialGradient(x-r*.3,y-r*.4,2,x,y,r);g.addColorStop(0,i%3===0?"#789b62":"#52764d");g.addColorStop(.72,i%2?"#365b3d":"#426744");g.addColorStop(1,"#243e30");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();for(let j=0;j<9;j++){const a=seeded(i*19+j)*Math.PI*2,rr=r*(.25+seeded(j+i*31)*.62);ctx.fillStyle=j%3===0?"rgba(168,190,117,.38)":"rgba(25,58,37,.25)";ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.7,3+seeded(j+7)*5,0,Math.PI*2);ctx.fill();}});
+    // Soft moonlight through leaves and slow-moving fireflies.
+    glow(ctx,cx,top+h*.44,Math.min(w,h)*.18,"#b5d69a",.12);
+    for(let i=0;i<38;i++){const x=(seeded(i+401)*w+Math.sin(time*.00042+i*1.7)*18+w)%w,y=(seeded(i+811)*h*.76+Math.cos(time*.00055+i)*13)%h*.78;const pulse=.45+.45*(.5+.5*Math.sin(time*.002+i*2));glow(ctx,x,y,2.4+seeded(i+12)*2.2,"#f5e9a6",pulse);ctx.fillStyle="#fff5bd";ctx.globalAlpha=pulse;ctx.beginPath();ctx.arc(x,y,1.25,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+    // Ferns and low shrubs frame the clearing.
+    for(let side of [-1,1])for(let i=0;i<5;i++){const x=cx+side*(w*(.25+i*.045)),y=ground+4;ctx.strokeStyle=i%2?"#456b43":"#58794a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+side*12,y-18,x+side*20,y-34-i*2);ctx.stroke();for(let j=0;j<4;j++){ctx.beginPath();ctx.ellipse(x+side*(8+j*3),y-8-j*6,3,7,-side*.55,0,Math.PI*2);ctx.fillStyle="#53764a";ctx.fill();}}
     ctx.restore();
   }
 
@@ -139,55 +135,54 @@
     if(tree3d.renderer){tree3d.canvas=canvas;resizeThree();return;}
     const T=window.THREE,rect=canvas.getBoundingClientRect(),w=Math.max(320,rect.width||800),h=Math.max(280,rect.height||480);
     const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(w,h,false);
-    renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-    const scene=new T.Scene();scene.background=new T.Color("#10172f");scene.fog=new T.FogExp2("#151a36",.027);
-    const camera=new T.PerspectiveCamera(42,w/h,.1,100);camera.position.set(0,5.2,18);camera.lookAt(0,3.3,0);
-    scene.add(new T.HemisphereLight("#c7c9ff","#25203a",1.55));
-    const key=new T.DirectionalLight("#ffe0b1",3.1);key.position.set(-5,11,8);key.castShadow=true;scene.add(key);
-    const rim=new T.PointLight("#ad7bff",42,24);rim.position.set(0,8,-4);scene.add(rim);
-    const aqua=new T.PointLight("#64d5d0",24,18);aqua.position.set(-7,1,4);scene.add(aqua);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));renderer.setSize(w,h,false);
+    renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+    const scene=new T.Scene();scene.background=new T.Color("#17262a");scene.fog=new T.FogExp2("#243a35",.035);
+    const camera=new T.PerspectiveCamera(43,w/h,.1,100);camera.position.set(0,6.3,21);camera.lookAt(0,5.1,0);
+    scene.add(new T.HemisphereLight("#d5dfd0","#263328",1.7));
+    const moonLight=new T.DirectionalLight("#e6e6c9",2.5);moonLight.position.set(-7,13,5);moonLight.castShadow=true;scene.add(moonLight);
+    const warm=new T.PointLight("#e8d69c",18,24);warm.position.set(5,8,4);scene.add(warm);
     const group=new T.Group();scene.add(group);
-    const bark=new T.MeshStandardMaterial({color:"#74536c",roughness:.78,metalness:.08});
-    const barkLight=new T.MeshStandardMaterial({color:"#a77b8d",roughness:.68,metalness:.12});
-    const leafMats=["#8acbb6","#a7dfc8","#c6a6e9","#e8c78f","#7ab9c6"].map(c=>new T.MeshStandardMaterial({color:c,roughness:.52,metalness:.04,emissive:c,emissiveIntensity:.16}));
-    const islandMat=new T.MeshStandardMaterial({color:"#26344a",roughness:.92,metalness:.04});
-    const crystalMat=new T.MeshStandardMaterial({color:"#a98ce9",roughness:.2,metalness:.35,emissive:"#7652c9",emissiveIntensity:.5});
-    const waterMat=new T.MeshStandardMaterial({color:"#73d8df",roughness:.18,metalness:.22,emissive:"#43aebc",emissiveIntensity:.6,transparent:true,opacity:.78});
-    // Floating sanctuary: layered stone, moss and luminous water.
-    const island=new T.Mesh(new T.SphereGeometry(7.4,48,28),islandMat);island.scale.set(1.18,.34,.82);island.position.y=-1.35;island.receiveShadow=true;group.add(island);
-    const upper=new T.Mesh(new T.CylinderGeometry(7.1,6.2,.55,64,1),new T.MeshStandardMaterial({color:"#354d50",roughness:.94}));upper.position.y=-.1;upper.scale.z=.8;group.add(upper);
-    const under=new T.Mesh(new T.ConeGeometry(5.9,4.8,48,3),islandMat);under.position.y=-3.25;under.scale.set(1.1,1,.8);group.add(under);
-    // Root network spreads over the island before falling away into the clouds.
-    for(let i=0;i<11;i++){const a=i/11*Math.PI*2,ex=Math.cos(a)*(4.7+(i%3)*.42),ez=Math.sin(a)*(3.2+(i%2)*.5);tube(group,[[0,.3,0],[Math.cos(a)*1.2,-.1,Math.sin(a)*.8],[ex*.68,-.18,ez*.68],[ex,-.55,ez]],.12+(i%3)*.025,i%2?bark:barkLight,28);}
-    // Curving central trunk.
-    tube(group,[[0,-.1,0],[-.22,1.1,.05],[.12,2.8,0],[-.12,4.6,-.08],[.2,6.6,0],[0,7.9,-.15]],.48,bark,54);
-    tube(group,[[-.12,.2,.12],[-.2,2,.16],[.05,4.1,.12],[.18,6.2,.05]],.16,barkLight,42);
-    // Large sweeping branches and fine twigs.
+    const bark=new T.MeshStandardMaterial({color:"#60472f",roughness:.92});
+    const barkLight=new T.MeshStandardMaterial({color:"#866344",roughness:.88});
+    const greens=["#294b32","#365d3a","#426b42","#52794a","#668653","#78935b"].map(c=>new T.MeshStandardMaterial({color:c,roughness:1}));
+    const groundMat=new T.MeshStandardMaterial({color:"#1b3028",roughness:1});
+    const ground=new T.Mesh(new T.CircleGeometry(22,64),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.38;ground.receiveShadow=true;group.add(ground);
+    // Background forest: several layers of real trunks and rounded crowns.
+    for(let layer=0;layer<2;layer++)for(let i=0;i<13;i++){
+      const x=(i-6)*2.75+(seeded(i+layer*31)-.5)*.7,z=-7-layer*5,y=-.35,scale=(.65+seeded(i+layer*73)*.48)*(layer?1.15:.9);
+      const trunkMesh=new T.Mesh(new T.CylinderGeometry(.12*scale,.25*scale,4.2*scale,7),bark);trunkMesh.position.set(x,y+1.7*scale,z);group.add(trunkMesh);
+      for(let j=0;j<3;j++){const crown=new T.Mesh(new T.IcosahedronGeometry(1.35*scale,1),greens[(i+j+layer)%greens.length]);crown.position.set(x+(j-1)*.48*scale,y+3.8*scale+j*.48*scale,z);crown.scale.set(1.25,.95,1);group.add(crown);}
+    }
+    // Main tree with a thick, tapering trunk and exposed roots.
+    tube(group,[[0,-.25,0],[-.28,1.4,.05],[-.12,3.4,0],[.18,5.7,-.12],[.05,8.1,-.2],[.35,10.1,-.3]],.72,bark,56);
+    tube(group,[[0,.2,.12],[-.12,2,.2],[-.02,4.4,.12],[.18,7.3,0]],.2,barkLight,42);
+    for(let i=0;i<9;i++){const a=i/9*Math.PI*2,ex=Math.cos(a)*(2.7+(i%3)*.45),ez=Math.sin(a)*(2+(i%2)*.35);tube(group,[[0,.1,0],[Math.cos(a)*.8,-.05,Math.sin(a)*.7],[ex*.65,-.25,ez*.65],[ex,-.36,ez]],.16+(i%3)*.035,i%2?bark:barkLight,24);}
     const branchEnds=[];
     function growBranch(start,end,r,depth,seed){
-      tube(group,[start,[(start[0]+end[0])*.5+(seeded(seed)-.5)*.7,(start[1]+end[1])*.5+.35,(start[2]+end[2])*.5],end],r,depth>1?bark:barkLight,20);
+      tube(group,[start,[(start[0]+end[0])*.5+(seeded(seed)-.5)*.6,(start[1]+end[1])*.5+.3,(start[2]+end[2])*.5],end],r,depth>1?bark:barkLight,18);
       if(depth===0){branchEnds.push(end);return;}
-      for(let k=0;k<2;k++){const sign=k?1:-1,span=1.05+seeded(seed+k+3)*.55;const next=[end[0]+sign*span,end[1]+.8+seeded(seed+k+7)*.45,end[2]+(seeded(seed+k+11)-.5)*1.2];growBranch(end,next,r*.64,depth-1,seed*3+k+5);}
+      for(let k=0;k<2;k++){const sign=k?1:-1,span=1.2+seeded(seed+k+3)*.55;const next=[end[0]+sign*span,end[1]+.8+seeded(seed+k+7)*.5,end[2]+(seeded(seed+k+11)-.5)*1.1];growBranch(end,next,r*.66,depth-1,seed*3+k+5);}
     }
-    for(let i=0;i<7;i++){const side=i%2?1:-1,start=[(i-3)*.09,3.2+(i%3)*.55,0],end=[side*(2.1+(i%3)*.55),5.3+(i%4)*.5,(i-3)*.3];growBranch(start,end,.19,3,40+i*13);}
-    // Dense canopy made from instanced, individually tinted leaf forms.
-    const leafGeo=new T.IcosahedronGeometry(.23,1),leafCount=620,leafMesh=new T.InstancedMesh(leafGeo,leafMats[0],leafCount),dummy=new T.Object3D(),color=new T.Color();
-    for(let i=0;i<leafCount;i++){const u=seeded(i+13)*Math.PI*2,v=(seeded(i+301)-.5)*Math.PI*.92,rad=3.1+seeded(i+711)*2.1;const x=Math.cos(u)*Math.cos(v)*rad,y=5.7+Math.sin(v)*3.15,z=Math.sin(u)*Math.cos(v)*rad*.72;dummy.position.set(x,y,z);dummy.rotation.set(seeded(i+1)*2,seeded(i+2)*6,seeded(i+3)*3);const sc=.48+seeded(i+4)*.95;dummy.scale.set(sc,sc*1.3,sc*.7);dummy.updateMatrix();leafMesh.setMatrixAt(i,dummy.matrix);color.set(leafMats[Math.floor(seeded(i+8)*leafMats.length)].color);leafMesh.setColorAt(i,color);}
-    leafMesh.instanceMatrix.needsUpdate=true;leafMesh.castShadow=true;group.add(leafMesh);
-    // A glowing heart suspended in the trunk.
-    const heart=new T.Mesh(new T.OctahedronGeometry(.62,3),new T.MeshStandardMaterial({color:"#ffe4ad",emissive:"#f4bfff",emissiveIntensity:2.4,metalness:.18,roughness:.16}));heart.position.set(0,4.25,.28);group.add(heart);
-    const heartLight=new T.PointLight("#f4c9ff",24,10);heartLight.position.copy(heart.position);group.add(heartLight);
-    // Crystal gardens around the island.
-    for(let i=0;i<28;i++){const a=seeded(i+900)*Math.PI*2,rad=4.1+seeded(i+1000)*2.1,x=Math.cos(a)*rad,z=Math.sin(a)*rad*.7,y=.15+seeded(i+1200)*.12;const crystal=new T.Mesh(new T.OctahedronGeometry(.18+seeded(i+1300)*.35,0),crystalMat);crystal.position.set(x,y,z);crystal.rotation.set(.2,seeded(i+1400)*4,.15);crystal.scale.y=1.8+seeded(i+1500);group.add(crystal);}
-    // Waterfall threads spilling from the floating island.
-    for(let i=0;i<6;i++){const a=i/6*Math.PI*2,x=Math.cos(a)*5.4,z=Math.sin(a)*3.7; tube(group,[[x,-.3,z],[x*1.02,-1.3,z*1.02],[x*.92,-2.7,z*.92],[x*1.12,-4.4,z*1.12]],.055,waterMat,22);}
-    // Distant floating islets and their hanging mineral spires.
-    for(let i=0;i<5;i++){const a=i/5*Math.PI*2,rad=10.5,x=Math.cos(a)*rad,y=1.4+(i%2)*2.3,z=Math.sin(a)*rad*.58;const rock=new T.Mesh(new T.DodecahedronGeometry(1.55+(i%3)*.35,1),islandMat);rock.position.set(x,y,z);rock.scale.set(1.6,.55,1.15);group.add(rock);const spire=new T.Mesh(new T.ConeGeometry(.45,2.3,7),crystalMat);spire.position.set(x,y-1.55,z);group.add(spire);}
-    // Distant stars and drifting fireflies.
-    const starPositions=[],motePositions=[];for(let i=0;i<850;i++){starPositions.push((seeded(i+1700)-.5)*52,seeded(i+1800)*28-2,(seeded(i+1900)-.5)*42-12);}const starGeo=new T.BufferGeometry();starGeo.setAttribute("position",new T.Float32BufferAttribute(starPositions,3));const stars=new T.Points(starGeo,new T.PointsMaterial({color:"#e9ddff",size:.055,transparent:true,opacity:.8}));scene.add(stars);
-    const moteGeo=new T.BufferGeometry();for(let i=0;i<100;i++)motePositions.push((seeded(i+2100)-.5)*18,seeded(i+2200)*11,(seeded(i+2300)-.5)*9);moteGeo.setAttribute("position",new T.Float32BufferAttribute(motePositions,3));const motes=new T.Points(moteGeo,new T.PointsMaterial({color:"#eacbff",size:.095,transparent:true,opacity:.85}));group.add(motes);
-    tree3d.renderer=renderer;tree3d.scene=scene;tree3d.camera=camera;tree3d.group=group;tree3d.canvas=canvas;tree3d.heart=heart;tree3d.heartLight=heartLight;tree3d.motes=motes;tree3d.stars=stars;
+    for(let i=0;i<8;i++){const side=i%2?1:-1,start=[(i-3.5)*.12,4+(i%3)*.5,0],end=[side*(2.8+(i%3)*.55),6.5+(i%4)*.55,(i-3.5)*.35];growBranch(start,end,.25,3,40+i*13);}
+    // A broad, organic crown built from overlapping leaf masses.
+    const crownSpecs=[[-3.4,7.4,0,2.15],[-2.1,8.8,.2,2.25],[0,9.25,0,2.55],[2.1,8.7,-.1,2.35],[3.55,7.5,.1,2.0],[-2.8,6.8,1.1,1.9],[0,7.3,1.2,2.25],[2.8,6.9,1,1.9],[-1.2,10.4,-.4,1.8],[1.25,10.25,-.3,1.8]];
+    crownSpecs.forEach((p,i)=>{const mesh=new T.Mesh(new T.IcosahedronGeometry(p[3],2),greens[i%greens.length]);mesh.position.set(p[0],p[1],p[2]);mesh.scale.set(1.15,.88,.92);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);});
+    // Leaf detail: small green clusters break up the silhouette.
+    const leafGeo=new T.IcosahedronGeometry(.19,1),leafCount=360,leafMesh=new T.InstancedMesh(leafGeo,greens[3],leafCount),dummy=new T.Object3D(),color=new T.Color();
+    for(let i=0;i<leafCount;i++){const u=seeded(i+13)*Math.PI*2,v=(seeded(i+301)-.5)*Math.PI*.9,rad=2.5+seeded(i+711)*3.1;const x=Math.cos(u)*Math.cos(v)*rad,y=8.1+Math.sin(v)*3.2,z=Math.sin(u)*Math.cos(v)*rad*.82;dummy.position.set(x,y,z);dummy.rotation.set(seeded(i+1)*2,seeded(i+2)*6,seeded(i+3)*3);const sc=.35+seeded(i+4)*.55;dummy.scale.set(sc,sc*1.25,sc*.7);dummy.updateMatrix();leafMesh.setMatrixAt(i,dummy.matrix);color.set(greens[Math.floor(seeded(i+8)*greens.length)].color);leafMesh.setColorAt(i,color);}
+    leafMesh.instanceMatrix.needsUpdate=true;group.add(leafMesh);
+    // Moon, layered distant hills, and a soft forest clearing.
+    const moon=new T.Mesh(new T.SphereGeometry(.82,24,16),new T.MeshBasicMaterial({color:"#f0ebd2"}));moon.position.set(9,13,-18);scene.add(moon);
+    const moonGlow=new T.PointLight("#e8e2c2",12,35);moonGlow.position.copy(moon.position);scene.add(moonGlow);
+    for(let i=0;i<5;i++){const hill=new T.Mesh(new T.SphereGeometry(5.5,24,12),new T.MeshStandardMaterial({color:i%2?"#203b32":"#294334",roughness:1}));hill.scale.set(2,.45,.8);hill.position.set((i-2)*8,-1.7,-18-i%2*2);scene.add(hill);}
+    // Fireflies: warm points that drift independently around the tree.
+    const fireflyPositions=[],fireflyBase=[];
+    for(let i=0;i<54;i++){const x=(seeded(i+2100)-.5)*17,y=1+seeded(i+2200)*10,z=(seeded(i+2300)-.5)*8;fireflyPositions.push(x,y,z);fireflyBase.push([x,y,z]);}
+    const fireflyGeo=new T.BufferGeometry();fireflyGeo.setAttribute("position",new T.Float32BufferAttribute(fireflyPositions,3));
+    const fireflies=new T.Points(fireflyGeo,new T.PointsMaterial({color:"#fff0a6",size:.16,transparent:true,opacity:.95,sizeAttenuation:true}));
+    group.add(fireflies);
+    tree3d.renderer=renderer;tree3d.scene=scene;tree3d.camera=camera;tree3d.group=group;tree3d.canvas=canvas;tree3d.fireflies=fireflies;tree3d.fireflyBase=fireflyBase;
     if(!state.raf)animate(0);
   }
   function resizeThree(){
@@ -201,9 +196,7 @@
     if(tree3d.renderer){
       if(!state.reduced){
         tree3d.group.rotation.y=Math.sin(now*.00013)*.045;
-        tree3d.heart.rotation.y=now*.00035;tree3d.heart.rotation.x=Math.sin(now*.0005)*.12;
-        tree3d.heartLight.intensity=20+Math.sin(now*.002)*5;
-        tree3d.motes.rotation.y=now*.00004;
+        if(tree3d.fireflies){const a=tree3d.fireflies.geometry.attributes.position,base=tree3d.fireflyBase;for(let i=0;i<base.length;i++){const p=base[i];a.setXYZ(i,p[0]+Math.sin(now*.00055+i)*.45,p[1]+Math.sin(now*.0012+i*1.7)*.38,p[2]+Math.cos(now*.0007+i)*.3);}a.needsUpdate=true;}
       }
       tree3d.renderer.render(tree3d.scene,tree3d.camera);
     }else if(!state.reduced && now-state.last>32){state.last=now;drawScene(state.ctx,state.width,state.height,now);}
