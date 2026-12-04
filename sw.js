@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v117";
+const CACHE_NAME = "bading-tambayan-shell-v118";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -191,8 +191,8 @@ self.addEventListener("push", event => {
   const title = payload.title || "Bading Tambayan";
   const options = {
     body: payload.body || "You have a new message.",
-    icon: "./app-icon.svg",
-    badge: "./app-icon.svg",
+    icon: "./app-icon.png",
+    badge: "./app-icon-192.png",
     tag: payload.notificationId ? "tambayan-notification-" + payload.notificationId : (payload.eventId ? "tambayan-event-" + payload.eventId : (payload.messageId ? "tambayan-message-" + payload.messageId : (payload.roomId ? "tambayan-room-" + payload.roomId : "tambayan-chat"))),
     // Re-alert Android when a new private message replaces/updates a notification.
     renotify: true,
