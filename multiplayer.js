@@ -3861,6 +3861,9 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     } catch (error) { if (button) button.disabled = false; status(error.message || "Photo could not be deleted.", true); }
   }
   async function leaveRoom(updateStatus = true) {
+    $("onlineRoom")?.classList.remove("bt-room-maximized");
+    const roomMaximizeControl = $("onlineRoomMaximize");
+    if (roomMaximizeControl) { roomMaximizeControl.textContent = "⛶ Maximize"; roomMaximizeControl.setAttribute("aria-pressed","false"); }
     clearTimeout(typingTimer);
     typingTimer = null;
     if (isTyping) {
@@ -6223,6 +6226,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       event.stopPropagation();
       // Hide first so storage/render errors can never leave the window stuck open.
       win.hidden = true;
+      win.classList.remove("bt-dm-maximized");
       stopDmSeenPolling();
       leaveDmTypingChannel();
       const closingConversation = dmActiveConversation;
@@ -6732,6 +6736,9 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       throw new Error("Private chat UI diagnostic — missing: " + (missing.join(", ") || "none") + (duplicates.length ? "; duplicate IDs: " + duplicates.join(", ") : "") + ". Please send me this exact message.");
     }
     const openVersion=++dmOpenVersion;
+    win.classList.remove("bt-dm-maximized");
+    const maximizeControl = $("btDmMaximize");
+    if (maximizeControl) { maximizeControl.textContent = "⛶"; maximizeControl.title = "Maximize chat"; maximizeControl.setAttribute("aria-pressed","false"); }
     // Reveal the chat immediately; resolve missing peer details and history after it is visible.
     panel.hidden=true;
     win.hidden=false;
@@ -7098,7 +7105,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   function minimizeDmWindow() {
     // The visual action must happen before persistence or rendering work.
     const win = $("btDmWindow");
-    if (win) win.hidden = true;
+    if (win) { win.hidden = true; win.classList.remove("bt-dm-maximized"); }
     stopDmSeenPolling();
     leaveDmTypingChannel();
     const conversationId = dmActiveConversation;
