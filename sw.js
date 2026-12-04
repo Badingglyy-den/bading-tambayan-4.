@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v115";
+const CACHE_NAME = "bading-tambayan-shell-v118";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -161,6 +161,25 @@ async function clearNotificationThread(threadKey) {
   });
 }
 
+async function reportPushDiagnostic(phase, eventId, errorType = null) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1500);
+  try {
+    await fetch("https://lieisalrqexbqvgjwekv.supabase.co/functions/v1/sw-push-diagnostic", {
+      method: "POST",
+      mode: "cors",
+      credentials: "omit",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phase, eventId, workerTime: Date.now(), errorType }),
+      signal: controller.signal
+    });
+  } catch (error) {
+    console.warn("Push diagnostic report failed:", error?.name || "Error");
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 self.addEventListener("push", event => {
   let payload = {};
   try {
@@ -172,8 +191,8 @@ self.addEventListener("push", event => {
   const title = payload.title || "Bading Tambayan";
   const options = {
     body: payload.body || "You have a new message.",
-    icon: "./app-icon.svg",
-    badge: "./app-icon.svg",
+    icon: "./app-icon.png",
+    badge: "./app-icon-192.png",
     tag: payload.notificationId ? "tambayan-notification-" + payload.notificationId : (payload.eventId ? "tambayan-event-" + payload.eventId : (payload.messageId ? "tambayan-message-" + payload.messageId : (payload.roomId ? "tambayan-room-" + payload.roomId : "tambayan-chat"))),
     // Re-alert Android when a new private message replaces/updates a notification.
     renotify: true,
@@ -205,126 +224,82 @@ self.addEventListener("push", event => {
     });
   }
 
+  const diagnosticEventId = (self.crypto?.randomUUID?.() || String(Date.now()) + "-" + Math.random().toString(36).slice(2));
   event.waitUntil((async () => {
-    if (!isAndroidChrome || (!payload.conversationId && !payload.roomId)) {
-      await self.registration.showNotification(title, options);
-      return;
-    }
-
-    // Keep the immediate alert separate until the old conversation notification
-    // has been read. Reusing the thread tag here would erase its saved previews.
-    const threadKey = payload.conversationId
-      ? "dm:" + String(payload.conversationId)
-      : "room:" + String(payload.roomId);
-    const threadTag = options.tag;
-    const messageId = String(payload.messageId || Date.now());
-    const now = Date.now();
-    const messageText = String(payload.body || "You have a new message.")
-      .replace(/\s+/g, " ").slice(0, 180);
-    const immediateTag = "bt-push-" + messageKeySafe(messageId);
-    const immediateOptions = Object.assign({}, options, {
-      tag: immediateTag,
-      data: Object.assign({}, options.data, { threadKey })
-    });
-
-    // The user sees an alert immediately; no IndexedDB or notification lookup
-    // is allowed to delay this first visible notification.
-    await self.registration.showNotification(title, immediateOptions);
-
-    let enhancementAllowed = true;
-    let timeoutId;
-    const enhancement = (async () => {
-      let priorMessages = [];
+    // Telemetry must never hold up the user-visible notification.
+    const receivedDiagnostic = reportPushDiagnostic("push_received", diagnosticEventId);
+    try {
+    if (isAndroidChrome && (payload.conversationId || payload.roomId)) {
       try {
-        const existing = await self.registration.getNotifications({ tag: threadTag });
-        priorMessages = existing.flatMap(notification =>
+        // Read the existing notification for this exact thread before
+        // replacing it. Its saved previews provide a second recovery source
+        // alongside IndexedDB.
+        const existing = await self.registration.getNotifications({ tag: options.tag });
+        const priorMessages = existing.flatMap(notification =>
           Array.isArray(notification.data?.threadMessages)
             ? notification.data.threadMessages
             : []
         );
-      } catch (error) {
-        console.warn("Could not read the existing conversation notification:", error);
-      }
-      if (!enhancementAllowed) return;
-
-      let thread = null;
-      try {
-        thread = await appendNotificationMessage(payload, priorMessages);
-      } catch (storageError) {
-        console.warn("Notification history storage unavailable; using visible notification history:", storageError);
-        const byId = new Map(priorMessages
-          .filter(item => item && item.id && typeof item.at === "number" &&
-            now - item.at <= 10 * 60 * 1000)
-          .map(item => [String(item.id), item]));
-        if (!byId.has(messageId)) {
-          byId.set(messageId, { id: messageId, text: messageText, at: now });
+        let thread;
+        try {
+          thread = await appendNotificationMessage(payload, priorMessages);
+        } catch (storageError) {
+          console.warn("Notification history storage unavailable; using visible notification history:", storageError);
+          const now = Date.now();
+          const messageId = String(payload.messageId || now);
+          const byId = new Map(priorMessages
+            .filter(item => item && item.id && typeof item.at === "number" &&
+              now - item.at <= 10 * 60 * 1000)
+            .map(item => [String(item.id), item]));
+          if (!byId.has(messageId)) {
+            byId.set(messageId, {
+              id: messageId,
+              text: String(payload.body || "You have a new message.").replace(/\s+/g, " ").slice(0, 180),
+              at: now
+            });
+          }
+          const messages = Array.from(byId.values()).sort((a, b) => a.at - b.at).slice(-30);
+          thread = {
+            threadKey: payload.conversationId
+              ? "dm:" + String(payload.conversationId)
+              : "room:" + String(payload.roomId),
+            messages,
+            count: messages.length
+          };
         }
-        const messages = Array.from(byId.values())
-          .sort((a, b) => a.at - b.at).slice(-30);
-        thread = { threadKey, messages, count: messages.length };
+        if (thread) {
+          const visible = thread.messages.slice(-3);
+          const earlierCount = Math.max(0, thread.count - visible.length);
+          // Android notification layouts can collapse newline-separated body text.
+          // Use a single-line preview and put the total count in the title so the
+          // bundled-message count remains visible even in the compact notification.
+          if (thread.count > 1) {
+            options.title = title + " · " + thread.count + " messages";
+          }
+          const previewText = visible.map(item => item.text).join("  •  ");
+          options.body = (earlierCount ? "+" + earlierCount + " earlier · " : "") + previewText;
+          options.data = Object.assign({}, options.data, {
+            threadKey: thread.threadKey,
+            threadCount: thread.count,
+            threadMessages: thread.messages
+          });
+        }
+      } catch (error) {
+        // If local history is unavailable, still deliver the normal single-message alert.
+        console.warn("Could not bundle chat notification previews:", error);
       }
-      if (!enhancementAllowed) return;
-
-      if (!thread) thread = {
-        threadKey,
-        messages: [{ id: messageId, text: messageText, at: now }],
-        count: 1
-      };
-      const visible = thread.messages.slice(-3);
-      const earlierCount = Math.max(0, thread.count - visible.length);
-      const groupedOptions = Object.assign({}, options, {
-        tag: threadTag,
-        renotify: false,
-        timestamp: now,
-        body: (earlierCount ? "+" + earlierCount + " earlier · " : "") +
-          visible.map(item => item.text).join("  •  "),
-        data: Object.assign({}, options.data, {
-          threadKey,
-          threadCount: thread.count,
-          threadMessages: thread.messages,
-          lastMessageAt: now
-        })
-      });
-      if (thread.count > 1) groupedOptions.title = title + " · " + thread.count + " messages";
-
-      // One canonical notification per conversation. Different conversation IDs
-      // use different tags and therefore remain separate.
-      await self.registration.showNotification(groupedOptions.title || title, groupedOptions);
-      const temporary = await self.registration.getNotifications({ tag: immediateTag });
-      temporary.forEach(notification => notification.close());
-    })();
-
-    // If optional history work stalls, still collapse the alert to the canonical
-    // conversation tag after a short budget. This preserves one notification per
-    // conversation, even when the local history database is unavailable.
-    try {
-      const result = await Promise.race([
-        enhancement.then(() => "complete"),
-        new Promise(resolve => {
-          timeoutId = setTimeout(() => resolve("timeout"), 1200);
-        })
+    }
+    await self.registration.showNotification(options.title || title, options);
+    await Promise.allSettled([
+      receivedDiagnostic,
+      reportPushDiagnostic("notification_shown", diagnosticEventId)
+    ]);
+    } catch (displayError) {
+      console.error("Push notification display failed:", displayError);
+      await Promise.allSettled([
+        receivedDiagnostic,
+        reportPushDiagnostic("notification_failed", diagnosticEventId, displayError?.name || "Error")
       ]);
-      if (timeoutId) clearTimeout(timeoutId);
-      if (result === "timeout") {
-        enhancementAllowed = false;
-        const fallbackOptions = Object.assign({}, options, {
-          tag: threadTag,
-          renotify: false,
-          timestamp: now,
-          data: Object.assign({}, options.data, {
-            threadKey,
-            threadCount: 1,
-            threadMessages: [{ id: messageId, text: messageText, at: now }],
-            lastMessageAt: now
-          })
-        });
-        await self.registration.showNotification(title, fallbackOptions);
-        const temporary = await self.registration.getNotifications({ tag: immediateTag });
-        temporary.forEach(notification => notification.close());
-      }
-    } catch (error) {
-      if (timeoutId) clearTimeout(timeoutId);
-      console.warn("Could not finalize grouped chat notification:", error);
     }
   })());
 });
