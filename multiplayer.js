@@ -3862,6 +3862,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   }
   async function leaveRoom(updateStatus = true) {
     $("onlineRoom")?.classList.remove("bt-room-maximized");
+    restoreRoomFullscreenContainer();
     const roomMaximizeControl = $("onlineRoomMaximize");
     if (roomMaximizeControl) { roomMaximizeControl.textContent = "⛶ Maximize"; roomMaximizeControl.setAttribute("aria-pressed","false"); }
     clearTimeout(typingTimer);
@@ -4321,11 +4322,47 @@ $("gateSignup").onclick = () => {
   $("onlineCreateRoom").onclick = createRoom;
   $("onlineJoinRoom").onclick = joinRoom;
 
+  let btRoomFullscreenPlaceholder = null;
+  let btRoomFullscreenContainer = null;
+  function restoreRoomFullscreenContainer() {
+    const container = btRoomFullscreenContainer;
+    if (container && btRoomFullscreenPlaceholder?.parentNode) {
+      btRoomFullscreenPlaceholder.parentNode.insertBefore(container, btRoomFullscreenPlaceholder);
+      btRoomFullscreenPlaceholder.remove();
+    }
+    btRoomFullscreenPlaceholder = null;
+    btRoomFullscreenContainer = null;
+    $("onlineTambayan")?.classList.remove("bt-room-overlay");
+    document.documentElement.classList.remove("bt-chat-fullscreen-open");
+    document.body.style.removeProperty("overflow");
+  }
+  function setRoomFullscreen(enabled) {
+    const room = $("onlineRoom");
+    const container = $("onlineTambayan");
+    if (!room || !container) return false;
+    if (enabled) {
+      if (!btRoomFullscreenPlaceholder) {
+        btRoomFullscreenPlaceholder = document.createComment("online-tambayan-room-position");
+        container.parentNode?.insertBefore(btRoomFullscreenPlaceholder, container);
+        btRoomFullscreenContainer = container;
+        document.body.appendChild(container);
+      }
+      container.classList.add("bt-room-overlay");
+      room.classList.add("bt-room-maximized");
+      document.documentElement.classList.add("bt-chat-fullscreen-open");
+      document.body.style.setProperty("overflow", "hidden");
+    } else {
+      room.classList.remove("bt-room-maximized");
+      restoreRoomFullscreenContainer();
+    }
+    return true;
+  }
   $("onlineRoomMaximize").onclick = event => {
     event.preventDefault();
     const room = $("onlineRoom");
     if (!room) return;
-    const maximized = room.classList.toggle("bt-room-maximized");
+    const maximized = !room.classList.contains("bt-room-maximized");
+    if (!setRoomFullscreen(maximized)) return;
     const button = $("onlineRoomMaximize");
     button.textContent = maximized ? "❐ Restore" : "⛶ Maximize";
     button.title = maximized ? "Restore chatroom size" : "Maximize chatroom";
@@ -5570,6 +5607,74 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   `;
   document.head.appendChild(conversationMaximizeStyle);
 
+  // Hard viewport override: avoid inherited widget sizing, entrance transforms,
+  // and mobile browser viewport quirks from keeping either chat inside a card.
+  const trueFullscreenStyle = document.createElement("style");
+  trueFullscreenStyle.textContent = `
+    #btDmWindow.bt-dm-maximized {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      min-width: 0 !important; min-height: 0 !important;
+      max-width: none !important; max-height: none !important;
+      margin: 0 !important; padding: 0 !important;
+      border: 0 !important; border-radius: 0 !important;
+      box-sizing: border-box !important;
+      transform: none !important; animation: none !important;
+      overflow: hidden !important;
+      display: flex !important; flex-direction: column !important;
+    }
+    #btDmWindow.bt-dm-maximized .bt-dm-head {
+      flex: 0 0 auto !important;
+      padding-top: max(12px, env(safe-area-inset-top)) !important;
+      padding-left: max(12px, env(safe-area-inset-left)) !important;
+      padding-right: max(12px, env(safe-area-inset-right)) !important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmMessages {
+      flex: 1 1 0 !important; height: auto !important;
+      min-height: 0 !important; max-height: none !important;
+      overflow-y: auto !important;
+      padding-bottom: 12px !important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmForm {
+      flex: 0 0 auto !important;
+      padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    }
+    #onlineTambayan.bt-room-overlay {
+      position: static !important; width: 100% !important;
+      max-width: none !important; margin: 0 !important; padding: 0 !important;
+      transform: none !important; filter: none !important;
+    }
+    #onlineTambayan.bt-room-overlay > :not(.online-room) { display: none !important; }
+    #onlineRoom.bt-room-maximized {
+      position: fixed !important; inset: 0 !important;
+      width: 100vw !important; height: 100vh !important; height: 100dvh !important;
+      min-width: 0 !important; min-height: 0 !important;
+      max-width: none !important; max-height: none !important;
+      margin: 0 !important; padding: 0 !important;
+      border: 0 !important; border-radius: 0 !important;
+      box-sizing: border-box !important;
+      transform: none !important; filter: none !important;
+      overflow: auto !important; z-index: 2147483647 !important;
+    }
+    #onlineRoom.bt-room-maximized .online-room-top {
+      padding-top: max(12px, env(safe-area-inset-top)) !important;
+      padding-left: max(12px, env(safe-area-inset-left)) !important;
+      padding-right: max(12px, env(safe-area-inset-right)) !important;
+    }
+    @media(max-width:760px) {
+      #onlineRoom.bt-room-maximized { overflow-y: auto !important; }
+      #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+        min-height: calc(100dvh - 130px) !important;
+      }
+      #onlineRoom.bt-room-maximized #onlineMessages { min-height: 45dvh !important; }
+    }
+  `;
+  document.head.appendChild(trueFullscreenStyle);
+
+
   // WEBSITE-WIDE PRIVATE MESSAGING / FLOATING CHAT HEADS
   const dmStyle = document.createElement("style");
   dmStyle.textContent = `
@@ -6203,6 +6308,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       dmMaximizeButton.onclick = event => {
         event.preventDefault(); event.stopPropagation();
         const maximized = win.classList.toggle("bt-dm-maximized");
+        document.documentElement.classList.toggle("bt-chat-fullscreen-open", maximized);
+        document.body.style.setProperty("overflow", maximized ? "hidden" : "");
         dmMaximizeButton.textContent = maximized ? "❐" : "⛶";
         dmMaximizeButton.title = maximized ? "Restore chat size" : "Maximize chat";
         dmMaximizeButton.setAttribute("aria-label", maximized ? "Restore chat size" : "Maximize chat");
@@ -6737,6 +6844,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     }
     const openVersion=++dmOpenVersion;
     win.classList.remove("bt-dm-maximized");
+    document.documentElement.classList.remove("bt-chat-fullscreen-open");
+    document.body.style.removeProperty("overflow");
     const maximizeControl = $("btDmMaximize");
     if (maximizeControl) { maximizeControl.textContent = "⛶"; maximizeControl.title = "Maximize chat"; maximizeControl.setAttribute("aria-pressed","false"); }
     // Reveal the chat immediately; resolve missing peer details and history after it is visible.
@@ -7106,6 +7215,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     // The visual action must happen before persistence or rendering work.
     const win = $("btDmWindow");
     if (win) { win.hidden = true; win.classList.remove("bt-dm-maximized"); }
+    document.documentElement.classList.remove("bt-chat-fullscreen-open");
+    document.body.style.removeProperty("overflow");
     stopDmSeenPolling();
     leaveDmTypingChannel();
     const conversationId = dmActiveConversation;
