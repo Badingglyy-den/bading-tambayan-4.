@@ -3255,7 +3255,7 @@ renderRoomList();
         quote.className = "online-reply-preview";
         const quotedContent = String(quoted.data.content || "");
         const quotedPreview = quotedContent.startsWith("[[PHOTO]]") ? "📷 Photo" :
-          quotedContent.startsWith("[[VOICE]]") ? "🎙️ Voice message" : quotedContent.slice(0, 100);
+          quotedContent.startsWith("[[VOICE]]") ? "🎙️ Voice message" : quotedContent.startsWith("[[STICKER]]") ? "✨ Sticker" : quotedContent.slice(0, 100);
         quote.textContent = (quotedProfile.display_name || "Tambay") + ": " + quotedPreview;
         quote.style.cssText = "display:block;width:100%;text-align:left;margin:6px 0;padding:7px 10px;border-left:3px solid #c69aff;border-radius:8px;background:rgba(160,110,220,.12);color:inherit;font-size:12px;";
         quote.onclick = () => {
@@ -3290,7 +3290,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     contentEl.textContent = "🎙️ Voice message unavailable";
   }
 } else if (String(message.content || "").startsWith("[[STICKER]]")) {
-  const stickerId = String(message.content || "").slice(10);
+  const stickerId = String(message.content || "").slice(11);
   const sticker = window.BTStickerCatalog?.find(item => item.id === stickerId);
   contentEl.textContent = "";
   if (sticker) {
@@ -7084,9 +7084,10 @@ $("onlinePhotoInput").addEventListener("change", async event => {
 
   document.addEventListener("bt:send-sticker", async event => {
     const stickerId = String(event.detail?.id || "");
+    const target = String(event.detail?.target || "");
     try {
-      if (dmActiveConversation) await sendStickerToDm(stickerId);
-      else if (currentRoom) await sendStickerToRoom(stickerId);
+      if (target === "dm" && dmActiveConversation) await sendStickerToDm(stickerId);
+      else if (target === "room" && currentRoom) await sendStickerToRoom(stickerId);
       else status("Magbukas muna ng DM o Chatroom para makapagpadala ng sticker.", true);
     } catch (error) {
       console.warn("Sticker could not be sent:", error);
