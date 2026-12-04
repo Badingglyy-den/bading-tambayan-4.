@@ -5885,8 +5885,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     .bt-dm-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:50%;background:#59436d;font-size:20px}
     .bt-dm-contact strong,.bt-dm-contact small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .bt-dm-contact small{color:#c6b5d7;font-size:12px;margin-top:3px}
-    #btDmWindow{position:fixed;right:88px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:100502;pointer-events:auto;width:min(350px,calc(100vw - 28px));height:min(470px,65vh);border:1px solid #b99ae2;border-radius:18px;background:#21182f;color:#f7efff;box-shadow:0 16px 55px #08040dbb;overflow:hidden;display:flex;flex-direction:column}
-    #btDmMessages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+    #btDmWindow{position:fixed;right:88px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:100502;pointer-events:auto;width:min(350px,calc(100vw - 28px));height:min(470px,65vh);border:1px solid #b99ae2;border-radius:18px;background:#21182f;color:#f7efff;box-shadow:0 16px 55px #08040dbb;overflow:visible;display:flex;flex-direction:column}
+    #btDmMessages{flex:1;overflow-y:auto;overflow-x:visible;padding:12px;display:flex;flex-direction:column;gap:8px}
     .bt-dm-bubble{max-width:85%;align-self:flex-start;padding:9px 11px;border-radius:13px 13px 13px 4px;background:#40334f;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}
     .bt-dm-bubble.mine{align-self:flex-end;background:#9c79c9;color:#1d1428;border-radius:13px 13px 4px 13px}
     .bt-dm-time{display:block;margin-top:4px;font-size:10px;opacity:.7;text-align:right}
@@ -5914,7 +5914,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     .bt-dm-quote span{font-size:12px;opacity:.95;overflow-wrap:anywhere}
     .bt-dm-quote-target{outline:2px solid #c69aff;outline-offset:2px}
     .bt-dm-photo{display:block;max-width:100%;max-height:220px;border-radius:9px;object-fit:contain}
-    .bt-dm-audio{display:block;max-width:230px;width:100%}
+    .bt-dm-audio{display:block;width:min(100%,300px);max-width:100%;height:42px;position:relative;z-index:2}
     #btDmForm{display:flex;gap:7px;padding:10px;border-top:1px solid #5a476b}
     #btDmInput{flex:1;min-width:0;border:1px solid #705a83;border-radius:12px;padding:10px;background:#171020;color:white;font:inherit;font-size:16px}
     #btDmForm button{border:0;border-radius:11px;background:#bd8cff;color:#211331;font-weight:800;padding:0 14px}
