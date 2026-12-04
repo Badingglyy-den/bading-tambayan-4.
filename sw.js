@@ -233,7 +233,7 @@ self.addEventListener("push", event => {
           if (!byId.has(messageId)) {
             byId.set(messageId, {
               id: messageId,
-              text: String(payload.body || "You have a new chat message.").replace(/\s+/g, " ").slice(0, 180),
+              text: String(payload.body || "You have a new message.").replace(/\s+/g, " ").slice(0, 180),
               at: now
             });
           }
