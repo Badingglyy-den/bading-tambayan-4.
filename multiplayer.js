@@ -3289,6 +3289,16 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   } else {
     contentEl.textContent = "🎙️ Voice message unavailable";
   }
+} else if (String(message.content || "").startsWith("[[MEME]]")) {
+  const memeId = String(message.content || "").slice(8);
+  const meme = window.BTMemeCatalog?.find(item => item.id === memeId);
+  contentEl.textContent = "";
+  if (meme) {
+    const img = document.createElement("img");
+    img.src = meme.src; img.alt = meme.label + " meme";
+    img.className = "bt-meme-message"; img.loading = "lazy";
+    contentEl.appendChild(img);
+  } else contentEl.textContent = "😂 Meme";
 } else if (String(message.content || "").startsWith("[[STICKER]]")) {
   const stickerId = String(message.content || "").slice(11);
   const sticker = window.BTStickerCatalog?.find(item => item.id === stickerId);
@@ -3630,6 +3640,19 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const roomId = currentRoom.id;
     const { data: insertedMessage, error } = await client.from("messages").insert({
       room_id: roomId, user_id: currentUser.id, content: "[[STICKER]]" + stickerId,
+      ...(replyToMessage ? { reply_to: replyToMessage.id } : {})
+    }).select("id").single();
+    if (error) throw error;
+    replyToMessage = null; renderReplyComposer();
+    notifyRoomMembers(roomId, insertedMessage.id);
+  }
+
+  async function sendMemeToRoom(memeId) {
+    if (!client || !currentRoom || !currentUser) throw new Error("Open a chatroom first.");
+    if (!window.BTMemeCatalog?.some(item => item.id === memeId)) throw new Error("Meme not found.");
+    const roomId = currentRoom.id;
+    const { data: insertedMessage, error } = await client.from("messages").insert({
+      room_id: roomId, user_id: currentUser.id, content: "[[MEME]]" + memeId,
       ...(replyToMessage ? { reply_to: replyToMessage.id } : {})
     }).select("id").single();
     if (error) throw error;
@@ -6591,7 +6614,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     item.className="bt-dm-bubble bt-message-enter"+(mine?" mine":"");
     item.dataset.dmMessage=String(message.id);
     const raw=String(message.content||"");
-    if(raw.startsWith("[[STICKER]]")) {
+    if(raw.startsWith("[[MEME]]")) {
+      const meme = window.BTMemeCatalog?.find(item => item.id === raw.slice(8));
+      if (meme) {
+        const img=document.createElement("img"); img.src=meme.src; img.alt=meme.label+" meme";
+        img.className="bt-meme-message"; img.loading="lazy"; item.appendChild(img);
+      } else { const body=document.createElement("span"); body.textContent="😂 Meme"; item.appendChild(body); }
+    } else if(raw.startsWith("[[STICKER]]")) {
       const sticker = window.BTStickerCatalog?.find(item => item.id === raw.slice(11));
       if (sticker) {
         const img=document.createElement("img"); img.src=sticker.src; img.alt=sticker.label+" sticker";
@@ -6761,6 +6790,18 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     const { data, error } = await client.from("dm_messages").insert({
       conversation_id: dmActiveConversation, sender_id: currentUser.id,
       content: "[[STICKER]]" + stickerId, reply_to: dmReplyTo
+    }).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
+    if (error) throw error;
+    clearDmReplyComposer(); await appendDmMessage(data);
+    requestDmPushForMessage(data.id); loadDmConversations();
+  }
+
+  async function sendMemeToDm(memeId) {
+    if (!client || !currentUser || !dmActiveConversation) throw new Error("Open a private conversation first.");
+    if (!window.BTMemeCatalog?.some(item => item.id === memeId)) throw new Error("Meme not found.");
+    const { data, error } = await client.from("dm_messages").insert({
+      conversation_id: dmActiveConversation, sender_id: currentUser.id,
+      content: "[[MEME]]" + memeId, reply_to: dmReplyTo
     }).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
     if (error) throw error;
     clearDmReplyComposer(); await appendDmMessage(data);
@@ -7092,6 +7133,19 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     } catch (error) {
       console.warn("Sticker could not be sent:", error);
       status(error.message || "Hindi naipadala ang sticker.", true);
+    }
+  });
+
+  document.addEventListener("bt:send-meme", async event => {
+    const memeId = String(event.detail?.id || "");
+    const target = String(event.detail?.target || "");
+    try {
+      if (target === "dm" && dmActiveConversation) await sendMemeToDm(memeId);
+      else if (target === "room" && currentRoom) await sendMemeToRoom(memeId);
+      else status("Magbukas muna ng DM o Chatroom para makapagpadala ng meme.", true);
+    } catch (error) {
+      console.warn("Meme could not be sent:", error);
+      status(error.message || "Hindi naipadala ang meme.", true);
     }
   });
 
