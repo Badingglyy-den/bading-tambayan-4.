@@ -20,3 +20,7 @@
 .bt-dm-bubble .bt-sticker-message{width:min(210px,58vw);max-height:205px}
 @media(min-width:700px){.bt-sticker-backdrop{align-items:center}.bt-sticker-picker{max-height:620px}.bt-sticker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:380px){.bt-sticker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-sticker-choice{min-height:108px}}
+
+.bt-sticker-card{position:relative;min-width:0}
+.bt-sticker-card .bt-sticker-choice{width:100%;height:100%}
+.bt-sticker-fav{position:absolute;top:6px;right:6px;width:28px;height:28px;border:1px solid #ffffff35;border-radius:50%;background:#241735e8;color:#ffe38b;font-size:17px;line-height:1}
