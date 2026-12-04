@@ -649,6 +649,31 @@ body .verse-map-panel .map-location:hover{
     </div>
   </section>
 
+  <!-- Fail-safe public entry: render the welcome before async account startup. -->
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var welcome = document.getElementById("welcomeUniverse");
+      var gate = document.getElementById("authGate");
+      var enter = document.getElementById("enterUniverseButton");
+      if (!welcome || !gate || !enter) return;
+      root.classList.remove("auth-checking");
+      root.classList.add("auth-locked", "auth-welcome-first", "welcome-open");
+      welcome.hidden = false;
+      welcome.style.display = "grid";
+      gate.hidden = false;
+      gate.style.display = "none";
+      enter.addEventListener("click", function () {
+        welcome.hidden = true;
+        welcome.style.display = "none";
+        root.classList.remove("welcome-open", "auth-welcome-first");
+        gate.hidden = false;
+        gate.style.display = "grid";
+        window.scrollTo(0, 0);
+      }, { once: true });
+    })();
+  </script>
+
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 
   <header class="topbar">
