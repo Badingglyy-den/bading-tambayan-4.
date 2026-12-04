@@ -220,7 +220,7 @@ self.addEventListener("push", event => {
     const messageId = String(payload.messageId || Date.now());
     const now = Date.now();
     const messageText = String(payload.body || "You have a new message.")
-      .replace(/\\s+/g, " ").slice(0, 180);
+      .replace(/\s+/g, " ").slice(0, 180);
     const immediateTag = "bt-push-" + messageKeySafe(messageId);
     const immediateOptions = Object.assign({}, options, {
       tag: immediateTag,
