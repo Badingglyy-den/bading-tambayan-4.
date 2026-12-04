@@ -283,7 +283,7 @@ self.addEventListener("push", event => {
         console.warn("Could not bundle chat notification previews:", error);
       }
     }
-    await self.registration.showNotification(title, options);
+    await self.registration.showNotification(options.title || title, options);
     await reportPushDiagnostic("notification_shown", diagnosticEventId);
     } catch (displayError) {
       console.error("Push notification display failed:", displayError);
