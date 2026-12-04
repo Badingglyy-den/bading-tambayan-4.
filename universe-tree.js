@@ -3,6 +3,7 @@
   "use strict";
   const PERSONAL_KEY = "bt_universe_tree_preview_session_v1";
   const state = { nurtures: 0, blooms: 0, location: "sanctuary", raf: 0, canvas: null, ctx: null, particles: [], width: 0, height: 0, last: 0, reduced: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches };
+  const tree3d = { renderer:null, scene:null, camera:null, group:null, clock:null, canvas:null, light:null };
   const $ = (s, root=document) => root.querySelector(s);
   const safeText = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function loadSession(){ try { const v=JSON.parse(sessionStorage.getItem(PERSONAL_KEY)||"{}"); state.nurtures=Number(v.nurtures)||0; state.blooms=Number(v.blooms)||0; } catch(_){} }
@@ -32,7 +33,7 @@
       const loc=e.target.closest("[data-tree-location]"); if(loc){setLocation(loc.dataset.treeLocation);}
     });
     wrap.querySelector(".bt-tree-close").addEventListener("click",closeWorld);
-    const c=$("#btTreeWorldCanvas"); setupCanvas(c);
+    const c=$("#btTreeWorldCanvas"); initThree(c);
     updateMeters();
   }
   function updateMeters(){
@@ -58,7 +59,7 @@
   }
   function openWorld(){
     createOverlay();const o=$("#btUniverseTreeOverlay");o.hidden=false;document.body.style.overflow="hidden";setLocation("sanctuary");
-    const c=$("#btTreeWorldCanvas");if(c)setupCanvas(c);
+    const c=$("#btTreeWorldCanvas");if(c)initThree(c);
     if(!state.raf)animate(0);
   }
   function closeWorld(){const o=$("#btUniverseTreeOverlay");if(o)o.hidden=true;document.body.style.overflow="";}
@@ -126,16 +127,93 @@
     if(state.location==="observatory"){ctx.fillStyle="rgba(89,105,196,.18)";ctx.fillRect(0,0,w,h);}
     ctx.restore();
   }
+
+  function tube(parent, points, radius, material, segments=24){
+    const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+    const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,segments,radius,7,false),material);
+    mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+  }
+  function initThree(canvas){
+    if(!canvas)return;
+    if(!window.THREE){setupCanvas(canvas);if(!state.raf)animate(0);return;}
+    if(tree3d.renderer){tree3d.canvas=canvas;resizeThree();return;}
+    const T=window.THREE,rect=canvas.getBoundingClientRect(),w=Math.max(320,rect.width||800),h=Math.max(280,rect.height||480);
+    const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(w,h,false);
+    renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+    const scene=new T.Scene();scene.background=new T.Color("#10172f");scene.fog=new T.FogExp2("#151a36",.027);
+    const camera=new T.PerspectiveCamera(42,w/h,.1,100);camera.position.set(0,5.2,18);camera.lookAt(0,3.3,0);
+    scene.add(new T.HemisphereLight("#c7c9ff","#25203a",1.55));
+    const key=new T.DirectionalLight("#ffe0b1",3.1);key.position.set(-5,11,8);key.castShadow=true;scene.add(key);
+    const rim=new T.PointLight("#ad7bff",42,24);rim.position.set(0,8,-4);scene.add(rim);
+    const aqua=new T.PointLight("#64d5d0",24,18);aqua.position.set(-7,1,4);scene.add(aqua);
+    const group=new T.Group();scene.add(group);
+    const bark=new T.MeshStandardMaterial({color:"#74536c",roughness:.78,metalness:.08});
+    const barkLight=new T.MeshStandardMaterial({color:"#a77b8d",roughness:.68,metalness:.12});
+    const leafMats=["#8acbb6","#a7dfc8","#c6a6e9","#e8c78f","#7ab9c6"].map(c=>new T.MeshStandardMaterial({color:c,roughness:.52,metalness:.04,emissive:c,emissiveIntensity:.16}));
+    const islandMat=new T.MeshStandardMaterial({color:"#26344a",roughness:.92,metalness:.04});
+    const crystalMat=new T.MeshStandardMaterial({color:"#a98ce9",roughness:.2,metalness:.35,emissive:"#7652c9",emissiveIntensity:.5});
+    const waterMat=new T.MeshStandardMaterial({color:"#73d8df",roughness:.18,metalness:.22,emissive:"#43aebc",emissiveIntensity:.6,transparent:true,opacity:.78});
+    // Floating sanctuary: layered stone, moss and luminous water.
+    const island=new T.Mesh(new T.SphereGeometry(7.4,48,28),islandMat);island.scale.set(1.18,.34,.82);island.position.y=-1.35;island.receiveShadow=true;group.add(island);
+    const upper=new T.Mesh(new T.CylinderGeometry(7.1,6.2,.55,64,1),new T.MeshStandardMaterial({color:"#354d50",roughness:.94}));upper.position.y=-.1;upper.scale.z=.8;group.add(upper);
+    const under=new T.Mesh(new T.ConeGeometry(5.9,4.8,48,3),islandMat);under.position.y=-3.25;under.scale.set(1.1,1,.8);group.add(under);
+    // Root network spreads over the island before falling away into the clouds.
+    for(let i=0;i<11;i++){const a=i/11*Math.PI*2,ex=Math.cos(a)*(4.7+(i%3)*.42),ez=Math.sin(a)*(3.2+(i%2)*.5);tube(group,[[0,.3,0],[Math.cos(a)*1.2,-.1,Math.sin(a)*.8],[ex*.68,-.18,ez*.68],[ex,-.55,ez]],.12+(i%3)*.025,i%2?bark:barkLight,28);}
+    // Curving central trunk.
+    tube(group,[[0,-.1,0],[-.22,1.1,.05],[.12,2.8,0],[-.12,4.6,-.08],[.2,6.6,0],[0,7.9,-.15]],.48,bark,54);
+    tube(group,[[-.12,.2,.12],[-.2,2,.16],[.05,4.1,.12],[.18,6.2,.05]],.16,barkLight,42);
+    // Large sweeping branches and fine twigs.
+    const branchEnds=[];
+    function growBranch(start,end,r,depth,seed){
+      tube(group,[start,[(start[0]+end[0])*.5+(seeded(seed)-.5)*.7,(start[1]+end[1])*.5+.35,(start[2]+end[2])*.5],end],r,depth>1?bark:barkLight,20);
+      if(depth===0){branchEnds.push(end);return;}
+      for(let k=0;k<2;k++){const sign=k?1:-1,span=1.05+seeded(seed+k+3)*.55;const next=[end[0]+sign*span,end[1]+.8+seeded(seed+k+7)*.45,end[2]+(seeded(seed+k+11)-.5)*1.2];growBranch(end,next,r*.64,depth-1,seed*3+k+5);}
+    }
+    for(let i=0;i<7;i++){const side=i%2?1:-1,start=[(i-3)*.09,3.2+(i%3)*.55,0],end=[side*(2.1+(i%3)*.55),5.3+(i%4)*.5,(i-3)*.3];growBranch(start,end,.19,3,40+i*13);}
+    // Dense canopy made from instanced, individually tinted leaf forms.
+    const leafGeo=new T.IcosahedronGeometry(.23,1),leafCount=620,leafMesh=new T.InstancedMesh(leafGeo,leafMats[0],leafCount),dummy=new T.Object3D(),color=new T.Color();
+    for(let i=0;i<leafCount;i++){const u=seeded(i+13)*Math.PI*2,v=(seeded(i+301)-.5)*Math.PI*.92,rad=3.1+seeded(i+711)*2.1;const x=Math.cos(u)*Math.cos(v)*rad,y=5.7+Math.sin(v)*3.15,z=Math.sin(u)*Math.cos(v)*rad*.72;dummy.position.set(x,y,z);dummy.rotation.set(seeded(i+1)*2,seeded(i+2)*6,seeded(i+3)*3);const sc=.48+seeded(i+4)*.95;dummy.scale.set(sc,sc*1.3,sc*.7);dummy.updateMatrix();leafMesh.setMatrixAt(i,dummy.matrix);color.set(leafMats[Math.floor(seeded(i+8)*leafMats.length)].color);leafMesh.setColorAt(i,color);}
+    leafMesh.instanceMatrix.needsUpdate=true;leafMesh.castShadow=true;group.add(leafMesh);
+    // A glowing heart suspended in the trunk.
+    const heart=new T.Mesh(new T.OctahedronGeometry(.62,3),new T.MeshStandardMaterial({color:"#ffe4ad",emissive:"#f4bfff",emissiveIntensity:2.4,metalness:.18,roughness:.16}));heart.position.set(0,4.25,.28);group.add(heart);
+    const heartLight=new T.PointLight("#f4c9ff",24,10);heartLight.position.copy(heart.position);group.add(heartLight);
+    // Crystal gardens around the island.
+    for(let i=0;i<28;i++){const a=seeded(i+900)*Math.PI*2,rad=4.1+seeded(i+1000)*2.1,x=Math.cos(a)*rad,z=Math.sin(a)*rad*.7,y=.15+seeded(i+1200)*.12;const crystal=new T.Mesh(new T.OctahedronGeometry(.18+seeded(i+1300)*.35,0),crystalMat);crystal.position.set(x,y,z);crystal.rotation.set(.2,seeded(i+1400)*4,.15);crystal.scale.y=1.8+seeded(i+1500);group.add(crystal);}
+    // Waterfall threads spilling from the floating island.
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2,x=Math.cos(a)*5.4,z=Math.sin(a)*3.7; tube(group,[[x,-.3,z],[x*1.02,-1.3,z*1.02],[x*.92,-2.7,z*.92],[x*1.12,-4.4,z*1.12]],.055,waterMat,22);}
+    // Distant floating islets and their hanging mineral spires.
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2,rad=10.5,x=Math.cos(a)*rad,y=1.4+(i%2)*2.3,z=Math.sin(a)*rad*.58;const rock=new T.Mesh(new T.DodecahedronGeometry(1.55+(i%3)*.35,1),islandMat);rock.position.set(x,y,z);rock.scale.set(1.6,.55,1.15);group.add(rock);const spire=new T.Mesh(new T.ConeGeometry(.45,2.3,7),crystalMat);spire.position.set(x,y-1.55,z);group.add(spire);}
+    // Distant stars and drifting fireflies.
+    const starPositions=[],motePositions=[];for(let i=0;i<850;i++){starPositions.push((seeded(i+1700)-.5)*52,seeded(i+1800)*28-2,(seeded(i+1900)-.5)*42-12);}const starGeo=new T.BufferGeometry();starGeo.setAttribute("position",new T.Float32BufferAttribute(starPositions,3));const stars=new T.Points(starGeo,new T.PointsMaterial({color:"#e9ddff",size:.055,transparent:true,opacity:.8}));scene.add(stars);
+    const moteGeo=new T.BufferGeometry();for(let i=0;i<100;i++)motePositions.push((seeded(i+2100)-.5)*18,seeded(i+2200)*11,(seeded(i+2300)-.5)*9);moteGeo.setAttribute("position",new T.Float32BufferAttribute(motePositions,3));const motes=new T.Points(moteGeo,new T.PointsMaterial({color:"#eacbff",size:.095,transparent:true,opacity:.85}));group.add(motes);
+    tree3d.renderer=renderer;tree3d.scene=scene;tree3d.camera=camera;tree3d.group=group;tree3d.canvas=canvas;tree3d.heart=heart;tree3d.heartLight=heartLight;tree3d.motes=motes;tree3d.stars=stars;
+    if(!state.raf)animate(0);
+  }
+  function resizeThree(){
+    if(!tree3d.renderer){const c=$("#btTreeWorldCanvas");if(c){setupCanvas(c);}return;}
+    const r=tree3d.canvas.getBoundingClientRect(),w=Math.max(320,r.width||800),h=Math.max(280,r.height||480);
+    tree3d.renderer.setSize(w,h,false);tree3d.camera.aspect=w/h;tree3d.camera.updateProjectionMatrix();
+  }
+
   function animate(now){
     if(!$("#btUniverseTreeOverlay")||$("#btUniverseTreeOverlay").hidden){state.raf=0;return;}
-    if(!state.reduced && now-state.last>32){state.last=now;drawScene(state.ctx,state.width,state.height,now);}
+    if(tree3d.renderer){
+      if(!state.reduced){
+        tree3d.group.rotation.y=Math.sin(now*.00013)*.045;
+        tree3d.heart.rotation.y=now*.00035;tree3d.heart.rotation.x=Math.sin(now*.0005)*.12;
+        tree3d.heartLight.intensity=20+Math.sin(now*.002)*5;
+        tree3d.motes.rotation.y=now*.00004;
+      }
+      tree3d.renderer.render(tree3d.scene,tree3d.camera);
+    }else if(!state.reduced && now-state.last>32){state.last=now;drawScene(state.ctx,state.width,state.height,now);}
     else if(state.reduced && !state.last){drawScene(state.ctx,state.width,state.height,0);state.last=now;}
     state.raf=requestAnimationFrame(animate);
   }
   function init(){
     loadSession();insertPreview();insertMapGate();createOverlay();
     document.addEventListener("click",e=>{if(e.target.closest("[data-open-universe-tree]"))openWorld();});
-    window.addEventListener("resize",()=>{const o=$("#btUniverseTreeOverlay");if(o&&!o.hidden)setupCanvas($("#btTreeWorldCanvas"));});
+    window.addEventListener("resize",()=>{const o=$("#btUniverseTreeOverlay");if(o&&!o.hidden)resizeThree();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#btUniverseTreeOverlay")&&!$("#btUniverseTreeOverlay").hidden)closeWorld();});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
