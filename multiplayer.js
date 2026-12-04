@@ -5674,6 +5674,84 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   `;
   document.head.appendChild(trueFullscreenStyle);
 
+  // Messenger-style keyboard fitting for maximized DM and room views.
+  // VisualViewport reports the actually visible area after the mobile keyboard opens.
+  const keyboardFitStyle = document.createElement("style");
+  keyboardFitStyle.textContent = `
+    html.bt-chat-keyboard-open #btDmWindow.bt-dm-maximized {
+      top: var(--bt-chat-vv-top, 0px) !important;
+      height: var(--bt-chat-vv-height, 100dvh) !important;
+      bottom: auto !important;
+      max-height: var(--bt-chat-vv-height, 100dvh) !important;
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized {
+      top: var(--bt-chat-vv-top, 0px) !important;
+      height: var(--bt-chat-vv-height, 100dvh) !important;
+      max-height: var(--bt-chat-vv-height, 100dvh) !important;
+      bottom: auto !important;
+      overflow: hidden !important;
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized .online-columns {
+      height: calc(var(--bt-chat-vv-height, 100dvh) - 100px) !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+      min-height: 0 !important; height: 100% !important;
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized #onlineMessages {
+      flex: 1 1 0 !important; min-height: 0 !important;
+      height: auto !important; max-height: none !important;
+      overflow-y: auto !important;
+    }
+    html.bt-chat-keyboard-open #onlineRoom.bt-room-maximized .online-compose {
+      flex: 0 0 auto !important;
+      padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    }
+  `;
+  document.head.appendChild(keyboardFitStyle);
+
+  const chatVisualViewport = window.visualViewport;
+  let chatViewportFrame = 0;
+  function updateChatKeyboardViewport() {
+    if (chatViewportFrame) cancelAnimationFrame(chatViewportFrame);
+    chatViewportFrame = requestAnimationFrame(() => {
+      chatViewportFrame = 0;
+      const vv = window.visualViewport;
+      const height = Math.max(180, Math.round(vv?.height || window.innerHeight));
+      const top = Math.max(0, Math.round(vv?.offsetTop || 0));
+      document.documentElement.style.setProperty("--bt-chat-vv-height", height + "px");
+      document.documentElement.style.setProperty("--bt-chat-vv-top", top + "px");
+      const active = document.activeElement;
+      const isChatInput = active?.id === "btDmInput" || active?.id === "onlineMessageInput";
+      const keyboardOpen = !!isChatInput && height < window.innerHeight - 100;
+      document.documentElement.classList.toggle("bt-chat-keyboard-open", keyboardOpen);
+      if (keyboardOpen) {
+        const messages = active.id === "btDmInput"
+          ? document.getElementById("btDmMessages")
+          : document.getElementById("onlineMessages");
+        if (messages) messages.scrollTop = messages.scrollHeight;
+      }
+    });
+  }
+  if (chatVisualViewport) {
+    chatVisualViewport.addEventListener("resize", updateChatKeyboardViewport, { passive: true });
+    chatVisualViewport.addEventListener("scroll", updateChatKeyboardViewport, { passive: true });
+  }
+  window.addEventListener("resize", updateChatKeyboardViewport, { passive: true });
+  document.addEventListener("focusin", event => {
+    if (event.target?.id === "btDmInput" || event.target?.id === "onlineMessageInput") {
+      updateChatKeyboardViewport();
+    }
+  });
+  document.addEventListener("focusout", event => {
+    if (event.target?.id === "btDmInput" || event.target?.id === "onlineMessageInput") {
+      setTimeout(updateChatKeyboardViewport, 280);
+    }
+  });
+  updateChatKeyboardViewport();
+
+
 
   // WEBSITE-WIDE PRIVATE MESSAGING / FLOATING CHAT HEADS
   const dmStyle = document.createElement("style");
