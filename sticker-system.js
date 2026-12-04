@@ -133,7 +133,7 @@ const label=esc(s.label);
 const fontSize=s.label.length>12?25:s.label.length>9?29:35;
 const style=s.style||"chibi";
 const shells={
-clay:'<rect x="48" y="28" width="324" height="245" rx="64" fill="#fff7eb" stroke="#684d5d" stroke-width="12"/><rect x="62" y="42" width="296" height="217" rx="52" fill="url(#bg)" stroke="#fff" stroke-width="5"/><ellipse cx="210" cy="250" rx="100" ry="14" fill="#fff" opacity=".18"/>,
+clay:'<rect x="48" y="28" width="324" height="245" rx="64" fill="#fff7eb" stroke="#684d5d" stroke-width="12"/><rect x="62" y="42" width="296" height="217" rx="52" fill="url(#bg)" stroke="#fff" stroke-width="5"/><ellipse cx="210" cy="250" rx="100" ry="14" fill="#fff" opacity=".18"/>',
 pixel:'<rect x="48" y="28" width="324" height="245" rx="8" fill="#fff" stroke="#25213b" stroke-width="12"/><rect x="62" y="42" width="296" height="217" rx="2" fill="url(#bg)" stroke="#fff" stroke-width="4"/><path d="M70 55h18v18H70zm244 0h18v18h-18zM70 225h18v18H70zm244 0h18v18h-18z" fill="#fff"/>',
 comic:'<path d="M210 22L239 70 296 42 286 104 356 112 313 160 362 211 297 218 284 280 232 248 210 305 185 248 129 281 122 219 57 208 107 160 59 112 127 103 120 42 181 70Z" fill="#fff0a6" stroke="#38233f" stroke-width="13" stroke-linejoin="round"/><path d="M75 48l-23-23m293 23 23-23M75 262l-23 23m293-23 23 23" stroke="#38233f" stroke-width="8"/>',
 neon:'<rect x="45" y="30" width="330" height="245" rx="55" fill="#11152f" stroke="#fff" stroke-width="10"/><rect x="61" y="46" width="298" height="213" rx="42" fill="none" stroke="'+s.accent+'" stroke-width="8" filter="url(#glow)"/>',
