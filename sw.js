@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v116";
+const CACHE_NAME = "bading-tambayan-shell-v117";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -162,16 +162,21 @@ async function clearNotificationThread(threadKey) {
 }
 
 async function reportPushDiagnostic(phase, eventId, errorType = null) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1500);
   try {
     await fetch("https://lieisalrqexbqvgjwekv.supabase.co/functions/v1/sw-push-diagnostic", {
       method: "POST",
       mode: "cors",
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phase, eventId, workerTime: Date.now(), errorType })
+      body: JSON.stringify({ phase, eventId, workerTime: Date.now(), errorType }),
+      signal: controller.signal
     });
   } catch (error) {
     console.warn("Push diagnostic report failed:", error?.name || "Error");
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -221,7 +226,8 @@ self.addEventListener("push", event => {
 
   const diagnosticEventId = (self.crypto?.randomUUID?.() || String(Date.now()) + "-" + Math.random().toString(36).slice(2));
   event.waitUntil((async () => {
-    await reportPushDiagnostic("push_received", diagnosticEventId);
+    // Telemetry must never hold up the user-visible notification.
+    const receivedDiagnostic = reportPushDiagnostic("push_received", diagnosticEventId);
     try {
     if (isAndroidChrome && (payload.conversationId || payload.roomId)) {
       try {
@@ -284,10 +290,16 @@ self.addEventListener("push", event => {
       }
     }
     await self.registration.showNotification(options.title || title, options);
-    await reportPushDiagnostic("notification_shown", diagnosticEventId);
+    await Promise.allSettled([
+      receivedDiagnostic,
+      reportPushDiagnostic("notification_shown", diagnosticEventId)
+    ]);
     } catch (displayError) {
       console.error("Push notification display failed:", displayError);
-      await reportPushDiagnostic("notification_failed", diagnosticEventId, displayError?.name || "Error");
+      await Promise.allSettled([
+        receivedDiagnostic,
+        reportPushDiagnostic("notification_failed", diagnosticEventId, displayError?.name || "Error")
+      ]);
     }
   })());
 });
