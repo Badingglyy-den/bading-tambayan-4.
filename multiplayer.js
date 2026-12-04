@@ -5456,6 +5456,48 @@ $("onlinePhotoInput").addEventListener("change", async event => {
 
 
 
+  // Give the normal (non-maximized) room conversation more usable space.
+  const roomConversationSizingStyle = document.createElement("style");
+  roomConversationSizingStyle.textContent = `
+    #onlineTambayan .online-room {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    #onlineTambayan .online-columns {
+      grid-template-columns: minmax(0,1fr) minmax(210px,220px) !important;
+      gap: 14px !important;
+    }
+    #onlineTambayan .online-columns > .online-box:first-child {
+      min-width: 0 !important;
+      padding: 18px !important;
+    }
+    #onlineTambayan .online-messages {
+      height: clamp(420px,62vh,700px) !important;
+      min-height: 420px !important;
+      max-height: 700px !important;
+    }
+    @media(max-width:760px) {
+      #onlineTambayan .online-columns {
+        grid-template-columns: minmax(0,1fr) !important;
+      }
+      #onlineTambayan .online-columns > .online-box:first-child {
+        padding: 14px !important;
+      }
+      #onlineTambayan .online-messages {
+        height: min(68vh,620px) !important;
+        min-height: 400px !important;
+        max-height: 620px !important;
+      }
+    }
+    @media(max-height:650px) and (max-width:760px) {
+      #onlineTambayan .online-messages {
+        height: 62vh !important;
+        min-height: 320px !important;
+      }
+    }
+  `;
+  document.head.appendChild(roomConversationSizingStyle);
+
   // PERSONAL CHAT THEME: keep message text and reply controls readable on every palette.
   const chatThemeContrastStyle = document.createElement("style");
   chatThemeContrastStyle.textContent = `
