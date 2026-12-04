@@ -4324,14 +4324,16 @@ $("gateSignup").onclick = () => {
 
   let btRoomFullscreenPlaceholder = null;
   let btRoomFullscreenContainer = null;
+  let btRoomFullscreenRoom = null;
   function restoreRoomFullscreenContainer() {
-    const container = btRoomFullscreenContainer;
-    if (container && btRoomFullscreenPlaceholder?.parentNode) {
-      btRoomFullscreenPlaceholder.parentNode.insertBefore(container, btRoomFullscreenPlaceholder);
+    const room = btRoomFullscreenRoom;
+    if (room && btRoomFullscreenPlaceholder?.parentNode) {
+      btRoomFullscreenPlaceholder.parentNode.insertBefore(room, btRoomFullscreenPlaceholder);
       btRoomFullscreenPlaceholder.remove();
     }
     btRoomFullscreenPlaceholder = null;
     btRoomFullscreenContainer = null;
+    btRoomFullscreenRoom = null;
     $("onlineTambayan")?.classList.remove("bt-room-overlay");
     document.documentElement.classList.remove("bt-chat-fullscreen-open");
     document.body.style.removeProperty("overflow");
@@ -4343,17 +4345,23 @@ $("gateSignup").onclick = () => {
     if (enabled) {
       if (!btRoomFullscreenPlaceholder) {
         btRoomFullscreenPlaceholder = document.createComment("online-tambayan-room-position");
-        container.parentNode?.insertBefore(btRoomFullscreenPlaceholder, container);
+        room.parentNode?.insertBefore(btRoomFullscreenPlaceholder, room);
         btRoomFullscreenContainer = container;
+        btRoomFullscreenRoom = room;
+        // Make the room a direct child of the portal root. This prevents
+        // intermediate panel wrappers from hiding it in the fullscreen state.
+        container.appendChild(room);
         document.body.appendChild(container);
       }
       container.classList.add("bt-room-overlay");
       room.classList.add("bt-room-maximized");
+      room.style.setProperty("display", "flex", "important");
       updateChatKeyboardViewport();
       document.documentElement.classList.add("bt-chat-fullscreen-open");
       document.body.style.setProperty("overflow", "hidden");
     } else {
       room.classList.remove("bt-room-maximized");
+      room.style.removeProperty("display");
       updateChatKeyboardViewport();
       restoreRoomFullscreenContainer();
     }
@@ -5649,8 +5657,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       max-width: none !important; margin: 0 !important; padding: 0 !important;
       transform: none !important; filter: none !important;
     }
-    #onlineTambayan.bt-room-overlay > :not(.online-panel) { display: none !important; }
-    #onlineTambayan.bt-room-overlay > .online-panel > :not(.online-room) { display: none !important; }
+    #onlineTambayan.bt-room-overlay > :not(.online-room) { display: none !important; }
+    #onlineTambayan.bt-room-overlay > .online-room { display: flex !important; }
     #onlineRoom.bt-room-maximized {
       position: fixed !important; inset: 0 !important;
       width: 100vw !important; height: 100vh !important; height: 100dvh !important;
