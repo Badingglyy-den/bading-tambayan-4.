@@ -4354,6 +4354,7 @@ $("gateSignup").onclick = () => {
       document.body.style.setProperty("overflow", "hidden");
     } else {
       room.classList.remove("bt-room-maximized");
+      updateChatKeyboardViewport();
       restoreRoomFullscreenContainer();
     }
     return true;
