@@ -5620,6 +5620,83 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
   document.head.appendChild(roomConversationSizingStyle);
 
+  // Keep the conversation, composer, and optional feature tray in normal flow.
+  // The message list owns its scroll area; controls below it never cover messages.
+  const conversationFlowFix = document.createElement("style");
+  conversationFlowFix.textContent = `
+    #onlineTambayan .online-columns > .online-box:first-child {
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      min-width:0 !important;
+      min-height:0 !important;
+      overflow:visible !important;
+    }
+    #onlineTambayan .online-messages {
+      position:relative !important;
+      flex:1 1 auto !important;
+      min-width:0 !important;
+      min-height:300px !important;
+      height:clamp(360px,58vh,680px) !important;
+      max-height:680px !important;
+      overflow-x:hidden !important;
+      overflow-y:auto !important;
+      overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;
+      scroll-padding-bottom:16px;
+    }
+    #onlineTambayan .online-typing,
+    #onlineTambayan #onlineReplyComposer,
+    #onlineTambayan #onlineMessageForm,
+    #onlineTambayan #onlineVoiceRecordingStatus,
+    #onlineTambayan #onlineVoicePreview,
+    #onlineTambayan .online-reactions {
+      position:relative !important;
+      inset:auto !important;
+      flex:0 0 auto !important;
+      width:100% !important;
+      max-width:100% !important;
+      box-sizing:border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm {
+      position:relative !important;
+      bottom:auto !important;
+      z-index:1 !important;
+      margin-top:10px !important;
+    }
+    #onlineTambayan .online-reactions {
+      max-height:min(32vh,240px) !important;
+      overflow-y:auto !important;
+      overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;
+      margin-top:8px !important;
+    }
+    #onlineTambayan .online-reactions[hidden] { display:none !important; }
+    @media(max-width:760px) {
+      #onlineTambayan .online-columns > .online-box:first-child {
+        padding:12px !important;
+      }
+      #onlineTambayan .online-messages {
+        min-height:280px !important;
+        height:min(58vh,520px) !important;
+        max-height:520px !important;
+      }
+      #onlineTambayan #onlineMessageForm {
+        margin-top:10px !important;
+      }
+      #onlineTambayan .online-reactions {
+        max-height:190px !important;
+      }
+    }
+    @media(max-height:650px) and (max-width:760px) {
+      #onlineTambayan .online-messages {
+        min-height:240px !important;
+        height:48vh !important;
+      }
+    }
+  `;
+  document.head.appendChild(conversationFlowFix);
+
   // PERSONAL CHAT THEME: keep message text and reply controls readable on every palette.
   const chatThemeContrastStyle = document.createElement("style");
   chatThemeContrastStyle.textContent = `
