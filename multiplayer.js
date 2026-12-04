@@ -5416,8 +5416,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-controls", "onlineToolsMenu");
     const menu = document.createElement("div");
     menu.className = "online-tools-menu"; menu.id = "onlineToolsMenu"; menu.hidden = true;
-    [photoLabel, cameraLabel, emojiButton, micButton].forEach(control => { if (control) menu.appendChild(control); });
+    [photoLabel, cameraLabel].forEach(control => { if (control) menu.appendChild(control); });
     tools.append(toggle, menu);
+    if (emojiButton) tools.appendChild(emojiButton);
+    if (micButton) tools.appendChild(micButton);
     if (sendButton) tools.appendChild(sendButton);
     mobileComposer.appendChild(tools);
     const closeTools = () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); };
@@ -5429,9 +5431,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const action = event.target.closest("label,button");
       if (!action) return;
       if (action === emojiButton) {
-        closeTools(); if (emojiPanel) emojiPanel.hidden = false;
+        if (emojiPanel) emojiPanel.hidden = false;
         emojiButton.setAttribute("aria-expanded", "true");
-      } else if (action === micButton || action.tagName === "LABEL") closeTools();
+      } else if (action.tagName === "LABEL") closeTools();
     });
     document.addEventListener("click", event => { if (!tools.contains(event.target)) closeTools(); });
     document.addEventListener("keydown", event => { if (event.key === "Escape") closeTools(); });
@@ -6648,9 +6650,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         <div class="bt-dm-tools-menu" id="btDmToolsMenu" hidden>
           <label for="btDmPhoto" title="Choose a photo from gallery">🖼️ Photo</label><input id="btDmPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
           <label for="btDmCamera" title="Take a photo">📷 Camera</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
-          <button type="button" id="btDmVoice" title="Record voice message">🎙️ Voice</button>
-          <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false">😊 Emoji</button>
         </div>
+        <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false" title="Emojis">😊</button>
+        <button type="button" id="btDmVoice" title="Record voice message" aria-label="Record voice message">🎙️</button>
         <span id="btDmVoiceStatus" hidden>Recording…</span>
       </div>
       <div id="btDmVoicePreview" class="bt-dm-voice-preview" hidden>
