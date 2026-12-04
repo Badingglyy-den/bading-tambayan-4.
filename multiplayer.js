@@ -5914,7 +5914,13 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     .bt-dm-quote span{font-size:12px;opacity:.95;overflow-wrap:anywhere}
     .bt-dm-quote-target{outline:2px solid #c69aff;outline-offset:2px}
     .bt-dm-photo{display:block;max-width:100%;max-height:220px;border-radius:9px;object-fit:contain}
-    .bt-dm-audio{display:block;width:min(100%,300px);max-width:100%;height:42px;position:relative;z-index:2}
+    .bt-dm-audio-engine{display:none!important}
+    .bt-dm-voice-card{display:flex;align-items:center;gap:9px;width:min(100%,300px);max-width:100%;min-height:54px;box-sizing:border-box;padding:8px 10px;border:1px solid #9878bd;border-radius:13px;background:linear-gradient(135deg,#4a3560,#302342);color:#fff;cursor:pointer;touch-action:manipulation}
+    .bt-dm-voice-play{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:#c49aff;color:#241532;font-size:16px;font-weight:900;display:grid;place-items:center}
+    .bt-dm-voice-play:disabled{opacity:.45}
+    .bt-dm-voice-info{flex:1;min-width:0;font-size:12px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+    .bt-dm-voice-download{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 8px;border-radius:9px;background:#ffffff1c;color:#fff;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap}
+    .bt-dm-voice-download:focus-visible,.bt-dm-voice-play:focus-visible{outline:2px solid #fff;outline-offset:2px}
     #btDmForm{display:flex;gap:7px;padding:10px;border-top:1px solid #5a476b}
     #btDmInput{flex:1;min-width:0;border:1px solid #705a83;border-radius:12px;padding:10px;background:#171020;color:white;font:inherit;font-size:16px}
     #btDmForm button{border:0;border-radius:11px;background:#bd8cff;color:#211331;font-weight:800;padding:0 14px}
@@ -7183,7 +7189,19 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         if(raw.startsWith("[[PHOTO]]")) {
           const img=document.createElement("img"); img.src=data.signedUrl; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(data.signedUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(data.signedUrl);}}; item.appendChild(img);
         } else {
-          const audio=document.createElement("audio"); audio.controls=true; audio.src=data.signedUrl; audio.className="bt-dm-audio"; item.appendChild(audio);
+          const voice=document.createElement("div"); voice.className="bt-dm-voice-card";
+          const audio=document.createElement("audio"); audio.preload="metadata"; audio.src=data.signedUrl; audio.className="bt-dm-audio-engine";
+          const play=document.createElement("button"); play.type="button"; play.className="bt-dm-voice-play"; play.textContent="▶";
+          play.setAttribute("aria-label","Play voice message");
+          const info=document.createElement("span"); info.className="bt-dm-voice-info"; info.textContent="Voice message · Tap to play";
+          const download=document.createElement("a"); download.className="bt-dm-voice-download"; download.href=data.signedUrl; download.download="voice-message"; download.textContent="↓ Download"; download.setAttribute("aria-label","Download voice message");
+          play.onclick=async()=>{ if(audio.paused){ try{await audio.play();}catch(error){info.textContent="Unable to play audio in this browser";} } else audio.pause(); };
+          voice.onclick=event=>{ if(event.target.closest("a,button")) return; play.click(); };
+          audio.onplay=()=>{play.textContent="Ⅱ";play.setAttribute("aria-label","Pause voice message");info.textContent="Playing voice message…";};
+          audio.onpause=()=>{play.textContent="▶";play.setAttribute("aria-label","Play voice message");if(!audio.ended)info.textContent="Voice message · Tap to play";};
+          audio.onended=()=>{play.textContent="▶";play.setAttribute("aria-label","Play voice message");info.textContent="Voice message · Tap to replay";};
+          audio.onerror=()=>{info.textContent="Voice message unavailable";play.disabled=true;};
+          voice.append(audio,play,info,download); item.appendChild(voice);
         }
       } else { const failed=document.createElement("span"); failed.textContent=raw.startsWith("[[PHOTO]]")?"📷 Photo unavailable":"🎙️ Voice message unavailable"; item.appendChild(failed); }
     } else {
