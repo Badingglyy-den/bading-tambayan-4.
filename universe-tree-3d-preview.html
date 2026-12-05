@@ -56,7 +56,7 @@ const worlds=[
 {name:'The Null',icon:'◈',color:0xb9a0ff,desc:'A mysterious dimension with hidden rooms, unsettling clues, and secrets still waiting.'}
 ];
 let renderer,scene,camera,clock,tree,avatar,portalMeshes=[],portalGroups=[],dragging=false,lastX=0,lastY=0,camTheta=.18,camPhi=1.05,camRadius=17,selected=0,toastTimer,walk={};let nurtureCount=Number(sessionStorage.getItem('bt_tree_3d_nurtures')||0);
-const characters=[{name:'Star Wanderer',role:'The all-round explorer',icon:'🌟',skin:0xffd8bb,hair:0x49354e,style:'bob',accessory:'star'},{name:'Moon Gardener',role:'The gentle keeper',icon:'🌙',skin:0x9c674e,hair:0x182d45,style:'long',accessory:'flower'},{name:'Arcade Runner',role:'The bold challenger',icon:'⚡',skin:0xf2c49c,hair:0x9a4c35,style:'spikes',accessory:'headset'},{name:'Crystal Mage',role:'The magic seeker',icon:'🔮',skin:0xe9b8a5,hair:0x6a78b8,style:'bun',accessory:'crown'},{name:'Null Explorer',role:'The fearless seeker',icon:'🪐',skin:0x704c48,hair:0x20283a,style:'hood',accessory:'visor'}];
+const characters=[{name:'Star Girl',role:'The bright-hearted explorer',icon:'🌟',skin:0xffd8bb,hair:0x49354e,style:'bob',accessory:'star'},{name:'Moon Gardener',role:'The gentle keeper',icon:'🌙',skin:0x9c674e,hair:0x182d45,style:'long',accessory:'flower'},{name:'Arcade Girl',role:'The bold challenger',icon:'⚡',skin:0xf2c49c,hair:0x9a4c35,style:'spikes',accessory:'headset'},{name:'Crystal Princess',role:'The magic seeker',icon:'🔮',skin:0xe9b8a5,hair:0x6a78b8,style:'bun',accessory:'crown'},{name:'Null Adventurer',role:'The fearless seeker',icon:'🪐',skin:0x704c48,hair:0x20283a,style:'hood',accessory:'visor'}];
 const costumes=[{name:'Starlight',coat:0x8c6bd6,accent:0xf3d995,legs:0x5c527d,shoe:0x35445d},{name:'Forest Keeper',coat:0x398c70,accent:0xe5d18c,legs:0x345e50,shoe:0x463f35},{name:'Arcade Pop',coat:0xe65c91,accent:0x78e7e1,legs:0x364c82,shoe:0x283650},{name:'Crystal Royal',coat:0x547bc8,accent:0xd6c4ff,legs:0x414a82,shoe:0x30395c},{name:'Shadow Scout',coat:0x41465d,accent:0x8ff4d1,legs:0x292f43,shoe:0x202738}];
 const hairColors=[{name:'Espresso',color:0x49354e},{name:'Midnight',color:0x20283a},{name:'Rose',color:0xb65f78},{name:'Silver',color:0xc4c9d8},{name:'Lavender',color:0x8270bd},{name:'Golden',color:0xc18a42}];
 let look={character:0,costume:0,hair:0};
@@ -126,20 +126,24 @@ function makeAvatar(){
  smooth(.012,mat(0x4b6470,.4),-.085,2.253,.251);
  smooth(.012,mat(0x4b6470,.4),.089,2.253,.251);
  part(new THREE.CapsuleGeometry(.009,.035,3,6),mat(0x8f6264,.8),0,2.16,.241);
- // Hair is shaped as a soft, layered silhouette with restrained strand detail.
+ // Feminine hairstyles are shaped as soft, layered silhouettes with restrained strand detail.
  const cap=smooth(.276,hairMat,0,2.405,-.025,1.02,.72,.98);
  if(cfg.style==='long'){
   smooth(.13,hairMat,-.225,2.13,-.015,.9,1.55,.95);smooth(.13,hairMat,.225,2.13,-.015,.9,1.55,.95);
   part(new THREE.CapsuleGeometry(.055,.22,5,10),hairMat,-.12,2.39,.19,0,0,-.22);
  }else if(cfg.style==='spikes'){
-  // swept-back layered locks, not sharp or exaggerated spikes
-  for(let i=0;i<5;i++){const lock=part(new THREE.CapsuleGeometry(.055,.16,5,9),hairMat,-.17+i*.085,2.55,-.005,0,0,(i-2)*-.16);lock.scale.set(1,1.35,1);}
-  part(new THREE.CapsuleGeometry(.07,.16,5,9),hairMat,0,2.34,.22,0,0,Math.PI);
+  // A soft high ponytail with a swept fringe and rounded locks.
+  smooth(.13,hairMat,.02,2.65,-.23,1,1.25,1);
+  part(new THREE.CapsuleGeometry(.075,.27,6,10),hairMat,.08,2.48,-.27,-.18,0,-.16);
+  for(let i=0;i<3;i++)part(new THREE.CapsuleGeometry(.045,.15,5,9),hairMat,-.16+i*.09,2.54,.07,0,0,(i-1)*-.18);
+  part(new THREE.CapsuleGeometry(.07,.17,5,9),hairMat,-.12,2.35,.19,0,0,-.25);
  }else if(cfg.style==='bun'){
   smooth(.105,hairMat,0,2.63,-.13,1,1,.95);
+  smooth(.075,hairMat,-.19,2.48,-.12,1,1,1);smooth(.075,hairMat,.19,2.48,-.12,1,1,1);
   part(new THREE.CapsuleGeometry(.052,.18,5,9),hairMat,-.1,2.42,.19,0,0,-.25);
  }else if(cfg.style==='hood'){
   const hood=smooth(.315,mat(0x30394b,.9),0,2.32,-.11,1.08,1.12,.82);
+  smooth(.105,hairMat,-.245,2.12,-.005,.8,1.65,.85);smooth(.105,hairMat,.245,2.12,-.005,.8,1.65,.85);
   part(new THREE.TorusGeometry(.255,.022,7,32,Math.PI),accent,0,2.25,.045,0,0,Math.PI);
  }else{
   smooth(.115,hairMat,-.205,2.31,.04,1,1.15,1);smooth(.115,hairMat,.205,2.31,.04,1,1.15,1);
@@ -151,8 +155,11 @@ function makeAvatar(){
  part(new THREE.BoxGeometry(.075,.53,.022),accent,0,1.52,.204);
  part(new THREE.TorusGeometry(.155,.025,7,28),accent,0,1.78,0,Math.PI/2,0,0);
  part(new THREE.BoxGeometry(.43,.045,.045),accent,0,1.25,.02);
+ // A neat, softly flared adventure skirt gives each traveler a clearly feminine silhouette.
+ const skirt=part(new THREE.CylinderGeometry(.225,.355,.39,16,1,false),coat,0,1.08,0);skirt.scale.z=.88;
+ part(new THREE.TorusGeometry(.235,.025,7,24),accent,0,1.27,0,Math.PI/2,0,0);
  // subtle belt and a compact clasp
- part(new THREE.BoxGeometry(.39,.065,.04),legs,0,1.25,.19);
+ part(new THREE.BoxGeometry(.39,.055,.04),legs,0,1.25,.19);
  part(new THREE.BoxGeometry(.075,.075,.025),metal,0,1.25,.218);
  // Slim articulated arms, sleeves and gloves
  const makeArm=(x)=>{const pivot=new THREE.Group();pivot.position.set(x,1.72,0);g.add(pivot);
