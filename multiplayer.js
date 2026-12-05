@@ -4334,7 +4334,17 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     section.classList.remove("bt-room-open");
     section.querySelector(".bt-room-options")?.removeAttribute("open");
     renderRoomList();
-    if (updateStatus && client) status("Back to Chatroom. Your room membership is saved.");
+    if (updateStatus && window.__btRoomOpenedFromInbox) {
+      // Close the standalone chatroom layer so the still-open Room Inbox is
+      // revealed underneath it. Replace the route to avoid reopening the room
+      // when this tab is refreshed.
+      window.__btRoomOpenedFromInbox = false;
+      window.__btCloseChatroomPage?.();
+      try { history.replaceState({ view: "community", lounge: "hub" }, "", "#community"); } catch (_) {}
+      status("Back to Room Inbox. Your room membership is saved.");
+    } else if (updateStatus && client) {
+      status("Back to Chatroom. Your room membership is saved.");
+    }
   }
 
   async function leaveChatroom() {
@@ -8127,6 +8137,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const welcomeScreen = $("welcomeUniverse");
       if (welcomeScreen) welcomeScreen.hidden = true;
       document.documentElement.classList.remove("welcome-open");
+      // Remember the source screen. When Back is tapped, a room opened from
+      // Room Inbox must reveal that inbox again, not the Create/Join landing page.
+      window.__btRoomOpenedFromInbox = !!document.body.classList.contains("bt-room-inbox-screen-open");
       // Switch to the Chat tab before loading the room so the conversation
       // is visible even when the launcher was tapped from the floating dock.
       showChatroomView();
