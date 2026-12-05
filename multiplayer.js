@@ -8146,10 +8146,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const welcomeScreen = $("welcomeUniverse");
       if (welcomeScreen) welcomeScreen.hidden = true;
       document.documentElement.classList.remove("welcome-open");
-      // Open the dedicated conversation layer with the selected room route
-      // before loading messages. This avoids briefly landing on Create/Join.
-      showChatroomView(target.id);
+      // Load and activate the selected room before revealing the conversation
+      // destination. The inbox stays visible while messages and room state load.
       await enterRoom(target.id, target.room_code, target.room_name);
+      showChatroomView(target.id);
     } catch (error) {
       console.error("Could not open chatroom from floating chathead:", error);
       if (window.__btRoomOpenedFromInbox) {
