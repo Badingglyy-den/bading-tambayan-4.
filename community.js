@@ -790,6 +790,26 @@
       </article>`).join("") : '<p class="community-empty">No public posts to show yet.</p>';
   }
 
+
+  function updateCommunityUnreadBadge(id, count) {
+    const badge = document.getElementById(id);
+    if (!badge) return;
+    const value = Math.max(0, Number(count) || 0);
+    badge.textContent = value > 99 ? "99+" : String(value);
+    badge.hidden = value < 1;
+  }
+  window.addEventListener("bt-room-unread-change", event => updateCommunityUnreadBadge("communityRoomUnread", event.detail?.count));
+  window.addEventListener("bt-dm-unread-change", event => updateCommunityUnreadBadge("communityDmUnread", event.detail?.count));
+  window.addEventListener("bt-room-unread-change", event => {
+    const badge = document.getElementById("communityRoomUnread");
+    const nav = document.querySelector('#publicCommunity [data-community-view="room-inbox"]');
+    if (nav) nav.setAttribute("aria-label", "Room Inbox, " + (Number(event.detail?.count)||0) + " unread messages");
+  });
+  window.addEventListener("bt-dm-unread-change", event => {
+    const nav = document.querySelector('#publicCommunity [data-community-view="private-inbox"]');
+    if (nav) nav.setAttribute("aria-label", "Private Inbox, " + (Number(event.detail?.count)||0) + " unread messages");
+  });
+
   function setCommunityView(view) {
     const target = ["feed","members","profile"].includes(view) ? view : null;
     document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
