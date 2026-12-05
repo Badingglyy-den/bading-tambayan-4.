@@ -1493,6 +1493,41 @@
     // Keep Create Room and Join Room visible on the main Chat Room screen.
     // They should not be hidden behind a secondary tab.
     createRoomCard.classList.add("online-chatroom-create-join");
+
+    // On phones, collapse the room creation/join form behind one compact
+    // control so the active conversation and composer have more room.
+    const roomSetupFields = createRoomCard.querySelector(".online-grid > div:last-child");
+    if (roomSetupFields && !createRoomCard.querySelector("#onlineRoomOptionsToggle")) {
+      const roomSetupPanel = document.createElement("div");
+      roomSetupPanel.className = "online-room-options-panel";
+      roomSetupPanel.id = "onlineRoomOptionsPanel";
+      roomSetupFields.parentNode.insertBefore(roomSetupPanel, roomSetupFields);
+      roomSetupPanel.appendChild(roomSetupFields);
+
+      const roomOptionsToggle = document.createElement("button");
+      roomOptionsToggle.type = "button";
+      roomOptionsToggle.id = "onlineRoomOptionsToggle";
+      roomOptionsToggle.className = "online-room-options-toggle";
+      roomOptionsToggle.textContent = "＋ Room Options";
+      roomOptionsToggle.setAttribute("aria-controls", roomSetupPanel.id);
+      roomOptionsToggle.setAttribute("aria-expanded", "false");
+      roomSetupPanel.hidden = true;
+      roomOptionsToggle.addEventListener("click", () => {
+        roomSetupPanel.hidden = !roomSetupPanel.hidden;
+        roomOptionsToggle.setAttribute("aria-expanded", roomSetupPanel.hidden ? "false" : "true");
+        roomOptionsToggle.textContent = roomSetupPanel.hidden ? "＋ Room Options" : "− Close Room Options";
+      });
+      createRoomCard.insertBefore(roomOptionsToggle, createRoomCard.querySelector(".online-grid"));
+      const syncRoomOptionsLayout = () => {
+        const compact = window.matchMedia("(max-width: 600px)").matches;
+        roomOptionsToggle.hidden = !compact;
+        roomSetupPanel.hidden = compact;
+        roomOptionsToggle.setAttribute("aria-expanded", compact ? "false" : "true");
+        roomOptionsToggle.textContent = compact ? "＋ Room Options" : "− Close Room Options";
+      };
+      syncRoomOptionsLayout();
+      window.matchMedia("(max-width: 600px)").addEventListener?.("change", syncRoomOptionsLayout);
+    }
     views.chat.appendChild(createRoomCard);
     if (statusLine) views.chat.appendChild(statusLine);
     if (notificationArea) views.chat.appendChild(notificationArea);
@@ -6293,6 +6328,77 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   publicRoomKeyboardStyle.textContent = `
     html.bt-chat-keyboard-open #onlineTambayan.bt-room-open {
       overflow:hidden!important;
+    }
+    /* Phone-first room setup: keep Create/Join out of the conversation's
+       permanent vertical stack while retaining the same controls and IDs. */
+    #onlineTambayan .online-room-options-toggle {
+      display:none; width:100%; min-height:42px; margin:0 0 8px; padding:9px 13px;
+      border:1px solid rgba(194,158,255,.28); border-radius:13px;
+      background:rgba(169,139,255,.14); color:var(--text,#fff);
+      font:inherit; font-size:13px; font-weight:800; text-align:left;
+    }
+    #onlineTambayan .online-room-options-panel[hidden] { display:none!important; }
+    @media(max-width:600px) {
+      #onlineTambayan .online-room-options-toggle { display:block; }
+      #onlineTambayan .online-chatroom-create-join { padding:8px!important; margin:0 0 8px!important; }
+      #onlineTambayan .online-chatroom-create-join .online-grid { display:block!important; }
+      #onlineTambayan .online-room-options-panel { margin-top:8px; }
+      #onlineTambayan.bt-room-open {
+        position:fixed!important; inset:var(--bt-chat-vv-top,0px) 0 auto!important;
+        width:100vw!important; height:var(--bt-chat-vv-height,100dvh)!important;
+        max-height:var(--bt-chat-vv-height,100dvh)!important; min-height:0!important;
+        box-sizing:border-box!important; display:flex!important; flex-direction:column!important;
+        padding:7px 8px max(7px,env(safe-area-inset-bottom))!important;
+      }
+      #onlineTambayan.bt-room-open .online-panel,
+      #onlineTambayan.bt-room-open .online-section-view[data-online-panel="chat"],
+      #onlineTambayan.bt-room-open #onlineRoom {
+        display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+        min-height:0!important; height:auto!important; max-height:none!important;
+        overflow:hidden!important;
+      }
+      #onlineTambayan.bt-room-open .online-section-nav,
+      #onlineTambayan.bt-room-open .online-chatroom-create-join,
+      #onlineTambayan.bt-room-open #onlineStatus,
+      #onlineTambayan.bt-room-open .online-notification-settings {
+        flex:0 0 auto!important;
+      }
+      #onlineTambayan.bt-room-open .online-columns {
+        display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+        min-height:0!important; height:auto!important; overflow:hidden!important;
+      }
+      #onlineTambayan.bt-room-open .online-columns > .online-box:first-child {
+        display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+        min-height:0!important; height:100%!important; overflow:hidden!important;
+        padding:7px!important; margin:0!important;
+      }
+      #onlineTambayan.bt-room-open #onlineMessages {
+        display:flex!important; flex:1 1 auto!important; min-height:0!important;
+        height:auto!important; max-height:none!important; overflow-y:auto!important;
+      }
+      #onlineTambayan.bt-room-open #onlineTypingIndicator,
+      #onlineTambayan.bt-room-open #onlineReplyComposer,
+      #onlineTambayan.bt-room-open #onlineMessageForm {
+        flex:0 0 auto!important; min-width:0!important;
+      }
+      #onlineTambayan.bt-room-open #onlineMessageForm {
+        display:flex!important; align-items:center!important; gap:5px!important;
+        width:100%!important; box-sizing:border-box!important; margin:5px 0 0!important;
+        padding:6px!important; position:relative!important;
+      }
+      #onlineTambayan.bt-room-open #onlineMessageInput {
+        flex:1 1 0!important; width:1%!important; min-width:0!important;
+        min-height:42px!important; font-size:16px!important;
+      }
+      #onlineTambayan.bt-room-open .online-room-tools-toggle,
+      #onlineTambayan.bt-room-open .online-room-emoji-toggle {
+        display:inline-flex!important; flex:0 0 38px!important; width:38px!important;
+        min-width:38px!important; height:38px!important; min-height:38px!important;
+        align-items:center!important; justify-content:center!important;
+      }
+      #onlineTambayan.bt-room-open .online-compose button[type="submit"] {
+        flex:0 0 40px!important; width:40px!important; min-width:40px!important;
+      }
     }
     html.bt-chat-keyboard-open #onlineTambayan.bt-room-open .online-section-view[data-online-panel="chat"] {
       flex:1 1 auto!important; min-height:0!important; overflow:hidden!important;
