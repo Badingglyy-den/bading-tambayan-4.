@@ -1350,7 +1350,7 @@
             <div class="online-code" id="onlineRoomCode"></div>
           </div>
           <div class="online-room-actions">
-            <button type="button" data-open-media-album="room" title="Open shared media album">▦ Media</button><button type="button" id="onlineLeaveRoom">Back to room list</button>
+            <button type="button" data-open-media-album="room" title="Open shared media album">▦ Media</button><button type="button" id="onlineLeaveRoom" aria-label="Back to Chatroom" title="Back to Chatroom">Back to Chatroom</button>
             <button type="button" id="onlineLeaveMembership" class="online-danger-button">Leave chatroom</button>
           </div>
         </div>
@@ -1496,7 +1496,15 @@
     views.chat.appendChild(createRoomCard);
     if (statusLine) views.chat.appendChild(statusLine);
     if (notificationArea) views.chat.appendChild(notificationArea);
-    views.chat.appendChild(roomsCard);
+    // Joined rooms are accessed from Public Tambayan's dedicated Room Inbox.
+    // Keep the legacy list mounted (and refreshed) for compatibility, but do
+    // not show a duplicate room directory inside the Create/Join chatroom area.
+    const roomListCompatibility = document.createElement("div");
+    roomListCompatibility.id = "onlineRoomListCompatibility";
+    roomListCompatibility.hidden = true;
+    roomListCompatibility.setAttribute("aria-hidden", "true");
+    roomListCompatibility.appendChild(roomsCard);
+    onlinePanel.appendChild(roomListCompatibility);
     views.chat.appendChild(activeRoom);
 
     originalGrid.remove();
@@ -2789,7 +2797,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       if (error) throw error;
       const result = Array.isArray(data) ? data[0] : data;
       if (!result?.room_id || !result?.room_code) throw new Error("Unexpected room response.");
-      await enterRoom(result.room_id, result.room_code, name, "🎉 Your room, " + name + ", was created successfully! To find it later, open Public Tambayan → Chatroom → My Chatrooms.");
+      await enterRoom(result.room_id, result.room_code, name, "🎉 Your room, " + name + ", was created successfully! You can find it later in Public Tambayan → Room Inbox.");
       $("onlineRoomName").value = "";
       showChatroomView();
     } catch (error) {
@@ -4330,7 +4338,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     section.classList.remove("bt-room-open");
     section.querySelector(".bt-room-options")?.removeAttribute("open");
     renderRoomList();
-    if (updateStatus && client) status("Back to your chatroom list. Your room membership is saved.");
+    if (updateStatus && client) status("Back to Chatroom. Your room membership is saved.");
   }
 
   async function leaveChatroom() {
