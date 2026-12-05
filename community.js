@@ -500,8 +500,8 @@
       <button type="button" data-community-view="feed" aria-current="page"><span aria-hidden="true">⌂</span> Feed</button>
       <button type="button" data-community-view="members"><span aria-hidden="true">♧</span> Members</button>
       <button type="button" data-community-view="chatroom"><span aria-hidden="true">☏</span> Chatroom</button>
-      <button type="button" data-community-view="room-inbox"><span aria-hidden="true">▤</span> Room Inbox <span class="community-nav-count" id="communityRoomUnread" hidden>0</span></button>
-      <button type="button" data-community-view="private-inbox"><span aria-hidden="true">✉</span> Private Inbox <span class="community-nav-count" id="communityDmUnread" hidden>0</span></button>
+      <button type="button" data-community-view="room-inbox"><span aria-hidden="true">▤</span> Chatroom Inbox <span class="community-nav-count" id="communityRoomUnread" hidden>0</span></button>
+      <button type="button" data-community-view="private-inbox"><span aria-hidden="true">✉</span> Private DM Inbox <span class="community-nav-count" id="communityDmUnread" hidden>0</span></button>
       <button type="button" data-community-view="profile"><span aria-hidden="true">♙</span> My Profile</button>
     </nav>
     <div id="communityJoinArea" class="community-join-box">
@@ -592,12 +592,12 @@
       </aside>
     </div>
     <section id="communityRoomInboxPanel" class="community-panel community-view-panel" data-community-panel="room-inbox" hidden>
-      <div class="community-top"><div><p class="eyebrow">YOUR CHATROOM ACTIVITY</p><h3>Room Inbox</h3><p class="community-muted">Unread counts stay separate for each chatroom. Open a room to catch up.</p></div><button type="button" class="secondary" id="communityRoomInboxRefresh">↻ Refresh</button></div>
+      <div class="community-top"><div><p class="eyebrow">YOUR CHATROOM ACTIVITY</p><h3>Public Tambayan · Chatroom Inbox</h3><p class="community-muted">Messages and unread alerts from your shared chatrooms. These are separate from one-to-one private messages.</p></div><button type="button" class="secondary" id="communityRoomInboxRefresh">↻ Refresh</button></div>
       <div id="communityRoomInboxList"><p class="community-empty">Loading your chatrooms…</p></div>
     </section>
     <section id="communityPrivateInboxPanel" class="community-panel community-view-panel" data-community-panel="private-inbox" hidden>
-      <div class="community-top"><div><p class="eyebrow">ONE-TO-ONE CONVERSATIONS</p><h3>Private Inbox</h3><p class="community-muted">Your personal conversations stay separate from chatroom messages.</p></div><button type="button" class="secondary" id="communityPrivateInboxRefresh">↻ Refresh</button></div>
-      <p class="community-section-intro">Only your one-to-one conversations appear here. Group chatrooms stay in Room Inbox.</p>
+      <div class="community-top"><div><p class="eyebrow">ONE-TO-ONE CONVERSATIONS</p><h3>Private Messages</h3><p class="community-muted">Your one-to-one direct messages with individual members. Chatroom conversations and room alerts do not appear here.</p></div><button type="button" class="secondary" id="communityPrivateInboxRefresh">↻ Refresh</button></div>
+      <p class="community-section-intro">Only one-to-one DMs appear here. Public Tambayan chatroom messages stay in Chatroom Inbox.</p>
       <div id="communityPrivateInboxList"><p class="community-empty">Loading private conversations…</p></div>
     </section>
     <dialog id="communityMemberDialog" class="community-profile-dialog" aria-label="Community member profile">
