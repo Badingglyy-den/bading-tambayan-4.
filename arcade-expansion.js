@@ -355,6 +355,7 @@ ca25ById("ca25MineBoard").onclick=e=>{
  const i=Number(b.dataset.mine),m=ca25.mine;
  if(ca25.mineFlags){if(m.flags.has(i))m.flags.delete(i);else if(m.flags.size<m.count)m.flags.add(i);ca25MineRender();return;}
  if(m.flags.has(i)||m.revealed.has(i))return;
+ if(m.mines.has(i)&&m.revealed.size===0){m.mines.delete(i);let safe=m.size*m.size-1;while(m.mines.has(safe)||safe===i)safe--;m.mines.add(safe);}
  if(m.mines.has(i)){ca25.mineOver=true;ca25ById("ca25MineResult").textContent="Boom! The field got you. Start a fresh field and try again.";m.mines.forEach(x=>m.revealed.add(x));ca25MineRender();return;}
  const reveal=(idx)=>{if(idx<0||idx>=m.size*m.size||m.revealed.has(idx)||m.mines.has(idx))return;m.revealed.add(idx);let n=0;const r=Math.floor(idx/m.size),c=idx%m.size;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const rr=r+y,cc=c+x;if(rr>=0&&rr<m.size&&cc>=0&&cc<m.size&&m.mines.has(rr*m.size+cc))n++;}if(n===0)for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const rr=r+y,cc=c+x;if(rr>=0&&rr<m.size&&cc>=0&&cc<m.size)reveal(rr*m.size+cc);}};
  reveal(i);
@@ -369,7 +370,10 @@ const ca25NonoPatterns=[
  ["00100","01110","11111","01110","00100"],
  ["10001","01010","00100","01010","10001"],
  ["11111","10001","10101","10001","11111"],
- ["00100","01110","11111","10101","10101"]
+ ["00100","01110","11111","10101","10101"],
+ ["0001000","0011100","0111110","1111111","0011100","0011100","0011100"],
+ ["1000001","0100010","0010100","0001000","0010100","0100010","1000001"],
+ ["001111100","011111110","111111111","111001111","111111111","011111110","001111100","000111000","000010000"]
 ];
 function ca25Clue(line){const out=[];let n=0;for(const v of line){if(v==="1")n++;else if(n){out.push(n);n=0;}}if(n)out.push(n);return out.length?out.join(" "):"0";}
 function ca25NonoRender(){
@@ -431,7 +435,7 @@ ca25ById("ca25HanoiRods").onclick=e=>{
  const b=e.target.closest("[data-rod]");if(!b)return;const to=Number(b.dataset.rod);
  if(ca25.hanoiSelected<0){if(!ca25.hanoiRods[to].length)return;ca25.hanoiSelected=to;ca25HanoiDraw();return;}
  const from=ca25.hanoiSelected;ca25.hanoiSelected=-1;
- if(from!==to){const disk=ca25.hanoiRods[from].at(-1),top=ca25.hanoiRods[to].at(-1);if(top&&top<disk){ca25ById("ca25HanoiResult").textContent="Illegal move! A larger disk cannot sit on a smaller one.";ca25HanoiDraw();return;}ca25.hanoiRods[to].push(ca25.hanoiRods[from].pop());ca25.hanoiMoves++;}
+ if(from!==to){const disk=ca25.hanoiRods[from][ca25.hanoiRods[from].length-1],top=ca25.hanoiRods[to][ca25.hanoiRods[to].length-1];if(top&&top<disk){ca25ById("ca25HanoiResult").textContent="Illegal move! A larger disk cannot sit on a smaller one.";ca25HanoiDraw();return;}ca25.hanoiRods[to].push(ca25.hanoiRods[from].pop());ca25.hanoiMoves++;}
  ca25HanoiDraw();
  if(ca25.hanoiRods[2].length===ca25.hanoiDisks){ca25Reward("Tower of Hanoi completed!",20);ca25ById("ca25HanoiResult").textContent="Tower complete in "+ca25.hanoiMoves+" moves. Minimum: "+(2**ca25.hanoiDisks-1)+".";}
  else ca25ById("ca25HanoiResult").textContent="Moves: "+ca25.hanoiMoves+" · Select another source rod.";
@@ -443,7 +447,8 @@ const ca25LogicCases=[
  {people:["Ava","Ben","Cara"],places:["Red","Green","Blue"],clues:["Ben is assigned to the Blue room.","Cara is not in the Red room.","Each person has a different room."],answer:["Red","Blue","Green"]},
  {people:["Eli","Mia","Noah"],places:["Garden","Library","Studio"],clues:["Mia is in the Garden.","Eli is not in the Garden.","Noah is not in the Studio."],answer:["Studio","Garden","Library"]},
  {people:["Iris","Leo","Nia"],places:["North","East","West"],clues:["Leo is assigned to the West room.","Iris is not in the North room.","Nia is not in the West room."],answer:["East","West","North"]},
- {people:["Kai","Luz","Milo"],places:["Café","Gallery","Theatre"],clues:["Luz is in the Gallery.","Kai is not in the Theatre.","Milo is not in the Gallery."],answer:["Café","Gallery","Theatre"]}
+ {people:["Kai","Luz","Milo"],places:["Café","Gallery","Theatre"],clues:["Luz is in the Gallery.","Kai is not in the Theatre.","Milo is not in the Gallery."],answer:["Café","Gallery","Theatre"]},
+ {people:["Amy","Ben","Cole","Dana"],places:["Bakery","Bank","Cinema","Park"],clues:["Ben is at the Park.","Cole is not at the Museum or Park.","Amy is not at the Bank.","Dana is not at the Cinema."],answer:["Bank","Park","Bakery","Cinema"]}
 ];
 function ca25LogicRender(){
  const p=ca25LogicCases[ca25.logicPuzzle%ca25LogicCases.length];
@@ -464,7 +469,7 @@ ca25ById("ca25LogicNext").onclick=()=>{ca25.logicPuzzle++;ca25LogicRender();};
 const ca25ChessCases=[
  {title:"TACTIC 1 · MATE IN ONE",pieces:[["♔",2,5],["♕",2,6],["♚",0,7]],options:["Qg7#","Qf7+","Qh6+"],answer:"Qg7#",explain:"Qg7 is protected by the white king and covers the black king's escape squares."},
  {title:"TACTIC 2 · FORK",pieces:[["♔",7,4],["♘",4,4],["♚",1,7],["♛",1,3]],options:["Nf6+","Nh5","Nc6"],answer:"Nf6+",explain:"Nf6+ checks the king while attacking the queen on d7 in this tactical setup."},
- {title:"TACTIC 3 · MATE IN ONE",pieces:[["♔",2,6],["♕",3,7],["♚",0,7]],options:["Qh7#","Qf7+","Qg6"],answer:"Qh7#",explain:"Qh7 is protected by the king and leaves no safe square."},
+ {title:"TACTIC 3 · MATE IN ONE",pieces:[["♔",2,5],["♕",3,6],["♚",0,7]],options:["Qg7#","Qg6","Qf5"],answer:"Qg7#",explain:"Qg7 is protected by the king and controls the black king's escape squares."},
  {title:"TACTIC 4 · WIN THE QUEEN",pieces:[["♔",7,4],["♗",4,2],["♚",0,7],["♛",1,5]],options:["Bd5","Be6","Bb3"],answer:"Bd5",explain:"Bd5 attacks the queen on f7 along the diagonal. Win material before launching an attack."}
 ];
 function ca25ChessRender(){
