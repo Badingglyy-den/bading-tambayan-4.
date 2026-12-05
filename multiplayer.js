@@ -1490,45 +1490,13 @@
     legacyProfileFields.id = "onlineLegacyProfileFields";
     legacyProfileFields.appendChild(profileCard);
     onlinePanel.appendChild(legacyProfileFields);
-    // Keep Create Room and Join Room visible on the main Chat Room screen.
-    // They should not be hidden behind a secondary tab.
-    createRoomCard.classList.add("online-chatroom-create-join");
-
-    // On phones, collapse the room creation/join form behind one compact
-    // control so the active conversation and composer have more room.
-    const roomSetupFields = createRoomCard.querySelector(".online-grid > div:last-child");
-    if (roomSetupFields && !createRoomCard.querySelector("#onlineRoomOptionsToggle")) {
-      const roomSetupPanel = document.createElement("div");
-      roomSetupPanel.className = "online-room-options-panel";
-      roomSetupPanel.id = "onlineRoomOptionsPanel";
-      roomSetupFields.parentNode.insertBefore(roomSetupPanel, roomSetupFields);
-      roomSetupPanel.appendChild(roomSetupFields);
-
-      const roomOptionsToggle = document.createElement("button");
-      roomOptionsToggle.type = "button";
-      roomOptionsToggle.id = "onlineRoomOptionsToggle";
-      roomOptionsToggle.className = "online-room-options-toggle";
-      roomOptionsToggle.textContent = "＋ Room Options";
-      roomOptionsToggle.setAttribute("aria-controls", roomSetupPanel.id);
-      roomOptionsToggle.setAttribute("aria-expanded", "false");
-      roomSetupPanel.hidden = true;
-      roomOptionsToggle.addEventListener("click", () => {
-        roomSetupPanel.hidden = !roomSetupPanel.hidden;
-        roomOptionsToggle.setAttribute("aria-expanded", roomSetupPanel.hidden ? "false" : "true");
-        roomOptionsToggle.textContent = roomSetupPanel.hidden ? "＋ Room Options" : "− Close Room Options";
-      });
-      createRoomCard.insertBefore(roomOptionsToggle, createRoomCard.querySelector(".online-grid"));
-      const syncRoomOptionsLayout = () => {
-        const compact = window.matchMedia("(max-width: 600px)").matches;
-        roomOptionsToggle.hidden = !compact;
-        roomSetupPanel.hidden = compact;
-        roomOptionsToggle.setAttribute("aria-expanded", compact ? "false" : "true");
-        roomOptionsToggle.textContent = compact ? "＋ Room Options" : "− Close Room Options";
-      };
-      syncRoomOptionsLayout();
-      window.matchMedia("(max-width: 600px)").addEventListener?.("change", syncRoomOptionsLayout);
-    }
-    views.chat.appendChild(createRoomCard);
+    // Keep legacy Create/Join controls mounted for existing event handlers,
+    // but do not render this duplicate card in the Chat Room view. The active
+    // chatroom already provides its own room actions.
+    createRoomCard.hidden = true;
+    createRoomCard.setAttribute("aria-hidden", "true");
+    createRoomCard.id = "onlineCreateJoinCompatibility";
+    onlinePanel.appendChild(createRoomCard);
     if (statusLine) views.chat.appendChild(statusLine);
     if (notificationArea) views.chat.appendChild(notificationArea);
     // Joined rooms are accessed from Public Tambayan's dedicated Room Inbox.
@@ -6331,18 +6299,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     /* Phone-first room setup: keep Create/Join out of the conversation's
        permanent vertical stack while retaining the same controls and IDs. */
-    #onlineTambayan .online-room-options-toggle {
-      display:none; width:100%; min-height:42px; margin:0 0 8px; padding:9px 13px;
-      border:1px solid rgba(194,158,255,.28); border-radius:13px;
-      background:rgba(169,139,255,.14); color:var(--text,#fff);
-      font:inherit; font-size:13px; font-weight:800; text-align:left;
-    }
-    #onlineTambayan .online-room-options-panel[hidden] { display:none!important; }
-    @media(max-width:600px) {
-      #onlineTambayan .online-room-options-toggle { display:block; }
-      #onlineTambayan .online-chatroom-create-join { padding:8px!important; margin:0 0 8px!important; }
-      #onlineTambayan .online-chatroom-create-join .online-grid { display:block!important; }
-      #onlineTambayan .online-room-options-panel { margin-top:8px; }
       #onlineTambayan.bt-room-open {
         position:fixed!important; inset:var(--bt-chat-vv-top,0px) 0 auto!important;
         width:100vw!important; height:var(--bt-chat-vv-height,100dvh)!important;
