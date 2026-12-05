@@ -904,12 +904,18 @@
     if (!viewId && route === "community") viewId = "community";
     if (viewId) {
       activate(viewId);
-      if (viewId === "community" && parts[1] && window.__btOpenLoungePanel) {
-        const loungeId = decodeURIComponent(parts[1]);
-        if (loungeId === "hub") {
-          window.__btShowLoungeHub?.(false);
+      if (viewId === "community") {
+        if (parts[1] && window.__btOpenLoungePanel) {
+          const loungeId = decodeURIComponent(parts[1]);
+          if (loungeId === "hub") {
+            window.__btShowLoungeHub?.(false);
+          } else {
+            window.__btOpenLoungePanel(loungeId, false);
+          }
         } else {
-          window.__btOpenLoungePanel(loungeId, false);
+          // A plain #community route always means the Lounge hub.
+          // This is the destination of the full-screen chatroom Back button.
+          window.__btShowLoungeHub?.(false);
         }
       }
       return;
