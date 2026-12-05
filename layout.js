@@ -624,6 +624,12 @@
 
     function openChatroomPage(roomId = "", updateUrl = false) {
       if (!chatroomPage) return;
+      // Community navigation can move #onlineTambayan back into its embedded
+      // mount. Re-home it every time this full-screen destination opens so the
+      // conversation never opens into an empty overlay.
+      if (onlinePanel && onlinePanel.parentElement !== chatroomPage) {
+        chatroomPage.appendChild(onlinePanel);
+      }
       chatroomPage.hidden = false;
       if (onlinePanel) onlinePanel.hidden = false;
       document.body.classList.add("bt-chatroom-page-open");
@@ -904,12 +910,18 @@
     if (!viewId && route === "community") viewId = "community";
     if (viewId) {
       activate(viewId);
-      if (viewId === "community" && parts[1] && window.__btOpenLoungePanel) {
-        const loungeId = decodeURIComponent(parts[1]);
-        if (loungeId === "hub") {
-          window.__btShowLoungeHub?.(false);
+      if (viewId === "community") {
+        if (parts[1] && window.__btOpenLoungePanel) {
+          const loungeId = decodeURIComponent(parts[1]);
+          if (loungeId === "hub") {
+            window.__btShowLoungeHub?.(false);
+          } else {
+            window.__btOpenLoungePanel(loungeId, false);
+          }
         } else {
-          window.__btOpenLoungePanel(loungeId, false);
+          // A plain #community route always means the Lounge hub.
+          // This is the destination of the full-screen chatroom Back button.
+          window.__btShowLoungeHub?.(false);
         }
       }
       return;
