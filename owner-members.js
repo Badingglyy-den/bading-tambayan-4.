@@ -51,6 +51,15 @@
       .owner-profile-details p{margin:7px 0;color:#e4d9f2;font-size:.88rem}
       .owner-profile-details small{color:#bba9d2}
       #ownerMembersMessage{color:#d8c9e8;padding:12px 2px}
+      #ownerVisitorModal{position:fixed;inset:0;z-index:10001;background:#100b1dcc;backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}
+      #ownerVisitorModal.open{display:flex}
+      .owner-visitor-card{width:min(1000px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(150deg,#211833,#302247);color:#f8f2ff;border:1px solid #9277b8;border-radius:22px;padding:20px;box-shadow:0 24px 90px #0009}
+      .owner-visitor-table{border-collapse:collapse;width:100%;min-width:720px;font-size:.86rem}
+      .owner-visitor-table th,.owner-visitor-table td{padding:10px;text-align:left;border-bottom:1px solid #ffffff18;vertical-align:top}
+      .owner-visitor-table th{background:#ffffff12;color:#ddcafa;position:sticky;top:0}
+      .owner-visitor-table code{overflow-wrap:anywhere;color:#f4dcff}
+      #ownerVisitorMessage{color:#d8c9e8;padding:12px 2px}
+      @media(max-width:600px){.owner-visitor-card{padding:15px;border-radius:17px}}
       @media(max-width:600px){#ownerMembersLaunch{bottom:78px;right:10px}.owner-members-card{padding:15px;border-radius:17px}.owner-members-head h2{font-size:1.15rem}}
     `;
     document.head.appendChild(style);
@@ -80,13 +89,34 @@
         <p class="owner-members-sub">Private controls for the site owner only.</p>
         <div class="owner-settings-grid">
           <button class="owner-settings-tile" id="ownerOpenMembers" type="button"><span>👑</span><strong>Overall Members</strong><small>View registered accounts, edited profiles, email addresses and login details.</small></button>
+          <button class="owner-settings-tile" id="ownerOpenVisitors" type="button"><span>🛡️</span><strong>Visitor IP Logs</strong><small>Review recent visitor IP addresses and visit details · 30-day retention.</small></button>
         </div>
       </section>`;
     settings.className = "owner-settings-modal";
     document.body.appendChild(settings);
     settings.addEventListener("click", e => { if (e.target === settings) closeOwnerSettings(); });
+
+    const visitorModal = document.createElement("div");
+    visitorModal.id = "ownerVisitorModal";
+    visitorModal.innerHTML = `
+      <section class="owner-visitor-card" role="dialog" aria-modal="true" aria-labelledby="ownerVisitorTitle">
+        <div class="owner-members-head"><h2 id="ownerVisitorTitle">🛡️ Visitor IP Logs</h2><button class="owner-members-close" id="ownerVisitorClose" type="button">Close ✕</button></div>
+        <p class="owner-members-sub">Private owner-only records · Automatically removed after 30 days · Up to 250 most recent visits shown.</p>
+        <div class="owner-members-stats">
+          <div class="owner-members-stat"><strong id="ownerVisitorTotal">—</strong><span>Visits in retention window</span></div>
+          <div class="owner-members-stat"><strong>30 days</strong><span>Automatic retention</span></div>
+        </div>
+        <div class="owner-members-tools"><button id="ownerVisitorRefresh" type="button">↻ Refresh</button></div>
+        <div id="ownerVisitorMessage" role="status">Loading visitor records…</div>
+        <div class="owner-members-table-wrap"><table class="owner-visitor-table"><thead><tr><th>IP address</th><th>Date / time</th><th>Page</th><th>Referrer</th><th>Browser</th></tr></thead><tbody id="ownerVisitorRows"></tbody></table></div>
+      </section>`;
+    document.body.appendChild(visitorModal);
+    visitorModal.addEventListener("click", e => { if (e.target === visitorModal) closeVisitors(); });
+    $("ownerVisitorClose").addEventListener("click", closeVisitors);
+    $("ownerVisitorRefresh").addEventListener("click", loadVisitors);
     $("ownerSettingsClose").addEventListener("click", closeOwnerSettings);
     $("ownerOpenMembers").addEventListener("click", () => { closeOwnerSettings(); openDirectory(); });
+    $("ownerOpenVisitors").addEventListener("click", () => { closeOwnerSettings(); openVisitors(); });
 
     const modal = document.createElement("div");
     modal.id = "ownerMembersModal";
@@ -184,6 +214,41 @@
       window.__btOwnerHeaderObserver.observe(document.body, { childList: true, subtree: true });
     }
   }
+
+  async function loadVisitors() {
+    const message = $("ownerVisitorMessage");
+    const rows = $("ownerVisitorRows");
+    const client = window.tambayanSupabaseClient;
+    if (!client) { message.textContent = "Account connection is not ready. Please reload and try again."; return; }
+    message.textContent = "Loading visitor IP records…";
+    rows.innerHTML = "";
+    try {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Please sign in again.");
+      const response = await fetch("https://lieisalrqexbqvgjwekv.supabase.co/functions/v1/visitor-ip-logs", {
+        method: "GET",
+        headers: { "Authorization": "Bearer " + token, "apikey": "sb_publishable_sDPQI0S05ykOaMye6_CrzA_zMOskR0P" },
+        cache: "no-store"
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not load visitor records.");
+      const logs = Array.isArray(result.logs) ? result.logs : [];
+      $("ownerVisitorTotal").textContent = Number(result.total || 0).toLocaleString();
+      rows.innerHTML = logs.map(log => `<tr><td><code>${escapeHtml(log.ip_address || "IP unavailable")}</code></td><td>${date(log.visited_at)}</td><td>${escapeHtml(log.path || "/")}</td><td>${escapeHtml(log.referrer || "Direct visit")}</td><td>${escapeHtml(log.user_agent || "Unknown")}</td></tr>`).join("");
+      if (!logs.length) rows.innerHTML = '<tr><td colspan="5">No visitor records yet. New visits will appear here.</td></tr>';
+      message.textContent = logs.length + " recent visit(s) loaded. Records older than 30 days are automatically deleted.";
+    } catch (error) {
+      message.textContent = error.message || "Could not load visitor records.";
+    }
+  }
+
+  function openVisitors() {
+    $("ownerVisitorModal")?.classList.add("open");
+    loadVisitors();
+  }
+  function closeVisitors() { $("ownerVisitorModal")?.classList.remove("open"); }
 
   function openOwnerSettings() { $("ownerSettingsModal")?.classList.add("open"); }
   function closeOwnerSettings() { $("ownerSettingsModal")?.classList.remove("open"); }
