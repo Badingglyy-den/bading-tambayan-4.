@@ -444,6 +444,13 @@
     #publicCommunity .community-profile-cover{padding:24px 22px 20px;background:radial-gradient(circle at 85% 10%,#b58bff44,transparent 38%),linear-gradient(130deg,#392a55,#241a38)}
     #publicCommunity .community-profile-head{display:flex;align-items:center;gap:16px;min-width:0}
     #publicCommunity .community-profile-avatar{display:grid;place-items:center;width:76px;height:76px;flex:0 0 76px;border-radius:50%;background:#ffffff18;border:3px solid #d5baff;font-size:35px}
+    #publicCommunity .community-avatar img,#publicCommunity .community-profile-avatar-inner img,#publicCommunity .community-avatar-photo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+    #publicCommunity .community-avatar-photo{display:block;width:64px;height:64px;border:2px solid #d5baff;border-radius:50%;overflow:hidden}
+    #publicCommunity .community-profile-avatar-inner{display:block;width:76px;height:76px;border-radius:50%;overflow:hidden}
+    #publicCommunity .community-avatar-photo-preview{margin:8px 0}
+    #publicCommunity .community-comment-avatar{display:inline-grid;vertical-align:middle;place-items:center;width:22px;height:22px;overflow:hidden;border-radius:50%;font-size:14px}
+    #publicCommunity .community-comment-avatar img{width:100%;height:100%;object-fit:cover}
+
     #publicCommunity .community-profile-meta{min-width:0;flex:1}
     #publicCommunity .community-profile-meta h3{margin:0 0 5px;overflow-wrap:anywhere}
     #publicCommunity .community-profile-body{padding:20px 22px 24px}
@@ -746,7 +753,7 @@
 
     $("communityComposer").hidden = !joined;
     $("communityName").value = membership?.display_name || "";
-    $("communityAvatar").value = membership?.avatar || "💜";
+    $("communityAvatar").value = membership?.avatar || "💜";\n    const currentAvatar = membership?.avatar || "💜";\n    $("communityAvatarPhotoPreview").innerHTML = /^https:\\/\\//i.test(currentAvatar) ? communityAvatarMarkup(currentAvatar,"community-avatar-photo") : "";\n    $("communityAvatarPhotoStatus").textContent = /^https:\\/\\//i.test(currentAvatar) ? "Current profile photo" : "Or choose an emoji above";
     $("communityJoinButton").textContent = editingProfile ? "Save Profile" : "Join the Community";
     $("communityCancelEdit").hidden = !editingProfile;
 
