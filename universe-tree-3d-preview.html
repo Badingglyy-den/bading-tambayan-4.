@@ -115,83 +115,75 @@ function makeDecor(){
 }
 function makeAvatar(){
  const cfg=characters[look.character],outfit=costumes[look.costume],g=new THREE.Group();scene.add(g);
- const skin=mat(cfg.skin,.72),hairMat=mat(hairColors[look.hair].color,.78),coat=mat(outfit.coat,.68),accent=mat(outfit.accent,.38,.18),legs=mat(outfit.legs,.78),shoe=mat(outfit.shoe,.62),dark=mat(0x302b3b),eyeWhite=mat(0xfff8ed,.32),iris=mat(0x5d91a0,.3),metal=mat(0xe5c77e,.3,.7);
+ const skin=mat(cfg.skin,.82),hairMat=mat(hairColors[look.hair].color,.76),coat=mat(outfit.coat,.72),accent=mat(outfit.accent,.48,.12),legs=mat(outfit.legs,.82),shoe=mat(outfit.shoe,.68),dark=mat(0x292d3a,.8),metal=mat(0xd8c18a,.34,.55);
  const part=(geo,material,x,y,z,rx=0,ry=0,rz=0)=>{const m=mesh(geo,material,g,x,y,z);m.rotation.set(rx,ry,rz);return m;};
- // Head, ears and a readable, expressive face
- sphere(.355,skin,g,0,2.18,0,4);
- sphere(.105,skin,g,-.345,2.16,0,2);sphere(.105,skin,g,.345,2.16,0,2);
- sphere(.047,mat(0xc98588),g,-.36,2.16,.067,2);sphere(.047,mat(0xc98588),g,.36,2.16,.067,2);
- sphere(.075,mat(0xe99a9a),g,-.205,2.035,.278,2);sphere(.075,mat(0xe99a9a),g,.205,2.035,.278,2);
- sphere(.058,eyeWhite,g,-.115,2.19,.316,3);sphere(.058,eyeWhite,g,.115,2.19,.316,3);
- sphere(.034,iris,g,-.108,2.185,.365,2);sphere(.034,iris,g,.122,2.185,.365,2);
- sphere(.019,dark,g,-.105,2.184,.392,2);sphere(.019,dark,g,.125,2.184,.392,2);
- sphere(.012,mat(0xffffff,.2),g,-.118,2.204,.405,1);sphere(.012,mat(0xffffff,.2),g,.112,2.204,.405,1);
- part(new THREE.CapsuleGeometry(.025,.085,3,6),hairMat,-.115,2.285,.315,0,0,-.12);
- part(new THREE.CapsuleGeometry(.025,.085,3,6),hairMat,.115,2.285,.315,0,0,.12);
- sphere(.045,skin,g,0,2.095,.34,2);
- const mouth=part(new THREE.TorusGeometry(.062,.012,6,20,Math.PI),mat(0x985b66),0,2.005,.318,0,0,Math.PI);
- // Hair cap and sculpted silhouette
- const cap=sphere(.37,hairMat,g,0,2.39,-.035,3);cap.scale.set(1.04,.72,.98);
+ const smooth=(r,material,x,y,z,sx=1,sy=1,sz=1)=>{const m=part(new THREE.SphereGeometry(r,24,18),material,x,y,z);m.scale.set(sx,sy,sz);return m;};
+ // Refined, modern fantasy-RPG proportions: smaller head, longer limbs, clean silhouette.
+ smooth(.265,skin,0,2.24,0,1,.99,.9);
+ // Quiet facial details, kept subtle rather than oversized/cartoon-like.
+ smooth(.023,mat(0xf8eee4,.5),-.087,2.255,.237,1,1,.55);
+ smooth(.023,mat(0xf8eee4,.5),.087,2.255,.237,1,1,.55);
+ smooth(.012,mat(0x4b6470,.4),-.085,2.253,.251);
+ smooth(.012,mat(0x4b6470,.4),.089,2.253,.251);
+ part(new THREE.CapsuleGeometry(.009,.035,3,6),mat(0x8f6264,.8),0,2.16,.241);
+ // Hair is shaped as a soft, layered silhouette with restrained strand detail.
+ const cap=smooth(.276,hairMat,0,2.405,-.025,1.02,.72,.98);
  if(cfg.style==='long'){
-  sphere(.19,hairMat,g,-.29,2.02,-.02,3).scale.set(.78,1.5,.86);sphere(.19,hairMat,g,.29,2.02,-.02,3).scale.set(.78,1.5,.86);
-  part(new THREE.CapsuleGeometry(.075,.26,4,8),hairMat,-.18,2.34,.25,0,0,-.5);
+  smooth(.13,hairMat,-.225,2.13,-.015,.9,1.55,.95);smooth(.13,hairMat,.225,2.13,-.015,.9,1.55,.95);
+  part(new THREE.CapsuleGeometry(.055,.22,5,10),hairMat,-.12,2.39,.19,0,0,-.22);
  }else if(cfg.style==='spikes'){
-  for(let i=0;i<7;i++){const spike=part(new THREE.ConeGeometry(.105,.34+(i%2)*.1,7),hairMat,-.3+i*.1,2.62,.015,0,0,(i-3)*-.18);}
-  part(new THREE.CapsuleGeometry(.09,.18,4,8),hairMat,0,2.36,.27,0,0,Math.PI);
+  // swept-back layered locks, not sharp or exaggerated spikes
+  for(let i=0;i<5;i++){const lock=part(new THREE.CapsuleGeometry(.055,.16,5,9),hairMat,-.17+i*.085,2.55,-.005,0,0,(i-2)*-.16);lock.scale.set(1,1.35,1);}
+  part(new THREE.CapsuleGeometry(.07,.16,5,9),hairMat,0,2.34,.22,0,0,Math.PI);
  }else if(cfg.style==='bun'){
-  sphere(.2,hairMat,g,0,2.68,-.14,3);sphere(.13,hairMat,g,-.29,2.28,.02,2);sphere(.13,hairMat,g,.29,2.28,.02,2);
-  part(new THREE.CapsuleGeometry(.07,.2,4,8),hairMat,0,2.4,.27,0,0,Math.PI);
+  smooth(.105,hairMat,0,2.63,-.13,1,1,.95);
+  part(new THREE.CapsuleGeometry(.052,.18,5,9),hairMat,-.1,2.42,.19,0,0,-.25);
  }else if(cfg.style==='hood'){
-  const hood=sphere(.425,mat(0x30384d),g,0,2.31,-.12,3);hood.scale.set(1.08,1.12,.82);
-  part(new THREE.TorusGeometry(.34,.045,8,32,Math.PI),accent,0,2.2,.04,0,0,Math.PI);
-  part(new THREE.CapsuleGeometry(.075,.2,4,8),hairMat,0,2.39,.27,0,0,Math.PI);
+  const hood=smooth(.315,mat(0x30394b,.9),0,2.32,-.11,1.08,1.12,.82);
+  part(new THREE.TorusGeometry(.255,.022,7,32,Math.PI),accent,0,2.25,.045,0,0,Math.PI);
  }else{
-  sphere(.19,hairMat,g,-.27,2.18,.055,2);sphere(.19,hairMat,g,.27,2.18,.055,2);
-  part(new THREE.CapsuleGeometry(.09,.2,4,8),hairMat,-.12,2.39,.25,0,0,-.35);
+  smooth(.115,hairMat,-.205,2.31,.04,1,1.15,1);smooth(.115,hairMat,.205,2.31,.04,1,1.15,1);
+  part(new THREE.CapsuleGeometry(.065,.17,5,9),hairMat,-.095,2.43,.18,0,0,-.25);
  }
- // Neck and layered upper body: tunic, jacket, collar, seams and shoulder guards
- cylinder(.105,.12,.2,skin,g,0,1.79,0,10);
- const torso=part(new THREE.CapsuleGeometry(.34,.57,6,12),coat,0,1.36,0);torso.scale.set(1.02,1,.83);
- part(new THREE.BoxGeometry(.12,.62,.035),accent,0,1.35,.285);
- part(new THREE.TorusGeometry(.22,.05,8,28),accent,0,1.69,0,Math.PI/2,0,0);
- part(new THREE.BoxGeometry(.58,.09,.08),accent,0,1.03,.02);
- part(new THREE.BoxGeometry(.08,.42,.035),accent,-.2,1.35,.29,0,0,-.08);
- part(new THREE.BoxGeometry(.08,.42,.035),accent,.2,1.35,.29,0,0,.08);
- sphere(.19,coat,g,-.34,1.57,0,2);sphere(.19,coat,g,.34,1.57,0,2);
- sphere(.145,accent,g,-.39,1.59,.025,2);sphere(.145,accent,g,.39,1.59,.025,2);
- // Belt, buckle and a small utility pouch
- part(new THREE.TorusGeometry(.29,.045,7,28),accent,0,1.04,0,Math.PI/2,0,0);
- part(new THREE.BoxGeometry(.14,.13,.045),metal,0,1.04,.31);
- part(new THREE.BoxGeometry(.16,.2,.15),legs,.25,.99,.02);
- part(new THREE.BoxGeometry(.12,.045,.025),accent,.25,1.06,.1);
- // Separate articulated sleeves, forearms and hands
- const makeArm=(x)=>{const pivot=new THREE.Group();pivot.position.set(x,1.57,0);g.add(pivot);
-  mesh(new THREE.CapsuleGeometry(.145,.35,5,9),coat,pivot,0,-.19,0);
-  mesh(new THREE.TorusGeometry(.12,.028,6,18),accent,pivot,0,-.39,0);
-  mesh(new THREE.CapsuleGeometry(.105,.2,4,8),skin,pivot,0,-.49,0);
-  sphere(.115,skin,pivot,0,-.61,.015,2);
+ // Neck and tailored jacket: narrow shoulders, fitted torso, restrained panel work.
+ cylinder(.075,.085,.16,skin,g,0,1.91,0,12);
+ const torso=part(new THREE.CapsuleGeometry(.245,.47,7,14),coat,0,1.53,0);torso.scale.set(1,.98,.82);
+ part(new THREE.BoxGeometry(.075,.53,.022),accent,0,1.52,.204);
+ part(new THREE.TorusGeometry(.155,.025,7,28),accent,0,1.78,0,Math.PI/2,0,0);
+ part(new THREE.BoxGeometry(.43,.045,.045),accent,0,1.25,.02);
+ // subtle belt and a compact clasp
+ part(new THREE.BoxGeometry(.39,.065,.04),legs,0,1.25,.19);
+ part(new THREE.BoxGeometry(.075,.075,.025),metal,0,1.25,.218);
+ // Slim articulated arms, sleeves and gloves
+ const makeArm=(x)=>{const pivot=new THREE.Group();pivot.position.set(x,1.72,0);g.add(pivot);
+  mesh(new THREE.CapsuleGeometry(.09,.34,6,10),coat,pivot,0,-.205,0);
+  mesh(new THREE.CapsuleGeometry(.072,.22,5,9),skin,pivot,0,-.49,.012);
+  mesh(new THREE.SphereGeometry(.078,14,12),skin,pivot,0,-.62,.025);
+  mesh(new THREE.TorusGeometry(.083,.012,6,18),accent,pivot,0,-.39,0);
   return pivot;};
- const leftArm=makeArm(-.43),rightArm=makeArm(.43);
- // Tailored trousers with knee guards and articulated boots
- const makeLeg=(x)=>{const pivot=new THREE.Group();pivot.position.set(x,.83,0);g.add(pivot);
-  mesh(new THREE.CapsuleGeometry(.145,.47,5,9),legs,pivot,0,-.27,0);
-  mesh(new THREE.SphereGeometry(.14,12,10),accent,pivot,0,-.43,.095);
-  mesh(new THREE.BoxGeometry(.29,.2,.43),shoe,pivot,0,-.59,.105);
-  mesh(new THREE.BoxGeometry(.29,.045,.43),accent,pivot,0,-.5,.105);
+ const leftArm=makeArm(-.315),rightArm=makeArm(.315);
+ // Longer, clean trouser lines and practical boots
+ const makeLeg=(x)=>{const pivot=new THREE.Group();pivot.position.set(x,1.02,0);g.add(pivot);
+  mesh(new THREE.CapsuleGeometry(.105,.49,6,10),legs,pivot,0,-.29,0);
+  mesh(new THREE.CapsuleGeometry(.105,.17,5,9),shoe,pivot,0,-.57,.045);
+  mesh(new THREE.BoxGeometry(.22,.035,.29),accent,pivot,0,-.48,.045);
   return pivot;};
- const leftLeg=makeLeg(-.18),rightLeg=makeLeg(.18);
- // Distinct costume silhouettes and small signature details
- const cape=part(new THREE.BoxGeometry(.72,.88,.075),mat(outfit.accent),0,1.14,-.34,.12,0,0);cape.scale.set(1,.95,.7);
- if(look.costume===1){part(new THREE.CapsuleGeometry(.055,.42,4,8),accent,-.23,1.35,.32,0,0,-.5);part(new THREE.CapsuleGeometry(.055,.42,4,8),accent,.23,1.35,.32,0,0,.5);}
- if(look.costume===2){for(let i=0;i<3;i++)sphere(.055,metal,g,-.12+i*.12,1.48,.32,2);}
- if(look.costume===3){part(new THREE.TorusGeometry(.29,.025,6,24),metal,0,1.37,.31,0,0,0);}
- if(look.costume===4){part(new THREE.BoxGeometry(.18,.38,.07),accent,.28,1.35,.31,0,0,-.22);}
- if(cfg.accessory==='star'){const badge=part(new THREE.OctahedronGeometry(.17),metal,.23,1.4,.34,.2,.3,.4);sphere(.045,mat(0xfff0b5),g,.23,1.4,.48,2);}
- if(cfg.accessory==='flower'){for(let i=0;i<6;i++){const a=i*Math.PI*2/6;sphere(.075,accent,g,.25+Math.cos(a)*.12,2.53+Math.sin(a)*.12,.09,2);}sphere(.06,metal,g,.25,2.53,.13,2);}
- if(cfg.accessory==='headset'){part(new THREE.TorusGeometry(.39,.045,8,28,Math.PI),dark,0,2.35,-.025,0,0,Math.PI);sphere(.105,accent,g,-.365,2.18,.015,2);sphere(.105,accent,g,.365,2.18,.015,2);part(new THREE.BoxGeometry(.12,.055,.12),metal,.36,2.18,.06);}
- if(cfg.accessory==='crown'){part(new THREE.TorusGeometry(.27,.035,7,24),metal,0,2.59,0);for(let i=0;i<5;i++)part(new THREE.ConeGeometry(.055,.19,6),accent,-.2+i*.1,2.72,.015,0,0,0);sphere(.065,mat(0xb6e9ff,.25,.3),g,0,2.76,.04,2);}
- if(cfg.accessory==='visor'){part(new THREE.BoxGeometry(.58,.14,.1),mat(0x8ff4d1,.2,.45),0,2.18,.34);part(new THREE.BoxGeometry(.38,.025,.018),mat(0xffffff,.2,.2),0,2.19,.4);}
- const glow=sphere(.11,mat(0x9ff3d1,.25,.2),g,0,.18,0,2);glow.material.emissive=new THREE.Color(0x65e7bf);glow.material.emissiveIntensity=.9;
+ const leftLeg=makeLeg(-.135),rightLeg=makeLeg(.135);
+ // Short shoulder mantle, not a broad cape; the cloth moves gently while walking.
+ const cape=part(new THREE.BoxGeometry(.52,.43,.035),mat(outfit.accent,.88),0,1.72,-.205,.08,0,0);
+ cape.scale.set(.9,1,.7);
+ // Each traveler gets one understated signature detail.
+ if(cfg.accessory==='star'){part(new THREE.OctahedronGeometry(.075),metal,.19,1.58,.224,.2,.2,.2);}
+ if(cfg.accessory==='flower'){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;smooth(.035,accent,.19+Math.cos(a)*.055,2.56+Math.sin(a)*.055,.01);}smooth(.025,metal,.19,2.56,.035);}
+ if(cfg.accessory==='headset'){part(new THREE.TorusGeometry(.285,.018,6,28,Math.PI),dark,0,2.36,-.025,0,0,Math.PI);smooth(.055,accent,-.27,2.22,.015);smooth(.055,accent,.27,2.22,.015);}
+ if(cfg.accessory==='crown'){part(new THREE.TorusGeometry(.19,.018,6,24),metal,0,2.59,-.01);smooth(.035,mat(0xb9d9ed,.3,.2),0,2.625,.015);}
+ if(cfg.accessory==='visor'){part(new THREE.BoxGeometry(.39,.065,.045),mat(0x8bd8d0,.28,.25),0,2.245,.235);}
+ // Costume variations use silhouette and small fabric details rather than loud decoration.
+ if(look.costume===1){part(new THREE.CapsuleGeometry(.025,.27,4,8),accent,-.17,1.54,.218,0,0,-.35);}
+ if(look.costume===2){part(new THREE.BoxGeometry(.13,.045,.025),accent,.12,1.47,.22);}
+ if(look.costume===3){part(new THREE.TorusGeometry(.19,.014,6,24),metal,0,1.52,.215);}
+ if(look.costume===4){part(new THREE.BoxGeometry(.09,.25,.035),accent,.19,1.55,.2,0,0,-.18);}
+ const glow=smooth(.07,mat(0x9ff3d1,.25,.2),0,.12,0);glow.material.emissive=new THREE.Color(0x65e7bf);glow.material.emissiveIntensity=.5;
  avatar=g;avatar.userData={leftArm,rightArm,leftLeg,rightLeg,cape};avatar.scale.setScalar(1.12);avatar.position.set(0,1.1,5.1);
 }
 function rebuildAvatar(){const old=avatar?.position.clone();if(avatar)scene.remove(avatar);makeAvatar();if(old)avatar.position.copy(old);updateCamera();renderWardrobeSelection();}
