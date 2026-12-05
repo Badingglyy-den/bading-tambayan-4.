@@ -625,6 +625,8 @@
       box-shadow:0 0 0 6px rgba(210,174,255,.10),0 10px 24px rgba(8,4,18,.25)!important;
     }
     #publicCommunity .community-identity-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+    #publicCommunity .community-identity-avatar>.community-avatar{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;overflow:hidden!important;box-sizing:border-box!important}
+    #publicCommunity .community-identity-avatar>.community-avatar img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border:0!important;border-radius:50%!important}
     #publicCommunity .community-identity-copy{display:grid!important;gap:5px!important;min-width:0!important}
     #publicCommunity .community-identity-label{color:#d9c4f5!important;font-size:9px!important;font-weight:900!important;letter-spacing:.13em!important}
     #publicCommunity .community-identity-copy strong{color:#fff!important;font-size:19px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
