@@ -599,6 +599,32 @@
   /* Repair the Public Tambayan hero and section navigation layout. */
   const communityHeaderFix = document.createElement("style");
   communityHeaderFix.textContent = `
+    #publicCommunity .community-main-nav {order:0!important}
+    #publicCommunity .community-shell-head.community-hero {
+      display:grid!important;grid-template-columns:minmax(230px,.72fr) minmax(0,1.55fr)!important;
+      align-items:center!important;gap:clamp(18px,3vw,34px)!important;
+      min-height:0!important;padding:clamp(20px,3vw,34px)!important;
+    }
+    #publicCommunity .community-identity-card {
+      position:relative!important;z-index:2!important;display:flex!important;flex-direction:column!important;
+      align-items:center!important;justify-content:center!important;gap:12px!important;min-width:0!important;
+      padding:22px 18px!important;border:1px solid rgba(229,207,255,.24)!important;border-radius:21px!important;
+      background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.055))!important;
+      box-shadow:inset 0 1px rgba(255,255,255,.12),0 12px 26px rgba(8,4,18,.16)!important;text-align:center!important;
+      backdrop-filter:blur(12px)!important;
+    }
+    #publicCommunity .community-identity-avatar {
+      display:grid!important;place-items:center!important;width:88px!important;height:88px!important;flex:0 0 88px!important;
+      overflow:hidden!important;border:3px solid rgba(224,196,255,.85)!important;border-radius:50%!important;
+      background:linear-gradient(145deg,#594276,#302344)!important;color:#fff!important;font-size:40px!important;
+      box-shadow:0 0 0 6px rgba(210,174,255,.10),0 10px 24px rgba(8,4,18,.25)!important;
+    }
+    #publicCommunity .community-identity-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+    #publicCommunity .community-identity-copy{display:grid!important;gap:5px!important;min-width:0!important}
+    #publicCommunity .community-identity-label{color:#d9c4f5!important;font-size:9px!important;font-weight:900!important;letter-spacing:.13em!important}
+    #publicCommunity .community-identity-copy strong{color:#fff!important;font-size:19px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+    #publicCommunity .community-identity-copy small{color:#d8cce7!important;font-size:10px!important;line-height:1.45!important}
+    #publicCommunity #communityHeroProfileAction{margin:2px 0 0!important;padding:9px 14px!important;border:1px solid #ffffff28!important;border-radius:99px!important;background:#ffffff12!important;color:#fff!important;font-size:10px!important;font-weight:850!important}
     #publicCommunity .community-shell-head.community-hero {
       position:relative!important; display:flex!important; align-items:center!important;
       justify-content:space-between!important; gap:28px!important;
@@ -627,11 +653,19 @@
     #publicCommunity .community-main-nav button[aria-current="page"]>span:first-child {background:#c6a5ff!important;color:#241a32!important}
     #publicCommunity .community-main-nav .community-nav-count {position:absolute!important;top:5px!important;right:6px!important;display:inline-grid!important;place-items:center!important;min-width:18px!important;height:18px!important;padding:0 5px!important;border-radius:20px!important;background:#ed5c8b!important;color:#fff!important;font-size:10px!important}
     @media(max-width:900px) {
+      #publicCommunity .community-shell-head.community-hero{grid-template-columns:minmax(190px,.72fr) minmax(0,1.4fr)!important}
       #publicCommunity .community-main-nav {grid-template-columns:repeat(3,minmax(0,1fr))!important}
       #publicCommunity .community-shell-head.community-hero {gap:16px!important}
     }
     @media(max-width:600px) {
-      #publicCommunity .community-shell-head.community-hero {display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important;min-height:0!important;padding:22px 18px!important;margin-bottom:13px!important}
+      #publicCommunity .community-shell-head.community-hero {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+      #publicCommunity .community-identity-card{display:grid!important;grid-template-columns:68px minmax(0,1fr)!important;grid-template-rows:auto auto;justify-items:start!important;align-items:center!important;gap:5px 12px!important;padding:13px!important;text-align:left!important}
+      #publicCommunity .community-identity-avatar{grid-row:1/3;width:62px!important;height:62px!important;flex-basis:62px!important;font-size:29px!important}
+      #publicCommunity .community-identity-copy{align-self:end!important}
+      #publicCommunity .community-identity-copy strong{font-size:15px!important}
+      #publicCommunity .community-identity-copy small{font-size:9px!important}
+      #publicCommunity #communityHeroProfileAction{grid-column:2!important;justify-self:start!important;margin:2px 0 0!important;padding:6px 10px!important;font-size:9px!important}
+      #publicCommunity .community-shell-head.community-hero {display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:14px!important;min-height:0!important;padding:22px 18px!important;margin-bottom:13px!important}
       #publicCommunity .community-hero-copy {flex:1 1 auto!important;width:100%!important}
       #publicCommunity .community-hero-kicker {font-size:9px!important;letter-spacing:.11em!important}
       #publicCommunity .community-hero h2 {font-size:31px!important}
@@ -660,7 +694,24 @@
   section.id = "publicCommunity";
   section.dataset.communityActiveView = "feed";
   section.innerHTML = `
+    <nav class="community-main-nav" aria-label="Public Tambayan navigation">
+      <button type="button" data-community-view="feed" aria-current="page"><span aria-hidden="true">⌂</span> Feed</button>
+      <button type="button" data-community-view="members"><span aria-hidden="true">♧</span> Members</button>
+      <button type="button" data-community-view="chatroom"><span aria-hidden="true">☏</span> Chatroom</button>
+      <button type="button" data-community-view="room-inbox"><span aria-hidden="true">▤</span> Room Inbox <span class="community-nav-count" id="communityRoomUnread" hidden>0</span></button>
+      <button type="button" data-community-view="private-inbox"><span aria-hidden="true">✉</span> Private Inbox <span class="community-nav-count" id="communityDmUnread" hidden>0</span></button>
+      <button type="button" data-community-view="profile"><span aria-hidden="true">♙</span> My Profile</button>
+    </nav>
     <header class="community-panel community-shell-head community-hero">
+      <aside class="community-identity-card" aria-label="Your Public Tambayan profile">
+        <div class="community-identity-avatar" id="communityHeroAvatar"><span>💜</span></div>
+        <div class="community-identity-copy">
+          <span class="community-identity-label">YOUR PUBLIC PROFILE</span>
+          <strong id="communityHeroName">Not a member yet</strong>
+          <small id="communityHeroMeta">Join the community to create your profile</small>
+        </div>
+        <button id="communityHeroProfileAction" type="button" data-community-view="profile">Set up profile ↗</button>
+      </aside>
       <div class="community-hero-copy">
         <p class="community-hero-kicker"><span></span> YOUR LITTLE CORNER OF THE UNIVERSE</p>
         <h2>Public Tambayan</h2>
@@ -676,14 +727,6 @@
       <span class="community-hero-spark community-hero-spark-one" aria-hidden="true">✦</span>
       <span class="community-hero-spark community-hero-spark-two" aria-hidden="true">✧</span>
     </header>
-    <nav class="community-main-nav" aria-label="Public Tambayan navigation">
-      <button type="button" data-community-view="feed" aria-current="page"><span aria-hidden="true">⌂</span> Feed</button>
-      <button type="button" data-community-view="members"><span aria-hidden="true">♧</span> Members</button>
-      <button type="button" data-community-view="chatroom"><span aria-hidden="true">☏</span> Chatroom</button>
-      <button type="button" data-community-view="room-inbox"><span aria-hidden="true">▤</span> Room Inbox <span class="community-nav-count" id="communityRoomUnread" hidden>0</span></button>
-      <button type="button" data-community-view="private-inbox"><span aria-hidden="true">✉</span> Private Inbox <span class="community-nav-count" id="communityDmUnread" hidden>0</span></button>
-      <button type="button" data-community-view="profile"><span aria-hidden="true">♙</span> My Profile</button>
-    </nav>
     <section id="communityChatroomPanel" class="community-view-panel" data-community-panel="chatroom" hidden>
       <div class="community-panel community-chatroom-shell">
         <div class="community-top">
@@ -957,6 +1000,20 @@
     $("communityAvatarPhotoStatus").textContent = currentAvatar.startsWith("https://") ? "Current profile photo" : "Or choose an emoji above";
     $("communityJoinButton").textContent = editingProfile ? "Save Profile" : "Join the Community";
     $("communityCancelEdit").hidden = !editingProfile;
+
+    const heroAvatar = $("communityHeroAvatar");
+    const heroName = $("communityHeroName");
+    const heroMeta = $("communityHeroMeta");
+    const heroAction = $("communityHeroProfileAction");
+    if (heroAvatar && heroName && heroMeta && heroAction) {
+      heroAvatar.innerHTML = joined ? communityAvatarMarkup(currentAvatar) : "<span>💜</span>";
+      heroName.textContent = joined ? (membership.display_name || "Tambayan member") : "Not a member yet";
+      heroMeta.textContent = joined
+        ? "Member since " + formatDate(membership.joined_at)
+        : "Join the community to create your profile";
+      heroAction.textContent = editingProfile ? "Editing profile…" : joined ? "Edit profile ↗" : "Set up profile ↗";
+      heroAction.disabled = editingProfile;
+    }
 
     updateAvatarPickerSelection();
   }
