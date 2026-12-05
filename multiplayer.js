@@ -8217,11 +8217,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
           button.disabled = false;
           button.removeAttribute("aria-busy");
           delete button.dataset.btOpeningRoom;
-          // Keep the rendered row intact unless the inbox itself was refreshed.
-          if (!button.isConnected) return;
-          if (!button.querySelector(".community-room-inbox-copy small")?.textContent) {
-            button.innerHTML = original;
-          }
+          // Restore the row label after success or failure so returning to
+          // the inbox never leaves a stale "Opening…" message behind.
+          if (button.isConnected) button.innerHTML = original;
         }
       }, { passive: false });
     });
