@@ -670,8 +670,26 @@ body .verse-map-panel .map-location:hover{
         return;
       }
 
+      // The public introduction is a first-visit step only. Once a visitor
+      // has entered, keep that choice across the login reload so an
+      // authenticated session is never sent back to the public account gate.
+      var hasEnteredUniverse = false;
+      try {
+        hasEnteredUniverse = localStorage.getItem("tambayanWelcomeShown") === "yes";
+      } catch (_) {}
+
       root.classList.remove("auth-checking");
-      root.classList.add("auth-locked", "auth-welcome-first", "welcome-open");
+      root.classList.add("auth-locked");
+      if (hasEnteredUniverse) {
+        welcome.hidden = true;
+        welcome.style.display = "none";
+        gate.hidden = false;
+        gate.style.display = "grid";
+        root.classList.remove("auth-welcome-first", "welcome-open");
+        return;
+      }
+
+      root.classList.add("auth-welcome-first", "welcome-open");
       welcome.hidden = false;
       welcome.style.display = "grid";
       gate.hidden = false;
@@ -681,6 +699,7 @@ body .verse-map-panel .map-location:hover{
       // competing handler or leave the visitor between the two screens.
       enter.addEventListener("click", function (event) {
         window.__btPublicWelcomeEntered = true;
+        try { localStorage.setItem("tambayanWelcomeShown", "yes"); } catch (_) {}
         event.preventDefault();
         event.stopImmediatePropagation();
         welcome.classList.add("is-entering");
