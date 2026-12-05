@@ -830,7 +830,7 @@
   });
 
   function setCommunityView(view) {
-    const target = ["feed","members","profile","room-inbox"].includes(view) ? view : null;
+    const target = ["feed","members","profile","room-inbox","private-inbox"].includes(view) ? view : null;
     $("publicCommunity").dataset.communityActiveView = view;
     document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
       panel.hidden = panel.dataset.communityPanel !== target;
@@ -853,15 +853,11 @@
     } else if (view === "room-inbox") {
       window.btRenderRoomInbox?.($("communityRoomInboxList"));
       $("communityRoomInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if (view === "private-inbox") {
+      $("communityPrivateInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "chatroom") {
       const roomAnchor = document.getElementById("onlineTambayan") || document.getElementById("onlineRoomList")?.closest("section");
       if (roomAnchor) roomAnchor.scrollIntoView({behavior:"smooth",block:"start"});
-      if (view === "room-inbox") {
-        const roomList = document.getElementById("onlineRoomList");
-        roomList?.scrollIntoView({behavior:"smooth",block:"center"});
-      }
-    } else if (view === "private-inbox") {
-      document.getElementById("btDmLauncher")?.click();
     } else if (view === "feed") {
       $("publicCommunity").scrollIntoView({behavior:"smooth",block:"start"});
     }
