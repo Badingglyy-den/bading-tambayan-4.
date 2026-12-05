@@ -1810,31 +1810,6 @@
     });
   }
 
-  const roomEmojiRow = section.querySelector(".online-reactions");
-  const roomVoiceButton = section.querySelector("#onlineVoiceRecordButton");
-  if (roomEmojiRow && roomMessageForm && !roomMessageForm.querySelector("#onlineRoomEmojiToggle")) {
-    const emojiToggle = document.createElement("button");
-    emojiToggle.type = "button";
-    emojiToggle.id = "onlineRoomEmojiToggle";
-    emojiToggle.className = "online-room-emoji-toggle";
-    emojiToggle.textContent = "😊";
-    emojiToggle.title = "Show emojis";
-    emojiToggle.setAttribute("aria-label", "Show emoji reactions");
-    emojiToggle.setAttribute("aria-expanded", "false");
-    roomEmojiRow.hidden = true;
-    roomMessageForm.insertBefore(emojiToggle, roomVoiceButton || roomMessageForm.querySelector('button[type="submit"]'));
-    emojiToggle.addEventListener("click", () => {
-      roomEmojiRow.hidden = !roomEmojiRow.hidden;
-      emojiToggle.setAttribute("aria-expanded", roomEmojiRow.hidden ? "false" : "true");
-    });
-    roomEmojiRow.addEventListener("click", event => {
-      if (event.target.closest("button[data-reaction]")) {
-        roomEmojiRow.hidden = true;
-        emojiToggle.setAttribute("aria-expanded", "false");
-      }
-    });
-  }
-
   const themeOptions = themePanel.querySelector(".online-chat-theme-options");
   chatThemeChoices.forEach(([id, name, bg, fg, bubble, muted]) => {
     const choice = document.createElement("button");
@@ -1867,6 +1842,7 @@
   themeButton.addEventListener("click", () => {
     themePanel.hidden = !themePanel.hidden;
     themeButton.setAttribute("aria-expanded", themePanel.hidden ? "false" : "true");
+    if (!themePanel.hidden) themeButton.closest(".bt-room-options")?.removeAttribute("open");
   });
   themePanel.querySelector(".online-chat-theme-close").addEventListener("click", () => {
     themePanel.hidden = true;
