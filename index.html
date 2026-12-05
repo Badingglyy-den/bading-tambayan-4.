@@ -680,6 +680,7 @@ body .verse-map-panel .map-location:hover{
       // Capture the click so the later async initializer cannot install a
       // competing handler or leave the visitor between the two screens.
       enter.addEventListener("click", function (event) {
+        window.__btPublicWelcomeEntered = true;
         event.preventDefault();
         event.stopImmediatePropagation();
         welcome.classList.add("is-entering");
