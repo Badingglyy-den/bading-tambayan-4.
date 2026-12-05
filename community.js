@@ -392,21 +392,362 @@
       }
     }
   `;
+
+  style.textContent += `
+    /* Public Tambayan: roomy social-lounge navigation and views */
+    #publicCommunity .community-private-inbox-list{display:grid;gap:10px}
+    #publicCommunity #communityPrivateInboxList{display:grid;gap:10px}
+    #publicCommunity #communityPrivateInboxList .bt-dm-contact{display:flex;align-items:center;gap:13px;width:100%;min-width:0;margin:0;padding:14px 15px;border:1px solid var(--line,#ffffff22);border-radius:16px;background:rgba(255,255,255,.055);color:inherit;text-align:left}
+    #publicCommunity #communityPrivateInboxList .bt-dm-contact:hover{background:rgba(198,165,255,.12);border-color:#c6a5ff77}
+    #publicCommunity #communityPrivateInboxList .bt-dm-avatar{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;background:#c6a5ff20;font-size:21px}
+    #publicCommunity #communityPrivateInboxList .bt-dm-contact>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+    #publicCommunity #communityPrivateInboxList .bt-dm-contact strong{font-size:13px}
+    #publicCommunity #communityPrivateInboxList .bt-dm-contact small{font-size:11px;color:var(--muted,#b9aecb)}
+    #publicCommunity .community-room-inbox-item{display:flex;align-items:center;gap:13px;width:100%;padding:15px;margin:0 0 12px;text-align:left;background:#ffffff08;color:inherit;border:1px solid var(--line,#ffffff20);border-radius:16px}
+    #publicCommunity .community-room-inbox-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:#b68aff20;font-size:21px}
+    #publicCommunity .community-room-inbox-copy{display:block;min-width:0;flex:1}
+    #publicCommunity .community-room-inbox-copy strong,#publicCommunity .community-room-inbox-copy small{display:block;overflow-wrap:anywhere}
+    #publicCommunity .community-room-inbox-copy small{margin-top:4px;color:var(--muted,#b9aecb);font-size:11px;font-weight:500}
+    #publicCommunity .community-room-inbox-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+    #publicCommunity .community-room-inbox-meta b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#ed5c8b;color:white;font-size:11px}
+    #publicCommunity .community-room-inbox-meta small{color:var(--muted,#b9aecb);font-size:10px}
+
+    #publicCommunity{max-width:1180px;margin:30px auto 54px;padding:0 2px;box-sizing:border-box}
+    #publicCommunity .community-shell-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+    #publicCommunity .community-shell-head h2{margin:0 0 7px}
+    #publicCommunity .community-shell-head p{max-width:620px;margin:0}
+    #publicCommunity .community-main-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:12px;margin:0 0 20px;border:1px solid var(--line,#ffffff20);border-radius:20px;background:linear-gradient(135deg,#2b2040,#211a32);box-shadow:0 12px 28px #09051235}
+    #publicCommunity .community-main-nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;margin:0;padding:10px 9px;border:1px solid #ffffff14;border-radius:13px;background:#ffffff09;color:#f5edff;font-size:12px;font-weight:750;white-space:normal;line-height:1.25}
+    #publicCommunity .community-main-nav button[aria-current="page"]{background:linear-gradient(135deg,#c6a5ff,#a47be6);border-color:#e1ceff;color:#211331;box-shadow:0 5px 15px #9a6bdc30}
+    #publicCommunity .community-main-nav .community-nav-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#ed5c8b;color:#fff;font-size:10px}
+    #publicCommunity .community-view-panel{min-width:0}
+    #publicCommunity .community-columns{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:22px;align-items:start}
+    #publicCommunity .community-panel{padding:clamp(18px,2.5vw,30px);margin:0 0 22px;border-radius:22px;min-width:0}
+    #publicCommunity .community-top{gap:18px;margin-bottom:14px}
+    #publicCommunity .community-post{margin:0 0 22px!important;padding:clamp(18px,2.4vw,25px)!important}
+    #publicCommunity #communityFeed{gap:22px;padding:10px 0 22px}
+    #publicCommunity .community-main-nav button:focus-visible,
+    #publicCommunity .community-member-open:focus-visible{outline:2px solid #e0c9ff;outline-offset:3px}
+    #publicCommunity .community-member{gap:13px;padding:14px 4px;font-size:13px}
+    #publicCommunity .community-member-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;background:transparent!important;color:inherit!important;border:0!important;padding:5px!important;margin:0!important}
+    #publicCommunity .community-author-open{display:inline-flex;align-items:center;gap:9px;min-width:0;padding:0;margin:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+    #publicCommunity .community-post-author-open{width:100%}
+    #publicCommunity .community-author-open:hover b{text-decoration:underline;text-decoration-color:#d9baff;text-underline-offset:3px}
+    #publicCommunity .community-comment-author{font-size:11px;font-weight:800}
+
+    #publicCommunity .community-member-open .community-member-name{overflow-wrap:anywhere}
+    #publicCommunity .community-member-open .community-avatar{width:46px;height:46px;flex-basis:46px;font-size:22px}
+    #publicCommunity .community-member-open .community-member-sub{display:block;color:var(--muted,#b9aecb);font-size:10px;font-weight:500;margin-top:3px}
+    #publicCommunity .community-member-visit{margin:0!important;flex:0 0 auto}
+    #publicCommunity .community-profile-dialog{width:min(640px,calc(100vw - 28px));max-width:640px;max-height:min(86dvh,850px);overflow:auto;padding:0;border:1px solid #bda0e9;border-radius:23px;background:#21182f;color:#f8f1ff;box-shadow:0 22px 70px #08040dcc}
+    #publicCommunity .community-profile-dialog::backdrop{background:#080511c9;backdrop-filter:blur(5px)}
+    #publicCommunity .community-profile-cover{padding:24px 22px 20px;background:radial-gradient(circle at 85% 10%,#b58bff44,transparent 38%),linear-gradient(130deg,#392a55,#241a38)}
+    #publicCommunity .community-profile-head{display:flex;align-items:center;gap:16px;min-width:0}
+    #publicCommunity .community-profile-avatar{box-sizing:border-box;display:grid;place-items:center;width:82px;height:82px;flex:0 0 82px;min-width:82px;min-height:82px;overflow:hidden;padding:0;border-radius:50%;background:#ffffff18;border:3px solid #d5baff;font-size:35px;line-height:1}
+    #publicCommunity .community-avatar img,#publicCommunity .community-profile-avatar-inner img,#publicCommunity .community-avatar-photo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+    #publicCommunity .community-avatar-photo{display:block;width:64px;height:64px;border:2px solid #d5baff;border-radius:50%;overflow:hidden}
+    #publicCommunity .community-profile-avatar-inner{box-sizing:border-box;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;border-radius:50%;overflow:hidden;line-height:0}
+    #publicCommunity .community-profile-avatar-inner img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center;display:block;border-radius:50%}
+    #publicCommunity .community-avatar{box-sizing:border-box;overflow:hidden}
+    #publicCommunity .community-member-open .community-avatar{width:46px;height:46px;flex:0 0 46px;overflow:hidden;border-radius:50%}
+    #publicCommunity .community-member-open .community-avatar img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:50%}
+    #publicCommunity .community-avatar-photo-preview{margin:8px 0}
+    #publicCommunity .community-comment-avatar{display:inline-grid;vertical-align:middle;place-items:center;width:22px;height:22px;overflow:hidden;border-radius:50%;font-size:14px}
+    #publicCommunity .community-comment-avatar img{width:100%;height:100%;object-fit:cover}
+
+    #publicCommunity .community-profile-meta{min-width:0;flex:1}
+    #publicCommunity .community-profile-meta h3{margin:0 0 5px;overflow-wrap:anywhere}
+    #publicCommunity .community-profile-body{padding:20px 22px 24px}
+    #publicCommunity .community-profile-post{padding:15px;margin:0 0 12px;border:1px solid #ffffff18;border-radius:15px;background:#ffffff08}
+    #publicCommunity .community-profile-close{float:right;margin:0 0 12px 12px;background:#ffffff17;color:#fff;border:1px solid #ffffff25}
+    #publicCommunity .community-profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    #publicCommunity .community-profile-actions button{margin:0}
+    #publicCommunity .community-section-intro{margin:0 0 18px;color:var(--muted,#b9aecb);font-size:12px;line-height:1.6}
+    #publicCommunity .community-join-box{margin-top:18px}
+    #publicCommunity .community-join-box:not([hidden]){display:block!important}
+    #publicCommunity .community-chatroom-shell{padding:18px;margin:0 0 18px}
+    #publicCommunity #communityChatroomMount{min-width:0;width:100%}
+    #publicCommunity #onlineTambayan.bt-community-chatroom-embedded{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+    #publicCommunity #onlineTambayan.bt-community-chatroom-embedded>.section-heading{display:none!important}
+    #publicCommunity #onlineTambayan.bt-community-chatroom-embedded>.online-panel{width:100%!important;max-width:none!important;margin:0!important}
+    @media(max-width:900px){
+      #publicCommunity .community-main-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+      #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr) 250px;gap:16px}
+    }
+    @media(max-width:700px){
+      #publicCommunity{margin:20px auto 40px;padding:0 1px}
+      #publicCommunity .community-main-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:9px;border-radius:17px}
+      #publicCommunity .community-main-nav button{min-height:54px;flex-direction:column;gap:4px;padding:8px 4px;font-size:11px}
+      #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr);gap:0}
+      #publicCommunity .community-panel{padding:18px;margin-bottom:16px}
+      #publicCommunity .community-top{align-items:flex-start}
+      #publicCommunity .community-post{padding:18px!important;margin-bottom:18px!important}
+      #publicCommunity #communityFeed{gap:18px}
+      #publicCommunity .community-profile-body{padding:17px}
+    }
+    @media(max-width:360px){
+      #publicCommunity .community-main-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #publicCommunity .community-main-nav button{min-height:44px;flex-direction:row}
+    }
+  `;
+
   document.head.appendChild(style);
+  const redesignStyle = document.createElement("style");
+  redesignStyle.textContent = String.raw`\n/* PUBLIC TAMBAYAN — complete social lounge visual system */\n#publicCommunity{width:min(1240px,calc(100% - 32px));max-width:1240px;margin:26px auto 64px;padding:0;color:#f8f3ff}\n#publicCommunity .community-panel{background:linear-gradient(155deg,rgba(43,32,62,.97),rgba(27,22,42,.98));border:1px solid rgba(211,188,246,.15);border-radius:24px;box-shadow:0 16px 44px rgba(7,4,18,.18)}\n#publicCommunity .community-hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:208px;overflow:hidden;padding:clamp(24px,4vw,42px);margin:0 0 16px;background:radial-gradient(ellipse at 82% 15%,rgba(199,157,255,.26),transparent 36%),radial-gradient(ellipse at 70% 100%,rgba(255,174,198,.12),transparent 38%),linear-gradient(120deg,#302344 0%,#211a35 56%,#342346 100%);border-color:rgba(210,181,255,.25)}\n#publicCommunity .community-hero-copy{position:relative;z-index:2;max-width:690px}\n#publicCommunity .community-hero-kicker{display:flex;align-items:center;gap:9px;margin:0 0 13px;color:#d9c4f5;font-size:10px;font-weight:900;letter-spacing:.16em}\n#publicCommunity .community-hero-kicker span{width:7px;height:7px;border-radius:50%;background:#a9e6d2;box-shadow:0 0 0 5px #a9e6d21c}\n#publicCommunity .community-hero h2{margin:0;color:#fff;font-size:clamp(30px,4.4vw,48px);font-weight:900;letter-spacing:-.045em;line-height:1.05}\n#publicCommunity .community-hero-subtitle{max-width:560px;margin:12px 0 17px;color:#d7cde5;font-size:14px;line-height:1.65}\n#publicCommunity .community-hero-tags{display:flex;flex-wrap:wrap;gap:8px}\n#publicCommunity .community-hero-tags span{padding:7px 11px;border:1px solid #ffffff20;border-radius:99px;background:#ffffff0b;color:#f0e7fa;font-size:10px;font-weight:750}\n#publicCommunity .community-header-tools{position:relative;z-index:2;display:flex;align-items:center;gap:12px;flex-wrap:wrap}\n#publicCommunity .community-member-stat{display:grid;gap:4px;min-width:125px;padding:14px 17px;border:1px solid #ffffff24;border-radius:17px;background:#ffffff0d;backdrop-filter:blur(10px)}\n#publicCommunity .community-member-stat strong{color:#fff;font-size:27px;line-height:1;font-weight:900}\n#publicCommunity .community-member-stat span{color:#d9cce9;font-size:10px;line-height:1.4}\n#publicCommunity .community-hero-orbit{position:absolute;z-index:0;border:1px solid #e0c8ff20;border-radius:50%;pointer-events:none}\n#publicCommunity .community-hero-orbit-one{width:280px;height:280px;right:6%;top:-110px}\n#publicCommunity .community-hero-orbit-two{width:390px;height:390px;right:-1%;top:-165px}\n#publicCommunity .community-hero-spark{position:absolute;color:#ead8ff;opacity:.8}\n#publicCommunity .community-hero-spark-one{right:24%;top:28%;font-size:24px}\n#publicCommunity .community-hero-spark-two{right:12%;bottom:20%;font-size:18px}\n#publicCommunity .community-main-nav{position:sticky;top:8px;z-index:20;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:9px;margin:0 0 18px;border:1px solid rgba(218,194,246,.18);border-radius:19px;background:rgba(31,24,47,.94);box-shadow:0 12px 28px #09051235;backdrop-filter:blur(18px)}\n#publicCommunity .community-main-nav button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:48px;margin:0;padding:9px 7px;border:1px solid transparent;border-radius:13px;background:transparent;color:#cfc2df;font-size:11px;font-weight:800;line-height:1.25;white-space:normal;transition:background .18s ease,color .18s ease,border-color .18s ease}\n#publicCommunity .community-main-nav button>span:first-child{font-size:17px}\n#publicCommunity .community-main-nav button:hover{background:#ffffff0b;color:#fff}\n#publicCommunity .community-main-nav button[aria-current=\"page\"]{background:linear-gradient(135deg,#dfcaff,#bda0ee);border-color:#eadcff;color:#281b3a;box-shadow:0 5px 16px #b18be944}\n#publicCommunity .community-main-nav .community-nav-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#f07a9f;color:#fff;font-size:10px}\n#publicCommunity .community-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:0}\n#publicCommunity .community-view-panel{min-width:0;scroll-margin-top:82px}\n#publicCommunity .community-panel:not(.community-hero){padding:clamp(18px,2.5vw,30px);margin:0 0 18px}\n#publicCommunity .community-top{align-items:center;gap:16px;margin-bottom:18px}\n#publicCommunity .community-top h3,#publicCommunity .community-profile-settings-heading h3{margin:3px 0 6px;color:#fff;font-size:clamp(19px,2.2vw,24px);letter-spacing:-.025em}\n#publicCommunity .community-top .eyebrow,#publicCommunity .community-profile-settings-heading .eyebrow{margin:0;color:#c5a8ef;font-size:9px;font-weight:900;letter-spacing:.15em}\n#publicCommunity .community-muted{color:#bfb2d0}\n#publicCommunity .community-post{padding:clamp(17px,2.2vw,24px)!important;margin:0 0 15px!important;border:1px solid rgba(215,195,241,.15);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.025));box-shadow:0 8px 22px #09051218}\n#publicCommunity .community-author{gap:11px;margin-bottom:13px}\n#publicCommunity .community-avatar{width:42px;height:42px;flex-basis:42px;border:1px solid #ffffff24;background:linear-gradient(145deg,#674b84,#3d2d56);box-shadow:0 4px 12px #08041040}\n#publicCommunity .community-tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 12px;scrollbar-width:thin}\n#publicCommunity .community-tabs button{flex:0 0 auto;margin:0;padding:9px 13px;border:1px solid #ffffff18;border-radius:99px;background:#ffffff08;color:#d9cde8;font-size:11px}\n#publicCommunity .community-tabs button[aria-pressed=\"true\"]{background:#d7c0f7;color:#2b1d3c;border-color:#eadcff}\n#publicCommunity .community-prompt{padding:16px 18px;margin:0 0 14px;border:1px solid #d7b8f333;border-radius:17px;background:linear-gradient(120deg,#684d8040,#d59dbd12)}\n#publicCommunity .community-prompt strong{color:#f5eaff}\n#publicCommunity .community-prompt p{margin:5px 0 9px}\n#publicCommunity .community-compose-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0}\n#publicCommunity .community-compose-tools label{font-size:11px;color:#d8cce7}\n#publicCommunity input,#publicCommunity textarea,#publicCommunity select{border:1px solid #ffffff24;border-radius:13px;background:#171326;color:#fff}\n#publicCommunity input:focus,#publicCommunity textarea:focus,#publicCommunity select:focus{outline:2px solid #c9a9f5;outline-offset:2px}\n#publicCommunity textarea{min-height:116px;padding:14px}\n#publicCommunity button{border-radius:12px;transition:transform .16s ease,filter .16s ease}\n#publicCommunity button:not(:disabled):active{transform:scale(.985)}\n#publicCommunity button.secondary{background:#ffffff0a;border:1px solid #ffffff20;color:#e8def3}\n#publicCommunity #communityPostButton{min-height:43px;padding:11px 18px;background:linear-gradient(135deg,#e2cfff,#b99ae9);color:#281a39}\n#publicCommunity .community-member{padding:13px 6px;border-bottom:1px solid #ffffff12}\n#publicCommunity .community-member:last-child{border-bottom:0}\n#publicCommunity .community-member-open{gap:13px}\n#publicCommunity .community-members-panel{min-height:240px}\n#publicCommunity .community-profile-settings{background:linear-gradient(145deg,#302443,#211a32)}\n#publicCommunity .community-profile-settings-heading{padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid #ffffff16}\n#publicCommunity .community-join-box{max-width:760px;margin:0 auto;padding:clamp(16px,3vw,26px);border:1px solid #ffffff18;border-radius:18px;background:#ffffff06}\n#publicCommunity .community-join-box h3{color:#fff}\n#publicCommunity .community-join-box .community-field-label{display:block;margin:12px 0 5px;color:#e5d9f2;font-size:11px;font-weight:800}\n#publicCommunity .community-picker{display:flex;flex-wrap:wrap;gap:7px}\n#publicCommunity .community-picker button{min-width:38px;min-height:38px;margin:0;padding:6px;background:#ffffff0b;border:1px solid #ffffff19;color:#fff}\n#publicCommunity .community-photo-tools{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:12px 0}\n#publicCommunity .community-photo-button{display:inline-flex;align-items:center;min-height:39px;padding:9px 13px;border:1px solid #d7b9f055;border-radius:11px;background:#d7b9f018;color:#f1e5ff;font-size:11px;font-weight:800}\n#publicCommunity .community-photo-hint{color:#bcaecc;font-size:10px}\n#publicCommunity .community-profile-dialog{border:1px solid #c7a5eb;background:#241b35;color:#f9f3ff}\n#publicCommunity .community-profile-cover{background:radial-gradient(circle at 88% 10%,#d5b0ff45,transparent 42%),linear-gradient(130deg,#4a365e,#251c39)}\n#publicCommunity .community-profile-post{border-color:#ffffff18;background:#ffffff07}\n#publicCommunity .community-chatroom-shell{padding:clamp(12px,2vw,22px)!important}\n#publicCommunity #communityChatroomMount,#publicCommunity #onlineTambayan.bt-community-chatroom-embedded{min-width:0;width:100%;max-width:100%;overflow:visible}\n#publicCommunity .community-room-inbox-item{min-height:76px;padding:16px;border-radius:17px;background:linear-gradient(120deg,#ffffff0a,#ffffff04);transition:border-color .18s ease,background .18s ease}\n#publicCommunity .community-room-inbox-item:hover{border-color:#c7a5eb88;background:#c7a5eb12}\n#publicCommunity #communityPrivateInboxList .bt-dm-contact{min-height:72px;border-radius:17px;background:#ffffff08}\n#publicCommunity .community-empty{padding:22px;border:1px dashed #ffffff24;border-radius:16px;color:#c8bad8;text-align:center}\n#publicCommunity button:focus-visible{outline:2px solid #e4ceff;outline-offset:3px}\n@media(max-width:900px){\n #publicCommunity{width:min(calc(100% - 24px),760px)}\n #publicCommunity .community-hero{min-height:190px}\n #publicCommunity .community-main-nav{grid-template-columns:repeat(3,minmax(0,1fr))}\n}\n@media(max-width:600px){\n #publicCommunity{width:calc(100% - 20px);margin:16px auto 38px}\n #publicCommunity .community-hero{display:block;min-height:0;padding:23px 19px;margin-bottom:12px;border-radius:21px}\n #publicCommunity .community-hero h2{font-size:32px}\n #publicCommunity .community-hero-subtitle{font-size:12px;max-width:100%;margin:10px 0 13px}\n #publicCommunity .community-hero-tags{gap:6px}\n #publicCommunity .community-hero-tags span{font-size:9px;padding:6px 8px}\n #publicCommunity .community-header-tools{margin-top:16px}\n #publicCommunity .community-member-stat{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px}\n #publicCommunity .community-member-stat strong{font-size:20px}\n #publicCommunity .community-member-stat span{font-size:10px}\n #publicCommunity .community-hero-orbit-one{right:-100px;top:-90px}\n #publicCommunity .community-hero-orbit-two{right:-155px;top:-120px}\n #publicCommunity .community-main-nav{position:relative;top:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px;margin-bottom:12px;border-radius:16px}\n #publicCommunity .community-main-nav button{min-height:56px;flex-direction:column;gap:3px;padding:6px 3px;font-size:10px}\n #publicCommunity .community-main-nav button>span:first-child{font-size:17px}\n #publicCommunity .community-main-nav .community-nav-count{min-width:16px;height:16px;font-size:9px}\n #publicCommunity .community-panel:not(.community-hero){padding:15px;margin-bottom:13px;border-radius:18px}\n #publicCommunity .community-top{align-items:flex-start}\n #publicCommunity .community-post{padding:16px!important;margin-bottom:12px!important;border-radius:16px}\n #publicCommunity .community-compose-tools{align-items:flex-start}\n #publicCommunity .community-compose-tools select{max-width:100%}\n #publicCommunity .community-profile-settings-heading{padding-bottom:12px}\n #publicCommunity .community-join-box{padding:14px}\n #publicCommunity .community-room-inbox-item{gap:10px;padding:12px}\n #publicCommunity .community-room-inbox-meta small{max-width:70px;text-align:right}\n}\n@media(max-width:360px){\n #publicCommunity{width:calc(100% - 14px)}\n #publicCommunity .community-main-nav button{font-size:9px}\n #publicCommunity .community-hero h2{font-size:29px}\n}\n
+/* Six-section navigation: illustrated destination tiles */
+#publicCommunity .community-main-nav{
+  padding:12px;
+  gap:9px;
+  border:1px solid rgba(220,198,250,.24);
+  border-radius:22px;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(199,157,255,.13),transparent 38%),
+    radial-gradient(ellipse at 92% 100%,rgba(255,174,198,.10),transparent 36%),
+    linear-gradient(145deg,rgba(48,36,67,.98),rgba(27,22,43,.98));
+  box-shadow:0 14px 32px rgba(8,4,18,.28),inset 0 1px rgba(255,255,255,.07);
+}
+#publicCommunity .community-main-nav button{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:78px;
+  padding:9px 6px;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  color:#e6dcef;
+  font-size:11px;
+  letter-spacing:.01em;
+  box-shadow:inset 0 1px rgba(255,255,255,.045);
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+#publicCommunity .community-main-nav button::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:auto 18% 0;
+  height:3px;
+  border-radius:5px 5px 0 0;
+  background:var(--nav-accent,#d7c0f7);
+  opacity:.0;
+  transform:scaleX(.45);
+  transition:opacity .18s ease,transform .18s ease;
+}
+#publicCommunity .community-main-nav button>span:first-child{
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border:1px solid color-mix(in srgb,var(--nav-accent,#d7c0f7) 38%,transparent);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--nav-accent,#d7c0f7) 16%,transparent);
+  color:var(--nav-accent,#e2cfff);
+  font-size:18px;
+  line-height:1;
+}
+#publicCommunity .community-main-nav button:nth-child(1){--nav-accent:#d7b6ff}
+#publicCommunity .community-main-nav button:nth-child(2){--nav-accent:#9fe0c8}
+#publicCommunity .community-main-nav button:nth-child(3){--nav-accent:#9ed8f2}
+#publicCommunity .community-main-nav button:nth-child(4){--nav-accent:#ffd28f}
+#publicCommunity .community-main-nav button:nth-child(5){--nav-accent:#f4a8c7}
+#publicCommunity .community-main-nav button:nth-child(6){--nav-accent:#c5b5ff}
+#publicCommunity .community-main-nav button:hover{
+  transform:translateY(-2px);
+  border-color:color-mix(in srgb,var(--nav-accent,#d7c0f7) 55%,transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--nav-accent,#d7c0f7) 14%,#302640),rgba(255,255,255,.045));
+  box-shadow:0 8px 18px rgba(8,4,18,.2);
+  color:#fff;
+}
+#publicCommunity .community-main-nav button[aria-current="page"]{
+  transform:translateY(-2px);
+  border-color:color-mix(in srgb,var(--nav-accent,#d7c0f7) 72%,white);
+  background:linear-gradient(155deg,color-mix(in srgb,var(--nav-accent,#d7c0f7) 29%,#3b2b50),#30243f);
+  color:#fff;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--nav-accent,#d7c0f7) 18%,transparent),inset 0 1px rgba(255,255,255,.13);
+}
+#publicCommunity .community-main-nav button[aria-current="page"]::after{opacity:1;transform:scaleX(1)}
+#publicCommunity .community-main-nav button[aria-current="page"]>span:first-child{
+  background:var(--nav-accent,#d7c0f7);
+  border-color:transparent;
+  color:#241a32;
+  box-shadow:0 4px 12px color-mix(in srgb,var(--nav-accent,#d7c0f7) 28%,transparent);
+}
+#publicCommunity .community-main-nav .community-nav-count{
+  position:absolute;
+  top:6px;
+  right:7px;
+  min-width:18px;
+  height:18px;
+  box-shadow:0 2px 8px #09051255;
+}
+@media(max-width:600px){
+  #publicCommunity .community-main-nav{gap:7px;padding:9px;border-radius:19px}
+  #publicCommunity .community-main-nav button{min-height:72px;gap:5px;padding:7px 3px;font-size:10px;border-radius:14px}
+  #publicCommunity .community-main-nav button>span:first-child{width:31px;height:31px;border-radius:11px;font-size:17px}
+}
+@media(max-width:360px){
+  #publicCommunity .community-main-nav button{min-height:66px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  #publicCommunity .community-main-nav button,
+  #publicCommunity .community-main-nav button::after{transition:none}
+}
+\n@media(prefers-reduced-motion:reduce){#publicCommunity *{scroll-behavior:auto!important;transition:none!important}}\n`;
+
+
+  /* Repair the Public Tambayan hero and section navigation layout. */
+  const communityHeaderFix = document.createElement("style");
+  communityHeaderFix.textContent = `
+    #publicCommunity .community-main-nav {order:0!important}
+    #publicCommunity .community-shell-head.community-hero {
+      display:grid!important;grid-template-columns:minmax(230px,.72fr) minmax(0,1.55fr)!important;
+      align-items:center!important;gap:clamp(18px,3vw,34px)!important;
+      min-height:0!important;padding:clamp(20px,3vw,34px)!important;
+    }
+    #publicCommunity .community-hero-main{position:relative!important;z-index:2!important;display:grid!important;gap:18px!important;min-width:0!important}
+    #publicCommunity .community-identity-card {
+      position:relative!important;z-index:2!important;display:flex!important;flex-direction:column!important;
+      align-items:center!important;justify-content:center!important;gap:12px!important;min-width:0!important;
+      padding:22px 18px!important;border:1px solid rgba(229,207,255,.24)!important;border-radius:21px!important;
+      background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.055))!important;
+      box-shadow:inset 0 1px rgba(255,255,255,.12),0 12px 26px rgba(8,4,18,.16)!important;text-align:center!important;
+      backdrop-filter:blur(12px)!important;
+    }
+    #publicCommunity .community-identity-avatar {
+      display:grid!important;place-items:center!important;width:104px!important;height:104px!important;flex:0 0 104px!important;
+      overflow:hidden!important;border:3px solid rgba(224,196,255,.85)!important;border-radius:50%!important;
+      background:linear-gradient(145deg,#594276,#302344)!important;color:#fff!important;font-size:40px!important;
+      box-shadow:0 0 0 6px rgba(210,174,255,.10),0 10px 24px rgba(8,4,18,.25)!important;
+    }
+    #publicCommunity .community-identity-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+    #publicCommunity .community-identity-avatar>.community-avatar{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;overflow:hidden!important;box-sizing:border-box!important}
+    #publicCommunity .community-identity-avatar>.community-avatar img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border:0!important;border-radius:50%!important}
+    #publicCommunity .community-identity-copy{display:grid!important;gap:5px!important;min-width:0!important}
+    #publicCommunity .community-identity-label{color:#d9c4f5!important;font-size:9px!important;font-weight:900!important;letter-spacing:.13em!important}
+    #publicCommunity .community-identity-copy strong{color:#fff!important;font-size:19px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+    #publicCommunity .community-identity-copy small{color:#d8cce7!important;font-size:10px!important;line-height:1.45!important}
+    #publicCommunity #communityHeroProfileAction{margin:2px 0 0!important;padding:9px 14px!important;border:1px solid #ffffff28!important;border-radius:99px!important;background:#ffffff12!important;color:#fff!important;font-size:10px!important;font-weight:850!important}
+    #publicCommunity .community-shell-head.community-hero {
+      position:relative!important; display:grid!important;
+      grid-template-columns:minmax(230px,.72fr) minmax(0,1.55fr)!important;
+      align-items:center!important; gap:clamp(18px,3vw,34px)!important;
+      min-height:0!important; padding:clamp(20px,3vw,34px)!important;
+      overflow:hidden!important; border-radius:24px!important;
+      background:radial-gradient(ellipse at 82% 15%,rgba(199,157,255,.22),transparent 36%),
+        linear-gradient(120deg,#302344 0%,#211a35 58%,#342346 100%)!important;
+    }
+    #publicCommunity .community-hero-copy {position:relative!important;z-index:2!important;flex:1 1 520px!important;min-width:0!important}
+    #publicCommunity .community-hero-kicker {display:flex!important;align-items:center!important;gap:10px!important;margin:0 0 12px!important;line-height:1.5!important;letter-spacing:.13em!important}
+    #publicCommunity .community-hero-kicker span {display:inline-block!important;flex:0 0 7px!important;width:7px!important;height:7px!important;border-radius:50%!important}
+    #publicCommunity .community-hero h2 {margin:0!important;font-size:clamp(30px,4.4vw,46px)!important;line-height:1.08!important}
+    #publicCommunity .community-hero-subtitle {max-width:560px!important;margin:12px 0 17px!important;line-height:1.65!important}
+    #publicCommunity .community-hero-tags {display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}
+    #publicCommunity .community-hero-tags span {display:inline-flex!important;align-items:center!important;gap:5px!important;padding:7px 11px!important;border:1px solid #ffffff20!important;border-radius:99px!important;background:#ffffff0b!important;line-height:1.35!important;white-space:nowrap!important}
+    #publicCommunity .community-header-tools {position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;flex:0 0 auto!important}
+    #publicCommunity .community-member-stat {display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;min-width:0!important;padding:13px 16px!important;border:1px solid #ffffff24!important;border-radius:16px!important;background:#ffffff0d!important}
+    #publicCommunity .community-member-stat strong {display:inline-block!important;flex:0 0 auto!important;font-size:25px!important;line-height:1!important}
+    #publicCommunity .community-member-stat span {display:inline-block!important;max-width:130px!important;font-size:11px!important;line-height:1.4!important}
+    #publicCommunity .community-hero-orbit {pointer-events:none!important}
+    #publicCommunity .community-hero-spark {z-index:1!important;pointer-events:none!important}
+    #publicCommunity .community-main-nav {position:relative!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:9px!important;padding:10px!important;margin:0 0 18px!important;border:1px solid rgba(218,194,246,.18)!important;border-radius:19px!important;background:rgba(31,24,47,.96)!important;box-shadow:0 12px 28px #09051235!important}
+    #publicCommunity .community-main-nav button {position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important;min-height:78px!important;margin:0!important;padding:9px 5px!important;border:1px solid #ffffff18!important;border-radius:15px!important;background:#ffffff08!important;color:#eee5f8!important;font-size:11px!important;font-weight:800!important;line-height:1.25!important;text-align:center!important;white-space:normal!important}
+    #publicCommunity .community-main-nav button>span:first-child {display:grid!important;place-items:center!important;width:34px!important;height:34px!important;margin:0!important;border-radius:11px!important;background:#ffffff12!important;font-size:19px!important;line-height:1!important}
+    #publicCommunity .community-main-nav button[aria-current="page"] {background:linear-gradient(145deg,#49365f,#342544)!important;border-color:#c6a5ff88!important;color:#fff!important;box-shadow:0 5px 16px #09051245!important}
+    #publicCommunity .community-main-nav button[aria-current="page"]>span:first-child {background:#c6a5ff!important;color:#241a32!important}
+    #publicCommunity .community-main-nav .community-nav-count {position:absolute!important;top:5px!important;right:6px!important;display:inline-grid!important;place-items:center!important;min-width:18px!important;height:18px!important;padding:0 5px!important;border-radius:20px!important;background:#ed5c8b!important;color:#fff!important;font-size:10px!important}
+    @media(max-width:900px) {
+      #publicCommunity .community-shell-head.community-hero{grid-template-columns:minmax(190px,.72fr) minmax(0,1.4fr)!important}
+      #publicCommunity .community-main-nav {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+      #publicCommunity .community-shell-head.community-hero {gap:16px!important}
+    }
+    @media(max-width:600px) {
+      #publicCommunity .community-shell-head.community-hero {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+      #publicCommunity .community-hero-main{gap:12px!important}
+      #publicCommunity .community-identity-card{display:grid!important;grid-template-columns:68px minmax(0,1fr)!important;grid-template-rows:auto auto;justify-items:start!important;align-items:center!important;gap:5px 12px!important;padding:13px!important;text-align:left!important}
+      #publicCommunity .community-identity-avatar{grid-row:1/3;width:72px!important;height:72px!important;flex-basis:72px!important;font-size:32px!important}
+      #publicCommunity .community-identity-copy{align-self:end!important}
+      #publicCommunity .community-identity-copy strong{font-size:15px!important}
+      #publicCommunity .community-identity-copy small{font-size:9px!important}
+      #publicCommunity #communityHeroProfileAction{grid-column:2!important;justify-self:start!important;margin:2px 0 0!important;padding:6px 10px!important;font-size:9px!important}
+      #publicCommunity .community-shell-head.community-hero {display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:14px!important;min-height:0!important;padding:22px 18px!important;margin-bottom:13px!important}
+      #publicCommunity .community-hero-copy {flex:1 1 auto!important;width:100%!important}
+      #publicCommunity .community-hero-kicker {font-size:9px!important;letter-spacing:.11em!important}
+      #publicCommunity .community-hero h2 {font-size:31px!important}
+      #publicCommunity .community-hero-subtitle {font-size:12px!important;margin:9px 0 13px!important}
+      #publicCommunity .community-hero-tags {gap:6px!important}
+      #publicCommunity .community-hero-tags span {font-size:9px!important;padding:6px 8px!important}
+      #publicCommunity .community-header-tools {justify-content:flex-start!important;margin:0!important}
+      #publicCommunity .community-member-stat {justify-content:flex-start!important;gap:9px!important;padding:9px 12px!important}
+      #publicCommunity .community-member-stat strong {font-size:20px!important}
+      #publicCommunity .community-member-stat span {max-width:none!important;font-size:10px!important}
+      #publicCommunity .community-hero-spark {display:none!important}
+      #publicCommunity .community-main-nav {grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;padding:8px!important;margin-bottom:13px!important}
+      #publicCommunity .community-main-nav button {min-height:68px!important;gap:5px!important;padding:7px 3px!important;font-size:10px!important}
+      #publicCommunity .community-main-nav button>span:first-child {width:30px!important;height:30px!important;font-size:17px!important}
+    }
+    @media(max-width:360px) {
+      #publicCommunity .community-main-nav {gap:5px!important;padding:6px!important}
+      #publicCommunity .community-main-nav button {min-height:64px!important;font-size:9px!important}
+    }
+  `;
+  document.head.appendChild(communityHeaderFix);
+
+  document.head.appendChild(redesignStyle);
 
   const section = document.createElement("section");
   section.id = "publicCommunity";
+  section.dataset.communityActiveView = "feed";
   section.innerHTML = `
-    <div class="community-panel">
-      <div class="community-top">
-        <div>
-          <p class="eyebrow">OPEN TO EVERY TAMBAYAN VISITOR</p>
-          <h2>🌟 The Public Tambayan</h2>
-          <p class="community-muted">Browse conversations and meet the community. You only need to join if you want to participate.</p>
+    <nav class="community-main-nav" aria-label="Public Tambayan navigation">
+      <button type="button" data-community-view="feed" aria-current="page"><span aria-hidden="true">⌂</span> Feed</button>
+      <button type="button" data-community-view="members"><span aria-hidden="true">♧</span> Members</button>
+      <button type="button" data-community-view="chatroom"><span aria-hidden="true">☏</span> Chatroom</button>
+      <button type="button" data-community-view="room-inbox"><span aria-hidden="true">▤</span> Room Inbox <span class="community-nav-count" id="communityRoomUnread" hidden>0</span></button>
+      <button type="button" data-community-view="private-inbox"><span aria-hidden="true">✉</span> Private Inbox <span class="community-nav-count" id="communityDmUnread" hidden>0</span></button>
+      <button type="button" data-community-view="profile"><span aria-hidden="true">♙</span> My Profile</button>
+    </nav>
+    <header class="community-panel community-shell-head community-hero">
+      <aside class="community-identity-card" aria-label="Your Public Tambayan profile">
+        <div class="community-identity-avatar" id="communityHeroAvatar"><span>💜</span></div>
+        <div class="community-identity-copy">
+          <span class="community-identity-label">YOUR PUBLIC PROFILE</span>
+          <strong id="communityHeroName">Not a member yet</strong>
+          <small id="communityHeroMeta">Join the community to create your profile</small>
         </div>
-        <div class="community-header-tools"><div><strong id="communityMemberCount">—</strong><div class="community-muted">community members</div></div><button id="communityProfileToggle" class="secondary" type="button" hidden>⚙️ Profile</button></div>
+        <button id="communityHeroProfileAction" type="button" data-community-view="profile">Set up profile ↗</button>
+      </aside>
+      <div class="community-hero-main">
+      <div class="community-hero-copy">
+        <p class="community-hero-kicker"><span></span> YOUR LITTLE CORNER OF THE UNIVERSE</p>
+        <h2>Public Tambayan</h2>
+        <p class="community-hero-subtitle">A place to catch up, share little moments, meet your people, and feel at home.</p>
+        <div class="community-hero-tags"><span>✦ Share moments</span><span>♡ Find your people</span><span>☁ Stay connected</span></div>
       </div>
-
+      <div class="community-header-tools">
+        <div class="community-member-stat"><strong id="communityMemberCount">—</strong><span>members in the tambayan</span></div>
+        <button id="communityProfileToggle" class="secondary" type="button" hidden>My profile ↗</button>
+      </div>
+      </div>
+      <div class="community-hero-orbit community-hero-orbit-one" aria-hidden="true"></div>
+      <div class="community-hero-orbit community-hero-orbit-two" aria-hidden="true"></div>
+      <span class="community-hero-spark community-hero-spark-one" aria-hidden="true">✦</span>
+      <span class="community-hero-spark community-hero-spark-two" aria-hidden="true">✧</span>
+    </header>
+    <section id="communityChatroomPanel" class="community-view-panel" data-community-panel="chatroom" hidden>
+      <div class="community-panel community-chatroom-shell">
+        <div class="community-top">
+          <div><p class="eyebrow">LIVE COMMUNITY CHAT</p><h3>Chatroom</h3><p class="community-muted">Create a room, join with a code, manage your rooms, and use chat tools here. Your Public Tambayan profile is your shared social identity.</p></div>
+        </div>
+        <div id="communityChatroomMount"></div>
+      </div>
+    </section>
+    <section id="communityProfilePanel" class="community-panel community-view-panel community-profile-settings" data-community-panel="profile">
+      <div class="community-profile-settings-heading"><p class="eyebrow">YOUR SOCIAL IDENTITY</p><h3>My Public Tambayan Profile</h3><p class="community-muted">This is how other members see you around the community, in chatrooms, and in private messages.</p></div>
       <div id="communityJoinArea" class="community-join-box">
         <h3 id="communityJoinTitle">Join the Community 💜</h3>
         <p id="communityJoinDescription" class="community-muted">Joining is optional. Choose the nickname and avatar that other members will see.</p>
@@ -421,7 +762,7 @@
           <span class="community-field-label">Choose your avatar</span>
           <div id="communityAvatarPicker" class="community-picker" aria-label="Avatar emoji choices"></div>
 
-          <input id="communityAvatar" type="hidden" value="💜" aria-label="Selected public avatar emoji">
+          <input id="communityAvatar" type="hidden" value="💜" aria-label="Selected public avatar"><div class="community-photo-tools"><label class="community-photo-button" for="communityAvatarPhotoInput">📷 Upload profile photo</label><input id="communityAvatarPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><span id="communityAvatarPhotoStatus" class="community-photo-hint">Or choose an emoji above</span></div><div id="communityAvatarPhotoPreview" class="community-avatar-photo-preview" aria-live="polite"></div>
 
           <p class="community-edit-note">Tap an emoji to add it to your nickname or choose it as your avatar.</p>
           <button id="communityJoinButton" type="button">Join the Community</button>
@@ -438,9 +779,9 @@
 
         <p id="communityStatus" class="community-status" role="status"></p>
       </div>
-    </div>
+    </section>
 
-    <div class="community-columns">
+    <div class="community-columns community-view-panel" data-community-panel="feed">
       <div class="community-panel">
         <div class="community-top">
           <div><p class="eyebrow">THE COMMUNITY FEED</p><h3>Latest tambay thoughts</h3></div>
@@ -487,20 +828,51 @@
         <div id="communityFeed"><p class="community-empty">Loading public posts...</p></div>
       </div>
 
-      <aside class="community-panel">
-        <p class="eyebrow">THE PEOPLE OF TAMBAYAN</p>
-        <h3>Community members</h3>
-        <p class="community-muted">Public nicknames and avatars only.</p>
-        <div id="communityDirectory"><p class="community-empty">Loading members...</p></div>
-      </aside>
     </div>
+    <section class="community-panel community-view-panel community-members-panel" data-community-panel="members" hidden>
+      <div class="community-top"><div><p class="eyebrow">THE PEOPLE OF TAMBAYAN</p><h3>Meet the community</h3><p class="community-muted">Get to know the people sharing this little corner with you. Open a profile to see their public posts or send a message.</p></div></div>
+      <div id="communityDirectory"><p class="community-empty">Loading members...</p></div>
+    </section>
+    <section id="communityRoomInboxPanel" class="community-panel community-view-panel" data-community-panel="room-inbox" hidden>
+      <div class="community-top"><div><p class="eyebrow">YOUR CHATROOM ACTIVITY</p><h3>Public Tambayan · Chatroom Inbox</h3><p class="community-muted">Messages and unread alerts from your shared chatrooms. These are separate from one-to-one private messages.</p></div><button type="button" class="secondary" id="communityRoomInboxRefresh">↻ Refresh</button></div>
+      <div id="communityRoomInboxList"><p class="community-empty">Loading your chatrooms…</p></div>
+    </section>
+    <section id="communityPrivateInboxPanel" class="community-panel community-view-panel" data-community-panel="private-inbox" hidden>
+      <div class="community-top"><div><p class="eyebrow">ONE-TO-ONE CONVERSATIONS</p><h3>Private Messages</h3><p class="community-muted">Your one-to-one direct messages with individual members. Chatroom conversations and room alerts do not appear here.</p></div><button type="button" class="secondary" id="communityPrivateInboxRefresh">↻ Refresh</button></div>
+      <p class="community-section-intro">Only one-to-one DMs appear here. Public Tambayan chatroom messages stay in Chatroom Inbox.</p>
+      <div id="communityPrivateInboxList"><p class="community-empty">Loading private conversations…</p></div>
+    </section>
+    <dialog id="communityMemberDialog" class="community-profile-dialog" aria-label="Community member profile">
+      <div class="community-profile-cover">
+        <button type="button" class="community-profile-close" data-close-community-profile>Close ✕</button>
+        <div class="community-profile-head">
+          <div class="community-profile-avatar" id="communityProfileAvatar">💜</div>
+          <div class="community-profile-meta"><h3 id="communityProfileName">Member profile</h3><p id="communityProfileJoined" class="community-muted"></p></div>
+        </div>
+        <div class="community-profile-actions"><button type="button" id="communityProfileMessage">Message member</button></div>
+      </div>
+      <div class="community-profile-body">
+        <h4>Recent public posts</h4>
+        <div id="communityProfilePosts"><p class="community-empty">Loading posts…</p></div>
+      </div>
+    </dialog>
   `;
 
-  const anchor = document.getElementById("onlineTambayan") ||
-    document.querySelector(".hangout-layout");
+  // Public Tambayan is placed after the Lounge; the chatroom system itself
+  // is mounted inside its Chatroom tab by multiplayer.js.
+  const anchor = document.querySelector(".hangout-layout");
 
   if (anchor) anchor.insertAdjacentElement("afterend", section);
   else document.querySelector("main.shell")?.appendChild(section);
+
+  // Online Tambayan is now a set of tools inside Public Tambayan's Chatroom,
+  // not a separate destination or section.
+  const chatroomMount = section.querySelector("#communityChatroomMount");
+  const onlineSection = document.getElementById("onlineTambayan");
+  if (chatroomMount && onlineSection) {
+    onlineSection.classList.add("bt-community-chatroom-embedded");
+    chatroomMount.appendChild(onlineSection);
+  }
 
   const $ = id => document.getElementById(id);
 
@@ -604,6 +976,15 @@
     });
   }
 
+  window.btReceiveSocialIdentity = function (details) {
+    if (!currentUser || !membership || !details || details.user_id !== currentUser.id) return;
+    membership = Object.assign({}, membership, {
+      display_name: String(details.display_name || membership.display_name).slice(0, 24),
+      avatar: String(details.avatar || membership.avatar || "💜").slice(0, 2048)
+    });
+    setMemberUI();
+  };
+
   function setMemberUI() {
     const joined = !!membership;
 
@@ -625,8 +1006,25 @@
     $("communityComposer").hidden = !joined;
     $("communityName").value = membership?.display_name || "";
     $("communityAvatar").value = membership?.avatar || "💜";
+    const currentAvatar = membership?.avatar || "💜";
+    $("communityAvatarPhotoPreview").innerHTML = currentAvatar.startsWith("https://") ? communityAvatarMarkup(currentAvatar,"community-avatar-photo") : "";
+    $("communityAvatarPhotoStatus").textContent = currentAvatar.startsWith("https://") ? "Current profile photo" : "Or choose an emoji above";
     $("communityJoinButton").textContent = editingProfile ? "Save Profile" : "Join the Community";
     $("communityCancelEdit").hidden = !editingProfile;
+
+    const heroAvatar = $("communityHeroAvatar");
+    const heroName = $("communityHeroName");
+    const heroMeta = $("communityHeroMeta");
+    const heroAction = $("communityHeroProfileAction");
+    if (heroAvatar && heroName && heroMeta && heroAction) {
+      heroAvatar.innerHTML = joined ? communityAvatarMarkup(currentAvatar) : "<span>💜</span>";
+      heroName.textContent = joined ? (membership.display_name || "Tambayan member") : "Not a member yet";
+      heroMeta.textContent = joined
+        ? "Member since " + formatDate(membership.joined_at)
+        : "Join the community to create your profile";
+      heroAction.textContent = editingProfile ? "Editing profile…" : joined ? "Edit profile ↗" : "Set up profile ↗";
+      heroAction.disabled = editingProfile;
+    }
 
     updateAvatarPickerSelection();
   }
@@ -650,7 +1048,7 @@
   async function loadDirectory() {
     const { data, error } = await client
       .from("community_members")
-      .select("display_name,avatar,joined_at")
+      .select("user_id,display_name,avatar,joined_at")
       .order("joined_at", { ascending: false })
       .limit(60);
 
@@ -661,16 +1059,144 @@
     $("communityDirectory").innerHTML = data.length
       ? data.map(member => `
         <div class="community-member">
-          <span class="community-avatar">${escapeText(member.avatar || "💜")}</span>
-          <span>${escapeText(member.display_name)}</span>
+          <button type="button" class="community-member-open" data-open-community-member="${escapeText(member.user_id)}" aria-label="View ${escapeText(member.display_name)}'s profile">
+            ${communityAvatarMarkup(member.avatar || "💜")}
+            <span class="community-member-name">${escapeText(member.display_name)}<small class="community-member-sub">Community member · View profile</small></span>
+          </button>
+          <button type="button" class="secondary community-member-visit" data-open-community-member="${escapeText(member.user_id)}">View</button>
         </div>
       `).join("")
       : '<p class="community-empty">No members yet. Be the first to join!</p>';
   }
 
+  async function openCommunityMemberProfile(userId) {
+    if (!userId) return;
+    const { data: member, error } = await client.from("community_members")
+      .select("user_id,display_name,avatar,joined_at").eq("user_id", userId).maybeSingle();
+    if (error) throw error;
+    if (!member) return status("That community profile is no longer available.", true);
+    $("communityProfileName").textContent = member.display_name || "Tambayan member";
+    $("communityProfileAvatar").innerHTML = communityAvatarMarkup(member.avatar || "💜", "community-profile-avatar-inner");
+    $("communityProfileJoined").textContent = "Member since " + formatDate(member.joined_at);
+    $("communityProfilePosts").innerHTML = '<p class="community-empty">Loading public posts…</p>';
+    $("communityProfileMessage").hidden = !currentUser || currentUser.id === userId;
+    $("communityProfileMessage").dataset.memberId = userId;
+    const dialog = $("communityMemberDialog");
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    const { data: posts, error: postError } = await client.from("community_posts")
+      .select("id,author_name,author_avatar,content,created_at")
+      .eq("user_id", userId).order("created_at", { ascending: false }).limit(12);
+    if (postError) throw postError;
+    const publicPosts = (posts || []).map(post => ({post,decoded:decodePost(post.content)}))
+      .filter(item => !item.decoded.meta.anonymous);
+    $("communityProfilePosts").innerHTML = publicPosts.length ? publicPosts.map(({post,decoded}) => `
+      <article class="community-profile-post">
+        <div class="community-muted">${escapeText(formatDate(post.created_at))}</div>
+        <p class="community-post-content">${escapeText(decoded.body || (decoded.meta.kind === "poll" ? "Community poll" : ""))}</p>
+        ${renderPostImages(decoded.meta.images)}
+      </article>`).join("") : '<p class="community-empty">No public posts to show yet.</p>';
+  }
+
+
+  function updateCommunityUnreadBadge(id, count) {
+    const badge = document.getElementById(id);
+    if (!badge) return;
+    const value = Math.max(0, Number(count) || 0);
+    badge.textContent = value > 99 ? "99+" : String(value);
+    badge.hidden = value < 1;
+  }
+  window.addEventListener("bt-room-unread-change", event => updateCommunityUnreadBadge("communityRoomUnread", event.detail?.count));
+  window.addEventListener("bt-dm-unread-change", event => updateCommunityUnreadBadge("communityDmUnread", event.detail?.count));
+  window.addEventListener("bt-room-unread-change", event => {
+    const badge = document.getElementById("communityRoomUnread");
+    const nav = document.querySelector('#publicCommunity [data-community-view="room-inbox"]');
+    if (nav) nav.setAttribute("aria-label", "Room Inbox, " + (Number(event.detail?.count)||0) + " unread messages");
+  });
+  window.addEventListener("bt-dm-unread-change", event => {
+    const nav = document.querySelector('#publicCommunity [data-community-view="private-inbox"]');
+    if (nav) nav.setAttribute("aria-label", "Private Inbox, " + (Number(event.detail?.count)||0) + " unread messages");
+  });
+
+  function setCommunityView(view) {
+    const target = ["feed","members","chatroom","profile","room-inbox","private-inbox"].includes(view) ? view : null;
+    $("publicCommunity").dataset.communityActiveView = view;
+    document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
+      panel.hidden = panel.dataset.communityPanel !== target;
+    });
+    document.querySelectorAll("#publicCommunity [data-community-view]").forEach(button => {
+      button.setAttribute("aria-current", String(button.dataset.communityView === view ? "page" : "false"));
+    });
+    if (view === "profile") {
+      if (!membership) {
+        $("communityJoinArea").hidden = false;
+        $("communityJoinTitle").textContent = "Join the Community 💜";
+        $("communityJoinDescription").textContent = "Create your public nickname and avatar to join the conversation.";
+      } else {
+        $("communityJoinArea").hidden = false;
+        openCommunityProfileEditor();
+      }
+      $("communityJoinArea").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if (view === "members") {
+      $("communityDirectory").scrollIntoView({behavior:"smooth",block:"nearest"});
+    } else if (view === "room-inbox") {
+      window.btRenderRoomInbox?.($("communityRoomInboxList"));
+      $("communityRoomInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if (view === "private-inbox") {
+      window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
+      $("communityPrivateInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if (view === "chatroom") {
+      // Re-home the live chatroom at the moment its destination is opened.
+      // This also repairs older cached script-order states without a reload.
+      const mount = $("communityChatroomMount");
+      const chatroom = $("onlineTambayan");
+      if (mount && chatroom && chatroom.parentElement !== mount) {
+        mount.appendChild(chatroom);
+        chatroom.classList.add("bt-community-chatroom-embedded");
+      }
+      if (chatroom) chatroom.hidden = false;
+      $("communityChatroomPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if (view === "feed") {
+      $("publicCommunity").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  }
+
+  $("publicCommunity").querySelector(".community-main-nav").addEventListener("click", event => {
+    const button = event.target.closest("[data-community-view]");
+    if (button) setCommunityView(button.dataset.communityView);
+  });
+  $("communityFeed").addEventListener("click", async event => {
+    const button = event.target.closest("[data-open-community-member]");
+    if (!button) return;
+    try { await openCommunityMemberProfile(button.dataset.openCommunityMember); }
+    catch (error) { status(error.message || "Couldn't open that profile.", true); }
+  });
+  $("communityDirectory").addEventListener("click", async event => {
+    const button = event.target.closest("[data-open-community-member]");
+    if (!button) return;
+    try { await openCommunityMemberProfile(button.dataset.openCommunityMember); }
+    catch (error) { status(error.message || "Couldn't open that profile.", true); }
+  });
+  $("communityMemberDialog").addEventListener("click", event => {
+    if (event.target.closest("[data-close-community-profile]")) $("communityMemberDialog").close?.();
+    if (event.target === $("communityMemberDialog")) $("communityMemberDialog").close?.();
+  });
+  $("communityPrivateInboxRefresh").addEventListener("click", () => {
+    window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
+  });
+  $("communityRoomInboxRefresh").addEventListener("click", () => {
+    window.btRenderRoomInbox?.($("communityRoomInboxList"));
+  });
+
+  $("communityProfileMessage").addEventListener("click", () => {
+    const userId = $("communityProfileMessage").dataset.memberId;
+    $("communityMemberDialog").close?.();
+    if (userId) window.btOpenDmWithUser?.(userId);
+  });
+
   async function loadFeed() {
     const { data: posts, error } = await client.from("community_posts")
-      .select("id,author_name,author_avatar,content,created_at")
+      .select("id,user_id,author_name,author_avatar,content,created_at")
       .order("created_at", { ascending: false }).limit(60);
     if (error) throw error;
     if (!posts.length) {
@@ -705,6 +1231,32 @@
     return '<div class="community-post-images '+(safe.length===1?'single':'')+'">'+safe.map((url,index)=>
       '<button type="button" class="community-image-open" data-community-image="'+escapeText(url)+'" aria-label="View photo '+(index+1)+'"><img src="'+escapeText(url)+'" alt="Photo shared in the Public Tambayan" loading="lazy"></button>'
     ).join("")+'</div>';
+  }
+
+  function communityAvatarMarkup(value, className="community-avatar") {
+    const raw = String(value || "💜");
+    if (/^https:\/\//i.test(raw)) return '<span class="'+className+'"><img src="'+escapeText(raw)+'" alt="" loading="lazy"></span>';
+    return '<span class="'+className+'">'+escapeText(raw)+'</span>';
+  }
+
+  async function uploadCommunityAvatar(file) {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Choose a JPG, PNG or WebP photo.");
+    if (file.size > 5 * 1024 * 1024) throw new Error("Your profile photo must be 5 MB or smaller.");
+    const bitmap = await createImageBitmap(file);
+    const side = Math.min(bitmap.width, bitmap.height);
+    const sx = Math.round((bitmap.width-side)/2), sy = Math.round((bitmap.height-side)/2);
+    const canvas = document.createElement("canvas");
+    canvas.width = 640; canvas.height = 640;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Your browser couldn't prepare that photo.");
+    ctx.drawImage(bitmap,sx,sy,side,side,0,0,640,640); bitmap.close?.();
+    const blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.86));
+    if (!blob) throw new Error("That photo couldn't be compressed.");
+    const path = currentUser.id + "/community-avatar.jpg";
+    const {error} = await client.storage.from("profile-photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"3600",upsert:true});
+    if(error) throw error;
+    const {data} = client.storage.from("profile-photos").getPublicUrl(path);
+    return data.publicUrl + "?v=" + Date.now();
   }
 
   async function compressCommunityImage(file) {
@@ -764,7 +1316,9 @@
         const replies=postComments.filter(item=>String(item.parent_comment_id||"")===String(comment.id));
         const replyMarkup=!isReply?replies.map(reply=>renderComment(reply,true)).join(""):"";
         const replyForm=membership&&!isReply?'<form class="community-comment-form community-reply-form" data-reply-form="'+comment.id+'" data-post-id="'+post.id+'" hidden><input maxlength="500" name="comment" placeholder="Write a reply..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Reply anonymously</label><button type="submit">Reply</button><button class="secondary" type="button" data-cancel-reply>Cancel</button></form>':"";
-        return '<div class="community-comment'+(isReply?' community-comment-reply':'')+'" data-comment-id="'+comment.id+'"><b>'+(anon?"🕶️ Anonymous":escapeText((comment.author_avatar||"💜")+" "+comment.author_name))+'</b> '+escapeText(comment.content)+(canDelete?' <button type="button" class="secondary community-delete-comment" data-delete-comment="'+comment.id+'" aria-label="Delete comment">Delete</button>':"")+(membership&&!isReply?' <button type="button" class="secondary" data-show-reply="'+comment.id+'">↳ Reply</button>':"")+'<small>'+escapeText(formatDate(comment.created_at))+'</small>'+replyForm+replyMarkup+'</div>';
+        const commenter = anon ? "🕶️ Anonymous" : escapeText((comment.author_avatar||"💜")+" "+comment.author_name);
+        const commenterLabel = !anon && comment.user_id ? '<button type="button" class="community-author-open community-comment-author" data-open-community-member="'+escapeText(comment.user_id)+'">'+commenter+'</button>' : '<b>'+commenter+'</b>';
+        return '<div class="community-comment'+(isReply?' community-comment-reply':'')+'" data-comment-id="'+comment.id+'">'+commenterLabel+' '+escapeText(comment.content)+(canDelete?' <button type="button" class="secondary community-delete-comment" data-delete-comment="'+comment.id+'" aria-label="Delete comment">Delete</button>':"")+(membership&&!isReply?' <button type="button" class="secondary" data-show-reply="'+comment.id+'">↳ Reply</button>':"")+'<small>'+escapeText(formatDate(comment.created_at))+'</small>'+replyForm+replyMarkup+'</div>';
       };
       const commentsMarkup=postComments.filter(comment=>!comment.parent_comment_id).map(comment=>renderComment(comment)).join("");
       let pollMarkup="";
@@ -776,7 +1330,10 @@
           return '<button class="community-poll-option" type="button" data-poll-vote="'+post.id+'" data-poll-option="'+index+'" '+(myVote?'disabled':'')+'><span>'+escapeText(option)+'</span><b>'+count+' · '+pct+'%</b></button>';
         }).join("")+'<p class="community-muted">'+total+' vote'+(total===1?"":"s")+(myVote?" · You voted":"")+'</p></div>';
       }
-      return '<article class="community-post" data-post-id="'+post.id+'"><div class="community-author"><span class="community-avatar">'+escapeText(avatar)+'</span><span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+'</small></span></div><span class="community-kind">'+escapeText(kindLabels[meta.kind]||"COMMUNITY POST")+'</span><div class="community-post-content">'+escapeText(body)+'</div>'+renderPostImages(meta.images)+pollMarkup+'<div class="community-actions"><button class="secondary" data-react-picker="'+post.id+'" type="button" aria-expanded="false">'+(myReaction?escapeText(myReaction.reaction)+" React":"❤️ React")+'</button><span class="community-muted">'+reactionCounts+'</span><button class="secondary community-save" data-save-post="'+post.id+'" type="button" aria-pressed="'+saved+'">'+(saved?"🔖 Saved":"🔖 Save")+'</button>'+deleteButton+'</div><div class="community-reaction-picker" data-reaction-picker="'+post.id+'" hidden>'+REACTIONS.map(emoji=>'<button type="button" data-react-post="'+post.id+'" data-reaction="'+emoji+'" class="'+(myReaction?.reaction===emoji?"selected":"")+'" aria-label="React with '+emoji+'" aria-pressed="'+(myReaction?.reaction===emoji)+'">'+emoji+'</button>').join("")+'</div><div class="community-comments">'+(commentsMarkup||'<p class="community-muted">No comments yet.</p>')+'</div>'+(membership?'<form class="community-comment-form" data-comment-form="'+post.id+'"><input maxlength="500" name="comment" placeholder="Write a comment..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Comment anonymously</label><button type="submit">Comment</button></form>':"")+'</article>';
+      const authorMarkup = meta.anonymous || !post.user_id
+        ? communityAvatarMarkup(avatar)+'<span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+'</small></span>'
+        : '<button type="button" class="community-author-open community-post-author-open" data-open-community-member="'+escapeText(post.user_id)+'">'+communityAvatarMarkup(avatar)+'<span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+' · View profile</small></span></button>';
+      return '<article class="community-post" data-post-id="'+post.id+'"><div class="community-author">'+authorMarkup+'</div><span class="community-kind">'+escapeText(kindLabels[meta.kind]||"COMMUNITY POST")+'</span><div class="community-post-content">'+escapeText(body)+'</div>'+renderPostImages(meta.images)+pollMarkup+'<div class="community-actions"><button class="secondary" data-react-picker="'+post.id+'" type="button" aria-expanded="false">'+(myReaction?escapeText(myReaction.reaction)+" React":"❤️ React")+'</button><span class="community-muted">'+reactionCounts+'</span><button class="secondary community-save" data-save-post="'+post.id+'" type="button" aria-pressed="'+saved+'">'+(saved?"🔖 Saved":"🔖 Save")+'</button>'+deleteButton+'</div><div class="community-reaction-picker" data-reaction-picker="'+post.id+'" hidden>'+REACTIONS.map(emoji=>'<button type="button" data-react-post="'+post.id+'" data-reaction="'+emoji+'" class="'+(myReaction?.reaction===emoji?"selected":"")+'" aria-label="React with '+emoji+'" aria-pressed="'+(myReaction?.reaction===emoji)+'">'+emoji+'</button>').join("")+'</div><div class="community-comments">'+(commentsMarkup||'<p class="community-muted">No comments yet.</p>')+'</div>'+(membership?'<form class="community-comment-form" data-comment-form="'+post.id+'"><input maxlength="500" name="comment" placeholder="Write a comment..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Comment anonymously</label><button type="submit">Comment</button></form>':"")+'</article>';
     }).join("");
   }
 
@@ -818,6 +1375,20 @@
     input.setSelectionRange(cursor, cursor);
   });
 
+  $("communityAvatarPhotoInput").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file || !currentUser) return;
+    $("communityAvatarPhotoStatus").textContent = "Uploading photo…";
+    try {
+      const url = await uploadCommunityAvatar(file);
+      $("communityAvatar").value = url;
+      $("communityAvatarPhotoPreview").innerHTML = communityAvatarMarkup(url,"community-avatar-photo");
+      $("communityAvatarPhotoStatus").textContent = "Photo ready · Save your profile to apply it";
+    } catch(error) {
+      $("communityAvatarPhotoStatus").textContent = error.message || "Photo upload failed.";
+    }
+  });
+
   if ($("communityAvatarPicker")) $("communityAvatarPicker").addEventListener("click", event => {
     const button = event.target.closest("[data-avatar-emoji]");
     if (!button) return;
@@ -842,7 +1413,7 @@
       const { data, error } = await client.from("community_members").upsert({
         user_id: currentUser.id,
         display_name: name,
-        avatar: avatar.slice(0, 8)
+        avatar: avatar.startsWith("https://") ? avatar.slice(0, 2048) : avatar.slice(0, 8)
       }, { onConflict: "user_id" }).select().single();
 
       if (error) throw error;
@@ -851,10 +1422,11 @@
       membership = data;
       editingProfile = false;
       setMemberUI();
+      window.btUpdateSocialIdentity?.(data);
 
       status(wasEditing
-        ? "Profile updated! 💜"
-        : "Welcome to the community! You can post, comment, and react now. 💜");
+        ? "Profile updated and synced with chat! 💜"
+        : "Welcome to the community! Your profile is now used in chat too. 💜");
 
       await refreshAll();
     } catch (error) {

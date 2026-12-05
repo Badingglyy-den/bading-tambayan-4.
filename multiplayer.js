@@ -1287,19 +1287,20 @@
   section.innerHTML = `
     <div class="section-heading">
       <div>
-        <p class="eyebrow">WORLD 06 · REAL-TIME ONLINE</p>
-        <h2>Online Tambayan</h2>
+        <p class="eyebrow">PUBLIC TAMBAYAN · LIVE CHATROOMS</p>
+        <h2>Chatroom</h2>
       </div>
-      <span class="section-note">Meet your fellow tambays</span>
+      <span class="section-note">Your shared space to connect</span>
     </div>
     <div class="online-panel">
       <p class="online-muted">Create a private room, share its six-character code, and chat live with friends.</p>
       <div class="online-grid">
         <div>
-          <h3>🪩 Your online profile</h3>
-          <label for="onlineName">Nickname</label>
-          <input id="onlineName" maxlength="24" placeholder="Your tambayan nickname">
-          <label for="onlineAvatar">Avatar (emoji)</label>
+          <h3>🪩 Your social profile</h3>
+          <p class="online-muted">Your Public Tambayan nickname and avatar appear here when you've joined the community. Changes are shared with chat and private messages.</p>
+          <label for="onlineName">Social nickname</label>
+          <input id="onlineName" maxlength="24" placeholder="Your social nickname">
+          <label for="onlineAvatar">Social avatar (emoji)</label>
           <input id="onlineAvatar" maxlength="8" value="💜">
           <button id="onlineSaveProfile">Save profile</button>
         </div>
@@ -1327,7 +1328,7 @@
     Manage your login details or log out securely.
   </p>
 </div>
-      <p class="online-status" id="onlineStatus" role="status" aria-live="polite">Connecting to the online tambayan…</p>
+      <p class="online-status" id="onlineStatus" role="status" aria-live="polite">Connecting to chatrooms…</p>
       <div class="online-notification-settings">
   <button type="button" id="onlineNotificationButton">
     🔔 Enable notifications
@@ -1349,7 +1350,7 @@
             <div class="online-code" id="onlineRoomCode"></div>
           </div>
           <div class="online-room-actions">
-            <button type="button" data-open-media-album="room" title="Open shared media album">▦ Media</button><button type="button" id="onlineLeaveRoom">Back to room list</button>
+            <button type="button" data-open-media-album="room" title="Open shared media album">▦ Media</button><button type="button" id="onlineLeaveRoom" aria-label="Back to Chatroom" title="Back to Chatroom">Back to Chatroom</button>
             <button type="button" id="onlineLeaveMembership" class="online-danger-button">Leave chatroom</button>
           </div>
         </div>
@@ -1425,12 +1426,26 @@
     </div>
   `;
 
-  // Place Online Tambayan inside the Lounge instead of after it.
-  const anchor = document.querySelector(".hangout-layout");
-  if (anchor) {
-    anchor.appendChild(section);
-  } else {
-    document.querySelector("main")?.appendChild(section);
+  // Public Tambayan is the only home for the chatroom system.
+  // The two feature scripts may initialize in either order, so keep the
+  // section parked temporarily and move it as soon as the Chatroom mount exists.
+  const mountChatroomInsidePublicTambayan = () => {
+    const mount = document.getElementById("communityChatroomMount");
+    if (!mount) return false;
+    if (section.parentElement !== mount) mount.appendChild(section);
+    section.classList.add("bt-community-chatroom-embedded");
+    return true;
+  };
+  const loungeAnchor = document.querySelector(".hangout-layout");
+  if (!mountChatroomInsidePublicTambayan()) {
+    if (loungeAnchor) loungeAnchor.appendChild(section);
+    else document.querySelector("main")?.appendChild(section);
+    const chatroomMountObserver = new MutationObserver(() => {
+      if (mountChatroomInsidePublicTambayan()) chatroomMountObserver.disconnect();
+    });
+    chatroomMountObserver.observe(document.documentElement, {childList:true,subtree:true});
+    // Catch a mount inserted between the first check and observer setup.
+    mountChatroomInsidePublicTambayan();
   }
 
   const $ = id => document.getElementById(id);
@@ -1449,16 +1464,14 @@
   if (onlinePanel && originalGrid && profileCard && createRoomCard && accountCard && roomsCard && activeRoom) {
     const nav = document.createElement("div");
     nav.className = "online-section-nav";
-    nav.setAttribute("aria-label", "Tambayan account and chat sections");
+    nav.setAttribute("aria-label", "Chatroom tools");
     nav.innerHTML = `
       <button type="button" data-online-view="account">💜 Tambayan Account</button>
-      <button type="button" data-online-view="profile">🪩 Your Online Profile</button>
-      <button type="button" data-online-view="create">✨ Create a Room</button>
       <button type="button" data-online-view="chat" class="active" aria-pressed="true">💬 Chat Room</button>
     `;
 
     const views = {};
-    for (const [key, label] of [["account","Tambayan Account"],["profile","Your Online Profile"],["create","Create a Room"],["chat","Chat Room"]]) {
+    for (const [key, label] of [["account","Tambayan Account"],["chat","Chat Room"]]) {
       const view = document.createElement("div");
       view.className = "online-section-view";
       view.dataset.onlinePanel = key;
@@ -1469,11 +1482,29 @@
     profileCard.classList.add("online-box");
     createRoomCard.classList.add("online-box");
     views.account.appendChild(accountCard);
-    views.profile.appendChild(profileCard);
-    views.create.appendChild(createRoomCard);
+    // Keep legacy profile fields in the DOM for compatibility with old sessions,
+    // but never expose a second profile editor inside Online Tambayan.
+    const legacyProfileFields = document.createElement("div");
+    legacyProfileFields.hidden = true;
+    legacyProfileFields.setAttribute("aria-hidden", "true");
+    legacyProfileFields.id = "onlineLegacyProfileFields";
+    legacyProfileFields.appendChild(profileCard);
+    onlinePanel.appendChild(legacyProfileFields);
+    // Keep Create Room and Join Room visible on the main Chat Room screen.
+    // They should not be hidden behind a secondary tab.
+    createRoomCard.classList.add("online-chatroom-create-join");
+    views.chat.appendChild(createRoomCard);
     if (statusLine) views.chat.appendChild(statusLine);
     if (notificationArea) views.chat.appendChild(notificationArea);
-    views.chat.appendChild(roomsCard);
+    // Joined rooms are accessed from Public Tambayan's dedicated Room Inbox.
+    // Keep the legacy list mounted (and refreshed) for compatibility, but do
+    // not show a duplicate room directory inside the Create/Join chatroom area.
+    const roomListCompatibility = document.createElement("div");
+    roomListCompatibility.id = "onlineRoomListCompatibility";
+    roomListCompatibility.hidden = true;
+    roomListCompatibility.setAttribute("aria-hidden", "true");
+    roomListCompatibility.appendChild(roomsCard);
+    onlinePanel.appendChild(roomListCompatibility);
     views.chat.appendChild(activeRoom);
 
     originalGrid.remove();
@@ -1555,6 +1586,190 @@
   }
 
 
+  // Focused chatroom window: move secondary room actions into one compact menu.
+  const btFocusedRoomActions = section.querySelector(".online-room-actions");
+  const btFocusedMembersBox = section.querySelector("#onlineMembers")?.closest(".online-box");
+  if (btFocusedRoomActions && !btFocusedRoomActions.querySelector(".bt-room-options")) {
+    const btFocusedMedia = btFocusedRoomActions.querySelector('[data-open-media-album="room"]');
+    const btFocusedLeave = btFocusedRoomActions.querySelector("#onlineLeaveMembership");
+    const btFocusedBack = btFocusedRoomActions.querySelector("#onlineLeaveRoom");
+    const btFocusedMenu = document.createElement("details");
+    btFocusedMenu.className = "bt-room-options";
+    btFocusedMenu.innerHTML = '<summary aria-label="Chatroom options" title="Chatroom options">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">CHATROOM OPTIONS</p></div>';
+    const btFocusedMenuPanel = btFocusedMenu.querySelector(".bt-room-options-panel");
+    if (btFocusedMedia) btFocusedMenuPanel.appendChild(btFocusedMedia);
+    if (btFocusedMembersBox) {
+      const btFocusedMembersDetails = document.createElement("details");
+      btFocusedMembersDetails.className = "bt-room-members-options";
+      btFocusedMembersDetails.innerHTML = "<summary>🟢 Online members</summary>";
+      btFocusedMembersDetails.appendChild(btFocusedMembersBox);
+      btFocusedMenuPanel.appendChild(btFocusedMembersDetails);
+    }
+    if (btFocusedLeave) btFocusedMenuPanel.appendChild(btFocusedLeave);
+    if (btFocusedBack) {
+      btFocusedBack.textContent = "← Back";
+      btFocusedBack.setAttribute("aria-label", "Back to chatroom list");
+      btFocusedBack.title = "Back to chatroom list";
+      btFocusedRoomActions.insertBefore(btFocusedBack, btFocusedRoomActions.firstChild);
+    }
+    btFocusedRoomActions.appendChild(btFocusedMenu);
+  }
+
+  const btFocusedRoomStyle = document.createElement("style");
+  btFocusedRoomStyle.textContent = `
+    #onlineTambayan.bt-room-open {
+      position:fixed!important; inset:0!important; z-index:99990!important;
+      width:100vw!important; height:100dvh!important; max-width:none!important;
+      margin:0!important; padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)!important;
+      box-sizing:border-box!important; overflow:hidden!important; background:#171126!important;
+    }
+    #onlineTambayan.bt-room-open .online-panel {
+      display:flex!important; flex-direction:column!important; gap:0!important;
+      width:100%!important; height:100%!important; min-height:0!important;
+      max-height:100%!important; margin:0!important; padding:0!important;
+      border:0!important; border-radius:0!important; box-shadow:none!important;
+      overflow:hidden!important; background:linear-gradient(145deg,#211735,#171126)!important;
+    }
+    #onlineTambayan.bt-room-open .section-heading,
+    #onlineTambayan.bt-room-open .online-section-nav,
+    #onlineTambayan.bt-room-open .online-section-view:not([data-online-panel="chat"]) { display:none!important; }
+    #onlineTambayan.bt-room-open .online-section-view[data-online-panel="chat"] {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      min-height:0!important; width:100%!important; margin:0!important; overflow:hidden!important;
+    }
+    #onlineTambayan.bt-room-open #onlineStatus,
+    #onlineTambayan.bt-room-open .online-notification-settings,
+    #onlineTambayan.bt-room-open #onlineMyRoomsBox { display:none!important; }
+    #onlineTambayan.bt-room-open #onlineRoom {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      min-height:0!important; height:100%!important; margin:0!important; padding:0!important;
+      border:0!important; overflow:hidden!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-top {
+      flex:0 0 auto!important; min-height:64px!important; align-items:center!important;
+      gap:10px!important; padding:10px 2px 13px!important;
+      border-bottom:1px solid rgba(194,158,255,.2)!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-top > div:first-child { min-width:0; flex:1 1 auto; }
+    #onlineTambayan.bt-room-open .online-room-top > div:first-child > p,
+    #onlineTambayan.bt-room-open #onlineRoomCode { display:none!important; }
+    #onlineTambayan.bt-room-open #onlineRoomTitle {
+      margin:0!important; font-size:18px!important; line-height:1.25!important; overflow-wrap:anywhere;
+    }
+    #onlineTambayan.bt-room-open .online-room-actions {
+      display:flex!important; flex:0 0 auto!important; align-items:center!important;
+      flex-wrap:nowrap!important; gap:7px!important; position:relative!important;
+    }
+    #onlineTambayan.bt-room-open #onlineLeaveRoom {
+      min-height:40px!important; width:42px!important; padding:7px!important;
+      margin:0!important; font-size:0!important; border-radius:12px!important;
+    }
+    #onlineTambayan.bt-room-open #onlineLeaveRoom::after { content:"←"; font-size:20px; }
+    #onlineTambayan.bt-room-open .bt-room-options { position:relative!important; }
+    #onlineTambayan.bt-room-open .bt-room-options > summary {
+      list-style:none!important; display:grid!important; place-items:center!important;
+      width:42px!important; height:42px!important; padding:0!important; margin:0!important;
+      border:1px solid rgba(194,158,255,.28)!important; border-radius:12px!important;
+      background:rgba(169,139,255,.13)!important; color:#f3eaff!important;
+      font-size:25px!important; line-height:1!important; cursor:pointer!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-options > summary::-webkit-details-marker { display:none; }
+    #onlineTambayan.bt-room-open .bt-room-options-panel {
+      position:absolute!important; z-index:20!important; top:calc(100% + 9px)!important; right:0!important;
+      width:min(270px,calc(100vw - 34px))!important; max-height:min(65dvh,460px)!important;
+      overflow:auto!important; padding:12px!important; border:1px solid rgba(194,158,255,.3)!important;
+      border-radius:16px!important; background:#211735!important; box-shadow:0 16px 42px #0009!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-options-label {
+      margin:2px 5px 8px!important; color:#cbb9e9!important;
+      font-size:10px!important; font-weight:800!important; letter-spacing:1.2px!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-options-panel > button {
+      display:flex!important; width:100%!important; justify-content:flex-start!important;
+      margin:5px 0!important; text-align:left!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-members-options > summary {
+      padding:11px 9px!important; border-radius:10px!important; color:#f1eaff!important;
+      cursor:pointer!important; font-size:13px!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-members-options .online-box {
+      display:block!important; margin:5px 0!important; padding:8px!important;
+      border:0!important; background:transparent!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-members-options .online-box h3 { display:none!important; }
+    #onlineTambayan.bt-room-open .online-columns {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      min-height:0!important; margin:10px 0 0!important; gap:0!important; overflow:hidden!important;
+    }
+    #onlineTambayan.bt-room-open .online-columns > .online-box:first-child {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      min-height:0!important; width:100%!important; margin:0!important; padding:10px!important;
+      border:1px solid rgba(194,158,255,.13)!important; border-radius:16px!important;
+      overflow:hidden!important; background:rgba(9,6,19,.28)!important;
+    }
+    #onlineTambayan.bt-room-open .online-columns > .online-box:first-child > h3 { display:none!important; }
+    #onlineTambayan.bt-room-open .online-messages {
+      display:flex!important; flex:1 1 auto!important; min-height:0!important;
+      height:auto!important; max-height:none!important; overflow-y:auto!important; overscroll-behavior:contain!important;
+      padding:12px 4px!important;
+    }
+    #onlineTambayan.bt-room-open .online-compose {
+      flex:0 0 auto!important; margin:9px 0 0!important; padding-top:9px!important;
+      border-top:1px solid rgba(194,158,255,.14)!important;
+    }
+    #onlineTambayan.bt-room-open .online-reactions {
+      flex:0 0 auto!important; max-height:48px!important; overflow-x:auto!important;
+      overflow-y:hidden!important; white-space:nowrap!important; padding:4px 0 0!important;
+    }
+    #onlineTambayan.bt-room-open .online-reactions button { min-width:38px!important; }
+    #onlineTambayan.bt-room-open .online-typing { flex:0 0 auto!important; }
+    #onlineTambayan.bt-room-open .online-compose {
+      position:relative!important; display:flex!important; align-items:center!important;
+      gap:7px!important; padding:8px!important; border:1px solid rgba(194,158,255,.2)!important;
+      border-radius:17px!important; background:rgba(255,255,255,.045)!important;
+    }
+    #onlineTambayan.bt-room-open .online-compose input#onlineMessageInput {
+      flex:1 1 auto!important; min-width:0!important; min-height:44px!important;
+      padding:10px 12px!important; border:0!important; background:transparent!important;
+      box-shadow:none!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-tools-toggle,
+    #onlineTambayan.bt-room-open .online-room-emoji-toggle {
+      flex:0 0 40px!important; width:40px!important; min-width:40px!important;
+      height:40px!important; min-height:40px!important; margin:0!important; padding:0!important;
+      border:1px solid rgba(194,158,255,.22)!important; border-radius:12px!important;
+      background:rgba(169,139,255,.13)!important; color:#f3eaff!important; font-size:20px!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-tools-menu {
+      position:absolute!important; z-index:25!important; left:7px!important;
+      bottom:calc(100% + 9px)!important; display:flex!important; gap:8px!important;
+      padding:9px!important; border:1px solid rgba(194,158,255,.28)!important;
+      border-radius:14px!important; background:#211735!important; box-shadow:0 12px 32px #0008!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-tools-menu[hidden] { display:none!important; }
+    #onlineTambayan.bt-room-open .online-room-tools-menu label {
+      display:grid!important; place-items:center!important; width:42px!important; height:42px!important;
+      margin:0!important; padding:0!important; border-radius:11px!important;
+    }
+    #onlineTambayan.bt-room-open .online-reactions[hidden] { display:none!important; }
+    #onlineTambayan.bt-room-open .online-reactions:not([hidden]) {
+      flex:0 0 auto!important; max-height:100px!important; overflow:auto!important;
+      display:flex!important; flex-wrap:wrap!important; padding:8px!important;
+      border:1px solid rgba(194,158,255,.16)!important; border-radius:13px!important;
+      background:rgba(9,6,19,.4)!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-actions #onlineChatThemeToggle {
+      display:flex!important; width:100%!important; justify-content:flex-start!important;
+      margin:5px 0!important; text-align:left!important;
+    }
+    @media(min-width:760px) {
+      #onlineTambayan.bt-room-open { padding:12px 24px!important; }
+      #onlineTambayan.bt-room-open .online-panel { max-width:1100px!important; margin:0 auto!important; }
+      #onlineTambayan.bt-room-open .online-room-top { padding:12px 4px 15px!important; }
+    }
+  `;
+  document.head.appendChild(btFocusedRoomStyle);
+
   // Personal chat appearance and a collapsible emoji picker.
   const chatThemeChoices = [
     ["lavender", "Lavender Dreams", "#f2eafa", "#493657", "#e7d8f4", "#765b91"],
@@ -1576,7 +1791,8 @@
   themeButton.setAttribute("aria-expanded", "false");
   const roomActions = section.querySelector(".online-room-actions");
   if (roomActions) {
-    roomActions.appendChild(themeButton);
+    const roomOptionsPanel = roomActions.querySelector(".bt-room-options-panel");
+    (roomOptionsPanel || roomActions).appendChild(themeButton);
   } else {
     section.querySelector(".online-room-top")?.appendChild(themeButton);
   }
@@ -1593,6 +1809,37 @@
   } else {
     themeRoom?.prepend(themePanel);
   }
+
+  // Keep the room conversation focused like a private DM: attachments and
+  // emoji reactions are available on demand instead of taking permanent space.
+  const roomMessageForm = section.querySelector("#onlineMessageForm");
+  if (roomMessageForm && !roomMessageForm.querySelector("#onlineRoomToolsToggle")) {
+    const photoLabel = roomMessageForm.querySelector('label[for="onlinePhotoInput"]');
+    const cameraLabel = roomMessageForm.querySelector('label[for="onlineCameraInput"]');
+    const messageInput = roomMessageForm.querySelector("#onlineMessageInput");
+    const toolsToggle = document.createElement("button");
+    toolsToggle.type = "button";
+    toolsToggle.id = "onlineRoomToolsToggle";
+    toolsToggle.className = "online-room-tools-toggle";
+    toolsToggle.textContent = "＋";
+    toolsToggle.title = "Photo and camera";
+    toolsToggle.setAttribute("aria-label", "Open photo and camera tools");
+    toolsToggle.setAttribute("aria-expanded", "false");
+    const toolsMenu = document.createElement("div");
+    toolsMenu.className = "online-room-tools-menu";
+    toolsMenu.hidden = true;
+    toolsMenu.id = "onlineRoomToolsMenu";
+    if (photoLabel) toolsMenu.appendChild(photoLabel);
+    if (cameraLabel) toolsMenu.appendChild(cameraLabel);
+    roomMessageForm.insertBefore(toolsToggle, roomMessageForm.firstChild);
+    if (messageInput) roomMessageForm.insertBefore(toolsMenu, messageInput);
+    else roomMessageForm.appendChild(toolsMenu);
+    toolsToggle.addEventListener("click", () => {
+      toolsMenu.hidden = !toolsMenu.hidden;
+      toolsToggle.setAttribute("aria-expanded", toolsMenu.hidden ? "false" : "true");
+    });
+  }
+
   const themeOptions = themePanel.querySelector(".online-chat-theme-options");
   chatThemeChoices.forEach(([id, name, bg, fg, bubble, muted]) => {
     const choice = document.createElement("button");
@@ -1625,6 +1872,7 @@
   themeButton.addEventListener("click", () => {
     themePanel.hidden = !themePanel.hidden;
     themeButton.setAttribute("aria-expanded", themePanel.hidden ? "false" : "true");
+    if (!themePanel.hidden) themeButton.closest(".bt-room-options")?.removeAttribute("open");
   });
   themePanel.querySelector(".online-chat-theme-close").addEventListener("click", () => {
     themePanel.hidden = true;
@@ -1706,6 +1954,40 @@ let hasMoreMessages = true;
 let loadingOlderMessages = false;
   const profileCache = new Map();
   const typingUsers = new Map();
+
+  // Public Tambayan is authoritative for social identity when a user has joined.
+  // Existing chat/main profiles remain fallbacks for users who have not joined.
+  async function getSocialProfiles(userIds) {
+    const ids = [...new Set((userIds || []).filter(Boolean))];
+    if (!ids.length) return new Map();
+    const [mainResult, chatResult, communityResult] = await Promise.all([
+      client.from("profiles").select("user_id,display_name,avatar,photo_url").in("user_id", ids),
+      client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", ids),
+      client.from("community_members").select("user_id,display_name,avatar").in("user_id", ids)
+    ]);
+    if (mainResult.error) throw mainResult.error;
+    if (chatResult.error) throw chatResult.error;
+    if (communityResult.error) throw communityResult.error;
+    const result = new Map();
+    for (const row of mainResult.data || []) result.set(row.user_id, {
+      user_id: row.user_id, display_name: row.display_name || "Tambay",
+      avatar: row.avatar || "💜", photo_url: row.photo_url || ""
+    });
+    for (const row of chatResult.data || []) result.set(row.user_id, {
+      ...(result.get(row.user_id) || {}), user_id: row.user_id,
+      display_name: row.display_name || result.get(row.user_id)?.display_name || "Tambay",
+      avatar: row.avatar || result.get(row.user_id)?.avatar || "💜", photo_url: ""
+    });
+    for (const row of communityResult.data || []) {
+      const communityAvatar = String(row.avatar || "💜");
+      const isPhoto = /^https:\/\//i.test(communityAvatar);
+      result.set(row.user_id, {
+        user_id: row.user_id, display_name: row.display_name || "Tambay",
+        avatar: isPhoto ? "💜" : communityAvatar, photo_url: isPhoto ? communityAvatar : ""
+      });
+    }
+    return result;
+  }
   const seenMessageIds = new Set();
   const receiptMessageIds = new Set();
   let typingTimer = null;
@@ -2037,28 +2319,33 @@ if (accountEmailDisplay) {
         if (seedMainProfileError) throw seedMainProfileError;
       }
 
-      // This profile is exclusively for the Online Tambayan/chatroom.
+      // Joined members use their Public Tambayan identity in chat.
+      // chat_profiles remains a fallback for accounts that have not joined.
+      const { data: communityProfile, error: communityProfileError } = await client
+        .from("community_members").select("user_id,display_name,avatar")
+        .eq("user_id", currentUser.id).maybeSingle();
+      if (communityProfileError) throw communityProfileError;
       const { data: savedProfile, error: profileError } = await client
         .from("chat_profiles").select("display_name,avatar")
         .eq("user_id", currentUser.id).maybeSingle();
       if (profileError) throw profileError;
 
-      // Keep the chatroom identity independent from the main site profile.
-      profile = savedProfile
+      const activeSocialProfile = communityProfile || savedProfile;
+      const activeAvatar = String(activeSocialProfile?.avatar || localAvatar);
+      const activePhoto = activeAvatar.startsWith("https://") ? activeAvatar : "";
+      profile = activeSocialProfile
         ? {
-            display_name: (savedProfile.display_name || localName).trim().slice(0, 24) || "Tambay",
-            avatar: savedProfile.avatar || localAvatar
+            display_name: (activeSocialProfile.display_name || localName).trim().slice(0, 24) || "Tambay",
+            avatar: activePhoto ? "💜" : activeAvatar.slice(0, 8) || "💜",
+            photo_url: activePhoto
           }
         : {
             display_name: localName.trim().slice(0, 24) || "Tambay",
-            avatar: localAvatar
+            avatar: localAvatar,
+            photo_url: ""
           };
-
       $("onlineName").value = profile.display_name;
       $("onlineAvatar").value = profile.avatar;
-
-      // Only create a profile when this account does not already have one.
-      if (!savedProfile) await saveProfile(false);
 
       const notificationParams = new URLSearchParams(window.location.search);
       const notificationDmId = notificationParams.get("openDm");
@@ -2142,8 +2429,8 @@ if (accountEmailDisplay) {
         showWelcomeUniverse();
       }
     } catch (error) {
-      console.error("Online Tambayan initialization failed:", error);
-      const message = error.message || "Could not connect to Online Tambayan. Please refresh.";
+      console.error("Public Tambayan Chatroom initialization failed:", error);
+      const message = error.message || "Could not connect to the Chatroom. Please refresh.";
       status(message, true);
       // Never leave the visitor on an endless session-restoration screen.
       document.documentElement.classList.remove("auth-checking");
@@ -2158,24 +2445,55 @@ if (accountEmailDisplay) {
     if (!client || !currentUser) return;
     const name = $("onlineName").value.trim().slice(0, 24) || "Tambay";
     const avatar = $("onlineAvatar").value.trim().slice(0, 8) || "💜";
-    const { error } = await client.from("chat_profiles").upsert({
+    const { data: communityProfile, error: communityLookupError } = await client
+      .from("community_members").select("user_id")
+      .eq("user_id", currentUser.id).maybeSingle();
+    if (communityLookupError) throw communityLookupError;
+    const targetTable = communityProfile ? "community_members" : "chat_profiles";
+    const { error } = await client.from(targetTable).upsert({
       user_id: currentUser.id, display_name: name, avatar
     }, { onConflict: "user_id" });
     if (error) throw error;
     profile = { display_name: name, avatar };
+    $("onlineName").value = name;
+    $("onlineAvatar").value = avatar;
+    window.btReceiveSocialIdentity?.({
+      user_id: currentUser.id, display_name: name, avatar
+    });
     profileCache.clear();
     if (roomChannel && currentRoom) {
       await roomChannel.track({
         user_id: currentUser.id, display_name: profile.display_name,
-        avatar: profile.avatar, online_at: new Date().toISOString()
+        avatar: profile.avatar, photo_url: profile.photo_url || "", online_at: new Date().toISOString()
       });
       renderMembers();
     }
-    if (showNotice) status("Online profile saved! ✨");
+    if (showNotice) status("Social profile saved! ✨");
   }
 
-  // Avatar Studio updates the main Tambayan identity only.
-  // The chatroom nickname/avatar remain independently stored in chat_profiles.
+  window.btUpdateSocialIdentity = async function (details) {
+    if (!currentUser || !details || details.user_id !== currentUser.id) return;
+    const socialAvatar = String(details.avatar || "💜");
+    const socialPhoto = /^https:\/\//i.test(socialAvatar) ? socialAvatar : "";
+    profile = {
+      display_name: String(details.display_name || "Tambay").trim().slice(0, 24) || "Tambay",
+      avatar: socialPhoto ? "💜" : socialAvatar.slice(0, 8) || "💜",
+      photo_url: socialPhoto
+    };
+    $("onlineName").value = profile.display_name;
+    $("onlineAvatar").value = profile.avatar;
+    profileCache.clear();
+    if (roomChannel && currentRoom) {
+      await roomChannel.track({
+        user_id: currentUser.id, display_name: profile.display_name,
+        avatar: profile.avatar, photo_url: profile.photo_url || "", online_at: new Date().toISOString()
+      });
+      renderMembers();
+    }
+  };
+
+  // Avatar Studio updates only the Universe Profile in public.profiles.
+  // It never writes to the Public Tambayan/social identity.
   window.tambayanSyncPublicProfile = async function (details) {
     if (!client || !currentUser) throw new Error("Account connection is not ready.");
     const name = String(details?.name || "Tambay").trim().slice(0, 24) || "Tambay";
@@ -2309,6 +2627,7 @@ if (accountEmailDisplay) {
       }
     }
     if (typeof renderDmHeads === "function") renderDmHeads();
+    window.dispatchEvent(new CustomEvent("bt-room-unread-change", { detail: { count: [...roomUnreadCounts.values()].reduce((sum, value) => sum + value, 0) } }));
   }
 
   function renderRoomList() {
@@ -2423,17 +2742,14 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
 
           let senderName = "Someone";
           try {
-            const { data } = await client.from("chat_profiles")
-              .select("display_name")
-              .eq("user_id", message.user_id)
-              .maybeSingle();
-            if (data?.display_name) senderName = data.display_name;
+            const senderProfile = await getMessageProfile(message.user_id);
+            if (senderProfile?.display_name) senderName = senderProfile.display_name;
           } catch (error) {
             console.warn("Could not load notification sender:", error);
           }
 
           const preview = String(message.content || "").slice(0, 160);
-          const roomName = room.room_name || "Online Tambayan";
+          const roomName = room.room_name || "Chatroom";
 
           notificationQueue = notificationQueue.then(async () => {
             const registration = await navigator.serviceWorker.ready;
@@ -2477,12 +2793,11 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
     if (!client) return status("Still connecting. Please wait.", true);
     const name = $("onlineRoomName").value.trim() || "Tambayan Room";
     try {
-      await saveProfile(false);
       const { data, error } = await client.rpc("create_room", { p_name: name });
       if (error) throw error;
       const result = Array.isArray(data) ? data[0] : data;
       if (!result?.room_id || !result?.room_code) throw new Error("Unexpected room response.");
-      await enterRoom(result.room_id, result.room_code, name, "🎉 Your room, " + name + ", was created successfully! To find it later, open Online Tambayan → Chat → My Chatrooms.");
+      await enterRoom(result.room_id, result.room_code, name, "🎉 Your room, " + name + ", was created successfully! You can find it later in Public Tambayan → Room Inbox.");
       $("onlineRoomName").value = "";
       showChatroomView();
     } catch (error) {
@@ -2496,7 +2811,6 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
     const code = $("onlineJoinCode").value.trim().toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(code)) return status("Enter the six-character room code.", true);
     try {
-      await saveProfile(false);
       const { data, error } = await client.rpc("join_room", { p_code: code });
       if (error) throw error;
       const roomId = typeof data === "string" ? data :
@@ -2505,7 +2819,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       const { data: room, error: roomError } = await client
         .from("rooms").select("id,room_code,room_name").eq("id", roomId).single();
       if (roomError) throw roomError;
-      await enterRoom(room.id, room.room_code, room.room_name, "🎉 Successfully joined " + room.room_name + "! To find it later, open Online Tambayan → Chat → My Chatrooms.");
+      await enterRoom(room.id, room.room_code, room.room_name, "🎉 Successfully joined " + room.room_name + "! To find it later, open Public Tambayan → Chatroom → My Chatrooms.");
       notifyRoomJoin(room.id);
       showChatroomView();
     } catch (error) {
@@ -2521,6 +2835,7 @@ saveActiveRoom(currentRoom);
 roomUnreadCounts.delete(String(roomId));
 if (typeof renderDmHeads === "function") renderDmHeads();
 $("onlineRoom").style.display = "block";
+section.classList.add("bt-room-open");
 renderRoomList();
     $("onlineRoomTitle").textContent = roomName;
     $("onlineRoomCode").textContent = code;
@@ -2609,18 +2924,16 @@ renderRoomList();
 
     if (senderIds.length) {
       tasks.push((async () => {
-        const { data, error } = await client.from("chat_profiles")
-          .select("user_id,display_name,avatar")
-          .in("user_id", senderIds);
-        if (error) {
-          console.warn("Could not preload chat profiles:", error);
-          return;
-        }
-        for (const senderId of senderIds) {
-          const found = (data || []).find(row => row.user_id === senderId);
-          profileCache.set(senderId, found
-            ? { display_name: found.display_name || "Tambay", avatar: found.avatar || "💜" }
-            : { display_name: "Tambay", avatar: "💜" });
+        try {
+          const socialProfiles = await getSocialProfiles(senderIds);
+          for (const senderId of senderIds) {
+            const found = socialProfiles.get(senderId);
+            profileCache.set(senderId, found
+              ? { display_name: found.display_name || "Tambay", avatar: found.avatar || "💜" }
+              : { display_name: "Tambay", avatar: "💜" });
+          }
+        } catch (error) {
+          console.warn("Could not preload social profiles:", error);
         }
       })());
     }
@@ -2851,9 +3164,14 @@ renderRoomList();
     if (userId === currentUser.id) return profile;
     if (profileCache.has(userId)) return profileCache.get(userId);
     const fallback = { display_name: "Tambay", avatar: "💜" };
-    const { data, error } = await client.from("chat_profiles")
-      .select("display_name,avatar").eq("user_id", userId).maybeSingle();
-    const result = !error && data ? data : fallback;
+    let result = fallback;
+    try {
+      const profiles = await getSocialProfiles([userId]);
+      const found = profiles.get(userId);
+      if (found) result = { display_name: found.display_name || "Tambay", avatar: found.avatar || "💜" };
+    } catch (error) {
+      console.warn("Could not resolve social identity:", error);
+    }
     profileCache.set(userId, result);
     return result;
   }
@@ -2964,9 +3282,13 @@ renderRoomList();
     const reactingIds=[...new Set([...grouped.values()].flat())];
     let reactingNames=new Map();
     if(reactingIds.length){
-      const {data:names}=await client.from("chat_profiles").select("user_id,display_name").in("user_id",reactingIds);
-      if (!isLatestRefresh()) return;
-      for(const person of names||[])reactingNames.set(person.user_id,person.display_name||"Tambay");
+      try {
+        const names = await getSocialProfiles(reactingIds);
+        if (!isLatestRefresh()) return;
+        for(const [userId,person] of names)reactingNames.set(userId,person.display_name||"Tambay");
+      } catch (error) {
+        console.warn("Could not load reaction member names:", error);
+      }
     }
     for(const [emoji,users] of grouped){
       const pill=document.createElement("button");pill.type="button";pill.textContent=emoji+" "+users.length;
@@ -3370,7 +3692,7 @@ renderRoomList();
           const registration = await navigator.serviceWorker.ready;
 
           await registration.showNotification(
-            currentRoom?.name || "Online Tambayan",
+            currentRoom?.name || "Chatroom",
             {
               body: count === 1
                 ? `${notificationName}: ${messagePreview}`
@@ -3578,7 +3900,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     );
     $("onlineMembers").innerHTML = people.length ? people.map(person => `
       <div class="online-member">
-        ${safeText(person.avatar || "💜")}
+        ${person.photo_url ? '<img src="'+safeText(person.photo_url)+'" alt="" style="width:30px;height:30px;object-fit:cover;border-radius:50%;vertical-align:middle">' : safeText(person.avatar || "💜")}
         ${safeText(person.display_name || "Tambay")}
         ${person.user_id === currentUser.id ? "<small>(you)</small>" : ""}
       </div>
@@ -4013,8 +4335,10 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     currentRoom = null;
     if (updateStatus) saveActiveRoom(null);
     $("onlineRoom").style.display = "none";
+    section.classList.remove("bt-room-open");
+    section.querySelector(".bt-room-options")?.removeAttribute("open");
     renderRoomList();
-    if (updateStatus && client) status("Back to your chatroom list. Your room membership is saved.");
+    if (updateStatus && client) status("Back to Chatroom. Your room membership is saved.");
   }
 
   async function leaveChatroom() {
@@ -6962,6 +7286,24 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       }).subscribe();
   }
 
+  // Main Universe identity resolver for the homepage DM system only.
+  // Public Tambayan continues using getSocialProfiles() in chatroom code.
+  async function getMainProfiles(userIds) {
+    const ids = [...new Set((userIds || []).filter(Boolean))];
+    if (!ids.length) return new Map();
+    const { data, error } = await client.from("profiles")
+      .select("user_id,display_name,avatar,photo_url").in("user_id", ids);
+    if (error) throw error;
+    const result = new Map();
+    for (const row of data || []) result.set(row.user_id, {
+      user_id: row.user_id,
+      display_name: row.display_name || "Tambay",
+      avatar: row.avatar || "💜",
+      photo_url: row.photo_url || ""
+    });
+    return result;
+  }
+
   async function loadDmConversations() {
     if (!client || !currentUser) return;
     loadDmClosedHeads();
@@ -6976,17 +7318,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         .select("conversation_id,user_id").in("conversation_id",ids);
       if (pError) throw pError;
       const peers = [...new Set((participants||[]).map(x=>x.user_id).filter(id=>id!==currentUser.id))];
-      // Resolve conversation participants from main site profiles only.
-      // This also updates the identity shown for older conversations/messages.
-      const {data: publicProfiles, error: profileError} = await client.from("profiles")
-        .select("user_id,display_name,avatar,photo_url").in("user_id",peers);
-      if (profileError) throw profileError;
-      const byId = new Map((publicProfiles || []).map(x => [x.user_id, {
-        user_id:x.user_id,
-        display_name:x.display_name||"Tambay",
-        avatar:x.avatar||"💜",
-        photo_url:x.photo_url||""
-      }]));
+      // Homepage DM conversations always display the Main Universe Profile.
+      const byId = await getMainProfiles(peers);
       for (const id of ids) {
         const peerId = (participants||[]).find(x=>x.conversation_id===id && x.user_id!==currentUser.id)?.user_id;
         if (peerId) next.set(id,{peerId,profile:byId.get(peerId)||{display_name:"Tambay",avatar:"💜"}});
@@ -7041,6 +7374,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if (loadVersion !== dmLoadVersion) return;
     await renderDmDirectory();
     renderDmHeads();
+    window.dispatchEvent(new CustomEvent("bt-dm-unread-change", { detail: { count: [...dmUnreadCounts.values()].reduce((sum, value) => sum + value, 0) } }));
   }
 
   async function loadDmDirectory(skipRoomRefresh = false) {
@@ -7053,18 +7387,16 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         try { await refreshRoomList(); }
         catch (roomError) { console.warn("Could not refresh chatrooms for the inbox:", roomError); }
       }
-      // Private Messages always use the main Bading Tambayan profile.
-      // chat_profiles belongs to the separate Online Tambayan identity and must
-      // never be used as a fallback for one-to-one private-message contacts.
-      const {data: publicProfiles, error: profileError} = await client.from("profiles")
+      // Homepage DM directory is based exclusively on Main Universe Profiles.
+      const {data: mainProfiles, error: mainError} = await client.from("profiles")
         .select("user_id,display_name,avatar,photo_url").neq("user_id",currentUser.id);
-      if (profileError) throw profileError;
-      window.__btDmDirectory = (publicProfiles || []).map(x => ({
-        user_id:x.user_id,
-        display_name:x.display_name||"Tambay",
-        avatar:x.avatar||"💜",
-        photo_url:x.photo_url||""
-      })).sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
+      if (mainError) throw mainError;
+      window.__btDmDirectory = (mainProfiles || [])
+        .map(x => ({
+          user_id:x.user_id, display_name:x.display_name||"Tambay",
+          avatar:x.avatar||"💜", photo_url:x.photo_url||""
+        }))
+        .sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
       renderDmDirectory();
     } catch(error) {
       $("btDmList").innerHTML='<p style="padding:10px;color:#ffc1d0">Could not load members: '+dmEscape(error.message)+'</p>';
@@ -7170,6 +7502,46 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       alert(error.message||"Could not open private conversation.");
     }
   }
+  window.btOpenDmWithUser = startDirectConversation;
+
+  window.btRenderPrivateInbox = async function(container) {
+    if (!container) return;
+    container.innerHTML = '<p class="community-empty">Loading private conversations…</p>';
+    if (!client || !currentUser) {
+      container.innerHTML = '<p class="community-empty">Sign in to see your private inbox.</p>';
+      return;
+    }
+    try {
+      await loadDmConversations();
+      await renderDmDirectory();
+      const dmUnreadTotal = [...dmUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
+      const dmBadge = document.getElementById("communityDmUnread");
+      if (dmBadge) { dmBadge.textContent = dmUnreadTotal > 99 ? "99+" : String(dmUnreadTotal); dmBadge.hidden = dmUnreadTotal < 1; }
+      const source = $("btDmList");
+      const rows = [...(source?.querySelectorAll('button[data-dm-conversation]') || [])];
+      if (!rows.length) {
+        container.innerHTML = '<p class="community-empty">No private conversations yet. Visit Members and choose someone to start a private chat.</p>';
+        return;
+      }
+      container.replaceChildren(...rows.map(row => row.cloneNode(true)));
+    } catch (error) {
+      container.innerHTML = '<p class="community-empty">Could not load private inbox: '+dmEscape(error.message || "Please try again.")+'</p>';
+    }
+    container.onclick = async event => {
+      const row = event.target.closest("button[data-dm-conversation]");
+      if (!row || !container.contains(row)) return;
+      const conversationId = String(row.dataset.dmConversation || "");
+      if (!conversationId) return;
+      row.disabled = true;
+      try {
+        $("btDmPanel").hidden = true;
+        await openDmConversation(conversationId);
+      } catch (error) {
+        console.error("Could not open private inbox conversation:", error);
+        container.insertAdjacentHTML("afterbegin", '<p class="community-status">'+dmEscape(error.message || "Could not open this conversation.")+'</p>');
+      } finally { row.disabled = false; }
+    };
+  };
 
   function stopDmSeenPolling() {
     if (dmSeenPollTimer) clearInterval(dmSeenPollTimer);
@@ -7769,6 +8141,47 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       status(error.message || "Couldn't open chatroom.", true);
     }
   }
+
+  window.btRenderRoomInbox = async function(container) {
+    if (!container) return;
+    container.innerHTML = '<p class="community-empty">Loading your chatrooms…</p>';
+    if (!client || !currentUser) {
+      container.innerHTML = '<p class="community-empty">Sign in to see your chatroom inbox.</p>';
+      return;
+    }
+    try {
+      await refreshRoomList();
+      const roomUnreadTotal = [...roomUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
+      const roomBadge = document.getElementById("communityRoomUnread");
+      if (roomBadge) { roomBadge.textContent = roomUnreadTotal > 99 ? "99+" : String(roomUnreadTotal); roomBadge.hidden = roomUnreadTotal < 1; }
+      const rooms = [...joinedRooms].sort((a,b) => {
+        const aTime = Date.parse(roomLatestMessages.get(String(a.id))?.created_at || "") || 0;
+        const bTime = Date.parse(roomLatestMessages.get(String(b.id))?.created_at || "") || 0;
+        return bTime - aTime;
+      });
+      if (!rooms.length) {
+        container.innerHTML = '<p class="community-empty">You have not joined a chatroom yet. Open Public Tambayan → Chatroom to create or join one.</p>';
+        return;
+      }
+      container.innerHTML = rooms.map(room => {
+        const latest = roomLatestMessages.get(String(room.id));
+        const unread = Number(roomUnreadCounts.get(String(room.id)) || 0);
+        const preview = String(latest?.content || "No messages yet").replace(/\\s+/g," ").slice(0,100);
+        const stamp = latest?.created_at ? new Date(latest.created_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+        return '<button type="button" class="community-room-inbox-item" data-open-community-room="'+safeText(room.id)+'"><span class="community-room-inbox-icon">💬</span><span class="community-room-inbox-copy"><strong>'+safeText(room.room_name||"Tambayan Room")+'</strong><small>'+safeText(preview)+'</small></span><span class="community-room-inbox-meta">'+(unread?'<b>'+Math.min(unread,99)+(unread>99?"+":"")+'</b>':"")+'<small>'+safeText(stamp)+'</small></span></button>';
+      }).join("");
+    } catch(error) {
+      container.innerHTML = '<p class="community-empty">Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p>';
+    }
+    container.onclick = async event => {
+      const button = event.target.closest("[data-open-community-room]");
+      if (!button) return;
+      button.disabled = true;
+      try { await openRoomChathead(button.dataset.openCommunityRoom); }
+      finally { button.disabled = false; }
+    };
+  };
+
 
 
   // Route one-to-one inbox taps at the document level before any nested

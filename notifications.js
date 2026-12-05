@@ -88,10 +88,15 @@
   }
   async function load() {
     if (!client || !user) { rows = []; render(); return; }
+    // The homepage Alerts center is reserved for Public Tambayan activity.
+    // Main-profile DM notifications stay in the separate DM inbox and never
+    // appear in this list or affect its unread badge.
     const { data, error } = await client.from("notifications")
       .select("id,actor_id,actor_name,type,entity_type,entity_id,title,body,target_url,read_at,created_at")
-      .eq("recipient_id", user.id).order("created_at", { ascending: false }).limit(60);
-    if (error) { console.warn("Notification inbox could not load:", error); return; }
+      .eq("recipient_id", user.id)
+      .not("type", "in", "(dm_message,dm_reaction,feedback_update)")
+      .order("created_at", { ascending: false }).limit(60);
+    if (error) { console.warn("Public Tambayan alerts could not load:", error); return; }
     rows = data || [];
     await hydrateActorProfiles();
     render();
@@ -100,29 +105,26 @@
     if (!client || !user || !rows.length) return;
     const actorIds = [...new Set(rows.map(row => row.actor_id).filter(Boolean))];
     if (!actorIds.length) return;
-    const dmRows = rows.filter(row => ["dm_message", "dm_reaction"].includes(row.type));
-    const roomRows = rows.filter(row => ["chat_message", "chat_reaction", "room_join"].includes(row.type));
-    const idsFor = list => [...new Set(list.map(row => row.actor_id).filter(Boolean))];
-    const [mainResult, chatResult] = await Promise.all([
-      idsFor(dmRows).length
-        ? client.from("profiles").select("user_id,display_name,avatar,photo_url").in("user_id", idsFor(dmRows))
-        : Promise.resolve({ data: [], error: null }),
-      idsFor(roomRows).length
-        ? client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", idsFor(roomRows))
-        : Promise.resolve({ data: [], error: null })
+    const [communityResult, chatResult] = await Promise.all([
+      client.from("community_members").select("user_id,display_name,avatar").in("user_id", actorIds),
+      client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", actorIds)
     ]);
-    if (mainResult.error) console.warn("Could not load DM notification profiles:", mainResult.error);
-    if (chatResult.error) console.warn("Could not load chatroom notification profiles:", chatResult.error);
-    const mainById = new Map((mainResult.data || []).map(profile => [profile.user_id, profile]));
-    const chatById = new Map((chatResult.data || []).map(profile => [profile.user_id, profile]));
+    if (communityResult.error) console.warn("Could not load Public Tambayan profiles:", communityResult.error);
+    if (chatResult.error) console.warn("Could not load fallback chat profiles:", chatResult.error);
+    // Public Tambayan is authoritative for alerts. chat_profiles is only a
+    // legacy fallback for members who have not created a community profile.
+    const socialById = new Map();
+    for (const profile of chatResult.data || []) socialById.set(profile.user_id, profile);
+    for (const profile of communityResult.data || []) socialById.set(profile.user_id, profile);
     rows = rows.map(row => {
-      const isDm = ["dm_message", "dm_reaction"].includes(row.type);
-      const profile = (isDm ? mainById : chatById).get(row.actor_id);
+      const profile = socialById.get(row.actor_id);
       if (!profile) return row;
+      const avatarValue = String(profile.avatar || "💜");
+      const photoUrl = /^https:\/\//i.test(avatarValue) ? avatarValue : "";
       return Object.assign({}, row, {
         actor_display_name: profile.display_name || row.actor_name || "A tambay friend",
-        actor_avatar: profile.avatar || "💜",
-        actor_photo_url: isDm ? (profile.photo_url || "") : ""
+        actor_avatar: photoUrl ? "💜" : avatarValue,
+        actor_photo_url: photoUrl
       });
     });
   }
@@ -215,8 +217,10 @@
   async function markAllRead() {
     if (!client || !user || !unreadCount()) return;
     const stamp = new Date().toISOString();
+    const visibleIds = rows.map(row => row.id).filter(Boolean);
+    if (!visibleIds.length) return;
     const { error } = await client.from("notifications").update({ read_at: stamp })
-      .eq("recipient_id", user.id).is("read_at", null);
+      .eq("recipient_id", user.id).in("id", visibleIds).is("read_at", null);
     if (error) { console.warn("Could not mark notifications read:", error); return; }
     rows = rows.map(row => row.read_at ? row : Object.assign({}, row, { read_at: stamp }));
     render();
