@@ -4131,8 +4131,40 @@ $("onlineManageAccount").onclick = () => {
         return;
       }
 
+      // Reveal the signed-out account gate immediately instead of relying on
+      // a reload whose early startup styles can leave a purple-only screen.
+      currentUser = null;
+      window.__btPublicWelcomeEntered = true;
       try { sessionStorage.removeItem("tambayanWelcomeShown"); } catch (_) {}
-      window.location.reload();
+      const publicWelcome = $("welcomeUniverse");
+      const accountGate = $("authGate");
+      const startupSplash = $("btStartupSplash");
+      if (publicWelcome) {
+        publicWelcome.hidden = true;
+        publicWelcome.style.setProperty("display", "none", "important");
+        publicWelcome.classList.remove("is-entering");
+      }
+      if (startupSplash) startupSplash.remove();
+      document.documentElement.classList.remove("auth-checking", "auth-welcome-first", "welcome-open");
+      document.documentElement.classList.add("auth-locked");
+      if (accountGate) {
+        accountGate.hidden = false;
+        accountGate.removeAttribute("aria-hidden");
+        accountGate.style.setProperty("display", "grid", "important");
+        accountGate.style.setProperty("visibility", "visible", "important");
+        accountGate.style.setProperty("opacity", "1", "important");
+        accountGate.style.setProperty("z-index", "2147483000", "important");
+      }
+      const accountGateCard = accountGate?.querySelector(".auth-gate-card");
+      if (accountGateCard) {
+        accountGateCard.hidden = false;
+        accountGateCard.style.setProperty("display", "block", "important");
+        accountGateCard.style.setProperty("visibility", "visible", "important");
+        accountGateCard.style.setProperty("opacity", "1", "important");
+      }
+      const accountDialog = $("accountDialog");
+      if (accountDialog?.open) accountDialog.close();
+      window.scrollTo(0, 0);
     };
 
   } else {
