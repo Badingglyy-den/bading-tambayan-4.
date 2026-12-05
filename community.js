@@ -903,7 +903,7 @@
 
   async function loadFeed() {
     const { data: posts, error } = await client.from("community_posts")
-      .select("id,author_name,author_avatar,content,created_at")
+      .select("id,user_id,author_name,author_avatar,content,created_at")
       .order("created_at", { ascending: false }).limit(60);
     if (error) throw error;
     if (!posts.length) {
