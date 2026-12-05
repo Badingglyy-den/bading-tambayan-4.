@@ -874,6 +874,7 @@
       window.btRenderRoomInbox?.($("communityRoomInboxList"));
       $("communityRoomInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "private-inbox") {
+      window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
       $("communityPrivateInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "chatroom") {
       const roomAnchor = document.getElementById("onlineTambayan") || document.getElementById("onlineRoomList")?.closest("section");
