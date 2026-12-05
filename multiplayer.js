@@ -2084,14 +2084,18 @@ if (accountEmailDisplay) {
       if (profileError) throw profileError;
 
       const activeSocialProfile = communityProfile || savedProfile;
+      const activeAvatar = String(activeSocialProfile?.avatar || localAvatar);
+      const activePhoto = activeAvatar.startsWith("https://") ? activeAvatar : "";
       profile = activeSocialProfile
         ? {
             display_name: (activeSocialProfile.display_name || localName).trim().slice(0, 24) || "Tambay",
-            avatar: activeSocialProfile.avatar || localAvatar
+            avatar: activePhoto ? "💜" : activeAvatar.slice(0, 8) || "💜",
+            photo_url: activePhoto
           }
         : {
             display_name: localName.trim().slice(0, 24) || "Tambay",
-            avatar: localAvatar
+            avatar: localAvatar,
+            photo_url: ""
           };
       $("onlineName").value = profile.display_name;
       $("onlineAvatar").value = profile.avatar;
@@ -2236,7 +2240,7 @@ if (accountEmailDisplay) {
     if (roomChannel && currentRoom) {
       await roomChannel.track({
         user_id: currentUser.id, display_name: profile.display_name,
-        avatar: profile.avatar, online_at: new Date().toISOString()
+        avatar: profile.avatar, photo_url: profile.photo_url || "", online_at: new Date().toISOString()
       });
       renderMembers();
     }
