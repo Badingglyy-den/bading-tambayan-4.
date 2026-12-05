@@ -1731,10 +1731,14 @@ let loadingOlderMessages = false;
       display_name: row.display_name || result.get(row.user_id)?.display_name || "Tambay",
       avatar: row.avatar || result.get(row.user_id)?.avatar || "💜", photo_url: ""
     });
-    for (const row of communityResult.data || []) result.set(row.user_id, {
-      user_id: row.user_id, display_name: row.display_name || "Tambay",
-      avatar: row.avatar || "💜", photo_url: ""
-    });
+    for (const row of communityResult.data || []) {
+      const communityAvatar = String(row.avatar || "💜");
+      const isPhoto = /^https:\/\//i.test(communityAvatar);
+      result.set(row.user_id, {
+        user_id: row.user_id, display_name: row.display_name || "Tambay",
+        avatar: isPhoto ? "💜" : communityAvatar, photo_url: isPhoto ? communityAvatar : ""
+      });
+    }
     return result;
   }
   const seenMessageIds = new Set();
@@ -2210,7 +2214,7 @@ if (accountEmailDisplay) {
     if (roomChannel && currentRoom) {
       await roomChannel.track({
         user_id: currentUser.id, display_name: profile.display_name,
-        avatar: profile.avatar, online_at: new Date().toISOString()
+        avatar: profile.avatar, photo_url: profile.photo_url || "", online_at: new Date().toISOString()
       });
       renderMembers();
     }
@@ -2219,9 +2223,12 @@ if (accountEmailDisplay) {
 
   window.btUpdateSocialIdentity = async function (details) {
     if (!currentUser || !details || details.user_id !== currentUser.id) return;
+    const socialAvatar = String(details.avatar || "💜");
+    const socialPhoto = /^https:\/\//i.test(socialAvatar) ? socialAvatar : "";
     profile = {
       display_name: String(details.display_name || "Tambay").trim().slice(0, 24) || "Tambay",
-      avatar: String(details.avatar || "💜").slice(0, 8) || "💜"
+      avatar: socialPhoto ? "💜" : socialAvatar.slice(0, 8) || "💜",
+      photo_url: socialPhoto
     };
     $("onlineName").value = profile.display_name;
     $("onlineAvatar").value = profile.avatar;
@@ -3644,7 +3651,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     );
     $("onlineMembers").innerHTML = people.length ? people.map(person => `
       <div class="online-member">
-        ${safeText(person.avatar || "💜")}
+        ${person.photo_url ? '<img src="'+safeText(person.photo_url)+'" alt="" style="width:30px;height:30px;object-fit:cover;border-radius:50%;vertical-align:middle">' : safeText(person.avatar || "💜")}
         ${safeText(person.display_name || "Tambay")}
         ${person.user_id === currentUser.id ? "<small>(you)</small>" : ""}
       </div>
