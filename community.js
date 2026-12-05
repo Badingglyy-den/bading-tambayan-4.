@@ -469,7 +469,16 @@
     #publicCommunity .community-join-box{margin-top:18px}
     #publicCommunity .community-join-box:not([hidden]){display:block!important}
     #publicCommunity .community-chatroom-shell{padding:18px;margin:0 0 18px}
+    #publicCommunity .community-chatroom-backbar{display:flex;align-items:center;gap:12px;margin:0 0 12px;min-height:40px}
+    #publicCommunity .community-chatroom-backbar button{flex:0 0 auto;margin:0;padding:8px 13px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff12;color:#fff;font-weight:800}
+    #publicCommunity .community-chatroom-backbar strong{min-width:0;color:var(--text,#fff);font-size:14px}
     #publicCommunity #communityChatroomMount{min-width:0;width:100%}
+    #publicCommunity[data-community-active-view="chatroom"] .community-main-nav,
+    #publicCommunity[data-community-active-view="chatroom"]>.community-shell-head{display:none!important}
+    #publicCommunity[data-community-active-view="chatroom"] #communityChatroomPanel{margin:0!important}
+    #publicCommunity[data-community-active-view="chatroom"] .community-chatroom-shell{padding:10px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+    #publicCommunity[data-community-active-view="chatroom"] .community-chatroom-backbar{margin:0 0 7px;padding:0 2px}
+    #publicCommunity[data-community-active-view="chatroom"] #communityChatroomMount{flex:1 1 auto;min-height:0}
     #publicCommunity #onlineTambayan.bt-community-chatroom-embedded{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
     #publicCommunity #onlineTambayan.bt-community-chatroom-embedded>.section-heading{display:none!important}
     #publicCommunity #onlineTambayan.bt-community-chatroom-embedded>.online-panel{width:100%!important;max-width:none!important;margin:0!important}
@@ -743,8 +752,9 @@
     </header>
     <section id="communityChatroomPanel" class="community-view-panel" data-community-panel="chatroom" hidden>
       <div class="community-panel community-chatroom-shell">
-        <div class="community-top">
-          <div><p class="eyebrow">LIVE COMMUNITY CHAT</p><h3>Chatroom</h3><p class="community-muted">Create a room, join with a code, manage your rooms, and use chat tools here. Your Public Tambayan profile is your shared social identity.</p></div>
+        <div class="community-chatroom-backbar">
+          <button type="button" id="communityChatroomBack" aria-label="Back to Public Tambayan">← Back</button>
+          <strong>Public Tambayan · Chatroom</strong>
         </div>
         <div id="communityChatroomMount"></div>
       </div>
@@ -1121,8 +1131,10 @@
     if (nav) nav.setAttribute("aria-label", "Private Inbox, " + (Number(event.detail?.count)||0) + " unread messages");
   });
 
+  let previousCommunityView = "feed";
   function setCommunityView(view) {
     const target = ["feed","members","chatroom","profile","room-inbox","private-inbox"].includes(view) ? view : null;
+    if (view !== "chatroom" && target) previousCommunityView = view;
     $("publicCommunity").dataset.communityActiveView = view;
     document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
       panel.hidden = panel.dataset.communityPanel !== target;
@@ -1167,6 +1179,9 @@
   $("publicCommunity").querySelector(".community-main-nav").addEventListener("click", event => {
     const button = event.target.closest("[data-community-view]");
     if (button) setCommunityView(button.dataset.communityView);
+  });
+  $("communityChatroomBack").addEventListener("click", () => {
+    setCommunityView(previousCommunityView || "feed");
   });
   $("communityFeed").addEventListener("click", async event => {
     const button = event.target.closest("[data-open-community-member]");
