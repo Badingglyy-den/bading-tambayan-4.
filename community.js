@@ -874,6 +874,86 @@
     chatroomMount.appendChild(onlineSection);
   }
 
+  // Room Inbox is a true app-level screen, separate from the Public Tambayan
+  // profile/feed layout. Keep it just below the live room layer so opening a
+  // room or chathead naturally takes priority; leaving that room reveals Inbox.
+  const roomInboxScreenStyle = document.createElement("style");
+  roomInboxScreenStyle.id = "bt-room-inbox-screen-style";
+  roomInboxScreenStyle.textContent = `
+    #btRoomInboxScreen[hidden]{display:none!important}
+    #btRoomInboxScreen{
+      position:fixed!important;inset:0!important;z-index:99989!important;
+      display:flex;flex-direction:column;min-width:0;width:100vw;height:100vh;height:100dvh;
+      box-sizing:border-box;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      background:linear-gradient(155deg,#211735 0%,#171126 72%,#211832 100%);color:#f8f3ff;
+      overscroll-behavior:contain;
+    }
+    #btRoomInboxScreen[hidden]{display:none!important}
+    #btRoomInboxScreen .bt-room-inbox-screen-head{
+      display:flex;align-items:center;gap:12px;flex:0 0 auto;min-height:68px;
+      padding:10px clamp(14px,3vw,30px);border-bottom:1px solid rgba(210,181,255,.18);
+      background:rgba(31,24,47,.96);box-shadow:0 8px 24px #08051135;
+    }
+    #btRoomInboxScreen .bt-room-inbox-screen-back,
+    #btRoomInboxScreen .bt-room-inbox-screen-refresh{
+      display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+      min-height:42px;padding:9px 13px;border:1px solid #ffffff24;border-radius:13px;
+      background:#ffffff0c;color:#f8f3ff;font:inherit;font-size:12px;font-weight:800;
+      cursor:pointer;touch-action:manipulation;
+    }
+    #btRoomInboxScreen .bt-room-inbox-screen-title{display:grid;gap:3px;min-width:0;flex:1}
+    #btRoomInboxScreen .bt-room-inbox-screen-title strong{font-size:16px;line-height:1.2}
+    #btRoomInboxScreen .bt-room-inbox-screen-title small{font-size:10px;color:#c7b8dc}
+    #btRoomInboxScreen .bt-room-inbox-screen-body{
+      flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;padding:clamp(14px,2.5vw,26px);
+    }
+    #btRoomInboxScreen .bt-room-inbox-screen-content{width:min(920px,100%);margin:0 auto}
+    #btRoomInboxScreen .community-room-inbox-item{min-height:78px;margin-bottom:12px}
+    body.bt-room-inbox-screen-open{overflow:hidden!important}
+    @media(max-width:480px){
+      #btRoomInboxScreen .bt-room-inbox-screen-head{gap:8px;padding-left:10px;padding-right:10px}
+      #btRoomInboxScreen .bt-room-inbox-screen-back{padding:9px 10px}
+      #btRoomInboxScreen .bt-room-inbox-screen-title strong{font-size:14px}
+      #btRoomInboxScreen .bt-room-inbox-screen-body{padding:14px 12px}
+    }
+  `;
+  document.head.appendChild(roomInboxScreenStyle);
+  const roomInboxScreen = document.createElement("section");
+  roomInboxScreen.id = "btRoomInboxScreen";
+  roomInboxScreen.hidden = true;
+  roomInboxScreen.setAttribute("aria-label", "Room Inbox");
+  roomInboxScreen.innerHTML = `
+    <header class="bt-room-inbox-screen-head">
+      <button type="button" class="bt-room-inbox-screen-back" id="btRoomInboxBack">← Back</button>
+      <div class="bt-room-inbox-screen-title"><strong>Room Inbox</strong><small>Your chatrooms, messages and unread updates</small></div>
+      <button type="button" class="bt-room-inbox-screen-refresh" id="btRoomInboxScreenRefresh" aria-label="Refresh Room Inbox" title="Refresh">↻</button>
+    </header>
+    <div class="bt-room-inbox-screen-body"><div class="bt-room-inbox-screen-content" id="btRoomInboxScreenList"><p class="community-empty">Loading your chatrooms…</p></div></div>
+  `;
+  document.body.appendChild(roomInboxScreen);
+  let roomInboxReturnView = "feed";
+  function closeRoomInboxScreen(restoreView = true) {
+    roomInboxScreen.hidden = true;
+    document.body.classList.remove("bt-room-inbox-screen-open");
+    document.body.style.removeProperty("overflow");
+    if (restoreView) setCommunityView(roomInboxReturnView);
+  }
+  function openRoomInboxScreen() {
+    const active = $("publicCommunity").dataset.communityActiveView || "feed";
+    if (active !== "room-inbox") roomInboxReturnView = ["feed","members","chatroom","profile"].includes(active) ? active : "feed";
+    $("publicCommunity").dataset.communityActiveView = "room-inbox";
+    document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => { panel.hidden = true; });
+    document.querySelectorAll("#publicCommunity [data-community-view]").forEach(button => {
+      button.setAttribute("aria-current", String(button.dataset.communityView === "room-inbox" ? "page" : "false"));
+    });
+    roomInboxScreen.hidden = false;
+    document.body.classList.add("bt-room-inbox-screen-open");
+    window.btRenderRoomInbox?.($("btRoomInboxScreenList"));
+  }
+  $("btRoomInboxBack").addEventListener("click", () => closeRoomInboxScreen(true));
+  $("btRoomInboxScreenRefresh").addEventListener("click", () => window.btRenderRoomInbox?.($("btRoomInboxScreenList")));
+
   const $ = id => document.getElementById(id);
 
   let currentUser = null;
@@ -1119,7 +1199,9 @@
   });
 
   function setCommunityView(view) {
-    const target = ["feed","members","chatroom","profile","room-inbox","private-inbox"].includes(view) ? view : null;
+    if (view === "room-inbox") { openRoomInboxScreen(); return; }
+    if (!roomInboxScreen.hidden) closeRoomInboxScreen(false);
+    const target = ["feed","members","chatroom","profile","private-inbox"].includes(view) ? view : null;
     $("publicCommunity").dataset.communityActiveView = view;
     document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
       panel.hidden = panel.dataset.communityPanel !== target;
@@ -1139,9 +1221,6 @@
       $("communityJoinArea").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "members") {
       $("communityDirectory").scrollIntoView({behavior:"smooth",block:"nearest"});
-    } else if (view === "room-inbox") {
-      window.btRenderRoomInbox?.($("communityRoomInboxList"));
-      $("communityRoomInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "private-inbox") {
       window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
       $("communityPrivateInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
@@ -1184,9 +1263,7 @@
   $("communityPrivateInboxRefresh").addEventListener("click", () => {
     window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
   });
-  $("communityRoomInboxRefresh").addEventListener("click", () => {
-    window.btRenderRoomInbox?.($("communityRoomInboxList"));
-  });
+  $("communityRoomInboxRefresh").addEventListener("click", () => window.btRenderRoomInbox?.($("btRoomInboxScreenList")));
 
   $("communityProfileMessage").addEventListener("click", () => {
     const userId = $("communityProfileMessage").dataset.memberId;
