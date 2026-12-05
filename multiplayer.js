@@ -1450,16 +1450,15 @@
   if (onlinePanel && originalGrid && profileCard && createRoomCard && accountCard && roomsCard && activeRoom) {
     const nav = document.createElement("div");
     nav.className = "online-section-nav";
-    nav.setAttribute("aria-label", "Tambayan account and chat sections");
+    nav.setAttribute("aria-label", "Online Tambayan navigation");
     nav.innerHTML = `
       <button type="button" data-online-view="account">💜 Tambayan Account</button>
-      <button type="button" data-online-view="profile">🪩 Your Online Profile</button>
       <button type="button" data-online-view="create">✨ Create a Room</button>
       <button type="button" data-online-view="chat" class="active" aria-pressed="true">💬 Chat Room</button>
     `;
 
     const views = {};
-    for (const [key, label] of [["account","Tambayan Account"],["profile","Your Online Profile"],["create","Create a Room"],["chat","Chat Room"]]) {
+    for (const [key, label] of [["account","Tambayan Account"],["create","Create a Room"],["chat","Chat Room"]]) {
       const view = document.createElement("div");
       view.className = "online-section-view";
       view.dataset.onlinePanel = key;
@@ -1470,7 +1469,14 @@
     profileCard.classList.add("online-box");
     createRoomCard.classList.add("online-box");
     views.account.appendChild(accountCard);
-    views.profile.appendChild(profileCard);
+    // Keep legacy profile fields in the DOM for compatibility with old sessions,
+    // but never expose a second profile editor inside Online Tambayan.
+    const legacyProfileFields = document.createElement("div");
+    legacyProfileFields.hidden = true;
+    legacyProfileFields.setAttribute("aria-hidden", "true");
+    legacyProfileFields.id = "onlineLegacyProfileFields";
+    legacyProfileFields.appendChild(profileCard);
+    onlinePanel.appendChild(legacyProfileFields);
     views.create.appendChild(createRoomCard);
     if (statusLine) views.chat.appendChild(statusLine);
     if (notificationArea) views.chat.appendChild(notificationArea);
@@ -2316,7 +2322,6 @@ if (accountEmailDisplay) {
           };
       $("onlineName").value = profile.display_name;
       $("onlineAvatar").value = profile.avatar;
-      if (!activeSocialProfile) await saveProfile(false);
 
       const notificationParams = new URLSearchParams(window.location.search);
       const notificationDmId = notificationParams.get("openDm");
@@ -2764,7 +2769,6 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
     if (!client) return status("Still connecting. Please wait.", true);
     const name = $("onlineRoomName").value.trim() || "Tambayan Room";
     try {
-      await saveProfile(false);
       const { data, error } = await client.rpc("create_room", { p_name: name });
       if (error) throw error;
       const result = Array.isArray(data) ? data[0] : data;
@@ -2783,7 +2787,6 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
     const code = $("onlineJoinCode").value.trim().toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(code)) return status("Enter the six-character room code.", true);
     try {
-      await saveProfile(false);
       const { data, error } = await client.rpc("join_room", { p_code: code });
       if (error) throw error;
       const roomId = typeof data === "string" ? data :
