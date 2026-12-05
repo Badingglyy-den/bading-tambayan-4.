@@ -1693,6 +1693,45 @@
     }
     #onlineTambayan.bt-room-open .online-reactions button { min-width:38px!important; }
     #onlineTambayan.bt-room-open .online-typing { flex:0 0 auto!important; }
+    #onlineTambayan.bt-room-open .online-compose {
+      position:relative!important; display:flex!important; align-items:center!important;
+      gap:7px!important; padding:8px!important; border:1px solid rgba(194,158,255,.2)!important;
+      border-radius:17px!important; background:rgba(255,255,255,.045)!important;
+    }
+    #onlineTambayan.bt-room-open .online-compose input#onlineMessageInput {
+      flex:1 1 auto!important; min-width:0!important; min-height:44px!important;
+      padding:10px 12px!important; border:0!important; background:transparent!important;
+      box-shadow:none!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-tools-toggle,
+    #onlineTambayan.bt-room-open .online-room-emoji-toggle {
+      flex:0 0 40px!important; width:40px!important; min-width:40px!important;
+      height:40px!important; min-height:40px!important; margin:0!important; padding:0!important;
+      border:1px solid rgba(194,158,255,.22)!important; border-radius:12px!important;
+      background:rgba(169,139,255,.13)!important; color:#f3eaff!important; font-size:20px!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-tools-menu {
+      position:absolute!important; z-index:25!important; left:7px!important;
+      bottom:calc(100% + 9px)!important; display:flex!important; gap:8px!important;
+      padding:9px!important; border:1px solid rgba(194,158,255,.28)!important;
+      border-radius:14px!important; background:#211735!important; box-shadow:0 12px 32px #0008!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-tools-menu[hidden] { display:none!important; }
+    #onlineTambayan.bt-room-open .online-room-tools-menu label {
+      display:grid!important; place-items:center!important; width:42px!important; height:42px!important;
+      margin:0!important; padding:0!important; border-radius:11px!important;
+    }
+    #onlineTambayan.bt-room-open .online-reactions[hidden] { display:none!important; }
+    #onlineTambayan.bt-room-open .online-reactions:not([hidden]) {
+      flex:0 0 auto!important; max-height:100px!important; overflow:auto!important;
+      display:flex!important; flex-wrap:wrap!important; padding:8px!important;
+      border:1px solid rgba(194,158,255,.16)!important; border-radius:13px!important;
+      background:rgba(9,6,19,.4)!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-actions #onlineChatThemeToggle {
+      display:flex!important; width:100%!important; justify-content:flex-start!important;
+      margin:5px 0!important; text-align:left!important;
+    }
     @media(min-width:760px) {
       #onlineTambayan.bt-room-open { padding:12px 24px!important; }
       #onlineTambayan.bt-room-open .online-panel { max-width:1100px!important; margin:0 auto!important; }
@@ -1722,7 +1761,8 @@
   themeButton.setAttribute("aria-expanded", "false");
   const roomActions = section.querySelector(".online-room-actions");
   if (roomActions) {
-    roomActions.appendChild(themeButton);
+    const roomOptionsPanel = roomActions.querySelector(".bt-room-options-panel");
+    (roomOptionsPanel || roomActions).appendChild(themeButton);
   } else {
     section.querySelector(".online-room-top")?.appendChild(themeButton);
   }
@@ -1739,6 +1779,62 @@
   } else {
     themeRoom?.prepend(themePanel);
   }
+
+  // Keep the room conversation focused like a private DM: attachments and
+  // emoji reactions are available on demand instead of taking permanent space.
+  const roomMessageForm = section.querySelector("#onlineMessageForm");
+  if (roomMessageForm && !roomMessageForm.querySelector("#onlineRoomToolsToggle")) {
+    const photoLabel = roomMessageForm.querySelector('label[for="onlinePhotoInput"]');
+    const cameraLabel = roomMessageForm.querySelector('label[for="onlineCameraInput"]');
+    const messageInput = roomMessageForm.querySelector("#onlineMessageInput");
+    const toolsToggle = document.createElement("button");
+    toolsToggle.type = "button";
+    toolsToggle.id = "onlineRoomToolsToggle";
+    toolsToggle.className = "online-room-tools-toggle";
+    toolsToggle.textContent = "＋";
+    toolsToggle.title = "Photo and camera";
+    toolsToggle.setAttribute("aria-label", "Open photo and camera tools");
+    toolsToggle.setAttribute("aria-expanded", "false");
+    const toolsMenu = document.createElement("div");
+    toolsMenu.className = "online-room-tools-menu";
+    toolsMenu.hidden = true;
+    toolsMenu.id = "onlineRoomToolsMenu";
+    if (photoLabel) toolsMenu.appendChild(photoLabel);
+    if (cameraLabel) toolsMenu.appendChild(cameraLabel);
+    roomMessageForm.insertBefore(toolsToggle, roomMessageForm.firstChild);
+    if (messageInput) roomMessageForm.insertBefore(toolsMenu, messageInput);
+    else roomMessageForm.appendChild(toolsMenu);
+    toolsToggle.addEventListener("click", () => {
+      toolsMenu.hidden = !toolsMenu.hidden;
+      toolsToggle.setAttribute("aria-expanded", toolsMenu.hidden ? "false" : "true");
+    });
+  }
+
+  const roomEmojiRow = section.querySelector(".online-reactions");
+  const roomVoiceButton = section.querySelector("#onlineVoiceRecordButton");
+  if (roomEmojiRow && roomMessageForm && !roomMessageForm.querySelector("#onlineRoomEmojiToggle")) {
+    const emojiToggle = document.createElement("button");
+    emojiToggle.type = "button";
+    emojiToggle.id = "onlineRoomEmojiToggle";
+    emojiToggle.className = "online-room-emoji-toggle";
+    emojiToggle.textContent = "😊";
+    emojiToggle.title = "Show emojis";
+    emojiToggle.setAttribute("aria-label", "Show emoji reactions");
+    emojiToggle.setAttribute("aria-expanded", "false");
+    roomEmojiRow.hidden = true;
+    roomMessageForm.insertBefore(emojiToggle, roomVoiceButton || roomMessageForm.querySelector('button[type="submit"]'));
+    emojiToggle.addEventListener("click", () => {
+      roomEmojiRow.hidden = !roomEmojiRow.hidden;
+      emojiToggle.setAttribute("aria-expanded", roomEmojiRow.hidden ? "false" : "true");
+    });
+    roomEmojiRow.addEventListener("click", event => {
+      if (event.target.closest("button[data-reaction]")) {
+        roomEmojiRow.hidden = true;
+        emojiToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
   const themeOptions = themePanel.querySelector(".online-chat-theme-options");
   chatThemeChoices.forEach(([id, name, bg, fg, bubble, muted]) => {
     const choice = document.createElement("button");
