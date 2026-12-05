@@ -1960,32 +1960,25 @@ let loadingOlderMessages = false;
   async function getSocialProfiles(userIds) {
     const ids = [...new Set((userIds || []).filter(Boolean))];
     if (!ids.length) return new Map();
-    const [mainResult, chatResult, communityResult] = await Promise.all([
+    const [mainResult, chatResult] = await Promise.all([
       client.from("profiles").select("user_id,display_name,avatar,photo_url").in("user_id", ids),
-      client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", ids),
-      client.from("community_members").select("user_id,display_name,avatar").in("user_id", ids)
+      client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", ids)
     ]);
     if (mainResult.error) throw mainResult.error;
     if (chatResult.error) throw chatResult.error;
-    if (communityResult.error) throw communityResult.error;
     const result = new Map();
+    // Main profile is only a fallback for accounts without an Online Tambayan profile.
     for (const row of mainResult.data || []) result.set(row.user_id, {
       user_id: row.user_id, display_name: row.display_name || "Tambay",
       avatar: row.avatar || "💜", photo_url: row.photo_url || ""
     });
+    // Chatroom identity always wins here; Community profile data is intentionally
+    // not queried or used by the Online Tambayan identity resolver.
     for (const row of chatResult.data || []) result.set(row.user_id, {
       ...(result.get(row.user_id) || {}), user_id: row.user_id,
       display_name: row.display_name || result.get(row.user_id)?.display_name || "Tambay",
       avatar: row.avatar || result.get(row.user_id)?.avatar || "💜", photo_url: ""
     });
-    for (const row of communityResult.data || []) {
-      const communityAvatar = String(row.avatar || "💜");
-      const isPhoto = /^https:\/\//i.test(communityAvatar);
-      result.set(row.user_id, {
-        user_id: row.user_id, display_name: row.display_name || "Tambay",
-        avatar: isPhoto ? "💜" : communityAvatar, photo_url: isPhoto ? communityAvatar : ""
-      });
-    }
     return result;
   }
   const seenMessageIds = new Set();
@@ -2201,8 +2194,11 @@ function handleProgressSaved(event) {
 
   async function initialize() {
     try {
-      await loadSupabase();
-      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      // Create/reuse the shared client synchronously when the Supabase SDK is
+      // already loaded by index.html. This lets community.js reuse the same
+      // auth client instead of racing a second GoTrue client into existence.
+      if (!window.supabase?.createClient) await loadSupabase();
+      client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       window.tambayanSupabaseClient = client;
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
 
