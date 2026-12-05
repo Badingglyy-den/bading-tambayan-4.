@@ -882,7 +882,7 @@
   roomInboxScreenStyle.textContent = `
     #btRoomInboxScreen[hidden]{display:none!important}
     #btRoomInboxScreen{
-      position:fixed!important;inset:0!important;z-index:99989!important;
+      position:fixed!important;inset:0!important;z-index:10010!important;
       display:flex;flex-direction:column;min-width:0;width:100vw;height:100vh;height:100dvh;
       box-sizing:border-box;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
       background:linear-gradient(155deg,#211735 0%,#171126 72%,#211832 100%);color:#f8f3ff;
