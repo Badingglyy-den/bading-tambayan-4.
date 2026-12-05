@@ -754,7 +754,8 @@
     $("communityComposer").hidden = !joined;
     $("communityName").value = membership?.display_name || "";
     $("communityAvatar").value = membership?.avatar || "💜";
-    const currentAvatar = membership?.avatar || "💜";\n    $("communityAvatarPhotoPreview").innerHTML = /^https:\\/\\//i.test(currentAvatar) ? communityAvatarMarkup(currentAvatar,"community-avatar-photo") : "";
+    const currentAvatar = membership?.avatar || "💜";
+    $("communityAvatarPhotoPreview").innerHTML = currentAvatar.startsWith("https://") ? communityAvatarMarkup(currentAvatar,"community-avatar-photo") : "";
     $("communityAvatarPhotoStatus").textContent = currentAvatar.startsWith("https://") ? "Current profile photo" : "Or choose an emoji above";
     $("communityJoinButton").textContent = editingProfile ? "Save Profile" : "Join the Community";
     $("communityCancelEdit").hidden = !editingProfile;
