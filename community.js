@@ -909,7 +909,21 @@
       -webkit-overflow-scrolling:touch;padding:clamp(14px,2.5vw,26px);
     }
     #btRoomInboxScreen .bt-room-inbox-screen-content{width:min(920px,100%);margin:0 auto}
-    #btRoomInboxScreen .community-room-inbox-item{min-height:78px;margin-bottom:12px}
+    #btRoomInboxScreen .community-room-inbox-item{
+      display:flex;align-items:center;gap:13px;width:100%;min-height:78px;padding:15px;margin:0 0 12px;
+      text-align:left;background:#ffffff08;color:inherit;border:1px solid rgba(211,188,246,.17);border-radius:16px;
+      cursor:pointer;touch-action:manipulation;
+    }
+    #btRoomInboxScreen .community-room-inbox-item:hover{background:#c6a5ff12;border-color:#c6a5ff66}
+    #btRoomInboxScreen .community-room-inbox-icon{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:#b68aff20;font-size:21px}
+    #btRoomInboxScreen .community-room-inbox-copy{display:block;min-width:0;flex:1}
+    #btRoomInboxScreen .community-room-inbox-copy strong,#btRoomInboxScreen .community-room-inbox-copy small{display:block;overflow-wrap:anywhere}
+    #btRoomInboxScreen .community-room-inbox-copy strong{font-size:14px;color:#fff}
+    #btRoomInboxScreen .community-room-inbox-copy small{margin-top:5px;color:#c4b6d5;font-size:11px;font-weight:500;line-height:1.45}
+    #btRoomInboxScreen .community-room-inbox-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+    #btRoomInboxScreen .community-room-inbox-meta b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#ed5c8b;color:white;font-size:11px}
+    #btRoomInboxScreen .community-room-inbox-meta small{color:#b9aecb;font-size:10px}
+    #btRoomInboxScreen .community-empty{padding:22px;border:1px dashed #ffffff25;border-radius:16px;color:#c9bbd9;text-align:center;line-height:1.6}
     body.bt-room-inbox-screen-open{overflow:hidden!important}
     @media(max-width:480px){
       #btRoomInboxScreen .bt-room-inbox-screen-head{gap:8px;padding-left:10px;padding-right:10px}
