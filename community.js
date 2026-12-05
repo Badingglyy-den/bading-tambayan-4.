@@ -604,6 +604,15 @@
     });
   }
 
+  window.btReceiveSocialIdentity = function (details) {
+    if (!currentUser || !membership || !details || details.user_id !== currentUser.id) return;
+    membership = Object.assign({}, membership, {
+      display_name: String(details.display_name || membership.display_name).slice(0, 24),
+      avatar: String(details.avatar || membership.avatar || "💜").slice(0, 8)
+    });
+    setMemberUI();
+  };
+
   function setMemberUI() {
     const joined = !!membership;
 
