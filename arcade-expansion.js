@@ -298,8 +298,8 @@ const ca25 = {
   mineLevel:0, mine:null, mineFlags:false, mineOver:false,
   nonoLevel:0, nonoPattern:0,
   ladderLevel:0, ladderPath:[], ladderPuzzle:0,
-  hanoiDisks:3, hanoiMoves:0, hanoiRods:[], hanoiSelected:-1,
-  logicPuzzle:0, chessPuzzle:0
+  hanoiDisks:3, hanoiMoves:0, hanoiRods:[], hanoiSelected:-1,hanoiWon:false,
+  logicPuzzle:0,logicSolved:false,chessPuzzle:0,chessSolved:false
 };
 const ca25ById=id=>document.getElementById(id);
 const ca25Reward=(label,amount=12)=>reward(label,amount);
@@ -424,7 +424,7 @@ ca25ById("ca25LadderUndo").onclick=()=>{if(ca25.ladderPath.length>1){ca25.ladder
 ca25ById("ca25LadderNext").onclick=()=>{ca25.ladderPuzzle++;ca25LadderRender();};
 
 function ca25HanoiReset(){
- ca25.hanoiMoves=0;ca25.hanoiSelected=-1;ca25.hanoiRods=[[...Array.from({length:ca25.hanoiDisks},(_,i)=>ca25.hanoiDisks-i)],[],[]];
+ ca25.hanoiMoves=0;ca25.hanoiSelected=-1;ca25.hanoiWon=false;ca25.hanoiRods=[[...Array.from({length:ca25.hanoiDisks},(_,i)=>ca25.hanoiDisks-i)],[],[]];
  ca25ById("ca25HanoiMeta").textContent=ca25.hanoiDisks+" DISKS · MINIMUM "+(2**ca25.hanoiDisks-1)+" MOVES";
  ca25ById("ca25HanoiResult").textContent="Select the source rod, then the destination rod.";ca25HanoiDraw();
 }
@@ -432,12 +432,12 @@ function ca25HanoiDraw(){
  ca25ById("ca25HanoiRods").innerHTML=ca25.hanoiRods.map((rod,i)=>'<button class="ca25-hanoi-rod '+(ca25.hanoiSelected===i?"selected":"")+'" data-rod="'+i+'"><span class="ca25-hanoi-stack">'+rod.map(d=>'<i style="--disk:'+d+'">'+d+'</i>').join("")+'</span><b>'+(["A","B","C"][i])+'</b></button>').join("");
 }
 ca25ById("ca25HanoiRods").onclick=e=>{
- const b=e.target.closest("[data-rod]");if(!b)return;const to=Number(b.dataset.rod);
+ const b=e.target.closest("[data-rod]");if(!b||ca25.hanoiWon)return;const to=Number(b.dataset.rod);
  if(ca25.hanoiSelected<0){if(!ca25.hanoiRods[to].length)return;ca25.hanoiSelected=to;ca25HanoiDraw();return;}
  const from=ca25.hanoiSelected;ca25.hanoiSelected=-1;
  if(from!==to){const disk=ca25.hanoiRods[from][ca25.hanoiRods[from].length-1],top=ca25.hanoiRods[to][ca25.hanoiRods[to].length-1];if(top&&top<disk){ca25ById("ca25HanoiResult").textContent="Illegal move! A larger disk cannot sit on a smaller one.";ca25HanoiDraw();return;}ca25.hanoiRods[to].push(ca25.hanoiRods[from].pop());ca25.hanoiMoves++;}
  ca25HanoiDraw();
- if(ca25.hanoiRods[2].length===ca25.hanoiDisks){ca25Reward("Tower of Hanoi completed!",20);ca25ById("ca25HanoiResult").textContent="Tower complete in "+ca25.hanoiMoves+" moves. Minimum: "+(2**ca25.hanoiDisks-1)+".";}
+ if(ca25.hanoiRods[2].length===ca25.hanoiDisks){ca25.hanoiWon=true;ca25Reward("Tower of Hanoi completed!",20);ca25ById("ca25HanoiResult").textContent="Tower complete in "+ca25.hanoiMoves+" moves. Minimum: "+(2**ca25.hanoiDisks-1)+".";}
  else ca25ById("ca25HanoiResult").textContent="Moves: "+ca25.hanoiMoves+" · Select another source rod.";
 };
 ca25ById("ca25HanoiReset").onclick=ca25HanoiReset;
@@ -448,9 +448,10 @@ const ca25LogicCases=[
  {people:["Eli","Mia","Noah"],places:["Garden","Library","Studio"],clues:["Mia is in the Garden.","Eli is not in the Garden.","Noah is not in the Studio."],answer:["Studio","Garden","Library"]},
  {people:["Iris","Leo","Nia"],places:["North","East","West"],clues:["Leo is assigned to the West room.","Iris is not in the North room.","Nia is not in the West room."],answer:["East","West","North"]},
  {people:["Kai","Luz","Milo"],places:["Café","Gallery","Theatre"],clues:["Luz is in the Gallery.","Kai is not in the Theatre.","Milo is not in the Gallery."],answer:["Café","Gallery","Theatre"]},
- {people:["Amy","Ben","Cole","Dana"],places:["Bakery","Bank","Cinema","Park"],clues:["Ben is at the Park.","Cole is not at the Museum or Park.","Amy is not at the Bank.","Dana is not at the Cinema."],answer:["Bank","Park","Bakery","Cinema"]}
+ {people:["Amy","Ben","Cole","Dana"],places:["Bakery","Bank","Cinema","Park"],clues:["Ben is at the Park.","Cole is not at the Bank or Park.","Amy is not at the Bank.","Dana is not at the Bank or Bakery."],answer:["Bank","Park","Bakery","Cinema"]}
 ];
 function ca25LogicRender(){
+ ca25.logicSolved=false;
  const p=ca25LogicCases[ca25.logicPuzzle%ca25LogicCases.length];
  ca25ById("ca25LogicMeta").textContent="CASE "+(ca25.logicPuzzle+1)+" · "+p.people.length+" PEOPLE";
  ca25ById("ca25LogicClues").innerHTML=p.clues.map((x,i)=>'<span>'+(i+1)+'. '+x+'</span>').join("");
@@ -458,10 +459,11 @@ function ca25LogicRender(){
  ca25ById("ca25LogicResult").textContent="Use each place exactly once.";
 }
 ca25ById("ca25LogicCheck").onclick=()=>{
+ if(ca25.logicSolved)return;
  const p=ca25LogicCases[ca25.logicPuzzle%ca25LogicCases.length],vals=[...document.querySelectorAll("[data-logic]")].map(x=>x.value);
  if(vals.some(x=>!x)){ca25ById("ca25LogicResult").textContent="Assign a place to everyone first.";return;}
  if(new Set(vals).size!==vals.length){ca25ById("ca25LogicResult").textContent="Each place can only be used once.";return;}
- if(vals.every((x,i)=>x===p.answer[i])){ca25Reward("Logic Grid case solved!",20);ca25ById("ca25LogicResult").textContent="Case solved! Every clue checks out. 🗂️";}
+ if(vals.every((x,i)=>x===p.answer[i])){ca25.logicSolved=true;ca25Reward("Logic Grid case solved!",20);ca25ById("ca25LogicResult").textContent="Case solved! Every clue checks out. 🗂️";}
  else ca25ById("ca25LogicResult").textContent="Not quite. Re-read every clue and check the exclusions.";
 };
 ca25ById("ca25LogicNext").onclick=()=>{ca25.logicPuzzle++;ca25LogicRender();};
@@ -473,6 +475,7 @@ const ca25ChessCases=[
  {title:"TACTIC 4 · WIN THE QUEEN",pieces:[["♔",7,4],["♗",4,2],["♚",0,7],["♛",1,5]],options:["Bd5","Be6","Bb3"],answer:"Bd5",explain:"Bd5 attacks the queen on f7 along the diagonal. Win material before launching an attack."}
 ];
 function ca25ChessRender(){
+ ca25.chessSolved=false;
  const p=ca25ChessCases[ca25.chessPuzzle%ca25ChessCases.length];
  ca25ById("ca25ChessMeta").textContent=p.title;
  const cells=Array.from({length:64},(_,i)=>{const r=Math.floor(i/8),c=i%8,piece=p.pieces.find(x=>x[1]===r&&x[2]===c);return '<span class="ca25-chess-square '+((r+c)%2?"dark":"light")+'">'+(piece?piece[0]:"")+'</span>';});
@@ -481,9 +484,9 @@ function ca25ChessRender(){
  ca25ById("ca25ChessResult").textContent="White to move. Choose the forcing continuation.";
 }
 ca25ById("ca25ChessOptions").onclick=e=>{
- const b=e.target.closest("[data-chess]");if(!b)return;
+ const b=e.target.closest("[data-chess]");if(!b||ca25.chessSolved)return;
  const p=ca25ChessCases[ca25.chessPuzzle%ca25ChessCases.length];
- if(b.dataset.chess===p.answer){ca25Reward("Chess tactic solved!",22);ca25ById("ca25ChessResult").textContent="Correct! "+p.explain;}
+ if(b.dataset.chess===p.answer){ca25.chessSolved=true;ca25Reward("Chess tactic solved!",22);ca25ById("ca25ChessResult").textContent="Correct! "+p.explain;}
  else ca25ById("ca25ChessResult").textContent="That move misses the tactic. Look for check, capture, or threat.";
 };
 ca25ById("ca25ChessNext").onclick=()=>{ca25.chessPuzzle++;ca25ChessRender();};
