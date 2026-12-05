@@ -1590,14 +1590,12 @@
   const btFocusedRoomActions = section.querySelector(".online-room-actions");
   const btFocusedMembersBox = section.querySelector("#onlineMembers")?.closest(".online-box");
   if (btFocusedRoomActions && !btFocusedRoomActions.querySelector(".bt-room-options")) {
-    const btFocusedMedia = btFocusedRoomActions.querySelector('[data-open-media-album="room"]');
     const btFocusedLeave = btFocusedRoomActions.querySelector("#onlineLeaveMembership");
     const btFocusedBack = btFocusedRoomActions.querySelector("#onlineLeaveRoom");
     const btFocusedMenu = document.createElement("details");
     btFocusedMenu.className = "bt-room-options";
-    btFocusedMenu.innerHTML = '<summary aria-label="Chatroom options" title="Chatroom options">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">CHATROOM OPTIONS</p></div>';
+    btFocusedMenu.innerHTML = '<summary aria-label="More room tools" title="More room tools">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">ROOM TOOLS</p></div>';
     const btFocusedMenuPanel = btFocusedMenu.querySelector(".bt-room-options-panel");
-    if (btFocusedMedia) btFocusedMenuPanel.appendChild(btFocusedMedia);
     if (btFocusedMembersBox) {
       const btFocusedMembersDetails = document.createElement("details");
       btFocusedMembersDetails.className = "bt-room-members-options";
@@ -1607,9 +1605,9 @@
     }
     if (btFocusedLeave) btFocusedMenuPanel.appendChild(btFocusedLeave);
     if (btFocusedBack) {
-      btFocusedBack.textContent = "← Back";
-      btFocusedBack.setAttribute("aria-label", "Back to chatroom list");
-      btFocusedBack.title = "Back to chatroom list";
+      btFocusedBack.textContent = "×";
+      btFocusedBack.setAttribute("aria-label", "Close conversation and return to Room Inbox");
+      btFocusedBack.title = "Close conversation";
       btFocusedRoomActions.insertBefore(btFocusedBack, btFocusedRoomActions.firstChild);
     }
     btFocusedRoomActions.appendChild(btFocusedMenu);
@@ -1665,7 +1663,14 @@
       min-height:40px!important; width:42px!important; padding:7px!important;
       margin:0!important; font-size:0!important; border-radius:12px!important;
     }
-    #onlineTambayan.bt-room-open #onlineLeaveRoom::after { content:"←"; font-size:20px; }
+    #onlineTambayan.bt-room-open #onlineLeaveRoom {
+      display:grid!important; place-items:center!important; min-width:42px!important;
+      width:42px!important; height:42px!important; min-height:42px!important;
+      padding:0!important; border:1px solid rgba(194,158,255,.28)!important;
+      border-radius:12px!important; background:rgba(255,255,255,.08)!important;
+      color:#fff!important; font-size:26px!important; line-height:1!important;
+    }
+    #onlineTambayan.bt-room-open #onlineLeaveRoom::after { content:none!important; }
     #onlineTambayan.bt-room-open .bt-room-options { position:relative!important; }
     #onlineTambayan.bt-room-open .bt-room-options > summary {
       list-style:none!important; display:grid!important; place-items:center!important;
@@ -1763,10 +1768,56 @@
       display:flex!important; width:100%!important; justify-content:flex-start!important;
       margin:5px 0!important; text-align:left!important;
     }
+    /* Match the maximized DM: the conversation owns the entire viewport. */
+    #onlineTambayan.bt-room-open {
+      display:flex!important; align-items:stretch!important; justify-content:stretch!important;
+      padding:0!important; margin:0!important;
+    }
+    #onlineTambayan.bt-room-open .online-panel {
+      width:100%!important; max-width:none!important; height:100%!important;
+      min-height:0!important; margin:0!important; padding:0!important;
+    }
+    #onlineTambayan.bt-room-open .online-section-view[data-online-panel="chat"] {
+      flex:1 1 0!important; min-height:0!important;
+    }
+    #onlineTambayan.bt-room-open #onlineRoom {
+      flex:1 1 0!important; min-height:0!important; height:100%!important;
+    }
+    #onlineTambayan.bt-room-open .online-columns {
+      display:flex!important; flex:1 1 0!important; flex-direction:column!important;
+      min-height:0!important; height:auto!important; margin:0!important;
+      overflow:hidden!important;
+    }
+    #onlineTambayan.bt-room-open .online-columns > .online-box:first-child {
+      display:flex!important; flex:1 1 0!important; flex-direction:column!important;
+      min-height:0!important; height:auto!important; overflow:hidden!important;
+    }
+    #onlineTambayan.bt-room-open .online-columns > .online-box:last-child {
+      display:none!important;
+    }
+    #onlineTambayan.bt-room-open #onlineMessages {
+      display:flex!important; flex:1 1 0!important; min-height:0!important;
+      height:auto!important; max-height:none!important; overflow-y:auto!important;
+    }
+    #onlineTambayan.bt-room-open .online-compose .online-photo-button,
+    #onlineTambayan.bt-room-open .online-compose #onlineEmojiToggle,
+    #onlineTambayan.bt-room-open .online-compose #onlineVoiceRecordButton,
+    #onlineTambayan.bt-room-open .online-compose button[type="submit"] {
+      display:inline-flex!important; flex:0 0 auto!important; visibility:visible!important;
+    }
+    #onlineTambayan.bt-room-open .online-compose .online-photo-button {
+      width:40px!important; min-width:40px!important; height:40px!important;
+      min-height:40px!important; padding:0!important;
+    }
+    #onlineTambayan.bt-room-open .online-compose #onlineMessageInput {
+      flex:1 1 0!important; min-width:0!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-actions [data-open-media-album="room"] {
+      display:inline-flex!important; flex:0 0 auto!important; min-width:74px!important;
+      align-items:center!important; justify-content:center!important;
+    }
     @media(min-width:760px) {
-      #onlineTambayan.bt-room-open { padding:12px 24px!important; }
-      #onlineTambayan.bt-room-open .online-panel { max-width:1100px!important; margin:0 auto!important; }
-      #onlineTambayan.bt-room-open .online-room-top { padding:12px 4px 15px!important; }
+      #onlineTambayan.bt-room-open .online-room-top { padding:12px 16px 15px!important; }
     }
   `;
   document.head.appendChild(btFocusedRoomStyle);
@@ -4340,6 +4391,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
       // revealed underneath it. Replace the route to avoid reopening the room
       // when this tab is refreshed.
       window.__btRoomOpenedFromInbox = false;
+      window.__btCloseRoomConversationLayer?.();
       window.__btCloseChatroomPage?.();
       try { history.replaceState({ view: "community", lounge: "hub" }, "", "#community"); } catch (_) {}
       // Explicitly restore the Inbox instead of relying on the overlay merely
@@ -8147,10 +8199,17 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const welcomeScreen = $("welcomeUniverse");
       if (welcomeScreen) welcomeScreen.hidden = true;
       document.documentElement.classList.remove("welcome-open");
-      // Load and activate the selected room before revealing the conversation
-      // destination. The inbox stays visible while messages and room state load.
+      // Load the selected room first, then move the chat module into a
+      // top-level conversation layer above Room Inbox (same behavior as max DM).
       await enterRoom(target.id, target.room_code, target.room_name);
-      showChatroomView(target.id);
+      if (typeof section.__btShowOnlineView === "function") {
+        section.__btShowOnlineView("chat");
+      }
+      if (typeof window.__btOpenRoomConversationLayer === "function") {
+        window.__btOpenRoomConversationLayer(target.id, true);
+      } else {
+        showChatroomView(target.id);
+      }
     } catch (error) {
       console.error("Could not open chatroom from floating chathead:", error);
       if (window.__btRoomOpenedFromInbox) {
