@@ -851,10 +851,11 @@
       membership = data;
       editingProfile = false;
       setMemberUI();
+      window.btUpdateSocialIdentity?.(data);
 
       status(wasEditing
-        ? "Profile updated! 💜"
-        : "Welcome to the community! You can post, comment, and react now. 💜");
+        ? "Profile updated and synced with chat! 💜"
+        : "Welcome to the community! Your profile is now used in chat too. 💜");
 
       await refreshAll();
     } catch (error) {
