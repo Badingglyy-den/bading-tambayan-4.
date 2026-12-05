@@ -62,6 +62,25 @@
     }
   }
 
+  async function recordVisitor() {
+    // One log entry per browser tab session; the server captures the request IP.
+    try {
+      if (sessionStorage.getItem("bt_visitor_ip_logged_v1") === "yes") return;
+      const response = await fetch("https://lieisalrqexbqvgjwekv.supabase.co/functions/v1/visitor-ip-logs", {
+        method: "POST",
+        headers: {
+          "apikey": "sb_publishable_sDPQI0S05ykOaMye6_CrzA_zMOskR0P",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ path: location.pathname + location.hash, referrer: document.referrer || null }),
+        keepalive: true
+      });
+      if (response.ok) sessionStorage.setItem("bt_visitor_ip_logged_v1", "yes");
+    } catch (error) {
+      console.warn("Visitor logging is temporarily unavailable:", error);
+    }
+  }
+
   async function updateCount() {
     const number = document.querySelector("#btVisitCounter .bt-visit-number");
     if (!number) return;
@@ -95,6 +114,7 @@
     addStyles();
     mountCounter();
     updateCount();
+    recordVisitor();
   }
 
   if (document.readyState === "loading") {

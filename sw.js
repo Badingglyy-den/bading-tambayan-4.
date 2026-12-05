@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v119";
+const CACHE_NAME = "bading-tambayan-shell-v120";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -43,25 +43,21 @@ self.addEventListener("fetch", event => {
   // Cache same-origin static assets only. Supabase and external services are untouched.
   if (/\.(?:css|js|svg|png|jpg|jpeg|webp|woff2?)$/i.test(url.pathname) ||
       url.pathname.endsWith("manifest.webmanifest")) {
-    // Serve a previously downloaded asset immediately, while refreshing it
-    // quietly in the background. A cache miss still waits for the network.
-    // HTML navigation remains network-first above so deployments are discovered
-    // promptly; query-string versioning on assets also gives new files new keys.
-    const refreshPromise = caches.open(CACHE_NAME).then(cache =>
-      fetch(request).then(response => {
+    // Network-first for app scripts and styles so installed Home Screen apps
+    // receive the latest login and owner-settings fixes on their next launch.
+    // Previously cached assets remain available when the device is offline.
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
         if (response && response.ok && response.type === "basic") {
-          const copy = response.clone();
-          return cache.put(request, copy).then(() => response);
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
         }
         return response;
-      })
-    ).catch(() => null);
-
-    event.waitUntil(refreshPromise.then(() => {}));
-    event.respondWith((async () => {
-      const cached = await caches.match(request);
-      if (cached) return cached;
-      return (await refreshPromise) || Response.error();
+      } catch (_) {
+        const cached = await caches.match(request);
+        return cached || Response.error();
+      }
     })());
   }
 });
