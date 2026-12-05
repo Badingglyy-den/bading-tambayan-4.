@@ -3856,3 +3856,46 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
   .bt-startup-orbit { opacity: 1; transform: none; }
 }
 
+
+
+/* Chaos Arcade 25-game progression */
+.ca25-tier-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px 3px;border-bottom:1px solid var(--line,rgba(130,120,160,.22));}
+.ca25-tier-heading span{display:block;font-size:.78rem;font-weight:900;letter-spacing:.13em;color:var(--accent,#8b6bd6);}
+.ca25-tier-heading small{display:block;margin-top:3px;font-size:.78rem;opacity:.72;}
+.ca25-difficulty-tag{display:inline-flex;margin-left:8px;vertical-align:middle;padding:3px 7px;border-radius:999px;font-size:.58rem;font-weight:800;letter-spacing:.08em;background:rgba(139,107,214,.13);color:var(--accent,#8b6bd6);}
+.ca25-game{min-width:0;overflow:hidden;}
+.ca25-game-meta,.ca25-sudoku-meta{font-size:.68rem;font-weight:900;letter-spacing:.1em;opacity:.72;margin:10px 0;}
+.ca25-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+.ca25-sudoku-board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;max-width:330px;margin:10px auto;border:2px solid var(--accent,#8b6bd6);background:var(--accent,#8b6bd6);}
+.ca25-sudoku-cell{aspect-ratio:1;min-width:0;width:100%;border:0;border-radius:0;text-align:center;background:var(--card,#fff);color:var(--text,#252238);font-size:1rem;font-weight:800;padding:0;}
+.ca25-sudoku-cell.fixed{display:grid;place-items:center;background:rgba(139,107,214,.13);}
+.ca25-sudoku-cell:nth-child(3n){border-right:2px solid var(--accent,#8b6bd6);}
+.ca25-sudoku-cell:nth-child(n+7):nth-child(-n+12),.ca25-sudoku-cell:nth-child(n+25):nth-child(-n+30){border-bottom:2px solid var(--accent,#8b6bd6);}
+.ca25-sudoku-cell.wrong{background:#ffe0e0;color:#a11;}
+.ca25-mine-board{--mine-size:6;display:grid;grid-template-columns:repeat(var(--mine-size),minmax(0,1fr));gap:4px;max-width:330px;margin:10px auto;}
+.ca25-mine-cell{aspect-ratio:1;min-width:0;border:1px solid rgba(120,110,150,.25);border-radius:7px;background:rgba(139,107,214,.14);font-weight:900;font-size:clamp(.7rem,3vw,1rem);color:var(--text,#252238);padding:0;}
+.ca25-mine-cell.revealed{background:rgba(130,130,150,.12);}
+.ca25-mine-cell.mine{background:#ffd8d8;}
+.ca25-nono-clues{display:flex;gap:14px;justify-content:space-between;font-size:.72rem;line-height:1.65;margin:8px 0;}
+.ca25-nono-clues>div{min-width:0;overflow-wrap:anywhere;}
+.ca25-nono-board{--nono-size:5;display:grid;grid-template-columns:repeat(var(--nono-size),minmax(0,1fr));gap:3px;max-width:310px;margin:10px auto;}
+.ca25-nono-cell{aspect-ratio:1;border:1px solid rgba(120,110,150,.35);border-radius:3px;background:rgba(139,107,214,.08);padding:0;min-width:0;}
+.ca25-nono-cell.filled{background:var(--accent,#8b6bd6);}
+.ca25-ladder-words{display:flex;justify-content:center;align-items:center;gap:12px;font-size:1.25rem;font-weight:900;letter-spacing:.13em;margin:12px 0;}
+.ca25-ladder-path{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0;}
+.ca25-ladder-path span{padding:5px 8px;border-radius:7px;background:rgba(139,107,214,.13);font-weight:800;letter-spacing:.08em;}
+.ca25-hanoi-rods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;}
+.ca25-hanoi-rod{min-width:0;min-height:150px;border:1px solid rgba(120,110,150,.28);border-radius:12px;background:rgba(139,107,214,.07);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:8px 3px;gap:8px;color:inherit;}
+.ca25-hanoi-rod.selected{outline:2px solid var(--accent,#8b6bd6);}
+.ca25-hanoi-stack{width:100%;height:112px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:3px;border-bottom:4px solid rgba(120,110,150,.55);padding-bottom:2px;}
+.ca25-hanoi-stack i{display:block;width:calc(var(--disk)*14% + 10%);max-width:96%;height:12px;border-radius:99px;background:var(--accent,#8b6bd6);color:white;font-size:.58rem;font-style:normal;text-align:center;line-height:12px;}
+.ca25-logic-clues{display:grid;gap:5px;font-size:.82rem;line-height:1.4;margin:10px 0;}
+.ca25-logic-rows{display:grid;gap:8px;}
+.ca25-logic-rows label{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;align-items:center;font-weight:700;}
+.ca25-logic-rows select{width:100%;min-width:0;padding:9px;border:1px solid rgba(120,110,150,.35);border-radius:8px;background:var(--card,#fff);color:var(--text,#252238);}
+.ca25-chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:280px;margin:12px auto;border:2px solid rgba(100,90,130,.5);}
+.ca25-chess-square{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(1rem,5vw,1.65rem);line-height:1;}
+.ca25-chess-square.light{background:#f2e6ce;color:#24212a;}
+.ca25-chess-square.dark{background:#8b9b82;color:#fff;}
+.ca25-chess-options{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+@media(max-width:480px){.ca25-nono-clues{font-size:.65rem;gap:8px}.ca25-tier-heading{align-items:flex-start;flex-direction:column;gap:3px}.ca25-sudoku-board{max-width:100%}.ca25-hanoi-rod{min-height:130px}.ca25-hanoi-stack{height:95px}}

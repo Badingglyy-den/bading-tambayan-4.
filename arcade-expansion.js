@@ -42,19 +42,25 @@
   $("riddleNext").addEventListener("click", nextRiddle); nextRiddle();
 
   // CODE BREAKER
-  let code = "", codeAttempts = 0, codeSolved = false;
-  function newCode() { code = String(Math.floor(100 + Math.random() * 900)); while (new Set(code).size !== 3) code = String(Math.floor(100 + Math.random() * 900)); codeAttempts = 0; codeSolved = false; $("codeInput").value = ""; $("codeResult").textContent = "6 attempts. Digits correct and in the right place are marked ✓; correct digits in the wrong place are marked •."; }
-  $("codeCheck").addEventListener("click", () => {
-    if (codeSolved || codeAttempts >= 6) return;
-    const guess = $("codeInput").value.trim();
-    if (!/^\d{3}$/.test(guess) || new Set(guess).size !== 3) { $("codeResult").textContent = "Enter three different digits."; return; }
-    codeAttempts++;
-    let exact = 0, near = 0;
-    [...guess].forEach((digit, i) => { if (code[i] === digit) exact++; else if (code.includes(digit)) near++; });
-    if (exact === 3) { codeSolved = true; $("codeResult").textContent = "CODE CRACKED! You found it in " + codeAttempts + " attempt(s). +8 XP"; reward("Code Breaker solved!"); }
-    else { $("codeResult").textContent = "Attempt " + codeAttempts + "/6 · " + exact + " correct place ✓ · " + near + " right digit, wrong place •"; if (codeAttempts >= 6) $("codeResult").textContent += " · The code was " + code + ". Start a new code!"; }
+  let code="",codeAttempts=0,codeSolved=false,codeRound=0,codeLength=4,codeMaxAttempts=5;
+  function newCode(){
+    codeLength=codeRound<3?4:5;codeMaxAttempts=codeRound<3?5:4;
+    const first=String(Math.floor(Math.random()*9)+1);
+    const rest=["0","1","2","3","4","5","6","7","8","9"].filter(x=>x!==first).sort(()=>Math.random()-.5);
+    code=first+rest.slice(0,codeLength-1).join("");codeAttempts=0;codeSolved=false;
+    $("codeInput").value="";$("codeInput").placeholder=codeLength+" digits";
+    $("codeResult").textContent="HARD MODE · "+codeLength+" different digits · "+codeMaxAttempts+" attempts. ✓ = right place; • = right digit, wrong place.";
+  }
+  $("codeCheck").addEventListener("click",()=>{
+    if(codeSolved||codeAttempts>=codeMaxAttempts)return;
+    const guess=$("codeInput").value.trim();
+    if(!(new RegExp("^\\d{"+codeLength+"}$")).test(guess)||new Set(guess).size!==codeLength){$("codeResult").textContent="Enter "+codeLength+" different digits.";return;}
+    codeAttempts++;let exact=0,near=0;
+    [...guess].forEach((digit,i)=>{if(code[i]===digit)exact++;else if(code.includes(digit))near++;});
+    if(exact===codeLength){codeSolved=true;codeRound++;$("codeResult").textContent="CODE CRACKED! Next round gets tougher. +10 XP";reward("Code Breaker solved!",10);}
+    else{$("codeResult").textContent="Attempt "+codeAttempts+"/"+codeMaxAttempts+" · "+exact+" correct place ✓ · "+near+" right digit, wrong place •";if(codeAttempts>=codeMaxAttempts)$("codeResult").textContent+=" · The code was "+code+". Start a new code!";}
   });
-  $("codeNew").addEventListener("click", newCode); newCode();
+  $("codeNew").addEventListener("click",newCode);newCode();
 
   // SPOT THE DIFFERENCE — illustrated scene mode
   const diffScenes = [
@@ -73,7 +79,8 @@
   const diffLevels=[
     {name:"WARM-UP",seconds:60,maxMistakes:7,radius:42,xp:8},
     {name:"FOCUSED",seconds:45,maxMistakes:5,radius:30,xp:12},
-    {name:"EXPERT",seconds:32,maxMistakes:3,radius:22,xp:18}
+    {name:"EXPERT",seconds:32,maxMistakes:3,radius:22,xp:18},
+    {name:"MASTER",seconds:22,maxMistakes:2,radius:17,xp:25}
   ];
   let diffDifficulty=diffLevels[0];
   function sceneSvg(sceneIndex, altered) {
@@ -112,7 +119,7 @@
     $("differencePuzzle").innerHTML='<div class="difference-heading"><strong>ORIGINAL</strong><strong>CHANGED</strong></div><div class="difference-panels">'+
       '<button class="difference-image" type="button" data-diff-panel="0" aria-label="Find a difference in the original picture">'+sceneSvg(diffSceneIndex,false)+'</button>'+
       '<button class="difference-image" type="button" data-diff-panel="1" aria-label="Find a difference in the changed picture">'+sceneSvg(diffSceneIndex,true)+'</button></div>';
-    $("differenceStage").textContent="STAGE "+(diffStageIndex+1)+"/9 · "+diffDifficulty.name;
+    $("differenceStage").textContent="STAGE "+(diffStageIndex+1)+"/12 · "+diffDifficulty.name;
     $("differenceResult").textContent=s.name+" · "+diffDifficulty.name+": find all 5 changes. Tap either picture."; 
     $("differenceProgress").textContent=diffFound.size+" / 5 found";
     $("differenceMistakes").textContent=diffMistakes+" / "+diffDifficulty.maxMistakes+" mistakes";
@@ -130,7 +137,7 @@
   }
   function nextDifference(startTimer=true) {
     stopDifferenceTimer();
-    diffStageIndex=(diffStageIndex+1)%9;
+    diffStageIndex=(diffStageIndex+1)%12;
     diffSceneIndex=diffStageIndex%diffScenes.length;
     diffDifficulty=diffLevels[Math.floor(diffStageIndex/diffScenes.length)];
     diffFound=new Set(); diffMistakes=0; diffSolved=false; diffSeconds=diffDifficulty.seconds;
@@ -234,4 +241,276 @@
   function nextCase() { currentCase = pick(cases); caseSolved = false; $("detectiveStory").textContent = currentCase.story; $("detectiveChoices").innerHTML = currentCase.o.map(x => '<button type="button" class="choice-btn" data-case="' + x + '">' + x + '</button>').join(""); $("detectiveResult").textContent = "Study the evidence before accusing anyone."; }
   $("detectiveChoices").addEventListener("click", e => { const b = e.target.closest("[data-case]"); if (!b || caseSolved) return; if (b.dataset.case === currentCase.a) { caseSolved = true; $("detectiveResult").textContent = "Case closed! Excellent detective work. +8 XP"; reward("Emoji Detective case solved!"); } else $("detectiveResult").textContent = "That theory doesn't fit all the clues. Reconsider."; });
   $("detectiveNext").addEventListener("click", nextCase); nextCase();
+
+  riddles.push(
+    {q:"A man pushes his car to a hotel and immediately knows he is bankrupt. Why?",a:["he is playing monopoly","monopoly"]},
+    {q:"What five-letter word becomes shorter when you add two letters to it?",a:["short"]},
+    {q:"A clock takes five seconds to strike six. How long to strike twelve at the same pace?",a:["eleven seconds"]},
+    {q:"A farmer has 17 sheep. All but 9 run away. How many remain?",a:["9","nine"]},
+    {q:"What number comes next: 1, 11, 21, 1211, 111221?",a:["312211"]},
+    {q:"Two fathers and two sons catch three fish, each gets one. How?",a:["grandfather father and son","three people"]},
+    {q:"Which word is pronounced the same if you remove four of its five letters?",a:["queue"]},
+    {q:"You enter a dark room with a match, candle, lamp and fireplace. What do you light first?",a:["the match","match"]},
+    {q:"You have 8 identical balls; one is heavier. What is the minimum balance-scale weighings to guarantee finding it?",a:["2","two"]},
+    {q:"A drawer has 10 black and 10 white socks. In darkness, how many guarantee a matching pair?",a:["3","three"]},
+    {q:"A lily pad doubles daily and covers a lake on day 48. When was it half-covered?",a:["47","day 47"]}
+  );
+  oddSets.push(
+    {q:"Which number breaks the rule: 2, 3, 5, 7, 11, 15?",options:["2","7","11","15"],a:"15"},
+    {q:"Which item is not a logical fallacy?",options:["Straw man","Ad hominem","Red herring","Deduction"],a:"Deduction"},
+    {q:"Which one does not belong in this polygon group?",options:["Triangle","Pentagon","Hexagon","Sphere"],a:"Sphere"},
+    {q:"Which one is not a binary number?",options:["1010","1111","1001","1021"],a:"1021"},
+    {q:"Which one is not a unit of information?",options:["Bit","Byte","Nibble","Newton"],a:"Newton"},
+    {q:"Which one is not a phase of the Moon?",options:["Waxing crescent","Waning gibbous","New moon","Solar eclipse"],a:"Solar eclipse"},
+    {q:"Which one is not a data structure?",options:["Stack","Queue","Tree","Compiler"],a:"Compiler"},
+    {q:"Which one is not a valid logical operator?",options:["AND","OR","NOT","THEN"],a:"THEN"},
+    {q:"Which one is not a prime number?",options:["29","31","37","39"],a:"39"},
+    {q:"Which one is not a cryptographic goal?",options:["Confidentiality","Integrity","Availability","Decoration"],a:"Decoration"}
+  );
+  patterns.push(
+    {q:"4 · 9 · 19 · 39 · 79 · ?",o:["119","149","159","169"],a:"159"},
+    {q:"2 · 5 · 11 · 23 · 47 · ?",o:["91","93","95","97"],a:"95"},
+    {q:"1 · 2 · 6 · 24 · 120 · ?",o:["360","600","720","840"],a:"720"},
+    {q:"3 · 8 · 18 · 38 · 78 · ?",o:["148","156","158","160"],a:"158"},
+    {q:"A · D · H · M · S · ?",o:["X","Y","Z","W"],a:"Z"},
+    {q:"1 · 2 · 4 · 7 · 11 · 16 · ?",o:["20","21","22","23"],a:"22"},
+    {q:"81 · 27 · 9 · 3 · ?",o:["0","1","1.5","2"],a:"1"},
+    {q:"2 · 12 · 36 · 80 · 150 · ?",o:["216","240","252","280"],a:"252"},
+    {q:"C · F · J · O · U · ?",o:["A","B","C","D"],a:"B"},
+    {q:"64 · 32 · 16 · 8 · 4 · ?",o:["0","1","2","3"],a:"2"},
+    {q:"AZ · BY · CX · DW · ?",o:["EV","EU","FV","EW"],a:"EV"}
+  );
+  cases.push(
+    {story:"A sealed archive was opened without a broken lock. The access log shows one valid entry, but the room sensor recorded no door movement. A paper strip is trapped in the door frame. What should be tested first?",o:["The door may have been held slightly open while the lock engaged","The archive was entered through the roof","The sensor recorded the wrong date"],a:"The door may have been held slightly open while the lock engaged"},
+    {story:"Four people give statements about a missing key. A timestamped photo shows the hook empty at 2 PM. Dan says the key was on the hook all afternoon. Which statement is directly contradicted?",o:["Dan's","Ava's","Cara's"],a:"Dan's"},
+    {story:"A server room alarm triggered. The door log shows no entry, temperature rose, and the backup fan stopped. A maintenance ticket mentions a replacement fuse. What is the strongest first lead?",o:["Inspect the fan power circuit and replacement fuse","Interview everyone awake","Search the parking lot"],a:"Inspect the fan power circuit and replacement fuse"},
+    {story:"A painting disappeared during a power cut. Motion detection stayed active, the window sensor never changed, and dust is undisturbed. A delivery cart was logged inside. What should be checked?",o:["The cart's contents and route","The weather outside","The artist's biography"],a:"The cart's contents and route"},
+    {story:"A witness says the hallway was empty at 9:00. A camera clock is seven minutes fast. A badge log records entry at 9:04, while the camera shows 9:11. What is the corrected camera time?",o:["9:04","8:57","9:18"],a:"9:04"},
+    {story:"Three envelopes A, B, C: A says the clue is not here; B says it is in A; C says B is lying. Exactly one statement is true. Where is the clue?",o:["Envelope C","Envelope A","Envelope B"],a:"Envelope A"},
+    {story:"A laptop vanished from a locked office. The window is sealed. Access records show two unlocks; the second lasted four seconds. What is the best inference?",o:["It may have been removed during the first access","It was never in the office","The charger proves it is still there"],a:"It may have been removed during the first access"},
+    {story:"A password changed without the owner's knowledge. There is no unknown successful login, but a recovery email was opened from the owner's device. What should be checked next?",o:["The email session and recovery-link history","The keyboard","The room temperature"],a:"The email session and recovery-link history"}
+  );
+
+
+// CHAOS ARCADE 25 — seven new interactive puzzle types.
+const ca25 = {
+  sudokuLevel:0, sudokuPuzzle:0,
+  mineLevel:0, mine:null, mineFlags:false, mineOver:false,
+  nonoLevel:0, nonoPattern:0,
+  ladderLevel:0, ladderPath:[], ladderPuzzle:0,
+  hanoiDisks:3, hanoiMoves:0, hanoiRods:[], hanoiSelected:-1,hanoiWon:false,
+  logicPuzzle:0,logicSolved:false,chessPuzzle:0,chessSolved:false
+};
+const ca25ById=id=>document.getElementById(id);
+const ca25Reward=(label,amount=12)=>reward(label,amount);
+const ca25SudokuSolution=[
+ [1,2,3,4,5,6],[4,5,6,1,2,3],[2,3,4,5,6,1],
+ [5,6,1,2,3,4],[3,4,5,6,1,2],[6,1,2,3,4,5]
+];
+const ca25SudokuMasks=[
+ [1,4,8,11,14,17,20,23,27,30],
+ [0,2,5,7,9,12,14,16,18,21,23,25,28,31,33,35],
+ [0,1,4,5,7,8,10,12,13,15,17,18,20,22,23,25,27,28,30,31,33,34,35,2]
+];
+function ca25RenderSudoku(){
+ const mask=ca25SudokuMasks[Math.min(2,Math.floor(ca25.sudokuLevel/2))];
+ ca25ById("ca25SudokuMeta").textContent="MINI SUDOKU · LEVEL "+(ca25.sudokuLevel+1)+" · 6 × 6";
+ ca25ById("ca25SudokuBoard").innerHTML=ca25SudokuSolution.flat().map((v,i)=>{
+  const blank=mask.includes(i);
+  return blank?'<input class="ca25-sudoku-cell" type="number" min="1" max="6" inputmode="numeric" data-sudoku="'+i+'" aria-label="Row '+(Math.floor(i/6)+1)+' column '+(i%6+1)+'">':'<span class="ca25-sudoku-cell fixed">'+v+'</span>';
+ }).join("");
+ ca25ById("ca25SudokuResult").textContent="Fill "+mask.length+" empty cells. Digits 1–6; each 2×3 box must also contain every digit.";
+}
+ca25ById("ca25SudokuCheck").onclick=()=>{
+ const mask=ca25SudokuMasks[Math.min(2,Math.floor(ca25.sudokuLevel/2))];
+ const inputs=[...document.querySelectorAll("[data-sudoku]")];
+ let filled=true,correct=true;
+ inputs.forEach(el=>{const i=Number(el.dataset.sudoku),v=Number(el.value);if(!el.value)filled=false;if(v!==ca25SudokuSolution[Math.floor(i/6)][i%6]){correct=false;el.classList.toggle("wrong",!!el.value);}});
+ if(!filled){ca25ById("ca25SudokuResult").textContent="A few cells are still empty.";return;}
+ if(correct){ca25.sudokuLevel++;ca25Reward("Sudoku puzzle solved!",16);ca25ById("ca25SudokuResult").textContent="Perfect grid! The next puzzle has fewer clues. ✓";ca25RenderSudoku();}
+ else ca25ById("ca25SudokuResult").textContent="Not quite. Check the highlighted cells and remember the 2×3 boxes.";
+};
+ca25ById("ca25SudokuNext").onclick=()=>{ca25.sudokuLevel++;ca25RenderSudoku();};
+
+function ca25MineNew(){
+ const size=6+Math.min(2,Math.floor(ca25.mineLevel/2)),count=5+Math.min(8,ca25.mineLevel*2),total=size*size;
+ const mines=new Set();while(mines.size<count)mines.add(Math.floor(Math.random()*total));
+ ca25.mine={size,mines,revealed:new Set(),flags:new Set(),count};ca25.mineOver=false;ca25.mineFlags=false;
+ ca25ById("ca25MineFlag").textContent="Flag mode: OFF";
+ ca25ById("ca25MineMeta").textContent="FIELD "+(ca25.mineLevel+1)+" · "+size+" × "+size+" · "+count+" MINES";
+ ca25ById("ca25MineResult").textContent="Reveal all "+(total-count)+" safe tiles.";
+ ca25MineRender();
+}
+function ca25MineRender(){
+ const m=ca25.mine;if(!m)return;
+ ca25ById("ca25MineBoard").style.setProperty("--mine-size",m.size);
+ ca25ById("ca25MineBoard").innerHTML=Array.from({length:m.size*m.size},(_,i)=>{
+ const shown=m.revealed.has(i),flag=m.flags.has(i),mine=m.mines.has(i);
+ let n=0;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){if(!x&&!y)continue;const r=Math.floor(i/m.size)+y,c=i%m.size+x;if(r>=0&&r<m.size&&c>=0&&c<m.size&&m.mines.has(r*m.size+c))n++;}
+ return '<button class="ca25-mine-cell '+(shown?(mine?"mine":"revealed"):"")+'" data-mine="'+i+'" '+(shown||ca25.mineOver?"disabled":"")+'>'+(shown?(mine?"💣":n||""):(flag?"🚩":""))+'</button>';
+ }).join("");
+}
+ca25ById("ca25MineBoard").onclick=e=>{
+ const b=e.target.closest("[data-mine]");if(!b||ca25.mineOver)return;
+ const i=Number(b.dataset.mine),m=ca25.mine;
+ if(ca25.mineFlags){if(m.flags.has(i))m.flags.delete(i);else if(m.flags.size<m.count)m.flags.add(i);ca25MineRender();return;}
+ if(m.flags.has(i)||m.revealed.has(i))return;
+ if(m.mines.has(i)&&m.revealed.size===0){m.mines.delete(i);let safe=m.size*m.size-1;while(m.mines.has(safe)||safe===i)safe--;m.mines.add(safe);}
+ if(m.mines.has(i)){ca25.mineOver=true;ca25ById("ca25MineResult").textContent="Boom! The field got you. Start a fresh field and try again.";m.mines.forEach(x=>m.revealed.add(x));ca25MineRender();return;}
+ const reveal=(idx)=>{if(idx<0||idx>=m.size*m.size||m.revealed.has(idx)||m.mines.has(idx))return;m.revealed.add(idx);let n=0;const r=Math.floor(idx/m.size),c=idx%m.size;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const rr=r+y,cc=c+x;if(rr>=0&&rr<m.size&&cc>=0&&cc<m.size&&m.mines.has(rr*m.size+cc))n++;}if(n===0)for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const rr=r+y,cc=c+x;if(rr>=0&&rr<m.size&&cc>=0&&cc<m.size)reveal(rr*m.size+cc);}};
+ reveal(i);
+ if(m.revealed.size===m.size*m.size-m.count){ca25.mineOver=true;ca25.mineLevel++;ca25Reward("Minesweeper field cleared!",18);ca25ById("ca25MineResult").textContent="Field cleared! Next round has more mines. 🎉";}
+ else ca25ById("ca25MineResult").textContent=m.revealed.size+" / "+(m.size*m.size-m.count)+" safe tiles revealed.";
+ ca25MineRender();
+};
+ca25ById("ca25MineFlag").onclick=()=>{ca25.mineFlags=!ca25.mineFlags;ca25ById("ca25MineFlag").textContent="Flag mode: "+(ca25.mineFlags?"ON":"OFF");};
+ca25ById("ca25MineReset").onclick=ca25MineNew;
+
+const ca25NonoPatterns=[
+ ["00100","01110","11111","01110","00100"],
+ ["10001","01010","00100","01010","10001"],
+ ["11111","10001","10101","10001","11111"],
+ ["00100","01110","11111","10101","10101"],
+ ["0001000","0011100","0111110","1111111","0011100","0011100","0011100"],
+ ["1000001","0100010","0010100","0001000","0010100","0100010","1000001"],
+ ["001111100","011111110","111111111","111001111","111111111","011111110","001111100","000111000","000010000"]
+];
+function ca25Clue(line){const out=[];let n=0;for(const v of line){if(v==="1")n++;else if(n){out.push(n);n=0;}}if(n)out.push(n);return out.length?out.join(" "):"0";}
+function ca25NonoRender(){
+ const pat=ca25NonoPatterns[ca25.nonoPattern%ca25NonoPatterns.length],size=pat.length;
+ const rows=pat.map(r=>ca25Clue(r.split("")));
+ const cols=Array.from({length:size},(_,c)=>ca25Clue(pat.map(r=>r[c])));
+ ca25ById("ca25NonoMeta").textContent="PUZZLE "+(ca25.nonoLevel+1)+" · "+size+" × "+size;
+ ca25ById("ca25NonoClues").innerHTML="<div><b>ROW CLUES</b><br>"+rows.join("<br>")+"</div><div><b>COLUMN CLUES</b><br>"+cols.join(" · ")+"</div>";
+ ca25ById("ca25NonoBoard").style.setProperty("--nono-size",size);
+ ca25ById("ca25NonoBoard").innerHTML=pat.join("").split("").map((_,i)=>'<button class="ca25-nono-cell" data-nono="'+i+'" aria-label="Cell '+(i+1)+'"></button>').join("");
+ ca25ById("ca25NonoResult").textContent="Fill the shaded squares to match both sets of clues.";
+}
+ca25ById("ca25NonoBoard").onclick=e=>{const b=e.target.closest("[data-nono]");if(b)b.classList.toggle("filled");};
+ca25ById("ca25NonoCheck").onclick=()=>{
+ const pat=ca25NonoPatterns[ca25.nonoPattern%ca25NonoPatterns.length];
+ const ok=[...document.querySelectorAll("[data-nono]")].every((b,i)=>b.classList.contains("filled")===(pat[Math.floor(i/pat.length)][i%pat.length]==="1"));
+ if(ok){ca25.nonoLevel++;ca25.nonoPattern++;ca25Reward("Nonogram solved!",16);ca25ById("ca25NonoResult").textContent="Picture revealed! Next pattern awaits. ✨";ca25NonoRender();}
+ else ca25ById("ca25NonoResult").textContent="Some squares don't match. Recheck the row and column clues.";
+};
+ca25ById("ca25NonoNext").onclick=()=>{ca25.nonoLevel++;ca25.nonoPattern++;ca25NonoRender();};
+
+const ca25Ladders=[
+ {start:"COLD",target:"WARM",path:["COLD","CORD","CARD","WARD","WARM"]},
+ {start:"LEAD",target:"GOLD",path:["LEAD","LOAD","GOAD","GOLD"]},
+ {start:"EAST",target:"WEST",path:["EAST","PAST","POST","WEST"]},
+ {start:"HEAD",target:"TAIL",path:["HEAD","HEAL","TEAL","TELL","TALL","TAIL"]}
+];
+function ca25LadderRender(){
+ const p=ca25Ladders[ca25.ladderPuzzle%ca25Ladders.length];
+ ca25ById("ca25LadderStart").textContent=p.start;ca25ById("ca25LadderTarget").textContent=p.target;
+ ca25ById("ca25LadderMeta").textContent=(p.path.length-1)+" MOVES · CHANGE ONE LETTER";
+ ca25.ladderPath=[p.start];ca25LadderDraw();ca25ById("ca25LadderResult").textContent="Build a valid chain. Allowed words must lead to the target.";
+}
+function ca25LadderDraw(){ca25ById("ca25LadderPath").innerHTML=ca25.ladderPath.map((w,i)=>'<span>'+w+'</span>'+(i<ca25.ladderPath.length-1?"<b>→</b>":"")).join("");}
+ca25ById("ca25LadderAdd").onclick=()=>{
+ const p=ca25Ladders[ca25.ladderPuzzle%ca25Ladders.length],word=ca25ById("ca25LadderInput").value.trim().toUpperCase(),last=ca25.ladderPath.at(-1);
+ if(!/^[A-Z]{4}$/.test(word)){ca25ById("ca25LadderResult").textContent="Enter a four-letter word.";return;}
+ if(ca25.ladderPath.includes(word)){ca25ById("ca25LadderResult").textContent="You already used that word.";return;}
+ const valid=p.path.includes(word),diff=[...word].filter((c,i)=>c!==last[i]).length;
+ if(!valid||diff!==1){ca25ById("ca25LadderResult").textContent="That isn't a valid one-letter step in this ladder.";return;}
+ const expected=p.path[ca25.ladderPath.length];
+ if(word!==expected){ca25ById("ca25LadderResult").textContent="Valid word, but it blocks the shortest route. Try another step.";return;}
+ ca25.ladderPath.push(word);ca25ById("ca25LadderInput").value="";ca25LadderDraw();
+ if(word===p.target){ca25.ladderLevel++;ca25Reward("Word Ladder solved!",16);ca25ById("ca25LadderResult").textContent="Perfect ladder! You reached the target in the shortest path. 🪜";}
+ else ca25ById("ca25LadderResult").textContent="Good step. Keep going.";
+};
+ca25ById("ca25LadderUndo").onclick=()=>{if(ca25.ladderPath.length>1){ca25.ladderPath.pop();ca25LadderDraw();ca25ById("ca25LadderResult").textContent="Last step removed."; }};
+ca25ById("ca25LadderNext").onclick=()=>{ca25.ladderPuzzle++;ca25LadderRender();};
+
+function ca25HanoiReset(){
+ ca25.hanoiMoves=0;ca25.hanoiSelected=-1;ca25.hanoiWon=false;ca25.hanoiRods=[[...Array.from({length:ca25.hanoiDisks},(_,i)=>ca25.hanoiDisks-i)],[],[]];
+ ca25ById("ca25HanoiMeta").textContent=ca25.hanoiDisks+" DISKS · MINIMUM "+(2**ca25.hanoiDisks-1)+" MOVES";
+ ca25ById("ca25HanoiResult").textContent="Select the source rod, then the destination rod.";ca25HanoiDraw();
+}
+function ca25HanoiDraw(){
+ ca25ById("ca25HanoiRods").innerHTML=ca25.hanoiRods.map((rod,i)=>'<button class="ca25-hanoi-rod '+(ca25.hanoiSelected===i?"selected":"")+'" data-rod="'+i+'"><span class="ca25-hanoi-stack">'+rod.map(d=>'<i style="--disk:'+d+'">'+d+'</i>').join("")+'</span><b>'+(["A","B","C"][i])+'</b></button>').join("");
+}
+ca25ById("ca25HanoiRods").onclick=e=>{
+ const b=e.target.closest("[data-rod]");if(!b||ca25.hanoiWon)return;const to=Number(b.dataset.rod);
+ if(ca25.hanoiSelected<0){if(!ca25.hanoiRods[to].length)return;ca25.hanoiSelected=to;ca25HanoiDraw();return;}
+ const from=ca25.hanoiSelected;ca25.hanoiSelected=-1;
+ if(from!==to){const disk=ca25.hanoiRods[from][ca25.hanoiRods[from].length-1],top=ca25.hanoiRods[to][ca25.hanoiRods[to].length-1];if(top&&top<disk){ca25ById("ca25HanoiResult").textContent="Illegal move! A larger disk cannot sit on a smaller one.";ca25HanoiDraw();return;}ca25.hanoiRods[to].push(ca25.hanoiRods[from].pop());ca25.hanoiMoves++;}
+ ca25HanoiDraw();
+ if(ca25.hanoiRods[2].length===ca25.hanoiDisks){ca25.hanoiWon=true;ca25Reward("Tower of Hanoi completed!",20);ca25ById("ca25HanoiResult").textContent="Tower complete in "+ca25.hanoiMoves+" moves. Minimum: "+(2**ca25.hanoiDisks-1)+".";}
+ else ca25ById("ca25HanoiResult").textContent="Moves: "+ca25.hanoiMoves+" · Select another source rod.";
+};
+ca25ById("ca25HanoiReset").onclick=ca25HanoiReset;
+ca25ById("ca25HanoiNext").onclick=()=>{ca25.hanoiDisks=Math.min(7,ca25.hanoiDisks+1);ca25HanoiReset();};
+
+const ca25LogicCases=[
+ {people:["Ava","Ben","Cara"],places:["Red","Green","Blue"],clues:["Ben is assigned to the Blue room.","Cara is not in the Red room.","Each person has a different room."],answer:["Red","Blue","Green"]},
+ {people:["Eli","Mia","Noah"],places:["Garden","Library","Studio"],clues:["Mia is in the Garden.","Eli is not in the Garden.","Noah is not in the Studio."],answer:["Studio","Garden","Library"]},
+ {people:["Iris","Leo","Nia"],places:["North","East","West"],clues:["Leo is assigned to the West room.","Iris is not in the North room.","Nia is not in the West room."],answer:["East","West","North"]},
+ {people:["Kai","Luz","Milo"],places:["Café","Gallery","Theatre"],clues:["Luz is in the Gallery.","Kai is not in the Theatre.","Milo is not in the Gallery."],answer:["Café","Gallery","Theatre"]},
+ {people:["Amy","Ben","Cole","Dana"],places:["Bakery","Bank","Cinema","Park"],clues:["Ben is at the Park.","Cole is not at the Bank or Park.","Amy is not at the Bakery.","Dana is not at the Bank or Bakery."],answer:["Bank","Park","Bakery","Cinema"]}
+];
+function ca25LogicRender(){
+ ca25.logicSolved=false;
+ const p=ca25LogicCases[ca25.logicPuzzle%ca25LogicCases.length];
+ ca25ById("ca25LogicMeta").textContent="CASE "+(ca25.logicPuzzle+1)+" · "+p.people.length+" PEOPLE";
+ ca25ById("ca25LogicClues").innerHTML=p.clues.map((x,i)=>'<span>'+(i+1)+'. '+x+'</span>').join("");
+ ca25ById("ca25LogicRows").innerHTML=p.people.map((name,i)=>'<label>'+name+'<select data-logic="'+i+'"><option value="">Choose a place</option>'+p.places.map(place=>'<option>'+place+'</option>').join("")+'</select></label>').join("");
+ ca25ById("ca25LogicResult").textContent="Use each place exactly once.";
+}
+ca25ById("ca25LogicCheck").onclick=()=>{
+ if(ca25.logicSolved)return;
+ const p=ca25LogicCases[ca25.logicPuzzle%ca25LogicCases.length],vals=[...document.querySelectorAll("[data-logic]")].map(x=>x.value);
+ if(vals.some(x=>!x)){ca25ById("ca25LogicResult").textContent="Assign a place to everyone first.";return;}
+ if(new Set(vals).size!==vals.length){ca25ById("ca25LogicResult").textContent="Each place can only be used once.";return;}
+ if(vals.every((x,i)=>x===p.answer[i])){ca25.logicSolved=true;ca25Reward("Logic Grid case solved!",20);ca25ById("ca25LogicResult").textContent="Case solved! Every clue checks out. 🗂️";}
+ else ca25ById("ca25LogicResult").textContent="Not quite. Re-read every clue and check the exclusions.";
+};
+ca25ById("ca25LogicNext").onclick=()=>{ca25.logicPuzzle++;ca25LogicRender();};
+
+const ca25ChessCases=[
+ {title:"TACTIC 1 · MATE IN ONE",pieces:[["♔",2,5],["♕",2,6],["♚",0,7]],options:["Qg7#","Qf7+","Qh6+"],answer:"Qg7#",explain:"Qg7 is protected by the white king and covers the black king's escape squares."},
+ {title:"TACTIC 2 · FORK",pieces:[["♔",7,4],["♘",4,4],["♚",1,7],["♛",1,3]],options:["Nf6+","Nh5","Nc6"],answer:"Nf6+",explain:"Nf6+ checks the king while attacking the queen on d7 in this tactical setup."},
+ {title:"TACTIC 3 · MATE IN ONE",pieces:[["♔",2,5],["♕",3,6],["♚",0,7]],options:["Qg7#","Qg6","Qf5"],answer:"Qg7#",explain:"Qg7 is protected by the king and controls the black king's escape squares."},
+ {title:"TACTIC 4 · WIN THE QUEEN",pieces:[["♔",7,4],["♗",4,2],["♚",0,7],["♛",1,5]],options:["Bd5","Be6","Bb3"],answer:"Bd5",explain:"Bd5 attacks the queen on f7 along the diagonal. Win material before launching an attack."}
+];
+function ca25ChessRender(){
+ ca25.chessSolved=false;
+ const p=ca25ChessCases[ca25.chessPuzzle%ca25ChessCases.length];
+ ca25ById("ca25ChessMeta").textContent=p.title;
+ const cells=Array.from({length:64},(_,i)=>{const r=Math.floor(i/8),c=i%8,piece=p.pieces.find(x=>x[1]===r&&x[2]===c);return '<span class="ca25-chess-square '+((r+c)%2?"dark":"light")+'">'+(piece?piece[0]:"")+'</span>';});
+ ca25ById("ca25ChessBoard").innerHTML=cells.join("");
+ ca25ById("ca25ChessOptions").innerHTML=p.options.map(move=>'<button class="choice-btn" data-chess="'+move+'">'+move+'</button>').join("");
+ ca25ById("ca25ChessResult").textContent="White to move. Choose the forcing continuation.";
+}
+ca25ById("ca25ChessOptions").onclick=e=>{
+ const b=e.target.closest("[data-chess]");if(!b||ca25.chessSolved)return;
+ const p=ca25ChessCases[ca25.chessPuzzle%ca25ChessCases.length];
+ if(b.dataset.chess===p.answer){ca25.chessSolved=true;ca25Reward("Chess tactic solved!",22);ca25ById("ca25ChessResult").textContent="Correct! "+p.explain;}
+ else ca25ById("ca25ChessResult").textContent="That move misses the tactic. Look for check, capture, or threat.";
+};
+ca25ById("ca25ChessNext").onclick=()=>{ca25.chessPuzzle++;ca25ChessRender();};
+
+// Arrange every game in a visible difficulty climb.
+function ca25OrganizeArcade(){
+ const grid=document.querySelector(".game-grid");if(!grid)return;
+ const tiers=[
+  {name:"01 · STARTER",desc:"Learn the controls and warm up",games:["Guess the Number","Would You Rather","Truth or Dare-ish","Coin of Fate","Rock, Paper, Scissors","Color Reaction Test"]},
+  {name:"02 · WARM-UP",desc:"Build speed, recall, and word skills",games:["Memory Match","Word Scramble","Emoji Decoder","Higher or Lower","Quick Math"]},
+  {name:"03 · INTERMEDIATE",desc:"Use clues, focus, and careful reasoning",games:["Color Memory","Riddle Room","Odd One Out","Spot the Difference","Sudoku"]},
+  {name:"04 · ADVANCED",desc:"Multi-step deduction and pattern solving",games:["Pattern Panic","Emoji Detective","Code Breaker","Minesweeper","Nonogram"]},
+  {name:"05 · EXPERT",desc:"Plan several moves ahead",games:["Word Ladder","Tower of Hanoi","Logic Grid Mystery","Chess Tactics"]}
+ ];
+ const cards=[...grid.querySelectorAll(":scope > article.game-card")];
+ const byTitle=new Map(cards.map(card=>[card.querySelector("h3")?.textContent.trim(),card]));
+ const frag=document.createDocumentFragment();
+ tiers.forEach((tier,index)=>{
+  const heading=document.createElement("div");heading.className="ca25-tier-heading";heading.innerHTML="<div><span>"+tier.name+"</span><small>"+tier.desc+"</small></div>";frag.appendChild(heading);
+  tier.games.forEach(title=>{const card=byTitle.get(title);if(card){card.dataset.difficulty=String(index+1);const tag=document.createElement("span");tag.className="ca25-difficulty-tag";tag.textContent=tier.name.split(" · ")[1];const h=card.querySelector("h3");if(h&&!h.querySelector(".ca25-difficulty-tag"))h.appendChild(tag);frag.appendChild(card);}});
+ });
+ cards.forEach(card=>{if(!card.dataset.difficulty)frag.appendChild(card);});
+ grid.replaceChildren(frag);
+}
+ca25RenderSudoku();ca25MineNew();ca25NonoRender();ca25LadderRender();ca25HanoiReset();ca25LogicRender();ca25ChessRender();ca25OrganizeArcade();
+
 })();
