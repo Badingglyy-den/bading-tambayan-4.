@@ -1600,6 +1600,20 @@
     btFocusedMenu.className = "bt-room-options";
     btFocusedMenu.innerHTML = '<summary aria-label="Chatroom options" title="Chatroom options">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">CHATROOM OPTIONS</p></div>';
     const btFocusedMenuPanel = btFocusedMenu.querySelector(".bt-room-options-panel");
+    const btPhotoLabel = section.querySelector('label[for="onlinePhotoInput"]');
+    const btCameraLabel = section.querySelector('label[for="onlineCameraInput"]');
+    if (btPhotoLabel) {
+      btPhotoLabel.classList.add("bt-room-tool-action");
+      btPhotoLabel.textContent = "🖼️ Choose a photo";
+      btPhotoLabel.title = "Choose a photo from your gallery";
+      btFocusedMenuPanel.appendChild(btPhotoLabel);
+    }
+    if (btCameraLabel) {
+      btCameraLabel.classList.add("bt-room-tool-action");
+      btCameraLabel.textContent = "📷 Take a photo";
+      btCameraLabel.title = "Take a photo with your camera";
+      btFocusedMenuPanel.appendChild(btCameraLabel);
+    }
     if (btFocusedMedia) btFocusedMenuPanel.appendChild(btFocusedMedia);
     if (btFocusedMembersBox) {
       const btFocusedMembersDetails = document.createElement("details");
@@ -1691,6 +1705,14 @@
       display:flex!important; width:100%!important; justify-content:flex-start!important;
       margin:5px 0!important; text-align:left!important;
     }
+    #onlineTambayan.bt-room-open .bt-room-options-panel > .bt-room-tool-action {
+      display:flex!important; align-items:center!important; justify-content:flex-start!important;
+      width:100%!important; height:40px!important; flex:0 0 auto!important;
+      box-sizing:border-box!important; margin:5px 0!important; padding:0 11px!important;
+      border:1px solid rgba(194,158,255,.18)!important; border-radius:10px!important;
+      background:rgba(169,139,255,.12)!important; color:#f3eaff!important;
+      font:inherit!important; font-size:13px!important; cursor:pointer!important;
+    }
     #onlineTambayan.bt-room-open .bt-room-members-options > summary {
       padding:11px 9px!important; border-radius:10px!important; color:#f1eaff!important;
       cursor:pointer!important; font-size:13px!important;
@@ -1735,24 +1757,6 @@
       flex:1 1 auto!important; min-width:0!important; min-height:44px!important;
       padding:10px 12px!important; border:0!important; background:transparent!important;
       box-shadow:none!important;
-    }
-    #onlineTambayan.bt-room-open .online-room-tools-toggle,
-    #onlineTambayan.bt-room-open .online-room-emoji-toggle {
-      flex:0 0 40px!important; width:40px!important; min-width:40px!important;
-      height:40px!important; min-height:40px!important; margin:0!important; padding:0!important;
-      border:1px solid rgba(194,158,255,.22)!important; border-radius:12px!important;
-      background:rgba(169,139,255,.13)!important; color:#f3eaff!important; font-size:20px!important;
-    }
-    #onlineTambayan.bt-room-open .online-room-tools-menu {
-      position:absolute!important; z-index:25!important; left:7px!important;
-      bottom:calc(100% + 9px)!important; display:flex!important; gap:8px!important;
-      padding:9px!important; border:1px solid rgba(194,158,255,.28)!important;
-      border-radius:14px!important; background:#211735!important; box-shadow:0 12px 32px #0008!important;
-    }
-    #onlineTambayan.bt-room-open .online-room-tools-menu[hidden] { display:none!important; }
-    #onlineTambayan.bt-room-open .online-room-tools-menu label {
-      display:grid!important; place-items:center!important; width:42px!important; height:42px!important;
-      margin:0!important; padding:0!important; border-radius:11px!important;
     }
     #onlineTambayan.bt-room-open .online-reactions[hidden] { display:none!important; }
     #onlineTambayan.bt-room-open .online-reactions:not([hidden]) {
@@ -1813,35 +1817,8 @@
     themeRoom?.prepend(themePanel);
   }
 
-  // Keep the room conversation focused like a private DM: attachments and
-  // emoji reactions are available on demand instead of taking permanent space.
-  const roomMessageForm = section.querySelector("#onlineMessageForm");
-  if (roomMessageForm && !roomMessageForm.querySelector("#onlineRoomToolsToggle")) {
-    const photoLabel = roomMessageForm.querySelector('label[for="onlinePhotoInput"]');
-    const cameraLabel = roomMessageForm.querySelector('label[for="onlineCameraInput"]');
-    const messageInput = roomMessageForm.querySelector("#onlineMessageInput");
-    const toolsToggle = document.createElement("button");
-    toolsToggle.type = "button";
-    toolsToggle.id = "onlineRoomToolsToggle";
-    toolsToggle.className = "online-room-tools-toggle";
-    toolsToggle.textContent = "＋";
-    toolsToggle.title = "Photo and camera";
-    toolsToggle.setAttribute("aria-label", "Open photo and camera tools");
-    toolsToggle.setAttribute("aria-expanded", "false");
-    const toolsMenu = document.createElement("div");
-    toolsMenu.className = "online-room-tools-menu";
-    toolsMenu.hidden = true;
-    toolsMenu.id = "onlineRoomToolsMenu";
-    if (photoLabel) toolsMenu.appendChild(photoLabel);
-    if (cameraLabel) toolsMenu.appendChild(cameraLabel);
-    roomMessageForm.insertBefore(toolsToggle, roomMessageForm.firstChild);
-    if (messageInput) roomMessageForm.insertBefore(toolsMenu, messageInput);
-    else roomMessageForm.appendChild(toolsMenu);
-    toolsToggle.addEventListener("click", () => {
-      toolsMenu.hidden = !toolsMenu.hidden;
-      toolsToggle.setAttribute("aria-expanded", toolsMenu.hidden ? "false" : "true");
-    });
-  }
+  // Photo and camera actions live in the existing Chatroom Tools menu.
+  // Keep the composer clear: do not add a second plus button beside the typing box.
 
   const themeOptions = themePanel.querySelector(".online-chat-theme-options");
   chatThemeChoices.forEach(([id, name, bg, fg, bubble, muted]) => {
