@@ -7286,6 +7286,24 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       }).subscribe();
   }
 
+  // Main Universe identity resolver for the homepage DM system only.
+  // Public Tambayan continues using getSocialProfiles() in chatroom code.
+  async function getMainProfiles(userIds) {
+    const ids = [...new Set((userIds || []).filter(Boolean))];
+    if (!ids.length) return new Map();
+    const { data, error } = await client.from("profiles")
+      .select("user_id,display_name,avatar,photo_url").in("user_id", ids);
+    if (error) throw error;
+    const result = new Map();
+    for (const row of data || []) result.set(row.user_id, {
+      user_id: row.user_id,
+      display_name: row.display_name || "Tambay",
+      avatar: row.avatar || "💜",
+      photo_url: row.photo_url || ""
+    });
+    return result;
+  }
+
   async function loadDmConversations() {
     if (!client || !currentUser) return;
     loadDmClosedHeads();
@@ -7300,9 +7318,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         .select("conversation_id,user_id").in("conversation_id",ids);
       if (pError) throw pError;
       const peers = [...new Set((participants||[]).map(x=>x.user_id).filter(id=>id!==currentUser.id))];
-      // Display Public Tambayan identity on existing DMs; retain old profiles
-      // as fallbacks for people who have not joined the community.
-      const byId = await getSocialProfiles(peers);
+      // Homepage DM conversations always display the Main Universe Profile.
+      const byId = await getMainProfiles(peers);
       for (const id of ids) {
         const peerId = (participants||[]).find(x=>x.conversation_id===id && x.user_id!==currentUser.id)?.user_id;
         if (peerId) next.set(id,{peerId,profile:byId.get(peerId)||{display_name:"Tambay",avatar:"💜"}});
@@ -7370,16 +7387,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         try { await refreshRoomList(); }
         catch (roomError) { console.warn("Could not refresh chatrooms for the inbox:", roomError); }
       }
-      // Public Tambayan identity leads for DMs; retain legacy fallbacks.
+      // Homepage DM directory is based exclusively on Main Universe Profiles.
       const {data: mainProfiles, error: mainError} = await client.from("profiles")
-        .select("user_id").neq("user_id",currentUser.id);
+        .select("user_id,display_name,avatar,photo_url").neq("user_id",currentUser.id);
       if (mainError) throw mainError;
-      const socialProfiles = await getSocialProfiles((mainProfiles || []).map(row => row.user_id));
-      window.__btDmDirectory = [...socialProfiles.values()]
-        .filter(x => x.user_id !== currentUser.id)
+      window.__btDmDirectory = (mainProfiles || [])
         .map(x => ({
           user_id:x.user_id, display_name:x.display_name||"Tambay",
-          avatar:x.avatar||"💜", photo_url:""
+          avatar:x.avatar||"💜", photo_url:x.photo_url||""
         }))
         .sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
       renderDmDirectory();
