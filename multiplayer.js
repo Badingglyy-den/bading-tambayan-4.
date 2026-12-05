@@ -1287,10 +1287,10 @@
   section.innerHTML = `
     <div class="section-heading">
       <div>
-        <p class="eyebrow">WORLD 06 · REAL-TIME ONLINE</p>
-        <h2>Online Tambayan</h2>
+        <p class="eyebrow">PUBLIC TAMBAYAN · LIVE CHATROOMS</p>
+        <h2>Chatroom</h2>
       </div>
-      <span class="section-note">Meet your fellow tambays</span>
+      <span class="section-note">Your shared space to connect</span>
     </div>
     <div class="online-panel">
       <p class="online-muted">Create a private room, share its six-character code, and chat live with friends.</p>
@@ -2405,8 +2405,8 @@ if (accountEmailDisplay) {
         showWelcomeUniverse();
       }
     } catch (error) {
-      console.error("Online Tambayan initialization failed:", error);
-      const message = error.message || "Could not connect to Online Tambayan. Please refresh.";
+      console.error("Public Tambayan Chatroom initialization failed:", error);
+      const message = error.message || "Could not connect to the Chatroom. Please refresh.";
       status(message, true);
       // Never leave the visitor on an endless session-restoration screen.
       document.documentElement.classList.remove("auth-checking");
@@ -2725,7 +2725,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
           }
 
           const preview = String(message.content || "").slice(0, 160);
-          const roomName = room.room_name || "Online Tambayan";
+          const roomName = room.room_name || "Chatroom";
 
           notificationQueue = notificationQueue.then(async () => {
             const registration = await navigator.serviceWorker.ready;
@@ -2773,7 +2773,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       if (error) throw error;
       const result = Array.isArray(data) ? data[0] : data;
       if (!result?.room_id || !result?.room_code) throw new Error("Unexpected room response.");
-      await enterRoom(result.room_id, result.room_code, name, "🎉 Your room, " + name + ", was created successfully! To find it later, open Online Tambayan → Chat → My Chatrooms.");
+      await enterRoom(result.room_id, result.room_code, name, "🎉 Your room, " + name + ", was created successfully! To find it later, open Public Tambayan → Chatroom → My Chatrooms.");
       $("onlineRoomName").value = "";
       showChatroomView();
     } catch (error) {
@@ -2795,7 +2795,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       const { data: room, error: roomError } = await client
         .from("rooms").select("id,room_code,room_name").eq("id", roomId).single();
       if (roomError) throw roomError;
-      await enterRoom(room.id, room.room_code, room.room_name, "🎉 Successfully joined " + room.room_name + "! To find it later, open Online Tambayan → Chat → My Chatrooms.");
+      await enterRoom(room.id, room.room_code, room.room_name, "🎉 Successfully joined " + room.room_name + "! To find it later, open Public Tambayan → Chatroom → My Chatrooms.");
       notifyRoomJoin(room.id);
       showChatroomView();
     } catch (error) {
@@ -3668,7 +3668,7 @@ renderRoomList();
           const registration = await navigator.serviceWorker.ready;
 
           await registration.showNotification(
-            currentRoom?.name || "Online Tambayan",
+            currentRoom?.name || "Chatroom",
             {
               body: count === 1
                 ? `${notificationName}: ${messagePreview}`
