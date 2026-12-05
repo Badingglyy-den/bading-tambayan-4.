@@ -624,6 +624,12 @@
 
     function openChatroomPage(roomId = "", updateUrl = false) {
       if (!chatroomPage) return;
+      // Community navigation can move #onlineTambayan back into its embedded
+      // mount. Re-home it every time this full-screen destination opens so the
+      // conversation never opens into an empty overlay.
+      if (onlinePanel && onlinePanel.parentElement !== chatroomPage) {
+        chatroomPage.appendChild(onlinePanel);
+      }
       chatroomPage.hidden = false;
       if (onlinePanel) onlinePanel.hidden = false;
       document.body.classList.add("bt-chatroom-page-open");
