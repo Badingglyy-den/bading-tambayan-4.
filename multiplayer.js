@@ -6286,6 +6286,40 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
   document.head.appendChild(keyboardFitStyle);
 
+  // The active Public Tambayan room uses #onlineTambayan.bt-room-open
+  // (not the retired #onlineRoom.bt-room-maximized selector). Keep the
+  // conversation column flexible while the keyboard reduces the viewport.
+  const publicRoomKeyboardStyle = document.createElement("style");
+  publicRoomKeyboardStyle.textContent = `
+    html.bt-chat-keyboard-open #onlineTambayan.bt-room-open {
+      overflow:hidden!important;
+    }
+    html.bt-chat-keyboard-open #onlineTambayan.bt-room-open .online-section-view[data-online-panel="chat"] {
+      flex:1 1 auto!important; min-height:0!important; overflow:hidden!important;
+    }
+    html.bt-chat-keyboard-open #onlineTambayan.bt-room-open #onlineRoom {
+      flex:1 1 auto!important; min-height:0!important; height:100%!important; overflow:hidden!important;
+    }
+    html.bt-chat-keyboard-open #onlineTambayan.bt-room-open .online-columns {
+      display:flex!important; flex:1 1 0!important; min-height:0!important;
+      height:auto!important; overflow:hidden!important;
+    }
+    html.bt-chat-keyboard-open #onlineTambayan.bt-room-open .online-columns > .online-box:first-child {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      min-height:0!important; height:100%!important; overflow:hidden!important;
+    }
+    html.bt-chat-keyboard-open #onlineTambayan.bt-room-open #onlineMessages {
+      flex:1 1 0!important; min-height:0!important; height:auto!important;
+      max-height:none!important; overflow-y:auto!important;
+      -webkit-overflow-scrolling:touch!important;
+    }
+    html.bt-chat-keyboard-open #onlineTambayan.bt-room-open #onlineMessageForm,
+    html.bt-chat-keyboard-open #onlineTambayan.bt-room-open .online-compose {
+      flex:0 0 auto!important;
+    }
+  `;
+  document.head.appendChild(publicRoomKeyboardStyle);
+
 
   // Full-screen baseline applies even while the keyboard is closed.
   // The keyboard class only substitutes the visible viewport height when needed.
@@ -6373,6 +6407,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
 
   const chatVisualViewport = window.visualViewport;
   let chatViewportFrame = 0;
+  let chatViewportBaselineHeight = Math.max(window.innerHeight || 0, chatVisualViewport?.height || 0);
   function updateChatKeyboardViewport() {
     if (chatViewportFrame) cancelAnimationFrame(chatViewportFrame);
     chatViewportFrame = requestAnimationFrame(() => {
@@ -6384,13 +6419,17 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       document.documentElement.style.setProperty("--bt-chat-vv-top", top + "px");
       const active = document.activeElement;
       const isChatInput = active?.id === "btDmInput" || active?.id === "onlineMessageInput";
-      const keyboardOpen = !!isChatInput && height < window.innerHeight - 100;
+      if (!isChatInput && height > chatViewportBaselineHeight - 80) {
+        chatViewportBaselineHeight = Math.max(chatViewportBaselineHeight, height);
+      }
+      const keyboardReferenceHeight = Math.max(chatViewportBaselineHeight, window.innerHeight || 0);
+      const keyboardOpen = !!isChatInput && height < keyboardReferenceHeight - 100;
       document.documentElement.classList.toggle("bt-chat-keyboard-open", keyboardOpen);
 
       // Set the maximized chat roots to the measured viewport itself.
       // This avoids relying on percentage/dvh sizing inherited from app cards
       // or mobile browser viewport calculations that can leave a blank strip.
-      const viewportHeight = Math.max(180, Math.round(keyboardOpen ? height : (window.innerHeight || height)));
+      const viewportHeight = Math.max(180, Math.round(height));
       const viewportTop = keyboardOpen ? top : 0;
       const applyViewport = (element, enabled) => {
         if (!element) return;
@@ -6415,6 +6454,13 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const dmWindow = document.getElementById("btDmWindow");
       const dmMaximized = !!dmWindow?.classList.contains("bt-dm-maximized");
       applyViewport(dmWindow, dmMaximized);
+
+      // The Public Tambayan room is a separate fixed chat surface. Fit that
+      // actual root to VisualViewport too; older rules targeted a legacy
+      // .bt-room-maximized class that the current room flow never adds.
+      const onlineRoomRoot = document.getElementById("onlineTambayan");
+      const onlineRoomOpen = !!onlineRoomRoot?.classList.contains("bt-room-open");
+      applyViewport(onlineRoomRoot, onlineRoomOpen);
 
       if (keyboardOpen) {
         const messages = active.id === "btDmInput"
