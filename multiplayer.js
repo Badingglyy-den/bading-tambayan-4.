@@ -1296,10 +1296,11 @@
       <p class="online-muted">Create a private room, share its six-character code, and chat live with friends.</p>
       <div class="online-grid">
         <div>
-          <h3>🪩 Your online profile</h3>
-          <label for="onlineName">Nickname</label>
-          <input id="onlineName" maxlength="24" placeholder="Your tambayan nickname">
-          <label for="onlineAvatar">Avatar (emoji)</label>
+          <h3>🪩 Your social profile</h3>
+          <p class="online-muted">Your Public Tambayan nickname and avatar appear here when you've joined the community. Changes are shared with chat and private messages.</p>
+          <label for="onlineName">Social nickname</label>
+          <input id="onlineName" maxlength="24" placeholder="Your social nickname">
+          <label for="onlineAvatar">Social avatar (emoji)</label>
           <input id="onlineAvatar" maxlength="8" value="💜">
           <button id="onlineSaveProfile">Save profile</button>
         </div>
