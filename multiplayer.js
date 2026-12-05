@@ -7830,6 +7830,44 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   }
 
+  window.btRenderRoomInbox = async function(container) {
+    if (!container) return;
+    container.innerHTML = '<p class="community-empty">Loading your chatrooms…</p>';
+    if (!client || !currentUser) {
+      container.innerHTML = '<p class="community-empty">Sign in to see your chatroom inbox.</p>';
+      return;
+    }
+    try {
+      await refreshRoomList();
+      const rooms = [...joinedRooms].sort((a,b) => {
+        const aTime = Date.parse(roomLatestMessages.get(String(a.id))?.created_at || "") || 0;
+        const bTime = Date.parse(roomLatestMessages.get(String(b.id))?.created_at || "") || 0;
+        return bTime - aTime;
+      });
+      if (!rooms.length) {
+        container.innerHTML = '<p class="community-empty">You have not joined a chatroom yet. Visit Online Tambayan to create or join one.</p>';
+        return;
+      }
+      container.innerHTML = rooms.map(room => {
+        const latest = roomLatestMessages.get(String(room.id));
+        const unread = Number(roomUnreadCounts.get(String(room.id)) || 0);
+        const preview = String(latest?.content || "No messages yet").replace(/\\s+/g," ").slice(0,100);
+        const stamp = latest?.created_at ? new Date(latest.created_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+        return '<button type="button" class="community-room-inbox-item" data-open-community-room="'+safeText(room.id)+'"><span class="community-room-inbox-icon">💬</span><span class="community-room-inbox-copy"><strong>'+safeText(room.room_name||"Tambayan Room")+'</strong><small>'+safeText(preview)+'</small></span><span class="community-room-inbox-meta">'+(unread?'<b>'+Math.min(unread,99)+(unread>99?"+":"")+'</b>':"")+'<small>'+safeText(stamp)+'</small></span></button>';
+      }).join("");
+    } catch(error) {
+      container.innerHTML = '<p class="community-empty">Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p>';
+    }
+    container.onclick = async event => {
+      const button = event.target.closest("[data-open-community-room]");
+      if (!button) return;
+      button.disabled = true;
+      try { await openRoomChathead(button.dataset.openCommunityRoom); }
+      finally { button.disabled = false; }
+    };
+  };
+
+
 
   // Route one-to-one inbox taps at the document level before any nested
   // inbox/list handlers can swallow them. This also works after the list is
