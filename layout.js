@@ -597,6 +597,7 @@
     // The chat module inserts this section into the Lounge layout before this file runs.
     const onlinePanel = loungeLayout.querySelector("#onlineTambayan");
     let chatroomPage = null;
+    let roomConversationLayer = null;
     if (onlinePanel) {
       onlinePanel.dataset.loungePanel = "online";
       onlinePanel.hidden = true;
@@ -619,7 +620,7 @@
       // A room opened from Room Inbox gets its own app-level layer, separate
       // from the Chatroom page's stacking context. This lets it sit above Inbox
       // exactly like the maximized private DM window.
-      const roomConversationLayer = document.createElement("section");
+      roomConversationLayer = document.createElement("section");
       roomConversationLayer.id = "btRoomConversationLayer";
       roomConversationLayer.hidden = true;
       roomConversationLayer.setAttribute("aria-label", "Chatroom conversation");
