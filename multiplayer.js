@@ -1605,10 +1605,13 @@
     }
     if (btFocusedLeave) btFocusedMenuPanel.appendChild(btFocusedLeave);
     if (btFocusedBack) {
-      btFocusedBack.textContent = "×";
-      btFocusedBack.setAttribute("aria-label", "Close conversation and return to Room Inbox");
-      btFocusedBack.title = "Close conversation";
-      btFocusedRoomActions.insertBefore(btFocusedBack, btFocusedRoomActions.firstChild);
+      btFocusedBack.textContent = "← Back to Room Inbox";
+      btFocusedBack.setAttribute("aria-label", "Back to Room Inbox");
+      btFocusedBack.title = "Back to Room Inbox";
+      // Keep navigation separate from the conversation header and its room tools.
+      const roomHeader = section.querySelector(".online-room-top");
+      if (roomHeader) roomHeader.parentNode.insertBefore(btFocusedBack, roomHeader);
+      else btFocusedRoomActions.insertBefore(btFocusedBack, btFocusedRoomActions.firstChild);
     }
     btFocusedRoomActions.appendChild(btFocusedMenu);
   }
@@ -1861,6 +1864,27 @@
   `;
   document.head.appendChild(btFocusedRoomStyle);
 
+  // Separate Room Inbox navigation from the room-name conversation header.
+  const roomInboxHeaderStyle = document.createElement("style");
+  roomInboxHeaderStyle.textContent = `
+    #btRoomConversationLayer #onlineTambayan.bt-room-open > #onlineRoom > #onlineLeaveRoom {
+      display:inline-flex!important; align-self:flex-start!important;
+      align-items:center!important; justify-content:flex-start!important;
+      width:auto!important; min-width:0!important; height:36px!important;
+      min-height:36px!important; margin:0 0 8px!important; padding:0 10px!important;
+      border:0!important; border-radius:10px!important;
+      background:rgba(255,255,255,.07)!important; color:#e7d9ff!important;
+      box-shadow:none!important; font-size:13px!important; line-height:1!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open .online-room-top {
+      margin-top:0!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open .online-room-top #onlineRoomTitle {
+      font-size:19px!important; font-weight:800!important;
+    }
+  `;
+  document.head.appendChild(roomInboxHeaderStyle);
+
   // Personal chat appearance and a collapsible emoji picker.
   const chatThemeChoices = [
     ["lavender", "Lavender Dreams", "#f2eafa", "#493657", "#e7d8f4", "#765b91"],
@@ -1901,35 +1925,11 @@
     themeRoom?.prepend(themePanel);
   }
 
-  // Keep the room conversation focused like a private DM: attachments and
-  // emoji reactions are available on demand instead of taking permanent space.
-  const roomMessageForm = section.querySelector("#onlineMessageForm");
-  if (roomMessageForm && !roomMessageForm.querySelector("#onlineRoomToolsToggle")) {
-    const photoLabel = roomMessageForm.querySelector('label[for="onlinePhotoInput"]');
-    const cameraLabel = roomMessageForm.querySelector('label[for="onlineCameraInput"]');
-    const messageInput = roomMessageForm.querySelector("#onlineMessageInput");
-    const toolsToggle = document.createElement("button");
-    toolsToggle.type = "button";
-    toolsToggle.id = "onlineRoomToolsToggle";
-    toolsToggle.className = "online-room-tools-toggle";
-    toolsToggle.textContent = "＋";
-    toolsToggle.title = "Photo and camera";
-    toolsToggle.setAttribute("aria-label", "Open photo and camera tools");
-    toolsToggle.setAttribute("aria-expanded", "false");
-    const toolsMenu = document.createElement("div");
-    toolsMenu.className = "online-room-tools-menu";
-    toolsMenu.hidden = true;
-    toolsMenu.id = "onlineRoomToolsMenu";
-    if (photoLabel) toolsMenu.appendChild(photoLabel);
-    if (cameraLabel) toolsMenu.appendChild(cameraLabel);
-    roomMessageForm.insertBefore(toolsToggle, roomMessageForm.firstChild);
-    if (messageInput) roomMessageForm.insertBefore(toolsMenu, messageInput);
-    else roomMessageForm.appendChild(toolsMenu);
-    toolsToggle.addEventListener("click", () => {
-      toolsMenu.hidden = !toolsMenu.hidden;
-      toolsToggle.setAttribute("aria-expanded", toolsMenu.hidden ? "false" : "true");
-    });
-  }
+  // The unified Tools control below owns photo and camera access.
+  // Remove the older duplicate plus shortcut so the composer has one tools entry point.
+  const duplicateRoomToolsToggle = section.querySelector("#onlineRoomToolsToggle");
+  duplicateRoomToolsToggle?.remove();
+  section.querySelector("#onlineRoomToolsMenu")?.remove();
 
   const themeOptions = themePanel.querySelector(".online-chat-theme-options");
   chatThemeChoices.forEach(([id, name, bg, fg, bubble, muted]) => {
