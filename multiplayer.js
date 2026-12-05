@@ -8194,20 +8194,19 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     } catch(error) {
       container.innerHTML = '<p class="community-empty">Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p>';
     }
-    // One capture-phase delegate survives inbox rerenders and mobile touch
-    // bubbling differences. It also prevents parent navigation handlers from
-    // redirecting a room tap back to the Online Tambayan landing screen.
-    if (!document.documentElement.dataset.btRoomInboxTapDelegate) {
-      document.documentElement.dataset.btRoomInboxTapDelegate = "1";
-      document.addEventListener("click", async event => {
-        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-        const button = target?.closest("#btRoomInboxScreenList [data-open-community-room]");
-        if (!button || button.dataset.btOpeningRoom === "1") return;
+    // Bind each freshly-rendered room row directly. This avoids relying on
+    // a document-level delegate that can be bypassed by layered app navigation
+    // or stale page listeners on mobile browsers.
+    container.querySelectorAll("[data-open-community-room]").forEach(button => {
+      button.addEventListener("click", async event => {
         event.preventDefault();
         event.stopPropagation();
-        event.stopImmediatePropagation?.();
+        if (button.dataset.btOpeningRoom === "1") return;
         button.dataset.btOpeningRoom = "1";
         button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        const original = button.innerHTML;
+        button.querySelector(".community-room-inbox-copy small")?.replaceChildren("Opening conversation…");
         status("Opening chatroom…");
         try {
           await openRoomChathead(button.dataset.openCommunityRoom);
@@ -8216,10 +8215,16 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
           status(error?.message || "Couldn't open chatroom.", true);
         } finally {
           button.disabled = false;
+          button.removeAttribute("aria-busy");
           delete button.dataset.btOpeningRoom;
+          // Keep the rendered row intact unless the inbox itself was refreshed.
+          if (!button.isConnected) return;
+          if (!button.querySelector(".community-room-inbox-copy small")?.textContent) {
+            button.innerHTML = original;
+          }
         }
-      }, true);
-    }
+      }, { passive: false });
+    });
   };
 
 
