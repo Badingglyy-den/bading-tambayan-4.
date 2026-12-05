@@ -688,9 +688,27 @@ body .verse-map-panel .map-location:hover{
           welcome.hidden = true;
           welcome.style.display = "none";
           welcome.classList.remove("is-entering");
-          root.classList.remove("welcome-open", "auth-welcome-first");
+          // Fully release the account gate from every startup/welcome state.
+          root.classList.remove("auth-checking", "welcome-open", "auth-welcome-first");
+          root.classList.add("auth-locked");
           gate.hidden = false;
-          gate.style.display = "grid";
+          gate.removeAttribute("aria-hidden");
+          gate.style.setProperty("display", "grid", "important");
+          gate.style.setProperty("visibility", "visible", "important");
+          gate.style.setProperty("opacity", "1", "important");
+          gate.style.setProperty("z-index", "2147483000", "important");
+          var gateCard = gate.querySelector(".auth-gate-card");
+          if (gateCard) {
+            gateCard.hidden = false;
+            gateCard.style.setProperty("display", "block", "important");
+            gateCard.style.setProperty("visibility", "visible", "important");
+            gateCard.style.setProperty("opacity", "1", "important");
+            gateCard.style.setProperty("color", "#ffffff", "important");
+          }
+          gate.querySelectorAll(".auth-gate-card *").forEach(function (node) {
+            node.style.setProperty("visibility", "visible", "important");
+            node.style.setProperty("opacity", "1", "important");
+          });
           window.scrollTo(0, 0);
         }, 560);
       }, { once: true, capture: true });
