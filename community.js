@@ -411,6 +411,9 @@
     #publicCommunity .community-room-inbox-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
     #publicCommunity .community-room-inbox-meta b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#ed5c8b;color:white;font-size:11px}
     #publicCommunity .community-room-inbox-meta small{color:var(--muted,#b9aecb);font-size:10px}
+    #publicCommunity .community-room-inbox-open-label{display:inline-flex!important;align-items:center;gap:5px;margin-top:7px!important;color:#d7baff!important;font-size:11px!important;font-weight:800!important}
+    #publicCommunity .community-room-inbox-item:hover .community-room-inbox-open-label{color:#fff!important}
+    #publicCommunity .community-room-inbox-item:focus-visible{outline:2px solid #c69aff;outline-offset:3px}
 
     #publicCommunity{max-width:1180px;margin:30px auto 54px;padding:0 2px;box-sizing:border-box}
     #publicCommunity .community-shell-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
