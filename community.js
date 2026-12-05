@@ -395,6 +395,14 @@
 
   style.textContent += `
     /* Public Tambayan: roomy social-lounge navigation and views */
+    #publicCommunity .community-private-inbox-list{display:grid;gap:10px}
+    #publicCommunity #communityPrivateInboxList{display:grid;gap:10px}
+    #publicCommunity #communityPrivateInboxList .bt-dm-contact{display:flex;align-items:center;gap:13px;width:100%;min-width:0;margin:0;padding:14px 15px;border:1px solid var(--line,#ffffff22);border-radius:16px;background:rgba(255,255,255,.055);color:inherit;text-align:left}
+    #publicCommunity #communityPrivateInboxList .bt-dm-contact:hover{background:rgba(198,165,255,.12);border-color:#c6a5ff77}
+    #publicCommunity #communityPrivateInboxList .bt-dm-avatar{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;background:#c6a5ff20;font-size:21px}
+    #publicCommunity #communityPrivateInboxList .bt-dm-contact>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+    #publicCommunity #communityPrivateInboxList .bt-dm-contact strong{font-size:13px}
+    #publicCommunity #communityPrivateInboxList .bt-dm-contact small{font-size:11px;color:var(--muted,#b9aecb)}
     #publicCommunity .community-room-inbox-item{display:flex;align-items:center;gap:13px;width:100%;padding:15px;margin:0 0 12px;text-align:left;background:#ffffff08;color:inherit;border:1px solid var(--line,#ffffff20);border-radius:16px}
     #publicCommunity .community-room-inbox-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:#b68aff20;font-size:21px}
     #publicCommunity .community-room-inbox-copy{display:block;min-width:0;flex:1}
@@ -581,9 +589,9 @@
       <div id="communityRoomInboxList"><p class="community-empty">Loading your chatrooms…</p></div>
     </section>
     <section id="communityPrivateInboxPanel" class="community-panel community-view-panel" data-community-panel="private-inbox" hidden>
-      <div class="community-top"><div><p class="eyebrow">ONE-TO-ONE CONVERSATIONS</p><h3>Private Inbox</h3><p class="community-muted">Your personal conversations stay separate from chatroom messages.</p></div></div>
-      <p class="community-section-intro">Private messages use the existing secure inbox, read status and notification routing. Open it here to see your conversations.</p>
-      <button type="button" id="communityOpenPrivateInbox">✉ Open private messages</button>
+      <div class="community-top"><div><p class="eyebrow">ONE-TO-ONE CONVERSATIONS</p><h3>Private Inbox</h3><p class="community-muted">Your personal conversations stay separate from chatroom messages.</p></div><button type="button" class="secondary" id="communityPrivateInboxRefresh">↻ Refresh</button></div>
+      <p class="community-section-intro">Only your one-to-one conversations appear here. Group chatrooms stay in Room Inbox.</p>
+      <div id="communityPrivateInboxList"><p class="community-empty">Loading private conversations…</p></div>
     </section>
     <dialog id="communityMemberDialog" class="community-profile-dialog" aria-label="Community member profile">
       <div class="community-profile-cover">
@@ -888,8 +896,8 @@
     if (event.target.closest("[data-close-community-profile]")) $("communityMemberDialog").close?.();
     if (event.target === $("communityMemberDialog")) $("communityMemberDialog").close?.();
   });
-  $("communityOpenPrivateInbox").addEventListener("click", () => {
-    document.getElementById("btDmLauncher")?.click();
+  $("communityPrivateInboxRefresh").addEventListener("click", () => {
+    window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
   });
   $("communityRoomInboxRefresh").addEventListener("click", () => {
     window.btRenderRoomInbox?.($("communityRoomInboxList"));
