@@ -4341,6 +4341,9 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
       window.__btRoomOpenedFromInbox = false;
       window.__btCloseChatroomPage?.();
       try { history.replaceState({ view: "community", lounge: "hub" }, "", "#community"); } catch (_) {}
+      // Explicitly restore the Inbox instead of relying on the overlay merely
+      // remaining underneath the chatroom layer.
+      window.__btShowRoomInboxScreen?.();
       status("Back to Room Inbox. Your room membership is saved.");
     } else if (updateStatus && client) {
       status("Back to Chatroom. Your room membership is saved.");
@@ -8106,6 +8109,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       status("Please wait for chat to finish connecting, then try again.", true);
       return;
     }
+    // Detect the actual screen, not a body class that another navigation
+    // handler may have cleared while the room lookup was awaiting Supabase.
+    window.__btRoomOpenedFromInbox = !!(
+      document.getElementById("btRoomInboxScreen") &&
+      !document.getElementById("btRoomInboxScreen").hidden
+    );
     try {
       let target = joinedRooms.find(item => String(item.id) === id);
       if (!target) {
@@ -8137,14 +8146,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const welcomeScreen = $("welcomeUniverse");
       if (welcomeScreen) welcomeScreen.hidden = true;
       document.documentElement.classList.remove("welcome-open");
-      // Remember the source screen. When Back is tapped, a room opened from
-      // Room Inbox must reveal that inbox again, not the Create/Join landing page.
-      window.__btRoomOpenedFromInbox = !!document.body.classList.contains("bt-room-inbox-screen-open");
-      // Switch to the Chat tab before loading the room so the conversation
-      // is visible even when the launcher was tapped from the floating dock.
-      showChatroomView();
+      // Open the dedicated conversation layer with the selected room route
+      // before loading messages. This avoids briefly landing on Create/Join.
+      showChatroomView(target.id);
       await enterRoom(target.id, target.room_code, target.room_name);
-      showChatroomView();
     } catch (error) {
       console.error("Could not open chatroom from floating chathead:", error);
       if (window.__btRoomOpenedFromInbox) {
@@ -8152,6 +8157,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         try { await leaveRoom(false); } catch (_) {}
         window.__btCloseChatroomPage?.();
         try { history.replaceState({ view: "community", lounge: "hub" }, "", "#community"); } catch (_) {}
+        window.__btShowRoomInboxScreen?.();
       }
       status(error.message || "Couldn't open chatroom.", true);
     }
@@ -8188,13 +8194,32 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     } catch(error) {
       container.innerHTML = '<p class="community-empty">Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p>';
     }
-    container.onclick = async event => {
-      const button = event.target.closest("[data-open-community-room]");
-      if (!button) return;
-      button.disabled = true;
-      try { await openRoomChathead(button.dataset.openCommunityRoom); }
-      finally { button.disabled = false; }
-    };
+    // One capture-phase delegate survives inbox rerenders and mobile touch
+    // bubbling differences. It also prevents parent navigation handlers from
+    // redirecting a room tap back to the Online Tambayan landing screen.
+    if (!document.documentElement.dataset.btRoomInboxTapDelegate) {
+      document.documentElement.dataset.btRoomInboxTapDelegate = "1";
+      document.addEventListener("click", async event => {
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        const button = target?.closest("#btRoomInboxScreenList [data-open-community-room]");
+        if (!button || button.dataset.btOpeningRoom === "1") return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation?.();
+        button.dataset.btOpeningRoom = "1";
+        button.disabled = true;
+        status("Opening chatroom…");
+        try {
+          await openRoomChathead(button.dataset.openCommunityRoom);
+        } catch (error) {
+          console.error("[BT ROOM INBOX] Could not open room:", error);
+          status(error?.message || "Couldn't open chatroom.", true);
+        } finally {
+          button.disabled = false;
+          delete button.dataset.btOpeningRoom;
+        }
+      }, true);
+    }
   };
 
 
