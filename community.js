@@ -461,6 +461,11 @@
     #publicCommunity .community-section-intro{margin:0 0 18px;color:var(--muted,#b9aecb);font-size:12px;line-height:1.6}
     #publicCommunity .community-join-box{margin-top:18px}
     #publicCommunity .community-join-box:not([hidden]){display:block!important}
+    #publicCommunity .community-chatroom-shell{padding:18px;margin:0 0 18px}
+    #publicCommunity #communityChatroomMount{min-width:0;width:100%}
+    #publicCommunity #onlineTambayan.bt-community-chatroom-embedded{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+    #publicCommunity #onlineTambayan.bt-community-chatroom-embedded>.section-heading{display:none!important}
+    #publicCommunity #onlineTambayan.bt-community-chatroom-embedded>.online-panel{width:100%!important;max-width:none!important;margin:0!important}
     @media(max-width:900px){
       #publicCommunity .community-main-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
       #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr) 250px;gap:16px}
@@ -504,6 +509,14 @@
       <button type="button" data-community-view="private-inbox"><span aria-hidden="true">✉</span> Private DM Inbox <span class="community-nav-count" id="communityDmUnread" hidden>0</span></button>
       <button type="button" data-community-view="profile"><span aria-hidden="true">♙</span> My Profile</button>
     </nav>
+    <section id="communityChatroomPanel" class="community-view-panel" data-community-panel="chatroom" hidden>
+      <div class="community-panel community-chatroom-shell">
+        <div class="community-top">
+          <div><p class="eyebrow">LIVE COMMUNITY CHAT</p><h3>Chatroom</h3><p class="community-muted">Create a room, join with a code, manage your rooms, and use chat tools here. Your Public Tambayan profile is your shared social identity.</p></div>
+        </div>
+        <div id="communityChatroomMount"></div>
+      </div>
+    </section>
     <div id="communityJoinArea" class="community-join-box">
         <h3 id="communityJoinTitle">Join the Community 💜</h3>
         <p id="communityJoinDescription" class="community-muted">Joining is optional. Choose the nickname and avatar that other members will see.</p>
@@ -621,6 +634,15 @@
 
   if (anchor) anchor.insertAdjacentElement("afterend", section);
   else document.querySelector("main.shell")?.appendChild(section);
+
+  // Online Tambayan is now a set of tools inside Public Tambayan's Chatroom,
+  // not a separate destination or section.
+  const chatroomMount = section.querySelector("#communityChatroomMount");
+  const onlineSection = document.getElementById("onlineTambayan");
+  if (chatroomMount && onlineSection) {
+    onlineSection.classList.add("bt-community-chatroom-embedded");
+    chatroomMount.appendChild(onlineSection);
+  }
 
   const $ = id => document.getElementById(id);
 
@@ -853,7 +875,7 @@
   });
 
   function setCommunityView(view) {
-    const target = ["feed","members","profile","room-inbox","private-inbox"].includes(view) ? view : null;
+    const target = ["feed","members","chatroom","profile","room-inbox","private-inbox"].includes(view) ? view : null;
     $("publicCommunity").dataset.communityActiveView = view;
     document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
       panel.hidden = panel.dataset.communityPanel !== target;
@@ -880,8 +902,7 @@
       window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
       $("communityPrivateInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "chatroom") {
-      const roomAnchor = document.getElementById("onlineTambayan") || document.getElementById("onlineRoomList")?.closest("section");
-      if (roomAnchor) roomAnchor.scrollIntoView({behavior:"smooth",block:"start"});
+      $("communityChatroomPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "feed") {
       $("publicCommunity").scrollIntoView({behavior:"smooth",block:"start"});
     }
