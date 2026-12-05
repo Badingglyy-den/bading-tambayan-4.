@@ -875,6 +875,8 @@
     chatroomMount.appendChild(onlineSection);
   }
 
+  const $ = id => document.getElementById(id);
+
   // Room Inbox is a true app-level screen, separate from the Public Tambayan
   // profile/feed layout. Keep it just below the live room layer so opening a
   // room or chathead naturally takes priority; leaving that room reveals Inbox.
@@ -969,7 +971,6 @@
   $("btRoomInboxBack").addEventListener("click", () => closeRoomInboxScreen(true));
   $("btRoomInboxScreenRefresh").addEventListener("click", () => window.btRenderRoomInbox?.($("btRoomInboxScreenList")));
 
-  const $ = id => document.getElementById(id);
 
   let currentUser = null;
   let membership = null;
