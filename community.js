@@ -7,7 +7,8 @@
 
   if (!window.supabase || document.getElementById("publicCommunity")) return;
 
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // Share the main app's Supabase client so auth/session state is consistent.
+  const client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const EMOJIS = [
     "💜", "💗", "💖", "💕", "🌸", "🌷", "🌻", "🌼", "🦋", "🐱",
