@@ -103,26 +103,25 @@
     const dmRows = rows.filter(row => ["dm_message", "dm_reaction"].includes(row.type));
     const roomRows = rows.filter(row => ["chat_message", "chat_reaction", "room_join"].includes(row.type));
     const idsFor = list => [...new Set(list.map(row => row.actor_id).filter(Boolean))];
-    const [mainResult, chatResult] = await Promise.all([
-      idsFor(dmRows).length
-        ? client.from("profiles").select("user_id,display_name,avatar,photo_url").in("user_id", idsFor(dmRows))
-        : Promise.resolve({ data: [], error: null }),
-      idsFor(roomRows).length
-        ? client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", idsFor(roomRows))
-        : Promise.resolve({ data: [], error: null })
+    const [mainResult, chatResult, communityResult] = await Promise.all([
+      client.from("profiles").select("user_id,display_name,avatar").in("user_id", actorIds),
+      client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", actorIds),
+      client.from("community_members").select("user_id,display_name,avatar").in("user_id", actorIds)
     ]);
-    if (mainResult.error) console.warn("Could not load DM notification profiles:", mainResult.error);
-    if (chatResult.error) console.warn("Could not load chatroom notification profiles:", chatResult.error);
-    const mainById = new Map((mainResult.data || []).map(profile => [profile.user_id, profile]));
-    const chatById = new Map((chatResult.data || []).map(profile => [profile.user_id, profile]));
+    if (mainResult.error) console.warn("Could not load fallback main profiles:", mainResult.error);
+    if (chatResult.error) console.warn("Could not load fallback chat profiles:", chatResult.error);
+    if (communityResult.error) console.warn("Could not load Public Tambayan profiles:", communityResult.error);
+    const socialById = new Map();
+    for (const profile of mainResult.data || []) socialById.set(profile.user_id, profile);
+    for (const profile of chatResult.data || []) socialById.set(profile.user_id, profile);
+    for (const profile of communityResult.data || []) socialById.set(profile.user_id, profile);
     rows = rows.map(row => {
-      const isDm = ["dm_message", "dm_reaction"].includes(row.type);
-      const profile = (isDm ? mainById : chatById).get(row.actor_id);
+      const profile = socialById.get(row.actor_id);
       if (!profile) return row;
       return Object.assign({}, row, {
         actor_display_name: profile.display_name || row.actor_name || "A tambay friend",
         actor_avatar: profile.avatar || "💜",
-        actor_photo_url: isDm ? (profile.photo_url || "") : ""
+        actor_photo_url: ""
       });
     });
   }
