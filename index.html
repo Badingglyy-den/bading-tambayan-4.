@@ -1111,8 +1111,8 @@ body .verse-map-panel .map-location:hover{
     <section class="panel content-panel">
       <div class="game-grid">
         <article class="game-card">
-          <div class="game-emoji">🔢</div><h3>Guess the Number</h3><p>Guess a number from 1 to 10.</p>
-          <div class="inline-form"><input id="guessInput" type="number" min="1" max="10" placeholder="1–10"><button class="small-btn" id="guessBtn">Guess</button></div>
+          <div class="game-emoji">🔢</div><h3>Guess the Number</h3><p>Guess a number from 1 to 50. You have seven tries.</p>
+          <div class="inline-form"><input id="guessInput" type="number" min="1" max="50" placeholder="1–50 · 7 tries"><button class="small-btn" id="guessBtn">Guess</button></div>
           <p class="game-result" id="guessResult">A number is waiting...</p>
         </article>
         <article class="game-card color-reaction-card">
@@ -1139,7 +1139,7 @@ body .verse-map-panel .map-location:hover{
           <p class="game-result" id="rpsResult">Make your move!</p>
         </article>
         <article class="game-card">
-          <div class="game-emoji">➕</div><h3>Quick Math</h3><p>Solve the equation. Kaya mo 'yan!</p>
+          <div class="game-emoji">➕</div><h3>Quick Math</h3><p>Warm-up arithmetic grows into advanced equations and exact division.</p>
           <p class="game-result" id="mathQuestion">Ready for a math challenge?</p>
           <div class="inline-form"><input id="mathInput" type="number" placeholder="Your answer"><button class="small-btn" id="mathCheck">Check</button></div>
           <p class="game-result" id="mathResult">Get it right to earn XP.</p><button class="tiny-link" id="mathNew">New question ↻</button>
@@ -1157,8 +1157,8 @@ body .verse-map-panel .map-location:hover{
           <p class="game-result" id="emojiResult">What do the emojis mean?</p><button class="tiny-link" id="emojiNew">Next clue ↻</button>
         </article>
         <article class="game-card">
-          <div class="game-emoji">🔢</div><h3>Higher or Lower</h3><p>Guess the secret number from 1 to 20.</p>
-          <div class="inline-form"><input id="higherInput" type="number" min="1" max="20" placeholder="1–20"><button class="small-btn" id="higherCheck">Guess</button></div>
+          <div class="game-emoji">🔢</div><h3>Higher or Lower</h3><p>Guess the secret number from 1 to 100. You have seven guesses.</p>
+          <div class="inline-form"><input id="higherInput" type="number" min="1" max="100" placeholder="1–100 · 7 tries"><button class="small-btn" id="higherCheck">Guess</button></div>
           <p class="game-result" id="higherResult">I'm thinking of a number...</p><button class="tiny-link" id="higherNew">Start over ↻</button>
         </article>
         <article class="game-card">
@@ -1172,12 +1172,12 @@ body .verse-map-panel .map-location:hover{
           <div class="inline-form"><input id="riddleInput" type="text" placeholder="Your answer"><button class="small-btn" id="riddleCheck">Solve</button></div><p class="game-result" id="riddleResult">Think carefully. Hints are hidden in the wording.</p><button class="tiny-link" id="riddleNext">Next riddle ↻</button>
         </article>
         <article class="game-card expansion-game">
-          <div class="game-emoji">🔐</div><h3>Code Breaker</h3><p>Crack the secret 3-digit code. Digits are different.</p>
-          <div class="inline-form"><input id="codeInput" type="number" inputmode="numeric" placeholder="3 digits"><button class="small-btn" id="codeCheck">Crack</button></div><p class="game-result" id="codeResult">You have 6 attempts. Clues will guide you.</p><button class="tiny-link" id="codeNew">New code ↻</button>
+          <div class="game-emoji">🔐</div><h3>Code Breaker</h3><p>Crack the secret 4- or 5-digit code. Every digit is different.</p>
+          <div class="inline-form"><input id="codeInput" type="number" inputmode="numeric" placeholder="4 digits"><button class="small-btn" id="codeCheck">Crack</button></div><p class="game-result" id="codeResult">You have 6 attempts. Clues will guide you.</p><button class="tiny-link" id="codeNew">New code ↻</button>
         </article>
         <article class="game-card expansion-game spot-difference-card">
           <div class="game-emoji">🔎</div><h3>Spot the Difference</h3><p>Compare two illustrated scenes. Tap all five changed details in either picture.</p>
-          <div class="difference-stats"><span id="differenceStage">STAGE 1/9 · WARM-UP</span><span id="differenceProgress">0 / 5 found</span><span id="differenceMistakes">0 / 5 mistakes</span><span id="differenceTimer">45s</span></div><div class="difference-puzzle" id="differencePuzzle" aria-live="polite"></div><p class="game-result" id="differenceResult">Find all five changes before time runs out.</p><div class="difference-actions"><button class="tiny-link" id="differenceRestart" type="button">↻ Restart Stage</button><button class="tiny-link" id="differenceNext" type="button">Next Stage →</button></div>
+          <div class="difference-stats"><span id="differenceStage">STAGE 1/12 · WARM-UP</span><span id="differenceProgress">0 / 5 found</span><span id="differenceMistakes">0 / 5 mistakes</span><span id="differenceTimer">45s</span></div><div class="difference-puzzle" id="differencePuzzle" aria-live="polite"></div><p class="game-result" id="differenceResult">Find all five changes before time runs out.</p><div class="difference-actions"><button class="tiny-link" id="differenceRestart" type="button">↻ Restart Stage</button><button class="tiny-link" id="differenceNext" type="button">Next Stage →</button></div>
         </article>
         <article class="game-card expansion-game">
           <div class="game-emoji">🎯</div><h3>Odd One Out</h3><p id="oddQuestion">Which one doesn't belong?</p>
