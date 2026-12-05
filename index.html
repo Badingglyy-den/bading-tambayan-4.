@@ -1702,21 +1702,14 @@ body .verse-map-panel .map-location:hover{
       <div class="lounge-section shared-spaces-intro">
         <p class="eyebrow">04 · COMMUNITY SPACES</p>
         <h3>Our Shared Spaces</h3>
-        <p class="shared-spaces-intro-copy">Two ways to spend time with the Tambayan community. Choose the kind of connection you're in the mood for.</p>
+        <p class="shared-spaces-intro-copy">One home for community posts, member profiles, live chatrooms, and two separate inboxes.</p>
 
-        <div class="tool-grid shared-spaces-grid">
+        <div class="tool-grid shared-spaces-grid" style="grid-template-columns:minmax(0,1fr)">
           <button class="tool-card panel shared-space-card" type="button" data-lounge-open="public" aria-label="Open Public Tambayan">
             <span aria-hidden="true">🌍</span>
             <h3>Public Tambayan</h3>
-            <p>A shared community space for posting thoughts, meeting members, and joining conversations through comments and reactions.</p>
+            <p>Share thoughts, meet members, explore live chatrooms, and keep room conversations separate from private messages.</p>
             <strong class="shared-space-action">Enter Public Tambayan <span aria-hidden="true">↗</span></strong>
-          </button>
-
-          <button class="tool-card panel shared-space-card" type="button" data-lounge-open="online" aria-label="Open Online Tambayan">
-            <span aria-hidden="true">🪩</span>
-            <h3>Online Tambayan</h3>
-            <p>A live chat space where you can see who's around, create or join rooms, and talk with other members in real time.</p>
-            <strong class="shared-space-action">Enter Online Tambayan <span aria-hidden="true">↗</span></strong>
           </button>
         </div>
       </div>
@@ -2056,7 +2049,7 @@ body .verse-map-panel .map-location:hover{
       <p>2. Tap the Share button.</p>
       <p>3. Choose <b>Add to Home Screen</b>, then tap Add.</p>
     </div>
-    <p class="pwa-install-guide-note">No app-store download or payment needed. Your friends still create their Tambayan Universe account to enter. Some chatroom features may require a separate chatroom account.</p>
+    <p class="pwa-install-guide-note">No app-store download or payment needed. Your friends use their Tambayan Universe account to enter the community and its chatrooms.</p>
   </details>
 </dialog>
   
@@ -2302,14 +2295,14 @@ body .verse-map-panel .map-location:hover{
   <!-- Supabase library required by online multiplayer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Online multiplayer module -->
-  <script src="multiplayer.js?v=20261205-room-dm-layout1"></script>
+  <script src="multiplayer.js?v=20261205-chatroom-home1"></script>
   <script src="sticker-system.js?v=10"></script>
   <script src="meme-system.js?v=3"></script>
   <script src="owner-members.js?v=20261205-visitor-ip-logs2"></script>
   <script src="rage-room.js?v=2"></script>
   <script src="cosmic-frontier.js?v=20261130-account-save1"></script>
   <!-- Public Community module -->
-  <script src="community.js?v=20261205-public-lounge-redesign4"></script>
+  <script src="community.js?v=20261205-public-chatroom-home1"></script>
   <script src="kindness.js?v=2"></script>
   <!-- Separate-screen navigation -->
   <script src="lounge.js?v=20261126-6"></script>
