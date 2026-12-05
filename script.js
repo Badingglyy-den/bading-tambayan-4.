@@ -2096,7 +2096,7 @@ $("memoryBoard").onclick=e=>{
  }else setTimeout(()=>{memoryOpen.forEach(x=>{x.b.textContent="?";x.b.disabled=false;});memoryOpen=[];},650);
 };
 $("memoryReset").onclick=setupMemory;
-let chaosMathRound=0;
+var chaosMathRound=0;
 function newMathQuestion(){
  const hard=chaosMathRound>=3, op=random(hard?["+","-","×","÷"]:["+","-","×"]);
  let a=Math.floor(Math.random()*(hard?70:12))+(hard?15:1), b=Math.floor(Math.random()*(hard?24:12))+(hard?2:1);
@@ -2111,7 +2111,7 @@ $("mathCheck").onclick=()=>{
  if(Number(value)===mathAnswer){chaosMathRound++;$("mathResult").textContent="Correct! Round "+chaosMathRound+" cleared.";played();newMathQuestion();}
  else $("mathResult").textContent="Not quite. Check the operation and try again.";
 };
-let higherAttempts=0;
+var higherAttempts=0;
 function newHigherNumber(){
  higherAnswer=Math.floor(Math.random()*100)+1;higherFinished=false;higherAttempts=0;
  $("higherInput").min="1";$("higherInput").max="100";$("higherInput").placeholder="1–100 · 7 tries";$("higherInput").value="";
