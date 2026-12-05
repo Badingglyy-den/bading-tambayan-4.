@@ -1962,6 +1962,43 @@
         gap:6px!important;
       }
     }
+
+    /* Give every action in the room-tools popover one consistent button size. */
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel {
+      display:flex!important; flex-direction:column!important; align-items:stretch!important;
+      gap:8px!important; box-sizing:border-box!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > button,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .online-chat-theme-toggle,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .bt-room-members-options > summary {
+      display:flex!important; align-items:center!important; justify-content:flex-start!important;
+      box-sizing:border-box!important; width:100%!important; min-width:0!important;
+      min-height:46px!important; height:46px!important; margin:0!important;
+      padding:0 14px!important; border:1px solid rgba(194,158,255,.22)!important;
+      border-radius:11px!important; background:rgba(169,139,255,.10)!important;
+      color:#f3eaff!important; font:inherit!important; font-size:13px!important;
+      font-weight:700!important; line-height:1.2!important; text-align:left!important;
+      white-space:normal!important; cursor:pointer!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .bt-room-members-options {
+      display:flex!important; flex-direction:column!important; width:100%!important;
+      min-width:0!important; margin:0!important; padding:0!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .bt-room-members-options[open] > summary {
+      border-color:rgba(194,158,255,.48)!important;
+      background:rgba(169,139,255,.18)!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > button:hover,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .online-chat-theme-toggle:hover,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .bt-room-members-options > summary:hover {
+      background:rgba(169,139,255,.20)!important;
+      border-color:rgba(194,158,255,.45)!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .bt-room-options-label {
+      flex:0 0 auto!important; min-height:0!important; height:auto!important;
+      margin:2px 5px 4px!important; padding:0!important; border:0!important;
+      background:transparent!important;
+    }
   `;
   document.head.appendChild(roomInboxHeaderStyle);
 
