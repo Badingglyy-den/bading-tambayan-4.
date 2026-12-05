@@ -3022,9 +3022,13 @@ renderRoomList();
     const reactingIds=[...new Set([...grouped.values()].flat())];
     let reactingNames=new Map();
     if(reactingIds.length){
-      const {data:names}=await client.from("chat_profiles").select("user_id,display_name").in("user_id",reactingIds);
-      if (!isLatestRefresh()) return;
-      for(const person of names||[])reactingNames.set(person.user_id,person.display_name||"Tambay");
+      try {
+        const names = await getSocialProfiles(reactingIds);
+        if (!isLatestRefresh()) return;
+        for(const [userId,person] of names)reactingNames.set(userId,person.display_name||"Tambay");
+      } catch (error) {
+        console.warn("Could not load reaction member names:", error);
+      }
     }
     for(const [emoji,users] of grouped){
       const pill=document.createElement("button");pill.type="button";pill.textContent=emoji+" "+users.length;
