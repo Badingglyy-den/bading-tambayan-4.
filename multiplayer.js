@@ -1867,17 +1867,42 @@
   // Separate Room Inbox navigation from the room-name conversation header.
   const roomInboxHeaderStyle = document.createElement("style");
   roomInboxHeaderStyle.textContent = `
+    /* Full-height conversation with two distinct, full-width header rows. */
+    #btRoomConversationLayer #onlineTambayan.bt-room-open > #onlineRoom {
+      display:flex!important; flex:1 1 0!important; flex-direction:column!important;
+      width:100%!important; height:100%!important; min-height:0!important;
+      overflow:hidden!important; gap:0!important;
+    }
     #btRoomConversationLayer #onlineTambayan.bt-room-open > #onlineRoom > #onlineLeaveRoom {
-      display:inline-flex!important; align-self:flex-start!important;
+      display:flex!important; flex:0 0 auto!important; align-self:stretch!important;
       align-items:center!important; justify-content:flex-start!important;
-      width:auto!important; min-width:0!important; height:36px!important;
-      min-height:36px!important; margin:0 0 8px!important; padding:0 10px!important;
-      border:0!important; border-radius:10px!important;
-      background:rgba(255,255,255,.07)!important; color:#e7d9ff!important;
+      width:100%!important; min-width:0!important; height:42px!important;
+      min-height:42px!important; margin:0!important; padding:0 4px 9px!important;
+      border:0!important; border-bottom:1px solid rgba(194,158,255,.2)!important;
+      border-radius:0!important; background:transparent!important; color:#e7d9ff!important;
       box-shadow:none!important; font-size:13px!important; line-height:1!important;
     }
     #btRoomConversationLayer #onlineTambayan.bt-room-open .online-room-top {
-      margin-top:0!important;
+      display:flex!important; flex:0 0 auto!important; width:100%!important;
+      min-height:62px!important; margin:0!important; padding:10px 4px!important;
+      border:0!important; border-bottom:1px solid rgba(194,158,255,.2)!important;
+      border-radius:0!important; background:transparent!important;
+      align-items:center!important; justify-content:space-between!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open .online-room-top .online-room-actions {
+      display:flex!important; flex:0 0 auto!important; flex-wrap:nowrap!important;
+      align-items:center!important; gap:7px!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open .online-columns {
+      flex:1 1 0!important; min-height:0!important; height:auto!important;
+      margin:0!important; overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open .online-columns > .online-box:first-child {
+      flex:1 1 0!important; min-height:0!important; height:100%!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessages {
+      flex:1 1 0!important; min-height:0!important; height:auto!important;
+      max-height:none!important; overflow-y:auto!important;
     }
     #btRoomConversationLayer #onlineTambayan.bt-room-open .online-room-top #onlineRoomTitle {
       font-size:19px!important; font-weight:800!important;
