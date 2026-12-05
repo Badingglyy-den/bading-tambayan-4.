@@ -4123,7 +4123,13 @@ $("onlineManageAccount").onclick = () => {
         message.textContent = "Cloud save failed. You're still logged in; please retry before logging out. Your device save is safe. 💜";
         return;
       }
-      await disableCurrentDevicePushNotifications();
+      // Push cleanup is best-effort and must never block signing out.
+      // In installed apps, serviceWorker.ready can remain pending if the
+      // worker is being updated or its registration is temporarily stuck.
+      // Start cleanup in the background, then complete auth sign-out now.
+      void disableCurrentDevicePushNotifications().catch(error => {
+        console.warn("Push cleanup did not finish during logout:", error);
+      });
       const { error } = await client.auth.signOut();
 
       if (error) {
