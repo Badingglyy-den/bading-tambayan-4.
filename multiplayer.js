@@ -7241,6 +7241,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     try {
       await loadDmConversations();
       await renderDmDirectory();
+      const dmUnreadTotal = [...dmUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
+      const dmBadge = document.getElementById("communityDmUnread");
+      if (dmBadge) { dmBadge.textContent = dmUnreadTotal > 99 ? "99+" : String(dmUnreadTotal); dmBadge.hidden = dmUnreadTotal < 1; }
       const source = $("btDmList");
       const rows = [...(source?.querySelectorAll('button[data-dm-conversation]') || [])];
       if (!rows.length) {
@@ -7875,6 +7878,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     try {
       await refreshRoomList();
+      const roomUnreadTotal = [...roomUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
+      const roomBadge = document.getElementById("communityRoomUnread");
+      if (roomBadge) { roomBadge.textContent = roomUnreadTotal > 99 ? "99+" : String(roomUnreadTotal); roomBadge.hidden = roomUnreadTotal < 1; }
       const rooms = [...joinedRooms].sort((a,b) => {
         const aTime = Date.parse(roomLatestMessages.get(String(a.id))?.created_at || "") || 0;
         const bTime = Date.parse(roomLatestMessages.get(String(b.id))?.created_at || "") || 0;
