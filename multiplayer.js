@@ -2370,6 +2370,7 @@ if (accountEmailDisplay) {
       }
     }
     if (typeof renderDmHeads === "function") renderDmHeads();
+    window.dispatchEvent(new CustomEvent("bt-room-unread-change", { detail: { count: [...roomUnreadCounts.values()].reduce((sum, value) => sum + value, 0) } }));
   }
 
   function renderRoomList() {
@@ -7098,6 +7099,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if (loadVersion !== dmLoadVersion) return;
     await renderDmDirectory();
     renderDmHeads();
+    window.dispatchEvent(new CustomEvent("bt-dm-unread-change", { detail: { count: [...dmUnreadCounts.values()].reduce((sum, value) => sum + value, 0) } }));
   }
 
   async function loadDmDirectory(skipRoomRefresh = false) {
@@ -7227,6 +7229,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       alert(error.message||"Could not open private conversation.");
     }
   }
+  window.btOpenDmWithUser = startDirectConversation;
 
   function stopDmSeenPolling() {
     if (dmSeenPollTimer) clearInterval(dmSeenPollTimer);
