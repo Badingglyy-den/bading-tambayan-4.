@@ -7231,6 +7231,42 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   }
   window.btOpenDmWithUser = startDirectConversation;
 
+  window.btRenderPrivateInbox = async function(container) {
+    if (!container) return;
+    container.innerHTML = '<p class="community-empty">Loading private conversations…</p>';
+    if (!client || !currentUser) {
+      container.innerHTML = '<p class="community-empty">Sign in to see your private inbox.</p>';
+      return;
+    }
+    try {
+      await loadDmConversations();
+      await renderDmDirectory();
+      const source = $("btDmList");
+      const rows = [...(source?.querySelectorAll('button[data-dm-conversation]') || [])];
+      if (!rows.length) {
+        container.innerHTML = '<p class="community-empty">No private conversations yet. Visit Members and choose someone to start a private chat.</p>';
+        return;
+      }
+      container.replaceChildren(...rows.map(row => row.cloneNode(true)));
+    } catch (error) {
+      container.innerHTML = '<p class="community-empty">Could not load private inbox: '+dmEscape(error.message || "Please try again.")+'</p>';
+    }
+    container.onclick = async event => {
+      const row = event.target.closest("button[data-dm-conversation]");
+      if (!row || !container.contains(row)) return;
+      const conversationId = String(row.dataset.dmConversation || "");
+      if (!conversationId) return;
+      row.disabled = true;
+      try {
+        $("btDmPanel").hidden = true;
+        await openDmConversation(conversationId);
+      } catch (error) {
+        console.error("Could not open private inbox conversation:", error);
+        container.insertAdjacentHTML("afterbegin", '<p class="community-status">'+dmEscape(error.message || "Could not open this conversation.")+'</p>');
+      } finally { row.disabled = false; }
+    };
+  };
+
   function stopDmSeenPolling() {
     if (dmSeenPollTimer) clearInterval(dmSeenPollTimer);
     dmSeenPollTimer = null;
