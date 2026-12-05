@@ -395,6 +395,15 @@
 
   style.textContent += `
     /* Public Tambayan: roomy social-lounge navigation and views */
+    #publicCommunity .community-room-inbox-item{display:flex;align-items:center;gap:13px;width:100%;padding:15px;margin:0 0 12px;text-align:left;background:#ffffff08;color:inherit;border:1px solid var(--line,#ffffff20);border-radius:16px}
+    #publicCommunity .community-room-inbox-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:#b68aff20;font-size:21px}
+    #publicCommunity .community-room-inbox-copy{display:block;min-width:0;flex:1}
+    #publicCommunity .community-room-inbox-copy strong,#publicCommunity .community-room-inbox-copy small{display:block;overflow-wrap:anywhere}
+    #publicCommunity .community-room-inbox-copy small{margin-top:4px;color:var(--muted,#b9aecb);font-size:11px;font-weight:500}
+    #publicCommunity .community-room-inbox-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+    #publicCommunity .community-room-inbox-meta b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#ed5c8b;color:white;font-size:11px}
+    #publicCommunity .community-room-inbox-meta small{color:var(--muted,#b9aecb);font-size:10px}
+
     #publicCommunity{max-width:1180px;margin:30px auto 54px;padding:0 2px;box-sizing:border-box}
     #publicCommunity .community-shell-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
     #publicCommunity .community-shell-head h2{margin:0 0 7px}
@@ -457,6 +466,7 @@
 
   const section = document.createElement("section");
   section.id = "publicCommunity";
+  section.dataset.communityActiveView = "feed";
   section.innerHTML = `
     <div class="community-panel community-shell-head">
       <div>
@@ -561,6 +571,10 @@
         <div id="communityDirectory"><p class="community-empty">Loading members...</p></div>
       </aside>
     </div>
+    <section id="communityRoomInboxPanel" class="community-panel community-view-panel" data-community-panel="room-inbox" hidden>
+      <div class="community-top"><div><p class="eyebrow">YOUR CHATROOM ACTIVITY</p><h3>Room Inbox</h3><p class="community-muted">Unread counts stay separate for each chatroom. Open a room to catch up.</p></div></div>
+      <div id="communityRoomInboxList"><p class="community-empty">Loading your chatrooms…</p></div>
+    </section>
     <dialog id="communityMemberDialog" class="community-profile-dialog" aria-label="Community member profile">
       <div class="community-profile-cover">
         <button type="button" class="community-profile-close" data-close-community-profile>Close ✕</button>
@@ -811,7 +825,7 @@
   });
 
   function setCommunityView(view) {
-    const target = ["feed","members","profile"].includes(view) ? view : null;
+    const target = ["feed","members","profile","room-inbox"].includes(view) ? view : null;
     $("publicCommunity").dataset.communityActiveView = view;
     document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
       panel.hidden = panel.dataset.communityPanel !== target;
@@ -831,7 +845,10 @@
       $("communityJoinArea").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "members") {
       $("communityDirectory").scrollIntoView({behavior:"smooth",block:"nearest"});
-    } else if (view === "chatroom" || view === "room-inbox") {
+    } else if (view === "room-inbox") {
+      window.btRenderRoomInbox?.($("communityRoomInboxList"));
+      $("communityRoomInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if (view === "chatroom") {
       const roomAnchor = document.getElementById("onlineTambayan") || document.getElementById("onlineRoomList")?.closest("section");
       if (roomAnchor) roomAnchor.scrollIntoView({behavior:"smooth",block:"start"});
       if (view === "room-inbox") {
