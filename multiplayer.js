@@ -1556,6 +1556,151 @@
   }
 
 
+  // Focused chatroom window: move secondary room actions into one compact menu.
+  const btFocusedRoomActions = section.querySelector(".online-room-actions");
+  const btFocusedMembersBox = section.querySelector("#onlineMembers")?.closest(".online-box");
+  if (btFocusedRoomActions && !btFocusedRoomActions.querySelector(".bt-room-options")) {
+    const btFocusedMedia = btFocusedRoomActions.querySelector('[data-open-media-album="room"]');
+    const btFocusedLeave = btFocusedRoomActions.querySelector("#onlineLeaveMembership");
+    const btFocusedBack = btFocusedRoomActions.querySelector("#onlineLeaveRoom");
+    const btFocusedMenu = document.createElement("details");
+    btFocusedMenu.className = "bt-room-options";
+    btFocusedMenu.innerHTML = '<summary aria-label="Room options" title="Room options">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">ROOM OPTIONS</p></div>';
+    const btFocusedMenuPanel = btFocusedMenu.querySelector(".bt-room-options-panel");
+    if (btFocusedMedia) btFocusedMenuPanel.appendChild(btFocusedMedia);
+    if (btFocusedMembersBox) {
+      const btFocusedMembersDetails = document.createElement("details");
+      btFocusedMembersDetails.className = "bt-room-members-options";
+      btFocusedMembersDetails.innerHTML = "<summary>🟢 Online members</summary>";
+      btFocusedMembersDetails.appendChild(btFocusedMembersBox);
+      btFocusedMenuPanel.appendChild(btFocusedMembersDetails);
+    }
+    if (btFocusedLeave) btFocusedMenuPanel.appendChild(btFocusedLeave);
+    if (btFocusedBack) {
+      btFocusedBack.textContent = "← Back";
+      btFocusedBack.setAttribute("aria-label", "Back to chatroom list");
+      btFocusedBack.title = "Back to chatroom list";
+      btFocusedRoomActions.insertBefore(btFocusedBack, btFocusedRoomActions.firstChild);
+    }
+    btFocusedRoomActions.appendChild(btFocusedMenu);
+  }
+
+  const btFocusedRoomStyle = document.createElement("style");
+  btFocusedRoomStyle.textContent = `
+    #onlineTambayan.bt-room-open {
+      position:fixed!important; inset:0!important; z-index:99990!important;
+      width:100vw!important; height:100dvh!important; max-width:none!important;
+      margin:0!important; padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)!important;
+      box-sizing:border-box!important; overflow:hidden!important; background:#171126!important;
+    }
+    #onlineTambayan.bt-room-open .online-panel {
+      display:flex!important; flex-direction:column!important; gap:0!important;
+      width:100%!important; height:100%!important; min-height:0!important;
+      max-height:100%!important; margin:0!important; padding:0!important;
+      border:0!important; border-radius:0!important; box-shadow:none!important;
+      overflow:hidden!important; background:linear-gradient(145deg,#211735,#171126)!important;
+    }
+    #onlineTambayan.bt-room-open .section-heading,
+    #onlineTambayan.bt-room-open .online-section-nav,
+    #onlineTambayan.bt-room-open .online-section-view:not([data-online-panel="chat"]) { display:none!important; }
+    #onlineTambayan.bt-room-open .online-section-view[data-online-panel="chat"] {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      min-height:0!important; width:100%!important; margin:0!important; overflow:hidden!important;
+    }
+    #onlineTambayan.bt-room-open #onlineStatus,
+    #onlineTambayan.bt-room-open .online-notification-settings,
+    #onlineTambayan.bt-room-open #onlineMyRoomsBox { display:none!important; }
+    #onlineTambayan.bt-room-open #onlineRoom {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      min-height:0!important; height:100%!important; margin:0!important; padding:0!important;
+      border:0!important; overflow:hidden!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-top {
+      flex:0 0 auto!important; min-height:64px!important; align-items:center!important;
+      gap:10px!important; padding:10px 2px 13px!important;
+      border-bottom:1px solid rgba(194,158,255,.2)!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-top > div:first-child { min-width:0; flex:1 1 auto; }
+    #onlineTambayan.bt-room-open .online-room-top > div:first-child > p,
+    #onlineTambayan.bt-room-open #onlineRoomCode { display:none!important; }
+    #onlineTambayan.bt-room-open #onlineRoomTitle {
+      margin:0!important; font-size:18px!important; line-height:1.25!important; overflow-wrap:anywhere;
+    }
+    #onlineTambayan.bt-room-open .online-room-actions {
+      display:flex!important; flex:0 0 auto!important; align-items:center!important;
+      flex-wrap:nowrap!important; gap:7px!important; position:relative!important;
+    }
+    #onlineTambayan.bt-room-open #onlineLeaveRoom {
+      min-height:40px!important; width:42px!important; padding:7px!important;
+      margin:0!important; font-size:0!important; border-radius:12px!important;
+    }
+    #onlineTambayan.bt-room-open #onlineLeaveRoom::after { content:"←"; font-size:20px; }
+    #onlineTambayan.bt-room-open .bt-room-options { position:relative!important; }
+    #onlineTambayan.bt-room-open .bt-room-options > summary {
+      list-style:none!important; display:grid!important; place-items:center!important;
+      width:42px!important; height:42px!important; padding:0!important; margin:0!important;
+      border:1px solid rgba(194,158,255,.28)!important; border-radius:12px!important;
+      background:rgba(169,139,255,.13)!important; color:#f3eaff!important;
+      font-size:25px!important; line-height:1!important; cursor:pointer!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-options > summary::-webkit-details-marker { display:none; }
+    #onlineTambayan.bt-room-open .bt-room-options-panel {
+      position:absolute!important; z-index:20!important; top:calc(100% + 9px)!important; right:0!important;
+      width:min(270px,calc(100vw - 34px))!important; max-height:min(65dvh,460px)!important;
+      overflow:auto!important; padding:12px!important; border:1px solid rgba(194,158,255,.3)!important;
+      border-radius:16px!important; background:#211735!important; box-shadow:0 16px 42px #0009!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-options-label {
+      margin:2px 5px 8px!important; color:#cbb9e9!important;
+      font-size:10px!important; font-weight:800!important; letter-spacing:1.2px!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-options-panel > button {
+      display:flex!important; width:100%!important; justify-content:flex-start!important;
+      margin:5px 0!important; text-align:left!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-members-options > summary {
+      padding:11px 9px!important; border-radius:10px!important; color:#f1eaff!important;
+      cursor:pointer!important; font-size:13px!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-members-options .online-box {
+      display:block!important; margin:5px 0!important; padding:8px!important;
+      border:0!important; background:transparent!important;
+    }
+    #onlineTambayan.bt-room-open .bt-room-members-options .online-box h3 { display:none!important; }
+    #onlineTambayan.bt-room-open .online-columns {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      min-height:0!important; margin:10px 0 0!important; gap:0!important; overflow:hidden!important;
+    }
+    #onlineTambayan.bt-room-open .online-columns > .online-box:first-child {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      min-height:0!important; width:100%!important; margin:0!important; padding:10px!important;
+      border:1px solid rgba(194,158,255,.13)!important; border-radius:16px!important;
+      overflow:hidden!important; background:rgba(9,6,19,.28)!important;
+    }
+    #onlineTambayan.bt-room-open .online-columns > .online-box:first-child > h3 { display:none!important; }
+    #onlineTambayan.bt-room-open .online-messages {
+      display:flex!important; flex:1 1 auto!important; min-height:0!important;
+      height:auto!important; max-height:none!important; overflow-y:auto!important; overscroll-behavior:contain!important;
+      padding:12px 4px!important;
+    }
+    #onlineTambayan.bt-room-open .online-compose {
+      flex:0 0 auto!important; margin:9px 0 0!important; padding-top:9px!important;
+      border-top:1px solid rgba(194,158,255,.14)!important;
+    }
+    #onlineTambayan.bt-room-open .online-reactions {
+      flex:0 0 auto!important; max-height:48px!important; overflow-x:auto!important;
+      overflow-y:hidden!important; white-space:nowrap!important; padding:4px 0 0!important;
+    }
+    #onlineTambayan.bt-room-open .online-reactions button { min-width:38px!important; }
+    #onlineTambayan.bt-room-open .online-typing { flex:0 0 auto!important; }
+    @media(min-width:760px) {
+      #onlineTambayan.bt-room-open { padding:12px 24px!important; }
+      #onlineTambayan.bt-room-open .online-panel { max-width:1100px!important; margin:0 auto!important; }
+      #onlineTambayan.bt-room-open .online-room-top { padding:12px 4px 15px!important; }
+    }
+  `;
+  document.head.appendChild(btFocusedRoomStyle);
+
   // Personal chat appearance and a collapsible emoji picker.
   const chatThemeChoices = [
     ["lavender", "Lavender Dreams", "#f2eafa", "#493657", "#e7d8f4", "#765b91"],
@@ -2591,6 +2736,7 @@ saveActiveRoom(currentRoom);
 roomUnreadCounts.delete(String(roomId));
 if (typeof renderDmHeads === "function") renderDmHeads();
 $("onlineRoom").style.display = "block";
+section.classList.add("bt-room-open");
 renderRoomList();
     $("onlineRoomTitle").textContent = roomName;
     $("onlineRoomCode").textContent = code;
@@ -4090,6 +4236,8 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     currentRoom = null;
     if (updateStatus) saveActiveRoom(null);
     $("onlineRoom").style.display = "none";
+    section.classList.remove("bt-room-open");
+    section.querySelector(".bt-room-options")?.removeAttribute("open");
     renderRoomList();
     if (updateStatus && client) status("Back to your chatroom list. Your room membership is saved.");
   }
