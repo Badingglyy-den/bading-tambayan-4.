@@ -6347,13 +6347,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         min-height:42px!important; font-size:16px!important;
       }
       #onlineTambayan.bt-room-open .online-room-tools-toggle,
-      #onlineTambayan.bt-room-open .online-room-emoji-toggle {
-        display:inline-flex!important; flex:0 0 38px!important; width:38px!important;
-        min-width:38px!important; height:38px!important; min-height:38px!important;
-        align-items:center!important; justify-content:center!important;
-      }
+      #onlineTambayan.bt-room-open .online-room-emoji-toggle,
       #onlineTambayan.bt-room-open .online-compose button[type="submit"] {
-        flex:0 0 40px!important; width:40px!important; min-width:40px!important;
+        display:inline-flex!important; flex:0 0 40px!important;
+        width:40px!important; min-width:40px!important;
+        height:40px!important; min-height:40px!important;
+        padding:0!important; margin:0!important;
+        align-items:center!important; justify-content:center!important;
+        box-sizing:border-box!important;
       }
     }
     html.bt-chat-keyboard-open #onlineTambayan.bt-room-open .online-section-view[data-online-panel="chat"] {
