@@ -448,7 +448,7 @@ const ca25LogicCases=[
  {people:["Eli","Mia","Noah"],places:["Garden","Library","Studio"],clues:["Mia is in the Garden.","Eli is not in the Garden.","Noah is not in the Studio."],answer:["Studio","Garden","Library"]},
  {people:["Iris","Leo","Nia"],places:["North","East","West"],clues:["Leo is assigned to the West room.","Iris is not in the North room.","Nia is not in the West room."],answer:["East","West","North"]},
  {people:["Kai","Luz","Milo"],places:["Café","Gallery","Theatre"],clues:["Luz is in the Gallery.","Kai is not in the Theatre.","Milo is not in the Gallery."],answer:["Café","Gallery","Theatre"]},
- {people:["Amy","Ben","Cole","Dana"],places:["Bakery","Bank","Cinema","Park"],clues:["Ben is at the Park.","Cole is not at the Bank or Park.","Amy is not at the Bank.","Dana is not at the Bank or Bakery."],answer:["Bank","Park","Bakery","Cinema"]}
+ {people:["Amy","Ben","Cole","Dana"],places:["Bakery","Bank","Cinema","Park"],clues:["Ben is at the Park.","Cole is not at the Bank or Park.","Amy is not at the Bakery.","Dana is not at the Bank or Bakery."],answer:["Bank","Park","Bakery","Cinema"]}
 ];
 function ca25LogicRender(){
  ca25.logicSolved=false;
