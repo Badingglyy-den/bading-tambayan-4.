@@ -1967,6 +1967,25 @@ try {
 }
 
 if (!currentUser || currentUser.is_anonymous) {
+  // The synchronous public entry handler may have completed while Supabase
+  // session restoration was still pending. Respect that choice and never
+  // switch back to (or hide behind) the public welcome screen.
+  if (window.__btPublicWelcomeEntered === true) {
+    const enteredScreen = $("welcomeUniverse");
+    const enteredGate = $("authGate");
+    if (enteredScreen) {
+      enteredScreen.hidden = true;
+      enteredScreen.style.display = "none";
+      enteredScreen.classList.remove("is-entering");
+    }
+    document.documentElement.classList.remove("auth-checking", "auth-welcome-first", "welcome-open");
+    document.documentElement.classList.add("auth-locked");
+    if (enteredGate) {
+      enteredGate.hidden = false;
+      enteredGate.style.display = "grid";
+    }
+    return;
+  }
   document.documentElement.classList.remove("auth-checking");
   document.documentElement.classList.add("auth-locked", "auth-welcome-first");
 
