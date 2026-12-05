@@ -104,7 +104,7 @@
     const roomRows = rows.filter(row => ["chat_message", "chat_reaction", "room_join"].includes(row.type));
     const idsFor = list => [...new Set(list.map(row => row.actor_id).filter(Boolean))];
     const [mainResult, chatResult, communityResult] = await Promise.all([
-      client.from("profiles").select("user_id,display_name,avatar").in("user_id", actorIds),
+      client.from("profiles").select("user_id,display_name,avatar,photo_url").in("user_id", actorIds),
       client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", actorIds),
       client.from("community_members").select("user_id,display_name,avatar").in("user_id", actorIds)
     ]);
@@ -118,10 +118,12 @@
     rows = rows.map(row => {
       const profile = socialById.get(row.actor_id);
       if (!profile) return row;
+      const communityAvatar = String(profile.avatar || "💜");
+      const communityPhoto = /^https:\/\//i.test(communityAvatar) ? communityAvatar : (profile.photo_url || "");
       return Object.assign({}, row, {
         actor_display_name: profile.display_name || row.actor_name || "A tambay friend",
-        actor_avatar: profile.avatar || "💜",
-        actor_photo_url: ""
+        actor_avatar: communityPhoto ? "💜" : communityAvatar,
+        actor_photo_url: communityPhoto
       });
     });
   }
