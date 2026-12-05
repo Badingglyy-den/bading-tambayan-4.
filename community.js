@@ -968,6 +968,10 @@
     document.body.classList.add("bt-room-inbox-screen-open");
     window.btRenderRoomInbox?.($("btRoomInboxScreenList"));
   }
+  // Used by the room conversation controller to restore the exact Inbox
+  // destination after the user closes a conversation.
+  window.__btShowRoomInboxScreen = openRoomInboxScreen;
+  window.__btCloseRoomInboxScreen = () => closeRoomInboxScreen(false);
   $("btRoomInboxBack").addEventListener("click", () => closeRoomInboxScreen(true));
   $("btRoomInboxScreenRefresh").addEventListener("click", () => window.btRenderRoomInbox?.($("btRoomInboxScreenList")));
 
