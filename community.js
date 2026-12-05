@@ -392,22 +392,89 @@
       }
     }
   `;
+
+  style.textContent += `
+    /* Public Tambayan: roomy social-lounge navigation and views */
+    #publicCommunity{max-width:1180px;margin:30px auto 54px;padding:0 2px;box-sizing:border-box}
+    #publicCommunity .community-shell-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+    #publicCommunity .community-shell-head h2{margin:0 0 7px}
+    #publicCommunity .community-shell-head p{max-width:620px;margin:0}
+    #publicCommunity .community-main-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:12px;margin:0 0 20px;border:1px solid var(--line,#ffffff20);border-radius:20px;background:linear-gradient(135deg,#2b2040,#211a32);box-shadow:0 12px 28px #09051235}
+    #publicCommunity .community-main-nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;margin:0;padding:10px 9px;border:1px solid #ffffff14;border-radius:13px;background:#ffffff09;color:#f5edff;font-size:12px;font-weight:750;white-space:normal;line-height:1.25}
+    #publicCommunity .community-main-nav button[aria-current="page"]{background:linear-gradient(135deg,#c6a5ff,#a47be6);border-color:#e1ceff;color:#211331;box-shadow:0 5px 15px #9a6bdc30}
+    #publicCommunity .community-main-nav .community-nav-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#ed5c8b;color:#fff;font-size:10px}
+    #publicCommunity .community-view-panel{min-width:0}
+    #publicCommunity .community-columns{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:22px;align-items:start}
+    #publicCommunity .community-panel{padding:clamp(18px,2.5vw,30px);margin:0 0 22px;border-radius:22px;min-width:0}
+    #publicCommunity .community-top{gap:18px;margin-bottom:14px}
+    #publicCommunity .community-post{margin:0 0 22px!important;padding:clamp(18px,2.4vw,25px)!important}
+    #publicCommunity #communityFeed{gap:22px;padding:10px 0 22px}
+    #publicCommunity .community-main-nav button:focus-visible,
+    #publicCommunity .community-member-open:focus-visible{outline:2px solid #e0c9ff;outline-offset:3px}
+    #publicCommunity .community-member{gap:13px;padding:14px 4px;font-size:13px}
+    #publicCommunity .community-member-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;background:transparent!important;color:inherit!important;border:0!important;padding:5px!important;margin:0!important}
+    #publicCommunity .community-member-open .community-member-name{overflow-wrap:anywhere}
+    #publicCommunity .community-member-open .community-avatar{width:46px;height:46px;flex-basis:46px;font-size:22px}
+    #publicCommunity .community-member-open .community-member-sub{display:block;color:var(--muted,#b9aecb);font-size:10px;font-weight:500;margin-top:3px}
+    #publicCommunity .community-member-visit{margin:0!important;flex:0 0 auto}
+    #publicCommunity .community-profile-dialog{width:min(640px,calc(100vw - 28px));max-width:640px;max-height:min(86dvh,850px);overflow:auto;padding:0;border:1px solid #bda0e9;border-radius:23px;background:#21182f;color:#f8f1ff;box-shadow:0 22px 70px #08040dcc}
+    #publicCommunity .community-profile-dialog::backdrop{background:#080511c9;backdrop-filter:blur(5px)}
+    #publicCommunity .community-profile-cover{padding:24px 22px 20px;background:radial-gradient(circle at 85% 10%,#b58bff44,transparent 38%),linear-gradient(130deg,#392a55,#241a38)}
+    #publicCommunity .community-profile-head{display:flex;align-items:center;gap:16px;min-width:0}
+    #publicCommunity .community-profile-avatar{display:grid;place-items:center;width:76px;height:76px;flex:0 0 76px;border-radius:50%;background:#ffffff18;border:3px solid #d5baff;font-size:35px}
+    #publicCommunity .community-profile-meta{min-width:0;flex:1}
+    #publicCommunity .community-profile-meta h3{margin:0 0 5px;overflow-wrap:anywhere}
+    #publicCommunity .community-profile-body{padding:20px 22px 24px}
+    #publicCommunity .community-profile-post{padding:15px;margin:0 0 12px;border:1px solid #ffffff18;border-radius:15px;background:#ffffff08}
+    #publicCommunity .community-profile-close{float:right;margin:0 0 12px 12px;background:#ffffff17;color:#fff;border:1px solid #ffffff25}
+    #publicCommunity .community-profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    #publicCommunity .community-profile-actions button{margin:0}
+    #publicCommunity .community-section-intro{margin:0 0 18px;color:var(--muted,#b9aecb);font-size:12px;line-height:1.6}
+    #publicCommunity .community-join-box{margin-top:18px}
+    #publicCommunity .community-join-box:not([hidden]){display:block!important}
+    @media(max-width:900px){
+      #publicCommunity .community-main-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+      #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr) 250px;gap:16px}
+    }
+    @media(max-width:700px){
+      #publicCommunity{margin:20px auto 40px;padding:0 1px}
+      #publicCommunity .community-main-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:9px;border-radius:17px}
+      #publicCommunity .community-main-nav button{min-height:54px;flex-direction:column;gap:4px;padding:8px 4px;font-size:11px}
+      #publicCommunity .community-columns{grid-template-columns:minmax(0,1fr);gap:0}
+      #publicCommunity .community-panel{padding:18px;margin-bottom:16px}
+      #publicCommunity .community-top{align-items:flex-start}
+      #publicCommunity .community-post{padding:18px!important;margin-bottom:18px!important}
+      #publicCommunity #communityFeed{gap:18px}
+      #publicCommunity .community-profile-body{padding:17px}
+    }
+    @media(max-width:360px){
+      #publicCommunity .community-main-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #publicCommunity .community-main-nav button{min-height:44px;flex-direction:row}
+    }
+  `;
+
   document.head.appendChild(style);
 
   const section = document.createElement("section");
   section.id = "publicCommunity";
   section.innerHTML = `
-    <div class="community-panel">
-      <div class="community-top">
-        <div>
-          <p class="eyebrow">OPEN TO EVERY TAMBAYAN VISITOR</p>
-          <h2>🌟 The Public Tambayan</h2>
-          <p class="community-muted">Browse conversations and meet the community. You only need to join if you want to participate.</p>
-        </div>
-        <div class="community-header-tools"><div><strong id="communityMemberCount">—</strong><div class="community-muted">community members</div></div><button id="communityProfileToggle" class="secondary" type="button" hidden>⚙️ Profile</button></div>
+    <div class="community-panel community-shell-head">
+      <div>
+        <p class="eyebrow">YOUR SOCIAL CORNER OF THE TAMBAYANVERSE</p>
+        <h2>🌟 Public Tambayan</h2>
+        <p class="community-muted">A cozy place to share moments, meet members and catch up with your people.</p>
       </div>
-
-      <div id="communityJoinArea" class="community-join-box">
+      <div class="community-header-tools"><div><strong id="communityMemberCount">—</strong><div class="community-muted">community members</div></div><button id="communityProfileToggle" class="secondary" type="button" hidden>⚙️ My profile</button></div>
+    </div>
+    <nav class="community-main-nav" aria-label="Public Tambayan navigation">
+      <button type="button" data-community-view="feed" aria-current="page"><span aria-hidden="true">⌂</span> Feed</button>
+      <button type="button" data-community-view="members"><span aria-hidden="true">♧</span> Members</button>
+      <button type="button" data-community-view="chatroom"><span aria-hidden="true">☏</span> Chatroom</button>
+      <button type="button" data-community-view="room-inbox"><span aria-hidden="true">▤</span> Room Inbox <span class="community-nav-count" id="communityRoomUnread" hidden>0</span></button>
+      <button type="button" data-community-view="private-inbox"><span aria-hidden="true">✉</span> Private Inbox <span class="community-nav-count" id="communityDmUnread" hidden>0</span></button>
+      <button type="button" data-community-view="profile"><span aria-hidden="true">♙</span> My Profile</button>
+    </nav>
+    <div id="communityJoinArea" class="community-join-box">
         <h3 id="communityJoinTitle">Join the Community 💜</h3>
         <p id="communityJoinDescription" class="community-muted">Joining is optional. Choose the nickname and avatar that other members will see.</p>
 
@@ -440,7 +507,7 @@
       </div>
     </div>
 
-    <div class="community-columns">
+    <div class="community-columns community-view-panel" data-community-panel="feed">
       <div class="community-panel">
         <div class="community-top">
           <div><p class="eyebrow">THE COMMUNITY FEED</p><h3>Latest tambay thoughts</h3></div>
@@ -487,13 +554,27 @@
         <div id="communityFeed"><p class="community-empty">Loading public posts...</p></div>
       </div>
 
-      <aside class="community-panel">
+      <aside class="community-panel community-view-panel" data-community-panel="members" hidden>
         <p class="eyebrow">THE PEOPLE OF TAMBAYAN</p>
         <h3>Community members</h3>
         <p class="community-muted">Public nicknames and avatars only.</p>
         <div id="communityDirectory"><p class="community-empty">Loading members...</p></div>
       </aside>
     </div>
+    <dialog id="communityMemberDialog" class="community-profile-dialog" aria-label="Community member profile">
+      <div class="community-profile-cover">
+        <button type="button" class="community-profile-close" data-close-community-profile>Close ✕</button>
+        <div class="community-profile-head">
+          <div class="community-profile-avatar" id="communityProfileAvatar">💜</div>
+          <div class="community-profile-meta"><h3 id="communityProfileName">Member profile</h3><p id="communityProfileJoined" class="community-muted"></p></div>
+        </div>
+        <div class="community-profile-actions"><button type="button" id="communityProfileMessage">Message member</button></div>
+      </div>
+      <div class="community-profile-body">
+        <h4>Recent public posts</h4>
+        <div id="communityProfilePosts"><p class="community-empty">Loading posts…</p></div>
+      </div>
+    </dialog>
   `;
 
   const anchor = document.getElementById("onlineTambayan") ||
@@ -659,7 +740,7 @@
   async function loadDirectory() {
     const { data, error } = await client
       .from("community_members")
-      .select("display_name,avatar,joined_at")
+      .select("user_id,display_name,avatar,joined_at")
       .order("joined_at", { ascending: false })
       .limit(60);
 
@@ -670,12 +751,98 @@
     $("communityDirectory").innerHTML = data.length
       ? data.map(member => `
         <div class="community-member">
-          <span class="community-avatar">${escapeText(member.avatar || "💜")}</span>
-          <span>${escapeText(member.display_name)}</span>
+          <button type="button" class="community-member-open" data-open-community-member="${escapeText(member.user_id)}" aria-label="View ${escapeText(member.display_name)}'s profile">
+            <span class="community-avatar">${escapeText(member.avatar || "💜")}</span>
+            <span class="community-member-name">${escapeText(member.display_name)}<small class="community-member-sub">Community member · View profile</small></span>
+          </button>
+          <button type="button" class="secondary community-member-visit" data-open-community-member="${escapeText(member.user_id)}">View</button>
         </div>
       `).join("")
       : '<p class="community-empty">No members yet. Be the first to join!</p>';
   }
+
+  async function openCommunityMemberProfile(userId) {
+    if (!userId) return;
+    const { data: member, error } = await client.from("community_members")
+      .select("user_id,display_name,avatar,joined_at").eq("user_id", userId).maybeSingle();
+    if (error) throw error;
+    if (!member) return status("That community profile is no longer available.", true);
+    $("communityProfileName").textContent = member.display_name || "Tambayan member";
+    $("communityProfileAvatar").textContent = member.avatar || "💜";
+    $("communityProfileJoined").textContent = "Member since " + formatDate(member.joined_at);
+    $("communityProfilePosts").innerHTML = '<p class="community-empty">Loading public posts…</p>';
+    $("communityProfileMessage").hidden = !currentUser || currentUser.id === userId;
+    $("communityProfileMessage").dataset.memberId = userId;
+    const dialog = $("communityMemberDialog");
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    const { data: posts, error: postError } = await client.from("community_posts")
+      .select("id,author_name,author_avatar,content,created_at")
+      .eq("user_id", userId).order("created_at", { ascending: false }).limit(12);
+    if (postError) throw postError;
+    const publicPosts = (posts || []).map(post => ({post,decoded:decodePost(post.content)}))
+      .filter(item => !item.decoded.meta.anonymous);
+    $("communityProfilePosts").innerHTML = publicPosts.length ? publicPosts.map(({post,decoded}) => `
+      <article class="community-profile-post">
+        <div class="community-muted">${escapeText(formatDate(post.created_at))}</div>
+        <p class="community-post-content">${escapeText(decoded.body || (decoded.meta.kind === "poll" ? "Community poll" : ""))}</p>
+        ${renderPostImages(decoded.meta.images)}
+      </article>`).join("") : '<p class="community-empty">No public posts to show yet.</p>';
+  }
+
+  function setCommunityView(view) {
+    const target = ["feed","members","profile"].includes(view) ? view : null;
+    document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
+      panel.hidden = panel.dataset.communityPanel !== target;
+    });
+    document.querySelectorAll("#publicCommunity [data-community-view]").forEach(button => {
+      button.setAttribute("aria-current", String(button.dataset.communityView === view ? "page" : "false"));
+    });
+    if (view === "profile") {
+      if (!membership) {
+        $("communityJoinArea").hidden = false;
+        $("communityJoinTitle").textContent = "Join the Community 💜";
+        $("communityJoinDescription").textContent = "Create your public nickname and avatar to join the conversation.";
+      } else {
+        $("communityJoinArea").hidden = false;
+        openCommunityProfileEditor();
+      }
+      $("communityJoinArea").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if (view === "members") {
+      $("communityDirectory").scrollIntoView({behavior:"smooth",block:"nearest"});
+    } else if (view === "chatroom" || view === "room-inbox") {
+      const roomAnchor = document.getElementById("onlineTambayan") || document.getElementById("onlineRoomList")?.closest("section");
+      if (roomAnchor) roomAnchor.scrollIntoView({behavior:"smooth",block:"start"});
+      if (view === "room-inbox") {
+        const roomList = document.getElementById("onlineRoomList");
+        roomList?.scrollIntoView({behavior:"smooth",block:"center"});
+      }
+    } else if (view === "private-inbox") {
+      document.getElementById("btDmLauncher")?.click();
+    } else if (view === "feed") {
+      $("publicCommunity").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  }
+
+  $("publicCommunity").querySelector(".community-main-nav").addEventListener("click", event => {
+    const button = event.target.closest("[data-community-view]");
+    if (button) setCommunityView(button.dataset.communityView);
+  });
+  $("communityDirectory").addEventListener("click", async event => {
+    const button = event.target.closest("[data-open-community-member]");
+    if (!button) return;
+    try { await openCommunityMemberProfile(button.dataset.openCommunityMember); }
+    catch (error) { status(error.message || "Couldn't open that profile.", true); }
+  });
+  $("communityMemberDialog").addEventListener("click", event => {
+    if (event.target.closest("[data-close-community-profile]")) $("communityMemberDialog").close?.();
+    if (event.target === $("communityMemberDialog")) $("communityMemberDialog").close?.();
+  });
+  $("communityProfileMessage").addEventListener("click", () => {
+    const userId = $("communityProfileMessage").dataset.memberId;
+    $("communityMemberDialog").close?.();
+    if (userId) window.btOpenDmWithUser?.(userId);
+  });
 
   async function loadFeed() {
     const { data: posts, error } = await client.from("community_posts")
