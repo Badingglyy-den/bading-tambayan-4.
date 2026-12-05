@@ -209,7 +209,7 @@ function openWorld(i){selected=i;const w=worlds[i];document.querySelector('#moda
 function approach(){const g=portalGroups[selected];avatar.position.set(g.position.x*.72,1.1,g.position.z*.72);document.querySelector('#modal').classList.remove('open');showToast('You approached '+worlds[selected].name+' ✦');}
 function renderWardrobeSelection(){
  const grid=document.querySelector('#characterChoices');grid.innerHTML='';
- characters.forEach((c,i)=>{const b=document.createElement('button');b.className='character-choice'+(look.character===i?' selected':'');b.innerHTML='<span class="face">'+c.icon+'</span><b>'+c.name+'</b><small>'+c.role+'</small>';b.onclick=()=>{look.character=i;rebuildAvatar();};grid.appendChild(b);});
+ characters.forEach((c,i)=>{const b=document.createElement('button');b.className='character-choice'+(look.character===i?' selected':'');b.innerHTML='<span class="face">'+c.icon+'</span><b>'+c.name+'</b><small>'+c.role+'</small>';b.onclick=()=>{look.character=i;look.hair=[0,1,2,4,1][i];rebuildAvatar();};grid.appendChild(b);});
  const costumeBox=document.querySelector('#costumeChoices');costumeBox.innerHTML='';
  costumes.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(look.costume===i?' selected':'');b.textContent=c.name;b.onclick=()=>{look.costume=i;rebuildAvatar();};costumeBox.appendChild(b);});
  const hairBox=document.querySelector('#hairChoices');hairBox.innerHTML='';
