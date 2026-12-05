@@ -1910,6 +1910,36 @@
   `;
   document.head.appendChild(roomInboxHeaderStyle);
 
+  // Put the Back control in its own row in the actual DOM, not inside the
+  // right-side action group. The previous CSS expected this structure but the
+  // original markup still nested Back beside Media and room options.
+  const roomConversationRoot = section.querySelector("#onlineRoom");
+  const roomBackControl = section.querySelector("#onlineLeaveRoom");
+  const roomConversationHeader = roomConversationRoot?.querySelector(".online-room-top");
+  if (roomConversationRoot && roomBackControl && roomBackControl.parentElement !== roomConversationRoot) {
+    roomConversationRoot.insertBefore(roomBackControl, roomConversationHeader || roomConversationRoot.firstChild);
+  }
+
+  const roomHeaderAlignmentStyle = document.createElement("style");
+  roomHeaderAlignmentStyle.textContent = `
+    #btRoomConversationLayer #onlineTambayan.bt-room-open .online-room-top {
+      display:flex!important; flex-direction:row!important; flex-wrap:nowrap!important;
+      align-items:center!important; justify-content:space-between!important;
+      width:100%!important; min-width:0!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open .online-room-top > div:first-child {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      align-items:flex-start!important; min-width:0!important; width:auto!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open .online-room-top .online-room-actions {
+      display:flex!important; flex:0 0 auto!important; width:auto!important;
+      max-width:max-content!important; margin-left:auto!important;
+      align-self:center!important; justify-content:flex-end!important;
+      flex-wrap:nowrap!important;
+    }
+  `;
+  document.head.appendChild(roomHeaderAlignmentStyle);
+
   // Personal chat appearance and a collapsible emoji picker.
   const chatThemeChoices = [
     ["lavender", "Lavender Dreams", "#f2eafa", "#493657", "#e7d8f4", "#765b91"],
