@@ -4123,13 +4123,18 @@ $("onlineManageAccount").onclick = () => {
         message.textContent = "Cloud save failed. You're still logged in; please retry before logging out. Your device save is safe. 💜";
         return;
       }
-      // Push cleanup is best-effort and must never block signing out.
-      // In installed apps, serviceWorker.ready can remain pending if the
-      // worker is being updated or its registration is temporarily stuck.
-      // Start cleanup in the background, then complete auth sign-out now.
-      void disableCurrentDevicePushNotifications().catch(error => {
-        console.warn("Push cleanup did not finish during logout:", error);
-      });
+      // The installed PWA can have a pending service-worker readiness check.
+      // Keep the regular website's proven logout sequence unchanged, but do
+      // not let push cleanup hold up logout in standalone/home-screen mode.
+      const isInstalledApp = window.matchMedia?.("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      if (isInstalledApp) {
+        void disableCurrentDevicePushNotifications().catch(error => {
+          console.warn("Push cleanup did not finish during app logout:", error);
+        });
+      } else {
+        await disableCurrentDevicePushNotifications();
+      }
       const { error } = await client.auth.signOut();
 
       if (error) {
