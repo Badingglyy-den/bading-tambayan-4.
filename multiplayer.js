@@ -1328,7 +1328,7 @@
     Manage your login details or log out securely.
   </p>
 </div>
-      <p class="online-status" id="onlineStatus" role="status" aria-live="polite">Connecting to the online tambayan…</p>
+      <p class="online-status" id="onlineStatus" role="status" aria-live="polite">Connecting to chatrooms…</p>
       <div class="online-notification-settings">
   <button type="button" id="onlineNotificationButton">
     🔔 Enable notifications
@@ -1450,7 +1450,7 @@
   if (onlinePanel && originalGrid && profileCard && createRoomCard && accountCard && roomsCard && activeRoom) {
     const nav = document.createElement("div");
     nav.className = "online-section-nav";
-    nav.setAttribute("aria-label", "Online Tambayan navigation");
+    nav.setAttribute("aria-label", "Chatroom tools");
     nav.innerHTML = `
       <button type="button" data-online-view="account">💜 Tambayan Account</button>
       <button type="button" data-online-view="create">✨ Create a Room</button>
