@@ -1501,7 +1501,8 @@ const colorEmojis = {
   blue: "🔵",
   green: "🟢",
   purple: "🟣",
-  orange: "🟠"
+  orange: "🟠",
+  cyan: "🔷"
 };
 
 let colorAnswer = [];
