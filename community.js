@@ -903,6 +903,15 @@
       window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
       $("communityPrivateInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "chatroom") {
+      // Re-home the live chatroom at the moment its destination is opened.
+      // This also repairs older cached script-order states without a reload.
+      const mount = $("communityChatroomMount");
+      const chatroom = $("onlineTambayan");
+      if (mount && chatroom && chatroom.parentElement !== mount) {
+        mount.appendChild(chatroom);
+        chatroom.classList.add("bt-community-chatroom-embedded");
+      }
+      if (chatroom) chatroom.hidden = false;
       $("communityChatroomPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "feed") {
       $("publicCommunity").scrollIntoView({behavior:"smooth",block:"start"});
