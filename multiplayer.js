@@ -1565,7 +1565,7 @@
     const btFocusedBack = btFocusedRoomActions.querySelector("#onlineLeaveRoom");
     const btFocusedMenu = document.createElement("details");
     btFocusedMenu.className = "bt-room-options";
-    btFocusedMenu.innerHTML = '<summary aria-label="Room options" title="Room options">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">ROOM OPTIONS</p></div>';
+    btFocusedMenu.innerHTML = '<summary aria-label="Chatroom options" title="Chatroom options">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">CHATROOM OPTIONS</p></div>';
     const btFocusedMenuPanel = btFocusedMenu.querySelector(".bt-room-options-panel");
     if (btFocusedMedia) btFocusedMenuPanel.appendChild(btFocusedMedia);
     if (btFocusedMembersBox) {
