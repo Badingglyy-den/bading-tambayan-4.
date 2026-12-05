@@ -443,10 +443,14 @@
     #publicCommunity .community-profile-dialog::backdrop{background:#080511c9;backdrop-filter:blur(5px)}
     #publicCommunity .community-profile-cover{padding:24px 22px 20px;background:radial-gradient(circle at 85% 10%,#b58bff44,transparent 38%),linear-gradient(130deg,#392a55,#241a38)}
     #publicCommunity .community-profile-head{display:flex;align-items:center;gap:16px;min-width:0}
-    #publicCommunity .community-profile-avatar{display:grid;place-items:center;width:76px;height:76px;flex:0 0 76px;border-radius:50%;background:#ffffff18;border:3px solid #d5baff;font-size:35px}
+    #publicCommunity .community-profile-avatar{box-sizing:border-box;display:grid;place-items:center;width:82px;height:82px;flex:0 0 82px;min-width:82px;min-height:82px;overflow:hidden;padding:0;border-radius:50%;background:#ffffff18;border:3px solid #d5baff;font-size:35px;line-height:1}
     #publicCommunity .community-avatar img,#publicCommunity .community-profile-avatar-inner img,#publicCommunity .community-avatar-photo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
     #publicCommunity .community-avatar-photo{display:block;width:64px;height:64px;border:2px solid #d5baff;border-radius:50%;overflow:hidden}
-    #publicCommunity .community-profile-avatar-inner{display:block;width:76px;height:76px;border-radius:50%;overflow:hidden}
+    #publicCommunity .community-profile-avatar-inner{box-sizing:border-box;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;border-radius:50%;overflow:hidden;line-height:0}
+    #publicCommunity .community-profile-avatar-inner img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center;display:block;border-radius:50%}
+    #publicCommunity .community-avatar{box-sizing:border-box;overflow:hidden}
+    #publicCommunity .community-member-open .community-avatar{width:46px;height:46px;flex:0 0 46px;overflow:hidden;border-radius:50%}
+    #publicCommunity .community-member-open .community-avatar img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:50%}
     #publicCommunity .community-avatar-photo-preview{margin:8px 0}
     #publicCommunity .community-comment-avatar{display:inline-grid;vertical-align:middle;place-items:center;width:22px;height:22px;overflow:hidden;border-radius:50%;font-size:14px}
     #publicCommunity .community-comment-avatar img{width:100%;height:100%;object-fit:cover}
@@ -615,7 +619,7 @@
       backdrop-filter:blur(12px)!important;
     }
     #publicCommunity .community-identity-avatar {
-      display:grid!important;place-items:center!important;width:88px!important;height:88px!important;flex:0 0 88px!important;
+      display:grid!important;place-items:center!important;width:104px!important;height:104px!important;flex:0 0 104px!important;
       overflow:hidden!important;border:3px solid rgba(224,196,255,.85)!important;border-radius:50%!important;
       background:linear-gradient(145deg,#594276,#302344)!important;color:#fff!important;font-size:40px!important;
       box-shadow:0 0 0 6px rgba(210,174,255,.10),0 10px 24px rgba(8,4,18,.25)!important;
@@ -663,7 +667,7 @@
       #publicCommunity .community-shell-head.community-hero {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
       #publicCommunity .community-hero-main{gap:12px!important}
       #publicCommunity .community-identity-card{display:grid!important;grid-template-columns:68px minmax(0,1fr)!important;grid-template-rows:auto auto;justify-items:start!important;align-items:center!important;gap:5px 12px!important;padding:13px!important;text-align:left!important}
-      #publicCommunity .community-identity-avatar{grid-row:1/3;width:62px!important;height:62px!important;flex-basis:62px!important;font-size:29px!important}
+      #publicCommunity .community-identity-avatar{grid-row:1/3;width:72px!important;height:72px!important;flex-basis:72px!important;font-size:32px!important}
       #publicCommunity .community-identity-copy{align-self:end!important}
       #publicCommunity .community-identity-copy strong{font-size:15px!important}
       #publicCommunity .community-identity-copy small{font-size:9px!important}
