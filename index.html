@@ -1191,6 +1191,43 @@ body .verse-map-panel .map-location:hover{
           <div class="game-emoji">📁</div><h3>Emoji Detective</h3><p id="detectiveStory">A tiny case has landed on your desk...</p>
           <div class="choice-row" id="detectiveChoices"></div><p class="game-result" id="detectiveResult">Read the clues and identify the culprit.</p><button class="tiny-link" id="detectiveNext">New case ↻</button>
         </article>
+
+        <article class="game-card expansion-game ca25-game">
+          <div class="game-emoji">🔢</div><h3>Sudoku</h3><p>Fill every row, column, and 2×3 box with digits 1–6. Each puzzle gets tougher.</p>
+          <div class="ca25-sudoku-meta" id="ca25SudokuMeta">MINI SUDOKU · LEVEL 1</div><div class="ca25-sudoku-board" id="ca25SudokuBoard" aria-label="Sudoku board"></div>
+          <div class="ca25-actions"><button class="small-btn" id="ca25SudokuCheck">Check board</button><button class="tiny-link" id="ca25SudokuNext">New puzzle ↻</button></div><p class="game-result" id="ca25SudokuResult">Complete the empty cells.</p>
+        </article>
+        <article class="game-card expansion-game ca25-game">
+          <div class="game-emoji">💣</div><h3>Minesweeper</h3><p>Reveal safe tiles, use number clues, and flag every mine. One wrong reveal ends the round.</p>
+          <div class="ca25-game-meta" id="ca25MineMeta">FIELD 1 · 6 × 6</div><div class="ca25-actions"><button class="tiny-link" id="ca25MineFlag">Flag mode: OFF</button><button class="tiny-link" id="ca25MineReset">New field ↻</button></div>
+          <div class="ca25-mine-board" id="ca25MineBoard" aria-label="Minesweeper field"></div><p class="game-result" id="ca25MineResult">Clear every safe tile.</p>
+        </article>
+        <article class="game-card expansion-game ca25-game">
+          <div class="game-emoji">🖼️</div><h3>Nonogram</h3><p>Use the row and column clues to reveal the hidden pixel picture. No guessing needed.</p>
+          <div class="ca25-game-meta" id="ca25NonoMeta">PUZZLE 1 · 5 × 5</div><div class="ca25-nono-clues" id="ca25NonoClues"></div><div class="ca25-nono-board" id="ca25NonoBoard" aria-label="Nonogram puzzle"></div>
+          <div class="ca25-actions"><button class="small-btn" id="ca25NonoCheck">Check picture</button><button class="tiny-link" id="ca25NonoNext">Next puzzle ↻</button></div><p class="game-result" id="ca25NonoResult">Tap squares to fill them.</p>
+        </article>
+        <article class="game-card expansion-game ca25-game">
+          <div class="game-emoji">🪜</div><h3>Word Ladder</h3><p>Change exactly one letter per move to transform the start word into the target word.</p>
+          <div class="ca25-ladder-words"><span id="ca25LadderStart">COLD</span><icon>→</icon><span id="ca25LadderTarget">WARM</span></div>
+          <div class="ca25-game-meta" id="ca25LadderMeta">4 MOVES · SHORTEST PATH</div><div class="inline-form"><input id="ca25LadderInput" type="text" maxlength="4" placeholder="Next 4-letter word"><button class="small-btn" id="ca25LadderAdd">Add</button></div>
+          <div class="ca25-ladder-path" id="ca25LadderPath"></div><div class="ca25-actions"><button class="tiny-link" id="ca25LadderUndo">Undo move</button><button class="tiny-link" id="ca25LadderNext">New ladder ↻</button></div><p class="game-result" id="ca25LadderResult">Find a valid word at each step.</p>
+        </article>
+        <article class="game-card expansion-game ca25-game">
+          <div class="game-emoji">🗼</div><h3>Tower of Hanoi</h3><p>Move the whole tower to the last rod. Never place a larger disk on a smaller one.</p>
+          <div class="ca25-game-meta" id="ca25HanoiMeta">3 DISKS · MINIMUM 7 MOVES</div><div class="ca25-hanoi-rods" id="ca25HanoiRods"></div>
+          <div class="ca25-actions"><button class="tiny-link" id="ca25HanoiReset">Restart tower ↻</button><button class="tiny-link" id="ca25HanoiNext">More disks ↑</button></div><p class="game-result" id="ca25HanoiResult">Select a rod, then choose where to move its top disk.</p>
+        </article>
+        <article class="game-card expansion-game ca25-game">
+          <div class="game-emoji">🗂️</div><h3>Logic Grid Mystery</h3><p>Use every clue to assign each person to a different place. Each answer must be unique.</p>
+          <div class="ca25-game-meta" id="ca25LogicMeta">CASE 1 · 3 PEOPLE</div><p class="ca25-logic-clues" id="ca25LogicClues"></p><div class="ca25-logic-rows" id="ca25LogicRows"></div>
+          <div class="ca25-actions"><button class="small-btn" id="ca25LogicCheck">Check deductions</button><button class="tiny-link" id="ca25LogicNext">Next case ↻</button></div><p class="game-result" id="ca25LogicResult">No duplicate assignments allowed.</p>
+        </article>
+        <article class="game-card expansion-game ca25-game">
+          <div class="game-emoji">♟️</div><h3>Chess Tactics</h3><p>Study the position and choose the strongest forcing move. Find the mate or tactical win.</p>
+          <div class="ca25-game-meta" id="ca25ChessMeta">TACTIC 1 · MATE IN ONE</div><div class="ca25-chess-board" id="ca25ChessBoard" aria-label="Chess puzzle board"></div>
+          <div class="ca25-chess-options" id="ca25ChessOptions"></div><p class="game-result" id="ca25ChessResult">White to move. Find the best continuation.</p><button class="tiny-link" id="ca25ChessNext">Next tactic ↻</button>
+        </article>
       </div>
     </section>
 
