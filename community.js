@@ -414,6 +414,17 @@
     #publicCommunity .community-room-inbox-open-label{display:inline-flex!important;align-items:center;gap:5px;margin-top:7px!important;color:#d7baff!important;font-size:11px!important;font-weight:800!important}
     #publicCommunity .community-room-inbox-item:hover .community-room-inbox-open-label{color:#fff!important}
     #publicCommunity .community-room-inbox-item:focus-visible{outline:2px solid #c69aff;outline-offset:3px}
+    #publicCommunity #communityRoomInboxConversation{margin-top:16px;padding:14px;border:1px solid var(--line,#ffffff25);border-radius:18px;background:rgba(255,255,255,.035);min-width:0}
+    #publicCommunity .community-room-inbox-conversation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+    #publicCommunity .community-room-inbox-conversation-head button{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:max-content!important;margin:0;padding:7px 10px;white-space:nowrap}
+    #publicCommunity #communityRoomInboxConversationMount{min-width:0}
+    #publicCommunity #communityRoomInboxConversationMount #onlineRoom{display:block!important;margin:0!important;padding:12px!important;border-radius:14px!important}
+    #publicCommunity #communityRoomInboxConversationMount #onlineRoom .online-room-top{padding:10px!important}
+    #publicCommunity #communityRoomInboxConversationMount #onlineLeaveRoom{display:none!important}
+    #publicCommunity #communityRoomInboxConversationMount #onlineRoom .online-messages{height:min(48vh,420px)!important;min-height:180px!important}
+    #publicCommunity #communityRoomInboxConversationMount #onlineRoom .online-columns{grid-template-columns:minmax(0,1fr)!important}
+    #publicCommunity #communityRoomInboxConversationMount #onlineRoom .online-columns>.online-box:last-child{display:none!important}
+    @media(max-width:700px){#publicCommunity #communityRoomInboxConversation{padding:10px}#publicCommunity #communityRoomInboxConversationMount #onlineRoom{padding:9px!important}#publicCommunity #communityRoomInboxConversationMount #onlineRoom .online-messages{height:42vh!important;min-height:160px!important}}
 
     #publicCommunity{max-width:1180px;margin:30px auto 54px;padding:0 2px;box-sizing:border-box}
     #publicCommunity .community-shell-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
@@ -470,7 +481,7 @@
     #publicCommunity .community-join-box:not([hidden]){display:block!important}
     #publicCommunity .community-chatroom-shell{padding:18px;margin:0 0 18px}
     #publicCommunity .community-chatroom-backbar{display:flex;align-items:center;gap:12px;margin:0 0 12px;min-height:40px}
-    #publicCommunity .community-chatroom-backbar button{flex:0 0 auto;margin:0;padding:8px 13px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff12;color:#fff;font-weight:800}
+    #publicCommunity .community-chatroom-backbar button{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:max-content!important;align-self:flex-start;margin:0;padding:7px 11px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff12;color:#fff;font-weight:800;white-space:nowrap}
     #publicCommunity .community-chatroom-backbar strong{min-width:0;color:var(--text,#fff);font-size:14px}
     #publicCommunity #communityChatroomMount{min-width:0;width:100%}
     #publicCommunity[data-community-active-view="chatroom"] .community-main-nav,
@@ -847,8 +858,15 @@
       <div id="communityDirectory"><p class="community-empty">Loading members...</p></div>
     </section>
     <section id="communityRoomInboxPanel" class="community-panel community-view-panel" data-community-panel="room-inbox" hidden>
-      <div class="community-top"><div><p class="eyebrow">YOUR CHATROOM ACTIVITY</p><h3>Public Tambayan · Chatroom Inbox</h3><p class="community-muted">Messages and unread alerts from your shared chatrooms. These are separate from one-to-one private messages.</p></div><button type="button" class="secondary" id="communityRoomInboxRefresh">↻ Refresh</button></div>
+      <div class="community-top"><div><p class="eyebrow">YOUR CHATROOMS</p><h3>Chatroom Inbox</h3></div><button type="button" class="secondary" id="communityRoomInboxRefresh">↻ Refresh</button></div>
       <div id="communityRoomInboxList"><p class="community-empty">Loading your chatrooms…</p></div>
+      <div id="communityRoomInboxConversation" hidden>
+        <div class="community-room-inbox-conversation-head">
+          <strong id="communityRoomInboxConversationTitle">Conversation</strong>
+          <button type="button" class="secondary" id="communityRoomInboxBack">← Chatrooms</button>
+        </div>
+        <div id="communityRoomInboxConversationMount"></div>
+      </div>
     </section>
     <section id="communityPrivateInboxPanel" class="community-panel community-view-panel" data-community-panel="private-inbox" hidden>
       <div class="community-top"><div><p class="eyebrow">ONE-TO-ONE CONVERSATIONS</p><h3>Private Messages</h3><p class="community-muted">Your one-to-one direct messages with individual members. Chatroom conversations and room alerts do not appear here.</p></div><button type="button" class="secondary" id="communityPrivateInboxRefresh">↻ Refresh</button></div>
@@ -1182,6 +1200,11 @@
   });
   $("communityChatroomBack").addEventListener("click", () => {
     setCommunityView(previousCommunityView || "feed");
+  });
+  $("communityRoomInboxBack").addEventListener("click", () => {
+    const conversation = $("communityRoomInboxConversation");
+    if (conversation) conversation.hidden = true;
+    $("communityRoomInboxList")?.scrollIntoView({behavior:"smooth",block:"nearest"});
   });
   $("communityFeed").addEventListener("click", async event => {
     const button = event.target.closest("[data-open-community-member]");
