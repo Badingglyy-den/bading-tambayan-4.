@@ -572,8 +572,13 @@
       </aside>
     </div>
     <section id="communityRoomInboxPanel" class="community-panel community-view-panel" data-community-panel="room-inbox" hidden>
-      <div class="community-top"><div><p class="eyebrow">YOUR CHATROOM ACTIVITY</p><h3>Room Inbox</h3><p class="community-muted">Unread counts stay separate for each chatroom. Open a room to catch up.</p></div></div>
+      <div class="community-top"><div><p class="eyebrow">YOUR CHATROOM ACTIVITY</p><h3>Room Inbox</h3><p class="community-muted">Unread counts stay separate for each chatroom. Open a room to catch up.</p></div><button type="button" class="secondary" id="communityRoomInboxRefresh">↻ Refresh</button></div>
       <div id="communityRoomInboxList"><p class="community-empty">Loading your chatrooms…</p></div>
+    </section>
+    <section id="communityPrivateInboxPanel" class="community-panel community-view-panel" data-community-panel="private-inbox" hidden>
+      <div class="community-top"><div><p class="eyebrow">ONE-TO-ONE CONVERSATIONS</p><h3>Private Inbox</h3><p class="community-muted">Your personal conversations stay separate from chatroom messages.</p></div></div>
+      <p class="community-section-intro">Private messages use the existing secure inbox, read status and notification routing. Open it here to see your conversations.</p>
+      <button type="button" id="communityOpenPrivateInbox">✉ Open private messages</button>
     </section>
     <dialog id="communityMemberDialog" class="community-profile-dialog" aria-label="Community member profile">
       <div class="community-profile-cover">
@@ -876,6 +881,13 @@
     if (event.target.closest("[data-close-community-profile]")) $("communityMemberDialog").close?.();
     if (event.target === $("communityMemberDialog")) $("communityMemberDialog").close?.();
   });
+  $("communityOpenPrivateInbox").addEventListener("click", () => {
+    document.getElementById("btDmLauncher")?.click();
+  });
+  $("communityRoomInboxRefresh").addEventListener("click", () => {
+    window.btRenderRoomInbox?.($("communityRoomInboxList"));
+  });
+
   $("communityProfileMessage").addEventListener("click", () => {
     const userId = $("communityProfileMessage").dataset.memberId;
     $("communityMemberDialog").close?.();
