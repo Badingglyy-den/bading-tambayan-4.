@@ -8147,6 +8147,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       showChatroomView();
     } catch (error) {
       console.error("Could not open chatroom from floating chathead:", error);
+      if (window.__btRoomOpenedFromInbox) {
+        window.__btRoomOpenedFromInbox = false;
+        try { await leaveRoom(false); } catch (_) {}
+        window.__btCloseChatroomPage?.();
+        try { history.replaceState({ view: "community", lounge: "hub" }, "", "#community"); } catch (_) {}
+      }
       status(error.message || "Couldn't open chatroom.", true);
     }
   }
