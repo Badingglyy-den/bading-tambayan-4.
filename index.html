@@ -29,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Tambayan Universe">
   <title>Tambayan Universe</title>
-  <link rel="stylesheet" href="style.css?v=20261205-welcome-before-auth2">
+  <link rel="stylesheet" href="style.css?v=20261129-comfort-contrast2">
   <link rel="stylesheet" href="sticker-system.css?v=8">
   <link rel="stylesheet" href="meme-system.css?v=3">
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
@@ -648,91 +648,6 @@ body .verse-map-panel .map-location:hover{
       <small class="welcome-universe-signoff">KALMA · KALAT · KILIG · COMMUNITY</small>
     </div>
   </section>
-
-  <!-- Synchronous public entry: show welcome before any async app/auth startup. -->
-  <script>
-    (function () {
-      var root = document.documentElement;
-      var welcome = document.getElementById("welcomeUniverse");
-      var gate = document.getElementById("authGate");
-      var enter = document.getElementById("enterUniverseButton");
-      var splash = document.getElementById("btStartupSplash");
-
-      // Never let the decorative startup layer cover the actual entry screen.
-      if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
-      if (!welcome || !gate || !enter) {
-        root.classList.remove("auth-checking");
-        root.classList.add("auth-locked");
-        if (gate) {
-          gate.hidden = false;
-          gate.style.display = "grid";
-        }
-        return;
-      }
-
-      // The public introduction is a first-visit step only. Once a visitor
-      // has entered, keep that choice across the login reload so an
-      // authenticated session is never sent back to the public account gate.
-      var hasEnteredUniverse = false;
-      try {
-        hasEnteredUniverse = localStorage.getItem("tambayanWelcomeShown") === "yes";
-      } catch (_) {}
-
-      root.classList.remove("auth-checking");
-      root.classList.add("auth-locked");
-      if (hasEnteredUniverse) {
-        welcome.hidden = true;
-        welcome.style.display = "none";
-        gate.hidden = false;
-        gate.style.display = "grid";
-        root.classList.remove("auth-welcome-first", "welcome-open");
-        return;
-      }
-
-      root.classList.add("auth-welcome-first", "welcome-open");
-      welcome.hidden = false;
-      welcome.style.display = "grid";
-      gate.hidden = false;
-      gate.style.display = "none";
-
-      // Capture the click so the later async initializer cannot install a
-      // competing handler or leave the visitor between the two screens.
-      enter.addEventListener("click", function (event) {
-        window.__btPublicWelcomeEntered = true;
-        try { localStorage.setItem("tambayanWelcomeShown", "yes"); } catch (_) {}
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        welcome.classList.add("is-entering");
-        window.setTimeout(function () {
-          welcome.hidden = true;
-          welcome.style.display = "none";
-          welcome.classList.remove("is-entering");
-          // Fully release the account gate from every startup/welcome state.
-          root.classList.remove("auth-checking", "welcome-open", "auth-welcome-first");
-          root.classList.add("auth-locked");
-          gate.hidden = false;
-          gate.removeAttribute("aria-hidden");
-          gate.style.setProperty("display", "grid", "important");
-          gate.style.setProperty("visibility", "visible", "important");
-          gate.style.setProperty("opacity", "1", "important");
-          gate.style.setProperty("z-index", "2147483000", "important");
-          var gateCard = gate.querySelector(".auth-gate-card");
-          if (gateCard) {
-            gateCard.hidden = false;
-            gateCard.style.setProperty("display", "block", "important");
-            gateCard.style.setProperty("visibility", "visible", "important");
-            gateCard.style.setProperty("opacity", "1", "important");
-            gateCard.style.setProperty("color", "#ffffff", "important");
-          }
-          gate.querySelectorAll(".auth-gate-card *").forEach(function (node) {
-            node.style.setProperty("visibility", "visible", "important");
-            node.style.setProperty("opacity", "1", "important");
-          });
-          window.scrollTo(0, 0);
-        }, 560);
-      }, { once: true, capture: true });
-    })();
-  </script>
 
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 
@@ -2387,7 +2302,7 @@ body .verse-map-panel .map-location:hover{
   <!-- Supabase library required by online multiplayer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Online multiplayer module -->
-  <script src="multiplayer.js?v=20261205-welcome-before-auth2"></script>
+  <script src="multiplayer.js?v=20261205-push-subscription-renewal1"></script>
   <script src="sticker-system.js?v=10"></script>
   <script src="meme-system.js?v=3"></script>
   <script src="owner-members.js?v=20261202-owner-gear-only2"></script>
