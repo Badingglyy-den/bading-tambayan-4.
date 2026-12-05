@@ -425,7 +425,7 @@ function ca25HanoiReset(){
  ca25ById("ca25HanoiResult").textContent="Select the source rod, then the destination rod.";ca25HanoiDraw();
 }
 function ca25HanoiDraw(){
- ca25ById("ca25HanoiRods").innerHTML=ca25.hanoiRods.map((rod,i)=>'<button class="ca25-hanoi-rod '+(ca25.hanoiSelected===i?"selected":"")+'" data-rod="'+i+'"><span class="ca25-hanoi-stack">'+rod.slice().reverse().map(d=>'<i style="--disk:'+d+'">'+d+'</i>').join("")+'</span><b>'+(["A","B","C"][i])+'</b></button>').join("");
+ ca25ById("ca25HanoiRods").innerHTML=ca25.hanoiRods.map((rod,i)=>'<button class="ca25-hanoi-rod '+(ca25.hanoiSelected===i?"selected":"")+'" data-rod="'+i+'"><span class="ca25-hanoi-stack">'+rod.map(d=>'<i style="--disk:'+d+'">'+d+'</i>').join("")+'</span><b>'+(["A","B","C"][i])+'</b></button>').join("");
 }
 ca25ById("ca25HanoiRods").onclick=e=>{
  const b=e.target.closest("[data-rod]");if(!b)return;const to=Number(b.dataset.rod);
@@ -462,10 +462,10 @@ ca25ById("ca25LogicCheck").onclick=()=>{
 ca25ById("ca25LogicNext").onclick=()=>{ca25.logicPuzzle++;ca25LogicRender();};
 
 const ca25ChessCases=[
- {title:"TACTIC 1 · MATE IN ONE",pieces:[["♔",5,5],["♕",6,6],["♚",7,7]],options:["Qg7#","Qf7+","Qh6+"],answer:"Qg7#",explain:"Qg7 is protected by the white king and covers the black king's escape squares."},
- {title:"TACTIC 2 · FORK",pieces:[["♔",4,7],["♘",4,4],["♚",7,7],["♛",6,6]],options:["Nf6+","Nh5","Nc6"],answer:"Nf6+",explain:"Nf6+ checks the king while attacking the queen on d7 in this tactical setup."},
- {title:"TACTIC 3 · MATE IN ONE",pieces:[["♔",5,6],["♕",6,5],["♚",7,7]],options:["Qh7#","Qf7+","Qg6"],answer:"Qh7#",explain:"Qh7 is protected by the king and leaves no safe square."},
- {title:"TACTIC 4 · WIN THE QUEEN",pieces:[["♔",2,7],["♗",4,4],["♚",7,7],["♛",5,5]],options:["Bd6+","Bc7","Be5"],answer:"Bd6+",explain:"The bishop gives check along the diagonal and attacks the queen's escape route."}
+ {title:"TACTIC 1 · MATE IN ONE",pieces:[["♔",2,5],["♕",2,6],["♚",0,7]],options:["Qg7#","Qf7+","Qh6+"],answer:"Qg7#",explain:"Qg7 is protected by the white king and covers the black king's escape squares."},
+ {title:"TACTIC 2 · FORK",pieces:[["♔",7,4],["♘",4,4],["♚",1,7],["♛",1,3]],options:["Nf6+","Nh5","Nc6"],answer:"Nf6+",explain:"Nf6+ checks the king while attacking the queen on d7 in this tactical setup."},
+ {title:"TACTIC 3 · MATE IN ONE",pieces:[["♔",2,6],["♕",3,7],["♚",0,7]],options:["Qh7#","Qf7+","Qg6"],answer:"Qh7#",explain:"Qh7 is protected by the king and leaves no safe square."},
+ {title:"TACTIC 4 · WIN THE QUEEN",pieces:[["♔",7,4],["♗",4,2],["♚",0,7],["♛",1,5]],options:["Bd5","Be6","Bb3"],answer:"Bd5",explain:"Bd5 attacks the queen on f7 along the diagonal. Win material before launching an attack."}
 ];
 function ca25ChessRender(){
  const p=ca25ChessCases[ca25.chessPuzzle%ca25ChessCases.length];
