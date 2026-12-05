@@ -2203,6 +2203,9 @@ if (accountEmailDisplay) {
     profile = { display_name: name, avatar };
     $("onlineName").value = name;
     $("onlineAvatar").value = avatar;
+    window.btReceiveSocialIdentity?.({
+      user_id: currentUser.id, display_name: name, avatar
+    });
     profileCache.clear();
     if (roomChannel && currentRoom) {
       await roomChannel.track({
