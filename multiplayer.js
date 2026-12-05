@@ -1600,20 +1600,6 @@
     btFocusedMenu.className = "bt-room-options";
     btFocusedMenu.innerHTML = '<summary aria-label="Chatroom options" title="Chatroom options">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">CHATROOM OPTIONS</p></div>';
     const btFocusedMenuPanel = btFocusedMenu.querySelector(".bt-room-options-panel");
-    const btPhotoLabel = section.querySelector('label[for="onlinePhotoInput"]');
-    const btCameraLabel = section.querySelector('label[for="onlineCameraInput"]');
-    if (btPhotoLabel) {
-      btPhotoLabel.classList.add("bt-room-tool-action");
-      btPhotoLabel.textContent = "🖼️ Choose a photo";
-      btPhotoLabel.title = "Choose a photo from your gallery";
-      btFocusedMenuPanel.appendChild(btPhotoLabel);
-    }
-    if (btCameraLabel) {
-      btCameraLabel.classList.add("bt-room-tool-action");
-      btCameraLabel.textContent = "📷 Take a photo";
-      btCameraLabel.title = "Take a photo with your camera";
-      btFocusedMenuPanel.appendChild(btCameraLabel);
-    }
     if (btFocusedMedia) btFocusedMenuPanel.appendChild(btFocusedMedia);
     if (btFocusedMembersBox) {
       const btFocusedMembersDetails = document.createElement("details");
@@ -1704,14 +1690,6 @@
     #onlineTambayan.bt-room-open .bt-room-options-panel > button {
       display:flex!important; width:100%!important; justify-content:flex-start!important;
       margin:5px 0!important; text-align:left!important;
-    }
-    #onlineTambayan.bt-room-open .bt-room-options-panel > .bt-room-tool-action {
-      display:flex!important; align-items:center!important; justify-content:flex-start!important;
-      width:100%!important; height:40px!important; flex:0 0 auto!important;
-      box-sizing:border-box!important; margin:5px 0!important; padding:0 11px!important;
-      border:1px solid rgba(194,158,255,.18)!important; border-radius:10px!important;
-      background:rgba(169,139,255,.12)!important; color:#f3eaff!important;
-      font:inherit!important; font-size:13px!important; cursor:pointer!important;
     }
     #onlineTambayan.bt-room-open .bt-room-members-options > summary {
       padding:11px 9px!important; border-radius:10px!important; color:#f1eaff!important;
