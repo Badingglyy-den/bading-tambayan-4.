@@ -1293,7 +1293,6 @@
       <span class="section-note">Your shared space to connect</span>
     </div>
     <div class="online-panel">
-      <p class="online-muted">Create a private room, share its six-character code, and chat live with friends.</p>
       <div class="online-grid">
         <div>
           <h3>🪩 Your social profile</h3>
@@ -8194,11 +8193,24 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const welcomeScreen = $("welcomeUniverse");
       if (welcomeScreen) welcomeScreen.hidden = true;
       document.documentElement.classList.remove("welcome-open");
-      // Switch to the Chat tab before loading the room so the conversation
-      // is visible even when the launcher was tapped from the floating dock.
-      showChatroomView();
+      // Load the selected room directly inside Public Tambayan's Room Inbox.
+      // Keep the existing live room DOM and realtime handlers; only its
+      // presentation location changes.
       await enterRoom(target.id, target.room_code, target.room_name);
-      showChatroomView();
+      const conversation = document.getElementById("communityRoomInboxConversation");
+      const mount = document.getElementById("communityRoomInboxConversationMount");
+      const roomView = document.getElementById("communityRoomInboxConversationTitle");
+      const activeRoom = document.getElementById("onlineRoom");
+      const onlineRoot = document.getElementById("onlineTambayan");
+      if (!conversation || !mount || !activeRoom || !onlineRoot) {
+        throw new Error("The chatroom conversation area could not be opened.");
+      }
+      mount.appendChild(activeRoom);
+      onlineRoot.classList.remove("bt-room-open");
+      activeRoom.style.display = "block";
+      conversation.hidden = false;
+      if (roomView) roomView.textContent = target.room_name || "Conversation";
+      conversation.scrollIntoView({behavior:"smooth",block:"start"});
     } catch (error) {
       console.error("Could not open chatroom from floating chathead:", error);
       status(error.message || "Couldn't open chatroom.", true);
@@ -8223,7 +8235,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         return bTime - aTime;
       });
       if (!rooms.length) {
-        container.innerHTML = '<p class="community-empty">You have not joined a chatroom yet. Open Public Tambayan → Chatroom to create or join one.</p>';
+        container.innerHTML = '<p class="community-empty">No chatrooms yet. Visit Chatroom to create or join one.</p>';
         return;
       }
       container.innerHTML = rooms.map(room => {
