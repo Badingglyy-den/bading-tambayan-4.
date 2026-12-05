@@ -812,6 +812,7 @@
 
   function setCommunityView(view) {
     const target = ["feed","members","profile"].includes(view) ? view : null;
+    $("publicCommunity").dataset.communityActiveView = view;
     document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
       panel.hidden = panel.dataset.communityPanel !== target;
     });
