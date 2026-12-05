@@ -1967,26 +1967,66 @@ try {
 }
 
 if (!currentUser || currentUser.is_anonymous) {
+  // The synchronous public entry handler may have completed while Supabase
+  // session restoration was still pending. Also respect the persistent
+  // public-entry marker after logout/reload, so the account gate is shown
+  // instead of reopening the welcome screen or leaving a blank purple page.
+  let publicWelcomeAlreadyEntered = window.__btPublicWelcomeEntered === true;
+  try {
+    publicWelcomeAlreadyEntered = publicWelcomeAlreadyEntered ||
+      localStorage.getItem("tambayanWelcomeShown") === "yes";
+  } catch (_) {}
+  if (publicWelcomeAlreadyEntered) {
+    const enteredScreen = $("welcomeUniverse");
+    const enteredGate = $("authGate");
+    if (enteredScreen) {
+      enteredScreen.hidden = true;
+      enteredScreen.style.display = "none";
+      enteredScreen.classList.remove("is-entering");
+    }
+    document.documentElement.classList.remove("auth-checking", "auth-welcome-first", "welcome-open");
+    document.documentElement.classList.add("auth-locked");
+    if (enteredGate) {
+      enteredGate.hidden = false;
+      enteredGate.style.display = "grid";
+    }
+    return;
+  }
   document.documentElement.classList.remove("auth-checking");
-  document.documentElement.classList.add("auth-locked");
+  document.documentElement.classList.add("auth-locked", "auth-welcome-first");
 
-  // Visitors go straight to the actual email/password form.
+  // Public visitors see the Tambayanverse introduction before being asked
+  // to log in or create an account. This changes only the entry UI; it does
+  // not read, write, migrate, or reset any player progress.
+  const screen = $("welcomeUniverse");
   const gate = $("authGate");
-  if (gate) gate.style.display = "none";
-  const dialog = $("accountDialog");
-  if (dialog && !dialog.open) {
-    $("accountTitle").textContent = "Welcome back! 💜";
-    $("accountDescription").textContent = "Log in to continue your Bading Tambayan journey.";
-    $("accountEmail").style.display = "";
-    $("accountPassword").style.display = "";
-    $("accountLogin").style.display = "";
-    $("accountSignup").style.display = "";
-    $("accountForgot").style.display = "";
-    $("accountNewPasswordLabel").style.display = "none";
-    $("accountNewPassword").style.display = "none";
-    $("accountChangePassword").style.display = "none";
-    $("accountStatus").textContent = "";
-    dialog.showModal();
+  const enter = $("enterUniverseButton");
+  if (screen && gate && enter) {
+    screen.hidden = false;
+    screen.style.display = "grid";
+    gate.style.display = "none";
+    document.documentElement.classList.add("welcome-open");
+    enter.onclick = () => {
+      if (enter.dataset.btEntering === "1") return;
+      enter.dataset.btEntering = "1";
+      screen.classList.add("is-entering");
+      window.setTimeout(() => {
+        // Explicitly switch the two screens so browser CSS/hidden-attribute
+        // precedence cannot leave visitors on a blank page.
+        screen.hidden = true;
+        screen.style.display = "none";
+        screen.classList.remove("is-entering");
+        document.documentElement.classList.remove("welcome-open", "auth-welcome-first");
+        gate.hidden = false;
+        gate.style.display = "grid";
+        // Avoid showing the separate first-login welcome again immediately
+        // after this visitor completes authentication.
+        try { localStorage.setItem("tambayanWelcomeShown", "yes"); } catch (_) {}
+        window.scrollTo(0, 0);
+      }, 560);
+    };
+  } else if (gate) {
+    document.documentElement.classList.remove("auth-welcome-first");
   }
   return;
 }
@@ -4091,8 +4131,40 @@ $("onlineManageAccount").onclick = () => {
         return;
       }
 
+      // Reveal the signed-out account gate immediately instead of relying on
+      // a reload whose early startup styles can leave a purple-only screen.
+      currentUser = null;
+      window.__btPublicWelcomeEntered = true;
       try { sessionStorage.removeItem("tambayanWelcomeShown"); } catch (_) {}
-      window.location.reload();
+      const publicWelcome = $("welcomeUniverse");
+      const accountGate = $("authGate");
+      const startupSplash = $("btStartupSplash");
+      if (publicWelcome) {
+        publicWelcome.hidden = true;
+        publicWelcome.style.setProperty("display", "none", "important");
+        publicWelcome.classList.remove("is-entering");
+      }
+      if (startupSplash) startupSplash.remove();
+      document.documentElement.classList.remove("auth-checking", "auth-welcome-first", "welcome-open");
+      document.documentElement.classList.add("auth-locked");
+      if (accountGate) {
+        accountGate.hidden = false;
+        accountGate.removeAttribute("aria-hidden");
+        accountGate.style.setProperty("display", "grid", "important");
+        accountGate.style.setProperty("visibility", "visible", "important");
+        accountGate.style.setProperty("opacity", "1", "important");
+        accountGate.style.setProperty("z-index", "2147483000", "important");
+      }
+      const accountGateCard = accountGate?.querySelector(".auth-gate-card");
+      if (accountGateCard) {
+        accountGateCard.hidden = false;
+        accountGateCard.style.setProperty("display", "block", "important");
+        accountGateCard.style.setProperty("visibility", "visible", "important");
+        accountGateCard.style.setProperty("opacity", "1", "important");
+      }
+      const accountDialog = $("accountDialog");
+      if (accountDialog?.open) accountDialog.close();
+      window.scrollTo(0, 0);
     };
 
   } else {

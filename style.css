@@ -2695,8 +2695,16 @@ html.auth-locked body {
   overflow: hidden;
 }
 
-html.auth-locked body > :not(#authGate):not(dialog) {
+html.auth-locked body > :not(#authGate):not(#welcomeUniverse):not(dialog) {
   display: none !important;
+}
+
+/* Public welcome is the first stop; keep the account-choice gate behind it. */
+html.auth-locked.auth-welcome-first #authGate {
+  display: none !important;
+}
+html.auth-locked.auth-welcome-first #welcomeUniverse:not([hidden]) {
+  display: grid !important;
 }
 
 html.auth-locked #authGate {
