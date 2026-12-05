@@ -422,6 +422,11 @@
     #publicCommunity .community-member-open:focus-visible{outline:2px solid #e0c9ff;outline-offset:3px}
     #publicCommunity .community-member{gap:13px;padding:14px 4px;font-size:13px}
     #publicCommunity .community-member-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;background:transparent!important;color:inherit!important;border:0!important;padding:5px!important;margin:0!important}
+    #publicCommunity .community-author-open{display:inline-flex;align-items:center;gap:9px;min-width:0;padding:0;margin:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+    #publicCommunity .community-post-author-open{width:100%}
+    #publicCommunity .community-author-open:hover b{text-decoration:underline;text-decoration-color:#d9baff;text-underline-offset:3px}
+    #publicCommunity .community-comment-author{font-size:11px;font-weight:800}
+
     #publicCommunity .community-member-open .community-member-name{overflow-wrap:anywhere}
     #publicCommunity .community-member-open .community-avatar{width:46px;height:46px;flex-basis:46px;font-size:22px}
     #publicCommunity .community-member-open .community-member-sub{display:block;color:var(--muted,#b9aecb);font-size:10px;font-weight:500;margin-top:3px}
@@ -867,6 +872,12 @@
     const button = event.target.closest("[data-community-view]");
     if (button) setCommunityView(button.dataset.communityView);
   });
+  $("communityFeed").addEventListener("click", async event => {
+    const button = event.target.closest("[data-open-community-member]");
+    if (!button) return;
+    try { await openCommunityMemberProfile(button.dataset.openCommunityMember); }
+    catch (error) { status(error.message || "Couldn't open that profile.", true); }
+  });
   $("communityDirectory").addEventListener("click", async event => {
     const button = event.target.closest("[data-open-community-member]");
     if (!button) return;
@@ -986,7 +997,9 @@
         const replies=postComments.filter(item=>String(item.parent_comment_id||"")===String(comment.id));
         const replyMarkup=!isReply?replies.map(reply=>renderComment(reply,true)).join(""):"";
         const replyForm=membership&&!isReply?'<form class="community-comment-form community-reply-form" data-reply-form="'+comment.id+'" data-post-id="'+post.id+'" hidden><input maxlength="500" name="comment" placeholder="Write a reply..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Reply anonymously</label><button type="submit">Reply</button><button class="secondary" type="button" data-cancel-reply>Cancel</button></form>':"";
-        return '<div class="community-comment'+(isReply?' community-comment-reply':'')+'" data-comment-id="'+comment.id+'"><b>'+(anon?"🕶️ Anonymous":escapeText((comment.author_avatar||"💜")+" "+comment.author_name))+'</b> '+escapeText(comment.content)+(canDelete?' <button type="button" class="secondary community-delete-comment" data-delete-comment="'+comment.id+'" aria-label="Delete comment">Delete</button>':"")+(membership&&!isReply?' <button type="button" class="secondary" data-show-reply="'+comment.id+'">↳ Reply</button>':"")+'<small>'+escapeText(formatDate(comment.created_at))+'</small>'+replyForm+replyMarkup+'</div>';
+        const commenter = anon ? "🕶️ Anonymous" : escapeText((comment.author_avatar||"💜")+" "+comment.author_name);
+        const commenterLabel = !anon && comment.user_id ? '<button type="button" class="community-author-open community-comment-author" data-open-community-member="'+escapeText(comment.user_id)+'">'+commenter+'</button>' : '<b>'+commenter+'</b>';
+        return '<div class="community-comment'+(isReply?' community-comment-reply':'')+'" data-comment-id="'+comment.id+'">'+commenterLabel+' '+escapeText(comment.content)+(canDelete?' <button type="button" class="secondary community-delete-comment" data-delete-comment="'+comment.id+'" aria-label="Delete comment">Delete</button>':"")+(membership&&!isReply?' <button type="button" class="secondary" data-show-reply="'+comment.id+'">↳ Reply</button>':"")+'<small>'+escapeText(formatDate(comment.created_at))+'</small>'+replyForm+replyMarkup+'</div>';
       };
       const commentsMarkup=postComments.filter(comment=>!comment.parent_comment_id).map(comment=>renderComment(comment)).join("");
       let pollMarkup="";
@@ -998,7 +1011,10 @@
           return '<button class="community-poll-option" type="button" data-poll-vote="'+post.id+'" data-poll-option="'+index+'" '+(myVote?'disabled':'')+'><span>'+escapeText(option)+'</span><b>'+count+' · '+pct+'%</b></button>';
         }).join("")+'<p class="community-muted">'+total+' vote'+(total===1?"":"s")+(myVote?" · You voted":"")+'</p></div>';
       }
-      return '<article class="community-post" data-post-id="'+post.id+'"><div class="community-author"><span class="community-avatar">'+escapeText(avatar)+'</span><span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+'</small></span></div><span class="community-kind">'+escapeText(kindLabels[meta.kind]||"COMMUNITY POST")+'</span><div class="community-post-content">'+escapeText(body)+'</div>'+renderPostImages(meta.images)+pollMarkup+'<div class="community-actions"><button class="secondary" data-react-picker="'+post.id+'" type="button" aria-expanded="false">'+(myReaction?escapeText(myReaction.reaction)+" React":"❤️ React")+'</button><span class="community-muted">'+reactionCounts+'</span><button class="secondary community-save" data-save-post="'+post.id+'" type="button" aria-pressed="'+saved+'">'+(saved?"🔖 Saved":"🔖 Save")+'</button>'+deleteButton+'</div><div class="community-reaction-picker" data-reaction-picker="'+post.id+'" hidden>'+REACTIONS.map(emoji=>'<button type="button" data-react-post="'+post.id+'" data-reaction="'+emoji+'" class="'+(myReaction?.reaction===emoji?"selected":"")+'" aria-label="React with '+emoji+'" aria-pressed="'+(myReaction?.reaction===emoji)+'">'+emoji+'</button>').join("")+'</div><div class="community-comments">'+(commentsMarkup||'<p class="community-muted">No comments yet.</p>')+'</div>'+(membership?'<form class="community-comment-form" data-comment-form="'+post.id+'"><input maxlength="500" name="comment" placeholder="Write a comment..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Comment anonymously</label><button type="submit">Comment</button></form>':"")+'</article>';
+      const authorMarkup = meta.anonymous || !post.user_id
+        ? '<span class="community-avatar">'+escapeText(avatar)+'</span><span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+'</small></span>'
+        : '<button type="button" class="community-author-open community-post-author-open" data-open-community-member="'+escapeText(post.user_id)+'"><span class="community-avatar">'+escapeText(avatar)+'</span><span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+' · View profile</small></span></button>';
+      return '<article class="community-post" data-post-id="'+post.id+'"><div class="community-author">'+authorMarkup+'</div><span class="community-kind">'+escapeText(kindLabels[meta.kind]||"COMMUNITY POST")+'</span><div class="community-post-content">'+escapeText(body)+'</div>'+renderPostImages(meta.images)+pollMarkup+'<div class="community-actions"><button class="secondary" data-react-picker="'+post.id+'" type="button" aria-expanded="false">'+(myReaction?escapeText(myReaction.reaction)+" React":"❤️ React")+'</button><span class="community-muted">'+reactionCounts+'</span><button class="secondary community-save" data-save-post="'+post.id+'" type="button" aria-pressed="'+saved+'">'+(saved?"🔖 Saved":"🔖 Save")+'</button>'+deleteButton+'</div><div class="community-reaction-picker" data-reaction-picker="'+post.id+'" hidden>'+REACTIONS.map(emoji=>'<button type="button" data-react-post="'+post.id+'" data-reaction="'+emoji+'" class="'+(myReaction?.reaction===emoji?"selected":"")+'" aria-label="React with '+emoji+'" aria-pressed="'+(myReaction?.reaction===emoji)+'">'+emoji+'</button>').join("")+'</div><div class="community-comments">'+(commentsMarkup||'<p class="community-muted">No comments yet.</p>')+'</div>'+(membership?'<form class="community-comment-form" data-comment-form="'+post.id+'"><input maxlength="500" name="comment" placeholder="Write a comment..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Comment anonymously</label><button type="submit">Comment</button></form>':"")+'</article>';
     }).join("");
   }
 
