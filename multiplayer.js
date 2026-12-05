@@ -6323,9 +6323,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         flex:1 1 0!important; width:1%!important; min-width:0!important;
         min-height:42px!important; font-size:16px!important;
       }
-      #onlineTambayan.bt-room-open .online-room-tools-toggle,
-      #onlineTambayan.bt-room-open .online-room-emoji-toggle,
-      #onlineTambayan.bt-room-open .online-compose button[type="submit"] {
+      #onlineTambayan.bt-room-open .online-emoji-toggle,
+      #onlineTambayan.bt-room-open #onlineMessageForm button[type="submit"] {
         display:inline-flex!important; flex:0 0 40px!important;
         width:40px!important; min-width:40px!important;
         height:40px!important; min-height:40px!important;
