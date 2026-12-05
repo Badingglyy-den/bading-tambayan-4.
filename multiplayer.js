@@ -1426,9 +1426,15 @@
     </div>
   `;
 
-  // Place Online Tambayan inside the Lounge instead of after it.
+  // Public Tambayan owns the chatroom destination. Prefer its mount even
+  // when this script initializes after community.js; otherwise use the
+  // legacy Lounge location only until Public Tambayan has mounted.
+  const communityChatroomMount = document.getElementById("communityChatroomMount");
   const anchor = document.querySelector(".hangout-layout");
-  if (anchor) {
+  if (communityChatroomMount) {
+    communityChatroomMount.appendChild(section);
+    section.classList.add("bt-community-chatroom-embedded");
+  } else if (anchor) {
     anchor.appendChild(section);
   } else {
     document.querySelector("main")?.appendChild(section);
