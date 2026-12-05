@@ -1632,6 +1632,7 @@
     }
     #onlineTambayan.bt-room-open .section-heading,
     #onlineTambayan.bt-room-open .online-section-nav,
+    #onlineTambayan.bt-room-open .online-chatroom-create-join,
     #onlineTambayan.bt-room-open .online-section-view:not([data-online-panel="chat"]) { display:none!important; }
     #onlineTambayan.bt-room-open .online-section-view[data-online-panel="chat"] {
       display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
