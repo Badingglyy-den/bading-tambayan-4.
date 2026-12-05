@@ -1820,6 +1820,45 @@
       #onlineTambayan.bt-room-open .online-room-top { padding:12px 16px 15px!important; }
     }
   `;
+  btFocusedRoomStyle.textContent += `
+    /* Explicitly size every conversation ancestor inside the app-level overlay. */
+    #btRoomConversationLayer #onlineTambayan {
+      display:flex!important; flex-direction:column!important; align-items:stretch!important;
+      justify-content:flex-start!important; min-height:0!important;
+    }
+    #btRoomConversationLayer #onlineTambayan > .online-panel {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      width:100%!important; height:100%!important; min-height:0!important; max-height:none!important;
+      overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan > .online-panel > .online-muted:first-child {
+      display:none!important;
+    }
+    #btRoomConversationLayer #onlineTambayan .online-section-view[data-online-panel="chat"]:not([hidden]) {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      width:100%!important; height:100%!important; min-height:0!important; overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan #onlineRoom {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      width:100%!important; height:100%!important; min-height:0!important; overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan .online-columns {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      width:100%!important; min-height:0!important; overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan .online-columns > .online-box:first-child {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      width:100%!important; min-height:0!important; overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan #onlineMessages {
+      display:flex!important; flex:1 1 auto!important; min-height:0!important;
+      height:auto!important; max-height:none!important; overflow-y:auto!important;
+    }
+    #btRoomConversationLayer #onlineTambayan #onlineMessageForm {
+      display:flex!important; flex:0 0 auto!important; width:100%!important;
+      visibility:visible!important;
+    }
+  `;
   document.head.appendChild(btFocusedRoomStyle);
 
   // Personal chat appearance and a collapsible emoji picker.
@@ -8210,6 +8249,26 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       } else {
         showChatroomView(target.id);
       }
+
+      // Reassert the complete chat layout after the Online Tambayan panel has
+      // been moved into the top-level layer. This prevents a hidden/collapsed
+      // flex ancestor from leaving only the room header and Media action visible.
+      const roomRoot = $("onlineTambayan");
+      const chatView = roomRoot?.querySelector('.online-section-view[data-online-panel="chat"]');
+      const roomWindow = $("onlineRoom");
+      const roomColumns = roomWindow?.querySelector(".online-columns");
+      const messageBox = roomColumns?.querySelector(":scope > .online-box:first-child");
+      const messages = $("onlineMessages");
+      const composer = $("onlineMessageForm");
+      [chatView, roomWindow, roomColumns, messageBox, messages, composer].forEach(node => {
+        if (node) node.hidden = false;
+      });
+      if (chatView) chatView.style.setProperty("display", "flex", "important");
+      if (roomWindow) roomWindow.style.setProperty("display", "flex", "important");
+      if (roomColumns) roomColumns.style.setProperty("display", "flex", "important");
+      if (messageBox) messageBox.style.setProperty("display", "flex", "important");
+      if (messages) messages.style.setProperty("display", "flex", "important");
+      if (composer) composer.style.setProperty("display", "flex", "important");
     } catch (error) {
       console.error("Could not open chatroom from floating chathead:", error);
       if (window.__btRoomOpenedFromInbox) {
