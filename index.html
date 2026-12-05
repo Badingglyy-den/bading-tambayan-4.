@@ -649,28 +649,50 @@ body .verse-map-panel .map-location:hover{
     </div>
   </section>
 
-  <!-- Fail-safe public entry: render the welcome before async account startup. -->
+  <!-- Synchronous public entry: show welcome before any async app/auth startup. -->
   <script>
     (function () {
       var root = document.documentElement;
       var welcome = document.getElementById("welcomeUniverse");
       var gate = document.getElementById("authGate");
       var enter = document.getElementById("enterUniverseButton");
-      if (!welcome || !gate || !enter) return;
+      var splash = document.getElementById("btStartupSplash");
+
+      // Never let the decorative startup layer cover the actual entry screen.
+      if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+      if (!welcome || !gate || !enter) {
+        root.classList.remove("auth-checking");
+        root.classList.add("auth-locked");
+        if (gate) {
+          gate.hidden = false;
+          gate.style.display = "grid";
+        }
+        return;
+      }
+
       root.classList.remove("auth-checking");
       root.classList.add("auth-locked", "auth-welcome-first", "welcome-open");
       welcome.hidden = false;
       welcome.style.display = "grid";
       gate.hidden = false;
       gate.style.display = "none";
-      enter.addEventListener("click", function () {
-        welcome.hidden = true;
-        welcome.style.display = "none";
-        root.classList.remove("welcome-open", "auth-welcome-first");
-        gate.hidden = false;
-        gate.style.display = "grid";
-        window.scrollTo(0, 0);
-      }, { once: true });
+
+      // Capture the click so the later async initializer cannot install a
+      // competing handler or leave the visitor between the two screens.
+      enter.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        welcome.classList.add("is-entering");
+        window.setTimeout(function () {
+          welcome.hidden = true;
+          welcome.style.display = "none";
+          welcome.classList.remove("is-entering");
+          root.classList.remove("welcome-open", "auth-welcome-first");
+          gate.hidden = false;
+          gate.style.display = "grid";
+          window.scrollTo(0, 0);
+        }, 560);
+      }, { once: true, capture: true });
     })();
   </script>
 
