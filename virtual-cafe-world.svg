@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Tambayan Universe Virtual Café</title><desc id="desc">A polished isometric-style illustrated café at night, with a coffee counter, rainy city windows, lounge seating, tables, plants, bookshelves and a staircase.</desc>
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#49345f"/><stop offset="1" stop-color="#241d3e"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#78506c"/><stop offset="1" stop-color="#302744"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#18284e"/><stop offset=".6" stop-color="#554d91"/><stop offset="1" stop-color="#d08ca5"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#d49a69"/><stop offset="1" stop-color="#75465a"/></linearGradient>
+ <linearGradient id="purple" x2="0" y2="1"><stop stop-color="#a875b5"/><stop offset="1" stop-color="#503b70"/></linearGradient>
+ <linearGradient id="lamp" x2="0" y2="1"><stop stop-color="#ffe7a9"/><stop offset="1" stop-color="#f49d67" stop-opacity="0"/></linearGradient>
+ <pattern id="tiles" width="100" height="54" patternUnits="userSpaceOnUse"><path d="M0 0H100M0 0L-50 54M50 0L0 54M100 0L50 54" fill="none" stroke="#f1c6b0" stroke-opacity=".12" stroke-width="2"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="14"/></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<!-- room shell -->
+<path d="M70 90 1510 90 1510 600 70 600Z" fill="url(#wall)" stroke="#b88bb4" stroke-opacity=".38" stroke-width="5"/>
+<path d="M70 600 1510 600 1580 850 20 850Z" fill="url(#floor)"/><path d="M70 600 1510 600 1580 850 20 850Z" fill="url(#tiles)"/>
+<!-- upper loft -->
+<path d="M100 90H1020V300H100Z" fill="#302442" stroke="#b98ba7" stroke-width="5"/>
+<path d="M100 290 1020 290 1070 330 145 330Z" fill="#a06a75" stroke="#e4b18b" stroke-width="5"/>
+<path d="M130 105H985V275H130Z" fill="#382a50"/>
+<path d="M160 115H460V260H160Z" fill="#18243e"/><path d="M475 115H775V260H475Z" fill="#1c2947"/><path d="M790 115H960V260H790Z" fill="#1b2948"/>
+<g fill="#ffe4aa" opacity=".9"><circle cx="220" cy="155" r="3"/><circle cx="315" cy="190" r="3"/><circle cx="520" cy="145" r="3"/><circle cx="690" cy="205" r="3"/><circle cx="855" cy="165" r="3"/></g>
+<!-- skyline -->
+<g fill="#253252"><path d="M175 245V195h32v50m18 0v-82h44v82m18 0v-50h35v50m75 0v-95h38v95m42 0v-70h30v70m70 0v-110h48v110m35 0v-55h34v55m45 0v-86h42v86m45 0v-60h26v60"/></g>
+<g fill="#ffd49a" opacity=".75"><path d="M190 210h7v8h-7zm24-5h7v8h-7zm57-28h7v8h-7zm22 31h7v8h-7zm85-33h7v8h-7zm65 25h7v8h-7zm99-45h7v8h-7zm31 26h7v8h-7zm75-30h7v8h-7z"/></g>
+<!-- giant right windows -->
+<path d="M1080 115H1470V585H1080Z" fill="url(#glass)" stroke="#d5a2b3" stroke-width="12"/>
+<path d="M1210 115V585M1340 115V585M1080 330H1470M1080 465H1470" stroke="#c69ab4" stroke-width="12"/>
+<circle cx="1390" cy="210" r="54" fill="#f7d8c6" opacity=".9"/><circle cx="1410" cy="193" r="53" fill="#554d91"/>
+<g fill="#263252"><path d="M1090 570V440h50v130m30 0V370h65v200m30 0V420h48v150m35 0V335h55v235m25 0V395h60v175m25 0V455h32v115"/></g>
+<g fill="#f6c18f" opacity=".85"><path d="M1105 465h8v12h-8zm0 24h8v12h-8zm55-85h9v13h-9zm20 0h9v13h-9zm0 25h9v13h-9zm67 27h8v12h-8zm0 24h8v12h-8zm44-150h9v13h-9zm22 0h9v13h-9zm0 24h9v13h-9zm70 42h9v13h-9zm0 25h9v13h-9z"/></g>
+<!-- counter and back bar -->
+<path d="M105 430 610 430 690 480 180 480Z" fill="#e0ad7b" stroke="#f4c49a" stroke-width="5"/>
+<path d="M180 480 690 480 690 630 180 630Z" fill="url(#wood)" stroke="#5d3a4c" stroke-width="6"/>
+<path d="M180 510H690M180 570H690" stroke="#f2c394" stroke-opacity=".25" stroke-width="5"/>
+<path d="M115 260H650V420H115Z" fill="#382844" stroke="#b47b91" stroke-width="6"/>
+<g fill="#e4bd8e"><rect x="145" y="285" width="210" height="12" rx="5"/><rect x="390" y="285" width="225" height="12" rx="5"/><rect x="145" y="380" width="470" height="8" rx="4"/></g>
+<g fill="#a8a0a8"><rect x="160" y="315" width="22" height="58" rx="5"/><rect x="194" y="325" width="24" height="48" rx="5"/><rect x="235" y="310" width="25" height="63" rx="5"/><rect x="405" y="315" width="22" height="58" rx="5"/><rect x="440" y="325" width="24" height="48" rx="5"/><rect x="480" y="310" width="25" height="63" rx="5"/></g>
+<g fill="#f2c58f"><rect x="164" y="305" width="14" height="12" rx="3"/><rect x="198" y="315" width="16" height="12" rx="3"/><rect x="239" y="300" width="17" height="12" rx="3"/><rect x="409" y="305" width="14" height="12" rx="3"/><rect x="444" y="315" width="16" height="12" rx="3"/><rect x="484" y="300" width="17" height="12" rx="3"/></g>
+<!-- pastry display -->
+<path d="M345 410 565 410 600 440 375 440Z" fill="#f5d5b1" stroke="#fff0d9" stroke-width="4"/><path d="M375 440 600 440 600 478 375 478Z" fill="#54384d" stroke="#d8a982" stroke-width="4"/>
+<g fill="#e9ad69" stroke="#9d654d" stroke-width="3"><ellipse cx="420" cy="435" rx="23" ry="10"/><ellipse cx="480" cy="435" rx="23" ry="10"/><ellipse cx="540" cy="435" rx="23" ry="10"/></g>
+<!-- wall menu and shelves -->
+<rect x="730" y="350" width="230" height="190" rx="12" fill="#352841" stroke="#c28c9f" stroke-width="5"/>
+<g fill="#e8c7a5"><rect x="760" y="385" width="170" height="8" rx="4"/><rect x="760" y="415" width="125" height="6" rx="3"/><rect x="760" y="442" width="145" height="6" rx="3"/><rect x="760" y="469" width="110" height="6" rx="3"/></g>
+<text x="760" y="375" fill="#ffe0b5" font-size="24" font-family="sans-serif" font-weight="700">TODAY'S MENU</text>
+<!-- lounge sofa -->
+<ellipse cx="1000" cy="665" rx="250" ry="48" fill="#171326" opacity=".38" filter="url(#shadow)"/>
+<path d="M790 530Q790 495 830 495H1120Q1160 495 1160 535V625H790Z" fill="#563b76" stroke="#d39bc0" stroke-width="7"/>
+<path d="M820 505H950V590H820Q800 590 800 570V530Q800 505 820 505ZM970 505H1100Q1135 505 1135 535V570Q1135 590 1100 590H970Z" fill="url(#purple)" stroke="#b884b8" stroke-width="4"/>
+<path d="M790 580H1160V635H790Z" fill="#704a89" stroke="#c68db5" stroke-width="5"/>
+<g fill="#f0c6d9"><path d="M855 525l35-10 28 25-30 30-36-16z"/><path d="M1035 520l35-8 27 27-32 27-34-16z"/></g>
+<!-- coffee tables -->
+<g><ellipse cx="850" cy="740" rx="135" ry="30" fill="#21182c" opacity=".4"/><path d="M720 685 850 650 980 685 850 720Z" fill="#c28a68" stroke="#f1c19a" stroke-width="5"/><path d="M850 720V790" stroke="#8c5b60" stroke-width="14"/><path d="M720 685 720 705 850 740 980 705V685" fill="#815268"/></g>
+<g><ellipse cx="1200" cy="755" rx="120" ry="26" fill="#21182c" opacity=".4"/><path d="M1080 705 1200 675 1320 705 1200 735Z" fill="#c28a68" stroke="#f1c19a" stroke-width="5"/><path d="M1200 735V800" stroke="#8c5b60" stroke-width="14"/></g>
+<!-- stools -->
+<g fill="#a66d72" stroke="#e5ad91" stroke-width="4"><path d="M630 675l55-15 55 15-55 18z"/><path d="M660 690v55m45-55v55" stroke="#684457" stroke-width="9"/><path d="M1320 650l48-13 48 13-48 17z"/><path d="M1344 668v54m45-54v54" stroke="#684457" stroke-width="9"/></g>
+<!-- staircase and mezzanine -->
+<path d="M1260 575 1510 365 1510 420 1290 620Z" fill="#6f4a70" stroke="#e3b18c" stroke-width="6"/>
+<path d="M1280 570 1310 545 1340 560 1310 585ZM1330 530 1360 505 1390 520 1360 545ZM1380 490 1410 465 1440 480 1410 505ZM1430 450 1460 425 1490 440 1460 465Z" fill="#e6b18e"/>
+<path d="M1250 570 1515 345" stroke="#f3cba3" stroke-width="10" fill="none"/>
+<!-- plants -->
+<g><path d="M90 700h90l-12 85h-66z" fill="#bd7e7e"/><g fill="#6eaa8a" stroke="#a8d3a0" stroke-width="3"><path d="M135 700Q65 630 100 595Q160 625 135 700ZM140 700Q145 600 195 590Q210 650 140 700ZM130 700Q80 655 65 675Q80 720 130 700Z"/></g></g>
+<g><path d="M1450 610h78l-10 78h-58z" fill="#bd7e7e"/><g fill="#6eaa8a" stroke="#a8d3a0" stroke-width="3"><path d="M1485 610Q1420 550 1450 515Q1505 550 1485 610ZM1490 610Q1495 520 1540 510Q1550 565 1490 610Z"/></g></g>
+<!-- pendant lights -->
+<g><path d="M390 90V185M870 90V170" stroke="#251b31" stroke-width="7"/><path d="M345 185Q390 245 435 185Z" fill="#e7ad79" stroke="#f9d5a5" stroke-width="5"/><path d="M830 170Q870 225 910 170Z" fill="#e7ad79" stroke="#f9d5a5" stroke-width="5"/><ellipse cx="390" cy="210" rx="95" ry="65" fill="#ffc98b" opacity=".16" filter="url(#glow)"/><ellipse cx="870" cy="200" rx="90" ry="55" fill="#ffc98b" opacity=".13" filter="url(#glow)"/></g>
+<!-- sleeping café cat -->
+<g transform="translate(245 650)"><ellipse cx="0" cy="0" rx="50" ry="20" fill="#24182b" opacity=".35"/><path d="M-40 -12Q-52 -48 -22 -40L-8 -28Q18 -48 42 -20Q55 12 15 18Q-25 25 -40 -12Z" fill="#e9c39f" stroke="#9d6d68" stroke-width="4"/><path d="M-25 -32l-4 -20 22 12M16 -30l16 -17 5 27" fill="#e9c39f" stroke="#9d6d68" stroke-width="4"/><path d="M-5 -2q8 8 16 0" fill="none" stroke="#76516a" stroke-width="3" stroke-linecap="round"/><text x="55" y="-25" fill="#f7d9b1" font-size="24">z z</text></g>
+<!-- room sign -->
+<rect x="95" y="125" width="270" height="74" rx="16" fill="#211a32" stroke="#d8a0bd" stroke-width="4"/><text x="120" y="172" fill="#f7d7ed" font-size="32" font-family="sans-serif" font-weight="800" letter-spacing="3">TAMBAYAN CAFÉ</text>
+<!-- foreground rug -->
+<path d="M440 760Q800 675 1120 760Q800 870 440 760Z" fill="#47335f" stroke="#bd87b1" stroke-width="6" opacity=".88"/><path d="M510 760Q800 700 1050 760Q800 830 510 760Z" fill="none" stroke="#d7a2be" stroke-opacity=".55" stroke-width="4"/>
+</svg>
