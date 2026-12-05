@@ -1706,6 +1706,36 @@ let hasMoreMessages = true;
 let loadingOlderMessages = false;
   const profileCache = new Map();
   const typingUsers = new Map();
+
+  // Public Tambayan is authoritative for social identity when a user has joined.
+  // Existing chat/main profiles remain fallbacks for users who have not joined.
+  async function getSocialProfiles(userIds) {
+    const ids = [...new Set((userIds || []).filter(Boolean))];
+    if (!ids.length) return new Map();
+    const [mainResult, chatResult, communityResult] = await Promise.all([
+      client.from("profiles").select("user_id,display_name,avatar,photo_url").in("user_id", ids),
+      client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", ids),
+      client.from("community_members").select("user_id,display_name,avatar").in("user_id", ids)
+    ]);
+    if (mainResult.error) throw mainResult.error;
+    if (chatResult.error) throw chatResult.error;
+    if (communityResult.error) throw communityResult.error;
+    const result = new Map();
+    for (const row of mainResult.data || []) result.set(row.user_id, {
+      user_id: row.user_id, display_name: row.display_name || "Tambay",
+      avatar: row.avatar || "💜", photo_url: row.photo_url || ""
+    });
+    for (const row of chatResult.data || []) result.set(row.user_id, {
+      ...(result.get(row.user_id) || {}), user_id: row.user_id,
+      display_name: row.display_name || result.get(row.user_id)?.display_name || "Tambay",
+      avatar: row.avatar || result.get(row.user_id)?.avatar || "💜", photo_url: ""
+    });
+    for (const row of communityResult.data || []) result.set(row.user_id, {
+      user_id: row.user_id, display_name: row.display_name || "Tambay",
+      avatar: row.avatar || "💜", photo_url: ""
+    });
+    return result;
+  }
   const seenMessageIds = new Set();
   const receiptMessageIds = new Set();
   let typingTimer = null;
@@ -2037,28 +2067,30 @@ if (accountEmailDisplay) {
         if (seedMainProfileError) throw seedMainProfileError;
       }
 
-      // This profile is exclusively for the Online Tambayan/chatroom.
+      // Joined members use their Public Tambayan identity in chat.
+      // chat_profiles remains a fallback for accounts that have not joined.
+      const { data: communityProfile, error: communityProfileError } = await client
+        .from("community_members").select("user_id,display_name,avatar")
+        .eq("user_id", currentUser.id).maybeSingle();
+      if (communityProfileError) throw communityProfileError;
       const { data: savedProfile, error: profileError } = await client
         .from("chat_profiles").select("display_name,avatar")
         .eq("user_id", currentUser.id).maybeSingle();
       if (profileError) throw profileError;
 
-      // Keep the chatroom identity independent from the main site profile.
-      profile = savedProfile
+      const activeSocialProfile = communityProfile || savedProfile;
+      profile = activeSocialProfile
         ? {
-            display_name: (savedProfile.display_name || localName).trim().slice(0, 24) || "Tambay",
-            avatar: savedProfile.avatar || localAvatar
+            display_name: (activeSocialProfile.display_name || localName).trim().slice(0, 24) || "Tambay",
+            avatar: activeSocialProfile.avatar || localAvatar
           }
         : {
             display_name: localName.trim().slice(0, 24) || "Tambay",
             avatar: localAvatar
           };
-
       $("onlineName").value = profile.display_name;
       $("onlineAvatar").value = profile.avatar;
-
-      // Only create a profile when this account does not already have one.
-      if (!savedProfile) await saveProfile(false);
+      if (!activeSocialProfile) await saveProfile(false);
 
       const notificationParams = new URLSearchParams(window.location.search);
       const notificationDmId = notificationParams.get("openDm");
@@ -2158,11 +2190,18 @@ if (accountEmailDisplay) {
     if (!client || !currentUser) return;
     const name = $("onlineName").value.trim().slice(0, 24) || "Tambay";
     const avatar = $("onlineAvatar").value.trim().slice(0, 8) || "💜";
-    const { error } = await client.from("chat_profiles").upsert({
+    const { data: communityProfile, error: communityLookupError } = await client
+      .from("community_members").select("user_id")
+      .eq("user_id", currentUser.id).maybeSingle();
+    if (communityLookupError) throw communityLookupError;
+    const targetTable = communityProfile ? "community_members" : "chat_profiles";
+    const { error } = await client.from(targetTable).upsert({
       user_id: currentUser.id, display_name: name, avatar
     }, { onConflict: "user_id" });
     if (error) throw error;
     profile = { display_name: name, avatar };
+    $("onlineName").value = name;
+    $("onlineAvatar").value = avatar;
     profileCache.clear();
     if (roomChannel && currentRoom) {
       await roomChannel.track({
@@ -2171,11 +2210,29 @@ if (accountEmailDisplay) {
       });
       renderMembers();
     }
-    if (showNotice) status("Online profile saved! ✨");
+    if (showNotice) status("Social profile saved! ✨");
   }
 
-  // Avatar Studio updates the main Tambayan identity only.
-  // The chatroom nickname/avatar remain independently stored in chat_profiles.
+  window.btUpdateSocialIdentity = async function (details) {
+    if (!currentUser || !details || details.user_id !== currentUser.id) return;
+    profile = {
+      display_name: String(details.display_name || "Tambay").trim().slice(0, 24) || "Tambay",
+      avatar: String(details.avatar || "💜").slice(0, 8) || "💜"
+    };
+    $("onlineName").value = profile.display_name;
+    $("onlineAvatar").value = profile.avatar;
+    profileCache.clear();
+    if (roomChannel && currentRoom) {
+      await roomChannel.track({
+        user_id: currentUser.id, display_name: profile.display_name,
+        avatar: profile.avatar, online_at: new Date().toISOString()
+      });
+      renderMembers();
+    }
+  };
+
+  // Avatar Studio updates only the Universe Profile in public.profiles.
+  // It never writes to the Public Tambayan/social identity.
   window.tambayanSyncPublicProfile = async function (details) {
     if (!client || !currentUser) throw new Error("Account connection is not ready.");
     const name = String(details?.name || "Tambay").trim().slice(0, 24) || "Tambay";
@@ -2423,11 +2480,8 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
 
           let senderName = "Someone";
           try {
-            const { data } = await client.from("chat_profiles")
-              .select("display_name")
-              .eq("user_id", message.user_id)
-              .maybeSingle();
-            if (data?.display_name) senderName = data.display_name;
+            const senderProfile = await getMessageProfile(message.user_id);
+            if (senderProfile?.display_name) senderName = senderProfile.display_name;
           } catch (error) {
             console.warn("Could not load notification sender:", error);
           }
@@ -2609,18 +2663,16 @@ renderRoomList();
 
     if (senderIds.length) {
       tasks.push((async () => {
-        const { data, error } = await client.from("chat_profiles")
-          .select("user_id,display_name,avatar")
-          .in("user_id", senderIds);
-        if (error) {
-          console.warn("Could not preload chat profiles:", error);
-          return;
-        }
-        for (const senderId of senderIds) {
-          const found = (data || []).find(row => row.user_id === senderId);
-          profileCache.set(senderId, found
-            ? { display_name: found.display_name || "Tambay", avatar: found.avatar || "💜" }
-            : { display_name: "Tambay", avatar: "💜" });
+        try {
+          const socialProfiles = await getSocialProfiles(senderIds);
+          for (const senderId of senderIds) {
+            const found = socialProfiles.get(senderId);
+            profileCache.set(senderId, found
+              ? { display_name: found.display_name || "Tambay", avatar: found.avatar || "💜" }
+              : { display_name: "Tambay", avatar: "💜" });
+          }
+        } catch (error) {
+          console.warn("Could not preload social profiles:", error);
         }
       })());
     }
@@ -2851,9 +2903,14 @@ renderRoomList();
     if (userId === currentUser.id) return profile;
     if (profileCache.has(userId)) return profileCache.get(userId);
     const fallback = { display_name: "Tambay", avatar: "💜" };
-    const { data, error } = await client.from("chat_profiles")
-      .select("display_name,avatar").eq("user_id", userId).maybeSingle();
-    const result = !error && data ? data : fallback;
+    let result = fallback;
+    try {
+      const profiles = await getSocialProfiles([userId]);
+      const found = profiles.get(userId);
+      if (found) result = { display_name: found.display_name || "Tambay", avatar: found.avatar || "💜" };
+    } catch (error) {
+      console.warn("Could not resolve social identity:", error);
+    }
     profileCache.set(userId, result);
     return result;
   }
@@ -6976,17 +7033,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         .select("conversation_id,user_id").in("conversation_id",ids);
       if (pError) throw pError;
       const peers = [...new Set((participants||[]).map(x=>x.user_id).filter(id=>id!==currentUser.id))];
-      // Resolve conversation participants from main site profiles only.
-      // This also updates the identity shown for older conversations/messages.
-      const {data: publicProfiles, error: profileError} = await client.from("profiles")
-        .select("user_id,display_name,avatar,photo_url").in("user_id",peers);
-      if (profileError) throw profileError;
-      const byId = new Map((publicProfiles || []).map(x => [x.user_id, {
-        user_id:x.user_id,
-        display_name:x.display_name||"Tambay",
-        avatar:x.avatar||"💜",
-        photo_url:x.photo_url||""
-      }]));
+      // Display Public Tambayan identity on existing DMs; retain old profiles
+      // as fallbacks for people who have not joined the community.
+      const byId = await getSocialProfiles(peers);
       for (const id of ids) {
         const peerId = (participants||[]).find(x=>x.conversation_id===id && x.user_id!==currentUser.id)?.user_id;
         if (peerId) next.set(id,{peerId,profile:byId.get(peerId)||{display_name:"Tambay",avatar:"💜"}});
@@ -7053,18 +7102,18 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         try { await refreshRoomList(); }
         catch (roomError) { console.warn("Could not refresh chatrooms for the inbox:", roomError); }
       }
-      // Private Messages always use the main Bading Tambayan profile.
-      // chat_profiles belongs to the separate Online Tambayan identity and must
-      // never be used as a fallback for one-to-one private-message contacts.
-      const {data: publicProfiles, error: profileError} = await client.from("profiles")
-        .select("user_id,display_name,avatar,photo_url").neq("user_id",currentUser.id);
-      if (profileError) throw profileError;
-      window.__btDmDirectory = (publicProfiles || []).map(x => ({
-        user_id:x.user_id,
-        display_name:x.display_name||"Tambay",
-        avatar:x.avatar||"💜",
-        photo_url:x.photo_url||""
-      })).sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
+      // Public Tambayan identity leads for DMs; retain legacy fallbacks.
+      const {data: mainProfiles, error: mainError} = await client.from("profiles")
+        .select("user_id").neq("user_id",currentUser.id);
+      if (mainError) throw mainError;
+      const socialProfiles = await getSocialProfiles((mainProfiles || []).map(row => row.user_id));
+      window.__btDmDirectory = [...socialProfiles.values()]
+        .filter(x => x.user_id !== currentUser.id)
+        .map(x => ({
+          user_id:x.user_id, display_name:x.display_name||"Tambay",
+          avatar:x.avatar||"💜", photo_url:""
+        }))
+        .sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
       renderDmDirectory();
     } catch(error) {
       $("btDmList").innerHTML='<p style="padding:10px;color:#ffc1d0">Could not load members: '+dmEscape(error.message)+'</p>';
