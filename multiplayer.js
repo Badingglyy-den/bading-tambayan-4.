@@ -1968,9 +1968,15 @@ try {
 
 if (!currentUser || currentUser.is_anonymous) {
   // The synchronous public entry handler may have completed while Supabase
-  // session restoration was still pending. Respect that choice and never
-  // switch back to (or hide behind) the public welcome screen.
-  if (window.__btPublicWelcomeEntered === true) {
+  // session restoration was still pending. Also respect the persistent
+  // public-entry marker after logout/reload, so the account gate is shown
+  // instead of reopening the welcome screen or leaving a blank purple page.
+  let publicWelcomeAlreadyEntered = window.__btPublicWelcomeEntered === true;
+  try {
+    publicWelcomeAlreadyEntered = publicWelcomeAlreadyEntered ||
+      localStorage.getItem("tambayanWelcomeShown") === "yes";
+  } catch (_) {}
+  if (publicWelcomeAlreadyEntered) {
     const enteredScreen = $("welcomeUniverse");
     const enteredGate = $("authGate");
     if (enteredScreen) {
