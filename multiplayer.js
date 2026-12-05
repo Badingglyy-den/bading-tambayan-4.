@@ -1467,12 +1467,11 @@
     nav.setAttribute("aria-label", "Chatroom tools");
     nav.innerHTML = `
       <button type="button" data-online-view="account">💜 Tambayan Account</button>
-      <button type="button" data-online-view="create">✨ Create a Room</button>
       <button type="button" data-online-view="chat" class="active" aria-pressed="true">💬 Chat Room</button>
     `;
 
     const views = {};
-    for (const [key, label] of [["account","Tambayan Account"],["create","Create a Room"],["chat","Chat Room"]]) {
+    for (const [key, label] of [["account","Tambayan Account"],["chat","Chat Room"]]) {
       const view = document.createElement("div");
       view.className = "online-section-view";
       view.dataset.onlinePanel = key;
@@ -1491,7 +1490,10 @@
     legacyProfileFields.id = "onlineLegacyProfileFields";
     legacyProfileFields.appendChild(profileCard);
     onlinePanel.appendChild(legacyProfileFields);
-    views.create.appendChild(createRoomCard);
+    // Keep Create Room and Join Room visible on the main Chat Room screen.
+    // They should not be hidden behind a secondary tab.
+    createRoomCard.classList.add("online-chatroom-create-join");
+    views.chat.appendChild(createRoomCard);
     if (statusLine) views.chat.appendChild(statusLine);
     if (notificationArea) views.chat.appendChild(notificationArea);
     views.chat.appendChild(roomsCard);
