@@ -605,6 +605,7 @@
       align-items:center!important;gap:clamp(18px,3vw,34px)!important;
       min-height:0!important;padding:clamp(20px,3vw,34px)!important;
     }
+    #publicCommunity .community-hero-main{position:relative!important;z-index:2!important;display:grid!important;gap:18px!important;min-width:0!important}
     #publicCommunity .community-identity-card {
       position:relative!important;z-index:2!important;display:flex!important;flex-direction:column!important;
       align-items:center!important;justify-content:center!important;gap:12px!important;min-width:0!important;
@@ -626,9 +627,10 @@
     #publicCommunity .community-identity-copy small{color:#d8cce7!important;font-size:10px!important;line-height:1.45!important}
     #publicCommunity #communityHeroProfileAction{margin:2px 0 0!important;padding:9px 14px!important;border:1px solid #ffffff28!important;border-radius:99px!important;background:#ffffff12!important;color:#fff!important;font-size:10px!important;font-weight:850!important}
     #publicCommunity .community-shell-head.community-hero {
-      position:relative!important; display:flex!important; align-items:center!important;
-      justify-content:space-between!important; gap:28px!important;
-      min-height:210px!important; padding:clamp(22px,4vw,42px)!important;
+      position:relative!important; display:grid!important;
+      grid-template-columns:minmax(230px,.72fr) minmax(0,1.55fr)!important;
+      align-items:center!important; gap:clamp(18px,3vw,34px)!important;
+      min-height:0!important; padding:clamp(20px,3vw,34px)!important;
       overflow:hidden!important; border-radius:24px!important;
       background:radial-gradient(ellipse at 82% 15%,rgba(199,157,255,.22),transparent 36%),
         linear-gradient(120deg,#302344 0%,#211a35 58%,#342346 100%)!important;
@@ -659,6 +661,7 @@
     }
     @media(max-width:600px) {
       #publicCommunity .community-shell-head.community-hero {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+      #publicCommunity .community-hero-main{gap:12px!important}
       #publicCommunity .community-identity-card{display:grid!important;grid-template-columns:68px minmax(0,1fr)!important;grid-template-rows:auto auto;justify-items:start!important;align-items:center!important;gap:5px 12px!important;padding:13px!important;text-align:left!important}
       #publicCommunity .community-identity-avatar{grid-row:1/3;width:62px!important;height:62px!important;flex-basis:62px!important;font-size:29px!important}
       #publicCommunity .community-identity-copy{align-self:end!important}
@@ -712,6 +715,7 @@
         </div>
         <button id="communityHeroProfileAction" type="button" data-community-view="profile">Set up profile ↗</button>
       </aside>
+      <div class="community-hero-main">
       <div class="community-hero-copy">
         <p class="community-hero-kicker"><span></span> YOUR LITTLE CORNER OF THE UNIVERSE</p>
         <h2>Public Tambayan</h2>
@@ -721,6 +725,7 @@
       <div class="community-header-tools">
         <div class="community-member-stat"><strong id="communityMemberCount">—</strong><span>members in the tambayan</span></div>
         <button id="communityProfileToggle" class="secondary" type="button" hidden>My profile ↗</button>
+      </div>
       </div>
       <div class="community-hero-orbit community-hero-orbit-one" aria-hidden="true"></div>
       <div class="community-hero-orbit community-hero-orbit-two" aria-hidden="true"></div>
