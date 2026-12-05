@@ -1754,6 +1754,61 @@
   `;
   document.head.appendChild(btFocusedRoomStyle);
 
+  const btRoomInboxFocusStyle = document.createElement("style");
+  btRoomInboxFocusStyle.textContent = `
+    /* Room Inbox: focused conversation occupies roughly three-quarters
+       of the screen, then grows to the visible viewport above the keyboard. */
+    #publicCommunity #communityRoomInboxConversation[hidden]{display:none!important}
+    #publicCommunity #communityRoomInboxConversation:not([hidden]){
+      position:relative;z-index:5;display:flex;flex-direction:column;
+      width:100%;height:min(76dvh,780px);min-height:420px;max-height:780px;
+      box-sizing:border-box;overflow:hidden;margin:12px 0 0;padding:14px;
+      border:1px solid rgba(203,174,255,.28);border-radius:20px;
+      background:linear-gradient(155deg,#211735,#171126);
+      box-shadow:0 16px 42px rgba(8,4,18,.34);
+    }
+    #publicCommunity #communityRoomInboxConversation .community-room-inbox-conversation-head{
+      flex:0 0 auto;min-height:42px;margin:0 0 9px;
+    }
+    #publicCommunity #communityRoomInboxConversationMount{
+      display:flex;flex:1 1 auto;flex-direction:column;min-width:0;min-height:0;
+      overflow:hidden;
+    }
+    #publicCommunity #communityRoomInboxConversationMount #onlineRoom{
+      display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+      width:100%!important;height:100%!important;min-height:0!important;
+      max-height:none!important;overflow:hidden!important;margin:0!important;
+      padding:8px!important;box-sizing:border-box!important;
+    }
+    #publicCommunity #communityRoomInboxConversationMount #onlineRoom .online-room-top{
+      flex:0 0 auto!important;min-height:48px!important;
+    }
+    #publicCommunity #communityRoomInboxConversationMount #onlineRoom .online-columns{
+      display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+      min-height:0!important;height:auto!important;overflow:hidden!important;
+    }
+    #publicCommunity #communityRoomInboxConversationMount #onlineRoom .online-columns>.online-box:first-child{
+      display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+      min-height:0!important;height:100%!important;overflow:hidden!important;
+    }
+    #publicCommunity #communityRoomInboxConversationMount #onlineMessages{
+      flex:1 1 auto!important;min-height:0!important;height:auto!important;
+      max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain;
+    }
+    @media(max-width:700px){
+      #publicCommunity #communityRoomInboxConversation:not([hidden]){
+        width:calc(100vw - 20px);height:76dvh;min-height:360px;max-height:780px;
+        margin:8px auto 0;padding:10px;border-radius:17px;
+      }
+      #publicCommunity #communityRoomInboxConversationMount #onlineRoom{padding:5px!important}
+    }
+    @media(max-height:520px){
+      #publicCommunity #communityRoomInboxConversation:not([hidden]){min-height:0;height:78dvh}
+    }
+  `;
+  document.head.appendChild(btRoomInboxFocusStyle);
+
+
   // Personal chat appearance and a collapsible emoji picker.
   const chatThemeChoices = [
     ["lavender", "Lavender Dreams", "#f2eafa", "#493657", "#e7d8f4", "#765b91"],
@@ -6477,6 +6532,13 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const onlineRoomRoot = document.getElementById("onlineTambayan");
       const onlineRoomOpen = !!onlineRoomRoot?.classList.contains("bt-room-open");
       applyViewport(onlineRoomRoot, onlineRoomOpen);
+
+      // Room Inbox uses an embedded conversation rather than the legacy
+      // full-screen chat root. Expand that focused conversation to the
+      // measured VisualViewport only while the keyboard is open.
+      const roomInboxConversation = document.getElementById("communityRoomInboxConversation");
+      const roomInboxConversationOpen = !!roomInboxConversation && !roomInboxConversation.hidden;
+      applyViewport(roomInboxConversation, keyboardOpen && roomInboxConversationOpen);
 
       if (keyboardOpen) {
         const messages = active.id === "btDmInput"
