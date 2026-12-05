@@ -1426,18 +1426,26 @@
     </div>
   `;
 
-  // Public Tambayan owns the chatroom destination. Prefer its mount even
-  // when this script initializes after community.js; otherwise use the
-  // legacy Lounge location only until Public Tambayan has mounted.
-  const communityChatroomMount = document.getElementById("communityChatroomMount");
-  const anchor = document.querySelector(".hangout-layout");
-  if (communityChatroomMount) {
-    communityChatroomMount.appendChild(section);
+  // Public Tambayan is the only home for the chatroom system.
+  // The two feature scripts may initialize in either order, so keep the
+  // section parked temporarily and move it as soon as the Chatroom mount exists.
+  const mountChatroomInsidePublicTambayan = () => {
+    const mount = document.getElementById("communityChatroomMount");
+    if (!mount) return false;
+    if (section.parentElement !== mount) mount.appendChild(section);
     section.classList.add("bt-community-chatroom-embedded");
-  } else if (anchor) {
-    anchor.appendChild(section);
-  } else {
-    document.querySelector("main")?.appendChild(section);
+    return true;
+  };
+  const loungeAnchor = document.querySelector(".hangout-layout");
+  if (!mountChatroomInsidePublicTambayan()) {
+    if (loungeAnchor) loungeAnchor.appendChild(section);
+    else document.querySelector("main")?.appendChild(section);
+    const chatroomMountObserver = new MutationObserver(() => {
+      if (mountChatroomInsidePublicTambayan()) chatroomMountObserver.disconnect();
+    });
+    chatroomMountObserver.observe(document.documentElement, {childList:true,subtree:true});
+    // Catch a mount inserted between the first check and observer setup.
+    mountChatroomInsidePublicTambayan();
   }
 
   const $ = id => document.getElementById(id);
@@ -8127,7 +8135,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         return bTime - aTime;
       });
       if (!rooms.length) {
-        container.innerHTML = '<p class="community-empty">You have not joined a chatroom yet. Visit Online Tambayan to create or join one.</p>';
+        container.innerHTML = '<p class="community-empty">You have not joined a chatroom yet. Open Public Tambayan → Chatroom to create or join one.</p>';
         return;
       }
       container.innerHTML = rooms.map(room => {
