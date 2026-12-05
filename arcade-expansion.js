@@ -42,19 +42,25 @@
   $("riddleNext").addEventListener("click", nextRiddle); nextRiddle();
 
   // CODE BREAKER
-  let code = "", codeAttempts = 0, codeSolved = false;
-  function newCode() { code = String(Math.floor(100 + Math.random() * 900)); while (new Set(code).size !== 3) code = String(Math.floor(100 + Math.random() * 900)); codeAttempts = 0; codeSolved = false; $("codeInput").value = ""; $("codeResult").textContent = "6 attempts. Digits correct and in the right place are marked ✓; correct digits in the wrong place are marked •."; }
-  $("codeCheck").addEventListener("click", () => {
-    if (codeSolved || codeAttempts >= 6) return;
-    const guess = $("codeInput").value.trim();
-    if (!/^\d{3}$/.test(guess) || new Set(guess).size !== 3) { $("codeResult").textContent = "Enter three different digits."; return; }
-    codeAttempts++;
-    let exact = 0, near = 0;
-    [...guess].forEach((digit, i) => { if (code[i] === digit) exact++; else if (code.includes(digit)) near++; });
-    if (exact === 3) { codeSolved = true; $("codeResult").textContent = "CODE CRACKED! You found it in " + codeAttempts + " attempt(s). +8 XP"; reward("Code Breaker solved!"); }
-    else { $("codeResult").textContent = "Attempt " + codeAttempts + "/6 · " + exact + " correct place ✓ · " + near + " right digit, wrong place •"; if (codeAttempts >= 6) $("codeResult").textContent += " · The code was " + code + ". Start a new code!"; }
+  let code="",codeAttempts=0,codeSolved=false,codeRound=0,codeLength=4,codeMaxAttempts=5;
+  function newCode(){
+    codeLength=codeRound<3?4:5;codeMaxAttempts=codeRound<3?5:4;
+    const first=String(Math.floor(Math.random()*9)+1);
+    const rest=["0","1","2","3","4","5","6","7","8","9"].filter(x=>x!==first).sort(()=>Math.random()-.5);
+    code=first+rest.slice(0,codeLength-1).join("");codeAttempts=0;codeSolved=false;
+    $("codeInput").value="";$("codeInput").placeholder=codeLength+" digits";
+    $("codeResult").textContent="HARD MODE · "+codeLength+" different digits · "+codeMaxAttempts+" attempts. ✓ = right place; • = right digit, wrong place.";
+  }
+  $("codeCheck").addEventListener("click",()=>{
+    if(codeSolved||codeAttempts>=codeMaxAttempts)return;
+    const guess=$("codeInput").value.trim();
+    if(!(new RegExp("^\\d{"+codeLength+"}$")).test(guess)||new Set(guess).size!==codeLength){$("codeResult").textContent="Enter "+codeLength+" different digits.";return;}
+    codeAttempts++;let exact=0,near=0;
+    [...guess].forEach((digit,i)=>{if(code[i]===digit)exact++;else if(code.includes(digit))near++;});
+    if(exact===codeLength){codeSolved=true;codeRound++;$("codeResult").textContent="CODE CRACKED! Next round gets tougher. +10 XP";reward("Code Breaker solved!",10);}
+    else{$("codeResult").textContent="Attempt "+codeAttempts+"/"+codeMaxAttempts+" · "+exact+" correct place ✓ · "+near+" right digit, wrong place •";if(codeAttempts>=codeMaxAttempts)$("codeResult").textContent+=" · The code was "+code+". Start a new code!";}
   });
-  $("codeNew").addEventListener("click", newCode); newCode();
+  $("codeNew").addEventListener("click",newCode);newCode();
 
   // SPOT THE DIFFERENCE — illustrated scene mode
   const diffScenes = [
@@ -73,7 +79,8 @@
   const diffLevels=[
     {name:"WARM-UP",seconds:60,maxMistakes:7,radius:42,xp:8},
     {name:"FOCUSED",seconds:45,maxMistakes:5,radius:30,xp:12},
-    {name:"EXPERT",seconds:32,maxMistakes:3,radius:22,xp:18}
+    {name:"EXPERT",seconds:32,maxMistakes:3,radius:22,xp:18},
+    {name:"MASTER",seconds:22,maxMistakes:2,radius:17,xp:25}
   ];
   let diffDifficulty=diffLevels[0];
   function sceneSvg(sceneIndex, altered) {
@@ -112,7 +119,7 @@
     $("differencePuzzle").innerHTML='<div class="difference-heading"><strong>ORIGINAL</strong><strong>CHANGED</strong></div><div class="difference-panels">'+
       '<button class="difference-image" type="button" data-diff-panel="0" aria-label="Find a difference in the original picture">'+sceneSvg(diffSceneIndex,false)+'</button>'+
       '<button class="difference-image" type="button" data-diff-panel="1" aria-label="Find a difference in the changed picture">'+sceneSvg(diffSceneIndex,true)+'</button></div>';
-    $("differenceStage").textContent="STAGE "+(diffStageIndex+1)+"/9 · "+diffDifficulty.name;
+    $("differenceStage").textContent="STAGE "+(diffStageIndex+1)+"/12 · "+diffDifficulty.name;
     $("differenceResult").textContent=s.name+" · "+diffDifficulty.name+": find all 5 changes. Tap either picture."; 
     $("differenceProgress").textContent=diffFound.size+" / 5 found";
     $("differenceMistakes").textContent=diffMistakes+" / "+diffDifficulty.maxMistakes+" mistakes";
@@ -130,7 +137,7 @@
   }
   function nextDifference(startTimer=true) {
     stopDifferenceTimer();
-    diffStageIndex=(diffStageIndex+1)%9;
+    diffStageIndex=(diffStageIndex+1)%12;
     diffSceneIndex=diffStageIndex%diffScenes.length;
     diffDifficulty=diffLevels[Math.floor(diffStageIndex/diffScenes.length)];
     diffFound=new Set(); diffMistakes=0; diffSolved=false; diffSeconds=diffDifficulty.seconds;
@@ -234,4 +241,54 @@
   function nextCase() { currentCase = pick(cases); caseSolved = false; $("detectiveStory").textContent = currentCase.story; $("detectiveChoices").innerHTML = currentCase.o.map(x => '<button type="button" class="choice-btn" data-case="' + x + '">' + x + '</button>').join(""); $("detectiveResult").textContent = "Study the evidence before accusing anyone."; }
   $("detectiveChoices").addEventListener("click", e => { const b = e.target.closest("[data-case]"); if (!b || caseSolved) return; if (b.dataset.case === currentCase.a) { caseSolved = true; $("detectiveResult").textContent = "Case closed! Excellent detective work. +8 XP"; reward("Emoji Detective case solved!"); } else $("detectiveResult").textContent = "That theory doesn't fit all the clues. Reconsider."; });
   $("detectiveNext").addEventListener("click", nextCase); nextCase();
+
+  riddles.push(
+    {q:"A man pushes his car to a hotel and immediately knows he is bankrupt. Why?",a:["he is playing monopoly","monopoly"]},
+    {q:"What five-letter word becomes shorter when you add two letters to it?",a:["short"]},
+    {q:"A clock takes five seconds to strike six. How long to strike twelve at the same pace?",a:["eleven seconds"]},
+    {q:"A farmer has 17 sheep. All but 9 run away. How many remain?",a:["9","nine"]},
+    {q:"What number comes next: 1, 11, 21, 1211, 111221?",a:["312211"]},
+    {q:"Two fathers and two sons catch three fish, each gets one. How?",a:["grandfather father and son","three people"]},
+    {q:"Which word is pronounced the same if you remove four of its five letters?",a:["queue"]},
+    {q:"You enter a dark room with a match, candle, lamp and fireplace. What do you light first?",a:["the match","match"]},
+    {q:"You have 8 identical balls; one is heavier. What is the minimum balance-scale weighings to guarantee finding it?",a:["2","two"]},
+    {q:"A drawer has 10 black and 10 white socks. In darkness, how many guarantee a matching pair?",a:["3","three"]},
+    {q:"A lily pad doubles daily and covers a lake on day 48. When was it half-covered?",a:["47","day 47"]}
+  );
+  oddSets.push(
+    {q:"Which number breaks the rule: 2, 3, 5, 7, 11, 15?",options:["2","7","11","15"],a:"15"},
+    {q:"Which item is not a logical fallacy?",options:["Straw man","Ad hominem","Red herring","Deduction"],a:"Deduction"},
+    {q:"Which one does not belong in this polygon group?",options:["Triangle","Pentagon","Hexagon","Sphere"],a:"Sphere"},
+    {q:"Which one is not a binary number?",options:["1010","1111","1001","1021"],a:"1021"},
+    {q:"Which one is not a unit of information?",options:["Bit","Byte","Nibble","Newton"],a:"Newton"},
+    {q:"Which one is not a phase of the Moon?",options:["Waxing crescent","Waning gibbous","New moon","Solar eclipse"],a:"Solar eclipse"},
+    {q:"Which one is not a data structure?",options:["Stack","Queue","Tree","Compiler"],a:"Compiler"},
+    {q:"Which one is not a valid logical operator?",options:["AND","OR","NOT","THEN"],a:"THEN"},
+    {q:"Which one is not a prime number?",options:["29","31","37","39"],a:"39"},
+    {q:"Which one is not a cryptographic goal?",options:["Confidentiality","Integrity","Availability","Decoration"],a:"Decoration"}
+  );
+  patterns.push(
+    {q:"4 · 9 · 19 · 39 · 79 · ?",o:["119","149","159","169"],a:"159"},
+    {q:"2 · 5 · 11 · 23 · 47 · ?",o:["91","93","95","97"],a:"95"},
+    {q:"1 · 2 · 6 · 24 · 120 · ?",o:["360","600","720","840"],a:"720"},
+    {q:"3 · 8 · 18 · 38 · 78 · ?",o:["148","156","158","160"],a:"158"},
+    {q:"A · D · H · M · S · ?",o:["X","Y","Z","W"],a:"Z"},
+    {q:"1 · 2 · 4 · 7 · 11 · 16 · ?",o:["20","21","22","23"],a:"22"},
+    {q:"81 · 27 · 9 · 3 · ?",o:["0","1","1.5","2"],a:"1"},
+    {q:"2 · 12 · 36 · 80 · 150 · ?",o:["216","240","252","280"],a:"252"},
+    {q:"C · F · J · O · U · ?",o:["A","B","C","D"],a:"B"},
+    {q:"64 · 32 · 16 · 8 · 4 · ?",o:["0","1","2","3"],a:"2"},
+    {q:"AZ · BY · CX · DW · ?",o:["EV","EU","FV","EW"],a:"EV"}
+  );
+  cases.push(
+    {story:"A sealed archive was opened without a broken lock. The access log shows one valid entry, but the room sensor recorded no door movement. A paper strip is trapped in the door frame. What should be tested first?",o:["The door may have been held slightly open while the lock engaged","The archive was entered through the roof","The sensor recorded the wrong date"],a:"The door may have been held slightly open while the lock engaged"},
+    {story:"Four people give statements about a missing key. A timestamped photo shows the hook empty at 2 PM. Dan says the key was on the hook all afternoon. Which statement is directly contradicted?",o:["Dan's","Ava's","Cara's"],a:"Dan's"},
+    {story:"A server room alarm triggered. The door log shows no entry, temperature rose, and the backup fan stopped. A maintenance ticket mentions a replacement fuse. What is the strongest first lead?",o:["Inspect the fan power circuit and replacement fuse","Interview everyone awake","Search the parking lot"],a:"Inspect the fan power circuit and replacement fuse"},
+    {story:"A painting disappeared during a power cut. Motion detection stayed active, the window sensor never changed, and dust is undisturbed. A delivery cart was logged inside. What should be checked?",o:["The cart's contents and route","The weather outside","The artist's biography"],a:"The cart's contents and route"},
+    {story:"A witness says the hallway was empty at 9:00. A camera clock is seven minutes fast. A badge log records entry at 9:04, while the camera shows 9:11. What is the corrected camera time?",o:["9:04","8:57","9:18"],a:"9:04"},
+    {story:"Three envelopes A, B, C: A says the clue is not here; B says it is in A; C says B is lying. Exactly one statement is true. Where is the clue?",o:["Envelope C","Envelope A","Envelope B"],a:"Envelope C"},
+    {story:"A laptop vanished from a locked office. The window is sealed. Access records show two unlocks; the second lasted four seconds. What is the best inference?",o:["It may have been removed during the first access","It was never in the office","The charger proves it is still there"],a:"It may have been removed during the first access"},
+    {story:"A password changed without the owner's knowledge. There is no unknown successful login, but a recovery email was opened from the owner's device. What should be checked next?",o:["The email session and recovery-link history","The keyboard","The room temperature"],a:"The email session and recovery-link history"}
+  );
+
 })();
