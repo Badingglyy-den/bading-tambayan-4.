@@ -511,7 +511,7 @@
           <span class="community-field-label">Choose your avatar</span>
           <div id="communityAvatarPicker" class="community-picker" aria-label="Avatar emoji choices"></div>
 
-          <input id="communityAvatar" type="hidden" value="💜" aria-label="Selected public avatar emoji">
+          <input id="communityAvatar" type="hidden" value="💜" aria-label="Selected public avatar"><div class="community-photo-tools"><label class="community-photo-button" for="communityAvatarPhotoInput">📷 Upload profile photo</label><input id="communityAvatarPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><span id="communityAvatarPhotoStatus" class="community-photo-hint">Or choose an emoji above</span></div><div id="communityAvatarPhotoPreview" class="community-avatar-photo-preview" aria-live="polite"></div>
 
           <p class="community-edit-note">Tap an emoji to add it to your nickname or choose it as your avatar.</p>
           <button id="communityJoinButton" type="button">Join the Community</button>
@@ -784,7 +784,7 @@
       ? data.map(member => `
         <div class="community-member">
           <button type="button" class="community-member-open" data-open-community-member="${escapeText(member.user_id)}" aria-label="View ${escapeText(member.display_name)}'s profile">
-            <span class="community-avatar">${escapeText(member.avatar || "💜")}</span>
+            +communityAvatarMarkup(member.avatar || "💜")+
             <span class="community-member-name">${escapeText(member.display_name)}<small class="community-member-sub">Community member · View profile</small></span>
           </button>
           <button type="button" class="secondary community-member-visit" data-open-community-member="${escapeText(member.user_id)}">View</button>
@@ -800,7 +800,7 @@
     if (error) throw error;
     if (!member) return status("That community profile is no longer available.", true);
     $("communityProfileName").textContent = member.display_name || "Tambayan member";
-    $("communityProfileAvatar").textContent = member.avatar || "💜";
+    $("communityProfileAvatar").innerHTML = communityAvatarMarkup(member.avatar || "💜", "community-profile-avatar-inner");
     $("communityProfileJoined").textContent = "Member since " + formatDate(member.joined_at);
     $("communityProfilePosts").innerHTML = '<p class="community-empty">Loading public posts…</p>';
     $("communityProfileMessage").hidden = !currentUser || currentUser.id === userId;
@@ -948,6 +948,32 @@
     ).join("")+'</div>';
   }
 
+  function communityAvatarMarkup(value, className="community-avatar") {
+    const raw = String(value || "💜");
+    if (/^https:\/\//i.test(raw)) return '<span class="'+className+'"><img src="'+escapeText(raw)+'" alt="" loading="lazy"></span>';
+    return '<span class="'+className+'">'+escapeText(raw)+'</span>';
+  }
+
+  async function uploadCommunityAvatar(file) {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Choose a JPG, PNG or WebP photo.");
+    if (file.size > 5 * 1024 * 1024) throw new Error("Your profile photo must be 5 MB or smaller.");
+    const bitmap = await createImageBitmap(file);
+    const side = Math.min(bitmap.width, bitmap.height);
+    const sx = Math.round((bitmap.width-side)/2), sy = Math.round((bitmap.height-side)/2);
+    const canvas = document.createElement("canvas");
+    canvas.width = 640; canvas.height = 640;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Your browser couldn't prepare that photo.");
+    ctx.drawImage(bitmap,sx,sy,side,side,0,0,640,640); bitmap.close?.();
+    const blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.86));
+    if (!blob) throw new Error("That photo couldn't be compressed.");
+    const path = currentUser.id + "/community-avatar.jpg";
+    const {error} = await client.storage.from("profile-photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"3600",upsert:true});
+    if(error) throw error;
+    const {data} = client.storage.from("profile-photos").getPublicUrl(path);
+    return data.publicUrl + "?v=" + Date.now();
+  }
+
   async function compressCommunityImage(file) {
     if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Please choose a JPG, PNG, or WebP image.");
     if (file.size > 5 * 1024 * 1024) throw new Error("Each photo must be 5 MB or smaller.");
@@ -1062,6 +1088,20 @@
     const cursor = start + emoji.length;
     input.focus();
     input.setSelectionRange(cursor, cursor);
+  });
+
+  $("communityAvatarPhotoInput").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file || !currentUser) return;
+    $("communityAvatarPhotoStatus").textContent = "Uploading photo…";
+    try {
+      const url = await uploadCommunityAvatar(file);
+      $("communityAvatar").value = url;
+      $("communityAvatarPhotoPreview").innerHTML = communityAvatarMarkup(url,"community-avatar-photo");
+      $("communityAvatarPhotoStatus").textContent = "Photo ready · Save your profile to apply it";
+    } catch(error) {
+      $("communityAvatarPhotoStatus").textContent = error.message || "Photo upload failed.";
+    }
   });
 
   if ($("communityAvatarPicker")) $("communityAvatarPicker").addEventListener("click", event => {
