@@ -3339,7 +3339,9 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       }
 
       let roomToggle = roomActions.querySelector(".online-tools-toggle");
+      let roomToggleWasCreated = false;
       if (!roomToggle) {
+        roomToggleWasCreated = true;
         roomToggle = document.createElement("button");
         roomToggle.type = "button";
         roomToggle.className = "online-tools-toggle";
@@ -3376,7 +3378,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       roomToggle.setAttribute("aria-expanded", "false");
       roomToggle.setAttribute("aria-controls", roomMenu.id || "onlineToolsMenu");
 
-      if (!roomToggle.dataset.btRoomToolsBound) {
+      if (roomToggleWasCreated && !roomToggle.dataset.btRoomToolsBound) {
         roomToggle.dataset.btRoomToolsBound = "1";
         roomToggle.addEventListener("click", event => {
           event.preventDefault();
