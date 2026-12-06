@@ -43,22 +43,23 @@ self.addEventListener("fetch", event => {
   // Cache same-origin static assets only. Supabase and external services are untouched.
   if (/\.(?:css|js|svg|png|jpg|jpeg|webp|woff2?)$/i.test(url.pathname) ||
       url.pathname.endsWith("manifest.webmanifest")) {
-    // Network-first for app scripts and styles so installed Home Screen apps
-    // receive the latest login and owner-settings fixes on their next launch.
-    // Previously cached assets remain available when the device is offline.
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok && response.type === "basic") {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
-        }
-        return response;
-      } catch (_) {
-        const cached = await caches.match(request);
-        return cached || Response.error();
+    // Serve previously cached, versioned app assets immediately while
+    // refreshing them in the background. This avoids making every launch wait
+    // for dozens of network round-trips; a changed asset URL still fetches fresh.
+    const cachePromise = caches.open(CACHE_NAME);
+    const cachedPromise = cachePromise.then(cache => cache.match(request));
+    const networkPromise = fetch(request).then(response => {
+      if (response && response.ok && response.type === "basic") {
+        return cachePromise.then(cache => cache.put(request, response.clone()))
+          .then(() => response);
       }
-    })());
+      return response;
+    }).catch(() => null);
+
+    event.respondWith(cachedPromise.then(cached =>
+      cached || networkPromise.then(response => response || Response.error())
+    ));
+    event.waitUntil(networkPromise.then(() => undefined));
   }
 });
 
