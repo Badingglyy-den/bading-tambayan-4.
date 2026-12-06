@@ -3151,6 +3151,8 @@ if (message.user_id === currentUser.id) return;
 if (currentRoom?.id !== roomId) {
   const unread = (roomUnreadCounts.get(roomId) || 0) + 1;
   roomUnreadCounts.set(roomId, unread);
+  dmClosedHeads.delete(roomId);
+  saveDmClosedHeads();
   renderRoomList();
   if (typeof renderDmHeads === "function") renderDmHeads();
 }
@@ -8734,6 +8736,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       status("Please wait for chat to finish connecting, then try again.", true);
       return;
     }
+    dmClosedHeads.delete(id);
+    saveDmClosedHeads();
     // Detect the actual screen, not a body class that another navigation
     // handler may have cleared while the room lookup was awaiting Supabase.
     window.__btRoomOpenedFromInbox = !!(
@@ -8937,6 +8941,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     document.documentElement.dataset.btRoomTapDelegate = "1";
     document.addEventListener("click", event => {
       const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      if (target?.closest(".bt-dm-head-close")) return;
       const roomRow = target?.closest("[data-dm-room]");
       const roomHead = target?.closest("[data-dm-room-head]");
       const control = roomRow || roomHead;
@@ -9094,26 +9099,36 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     for (const room of joinedRooms) {
       const roomId = String(room.id);
       const unreadCount = roomUnreadCounts.get(roomId) || 0;
-      if (!unreadCount) continue;
+      if (!unreadCount || dmClosedHeads.has(roomId)) continue;
+      const item = document.createElement("div");
+      item.className = "bt-dm-headitem";
+      item.dataset.dmRoomHead = roomId;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "bt-dm-headbubble";
       button.textContent = "👥";
       button.title = (room.room_name || "Chatroom") + " · " + unreadCount + " unread";
       button.setAttribute("aria-label", "Open chatroom " + (room.room_name || "Chatroom") + ", " + unreadCount + " unread messages");
-      button.dataset.dmRoomHead = roomId;
       const dot = document.createElement("small");
       dot.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
       button.appendChild(dot);
-      button.addEventListener("click", event => {
+      const dismiss = document.createElement("button");
+      dismiss.type = "button";
+      dismiss.className = "bt-dm-head-close";
+      dismiss.textContent = "×";
+      dismiss.setAttribute("aria-label", "Dismiss chathead for " + (room.room_name || "this chatroom"));
+      dismiss.title = "Dismiss chathead";
+      dismiss.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
-        if (Number(button.dataset.btSuppressClickUntil || 0) > Date.now()) return;
-        openRoomChathead(roomId);
+        dmClosedHeads.add(roomId);
+        saveDmClosedHeads();
+        item.remove();
+        renderDmHeads();
       });
-      button.style.pointerEvents = "auto";
-      placeIndividualDmHead(button, "room:" + roomId, individualHeadIndex++);
-      box.appendChild(button);
+      item.append(button, dismiss);
+      placeIndividualDmHead(item, "room:" + roomId, individualHeadIndex++);
+      box.appendChild(item);
     }
     const unread=$("btDmUnread");
     if(unread) {
