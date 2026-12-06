@@ -8613,8 +8613,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const welcomeScreen = $("welcomeUniverse");
       if (welcomeScreen) welcomeScreen.hidden = true;
       document.documentElement.classList.remove("welcome-open");
-      // Load the selected room first, then move the chat module into a
-      // top-level conversation layer above Room Inbox (same behavior as max DM).
+      // The conversation layer is already visible. Hydrate the selected
+      // room inside it so a slow message query never leaves Inbox underneath.
       await enterRoom(target.id, target.room_code, target.room_name);
       // Reassert the complete chat layout after the Online Tambayan panel has
       // been moved into the top-level layer. This prevents a hidden/collapsed
