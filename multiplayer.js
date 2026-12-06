@@ -8233,7 +8233,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         </div>
         <label class="bt-dm-camera-shortcut" for="btDmCamera" title="Take a photo" aria-label="Take a photo">📷</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
         <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false" title="Emojis">😊</button>
-        <button type="button" id="btDmVoice" title="Record voice message" aria-label="Record voice message">🎙️</button>
+        <button type="button" id="btDmVoice" title="Record voice message" aria-label="Record voice message">🎙️ Voice</button>
         <span id="btDmVoiceStatus" hidden>Recording…</span>
       </div>
       <div id="btDmVoicePreview" class="bt-dm-voice-preview" hidden>
@@ -9412,7 +9412,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         const recordedMime=dmVoiceRecorder?.mimeType||dmVoiceChunks[0]?.type||"audio/webm";
         const blob=new Blob(dmVoiceChunks,{type:recordedMime});
         dmVoiceStream?.getTracks().forEach(t=>t.stop()); dmVoiceStream=null; dmVoiceRecorder=null; dmVoiceChunks=[];
-        $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
+        $("btDmVoiceStatus").hidden=true; button.textContent="🎙️ Voice"; button.title="Record voice message";
         if(!blob.size) { chatAlert("No audio was recorded. Please try again."); return; }
         if(blob.size>10*1024*1024) { chatAlert("Voice message must be 10MB or smaller."); return; }
         dmVoicePreviewBlob=blob;
@@ -9421,11 +9421,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         $("btDmVoicePreview").hidden=false;
       };
       dmVoiceRecorder.start();
-      button.textContent="⏹️"; button.title="Stop recording";
+      button.textContent="⏹ Stop"; button.title="Stop recording";
       $("btDmVoiceStatus").hidden=false;
     } catch(error) {
       dmVoiceStream?.getTracks().forEach(t=>t.stop()); dmVoiceStream=null; dmVoiceRecorder=null;
-      $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
+      $("btDmVoiceStatus").hidden=true; button.textContent="🎙️ Voice"; button.title="Record voice message";
       chatAlert(error.message||"Microphone access was unavailable.");
     }
   }
@@ -10696,15 +10696,21 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     #btDmWindow .bt-dm-tools-menu[hidden] { display:none!important; }
     #btDmWindow .bt-dm-tools-menu > label,
-    #btDmWindow .bt-dm-tools-menu > button {
-      display:flex!important; align-items:center!important; justify-content:center!important;
-      box-sizing:border-box!important; width:100%!important; min-width:0!important;
-      max-width:none!important; height:44px!important; min-height:44px!important; max-height:44px!important;
-      margin:0!important; padding:0 8px!important; border:1px solid #ffffff24!important;
-      border-radius:10px!important; background:#40334f!important; color:#fff!important;
-      font-size:13px!important; font-weight:700!important; line-height:1!important;
-      text-align:center!important; white-space:nowrap!important; overflow:hidden!important;
+    #btDmWindow .bt-dm-tools-menu > button,
+    #btDmWindow .bt-dm-tools-menu > .bt-meme-open,
+    #btDmWindow .bt-dm-tools-menu > .bt-sticker-open {
+      appearance:none!important;-webkit-appearance:none!important;
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      box-sizing:border-box!important;flex:1 1 0!important;width:100%!important;min-width:0!important;
+      max-width:none!important;height:44px!important;min-height:44px!important;max-height:44px!important;
+      margin:0!important;padding:0 8px!important;border:1px solid #ffffff24!important;
+      border-radius:10px!important;background:#40334f!important;color:#fff!important;
+      box-shadow:none!important;font-family:inherit!important;font-size:13px!important;font-weight:700!important;
+      line-height:1!important;text-align:center!important;text-decoration:none!important;
+      white-space:nowrap!important;overflow:hidden!important;cursor:pointer!important;
     }
+    #btDmWindow .bt-dm-tools-menu > #btDmVoice {grid-column:auto!important}
+    #btDmWindow .bt-dm-tools-menu > input[type=file] {display:none!important}
     #btDmWindow .bt-dm-tools-menu > input[type=file] { display:none!important; }
     #btDmWindow .bt-dm-tools-menu #btDmVoiceStatus {
       grid-column:1 / -1!important; min-height:0!important; height:auto!important;
@@ -10719,15 +10725,16 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #btDmWindow .bt-dm-tools {
       display:flex!important;align-items:center!important;gap:8px!important;
     }
-    #btDmWindow .bt-dm-tools > #btDmToolsToggle,
     #btDmWindow .bt-dm-tools > #btDmEmojiToggle,
     #btDmWindow .bt-dm-tools > .bt-dm-camera-shortcut {
+      appearance:none!important;-webkit-appearance:none!important;
       display:inline-flex!important;align-items:center!important;justify-content:center!important;
       box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;
-      height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;
-      border:1px solid #ffffff24!important;border-radius:11px!important;
-      background:#40334f!important;color:#fff!important;font-size:19px!important;line-height:1!important;
-      cursor:pointer!important;
+      max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;
+      margin:0!important;padding:0!important;border:1px solid #ffffff24!important;border-radius:11px!important;
+      background:#40334f!important;color:#fff!important;box-shadow:none!important;
+      font-family:inherit!important;font-size:19px!important;font-weight:700!important;line-height:1!important;
+      text-align:center!important;text-decoration:none!important;cursor:pointer!important;
     }
     #btDmWindow .bt-dm-tools > #btDmToolsToggle {
       flex:0 0 auto!important;width:auto!important;min-width:76px!important;padding:0 11px!important;
@@ -10738,19 +10745,24 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #btDmWindow .bt-dm-tools-menu > button {
       height:44px!important;min-height:44px!important;max-height:44px!important;
     }
-    /* Slightly tighter message bubbles in the public Chatroom. */
+    /* Public Chatroom bubbles now use the same compact metrics as DM bubbles. */
     #onlineTambayan .online-message,
     #onlineRoom #onlineMessages > .online-message,
     #btRoomConversationLayer #onlineMessages > .online-message {
-      padding:10px 12px!important;
-      font-size:.9rem!important;
-      line-height:1.42!important;
+      box-sizing:border-box!important;max-width:85%!important;
+      padding:10px 13px!important;border-radius:13px 13px 13px 4px!important;
+      font-size:14px!important;line-height:1.5!important;
     }
-    #onlineTambayan .online-message small,
-    #onlineRoom #onlineMessages > .online-message small,
-    #btRoomConversationLayer #onlineMessages > .online-message small {
-      font-size:.73rem!important;
-      line-height:1.3!important;
+    #onlineTambayan .online-message > small,
+    #onlineRoom #onlineMessages > .online-message > small,
+    #btRoomConversationLayer #onlineMessages > .online-message > small {
+      display:block!important;margin:0 0 4px!important;padding:0!important;
+      font-size:10px!important;line-height:1.3!important;
+    }
+    #onlineTambayan .online-message .online-message-content,
+    #onlineRoom #onlineMessages > .online-message .online-message-content,
+    #btRoomConversationLayer #onlineMessages > .online-message .online-message-content {
+      font-size:14px!important;line-height:1.5!important;
     }
   `;
   document.head.appendChild(dmToolbarShortcutsStyle);
