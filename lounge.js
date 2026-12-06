@@ -1086,8 +1086,11 @@
   }
 
   function setup() {
+    const loungeRoot = document.getElementById("hangout");
+    if (!loungeRoot) return;
+
     const cards = Array.from(
-      document.querySelectorAll(".tool-card")
+      loungeRoot.querySelectorAll(".tool-card")
     );
 
     const spinCard = cards.find(card =>
