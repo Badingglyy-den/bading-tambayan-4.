@@ -514,7 +514,10 @@ function render() {
   $("shopStars").textContent = state.stars;
   const profileName = state.profile.name || "Sis";
   const headerName = $("accountOpen")?.querySelector(".account-chip-name");
-  if (headerName) headerName.textContent = profileName;
+  if (headerName) {
+    const authenticated = document.documentElement.dataset.btAuthState === "signed-in";
+    headerName.textContent = authenticated ? profileName : "Log in";
+  }
   const welcomeNameEl = $("welcomeName");
   if (welcomeNameEl) welcomeNameEl.textContent = profileName;
   const heroName = $("profileHeroName"); if (heroName) heroName.textContent = profileName;
