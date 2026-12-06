@@ -4810,6 +4810,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     currentRoom = null;
     if (updateStatus) saveActiveRoom(null);
     $("onlineRoom").style.display = "none";
+    $("onlineRoom").classList.remove("bt-room-maximized");
     section.classList.remove("bt-room-open");
     section.querySelector(".bt-room-options")?.removeAttribute("open");
     renderRoomList();
@@ -8800,6 +8801,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const roomRoot = $("onlineTambayan");
       const chatView = roomRoot?.querySelector('.online-section-view[data-online-panel="chat"]');
       const roomWindow = $("onlineRoom");
+      if (roomWindow) roomWindow.classList.add("bt-room-maximized");
       const roomColumns = roomWindow?.querySelector(".online-columns");
       const messageBox = roomColumns?.querySelector(":scope > .online-box:first-child");
       const messages = $("onlineMessages");
