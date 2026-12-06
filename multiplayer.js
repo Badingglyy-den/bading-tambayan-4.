@@ -6,6 +6,7 @@
   // These are var declarations intentionally: startup functions are defined and
   // sometimes invoked above the DM UI section, so let/const would create TDZ errors.
   var dmLoadVersion = 0;
+  var dmConversationsLoadPromise = null;
   var dmConversations = new Map();
   var dmChannel = null;
   var dmActiveConversation = null;
@@ -2108,7 +2109,8 @@
   themePanel.id = "onlineChatThemePanel";
   themePanel.className = "online-chat-theme-panel";
   themePanel.hidden = true;
-  themePanel.innerHTML = '<div class="online-chat-theme-panel-head"><strong>Chat appearance</strong><button type="button" class="online-chat-theme-close" aria-label="Close themes">×</button></div><p>Only you will see your selected theme.</p><div class="online-chat-theme-options"></div>';
+  themePanel.classList.add("bt-dm-theme-panel");
+  themePanel.innerHTML = '<div class="bt-dm-theme-panel-title"><strong>Conversation theme</strong><span>Only you see this change</span></div><div id="onlineChatThemeOptions" class="bt-dm-theme-options online-chat-theme-options" aria-label="Available chat themes"></div>';
   const themeRoom = section.querySelector(".online-room");
   const themeRoomTop = themeRoom?.querySelector(".online-room-top");
   if (themeRoom && themeRoomTop) {
@@ -2127,37 +2129,105 @@
   chatThemeChoices.forEach(([id, name, bg, fg, bubble, muted]) => {
     const choice = document.createElement("button");
     choice.type = "button";
-    choice.className = "online-chat-theme-choice";
+    choice.className = "bt-dm-theme-choice online-chat-theme-choice";
     choice.dataset.chatTheme = id;
-    choice.innerHTML = '<span class="online-chat-theme-swatch"></span><span></span>';
-    choice.querySelector(".online-chat-theme-swatch").style.background = `linear-gradient(135deg,${bg} 0 50%,${bubble} 50% 100%)`;
+    choice.innerHTML = '<span class="bt-dm-theme-swatch"></span><span></span>';
+    choice.querySelector(".bt-dm-theme-swatch").style.background = `linear-gradient(135deg,${bg} 0 50%,${bubble} 50% 100%)`;
     choice.querySelector("span:last-child").textContent = name;
-    choice.setAttribute("aria-label", name);
+    choice.setAttribute("aria-label", name + " theme");
+    choice.setAttribute("aria-pressed", "false");
     themeOptions.appendChild(choice);
   });
   function chatThemeStorageKey() {
     return "bt_online_chat_theme_" + (currentUser?.id || "guest");
   }
+  let activeRoomThemeChoice = chatThemeChoices[0];
+  function paintRoomThemeElements() {
+    const room = $("onlineRoom") || section.querySelector(".online-room");
+    if (!room) return;
+    const choice = activeRoomThemeChoice || chatThemeChoices[0];
+    const [, , bg, fg, bubble, muted] = choice;
+    const dark = ["midnight","midnight-blue","amoled","neon","neon-pink"].includes(choice[0]);
+    const panel = dark ? (choice[0] === "amoled" ? "#0d0f14" : bg) : bg;
+    const input = dark ? (choice[0] === "amoled" ? "#090a0d" : "#0b1020") : "#ffffff";
+    const set = (node, values) => {
+      if (!node) return;
+      const apply = target => {
+        if (!target?.style || typeof target.style.setProperty !== "function") return;
+        Object.entries(values).forEach(([key,value]) => target.style.setProperty(key,value,"important"));
+      };
+      // querySelectorAll() returns a NodeList, not an element. Apply the
+      // palette to each matching element instead of reading NodeList.style.
+      if (!node.style && typeof node.forEach === "function") {
+        node.forEach(apply);
+        return;
+      }
+      apply(node);
+    };
+    room.dataset.roomTheme = choice[0];
+    set(room, {"--bt-room-bg":bg,"--bt-room-fg":fg,"--bt-room-bubble":bubble,
+      "--bt-room-mine":muted,"--bt-room-mine-fg":dark?"#242238":"#30213a",
+      "--bt-room-header":bubble,"--bt-room-panel":panel,"--bt-room-input":input,
+      "--bt-room-muted":muted,"--bt-room-border":muted,"background":bg,"color":fg});
+    set(themePanel,{background:panel,color:fg,borderColor:muted});
+    set(themePanel?.querySelector(".bt-dm-theme-panel-title"),{color:fg});
+    set(themePanel?.querySelectorAll(".bt-dm-theme-panel-title span"),{color:fg});
+    set(themePanel?.querySelectorAll(".online-chat-theme-choice"),{color:fg,borderColor:muted});
+    set(room.querySelector(".online-room-top"),{background:panel,color:fg,borderColor:muted});
+    set(room.querySelector(".bt-room-chat-header"),{background:panel,color:fg,borderColor:muted});
+    room.querySelectorAll(".online-columns > .online-box, .online-columns, #onlineMessages, .online-messages").forEach(node =>
+      set(node,{background:panel,color:fg,borderColor:muted}));
+    room.querySelectorAll(".online-message").forEach(node => {
+      const mine=node.classList.contains("is-mine");
+      const bubbleBg=mine?muted:bubble;
+      const bubbleFg=mine?(dark?"#242238":"#30213a"):fg;
+      set(node,{background:bubbleBg,color:bubbleFg,borderColor:muted});
+      node.querySelectorAll(".online-message-content,small,strong,p,.online-reply-preview,.online-message-receipt").forEach(child =>
+        set(child,{color:bubbleFg,"-webkit-text-fill-color":bubbleFg}));
+      node.querySelectorAll(".online-message-actions button").forEach(button =>
+        set(button,{background:panel,color:fg,borderColor:muted}));
+    });
+    set(room.querySelector("#onlineMessageForm"),{background:panel,color:fg,borderColor:muted});
+    set(room.querySelector(".online-compose"),{background:panel,color:fg,borderColor:muted});
+    set(room.querySelector("#onlineMessageInput"),{background:input,color:fg,"-webkit-text-fill-color":fg,borderColor:muted});
+    set(room.querySelector("#onlineReplyComposer"),{background:panel,color:fg,borderColor:muted});
+    room.querySelectorAll(".online-reactions, .online-reply-composer").forEach(node =>
+      set(node,{background:panel,color:fg,borderColor:muted}));
+  }
   function applyChatTheme(themeId) {
     const choice = chatThemeChoices.find(item => item[0] === themeId) || chatThemeChoices[0];
-    const [, , bg, fg, bubble, muted] = choice;
+    activeRoomThemeChoice = choice;
+    // The room section is created dynamically; never let a missing style target
+    // interrupt authentication/startup or prevent the rest of the app from loading.
+    if (!section || !section.style) {
+      console.warn("[BT ROOM THEME] Theme target is not ready; deferring palette application.");
+      return;
+    }
     section.dataset.chatTheme = choice[0];
-    section.style.setProperty("--chat-personal-bg", bg);
-    section.style.setProperty("--chat-personal-fg", fg);
-    section.style.setProperty("--chat-personal-bubble", bubble);
-    section.style.setProperty("--chat-personal-muted", muted);
+    section.style.setProperty("--chat-personal-bg", choice[2]);
+    section.style.setProperty("--chat-personal-fg", choice[3]);
+    section.style.setProperty("--chat-personal-bubble", choice[4]);
+    section.style.setProperty("--chat-personal-muted", choice[5]);
+    paintRoomThemeElements();
     themeOptions?.querySelectorAll("[data-chat-theme]").forEach(button => {
-      button.classList.toggle("active", button.dataset.chatTheme === choice[0]);
-      button.setAttribute("aria-pressed", button.dataset.chatTheme === choice[0] ? "true" : "false");
+      const active = button.dataset.chatTheme === choice[0];
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
     });
     try { localStorage.setItem(chatThemeStorageKey(), choice[0]); } catch (_) {}
   }
+  // Room messages are rendered asynchronously; repaint newly inserted bubbles
+  // so the chosen palette remains active as messages arrive or history loads.
+  const roomThemeObserver = new MutationObserver(() => paintRoomThemeElements());
+  const observedRoom = $("onlineRoom") || section.querySelector(".online-room");
+  if (observedRoom) roomThemeObserver.observe(observedRoom,{childList:true,subtree:true});
   themeButton.addEventListener("click", () => {
     themePanel.hidden = !themePanel.hidden;
     themeButton.setAttribute("aria-expanded", themePanel.hidden ? "false" : "true");
     if (!themePanel.hidden) themeButton.closest(".bt-room-options")?.removeAttribute("open");
   });
-  themePanel.querySelector(".online-chat-theme-close").addEventListener("click", () => {
+  const roomThemeClose = themePanel.querySelector(".online-chat-theme-close");
+  roomThemeClose?.addEventListener("click", () => {
     themePanel.hidden = true;
     themeButton.setAttribute("aria-expanded", "false");
   });
@@ -2191,19 +2261,22 @@
     });
   }
 
-  function showWelcomeUniverse() {
+  function showWelcomeUniverse(options = {}) {
     const screen = $("welcomeUniverse");
     if (!screen) return;
-    // Remember that the welcome screen was shown across app/browser restarts.
-    // localStorage persists when the app is closed and reopened; sessionStorage does not.
-    try {
-      if (localStorage.getItem("tambayanWelcomeShown") === "yes") return;
-      localStorage.setItem("tambayanWelcomeShown", "yes");
-    } catch (_) {
+    const force = options.force === true;
+    // Signed-out visitors must always see the welcome screen before the
+    // account form. Signed-in visitors retain the existing once-per-device flow.
+    if (!force) {
       try {
-        if (sessionStorage.getItem("tambayanWelcomeShown") === "yes") return;
-        sessionStorage.setItem("tambayanWelcomeShown", "yes");
-      } catch (_) {}
+        if (localStorage.getItem("tambayanWelcomeShown") === "yes") return;
+        localStorage.setItem("tambayanWelcomeShown", "yes");
+      } catch (_) {
+        try {
+          if (sessionStorage.getItem("tambayanWelcomeShown") === "yes") return;
+          sessionStorage.setItem("tambayanWelcomeShown", "yes");
+        } catch (_) {}
+      }
     }
     screen.hidden = false;
     document.documentElement.classList.add("welcome-open");
@@ -2215,6 +2288,7 @@
         screen.classList.remove("is-entering");
         document.documentElement.classList.remove("welcome-open");
         window.scrollTo(0, 0);
+        if (typeof options.onEnter === "function") options.onEnter();
       }, 560);
     };
   }
@@ -2599,25 +2673,32 @@ try {
 if (!currentUser || currentUser.is_anonymous) {
   document.documentElement.classList.remove("auth-checking");
   document.documentElement.classList.add("auth-locked");
+  document.documentElement.dataset.btAuthState = "signed-out";
 
-  // Visitors go straight to the actual email/password form.
+  // Never expose the local default profile as if it were a real account.
+  // The signed-out journey is: loading -> welcome -> login/create account.
   const gate = $("authGate");
   if (gate) gate.style.display = "none";
   const dialog = $("accountDialog");
-  if (dialog && !dialog.open) {
-    $("accountTitle").textContent = "Welcome back! 💜";
-    $("accountDescription").textContent = "Log in to continue your Bading Tambayan journey.";
-    $("accountEmail").style.display = "";
-    $("accountPassword").style.display = "";
-    $("accountLogin").style.display = "";
-    $("accountSignup").style.display = "";
-    $("accountForgot").style.display = "";
-    $("accountNewPasswordLabel").style.display = "none";
-    $("accountNewPassword").style.display = "none";
-    $("accountChangePassword").style.display = "none";
-    $("accountStatus").textContent = "";
-    dialog.showModal();
-  }
+  showWelcomeUniverse({
+    force: true,
+    onEnter: () => {
+      if (!dialog || dialog.open) return;
+      $("accountTitle").textContent = "Welcome to Tambayan Universe 💜";
+      $("accountDescription").textContent = "Log in or create an account to enter your own Tambayan Universe.";
+      $("accountEmail").style.display = "";
+      $("accountPassword").style.display = "";
+      $("accountLogin").style.display = "";
+      $("accountSignup").style.display = "";
+      $("accountForgot").style.display = "";
+      $("accountNewPasswordLabel").style.display = "none";
+      $("accountNewPassword").style.display = "none";
+      $("accountChangePassword").style.display = "none";
+      $("accountStatus").textContent = "";
+      dialog.showModal();
+      window.setTimeout(() => $("accountEmail")?.focus(), 80);
+    }
+  });
   return;
 }
 
@@ -2658,6 +2739,13 @@ if (accountEmailDisplay) {
         .from("profiles").select("user_id,display_name,avatar")
         .eq("user_id", currentUser.id).maybeSingle();
       if (mainProfileError) throw mainProfileError;
+      // The main account profile is authoritative for the account chip.
+      // Do not let an old device-local progress name override the saved profile.
+      const resolvedMainName = String(mainProfile?.display_name || localName)
+        .trim().slice(0, 24) || "Tambay";
+      if (accountChipName && currentUser && !currentUser.is_anonymous) {
+        accountChipName.textContent = resolvedMainName;
+      }
       // Never overwrite an existing main profile during login. The saved
       // progress cache may be stale or belong to a previous profile state;
       // Avatar Studio's explicit Save action is the authoritative updater.
@@ -2988,25 +3076,67 @@ if (accountEmailDisplay) {
     renderRoomList();
     if (typeof renderDmHeads === "function") renderDmHeads();
 
-    // Complete unread/latest-message hydration before Room Inbox renders.
-    // The room cards no longer race an unfinished background refresh.
-    const hydration = await Promise.allSettled([
-      refreshUnreadCounts(),
-      refreshRoomInboxLatestMessages()
-    ]);
-    hydration.forEach(result => {
-      if (result.status === "rejected") {
-        console.warn("Could not finish room-list hydration:", result.reason);
-      }
+    // Room membership/details are the critical path for Room Inbox.
+    // Unread counts, latest-message previews and the private DM directory are
+    // secondary: hydrate them in the background so a slow RPC cannot replace
+    // a valid room list with a Retry screen.
+    const hydration = Promise.allSettled([
+      withRoomLoadTimeout(refreshUnreadCounts(), "Room unread counts", 7000),
+      withRoomLoadTimeout(refreshRoomInboxLatestMessages(), "Latest room messages", 7000)
+    ]).then(results => {
+      results.forEach(result => {
+        if (result.status === "rejected") {
+          console.warn("Could not finish room-list hydration:", result.reason);
+        }
+      });
+      if (loadVersion !== refreshRoomList._loadVersion) return;
+      renderRoomList();
+      if (typeof renderDmHeads === "function") renderDmHeads();
+      window.__btRenderRoomInboxRows?.();
     });
-    if (loadVersion !== refreshRoomList._loadVersion) return;
-    renderRoomList();
-    if (typeof renderDmHeads === "function") renderDmHeads();
+    hydration.catch(error => console.warn("Room inbox background hydration failed:", error));
+
+    // Updating the private-message directory must never hold the Room Inbox
+    // open or delay loading joined chatrooms.
     if (typeof renderDmDirectory === "function") {
-      try { await renderDmDirectory(); }
-      catch (error) { console.warn("Could not refresh inbox directory:", error); }
+      Promise.resolve().then(() => renderDmDirectory()).catch(error => {
+        console.warn("Could not refresh private inbox directory:", error);
+      });
     }
   }
+
+  window.__btRenderRoomInboxRows = () => {
+    const fullScreenList = document.getElementById("btRoomInboxScreenList");
+    const embeddedList = document.getElementById("communityRoomInboxList");
+    if (fullScreenList && !document.getElementById("btRoomInboxScreen")?.hidden) renderRoomInboxRows(fullScreenList);
+    if (embeddedList) renderRoomInboxRows(embeddedList);
+  };
+
+  window.btRenderRoomInbox = async function(container) {
+    if (!container) return;
+    container.innerHTML = '<p class="community-empty">Connecting to your chatrooms…</p>';
+    try {
+      // The community screen can open before Supabase has restored the shared
+      // session in multiplayer.js. Wait briefly rather than falsely rendering
+      // an empty inbox while currentUser is still being initialized.
+      const readyUntil = Date.now() + 15000;
+      while ((!client || !currentUser) && Date.now() < readyUntil) {
+        await new Promise(resolve => window.setTimeout(resolve, 250));
+      }
+      if (!client || !currentUser) {
+        throw new Error("Your account is still reconnecting. Please refresh the inbox in a moment.");
+      }
+      await withRoomLoadTimeout(refreshRoomList(), "Room Inbox", 20000);
+      // Memberships and room names are enough to show every joined room.
+      // Unread badges and last-message previews fill in asynchronously.
+      renderRoomInboxRows(container);
+    } catch(error) {
+      container.innerHTML = '<div class="community-inbox-error"><p>Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p><button type="button" data-room-inbox-retry>↻ Try again</button></div>';
+      container.querySelector("[data-room-inbox-retry]")?.addEventListener("click", () => window.btRenderRoomInbox(container), { once:true });
+      return;
+    }
+  };
+
 
   async function refreshRoomInboxLatestMessages() {
     roomLatestMessages.clear();
@@ -3266,11 +3396,171 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
 
   async function enterRoom(roomId, code, roomName, connectedNotice = "") {
     await leaveRoom(false);
+
+    // Always normalize the Room Inbox composer. Do not assume an older
+    // partial Tools wrapper is complete: collect the live controls every time.
+    const roomComposer = $("onlineMessageForm");
+    if (roomComposer) {
+      let roomActions = roomComposer.querySelector(":scope > .online-compose-actions");
+      if (!roomActions) {
+        roomActions = document.createElement("div");
+        roomActions.className = "online-compose-actions";
+        roomComposer.appendChild(roomActions);
+      }
+
+      let roomToggle = roomActions.querySelector(".online-tools-toggle");
+      let roomToggleWasCreated = false;
+      if (!roomToggle) {
+        roomToggleWasCreated = true;
+        roomToggle = document.createElement("button");
+        roomToggle.type = "button";
+        roomToggle.className = "online-tools-toggle";
+        roomToggle.id = "onlineToolsToggle";
+        roomToggle.textContent = "＋ Tools";
+        roomToggle.setAttribute("aria-expanded", "false");
+        roomActions.appendChild(roomToggle);
+      }
+
+      let roomMenu = roomActions.querySelector(".online-tools-menu");
+      if (!roomMenu) {
+        roomMenu = document.createElement("div");
+        roomMenu.className = "online-tools-menu";
+        roomMenu.id = "onlineToolsMenu";
+        roomActions.appendChild(roomMenu);
+      }
+
+      // Move, never clone: all existing click/change handlers stay attached.
+      roomComposer.querySelectorAll(
+        ".online-photo-button,#onlineEmojiToggle,#onlineVoiceRecordButton," +
+        ".bt-meme-open,.bt-sticker-open,input[type='file']"
+      ).forEach(control => {
+        if (!roomMenu.contains(control)) roomMenu.appendChild(control);
+      });
+
+      // Give every tool a visible, readable label in the dropdown.
+      const labelTool = (selector, text, aria) => {
+        const control = roomMenu.querySelector(selector);
+        if (!control) return;
+        control.textContent = text;
+        control.setAttribute("aria-label", aria || text.replace(/^\\S+\\s*/, ""));
+        control.removeAttribute("title");
+      };
+      labelTool('label[for="onlinePhotoInput"]', "🖼️  Gallery", "Choose a photo from gallery");
+      labelTool('label[for="onlineCameraInput"]', "📷  Camera", "Take a photo");
+      labelTool("#onlineEmojiToggle", "😊  Emoji", "Open emoji picker");
+      labelTool("#onlineVoiceRecordButton", "🎙️  Voice message", "Record a voice message");
+      labelTool(".bt-meme-open", "😂  Memes", "Open memes");
+      labelTool(".bt-sticker-open", "✨  Stickers", "Open stickers");
+
+      const roomSend = roomComposer.querySelector('button[type="submit"]');
+      if (roomSend && roomSend.parentElement !== roomActions) roomActions.appendChild(roomSend);
+      if (roomToggle.parentElement !== roomActions) roomActions.insertBefore(roomToggle, roomMenu);
+      if (roomMenu.parentElement !== roomActions) roomActions.insertBefore(roomMenu, roomSend || null);
+
+      // The visible action row has exactly two controls: Tools and Send.
+      roomMenu.hidden = true;
+      roomMenu.setAttribute("hidden", "");
+      roomToggle.setAttribute("aria-expanded", "false");
+      roomToggle.setAttribute("aria-controls", roomMenu.id || "onlineToolsMenu");
+
+      if (roomToggleWasCreated && !roomToggle.dataset.btRoomToolsBound) {
+        roomToggle.dataset.btRoomToolsBound = "1";
+        roomToggle.addEventListener("click", event => {
+          event.preventDefault();
+          const open = roomMenu.hidden;
+          roomMenu.hidden = !open;
+          roomMenu.toggleAttribute("hidden", !open);
+          roomToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+      }
+      if (!roomMenu.dataset.btRoomToolsBound) {
+        roomMenu.dataset.btRoomToolsBound = "1";
+        roomMenu.addEventListener("click", event => {
+          const action = event.target.closest("button,label");
+          if (!action) return;
+          if (action.id === "onlineEmojiToggle") {
+            const panel = $("onlineEmojiPanel");
+            if (panel) panel.hidden = false;
+          }
+          if (action.tagName === "LABEL" || action.id === "onlineEmojiToggle" ||
+              action.id === "onlineVoiceRecordButton" ||
+              action.matches(".bt-meme-open,.bt-sticker-open")) {
+            roomMenu.hidden = true;
+            roomMenu.setAttribute("hidden", "");
+            roomToggle.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+    }
+
+    // Final composer rules are installed after opening the room, so legacy
+    // section styles cannot leave utility controls exposed beside the input.
+    let roomComposerStyle = document.getElementById("bt-room-inbox-tools-final");
+    if (!roomComposerStyle) {
+      roomComposerStyle = document.createElement("style");
+      roomComposerStyle.id = "bt-room-inbox-tools-final";
+      document.head.appendChild(roomComposerStyle);
+    }
+    roomComposerStyle.textContent = `
+      #onlineRoom #onlineMessageForm > .online-compose-actions {
+        position:relative!important;display:flex!important;flex-direction:row!important;
+        align-items:center!important;justify-content:space-between!important;
+        flex-wrap:nowrap!important;gap:8px!important;width:100%!important;min-width:0!important;
+        overflow:visible!important;box-sizing:border-box!important;
+      }
+      #onlineRoom #onlineMessageForm .online-tools-toggle {
+        display:inline-flex!important;align-items:center!important;justify-content:center!important;
+        flex:0 0 auto!important;min-width:84px!important;height:42px!important;min-height:42px!important;
+        margin:0!important;padding:0 12px!important;border-radius:12px!important;
+      }
+      #onlineRoom #onlineMessageForm .online-tools-menu {
+        position:fixed!important;left:12px!important;right:12px!important;top:auto!important;
+        bottom:calc(env(safe-area-inset-bottom) + 112px)!important;z-index:10060!important;
+        display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        gap:8px!important;width:auto!important;max-width:520px!important;margin:0 auto!important;
+        max-height:min(58dvh,480px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+        overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;padding:12px!important;
+        border:1px solid rgba(213,185,255,.32)!important;border-radius:14px!important;
+        background:#21182f!important;color:#fff!important;box-shadow:0 12px 34px rgba(0,0,0,.4)!important;
+        box-sizing:border-box!important;
+      }
+      #onlineRoom #onlineMessageForm .online-tools-menu[hidden] {display:none!important}
+      #onlineRoom #onlineMessageForm .online-tools-menu > label,
+      #onlineRoom #onlineMessageForm .online-tools-menu > button {
+        display:flex!important;align-items:center!important;justify-content:flex-start!important;
+        gap:8px!important;width:100%!important;min-width:0!important;min-height:42px!important;
+        margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;
+        border:1px solid rgba(255,255,255,.14)!important;border-radius:10px!important;
+        background:rgba(255,255,255,.1)!important;color:#fff!important;font-size:13px!important;
+        line-height:1.25!important;white-space:normal!important;
+      }
+      #onlineRoom #onlineMessageForm .online-tools-menu > input[type=file] {display:none!important}
+      #onlineRoom #onlineMessageForm .online-tools-menu > label,
+      #onlineRoom #onlineMessageForm .online-tools-menu > button {
+        min-height:48px!important;padding:11px 12px!important;font-size:13px!important;
+        font-weight:750!important;text-align:left!important;
+      }
+      #onlineRoom #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+      #onlineRoom #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
+      #onlineRoom #onlineMessageForm .online-compose-actions > .online-photo-button,
+      #onlineRoom #onlineMessageForm .online-compose-actions > .bt-meme-open,
+      #onlineRoom #onlineMessageForm .online-compose-actions > .bt-sticker-open {display:none!important}
+      #onlineRoom #onlineMessageForm .online-compose-actions > button[type=submit] {
+        display:inline-flex!important;align-items:center!important;justify-content:center!important;
+        flex:0 0 66px!important;width:66px!important;min-width:66px!important;
+        height:42px!important;min-height:42px!important;margin:0 0 0 auto!important;
+      }
+    `;
+
     currentRoom = { id: roomId, code, name: roomName };
 saveActiveRoom(currentRoom);
 roomUnreadCounts.delete(String(roomId));
 if (typeof renderDmHeads === "function") renderDmHeads();
-$("onlineRoom").style.display = "block";
+$("onlineRoom").style.display = "flex";
+// Room Inbox conversations use the dedicated full-screen layer styling.
+// The legacy maximized-card class adds a second, conflicting layout system.
+if (window.__btRoomOpenedFromInbox) $("onlineRoom").classList.remove("bt-room-maximized");
+else $("onlineRoom").classList.add("bt-room-maximized");
 section.classList.add("bt-room-open");
 renderRoomList();
     $("onlineRoomTitle").textContent = roomName;
@@ -3818,8 +4108,11 @@ renderRoomList();
       picker.style.left=Math.max(12,Math.min(innerWidth-bounds.width-12,anchor.left))+"px";
       picker.style.top=Math.max(12,Math.min(innerHeight-bounds.height-12,anchor.top-bounds.height-8))+"px";
     }
-    document.body.appendChild(picker);
+    // Mount at document root so the picker is not trapped below the full-screen DM stacking context.
+    picker.style.pointerEvents="auto";
+    document.documentElement.appendChild(picker);
     positionPicker();
+    requestAnimationFrame(positionPicker);
     btActiveReactionPicker=picker;
     // Dismiss on completed outside clicks, not pointerdown. On mobile,
     // removing the picker during pointerdown can prevent the emoji button's
@@ -3848,29 +4141,52 @@ renderRoomList();
     let timer=null,longPressed=false,startX=0,startY=0;
     const cancel=()=>{if(timer)clearTimeout(timer);timer=null;};
     const ignored=target=>!!target?.closest?.("button,a,input,audio,video,textarea,select,.bt-message-reaction-list");
-    item.addEventListener("contextmenu",e=>{if(ignored(e.target))return;e.preventDefault();showBubbleReactionPicker(item,message,kind);});
+    const begin=(x,y)=>{
+      cancel();longPressed=false;startX=x;startY=y;
+      timer=setTimeout(()=>{
+        timer=null;
+        longPressed=true;
+        showBubbleReactionPicker(item,message,kind);
+      },480);
+    };
+    item.addEventListener("contextmenu",e=>{
+      if(ignored(e.target))return;
+      e.preventDefault();showBubbleReactionPicker(item,message,kind);
+    });
+    // Pointer Events cover touchscreens and desktop consistently. The old
+    // handler excluded touch pointers and depended only on touchstart, which
+    // can be cancelled by mobile browser gesture handling in DM overlays.
     item.addEventListener("pointerdown",e=>{
-      if(ignored(e.target)||e.button===2||e.pointerType==="touch")return;
-      longPressed=false;cancel();startX=e.clientX;startY=e.clientY;
-      timer=setTimeout(()=>{timer=null;longPressed=true;showBubbleReactionPicker(item,message,kind);},400);
-    });
+      if(ignored(e.target)||e.button===2)return;
+      if(e.pointerType==="mouse"&&e.button!==0)return;
+      // DM touch uses the dedicated touchstart path below. This avoids
+      // Android/iOS pointer cancellation suppressing the long-press timer.
+      if(kind==="dm"&&e.pointerType==="touch")return;
+      begin(e.clientX,e.clientY);
+    },{passive:true});
     item.addEventListener("pointermove",e=>{
-      if(e.pointerType!=="touch"&&timer&&(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12))cancel();
-    });
-    // Android/iOS: use native touch events for a reliable long press.
-    item.addEventListener("touchstart",e=>{
-      if(ignored(e.target)||!e.touches?.length)return;
-      const t=e.touches[0];longPressed=false;cancel();startX=t.clientX;startY=t.clientY;
-      timer=setTimeout(()=>{timer=null;longPressed=true;showBubbleReactionPicker(item,message,kind);},450);
+      if(timer&&(Math.abs(e.clientX-startX)>14||Math.abs(e.clientY-startY)>14))cancel();
     },{passive:true});
-    item.addEventListener("touchmove",e=>{
-      if(!timer||!e.touches?.length)return;
-      const t=e.touches[0];
-      if(Math.abs(t.clientX-startX)>14||Math.abs(t.clientY-startY)>14)cancel();
-    },{passive:true});
-    ["touchend","touchcancel","pointerup","pointercancel","pointerleave"].forEach(name=>item.addEventListener(name,cancel));
+    ["pointerup","pointercancel","pointerleave"].forEach(name=>item.addEventListener(name,cancel));
+    // DM touch long-press is registered explicitly on modern browsers too:
+    // mobile browsers can cancel Pointer Events during native gesture handling.
+    if(!window.PointerEvent||kind==="dm"){
+      item.addEventListener("touchstart",e=>{
+        if(ignored(e.target)||!e.touches?.length)return;
+        begin(e.touches[0].clientX,e.touches[0].clientY);
+      },{passive:true});
+      item.addEventListener("touchmove",e=>{
+        if(!timer||!e.touches?.length)return;
+        const t=e.touches[0];
+        if(Math.abs(t.clientX-startX)>14||Math.abs(t.clientY-startY)>14)cancel();
+      },{passive:true});
+      ["touchend","touchcancel"].forEach(name=>item.addEventListener(name,cancel));
+    }
     item.addEventListener("click",e=>{
-      if(longPressed){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation?.();longPressed=false;}
+      if(longPressed){
+        e.preventDefault();e.stopPropagation();e.stopImmediatePropagation?.();
+        longPressed=false;
+      }
     },true);
   }
 
@@ -4195,6 +4511,46 @@ renderRoomList();
     item.dataset.messageId = id;
     item.dataset.createdAt = message.created_at || "";
 
+    // Compact room bubbles at creation time, independent of the many legacy
+    // chat theme stylesheets that also target .online-message.
+    const applyCompactRoomBubble = bubble => {
+      if (!bubble) return;
+      const set = (node, values) => {
+        // Some legacy message fragments are not HTMLElement nodes and do not
+        // expose a CSSStyleDeclaration. Skip them instead of aborting login.
+        if (!node || !node.style || typeof node.style.setProperty !== "function") return;
+        for (const [property, value] of Object.entries(values)) node.style.setProperty(property, value, "important");
+      };
+      set(bubble, {
+        "box-sizing":"border-box","width":"fit-content","max-width":"78%",
+        "min-width":"0","margin":"0","padding":"8px 10px",
+        "border-radius":"12px 12px 12px 4px","font-size":"12px",
+        "line-height":"1.35","overflow-wrap":"anywhere"
+      });
+      set(bubble.querySelector(".online-message-content"), {
+        "margin":"0","padding":"0","font-size":"12px","line-height":"1.35",
+        "overflow-wrap":"anywhere"
+      });
+      set(bubble.querySelector("small"), {
+        "display":"block","margin":"0 0 3px","padding":"0",
+        "font-size":"9px","line-height":"1.2"
+      });
+      set(bubble.querySelector(".online-message-actions"), {
+        "display":"flex","flex-wrap":"wrap","gap":"4px","margin-top":"5px",
+        "padding-top":"5px"
+      });
+      bubble.querySelectorAll(".online-message-actions button").forEach(button => set(button, {
+        "box-sizing":"border-box","min-width":"0","min-height":"26px","height":"26px",
+        "margin":"0","padding":"3px 8px","font-size":"10px","font-weight":"700",
+        "line-height":"1","border-radius":"8px","flex":"0 0 auto",
+        "white-space":"nowrap"
+      }));
+      set(bubble.querySelector(".online-message-receipt"), {
+        "margin-top":"3px","font-size":"8px","line-height":"1.1"
+      });
+    };
+    applyCompactRoomBubble(item);
+
     const time = message.created_at ? new Date(message.created_at).toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit"
@@ -4210,6 +4566,8 @@ renderRoomList();
       <div class="online-message-actions">${mine && !String(message.content || "").startsWith("[[PHOTO]]") && !String(message.content || "").startsWith("[[VOICE]]") && !String(message.content || "").startsWith("[[STICKER]]") ? `<button type="button" class="online-edit-button">✎ Edit</button>` : ""}<button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
       ${mine ? `<span class="online-message-receipt">${receiptMessageIds.has(id) ? "✓✓ Seen" : "✓ Sent"}</span>` : ""}
     `;
+    // Apply action-button sizing only after Edit / Reply / React exist in the DOM.
+    applyCompactRoomBubble(item);
     if (message.reply_to) {
       const quoted = await client.from("messages").select("id,user_id,content").eq("id", message.reply_to).maybeSingle();
       if (quoted.data) {
@@ -4805,16 +5163,15 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     } catch (error) { if (button) button.disabled = false; status(error.message || "Photo could not be deleted.", true); }
   }
   async function leaveRoom(updateStatus = true) {
+    // Return to the destination immediately. Realtime channel removal and
+    // typing cleanup are best-effort background work; neither may block Back.
     clearTimeout(typingTimer);
     typingTimer = null;
-    if (isTyping) {
-      isTyping = false;
-      await broadcastTyping(false);
-    }
-    if (roomChannel && client) {
-      await client.removeChannel(roomChannel);
-      roomChannel = null;
-    }
+    const channelToRemove = roomChannel;
+    // Removing the old realtime channel also clears its presence state.
+    // Do not await or schedule a typing broadcast against a channel being closed.
+    isTyping = false;
+    roomChannel = null;
     typingUsers.forEach(person => clearTimeout(person.timer));
     typingUsers.clear();
     if ($("onlineTypingIndicator")) $("onlineTypingIndicator").textContent = "";
@@ -4825,20 +5182,28 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     section.classList.remove("bt-room-open");
     section.querySelector(".bt-room-options")?.removeAttribute("open");
     renderRoomList();
-    if (updateStatus && window.__btRoomOpenedFromInbox) {
-      // Close the standalone chatroom layer so the still-open Room Inbox is
-      // revealed underneath it. Replace the route to avoid reopening the room
-      // when this tab is refreshed.
+    const roomLayer = document.getElementById("btRoomConversationLayer");
+    const returningToRoomInbox = !!(
+      window.__btRoomInboxReturnActive ||
+      window.__btRoomOpenedFromInbox ||
+      document.body.classList.contains("bt-room-conversation-open") ||
+      (roomLayer && !roomLayer.hidden)
+    );
+    if (updateStatus && returningToRoomInbox) {
       window.__btRoomOpenedFromInbox = false;
+      window.__btRoomInboxReturnActive = false;
       window.__btCloseRoomConversationLayer?.();
       window.__btCloseChatroomPage?.();
       try { history.replaceState({ view: "community", lounge: "hub" }, "", "#community"); } catch (_) {}
-      // Explicitly restore the Inbox instead of relying on the overlay merely
-      // remaining underneath the chatroom layer.
       window.__btShowRoomInboxScreen?.();
       status("Back to Room Inbox. Your room membership is saved.");
     } else if (updateStatus && client) {
       status("Back to Chatroom. Your room membership is saved.");
+    }
+    if (channelToRemove && client) {
+      Promise.resolve(client.removeChannel(channelToRemove)).catch(error =>
+        console.warn("Could not cleanly remove the previous room channel:", error)
+      );
     }
   }
 
@@ -4876,10 +5241,42 @@ $("onlineManageAccount").onclick = () => {
 };
     
     // BADING TAMBAYAN — OPEN MAIN ACCOUNT WINDOW
-  $("accountOpen").onclick = () => {
+  $("accountOpen").onclick = async () => {
   const message = $("accountStatus");
 
-  if (currentUser && !currentUser.is_anonymous) {
+  // Re-check the persisted Supabase session when the account chip is tapped.
+  // This prevents a cached profile name from looking signed in after a stale
+  // or expired session has already become invalid.
+  try {
+    const authClient = client || await ensureSupabaseClient();
+    const { data: latestSession, error: sessionCheckError } = await authClient.auth.getSession();
+    if (sessionCheckError) {
+      const sessionMessage = String(sessionCheckError.message || "");
+      if (/session not found|refresh token.*not found|invalid refresh token/i.test(sessionMessage)) {
+        currentUser = null;
+      } else {
+        message.textContent = "I couldn't verify your account session. Please check your connection and try again.";
+        $("accountDialog").showModal();
+        return;
+      }
+    } else {
+      currentUser = latestSession.session?.user || null;
+    }
+  } catch (sessionCheckError) {
+    console.warn("Account session recheck failed:", sessionCheckError);
+    message.textContent = "I couldn't verify your account session. Please check your connection and try again.";
+    $("accountDialog").showModal();
+    return;
+  }
+
+  const signedIn = !!currentUser && !currentUser.is_anonymous;
+  document.documentElement.dataset.btAuthState = signedIn ? "signed-in" : "signed-out";
+  if (!signedIn) {
+    const chipName = $("accountOpen")?.querySelector(".account-chip-name");
+    if (chipName) chipName.textContent = "Log in";
+  }
+
+  if (signedIn) {
     const email = currentUser.email || "No email available";
 
     $("accountTitle").textContent = "My Account 💜";
@@ -5006,6 +5403,19 @@ $("gateSignup").onclick = () => {
     await initialize();
     if (!currentUser || currentUser.id !== loginData.user.id) {
       throw new Error("Your login succeeded, but the app could not restore that session. Please try again once the connection is stable.");
+    }
+
+    // A startup-recovery screen may have set auth-locked before the user
+    // successfully signed in. Explicitly release that temporary gate only
+    // after the authenticated session has been verified.
+    const authRoot = document.documentElement;
+    authRoot.classList.remove("auth-checking", "auth-locked", "welcome-open");
+    authRoot.dataset.btAuthState = "signed-in";
+    const welcomeScreen = $("welcomeUniverse");
+    if (welcomeScreen) {
+      welcomeScreen.hidden = true;
+      welcomeScreen.style.display = "none";
+      welcomeScreen.setAttribute("aria-hidden", "true");
     }
     const accountDialog = $("accountDialog");
     if (accountDialog?.open) accountDialog.close();
@@ -5306,18 +5716,84 @@ $("gateSignup").onclick = () => {
   $("onlineCreateRoom").onclick = createRoom;
   $("onlineJoinRoom").onclick = joinRoom;
 
-  $("onlineLeaveRoom").onclick = event => {
-    event?.preventDefault?.();
-    leaveRoom(true);
-  };
-  document.addEventListener("click", event => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-    const back = target?.closest("#onlineLeaveRoom");
-    if (!back) return;
+  function handleRoomInboxBack(event) {
     event.preventDefault();
     event.stopPropagation();
-    event.stopImmediatePropagation?.();
-    leaveRoom(true);
+    event.stopImmediatePropagation();
+
+    // This control belongs to the opened conversation, not the Back button
+    // on the Room Inbox list. Force the destination screen first; do not make
+    // navigation depend on leaveRoom() or the legacy route stack.
+    const inbox = document.getElementById("btRoomInboxScreen");
+    const roomLayer = document.getElementById("btRoomConversationLayer");
+    const chatroomPage = document.getElementById("btChatroomPage");
+    const onlinePanel = document.getElementById("onlineTambayan");
+
+    if (!inbox) {
+      console.error("[BT ROOM] Room Inbox screen is missing; cannot navigate back.");
+      return;
+    }
+
+    if (roomLayer && onlinePanel && chatroomPage && onlinePanel.parentElement === roomLayer) {
+      chatroomPage.appendChild(onlinePanel);
+    }
+    if (roomLayer) roomLayer.hidden = true;
+    if (chatroomPage) chatroomPage.hidden = true;
+    document.body.classList.remove("bt-chatroom-page-open", "bt-room-conversation-open");
+    document.body.classList.add("bt-room-inbox-screen-open");
+
+    inbox.hidden = false;
+    inbox.style.setProperty("position", "fixed", "important");
+    inbox.style.setProperty("inset", "0", "important");
+    inbox.style.setProperty("width", "100vw", "important");
+    inbox.style.setProperty("height", "100dvh", "important");
+    inbox.style.setProperty("z-index", "2147483647", "important");
+    inbox.style.setProperty("display", "flex", "important");
+    inbox.style.setProperty("pointer-events", "auto", "important");
+
+    window.__btRoomInboxReturnActive = false;
+    window.__btRoomOpenedFromInbox = false;
+    try { saveActiveRoom(null); } catch (error) {
+      console.warn("[BT ROOM] Could not clear active-room marker:", error);
+    }
+
+    // Clean up the live channel only after the list is visible. This call
+    // deliberately uses leaveRoom(false), which does not remove membership
+    // and cannot run its older navigation branch.
+    try {
+      const cleanup = leaveRoom(false);
+      cleanup?.catch?.(error => console.warn("[BT ROOM] Room cleanup failed:", error));
+    } catch (error) {
+      console.warn("[BT ROOM] Room cleanup failed:", error);
+    }
+
+    // Refresh the list after the screen is already restored.
+    try { window.__btShowRoomInboxScreen?.(); } catch (error) {
+      console.warn("[BT ROOM] Inbox refresh failed:", error);
+    }
+    inbox.hidden = false;
+    inbox.style.setProperty("display", "flex", "important");
+    inbox.style.setProperty("pointer-events", "auto", "important");
+  }
+
+  // Capture at window level so this still works if the conversation header
+  // re-parents or recreates its button. Match only #onlineLeaveRoom; the
+  // separate #btRoomInboxBack list-screen button is never intercepted.
+  window.addEventListener("click", event => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const backToInbox = target?.closest("#onlineLeaveRoom");
+    if (!backToInbox) return;
+
+    const roomLayer = document.getElementById("btRoomConversationLayer");
+    const cameFromRoomInbox = !!(
+      window.__btRoomOpenedFromInbox ||
+      window.__btRoomInboxReturnActive ||
+      document.body.classList.contains("bt-room-conversation-open") ||
+      (roomLayer && !roomLayer.hidden)
+    );
+    if (!cameFromRoomInbox) return;
+
+    handleRoomInboxBack(event);
   }, true);
   // This button removes membership; the adjacent button only returns to the room list.
   $("onlineLeaveMembership").onclick = leaveChatroom;
@@ -5460,7 +5936,259 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
   document.head.appendChild(chatInteractionPolish);
 
-  initialize();
+
+  // Room conversation: a stable Messenger-like shell with a clear header,
+  // a genuinely scrollable message history, and an uncluttered composer.
+  const roomConversationFinishStyle = document.createElement("style");
+  roomConversationFinishStyle.textContent = `
+    #onlineRoom.bt-room-maximized {
+      background:linear-gradient(160deg,#211735 0%,#171126 72%,#211832 100%) !important;
+      color:#f8f3ff !important;
+    }
+    #onlineRoom.bt-room-maximized .online-room-top {
+      display:block !important;
+      flex:0 0 auto !important;
+      padding:calc(env(safe-area-inset-top) + 8px) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left)) !important;
+      border:0 !important;
+      border-bottom:1px solid rgba(213,185,255,.16) !important;
+      border-radius:0 !important;
+      background:rgba(30,22,46,.98) !important;
+      box-shadow:0 5px 20px rgba(0,0,0,.18) !important;
+    }
+    #onlineRoom.bt-room-maximized .bt-room-chat-header {
+      display:flex !important;align-items:center !important;gap:12px !important;
+      width:100% !important;min-width:0 !important;min-height:48px !important;
+    }
+    #onlineRoom.bt-room-maximized .bt-room-chat-header > #onlineLeaveRoom {
+      display:inline-flex !important;align-items:center !important;justify-content:center !important;
+      flex:0 0 42px !important;width:42px !important;min-width:42px !important;height:42px !important;
+      margin:0 !important;padding:0 !important;border:1px solid rgba(255,255,255,.16) !important;
+      border-radius:13px !important;background:rgba(255,255,255,.08) !important;
+      color:#fff !important;font-size:23px !important;box-shadow:none !important;
+    }
+    #onlineRoom.bt-room-maximized .bt-room-title-block {
+      display:block !important;flex:1 1 auto !important;min-width:0 !important;
+      margin:0 !important;padding:0 !important;
+    }
+    #onlineRoom.bt-room-maximized .bt-room-title-block > .online-muted {
+      display:none !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineRoomTitle {
+      display:block !important;min-width:0 !important;margin:0 !important;
+      overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;
+      color:#fff !important;font-size:16px !important;font-weight:800 !important;line-height:1.25 !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineRoomCode {
+      display:block !important;margin:3px 0 0 !important;padding:0 !important;
+      border:0 !important;background:none !important;color:#c8b6e3 !important;
+      font-size:10px !important;letter-spacing:.12em !important;
+    }
+    #onlineRoom.bt-room-maximized .bt-room-header-actions {
+      position:relative !important;display:flex !important;align-items:center !important;
+      justify-content:flex-end !important;gap:7px !important;flex:0 0 auto !important;
+    }
+    #onlineRoom.bt-room-maximized .bt-room-header-actions > [data-open-media-album="room"],
+    #onlineRoom.bt-room-maximized .bt-room-more-button {
+      display:inline-flex !important;align-items:center !important;justify-content:center !important;
+      flex:0 0 42px !important;width:42px !important;min-width:42px !important;height:42px !important;
+      margin:0 !important;padding:0 !important;border:1px solid rgba(255,255,255,.16) !important;
+      border-radius:13px !important;background:rgba(169,139,255,.18) !important;
+      color:#f8f3ff !important;font-size:19px !important;box-shadow:none !important;
+    }
+    #onlineRoom.bt-room-maximized .bt-room-more-button {font-size:25px !important;line-height:1 !important}
+    #onlineRoom.bt-room-maximized .bt-room-more-menu {
+      position:absolute !important;top:calc(100% + 8px) !important;right:0 !important;z-index:10030 !important;
+      display:flex !important;flex-direction:column !important;gap:7px !important;
+      width:min(250px,calc(100vw - 32px)) !important;max-height:min(65dvh,440px) !important;
+      overflow:auto !important;padding:10px !important;box-sizing:border-box !important;
+      border:1px solid rgba(211,188,246,.25) !important;border-radius:16px !important;
+      background:#21182f !important;box-shadow:0 16px 40px rgba(0,0,0,.42) !important;
+    }
+    #onlineRoom.bt-room-maximized .bt-room-more-menu[hidden] {display:none !important}
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu {
+      position:fixed!important;left:12px!important;right:12px!important;top:auto!important;
+      bottom:calc(env(safe-area-inset-bottom) + 112px)!important;z-index:10060!important;
+      width:auto!important;max-width:520px!important;margin:0 auto!important;
+      max-height:min(58dvh,480px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+      overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+      box-sizing:border-box!important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu[hidden] {display:none!important}
+    #onlineRoom.bt-room-maximized .bt-room-more-menu > button,
+    #onlineRoom.bt-room-maximized .bt-room-more-menu > .online-chat-theme-panel {
+      display:flex !important;align-items:center !important;justify-content:flex-start !important;
+      width:100% !important;min-width:0 !important;min-height:42px !important;
+      margin:0 !important;padding:10px 12px !important;box-sizing:border-box !important;
+      border:1px solid rgba(255,255,255,.12) !important;border-radius:11px !important;
+      background:rgba(255,255,255,.07) !important;color:#fff !important;text-align:left !important;
+      box-shadow:none !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns {
+      flex:1 1 0 !important;min-height:0 !important;height:0 !important;
+      display:flex !important;overflow:hidden !important;margin:0 !important;
+      padding:0 !important;background:transparent !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+      display:flex !important;flex:1 1 auto !important;flex-direction:column !important;
+      min-width:0 !important;min-height:0 !important;height:100% !important;
+      margin:0 !important;padding:12px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left)) !important;
+      border:0 !important;border-radius:0 !important;background:transparent !important;
+      overflow:hidden !important;box-sizing:border-box !important;
+    }
+    #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child > h3 {
+      display:none !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineOlderMessagesStatus {
+      flex:0 0 auto !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessages {
+      display:flex !important;flex:1 1 0 !important;min-height:0 !important;
+      width:100% !important;height:auto !important;max-height:none !important;
+      overflow-x:hidden !important;overflow-y:auto !important;
+      padding:14px 4px !important;gap:12px !important;
+      overscroll-behavior:contain !important;-webkit-overflow-scrolling:touch !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineTypingIndicator {
+      flex:0 0 auto !important;min-height:0 !important;margin:2px 2px 6px !important;
+      padding:0 !important;color:#d7c2f5 !important;font-size:12px !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineTypingIndicator:empty {display:none !important}
+    #onlineRoom.bt-room-maximized #onlineReplyComposer {
+      flex:0 0 auto !important;min-width:0 !important;margin:0 0 8px !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm {
+      display:flex !important;flex:0 0 auto !important;flex-direction:column !important;
+      align-items:stretch !important;gap:9px !important;width:100% !important;
+      min-width:0 !important;margin:0 !important;padding:10px !important;
+      border:1px solid rgba(207,179,255,.2) !important;border-radius:18px !important;
+      background:rgba(38,29,56,.98) !important;box-shadow:0 8px 24px rgba(0,0,0,.18) !important;
+      overflow:visible !important;box-sizing:border-box !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm > #onlineMessageInput {
+      display:block !important;order:0 !important;flex:0 0 auto !important;
+      width:100% !important;min-width:0 !important;max-width:100% !important;
+      height:48px !important;min-height:48px !important;max-height:48px !important;
+      margin:0 !important;padding:11px 14px !important;box-sizing:border-box !important;
+      border:1px solid rgba(203,174,255,.28) !important;border-radius:13px !important;
+      background:rgba(12,8,25,.68) !important;color:#fff !important;
+      font-size:16px !important;line-height:1.35 !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm > #onlineMessageInput::placeholder {color:#a99ab9 !important}
+    #onlineRoom.bt-room-maximized #onlineMessageForm > .online-compose-actions {
+      display:flex !important;flex:0 0 auto !important;flex-direction:row !important;
+      align-items:center !important;justify-content:flex-start !important;flex-wrap:nowrap !important;
+      gap:8px !important;width:100% !important;min-width:0 !important;margin:0 !important;
+      padding:0 !important;overflow:visible !important;box-sizing:border-box !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-toggle,
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+      display:inline-flex !important;flex:0 0 42px !important;align-items:center !important;
+      justify-content:center !important;width:42px !important;min-width:42px !important;
+      max-width:42px !important;height:42px !important;min-height:42px !important;
+      margin:0 !important;padding:0 !important;border:1px solid rgba(213,185,255,.22) !important;
+      border-radius:12px !important;background:rgba(169,139,255,.2) !important;
+      color:#fff !important;box-shadow:none !important;font-size:18px !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-toggle {
+      flex:0 0 auto !important;width:auto !important;min-width:76px !important;
+      padding:0 12px !important;font-size:12px !important;font-weight:800 !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > button[type="submit"] {
+      display:inline-flex !important;align-items:center !important;justify-content:center !important;
+      flex:0 0 66px !important;width:66px !important;min-width:66px !important;
+      height:42px !important;min-height:42px !important;margin:0 0 0 auto !important;
+      padding:0 12px !important;border:0 !important;border-radius:12px !important;
+      background:linear-gradient(135deg,#d0b2ff,#a47af0) !important;
+      color:#241735 !important;font-size:13px !important;font-weight:800 !important;
+      box-shadow:none !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu {
+      bottom:calc(100% + 8px) !important;left:0 !important;right:auto !important;
+    }
+    #onlineRoom.bt-room-maximized .online-reactions {
+      flex:0 0 auto !important;max-height:min(22dvh,180px) !important;
+      overflow-y:auto !important;margin:7px 0 0 !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineVoiceRecordingStatus,
+    #onlineRoom.bt-room-maximized #onlineVoicePreview {
+      flex:0 0 auto !important;margin:6px 0 !important;
+    }
+    #onlineRoom.bt-room-maximized .online-compose-actions > label {
+      cursor:pointer !important;
+    }
+    @media(max-width:760px) {
+      #onlineRoom.bt-room-maximized .bt-room-chat-header {gap:8px !important}
+      #onlineRoom.bt-room-maximized .bt-room-header-actions {gap:6px !important}
+      #onlineRoom.bt-room-maximized .bt-room-header-actions > [data-open-media-album="room"],
+      #onlineRoom.bt-room-maximized .bt-room-more-button,
+      #onlineRoom.bt-room-maximized .bt-room-chat-header > #onlineLeaveRoom {
+        flex-basis:38px !important;width:38px !important;min-width:38px !important;height:38px !important;
+      }
+      #onlineRoom.bt-room-maximized .bt-room-title-block {flex:1 1 0 !important}
+      #onlineRoom.bt-room-maximized #onlineRoomTitle {font-size:14px !important}
+      #onlineRoom.bt-room-maximized .online-columns > .online-box:first-child {
+        padding:8px max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left)) !important;
+      }
+      #onlineRoom.bt-room-maximized #onlineMessageForm {padding:8px !important;gap:8px !important}
+      #onlineRoom.bt-room-maximized #onlineMessageForm > #onlineMessageInput {
+        height:46px !important;min-height:46px !important;max-height:46px !important;
+      }
+      #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-toggle,
+      #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+      #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+        flex-basis:40px !important;width:40px !important;min-width:40px !important;
+        max-width:40px !important;height:40px !important;min-height:40px !important;
+      }
+      #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-toggle {
+        flex-basis:auto !important;width:auto !important;min-width:72px !important;
+      }
+      #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > button[type="submit"] {
+        flex-basis:60px !important;width:60px !important;min-width:60px !important;
+        height:40px !important;min-height:40px !important;
+      }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #onlineRoom.bt-room-maximized * {scroll-behavior:auto !important;transition:none !important}
+    }
+  `;
+  document.head.appendChild(roomConversationFinishStyle);
+
+  initialize().catch((startupError) => {
+    console.error("[BT AUTH] Startup/session restoration failed:", startupError);
+
+    // A failed SDK/session request must never strand the app on the loading gate.
+    // Keep private account data locked, but let signed-out visitors reach the
+    // welcome screen and open the normal login/create-account dialog.
+    const root = document.documentElement;
+    root.classList.remove("auth-checking");
+    root.classList.add("auth-locked");
+    root.dataset.btAuthState = "signed-out";
+
+    const gate = $("authGate");
+    if (gate) gate.style.display = "none";
+
+    const dialog = $("accountDialog");
+    showWelcomeUniverse({
+      force: true,
+      onEnter: () => {
+        if (!dialog || dialog.open) return;
+        $("accountTitle").textContent = "Welcome to Tambayan Universe 💜";
+        $("accountDescription").textContent = "Log in or create an account to enter your own Tambayan Universe.";
+        $("accountEmail").style.display = "";
+        $("accountPassword").style.display = "";
+        $("accountLogin").style.display = "";
+        $("accountSignup").style.display = "";
+        $("accountForgot").style.display = "";
+        $("accountNewPasswordLabel").style.display = "none";
+        $("accountNewPassword").style.display = "none";
+        $("accountChangePassword").style.display = "none";
+        $("accountStatus").textContent = "We couldn't restore your session. Please check your connection and try again.";
+        dialog.showModal();
+        window.setTimeout(() => $("accountEmail")?.focus(), 80);
+      }
+    });
+  });
     // ONLINE TAMBAYAN — FINAL VISUAL UPGRADE
   const chatroomFinalStyle = document.createElement("style");
   chatroomFinalStyle.textContent = `
@@ -6112,38 +6840,45 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #onlineTambayan .online-emoji-toggle { display:none; }
     #onlineTambayan .online-chat-theme-panel[hidden],
     #onlineTambayan .online-reactions[hidden] { display:none!important; }
-    #onlineTambayan .online-chat-theme-panel {
-      margin:12px 0 0;padding:15px;border-radius:18px;
-      background:var(--chat-personal-bg,#f2eafa);
-      color:var(--chat-personal-fg,#493657);
-      border:1px solid rgba(110,80,130,.18);
+    /* The Chatroom picker uses the same two-column tile structure as the DM picker. */
+    #onlineChatThemePanel {
+      display:block;box-sizing:border-box;width:100%;min-width:0;margin:12px 0 0;padding:12px;
+      border:1px solid var(--bt-room-border,#c8b5dc);border-radius:14px;
+      background:var(--bt-room-panel,#f2eafa);color:var(--bt-room-fg,#493657);
+      box-shadow:0 8px 22px rgba(30,18,42,.12);
     }
-    #onlineTambayan .online-chat-theme-panel p {
-      margin:5px 0 12px;color:var(--chat-personal-fg,#493657);font-size:.85rem;
+    #onlineChatThemePanel[hidden] {display:none!important}
+    #onlineChatThemePanel .bt-dm-theme-panel-title {
+      display:flex;justify-content:space-between;align-items:center;gap:8px;
+      margin:0 0 10px;padding:0;color:var(--bt-room-fg,#493657);
+      font-size:12px;line-height:1.3;
     }
-    #onlineTambayan .online-chat-theme-panel-head {
-      display:flex;align-items:center;justify-content:space-between;gap:10px;
+    #onlineChatThemePanel .bt-dm-theme-panel-title strong {font-weight:700;color:inherit}
+    #onlineChatThemePanel .bt-dm-theme-panel-title span {font-size:10px;opacity:.72;color:inherit;text-align:right}
+    #onlineChatThemePanel .bt-dm-theme-options {
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin:0;padding:0;
     }
-    #onlineTambayan .online-chat-theme-panel-head strong {color:var(--chat-personal-fg,#493657)}
-    #onlineTambayan .online-chat-theme-panel-head button {
-      min-width:34px;min-height:34px;padding:4px;margin:0;
-      background:rgba(100,70,120,.12);color:var(--chat-personal-fg,#493657);
+    #onlineChatThemePanel .bt-dm-theme-choice {
+      display:flex;align-items:center;justify-content:flex-start;gap:8px;
+      box-sizing:border-box;width:100%;min-width:0;min-height:42px;height:auto;
+      margin:0;padding:8px 10px;border:1px solid color-mix(in srgb,var(--bt-room-fg,#493657) 22%,transparent);
+      border-radius:11px;background:color-mix(in srgb,var(--bt-room-fg,#493657) 7%,var(--bt-room-panel,#f2eafa));
+      color:var(--bt-room-fg,#493657);font:600 11px/1.2 system-ui,sans-serif;
+      text-align:left;white-space:normal;box-shadow:none;
     }
-    #onlineTambayan .online-chat-theme-options {
-      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+    #onlineChatThemePanel .bt-dm-theme-choice.active,
+    #onlineChatThemePanel .bt-dm-theme-choice[aria-pressed="true"] {
+      outline:2px solid var(--bt-room-mine,#9c79c9);outline-offset:1px;
+      border-color:transparent;background:color-mix(in srgb,var(--bt-room-mine,#9c79c9) 18%,var(--bt-room-panel,#f2eafa));
     }
-    #onlineTambayan .online-chat-theme-choice {
-      display:flex;align-items:center;gap:9px;min-width:0;margin:0;padding:9px;
-      border:1px solid rgba(100,70,120,.2);border-radius:12px;
-      background:rgba(255,255,255,.55);color:#352b3d;
-      text-align:left;font-size:.82rem;
+    #onlineChatThemePanel .bt-dm-theme-swatch {
+      display:block;flex:0 0 21px;width:21px;height:21px;
+      border:1px solid #8888;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff22;
     }
-    #onlineTambayan .online-chat-theme-choice.active {
-      outline:2px solid #80629b;border-color:transparent;
-    }
-    #onlineTambayan .online-chat-theme-swatch {
-      flex:0 0 28px;width:28px;height:28px;border-radius:50%;
-      border:1px solid rgba(0,0,0,.12);
+    @media(max-width:380px) {
+      #onlineTambayan .online-chat-theme-panel .online-chat-theme-options {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
     }
     @media(max-width:760px) {
       #onlineTambayan .online-chat-theme-toggle,
@@ -6316,10 +7051,18 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       cameraLabel.title = "Take a photo with your camera";
       cameraLabel.setAttribute("aria-label", "Take a photo with your camera");
     }
-    [photoLabel, cameraLabel].forEach(control => { if (control) menu.appendChild(control); });
+    [photoLabel, cameraLabel, emojiButton, micButton].forEach(control => {
+      if (control) menu.appendChild(control);
+    });
+    // Sticker and Meme controls may be injected by their own modules after this
+    // composer initializes, so collect them now and whenever the composer changes.
+    const moveExtraToolsIntoMenu = () => {
+      mobileComposer.querySelectorAll(".bt-meme-open,.bt-sticker-open").forEach(control => {
+        if (!menu.contains(control)) menu.appendChild(control);
+      });
+    };
+    moveExtraToolsIntoMenu();
     tools.append(toggle, menu);
-    if (emojiButton) tools.appendChild(emojiButton);
-    if (micButton) tools.appendChild(micButton);
     if (sendButton) tools.appendChild(sendButton);
     mobileComposer.appendChild(tools);
     const closeTools = () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); };
@@ -6333,8 +7076,15 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (action === emojiButton) {
         if (emojiPanel) emojiPanel.hidden = false;
         emojiButton.setAttribute("aria-expanded", "true");
-      } else if (action.tagName === "LABEL" || action.matches(".bt-meme-open,.bt-sticker-open")) closeTools();
+        closeTools();
+      } else {
+        closeTools();
+      }
     });
+    if (window.MutationObserver) {
+      const toolsObserver = new MutationObserver(() => moveExtraToolsIntoMenu());
+      toolsObserver.observe(mobileComposer, { childList: true, subtree: true });
+    }
     document.addEventListener("click", event => { if (!tools.contains(event.target)) closeTools(); });
     document.addEventListener("keydown", event => { if (event.key === "Escape") closeTools(); });
   }
@@ -6430,6 +7180,106 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
 
   document.head.appendChild(unifiedRoomToolsStyle);
+
+
+  // ROOM COMPOSER — keep the writing field roomy and use the same compact
+  // Tools / emoji / voice / Send action row as the Private Messages composer.
+  const roomComposerDmLayoutStyle = document.createElement("style");
+  roomComposerDmLayoutStyle.textContent = `
+    #onlineTambayan #onlineMessageForm.online-compose {
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      justify-content:flex-start !important;
+      gap:8px !important;
+      width:100% !important;
+      min-width:0 !important;
+      box-sizing:border-box !important;
+      overflow:visible !important;
+    }
+    #onlineTambayan #onlineMessageForm > #onlineMessageInput {
+      display:block !important;
+      order:0 !important;
+      flex:0 0 auto !important;
+      width:100% !important;
+      min-width:0 !important;
+      max-width:100% !important;
+      min-height:52px !important;
+      height:52px !important;
+      max-height:120px !important;
+      box-sizing:border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm > .online-compose-actions {
+      display:flex !important;
+      flex:0 0 auto !important;
+      flex-direction:row !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      flex-wrap:nowrap !important;
+      gap:8px !important;
+      width:100% !important;
+      min-width:0 !important;
+      margin:0 !important;
+      padding:0 !important;
+      overflow:visible !important;
+      box-sizing:border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-toggle,
+    #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+    #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+      display:inline-flex !important;
+      flex:0 0 auto !important;
+      align-items:center !important;
+      justify-content:center !important;
+      min-width:42px !important;
+      width:auto !important;
+      height:42px !important;
+      min-height:42px !important;
+      margin:0 !important;
+      padding:0 11px !important;
+      box-sizing:border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-toggle {
+      min-width:78px !important;
+      white-space:nowrap !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+    #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+      width:42px !important;
+      padding:0 !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-compose-actions > button[type="submit"] {
+      display:inline-flex !important;
+      flex:0 0 auto !important;
+      align-items:center !important;
+      justify-content:center !important;
+      min-width:64px !important;
+      width:auto !important;
+      height:42px !important;
+      min-height:42px !important;
+      margin:0 0 0 auto !important;
+      padding:0 15px !important;
+      white-space:nowrap !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-menu {
+      left:0 !important;
+      right:auto !important;
+      bottom:calc(100% + 8px) !important;
+    }
+    @media(max-width:760px) {
+      #onlineTambayan #onlineMessageForm > #onlineMessageInput {
+        min-height:50px !important;
+        height:50px !important;
+      }
+      #onlineTambayan #onlineMessageForm > .online-compose-actions {
+        gap:7px !important;
+      }
+      #onlineTambayan #onlineMessageForm .online-tools-toggle {
+        min-width:74px !important;
+      }
+    }
+  `;
+  document.head.appendChild(roomComposerDmLayoutStyle);
 
   // Keep the Gallery and Camera labels fully inside their menu tiles.
   // The original controls were icon-sized; text labels need their own roomy layout.
@@ -7272,7 +8122,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       flex: 0 0 54px !important;
       margin: 0 !important;
       padding: 0 !important;
-      overflow: visible !important;
+      overflow: hidden !important;
       border: 2px solid #d8bfff !important;
       border-radius: 50% !important;
       line-height: 1 !important;
@@ -7301,8 +8151,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     #btDmHeads .bt-dm-headbubble > small {
       z-index: 2 !important;
-      right: -5px !important;
-      top: -5px !important;
+      right: 1px !important;
+      top: 1px !important;
       display: grid !important;
       place-items: center !important;
       box-sizing: border-box !important;
@@ -7412,8 +8262,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         height < window.innerHeight - 100;
       const win = document.getElementById("btDmWindow");
       if (win) {
-        win.classList.toggle("bt-dm-viewport-aware", true);
-        win.classList.toggle("bt-dm-keyboard-open", keyboardLikelyOpen);
+        const maximized = win.classList.contains("bt-dm-maximized");
+        // Full-screen conversations use the whole visual viewport. Compact
+        // keyboard offsets must never override their top/inset/height rules.
+        win.classList.toggle("bt-dm-viewport-aware", !maximized);
+        win.classList.toggle("bt-dm-keyboard-open", !maximized && keyboardLikelyOpen);
       }
     }, delay);
   }
@@ -7442,6 +8295,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const choice=chatThemeChoices.find(item=>item[0]===themeId) || chatThemeChoices[0];
     const [, , bg, fg, bubble, muted]=choice;
     const win=$("btDmWindow");
+    // The DM window is mounted lazily. A theme preference may be restored
+    // before the window exists, so skip safely and apply again when it opens.
+    if (!win || !win.style) {
+      console.warn("[BT DM THEME] Conversation window is not ready; skipping early theme paint.");
+      return;
+    }
     const dark=["midnight","midnight-blue","amoled","neon","neon-pink"].includes(choice[0]);
     const header=dark ? bubble : bubble;
     const panel=dark ? (choice[0]==="amoled" ? "#0d0f14" : bg) : bg;
@@ -7591,10 +8450,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         <button type="button" id="btDmToolsToggle" aria-label="Open message tools" aria-expanded="false" aria-controls="btDmToolsMenu">＋ Tools</button>
         <div class="bt-dm-tools-menu" id="btDmToolsMenu" hidden>
           <label for="btDmPhoto" title="Choose a photo from gallery">🖼️ Photo</label><input id="btDmPhoto" type="file" accept="image/*" hidden>
-          <label for="btDmCamera" title="Take a photo">📷 Camera</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
         </div>
+        <label class="bt-dm-camera-shortcut" for="btDmCamera" title="Take a photo" aria-label="Take a photo">📷</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
         <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false" title="Emojis">😊</button>
-        <button type="button" id="btDmVoice" title="Record voice message" aria-label="Record voice message">🎙️</button>
+        <button type="button" id="btDmVoice" title="Record voice message" aria-label="Record voice message">🎙️ Voice</button>
         <span id="btDmVoiceStatus" hidden>Recording…</span>
       </div>
       <div id="btDmVoicePreview" class="bt-dm-voice-preview" hidden>
@@ -7604,9 +8463,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       <div id="btDmEmoji" class="bt-dm-emoji" aria-label="Insert emoji" hidden><button type="button" data-dm-emoji="💜">💜</button><button type="button" data-dm-emoji="❤️">❤️</button><button type="button" data-dm-emoji="🩷">🩷</button><button type="button" data-dm-emoji="😂">😂</button><button type="button" data-dm-emoji="😭">😭</button><button type="button" data-dm-emoji="🥹">🥹</button><button type="button" data-dm-emoji="😍">😍</button><button type="button" data-dm-emoji="😘">😘</button><button type="button" data-dm-emoji="🫶">🫶</button><button type="button" data-dm-emoji="👏">👏</button><button type="button" data-dm-emoji="🙌">🙌</button><button type="button" data-dm-emoji="✨">✨</button><button type="button" data-dm-emoji="🥰">🥰</button><button type="button" data-dm-emoji="🤣">🤣</button><button type="button" data-dm-emoji="😳">😳</button><button type="button" data-dm-emoji="🤍">🤍</button></div>
       <form id="btDmForm"><input id="btDmInput" maxlength="2000" placeholder="Message…" autocomplete="off"><button type="submit">Send</button></form>
     `;
-    // Attach the window before querying its theme controls by document ID.
-    // Otherwise the theme-options lookup returns null and aborts Inbox creation.
-    document.body.appendChild(win);
+    // Mount the conversation at the document root, outside transformed app/body
+    // wrappers. A fixed child of a transformed ancestor is positioned against
+    // that ancestor, which can pin the conversation near the bottom of the page.
+    document.documentElement.appendChild(win);
 
     // Each one-to-one conversation keeps its own private, device-local theme.
     const dmThemeStyle = document.createElement("style");
@@ -7735,16 +8595,126 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     });
     const dmToolsMenu = $("btDmToolsMenu");
     const dmToolsToggle = $("btDmToolsToggle");
-    const closeDmTools = () => { dmToolsMenu.hidden = true; dmToolsToggle.setAttribute("aria-expanded", "false"); };
+    const dmToolsWindow = $("btDmWindow");
+    const dmToolsBar = dmToolsWindow?.querySelector(".bt-dm-tools");
+
+    // Keep the four utility actions inside Tools. Camera and Emoji remain
+    // direct toolbar shortcuts. Normalize the real nodes (never clone them),
+    // so their existing event handlers and file-input associations survive.
+    const normalizeDmTools = () => {
+      if (!dmToolsMenu || !dmToolsWindow) return;
+
+      const photoLabel = dmToolsMenu.querySelector('label[for="btDmPhoto"]');
+      const photoInput = $("btDmPhoto");
+      const voiceButton = $("btDmVoice");
+      const voiceStatus = $("btDmVoiceStatus");
+      const cameraLabel = dmToolsWindow.querySelector('label[for="btDmCamera"]');
+      const emojiButton = $("btDmEmojiToggle");
+      const memeButton = dmToolsWindow.querySelector(".bt-meme-open");
+      const stickerButton = dmToolsWindow.querySelector(".bt-sticker-open");
+
+      // Apply dimensions directly to the live controls. Several older theme
+      // sheets style labels and buttons differently, so class-only CSS was not
+      // sufficient to keep these four actions visually identical.
+      const forceStyle = (node, values) => {
+        if (!node) return;
+        for (const [property, value] of Object.entries(values)) {
+          node.style.setProperty(property, value, "important");
+        }
+      };
+      const toolButtonStyle = {
+        "appearance":"none","-webkit-appearance":"none","display":"flex",
+        "align-items":"center","justify-content":"center","box-sizing":"border-box",
+        "width":"100%","min-width":"0","max-width":"none","height":"46px",
+        "min-height":"46px","max-height":"46px","flex":"0 0 auto","margin":"0",
+        "padding":"0 10px","border":"1px solid rgba(255,255,255,.18)",
+        "border-radius":"11px","background":"#40334f","color":"#fff",
+        "box-shadow":"none","font-family":"inherit","font-size":"13px",
+        "font-weight":"750","line-height":"1","text-align":"center",
+        "text-decoration":"none","white-space":"nowrap","overflow":"hidden",
+        "cursor":"pointer"
+      };
+      forceStyle(dmToolsMenu, {
+        "grid-template-columns":"repeat(2,minmax(0,1fr))",
+        "align-items":"stretch","gap":"9px","width":"min(300px,calc(100vw - 32px))",
+        "box-sizing":"border-box","padding":"12px","border":"1px solid #b99ae2",
+        "border-radius":"15px","background":"#21182f","box-shadow":"0 12px 34px #08040dcc",
+        "z-index":"10070"
+      });
+      [photoLabel, voiceButton, memeButton, stickerButton].forEach(node => forceStyle(node, toolButtonStyle));
+      if (photoInput) photoInput.hidden = true;
+
+      const shortcutStyle = {
+        "appearance":"none","-webkit-appearance":"none","display":"inline-flex",
+        "align-items":"center","justify-content":"center","box-sizing":"border-box",
+        "flex":"0 0 44px","width":"44px","min-width":"44px","max-width":"44px",
+        "height":"44px","min-height":"44px","max-height":"44px","margin":"0","padding":"0",
+        "border":"1px solid #9477b1","border-radius":"11px","background":"#49365f",
+        "color":"#fff","box-shadow":"none","font-family":"inherit","font-size":"19px",
+        "font-weight":"700","line-height":"1","text-align":"center","cursor":"pointer"
+      };
+      forceStyle(cameraLabel, shortcutStyle);
+      forceStyle(emojiButton, shortcutStyle);
+      forceStyle(dmToolsToggle, {
+        "display":"inline-flex","align-items":"center","justify-content":"center",
+        "height":"44px","min-height":"44px","max-height":"44px","padding":"0 12px",
+        "border":"1px solid #9477b1","border-radius":"11px","background":"#5a4275",
+        "color":"#fff","font-size":"12px","font-weight":"800","line-height":"1"
+      });
+
+      if (photoLabel) {
+        photoLabel.classList.add("bt-dm-tool-button");
+        if (photoLabel.textContent !== "🖼️ Photo") photoLabel.textContent = "🖼️ Photo";
+        photoLabel.setAttribute("aria-label", "Choose a photo from gallery");
+      }
+      if (voiceButton) {
+        voiceButton.classList.add("bt-dm-tool-button");
+        if (voiceButton.textContent !== "🎙️ Voice") voiceButton.textContent = "🎙️ Voice";
+        voiceButton.setAttribute("aria-label", "Record voice message");
+      }
+      if (memeButton) {
+        memeButton.classList.add("bt-dm-tool-button");
+        if (memeButton.textContent !== "😂 Meme") memeButton.textContent = "😂 Meme";
+        memeButton.setAttribute("aria-label", "Open Meme Library");
+      }
+      if (stickerButton) {
+        stickerButton.classList.add("bt-dm-tool-button");
+        if (stickerButton.textContent !== "✨ Sticker") stickerButton.textContent = "✨ Sticker";
+        stickerButton.setAttribute("aria-label", "Open sticker collection");
+      }
+
+      // The camera and emoji controls must never be swallowed by the menu.
+      if (dmToolsBar && cameraLabel && cameraLabel.parentElement !== dmToolsBar) dmToolsBar.appendChild(cameraLabel);
+      if (dmToolsBar && emojiButton && emojiButton.parentElement !== dmToolsBar) dmToolsBar.appendChild(emojiButton);
+
+      const ordered = [photoLabel, photoInput, voiceButton, memeButton, stickerButton, voiceStatus].filter(Boolean);
+      const current = Array.from(dmToolsMenu.children);
+      if (ordered.some((node, index) => current[index] !== node) || current.length !== ordered.length) {
+        ordered.forEach(node => dmToolsMenu.appendChild(node));
+      }
+    };
+
+    normalizeDmTools();
+    const dmToolsObserver = new MutationObserver(normalizeDmTools);
+    if (dmToolsWindow) dmToolsObserver.observe(dmToolsWindow, { childList:true, subtree:true });
+
+    const closeDmTools = () => {
+      dmToolsMenu.hidden = true;
+      dmToolsToggle.setAttribute("aria-expanded", "false");
+    };
     dmToolsToggle.onclick = () => {
       dmToolsMenu.hidden = !dmToolsMenu.hidden;
       dmToolsToggle.setAttribute("aria-expanded", dmToolsMenu.hidden ? "false" : "true");
     };
     dmToolsMenu.addEventListener("click", event => {
-      if (event.target.closest("label,.bt-meme-open,.bt-sticker-open")) closeDmTools();
+      if (event.target.closest("label,button,.bt-meme-open,.bt-sticker-open")) closeDmTools();
     });
-    win.addEventListener("click", event => { if (!event.target.closest(".bt-dm-tools")) closeDmTools(); });
-    win.addEventListener("keydown", event => { if (event.key === "Escape") closeDmTools(); });
+    win.addEventListener("click", event => {
+      if (!event.target.closest(".bt-dm-tools")) closeDmTools();
+    });
+    win.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeDmTools();
+    });
     const dmEmojiPanel = $("btDmEmoji");
     const dmEmojiToggle = $("btDmEmojiToggle");
     dmEmojiToggle.onclick = () => {
@@ -7846,6 +8816,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
             dmClosedHeads.delete(msg.conversation_id);
             saveDmClosedHeads();
             dmHeads.set(msg.conversation_id, peer);
+            const raw = String(msg.content || "");
+            const preview = raw.startsWith("[[PHOTO]]") ? "📷 sent a photo" :
+              raw.startsWith("[[VOICE]]") ? "🎙️ sent a voice message" :
+              raw.startsWith("[[STICKER]]") ? "✨ sent a sticker" :
+              raw.startsWith("[[MEME]]") ? "😂 sent a meme" : raw.trim().replace(/\s+/g, " ").slice(0, 90);
+            if (!document.hidden) {
+              showChatToast((peer.profile.display_name || "A tambay friend") + " · " + (preview || "sent you a message"), "info");
+            }
           }
           dmUnreadConversations.add(msg.conversation_id);
           dmUnreadCounts.set(msg.conversation_id, (dmUnreadCounts.get(msg.conversation_id) || 0) + 1);
@@ -7891,10 +8869,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     return result;
   }
 
-  async function loadDmConversations() {
-    if (!client || !currentUser) return;
+  function loadDmConversations() {
+    if (!client || !currentUser) return Promise.resolve();
+    if (dmConversationsLoadPromise) return dmConversationsLoadPromise;
     loadDmClosedHeads();
-    const loadVersion = ++dmLoadVersion;
+    const pending = (async () => {
     const {data: mine, error} = await withRoomLoadTimeout(client.from("dm_participants")
       .select("conversation_id").eq("user_id", currentUser.id), "Private inbox memberships", 15000);
     if (error) throw error;
@@ -7906,62 +8885,98 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (pError) throw pError;
       const peers = [...new Set((participants||[]).map(x=>x.user_id).filter(id=>id!==currentUser.id))];
       // Homepage DM conversations always display the Main Universe Profile.
-      const byId = await withRoomLoadTimeout(getMainProfiles(peers), "Private inbox profiles", 15000);
+      // Profile decoration is optional: a profile/RLS/network hiccup must
+      // never make valid private conversations disappear from the inbox.
+      let byId = new Map();
+      try {
+        byId = await withRoomLoadTimeout(getMainProfiles(peers), "Private inbox profiles", 15000);
+      } catch (profileError) {
+        console.warn("[BT DM] Could not hydrate private inbox profile details; using fallback names:", profileError);
+      }
       for (const id of ids) {
         const peerId = (participants||[]).find(x=>x.conversation_id===id && x.user_id!==currentUser.id)?.user_id;
         if (peerId) next.set(id,{peerId,profile:byId.get(peerId)||{display_name:"Tambay",avatar:"💜"}});
       }
     }
-    if (loadVersion !== dmLoadVersion) return;
     dmConversations = next;
     // Existing conversations stay in the inbox; heads appear only after a chat is selected or a new DM arrives.
     // Prefer server-side read state so unread counts remain consistent across devices.
     dmUnreadCounts.clear();
     dmUnreadConversations.clear();
     if (ids.length) {
-      const {data: unreadRows, error: unreadError} = await withRoomLoadTimeout(client.rpc("get_my_dm_unread_counts"), "Private inbox unread counts", 15000);
-      if (!unreadError && Array.isArray(unreadRows)) {
-        for (const row of unreadRows) {
-          const count = Number(row.unread_count || 0);
-          if (count > 0 && row.conversation_id !== dmActiveConversation) {
-            dmUnreadCounts.set(row.conversation_id, count);
-            dmUnreadConversations.add(row.conversation_id);
+      try {
+        const {data: unreadRows, error: unreadError} = await withRoomLoadTimeout(client.rpc("get_my_dm_unread_counts"), "Private inbox unread counts", 15000);
+        if (!unreadError && Array.isArray(unreadRows)) {
+          for (const row of unreadRows) {
+            const count = Number(row.unread_count || 0);
+            if (count > 0 && row.conversation_id !== dmActiveConversation) {
+              dmUnreadCounts.set(row.conversation_id, count);
+              dmUnreadConversations.add(row.conversation_id);
+            }
+          }
+        } else {
+          // Backward-compatible fallback until the feature-parity SQL migration is applied.
+          const {data: recentMessages, error: messageError} = await withRoomLoadTimeout(client.from("dm_messages")
+            .select("conversation_id,sender_id,created_at")
+            .in("conversation_id", ids).neq("sender_id", currentUser.id)
+            .order("created_at", {ascending:true}).limit(2000), "Private inbox unread messages", 15000);
+          if (messageError) throw messageError;
+          for (const id of ids) {
+            let readAt = "";
+            try { readAt = localStorage.getItem(dmReadKey(id)) || ""; } catch (_) {}
+            const count = (recentMessages || []).filter(message =>
+              message.conversation_id === id && message.created_at > readAt
+            ).length;
+            if (count > 0 && id !== dmActiveConversation) {
+              dmUnreadCounts.set(id, count);
+              dmUnreadConversations.add(id);
+            }
           }
         }
-      } else {
-        // Backward-compatible fallback until the feature-parity SQL migration is applied.
-        const {data: recentMessages, error: messageError} = await withRoomLoadTimeout(client.from("dm_messages")
-          .select("conversation_id,sender_id,created_at")
-          .in("conversation_id", ids).neq("sender_id", currentUser.id)
-          .order("created_at", {ascending:true}).limit(2000), "Private inbox unread messages", 15000);
-        if (messageError) throw messageError;
-        for (const id of ids) {
-          let readAt = "";
-          try { readAt = localStorage.getItem(dmReadKey(id)) || ""; } catch (_) {}
-          const count = (recentMessages || []).filter(message =>
-            message.conversation_id === id && message.created_at > readAt
-          ).length;
-          if (count > 0 && id !== dmActiveConversation) {
-            dmUnreadCounts.set(id, count);
-            dmUnreadConversations.add(id);
-          }
-        }
+      } catch (unreadError) {
+        console.warn("[BT DM] Unread counts unavailable; keeping conversations visible:", unreadError);
       }
-      const {data: latestRows, error: latestError} = await withRoomLoadTimeout(client.from("dm_messages")
-        .select("id,conversation_id,sender_id,content,created_at")
-        .in("conversation_id", ids).order("created_at", {ascending:false}).limit(2000), "Private inbox latest messages", 15000);
-      if (latestError) throw latestError;
-      dmLatestMessages.clear();
-      for (const message of latestRows || []) {
-        if (!dmLatestMessages.has(message.conversation_id)) dmLatestMessages.set(message.conversation_id, message);
+      try {
+        const {data: latestRows, error: latestError} = await withRoomLoadTimeout(client.from("dm_messages")
+          .select("id,conversation_id,sender_id,content,created_at")
+          .in("conversation_id", ids).order("created_at", {ascending:false}).limit(2000), "Private inbox latest messages", 15000);
+        if (latestError) throw latestError;
+        dmLatestMessages.clear();
+        for (const message of latestRows || []) {
+          if (!dmLatestMessages.has(message.conversation_id)) dmLatestMessages.set(message.conversation_id, message);
+        }
+      } catch (latestError) {
+        console.warn("[BT DM] Batched latest-message lookup failed; retrying conversations individually:", latestError);
+        dmLatestMessages.clear();
+        const fallbackRows = await Promise.all(ids.map(async id => {
+          try {
+            const result = await withRoomLoadTimeout(client.from("dm_messages")
+              .select("id,conversation_id,sender_id,content,created_at,reply_to")
+              .eq("conversation_id", id).order("created_at", {ascending:false})
+              .order("id", {ascending:false}).limit(1), "Private inbox message fallback", 10000);
+            if (result.error) throw result.error;
+            return result.data?.[0] || null;
+          } catch (fallbackError) {
+            console.warn("[BT DM] Could not load latest message for conversation:", id, fallbackError);
+            return null;
+          }
+        }));
+        for (const message of fallbackRows) {
+          if (message) dmLatestMessages.set(message.conversation_id, message);
+        }
       }
     } else {
       dmLatestMessages.clear();
     }
-    if (loadVersion !== dmLoadVersion) return;
     await renderDmDirectory();
     renderDmHeads();
-    window.dispatchEvent(new CustomEvent("bt-dm-unread-change", { detail: { count: [...dmUnreadCounts.values()].reduce((sum, value) => sum + value, 0) } }));
+    window.dispatchEvent(new CustomEvent("bt-dm-unread-change", { detail: { count: [...dmUnreadCounts.values()].reduce((sum, value) => sum + value, 0) } }));    })();
+    dmConversationsLoadPromise = pending;
+    pending.then(
+      () => { if (dmConversationsLoadPromise === pending) dmConversationsLoadPromise = null; },
+      () => { if (dmConversationsLoadPromise === pending) dmConversationsLoadPromise = null; }
+    );
+    return pending;
   }
 
   async function loadDmDirectory(skipRoomRefresh = false) {
@@ -8007,7 +9022,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if(inbox.length) html+='<div style="padding:8px 8px 4px;color:#c6b5d7;font-size:12px;font-weight:800">INBOX · YOUR CHATS</div>'+inbox.map(x=>{
       const latest=dmLatestMessages.get(x.id);
       const raw=String(latest?.content||"No messages yet");
-      const preview=raw.startsWith("[[PHOTO]]")?"📷 Photo":raw.startsWith("[[VOICE]]")?"🎙️ Voice message":raw;
+      const preview=dmReplyPreviewText(raw);
       const unread=dmUnreadCounts.get(x.id)||0;
       const stamp=latest?.created_at?new Date(latest.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
       return `
@@ -8025,7 +9040,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       html+='<div style="padding:10px 8px 4px;color:#c6b5d7;font-size:12px;font-weight:800">GROUP CHATS · YOUR CHATROOMS</div>';
       html+=roomMatches.map(({room,latest})=>{
         const raw=String(latest?.content||"No messages yet");
-        const preview=raw.startsWith("[[PHOTO]]")?"📷 Photo":raw.startsWith("[[VOICE]]")?"🎙️ Voice message":raw;
+        const preview=dmReplyPreviewText(raw);
         const unread=roomUnreadCounts.get(String(room.id))||0;
         const stamp=latest?.created_at?new Date(latest.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
         return `
@@ -8117,7 +9132,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       container.innerHTML = entries.map(item => {
         const latest = dmLatestMessages.get(item.id);
         const raw = String(latest?.content || "No messages yet");
-        const preview = raw.startsWith("[[PHOTO]]") ? "📷 Photo" : raw.startsWith("[[VOICE]]") ? "🎙️ Voice message" : raw;
+        const preview = dmReplyPreviewText(raw);
         const unread = Number(dmUnreadCounts.get(item.id) || 0);
         const stamp = latest?.created_at ? new Date(latest.created_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
         const avatar = item.profile.photo_url
@@ -8202,8 +9217,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const channel = client.channel("bt-dm-typing-" + conversationId, {
       config:{ broadcast:{ self:false, ack:false } }
     });
-    dmTypingChannel = channel;
-    dmTypingConversation = conversationId;
     channel.on("broadcast", { event:"typing" }, payload => {
       const data = payload?.payload || {};
       if (data.sender_id === currentUser.id || dmActiveConversation !== conversationId) return;
@@ -8212,18 +9225,50 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (dmTypingHideTimer) clearTimeout(dmTypingHideTimer);
       if (data.is_typing) {
         const peerName = dmActivePeer?.profile?.display_name || "They";
-        indicator.innerHTML = dmEscape(peerName) + ' is typing<span class="bt-dm-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+        indicator.textContent = "";
+        const label = document.createElement("span");
+        label.textContent = peerName + " is typing";
+        const dots = document.createElement("span");
+        dots.className = "bt-dm-typing-dots";
+        dots.setAttribute("aria-hidden", "true");
+        dots.innerHTML = "<i></i><i></i><i></i>";
+        indicator.append(label, dots);
         indicator.hidden = false;
         dmTypingHideTimer = setTimeout(() => { indicator.hidden = true; }, 3200);
       } else {
         indicator.hidden = true;
       }
     });
-    channel.subscribe(status => {
-      if (status === "SUBSCRIBED" && dmTypingChannel === channel) {
-        // Channel is ready; typing events are sent only while the user is active.
-      }
+
+    // Do not expose the channel to the composer until Supabase confirms that
+    // the broadcast subscription is live. Sending before SUBSCRIBED can drop
+    // the first typing event on slower mobile connections.
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => finish(new Error("Typing channel connection timed out.")), 8000);
+      const finish = error => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (error) reject(error);
+        else resolve();
+      };
+      channel.subscribe(status => {
+        if (status === "SUBSCRIBED") finish();
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          finish(new Error("Typing channel could not connect (" + status + ")."));
+        }
+      });
+    }).catch(async error => {
+      try { await client.removeChannel(channel); } catch (_) {}
+      throw error;
     });
+    if (dmActiveConversation !== conversationId) {
+      try { await client.removeChannel(channel); } catch (_) {}
+      return;
+    }
+    dmTypingChannel = channel;
+    dmTypingConversation = conversationId;
   }
 
   function sendDmTypingState(isTyping) {
@@ -8308,6 +9353,26 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const fullscreen = options.fullscreen === true ||
       (options.fullscreen !== false && win.classList.contains("bt-dm-maximized"));
     win.classList.toggle("bt-dm-maximized", fullscreen);
+    // The compact-window keyboard viewport class applies bottom/height offsets.
+    // Clear those offsets and set viewport geometry inline so older media rules
+    // cannot pull a maximized inbox conversation down the screen.
+    win.classList.remove("bt-dm-viewport-aware", "bt-dm-keyboard-open");
+    const viewportStyles = ["position","top","right","bottom","left","inset","width","height","min-width","min-height","max-width","max-height","margin","padding","border-radius","transform"];
+    viewportStyles.forEach(property => win.style.removeProperty(property));
+    if (fullscreen) {
+      win.style.setProperty("position", "fixed", "important");
+      win.style.setProperty("inset", "0", "important");
+      win.style.setProperty("width", "100vw", "important");
+      win.style.setProperty("height", "100dvh", "important");
+      win.style.setProperty("min-width", "0", "important");
+      win.style.setProperty("min-height", "0", "important");
+      win.style.setProperty("max-width", "none", "important");
+      win.style.setProperty("max-height", "none", "important");
+      win.style.setProperty("margin", "0", "important");
+      win.style.setProperty("padding", "0", "important");
+      win.style.setProperty("border-radius", "0", "important");
+      win.style.setProperty("transform", "none", "important");
+    }
     document.documentElement.classList.toggle("bt-chat-fullscreen-open", fullscreen);
     if (fullscreen) document.body.style.setProperty("overflow", "hidden");
     else document.body.style.removeProperty("overflow");
@@ -8365,7 +9430,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const [messagesResult,readResult]=await withRoomLoadTimeout(Promise.all([
         client.from("dm_messages").select("id,conversation_id,sender_id,content,created_at,reply_to")
           .eq("conversation_id",conversationId)
-          .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100),
+          .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(250),
         client.from("dm_participants").select("last_read_at")
           .eq("conversation_id",conversationId).eq("user_id",resolvedPeer.peerId).limit(1)
       ]), "Private messages", 15000);
@@ -8433,9 +9498,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const raw=String(content||"");
     if(raw.startsWith("[[PHOTO]]")) return "📷 Photo";
     if(raw.startsWith("[[VOICE]]")) return "🎙️ Voice message";
+    if(raw.startsWith("[[VIDEO]]")) return "🎬 Video";
     if(raw.startsWith("[[STICKER]]")) return "✨ Sticker";
     if(raw.startsWith("[[MEME]]")) return "😂 Meme";
-    return raw.trim().replace(/\\s+/g," ").slice(0,110) || "Message";
+    return raw.trim().replace(/\s+/g," ").slice(0,110) || "Message";
   }
 
   function dmSenderLabel(senderId) {
@@ -8553,14 +9619,23 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     const reply=document.createElement("button"); reply.type="button"; reply.textContent="↩ Reply";
     reply.onclick=()=>setDmReplyTarget(message);
-    actions.append(reply); item.appendChild(actions);
-    attachBubbleReactionGesture(item,message,"dm");
+    const react=document.createElement("button"); react.type="button"; react.textContent="☺ React";
+    react.setAttribute("aria-label","React to message");
+    react.onclick=event=>{event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();try{showBubbleReactionPicker(item,message,"dm");}catch(error){console.error("[BT DM] Reaction picker failed:",error);chatAlert("Reaction picker could not open. Please try again.");}};
+    actions.append(reply,react); item.appendChild(actions);
     const time=document.createElement("small"); time.className="bt-dm-time";
     time.dataset.createdAt = message.created_at || "";
     time.dataset.mine = mine ? "true" : "false";
     time.dataset.clockLabel = new Date(message.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     time.textContent = time.dataset.clockLabel + (mine && dmPeerLastReadAt && new Date(dmPeerLastReadAt)>=new Date(message.created_at) ? " · Seen" : " · Sent");
-    item.appendChild(time); box.appendChild(item); box.scrollTop=box.scrollHeight;
+    item.appendChild(time); box.appendChild(item);
+    // Enable the same long-press / right-click reaction picker used in chatrooms.
+    // Attach after mounting so the gesture is active on the visible DM bubble.
+    item.dataset.btLongPressReact = "enabled";
+    item.style.setProperty("touch-action","pan-y");
+    item.style.setProperty("-webkit-touch-callout","none");
+    attachBubbleReactionGesture(item,message,"dm");
+    box.scrollTop=box.scrollHeight;
     refreshDmMessageReactions(message.id);
   }
 
@@ -8657,7 +9732,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         const recordedMime=dmVoiceRecorder?.mimeType||dmVoiceChunks[0]?.type||"audio/webm";
         const blob=new Blob(dmVoiceChunks,{type:recordedMime});
         dmVoiceStream?.getTracks().forEach(t=>t.stop()); dmVoiceStream=null; dmVoiceRecorder=null; dmVoiceChunks=[];
-        $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
+        $("btDmVoiceStatus").hidden=true; button.textContent="🎙️ Voice"; button.title="Record voice message";
         if(!blob.size) { chatAlert("No audio was recorded. Please try again."); return; }
         if(blob.size>10*1024*1024) { chatAlert("Voice message must be 10MB or smaller."); return; }
         dmVoicePreviewBlob=blob;
@@ -8666,11 +9741,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         $("btDmVoicePreview").hidden=false;
       };
       dmVoiceRecorder.start();
-      button.textContent="⏹️"; button.title="Stop recording";
+      button.textContent="⏹ Stop"; button.title="Stop recording";
       $("btDmVoiceStatus").hidden=false;
     } catch(error) {
       dmVoiceStream?.getTracks().forEach(t=>t.stop()); dmVoiceStream=null; dmVoiceRecorder=null;
-      $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
+      $("btDmVoiceStatus").hidden=true; button.textContent="🎙️ Voice"; button.title="Record voice message";
       chatAlert(error.message||"Microphone access was unavailable.");
     }
   }
@@ -8751,7 +9826,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   function minimizeDmWindow() {
     // The visual action must happen before persistence or rendering work.
     const win = $("btDmWindow");
-    if (win) { win.hidden = true; win.classList.remove("bt-dm-maximized"); }
+    if (win) {
+      win.hidden = true;
+      win.classList.remove("bt-dm-maximized", "bt-dm-viewport-aware", "bt-dm-keyboard-open");
+      ["position","top","right","bottom","left","inset","width","height","min-width","min-height","max-width","max-height","margin","padding","border-radius","transform"].forEach(property => win.style.removeProperty(property));
+    }
     document.documentElement.classList.remove("bt-chat-fullscreen-open");
     document.body.style.removeProperty("overflow");
     stopDmSeenPolling();
@@ -8772,6 +9851,90 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   }
 
+
+  // Build one consistent, full-screen room conversation toolbar without
+  // replacing existing controls or their event handlers.
+  function ensureRoomConversationChrome() {
+    const room = $("onlineRoom");
+    const top = room?.querySelector(".online-room-top");
+    const actions = top?.querySelector(".online-room-actions");
+    if (!room || !top || !actions) return;
+    // Room Inbox already owns the preferred two-row header. Do not rebuild it
+    // with the legacy chat-header wrapper after the room has been moved.
+    if (room.querySelector(".bt-room-conversation-heading")) return;
+    if (top.querySelector(".bt-room-chat-header")) return;
+
+    const titleBlock = top.firstElementChild;
+    const back = $("onlineLeaveRoom");
+    const media = actions.querySelector('[data-open-media-album="room"]');
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "bt-room-more-button";
+    more.textContent = "⋯";
+    more.setAttribute("aria-label", "More chatroom options");
+    more.setAttribute("aria-expanded", "false");
+    more.title = "More options";
+
+    const menu = document.createElement("div");
+    menu.className = "bt-room-more-menu";
+    menu.hidden = true;
+    menu.setAttribute("role", "group");
+    menu.setAttribute("aria-label", "Chatroom options");
+
+    // Move existing actions so their original handlers remain attached.
+    [...actions.children].forEach(control => {
+      if (control === back || control === media) return;
+      menu.appendChild(control);
+    });
+    const themePanel = room.querySelector(".online-chat-theme-panel");
+    if (themePanel && themePanel.parentElement !== menu) menu.appendChild(themePanel);
+
+    const right = document.createElement("div");
+    right.className = "bt-room-header-actions";
+    if (media) right.appendChild(media);
+    right.append(more, menu);
+
+    const header = document.createElement("div");
+    header.className = "bt-room-chat-header";
+    if (back) {
+      back.textContent = "←";
+      back.setAttribute("aria-label", "Back to Room Inbox");
+      back.title = "Back";
+      header.appendChild(back);
+    }
+    if (titleBlock) {
+      titleBlock.classList.add("bt-room-title-block");
+      header.appendChild(titleBlock);
+    }
+    header.appendChild(right);
+    top.replaceChildren(header);
+
+    more.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      menu.hidden = !menu.hidden;
+      more.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+    });
+    menu.addEventListener("click", event => {
+      if (event.target.closest("button") && !event.target.closest(".online-chat-theme-toggle")) {
+        menu.hidden = true;
+        more.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("click", event => {
+      if (!header.contains(event.target)) {
+        menu.hidden = true;
+        more.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        menu.hidden = true;
+        more.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
   async function openRoomChathead(roomId) {
     const id = String(roomId || "");
     if (!id || !client || !currentUser) {
@@ -8789,6 +9952,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       document.getElementById("btRoomInboxScreen") &&
       !document.getElementById("btRoomInboxScreen").hidden
     );
+    window.__btRoomInboxReturnActive = window.__btRoomOpenedFromInbox;
     try {
       // Reveal the full-screen conversation immediately. Room lookup and
       // history loading now happen inside the visible destination.
@@ -8853,13 +10017,17 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       // The conversation layer is already visible. Hydrate the selected
       // room inside it so a slow message query never leaves Inbox underneath.
       await enterRoom(target.id, target.room_code, target.room_name);
+      ensureRoomConversationChrome();
       // Reassert the complete chat layout after the Online Tambayan panel has
       // been moved into the top-level layer. This prevents a hidden/collapsed
       // flex ancestor from leaving only the room header and Media action visible.
       const roomRoot = $("onlineTambayan");
       const chatView = roomRoot?.querySelector('.online-section-view[data-online-panel="chat"]');
       const roomWindow = $("onlineRoom");
-      if (roomWindow) roomWindow.classList.add("bt-room-maximized");
+      if (roomWindow) {
+        if (window.__btRoomOpenedFromInbox) roomWindow.classList.remove("bt-room-maximized");
+        else roomWindow.classList.add("bt-room-maximized");
+      }
       const roomColumns = roomWindow?.querySelector(".online-columns");
       const messageBox = roomColumns?.querySelector(":scope > .online-box:first-child");
       const messages = $("onlineMessages");
@@ -8886,42 +10054,30 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   }
 
-  window.btRenderRoomInbox = async function(container) {
+  function renderRoomInboxRows(container) {
     if (!container) return;
-    container.innerHTML = '<p class="community-empty">Loading your chatrooms…</p>';
-    if (!client || !currentUser) {
-      container.innerHTML = '<p class="community-empty">Sign in to see your chatroom inbox.</p>';
+    const roomUnreadTotal = [...roomUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
+    const roomBadge = document.getElementById("communityRoomUnread");
+    if (roomBadge) {
+      roomBadge.textContent = roomUnreadTotal > 99 ? "99+" : String(roomUnreadTotal);
+      roomBadge.hidden = roomUnreadTotal < 1;
+    }
+    const rooms = [...joinedRooms].sort((a,b) => {
+      const aTime = Date.parse(roomLatestMessages.get(String(a.id))?.created_at || "") || 0;
+      const bTime = Date.parse(roomLatestMessages.get(String(b.id))?.created_at || "") || 0;
+      return bTime - aTime;
+    });
+    if (!rooms.length) {
+      container.innerHTML = '<p class="community-empty">You have not joined a chatroom yet. Open Public Tambayan → Chatroom to create or join one.</p>';
       return;
     }
-    try {
-      await withRoomLoadTimeout(refreshRoomList(), "Room Inbox", 20000);
-      const roomUnreadTotal = [...roomUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
-      const roomBadge = document.getElementById("communityRoomUnread");
-      if (roomBadge) { roomBadge.textContent = roomUnreadTotal > 99 ? "99+" : String(roomUnreadTotal); roomBadge.hidden = roomUnreadTotal < 1; }
-      const rooms = [...joinedRooms].sort((a,b) => {
-        const aTime = Date.parse(roomLatestMessages.get(String(a.id))?.created_at || "") || 0;
-        const bTime = Date.parse(roomLatestMessages.get(String(b.id))?.created_at || "") || 0;
-        return bTime - aTime;
-      });
-      if (!rooms.length) {
-        container.innerHTML = '<p class="community-empty">You have not joined a chatroom yet. Open Public Tambayan → Chatroom to create or join one.</p>';
-        return;
-      }
-      container.innerHTML = rooms.map(room => {
-        const latest = roomLatestMessages.get(String(room.id));
-        const unread = Number(roomUnreadCounts.get(String(room.id)) || 0);
-        const preview = String(latest?.content || "No messages yet").replace(/\\s+/g," ").slice(0,100);
-        const stamp = latest?.created_at ? new Date(latest.created_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
-        return '<button type="button" class="community-room-inbox-item" data-open-community-room="'+safeText(room.id)+'"><span class="community-room-inbox-icon">💬</span><span class="community-room-inbox-copy"><strong>'+safeText(room.room_name||"Tambayan Room")+'</strong><small>'+safeText(preview)+'</small></span><span class="community-room-inbox-meta">'+(unread?'<b>'+Math.min(unread,99)+(unread>99?"+":"")+'</b>':"")+'<small>'+safeText(stamp)+'</small></span></button>';
-      }).join("");
-    } catch(error) {
-      container.innerHTML = '<div class="community-inbox-error"><p>Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p><button type="button" data-room-inbox-retry>↻ Try again</button></div>';
-      container.querySelector("[data-room-inbox-retry]")?.addEventListener("click", () => window.btRenderRoomInbox(container), { once:true });
-      return;
-    }
-    // Bind each freshly-rendered room row directly. This avoids relying on
-    // a document-level delegate that can be bypassed by layered app navigation
-    // or stale page listeners on mobile browsers.
+    container.innerHTML = rooms.map(room => {
+      const latest = roomLatestMessages.get(String(room.id));
+      const unread = Number(roomUnreadCounts.get(String(room.id)) || 0);
+      const preview = String(latest?.content || "No messages yet").replace(/\s+/g," ").slice(0,100);
+      const stamp = latest?.created_at ? new Date(latest.created_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+      return '<button type="button" class="community-room-inbox-item" data-open-community-room="'+safeText(room.id)+'"><span class="community-room-inbox-icon">💬</span><span class="community-room-inbox-copy"><strong>'+safeText(room.room_name||"Tambayan Room")+'</strong><small>'+safeText(preview)+'</small></span><span class="community-room-inbox-meta">'+(unread?'<b>'+Math.min(unread,99)+(unread>99?"+":"")+'</b>':"")+'<small>'+safeText(stamp)+'</small></span></button>';
+    }).join("");
     container.querySelectorAll("[data-open-community-room]").forEach(button => {
       button.addEventListener("click", async event => {
         event.preventDefault();
@@ -8942,13 +10098,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
           button.disabled = false;
           button.removeAttribute("aria-busy");
           delete button.dataset.btOpeningRoom;
-          // Restore the row label after success or failure so returning to
-          // the inbox never leaves a stale "Opening…" message behind.
           if (button.isConnected) button.innerHTML = original;
         }
-      }, { passive: false });
+      }, { passive:false });
     });
-  };
+  }
+
 
 
 
@@ -9037,69 +10192,74 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       console.warn("[BT DM] Could not save individual chathead position:", error);
     }
   }
-  function placeIndividualDmHead(button, key, index) {
-    const saved = readDmIndividualHeadPositions()[key];
-    const size = window.innerWidth <= 600 ? 50 : 54;
-    const tabletRow = false;
-    const defaultX = tabletRow
-      ? window.innerWidth - 76 - index * (size + 12)
-      : window.innerWidth - size - 14;
-    const defaultY = tabletRow
-      ? window.innerHeight - size - 28
-      : window.innerHeight - size - 28 - index * (size + 10);
-    const maxX = Math.max(8, window.innerWidth - size - 8);
-    const maxY = Math.max(8, window.innerHeight - size - 8);
-    const x = Math.max(8, Math.min(Number.isFinite(saved?.x) ? saved.x : defaultX, maxX));
-    const y = Math.max(8, Math.min(Number.isFinite(saved?.y) ? saved.y : defaultY, maxY));
-    button.style.setProperty("position", "fixed", "important");
-    button.style.setProperty("left", x + "px", "important");
-    button.style.setProperty("top", y + "px", "important");
-    button.style.setProperty("right", "auto", "important");
-    button.style.setProperty("bottom", "auto", "important");
-    button.style.setProperty("z-index", String(2147483645 + Math.min(index, 2)), "important");
-    button.style.setProperty("touch-action", "none", "important");
-    button.style.setProperty("cursor", "grab", "important");
-    button.dataset.btHeadPositionKey = key;
-    if (button.dataset.btIndividualDragReady) return;
-    button.dataset.btIndividualDragReady = "1";
+  function placeIndividualDmHead(item, key, index) {
+    // Every conversation has its own movable viewport position. The dock is
+    // only a mount point; it must never force all heads into one bottom stack.
+    item.dataset.btHeadPositionKey = key;
+    const positions = readDmIndividualHeadPositions();
+    const saved = positions[key];
+    const width = Math.max(0, window.innerWidth - 54);
+    const height = Math.max(0, window.innerHeight - 54);
+    const defaultX = Math.max(8, width - 14);
+    const defaultY = Math.max(92, Math.min(height - 8, Math.round(window.innerHeight * 0.36) + index * 58));
+    let x = Number.isFinite(Number(saved?.x)) ? Number(saved.x) : defaultX;
+    let y = Number.isFinite(Number(saved?.y)) ? Number(saved.y) : defaultY;
+    x = Math.max(6, Math.min(width, x));
+    y = Math.max(76, Math.min(height, y));
+    item.style.setProperty("position", "fixed", "important");
+    item.style.setProperty("left", x + "px", "important");
+    item.style.setProperty("top", y + "px", "important");
+    item.style.setProperty("right", "auto", "important");
+    item.style.setProperty("bottom", "auto", "important");
+    item.style.setProperty("z-index", "2147483646", "important");
+    item.style.setProperty("width", "48px", "important");
+    item.style.setProperty("height", "48px", "important");
+    item.style.setProperty("touch-action", "none", "important");
+    item.style.setProperty("cursor", "grab", "important");
+
+    if (item.dataset.btDragReady === "1") return;
+    item.dataset.btDragReady = "1";
     let drag = null;
-    button.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || event.isPrimary === false || event.target?.closest?.(".bt-dm-head-close")) return;
-      const rect = button.getBoundingClientRect();
-      drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
-        left: rect.left, top: rect.top, moved: false };
-      try { button.setPointerCapture(event.pointerId); } catch (_) {}
+    item.addEventListener("pointerdown", event => {
+      if (event.target?.closest?.(".bt-dm-head-close") || event.button > 0) return;
+      const rect = item.getBoundingClientRect();
+      drag = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        left: rect.left,
+        top: rect.top,
+        moved: false
+      };
+      item.style.cursor = "grabbing";
+      try { item.setPointerCapture(event.pointerId); } catch (_) {}
     });
-    button.addEventListener("pointermove", event => {
-      if (!drag || event.pointerId !== drag.pointerId) return;
+    item.addEventListener("pointermove", event => {
+      if (!drag || drag.pointerId !== event.pointerId) return;
       const dx = event.clientX - drag.startX;
       const dy = event.clientY - drag.startY;
-      if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
       drag.moved = true;
-      const rect = button.getBoundingClientRect();
-      const maxX = Math.max(8, window.innerWidth - rect.width - 8);
-      const maxY = Math.max(8, window.innerHeight - rect.height - 8);
-      const x = Math.max(8, Math.min(drag.left + dx, maxX));
-      const y = Math.max(8, Math.min(drag.top + dy, maxY));
-      button.style.setProperty("left", x + "px", "important");
-      button.style.setProperty("top", y + "px", "important");
-      button.style.setProperty("cursor", "grabbing", "important");
       event.preventDefault();
-    });
-    const finishIndividualHeadDrag = event => {
-      if (!drag || (event && event.pointerId !== drag.pointerId)) return;
-      const moved = drag.moved;
+      const nextX = Math.max(6, Math.min(window.innerWidth - 54, drag.left + dx));
+      const nextY = Math.max(76, Math.min(window.innerHeight - 54, drag.top + dy));
+      item.style.setProperty("left", nextX + "px", "important");
+      item.style.setProperty("top", nextY + "px", "important");
+    }, { passive: false });
+    const finishDrag = event => {
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      const finished = drag;
       drag = null;
-      button.style.setProperty("cursor", "grab", "important");
-      if (moved) {
-        const rect = button.getBoundingClientRect();
-        saveDmIndividualHeadPosition(key, rect.left, rect.top);
-        button.dataset.btSuppressClickUntil = String(Date.now() + 450);
-        event?.preventDefault?.();
+      item.style.cursor = "grab";
+      if (finished.moved) {
+        const rect = item.getBoundingClientRect();
+        saveDmIndividualHeadPosition(key, Math.round(rect.left), Math.round(rect.top));
+        item.dataset.btSuppressClickUntil = String(Date.now() + 500);
       }
+      try { if (item.hasPointerCapture(event.pointerId)) item.releasePointerCapture(event.pointerId); } catch (_) {}
     };
-    button.addEventListener("pointerup", finishIndividualHeadDrag);
-    button.addEventListener("pointercancel", finishIndividualHeadDrag);
+    item.addEventListener("pointerup", finishDrag);
+    item.addEventListener("pointercancel", finishDrag);
   }
 
   function renderDmHeads(hasNew=false) {
@@ -9117,12 +10277,25 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         const image = document.createElement("img");
         image.src = peer.profile.photo_url;
         image.alt = "";
-        image.loading = "lazy";
+        image.loading = "eager";
         image.decoding = "async";
-        image.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%";
+        image.draggable = false;
+        image.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%;pointer-events:none";
+        image.addEventListener("error", () => {
+          image.remove();
+          if (!button.querySelector("img")) {
+            const fallback = document.createElement("span");
+            fallback.className = "bt-dm-head-avatar-fallback";
+            fallback.textContent = peer.profile.avatar || "💜";
+            button.prepend(fallback);
+          }
+        }, { once:true });
         button.appendChild(image);
       } else {
-        button.textContent = peer.profile.avatar||"💜";
+        const fallback = document.createElement("span");
+        fallback.className = "bt-dm-head-avatar-fallback";
+        fallback.textContent = peer.profile.avatar || "💜";
+        button.appendChild(fallback);
       }
       if (dmUnreadConversations.has(id)) {
         const dot=document.createElement("small");
@@ -9331,5 +10504,871 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   `;
   document.head.appendChild(messageActionConsistencyStyle);
+
+  // Final DM polish: clearer hierarchy, calmer spacing, and a stable
+  // full-height message/composer layout on phones and desktop.
+  const dmPolishStyle = document.createElement("style");
+  dmPolishStyle.textContent = `
+    #btDmWindow{color:#fbf7ff;background:linear-gradient(180deg,#21172f 0%,#17111f 100%);border:1px solid rgba(207,178,244,.42);box-shadow:0 22px 70px rgba(7,3,15,.52)}
+    #btDmWindow .bt-dm-head{min-height:58px;box-sizing:border-box;padding:12px 15px;background:linear-gradient(115deg,#49315f,#30223f);border-bottom:1px solid rgba(226,204,255,.16)}
+    #btDmWindow .bt-dm-head button{min-width:36px;min-height:36px;border:1px solid rgba(238,222,255,.2);background:rgba(255,255,255,.1);transition:background .16s ease,transform .16s ease}
+    #btDmWindow .bt-dm-head button:active{transform:scale(.95);background:rgba(255,255,255,.2)}
+    #btDmWindow #btDmMessages{gap:11px;padding:16px 14px;background:linear-gradient(180deg,rgba(12,8,19,.18),rgba(12,8,19,.04))}
+    #btDmWindow .bt-dm-bubble{padding:10px 13px;line-height:1.5;border:1px solid rgba(255,255,255,.055);box-shadow:0 3px 12px rgba(0,0,0,.12)}
+    #btDmWindow .bt-dm-bubble.mine{background:linear-gradient(145deg,#c5a2f2,#a982d8);border-color:rgba(245,229,255,.25);color:#241630}
+    #btDmWindow #btDmForm{align-items:center;gap:8px;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:#21172f;border-top:1px solid rgba(210,181,244,.2)}
+    #btDmWindow #btDmInput{min-height:42px;border-radius:14px;border-color:#79618f;background:#130e1b}
+    #btDmWindow #btDmForm button{min-width:44px;min-height:42px;border-radius:13px;box-shadow:0 4px 12px rgba(8,3,15,.2)}
+    #btDmDock{position:static!important;inset:auto!important;width:0!important;height:0!important;max-width:none!important;pointer-events:none!important}
+    #btDmHeads{position:static!important;display:contents!important;pointer-events:none!important;overflow:visible!important;max-width:none!important;max-height:none!important;padding:0!important}
+    #btDmHeads .bt-dm-headitem{position:fixed!important;display:block!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;margin:0!important;padding:0!important;pointer-events:auto!important;overflow:visible!important;will-change:left,top}
+    #btDmHeads .bt-dm-headbubble{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;border:2px solid #e1caff!important;background:linear-gradient(145deg,#6a4c85,#352442)!important;box-shadow:0 6px 16px rgba(0,0,0,.28),0 0 0 2px rgba(197,162,242,.10)!important;transition:box-shadow .16s ease!important}
+    #btDmHeads .bt-dm-headbubble:active{transform:scale(.96)}
+    #btDmHeads .bt-dm-head-close{top:-5px!important;right:-5px!important;left:auto!important}
+    #btDmHeads .bt-dm-head-close{position:absolute!important;top:-5px!important;right:-5px!important;z-index:3!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;padding:0!important;border:1px solid #f4eaff!important;border-radius:50%!important;background:#a84b72!important;color:#fff!important;font-size:14px!important;line-height:18px!important;box-shadow:0 2px 8px #0008!important}
+    @media(max-width:600px){
+      #btDmDock{right:auto!important;bottom:auto!important}
+      #btDmHeads{max-height:none!important}
+      #btDmWindow.bt-dm-maximized{border-radius:0!important}
+      #btDmWindow.bt-dm-maximized .bt-dm-head{min-height:60px!important;padding-top:max(12px,env(safe-area-inset-top))!important}
+      #btDmWindow.bt-dm-maximized #btDmMessages{padding:14px 12px!important}
+    }
+  `;
+
+  document.head.appendChild(dmPolishStyle);
+
+  // Final layout authority for the DM inbox, conversation surface and launcher.
+  // Keep this after legacy responsive rules so old dock/window declarations
+  // cannot pull controls out of alignment on touch devices.
+  const dmFinalLayoutStyle = document.createElement("style");
+  dmFinalLayoutStyle.id = "bt-dm-final-layout-consolidation";
+  dmFinalLayoutStyle.textContent = `
+    /* Branded, properly sized top-bar inbox launcher. */
+    #btDmLauncher.bt-dm-top-launcher {
+      display:inline-flex!important; position:relative!important; isolation:isolate!important;
+      align-items:center!important; justify-content:center!important; gap:8px!important;
+      min-width:88px!important; min-height:42px!important; padding:0 13px!important;
+      margin:0!important; border:1px solid rgba(226,204,255,.62)!important;
+      border-radius:14px!important;
+      background:linear-gradient(135deg,#d7b5ff 0%,#a77be3 52%,#7953bd 100%)!important;
+      color:#241532!important; font-size:13px!important; font-weight:900!important;
+      line-height:1!important; box-shadow:0 5px 18px rgba(71,39,104,.3),inset 0 1px 0 #ffffff80!important;
+      cursor:pointer!important; white-space:nowrap!important; flex:0 0 auto!important;
+    }
+    #btDmLauncher.bt-dm-top-launcher > span:first-child {
+      display:grid!important; place-items:center!important; width:25px!important;height:25px!important;
+      border-radius:9px!important;background:rgba(255,255,255,.42)!important;font-size:16px!important;
+    }
+    #btDmLauncher .bt-dm-top-label {display:inline!important;font-size:12px!important;letter-spacing:.02em!important}
+    #btDmLauncher #btDmUnread {
+      position:absolute!important;top:-7px!important;right:-7px!important;z-index:2!important;
+      display:inline-grid!important;place-items:center!important;min-width:19px!important;height:19px!important;
+      padding:0 5px!important;border:2px solid #17112f!important;border-radius:20px!important;
+      background:#ff5b87!important;color:#fff!important;font:900 10px/1 sans-serif!important;
+    }
+    #btDmLauncher #btDmUnread[hidden] {display:none!important}
+    #btDmLauncher:focus-visible {outline:3px solid #e7ceff!important;outline-offset:3px!important}
+    #btDmLauncher:active {transform:translateY(1px)!important;filter:brightness(.97)!important}
+    @media(max-width:600px) {
+      #btDmLauncher.bt-dm-top-launcher {min-width:42px!important;width:42px!important;height:42px!important;padding:0!important;border-radius:13px!important}
+      #btDmLauncher .bt-dm-top-label {display:none!important}
+    }
+
+    /* Inbox panel header: bell and close stay aligned as two distinct controls. */
+    #btDmPanel .bt-dm-head {
+      display:flex!important;align-items:center!important;justify-content:space-between!important;
+      gap:12px!important;width:100%!important;min-height:60px!important;box-sizing:border-box!important;
+      padding:10px 13px 10px 17px!important;flex:0 0 auto!important;
+    }
+    #btDmPanel .bt-dm-head > span:first-child {
+      display:flex!important;align-items:center!important;min-width:0!important;
+      font-size:15px!important;font-weight:900!important;letter-spacing:.01em!important;
+    }
+    #btDmPanel .bt-dm-head > span:last-child {
+      display:flex!important;align-items:center!important;justify-content:flex-end!important;
+      gap:8px!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap!important;
+    }
+    #btDmPanel #btDmEnableNotifications,
+    #btDmPanel #btDmClosePanel {
+      position:relative!important;display:grid!important;place-items:center!important;
+      width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+      max-width:38px!important;max-height:38px!important;margin:0!important;padding:0!important;
+      border:1px solid rgba(239,222,255,.28)!important;border-radius:12px!important;
+      background:rgba(255,255,255,.12)!important;color:#fff!important;
+      font-size:18px!important;font-weight:800!important;line-height:1!important;
+      box-shadow:0 3px 10px rgba(5,2,12,.18)!important;flex:0 0 38px!important;
+    }
+    #btDmPanel #btDmClosePanel {background:rgba(255,255,255,.08)!important;font-size:23px!important}
+    #btDmPanel #btDmEnableNotifications:active,
+    #btDmPanel #btDmClosePanel:active {transform:scale(.94)!important;background:rgba(255,255,255,.22)!important}
+
+    /* Inbox list remains a real, scrollable panel beneath its fixed header. */
+    #btDmPanel {
+      display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+      overflow:hidden!important;min-height:280px!important;
+      height:min(660px,calc(100dvh - 92px - env(safe-area-inset-bottom)))!important;
+      max-height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important;
+    }
+    #btDmPanel #btDmSearch {flex:0 0 auto!important;min-height:44px!important}
+    #btDmPanel #btDmList {
+      display:block!important;flex:1 1 0!important;min-height:0!important;height:auto!important;
+      overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+      -webkit-overflow-scrolling:touch!important;
+    }
+
+    /* Compact chathead-opened conversation: a complete floating chat window. */
+    #btDmWindow:not([hidden]) {
+      display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+      position:fixed!important;right:max(14px,env(safe-area-inset-right))!important;
+      bottom:max(14px,env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important;
+      width:min(440px,calc(100vw - 28px))!important;
+      height:min(690px,calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
+      min-width:0!important;min-height:300px!important;max-width:calc(100vw - 28px)!important;
+      max-height:calc(100dvh - 28px)!important;margin:0!important;padding:0!important;
+      border:1px solid rgba(219,190,255,.58)!important;border-radius:21px!important;
+      overflow:hidden!important;background:var(--bt-dm-bg,#21172f)!important;
+      box-shadow:0 22px 70px rgba(5,2,13,.58),0 0 0 1px rgba(255,255,255,.04)!important;
+      z-index:2147483647!important;
+    }
+    #btDmWindow[hidden] {display:none!important}
+    #btDmWindow:not([hidden]) .bt-dm-head {
+      display:flex!important;align-items:center!important;justify-content:space-between!important;
+      gap:10px!important;flex:0 0 auto!important;min-height:62px!important;
+      padding:10px 12px!important;box-sizing:border-box!important;
+    }
+    #btDmWindow #btDmTitle {
+      display:block!important;min-width:0!important;overflow:hidden!important;
+      text-overflow:ellipsis!important;white-space:nowrap!important;font-weight:900!important;
+    }
+    #btDmWindow .bt-dm-head-actions {
+      display:flex!important;align-items:center!important;justify-content:flex-end!important;
+      gap:6px!important;flex:0 0 auto!important;margin:0!important;
+    }
+    #btDmWindow .bt-dm-head-actions button {
+      display:grid!important;place-items:center!important;flex:0 0 36px!important;
+      width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+      max-width:36px!important;max-height:36px!important;margin:0!important;padding:0!important;
+      border:1px solid rgba(245,231,255,.25)!important;border-radius:11px!important;
+      background:rgba(255,255,255,.11)!important;color:inherit!important;font-size:17px!important;
+      line-height:1!important;box-shadow:none!important;
+    }
+    #btDmWindow .bt-dm-head-actions #btDmClose {
+      background:rgba(255,105,139,.19)!important;border-color:rgba(255,160,183,.48)!important;
+      color:#ffeaf0!important;font-size:23px!important;
+    }
+    #btDmWindow .bt-dm-head-actions button:active {transform:scale(.94)!important}
+    #btDmWindow #btDmMessages {
+      display:flex!important;flex:1 1 0!important;min-height:0!important;height:auto!important;
+      max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+      box-sizing:border-box!important;margin:0 10px!important;padding:14px 12px!important;
+      border:1px solid rgba(211,180,245,.17)!important;border-radius:15px!important;
+      background:linear-gradient(180deg,rgba(9,5,17,.23),rgba(9,5,17,.08))!important;
+      overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    }
+    #btDmWindow #btDmTyping {flex:0 0 auto!important}
+    #btDmWindow #btDmReplyComposer {flex:0 0 auto!important;margin:0 10px!important}
+    #btDmWindow .bt-dm-tools {
+      display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important;
+      min-height:54px!important;padding:7px 12px 3px!important;box-sizing:border-box!important;
+    }
+    #btDmWindow #btDmForm {
+      display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important;
+      width:100%!important;min-width:0!important;margin:0!important;padding:8px 12px max(12px,env(safe-area-inset-bottom))!important;
+      box-sizing:border-box!important;
+    }
+    #btDmWindow #btDmInput {flex:1 1 auto!important;width:0!important;min-width:0!important;margin:0!important}
+    #btDmWindow #btDmForm button {flex:0 0 auto!important;min-width:66px!important}
+
+    /* Inbox conversations open as a tall, contained full-screen messenger view. */
+    #btDmWindow.bt-dm-maximized {
+      position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
+      display:flex!important;flex-direction:column!important;width:100vw!important;height:100dvh!important;
+      min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+      margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+      border:0!important;border-radius:0!important;overflow:hidden!important;transform:none!important;
+      background:linear-gradient(180deg,#21172f 0%,#17111f 100%)!important;
+    }
+    #btDmWindow.bt-dm-maximized .bt-dm-head {
+      min-height:64px!important;padding:8px 14px!important;
+      padding-left:max(14px,env(safe-area-inset-left))!important;
+      padding-right:max(14px,env(safe-area-inset-right))!important;
+      border-bottom:1px solid rgba(224,201,255,.18)!important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmMessages {
+      flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+      margin:10px max(10px,env(safe-area-inset-left))!important;
+      padding:16px 14px!important;border-radius:17px!important;
+      border:1px solid rgba(211,180,245,.2)!important;
+      background:linear-gradient(180deg,rgba(12,8,19,.25),rgba(12,8,19,.08))!important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmForm {
+      padding-bottom:max(12px,env(safe-area-inset-bottom))!important;
+      padding-left:max(12px,env(safe-area-inset-left))!important;
+      padding-right:max(12px,env(safe-area-inset-right))!important;
+    }
+    @media(max-width:600px) {
+      #btDmPanel {top:calc(env(safe-area-inset-top) + 62px)!important;right:10px!important;left:10px!important;width:auto!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) {
+        right:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;
+        width:calc(100vw - 16px)!important;height:min(76dvh,680px)!important;
+        max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;
+        border-radius:19px!important;
+      }
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) .bt-dm-head {min-height:58px!important;padding:8px 10px!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) .bt-dm-head-actions {gap:4px!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) .bt-dm-head-actions button {
+        width:33px!important;height:33px!important;min-width:33px!important;min-height:33px!important;
+        max-width:33px!important;max-height:33px!important;flex-basis:33px!important;
+      }
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) #btDmMessages {margin:0 7px!important;padding:11px 9px!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) #btDmForm {padding:7px 9px max(9px,env(safe-area-inset-bottom))!important}
+      #btDmWindow.bt-dm-maximized {height:100dvh!important;padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important}
+    }
+  `;
+  document.head.appendChild(dmFinalLayoutStyle);
+
+
+  // ROOM MESSAGE BUBBLES — mirror the Private DM conversation treatment.
+  // Keep room sender identity visible, but use the same bubble width, alignment,
+  // padding, colors, corner shape, typography and message spacing as DM.
+  const roomMessagesMatchDmStyle = document.createElement("style");
+  roomMessagesMatchDmStyle.textContent = `
+    #onlineRoom #onlineMessages {
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      gap:8px !important;
+      padding:12px !important;
+      box-sizing:border-box !important;
+    }
+    #onlineRoom #onlineMessages > .online-message {
+      display:flex !important;
+      flex:0 0 auto !important;
+      flex-direction:column !important;
+      align-self:flex-start !important;
+      width:fit-content !important;
+      max-width:85% !important;
+      min-width:0 !important;
+      margin:0 !important;
+      padding:9px 11px !important;
+      box-sizing:border-box !important;
+      border:0 !important;
+      border-radius:13px 13px 13px 4px !important;
+      background:#40334f !important;
+      color:#f7efff !important;
+      overflow-wrap:anywhere !important;
+      white-space:pre-wrap !important;
+      font-size:14px !important;
+      line-height:1.45 !important;
+      box-shadow:none !important;
+    }
+    #onlineRoom #onlineMessages > .online-message.is-mine {
+      align-self:flex-end !important;
+      background:#9c79c9 !important;
+      color:#1d1428 !important;
+      border-radius:13px 13px 4px 13px !important;
+    }
+    #onlineRoom #onlineMessages > .online-message > small:first-child {
+      display:block !important;
+      margin:0 0 4px !important;
+      padding:0 !important;
+      color:inherit !important;
+      font-size:10px !important;
+      line-height:1.3 !important;
+      opacity:.72 !important;
+      overflow-wrap:anywhere !important;
+    }
+    #onlineRoom #onlineMessages > .online-message > small:first-child strong {
+      color:inherit !important;
+      font-weight:800 !important;
+    }
+    #onlineRoom #onlineMessages > .online-message .online-message-content {
+      display:block !important;
+      min-width:0 !important;
+      color:inherit !important;
+      font-size:14px !important;
+      line-height:1.45 !important;
+      white-space:pre-wrap !important;
+      overflow-wrap:anywhere !important;
+    }
+    #onlineRoom #onlineMessages > .online-message .online-message-actions {
+      display:flex !important;
+      flex-wrap:wrap !important;
+      gap:5px !important;
+      margin-top:5px !important;
+    }
+    #onlineRoom #onlineMessages > .online-message .online-message-actions button {
+      min-height:24px !important;
+      margin:0 !important;
+      padding:3px 7px !important;
+      border:0 !important;
+      border-radius:7px !important;
+      background:rgba(255,255,255,.13) !important;
+      color:inherit !important;
+      box-shadow:none !important;
+      font-size:11px !important;
+      line-height:1.2 !important;
+    }
+    #onlineRoom #onlineMessages > .online-message .online-message-receipt {
+      display:block !important;
+      margin-top:4px !important;
+      color:inherit !important;
+      font-size:10px !important;
+      line-height:1.2 !important;
+      text-align:right !important;
+      opacity:.7 !important;
+    }
+    #onlineRoom #onlineMessages > .online-message.is-mine .online-message-receipt {
+      color:#1d1428 !important;
+    }
+    #onlineRoom #onlineMessages > .online-message .online-reply-preview {
+      max-width:100% !important;
+      box-sizing:border-box !important;
+      color:inherit !important;
+    }
+    #onlineRoom #onlineMessages > .online-message .bt-dm-photo,
+    #onlineRoom #onlineMessages > .online-message .bt-dm-voice-card,
+    #onlineRoom #onlineMessages > .online-message video {
+      max-width:100% !important;
+    }
+    @media(max-width:600px) {
+      #onlineRoom #onlineMessages {gap:8px !important;padding:11px 9px !important}
+      #onlineRoom #onlineMessages > .online-message {max-width:88% !important}
+    }
+  `;
+  document.head.appendChild(roomMessagesMatchDmStyle);
+
+
+  // ROOM CONVERSATION FINAL OVERRIDES.
+  // The Inbox moves #onlineRoom out of #onlineTambayan, so these rules must
+  // target the mounted conversation itself. The hidden attribute must win over
+  // the menu's grid display rule or the dropdown leaks all controls onto screen.
+  const roomConversationControlsFinalStyle = document.createElement("style");
+  roomConversationControlsFinalStyle.textContent = `
+    #onlineRoom.bt-room-maximized #onlineMessages,
+    #onlineRoom.bt-room-maximized .online-messages {
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      gap:8px !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm > .online-compose-actions {
+      position:relative !important;
+      display:flex !important;
+      flex:0 0 auto !important;
+      flex-direction:row !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      gap:8px !important;
+      width:100% !important;
+      min-width:0 !important;
+      overflow:visible !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu {
+      position:absolute !important;
+      display:grid !important;
+      grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+      gap:8px !important;
+      left:0 !important;
+      right:auto !important;
+      bottom:calc(100% + 8px) !important;
+      width:min(280px,calc(100vw - 36px)) !important;
+      padding:10px !important;
+      border:1px solid rgba(213,185,255,.32) !important;
+      border-radius:14px !important;
+      background:#21182f !important;
+      color:#fff !important;
+      box-shadow:0 12px 34px rgba(0,0,0,.4) !important;
+      z-index:10050 !important;
+      box-sizing:border-box !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu[hidden] {
+      display:none !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu > label,
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu > button {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      gap:8px !important;
+      width:100% !important;
+      min-width:0 !important;
+      min-height:42px !important;
+      margin:0 !important;
+      padding:8px 10px !important;
+      border:1px solid rgba(255,255,255,.14) !important;
+      border-radius:10px !important;
+      background:rgba(255,255,255,.1) !important;
+      color:#fff !important;
+      font-size:13px !important;
+      line-height:1.25 !important;
+      white-space:normal !important;
+      box-sizing:border-box !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu > input[type=file] {
+      display:none !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineToolsToggle {
+      display:inline-flex !important;
+      flex:0 0 auto !important;
+      align-items:center !important;
+      justify-content:center !important;
+      min-width:76px !important;
+      width:auto !important;
+      height:42px !important;
+      min-height:42px !important;
+      margin:0 !important;
+      padding:0 12px !important;
+      border:1px solid rgba(213,185,255,.22) !important;
+      border-radius:12px !important;
+      background:rgba(169,139,255,.2) !important;
+      color:#fff !important;
+      font-size:12px !important;
+      font-weight:800 !important;
+      white-space:nowrap !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+      display:none !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu #onlineEmojiToggle,
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu #onlineVoiceRecordButton {
+      display:inline-flex !important;
+      width:100% !important;
+      min-width:0 !important;
+      max-width:none !important;
+      height:auto !important;
+      min-height:42px !important;
+      flex:0 0 auto !important;
+      padding:8px 10px !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > button[type="submit"] {
+      margin-left:auto !important;
+    }
+    @media(max-width:760px) {
+      #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu {
+        width:min(276px,calc(100vw - 28px)) !important;
+      }
+    }
+  `;
+  document.head.appendChild(roomConversationControlsFinalStyle);
+
+  // The preferred Room Inbox layout intentionally does not use
+  // .bt-room-maximized. Apply the same single-Tools-button behavior directly
+  // to its dedicated conversation layer so legacy styles cannot expose every
+  // composer control beside the input.
+  const roomInboxComposerStyle = document.createElement("style");
+  roomInboxComposerStyle.textContent = `
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm > .online-compose-actions {
+      display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;
+      min-width:0!important;position:relative!important;overflow:visible!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu {
+      position:absolute!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      gap:8px!important;left:0!important;right:auto!important;bottom:calc(100% + 8px)!important;
+      width:min(280px,calc(100vw - 36px))!important;padding:10px!important;
+      border:1px solid rgba(213,185,255,.32)!important;border-radius:14px!important;
+      background:#21182f!important;color:#fff!important;box-shadow:0 12px 34px rgba(0,0,0,.4)!important;
+      z-index:10050!important;box-sizing:border-box!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu[hidden] {
+      display:none!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu > label,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu > button {
+      display:flex!important;align-items:center!important;justify-content:flex-start!important;
+      gap:8px!important;width:100%!important;min-width:0!important;min-height:42px!important;
+      margin:0!important;padding:8px 10px!important;border:1px solid rgba(255,255,255,.14)!important;
+      border-radius:10px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;
+      font-size:13px!important;line-height:1.25!important;white-space:normal!important;box-sizing:border-box!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu > input[type=file] {display:none!important}
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .online-photo-button,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .bt-meme-open,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .bt-sticker-open {display:none!important}
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineToolsToggle {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 auto!important;min-width:76px!important;width:auto!important;height:42px!important;min-height:42px!important;
+      margin:0!important;padding:0 12px!important;border:1px solid rgba(213,185,255,.22)!important;
+      border-radius:12px!important;background:rgba(169,139,255,.16)!important;color:#fff!important;
+      font-size:12px!important;font-weight:800!important;white-space:nowrap!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu #onlineEmojiToggle,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu #onlineVoiceRecordButton {
+      display:inline-flex!important;width:100%!important;min-width:0!important;max-width:none!important;
+      height:auto!important;min-height:42px!important;flex:0 0 auto!important;padding:8px 10px!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > button[type="submit"] {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 66px!important;width:66px!important;min-width:66px!important;margin-left:auto!important;
+    }
+  `;
+  document.head.appendChild(roomInboxComposerStyle);
+
+  // One authoritative style layer for the DM toolbar and compact room bubbles.
+  // It is appended after legacy styles so older rules cannot enlarge controls.
+  const dmToolbarFinalStyle = document.createElement("style");
+  dmToolbarFinalStyle.id = "bt-dm-room-visual-final";
+  dmToolbarFinalStyle.textContent = `
+    #btDmWindow .bt-dm-tools {
+      position:relative!important;display:flex!important;flex-wrap:nowrap!important;
+      align-items:center!important;gap:8px!important;width:100%!important;
+      min-height:52px!important;box-sizing:border-box!important;
+    }
+    #btDmWindow .bt-dm-tools > #btDmToolsToggle {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 auto!important;width:auto!important;min-width:82px!important;height:42px!important;
+      min-height:42px!important;max-height:42px!important;margin:0!important;padding:0 12px!important;
+      box-sizing:border-box!important;border:1px solid #9477b1!important;border-radius:11px!important;
+      background:#5a4275!important;color:#fff!important;font-size:12px!important;font-weight:800!important;
+      line-height:1!important;box-shadow:none!important;
+    }
+    #btDmWindow .bt-dm-tools-menu {
+      position:absolute!important;left:0!important;right:auto!important;bottom:calc(100% + 8px)!important;
+      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      align-items:stretch!important;gap:8px!important;width:min(300px,calc(100vw - 32px))!important;
+      max-width:calc(100vw - 32px)!important;max-height:min(55dvh,420px)!important;
+      overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
+      padding:10px!important;border:1px solid #b99ae2!important;border-radius:14px!important;
+      background:#21182f!important;color:#fff!important;box-shadow:0 12px 34px #08040dcc!important;
+      z-index:10070!important;
+    }
+    #btDmWindow .bt-dm-tools-menu[hidden] {display:none!important}
+    #btDmWindow .bt-dm-tools-menu > label[for="btDmPhoto"],
+    #btDmWindow .bt-dm-tools-menu > #btDmVoice,
+    #btDmWindow .bt-dm-tools-menu > .bt-meme-open,
+    #btDmWindow .bt-dm-tools-menu > .bt-sticker-open,
+    #btDmWindow .bt-dm-tools-menu > .bt-dm-tool-button {
+      appearance:none!important;-webkit-appearance:none!important;
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:none!important;
+      height:44px!important;min-height:44px!important;max-height:44px!important;
+      margin:0!important;padding:0 8px!important;box-sizing:border-box!important;
+      border:1px solid #ffffff2b!important;border-radius:10px!important;
+      background:#40334f!important;color:#fff!important;box-shadow:none!important;
+      font-family:inherit!important;font-size:12px!important;font-weight:750!important;
+      line-height:1.1!important;text-align:center!important;text-decoration:none!important;
+      white-space:nowrap!important;overflow:hidden!important;cursor:pointer!important;
+    }
+    #btDmWindow .bt-dm-tools-menu > input[type="file"] {display:none!important}
+    #btDmWindow .bt-dm-tools-menu #btDmVoiceStatus {
+      grid-column:1 / -1!important;display:block!important;min-height:0!important;height:auto!important;
+      padding:4px 6px!important;color:#e5d5fa!important;font-size:11px!important;
+    }
+    #btDmWindow .bt-dm-tools > .bt-dm-camera-shortcut,
+    #btDmWindow .bt-dm-tools > #btDmEmojiToggle {
+      appearance:none!important;-webkit-appearance:none!important;
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;
+      height:42px!important;min-height:42px!important;max-height:42px!important;
+      margin:0!important;padding:0!important;box-sizing:border-box!important;
+      border:1px solid #9477b1!important;border-radius:11px!important;
+      background:#49365f!important;color:#fff!important;box-shadow:none!important;
+      font-family:inherit!important;font-size:18px!important;font-weight:700!important;
+      line-height:1!important;text-align:center!important;text-decoration:none!important;cursor:pointer!important;
+    }
+    #btDmWindow .bt-dm-tools > input[type="file"] {display:none!important}
+
+    /* Match the DM conversation's compact message rhythm in every room view. */
+    #onlineTambayan .online-messages,
+    #onlineRoom .online-messages,
+    #btRoomConversationLayer .online-messages,
+    #onlineMessages {
+      gap:7px!important;padding:8px 10px!important;
+    }
+    body #onlineTambayan .online-message,
+    body #onlineRoom .online-message,
+    body #btRoomConversationLayer .online-message,
+    body #onlineMessages .online-message {
+      display:block!important;box-sizing:border-box!important;
+      width:fit-content!important;max-width:88%!important;min-width:0!important;
+      margin:0!important;padding:10px 11px 8px!important;
+      border-radius:13px 13px 13px 4px!important;
+      font-size:13px!important;line-height:1.4!important;
+      overflow-wrap:anywhere!important;
+    }
+    body #onlineTambayan .online-message > small,
+    body #onlineRoom .online-message > small,
+    body #btRoomConversationLayer .online-message > small,
+    body #onlineMessages .online-message > small {
+      display:block!important;margin:0 0 4px!important;padding:0!important;
+      font-size:10px!important;line-height:1.25!important;
+    }
+    body #onlineTambayan .online-message .online-message-content,
+    body #onlineRoom .online-message .online-message-content,
+    body #btRoomConversationLayer .online-message .online-message-content,
+    body #onlineMessages .online-message .online-message-content {
+      margin:0!important;padding:0!important;font-size:13px!important;line-height:1.4!important;
+      overflow-wrap:anywhere!important;
+    }
+    body #onlineTambayan .online-message-actions,
+    body #onlineRoom .online-message-actions,
+    body #btRoomConversationLayer .online-message-actions,
+    body #onlineMessages .online-message-actions {
+      display:flex!important;flex-wrap:wrap!important;gap:4px!important;margin-top:5px!important;
+    }
+    body #onlineTambayan .online-message-actions button,
+    body #onlineRoom .online-message-actions button,
+    body #btRoomConversationLayer .online-message-actions button,
+    body #onlineMessages .online-message-actions button {
+      min-height:26px!important;height:26px!important;margin:0!important;padding:3px 7px!important;
+      border-radius:8px!important;font-size:10px!important;line-height:1!important;
+    }
+    body #onlineTambayan .online-message .online-message-receipt,
+    body #onlineRoom .online-message .online-message-receipt,
+    body #btRoomConversationLayer .online-message .online-message-receipt,
+    body #onlineMessages .online-message .online-message-receipt {
+      margin-top:4px!important;font-size:9px!important;line-height:1.2!important;
+    }
+    @media(max-width:620px) {
+      #btDmWindow .bt-dm-tools {gap:7px!important}
+      #btDmWindow .bt-dm-tools-menu {left:0!important;width:min(280px,calc(100vw - 28px))!important}
+      body #onlineTambayan .online-message,
+      body #onlineRoom .online-message,
+      body #btRoomConversationLayer .online-message,
+      body #onlineMessages .online-message {max-width:90%!important}
+    }
+  `;
+  document.head.appendChild(dmToolbarFinalStyle);
+
+  // Re-apply the compact sizing to older messages and to messages inserted by
+  // realtime updates, history pagination, or another room render path.
+  const compactRoomMessageRoot = document.getElementById("onlineMessages");
+  if (compactRoomMessageRoot) {
+    compactRoomMessageRoot.querySelectorAll(".online-message").forEach(bubble => {
+      bubble.style.setProperty("max-width","78%","important");
+      bubble.style.setProperty("padding","8px 10px","important");
+      bubble.style.setProperty("font-size","12px","important");
+      bubble.style.setProperty("line-height","1.35","important");
+      bubble.style.setProperty("margin","0","important");
+      const content = bubble.querySelector(".online-message-content");
+      if (content) {
+        content.style.setProperty("font-size","12px","important");
+        content.style.setProperty("line-height","1.35","important");
+        content.style.setProperty("padding","0","important");
+        content.style.setProperty("margin","0","important");
+      }
+    });
+    const roomMessageObserver = new MutationObserver(records => {
+      for (const record of records) {
+        record.addedNodes.forEach(node => {
+          if (node.nodeType !== 1) return;
+          if (node.matches?.(".online-message")) {
+            node.style.setProperty("max-width","78%","important");
+            node.style.setProperty("padding","8px 10px","important");
+            node.style.setProperty("font-size","12px","important");
+            node.style.setProperty("line-height","1.35","important");
+            node.style.setProperty("margin","0","important");
+            const content = node.querySelector(".online-message-content");
+            if (content) {
+              content.style.setProperty("font-size","12px","important");
+              content.style.setProperty("line-height","1.35","important");
+              content.style.setProperty("padding","0","important");
+              content.style.setProperty("margin","0","important");
+            }
+          }
+          node.querySelectorAll?.(".online-message").forEach(bubble => {
+            bubble.style.setProperty("max-width","78%","important");
+            bubble.style.setProperty("padding","8px 10px","important");
+            bubble.style.setProperty("font-size","12px","important");
+            bubble.style.setProperty("line-height","1.35","important");
+            bubble.style.setProperty("margin","0","important");
+            const content = bubble.querySelector(".online-message-content");
+            if (content) {
+              content.style.setProperty("font-size","12px","important");
+              content.style.setProperty("line-height","1.35","important");
+              content.style.setProperty("padding","0","important");
+              content.style.setProperty("margin","0","important");
+            }
+          });
+        });
+      }
+    });
+    roomMessageObserver.observe(compactRoomMessageRoot,{childList:true,subtree:true});
+  }
+
+
+  // FINAL CHAT THEME FIX — the theme panel is hosted inside the room's
+  // three-dot menu in maximized mode. Earlier menu rules overrode [hidden],
+  // and the previous palette rules only covered mobile layouts.
+  const roomThemeFinalStyle = document.createElement("style");
+  roomThemeFinalStyle.textContent = `
+    /* Keep the theme panel collapsed until its own toggle is tapped. */
+    #onlineRoom.bt-room-maximized .bt-room-more-menu > .online-chat-theme-panel[hidden],
+    #btRoomConversationLayer #onlineRoom .bt-room-more-menu > .online-chat-theme-panel[hidden] {
+      display:none!important;
+    }
+    #onlineRoom.bt-room-maximized .bt-room-more-menu > .online-chat-theme-panel:not([hidden]),
+    #btRoomConversationLayer #onlineRoom .bt-room-more-menu > .online-chat-theme-panel:not([hidden]) {
+      display:block!important;
+      width:100%!important;min-width:0!important;max-width:100%!important;
+      min-height:0!important;height:auto!important;max-height:min(52dvh,390px)!important;
+      overflow:auto!important;box-sizing:border-box!important;
+      margin:2px 0 0!important;padding:12px!important;
+      border:1px solid rgba(211,188,246,.25)!important;border-radius:14px!important;
+      background:var(--chat-personal-bg,#f2eafa)!important;
+      color:var(--chat-personal-fg,#493657)!important;
+      align-items:initial!important;justify-content:initial!important;
+      text-align:left!important;
+    }
+
+    /* Apply every selected palette on mobile AND desktop, including when the
+       live panel has been moved into #btRoomConversationLayer. */
+    #onlineTambayan[data-chat-theme] #onlineMessages,
+    #onlineTambayan[data-chat-theme] .online-messages {
+      background:var(--chat-personal-bg)!important;
+      color:var(--chat-personal-fg)!important;
+      border-color:color-mix(in srgb,var(--chat-personal-fg) 24%,transparent)!important;
+    }
+    #onlineTambayan[data-chat-theme] #onlineMessages .online-message,
+    #onlineTambayan[data-chat-theme] .online-messages .online-message {
+      color:var(--chat-personal-fg)!important;
+      -webkit-text-fill-color:var(--chat-personal-fg)!important;
+    }
+    #onlineTambayan[data-chat-theme] #onlineMessages .online-message:not(.is-mine),
+    #onlineTambayan[data-chat-theme] .online-messages .online-message:not(.is-mine) {
+      background:var(--chat-personal-bubble)!important;
+      border:1px solid color-mix(in srgb,var(--chat-personal-fg) 20%,transparent)!important;
+    }
+    #onlineTambayan[data-chat-theme] #onlineMessages .online-message.is-mine,
+    #onlineTambayan[data-chat-theme] .online-messages .online-message.is-mine {
+      background:color-mix(in srgb,var(--chat-personal-fg) 16%,var(--chat-personal-bg))!important;
+      border:1px solid color-mix(in srgb,var(--chat-personal-fg) 24%,transparent)!important;
+    }
+    #onlineTambayan[data-chat-theme] #onlineMessages .online-message :is(.online-message-content,small,strong,p,.online-reply-preview),
+    #onlineTambayan[data-chat-theme] .online-messages .online-message :is(.online-message-content,small,strong,p,.online-reply-preview) {
+      color:var(--chat-personal-fg)!important;
+      -webkit-text-fill-color:var(--chat-personal-fg)!important;
+    }
+    #onlineTambayan[data-chat-theme] #onlineMessages .online-message-actions button,
+    #onlineTambayan[data-chat-theme] .online-messages .online-message-actions button {
+      color:var(--chat-personal-fg)!important;
+      -webkit-text-fill-color:var(--chat-personal-fg)!important;
+      border-color:color-mix(in srgb,var(--chat-personal-fg) 32%,transparent)!important;
+    }
+    #onlineTambayan[data-chat-theme] #onlineMessageForm,
+    #onlineTambayan[data-chat-theme] .online-compose {
+      background:var(--chat-personal-bg)!important;
+      border-color:color-mix(in srgb,var(--chat-personal-fg) 22%,transparent)!important;
+    }
+    #onlineTambayan[data-chat-theme] #onlineMessageInput {
+      background:rgba(255,255,255,.82)!important;
+      color:#30263a!important;-webkit-text-fill-color:#30263a!important;
+    }
+    #onlineTambayan[data-chat-theme] #onlineMessageInput::placeholder {
+      color:#62566d!important;-webkit-text-fill-color:#62566d!important;
+    }
+    @media(max-width:480px) {
+      #onlineTambayan .online-chat-theme-panel .online-chat-theme-options {
+        grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
+      }
+      #onlineTambayan .online-chat-theme-panel .online-chat-theme-choice {
+        min-height:40px!important;padding:6px 7px!important;font-size:10px!important;
+      }
+    }
+  `;
+  document.head.appendChild(roomThemeFinalStyle);
+
+  // Room conversation palette parity with the working private-DM theme picker.
+  // These selectors are rooted at #onlineRoom so they still apply when the
+  // room conversation is moved into the full-screen conversation layer.
+  const roomThemeParityStyle = document.createElement("style");
+  roomThemeParityStyle.id = "bt-room-theme-parity-style";
+  roomThemeParityStyle.textContent = `
+    #onlineRoom[data-room-theme] {
+      background:var(--bt-room-bg)!important;
+      color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+      transition:background-color .2s ease,color .2s ease,border-color .2s ease;
+    }
+    #onlineRoom[data-room-theme] .online-room-top,
+    #onlineRoom[data-room-theme] .bt-room-chat-header {
+      background:var(--bt-room-header)!important;
+      color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] .online-room-top :is(h1,h2,h3,strong,p,small),
+    #onlineRoom[data-room-theme] .bt-room-chat-header :is(h1,h2,h3,strong,p,small) {
+      color:var(--bt-room-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-fg)!important;
+    }
+    #onlineRoom[data-room-theme] .online-columns > .online-box:first-child,
+    #onlineRoom[data-room-theme] .online-messages,
+    #onlineRoom[data-room-theme] #onlineMessages {
+      background:var(--bt-room-panel)!important;
+      color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] .online-message {
+      background:var(--bt-room-bubble)!important;
+      color:var(--bt-room-fg)!important;
+      border:1px solid color-mix(in srgb,var(--bt-room-fg) 22%,transparent)!important;
+      box-shadow:0 3px 10px #0002;
+    }
+    #onlineRoom[data-room-theme] .online-message :is(.online-message-content,small,strong,p,.online-reply-preview,.online-message-receipt) {
+      color:var(--bt-room-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-fg)!important;
+    }
+    #onlineRoom[data-room-theme] .online-message.is-mine {
+      background:var(--bt-room-mine)!important;
+      color:var(--bt-room-mine-fg)!important;
+      border-color:color-mix(in srgb,var(--bt-room-fg) 30%,transparent)!important;
+    }
+    #onlineRoom[data-room-theme] .online-message.is-mine :is(.online-message-content,small,strong,p,.online-reply-preview,.online-message-receipt) {
+      color:var(--bt-room-mine-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-mine-fg)!important;
+    }
+    #onlineRoom[data-room-theme] .online-message-actions button,
+    #onlineRoom[data-room-theme] .online-reply-composer,
+    #onlineRoom[data-room-theme] .online-reactions {
+      background:var(--bt-room-panel)!important;
+      color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] #onlineMessageForm,
+    #onlineRoom[data-room-theme] .online-compose {
+      background:var(--bt-room-panel)!important;
+      color:var(--bt-room-fg)!important;
+      border:1px solid var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] #onlineMessageInput,
+    #onlineRoom[data-room-theme] .online-compose input:not([type=file]) {
+      background:var(--bt-room-input)!important;
+      color:var(--bt-room-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-fg)!important;
+      border:1px solid var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] #onlineMessageInput::placeholder {
+      color:var(--bt-room-muted)!important;
+      -webkit-text-fill-color:var(--bt-room-muted)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-panel {
+      background:var(--bt-room-panel)!important;
+      color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-panel :is(strong,p) {
+      color:var(--bt-room-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-fg)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-choice {
+      background:var(--bt-room-panel)!important;
+      color:var(--bt-room-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-choice.active,
+    #onlineRoom[data-room-theme] .online-chat-theme-choice[aria-pressed="true"] {
+      outline:2px solid var(--bt-room-mine)!important;
+      background:color-mix(in srgb,var(--bt-room-mine) 18%,var(--bt-room-panel))!important;
+    }
+    #onlineRoom[data-room-theme="neon"] { box-shadow:0 0 0 1px #00f5d455,0 0 24px #00f5d433,0 16px 55px #08040d88; }
+    #onlineRoom[data-room-theme="neon"] .online-message { border-color:#00f5d455!important;box-shadow:0 0 12px #00f5d422; }
+    #onlineRoom[data-room-theme="neon-pink"] { box-shadow:0 0 0 1px #ff4fd855,0 0 24px #ff4fd833,0 16px 55px #08040d88; }
+    #onlineRoom[data-room-theme="neon-pink"] .online-message { border-color:#ff4fd855!important;box-shadow:0 0 12px #ff4fd822; }
+  `;
+  document.head.appendChild(roomThemeParityStyle);
 
 })();

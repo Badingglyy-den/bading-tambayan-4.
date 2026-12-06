@@ -624,7 +624,10 @@
       roomConversationLayer.id = "btRoomConversationLayer";
       roomConversationLayer.hidden = true;
       roomConversationLayer.setAttribute("aria-label", "Chatroom conversation");
-      document.body.appendChild(roomConversationLayer);
+      // Keep the full-screen layer outside body/app wrappers that may use
+      // transforms or containment. This makes fixed positioning viewport-wide
+      // on Android Chrome and installed PWA windows.
+      document.documentElement.appendChild(roomConversationLayer);
 
       chatroomPage.querySelector(".bt-chatroom-back").addEventListener("click", () => {
         history.pushState({ view: "community" }, "", "#community");
@@ -659,6 +662,20 @@
 
     window.__btOpenRoomConversationLayer = openRoomConversationLayer;
     window.__btCloseRoomConversationLayer = closeRoomConversationLayer;
+
+    // One authoritative exit path for conversations opened from Room Inbox.
+    // Re-home the live room panel, hide both chatroom layers, then reveal Inbox.
+    function returnToRoomInbox() {
+      closeRoomConversationLayer();
+      if (chatroomPage) chatroomPage.hidden = true;
+      document.body.classList.remove("bt-chatroom-page-open", "bt-room-conversation-open");
+      if (welcome) welcome.hidden = true;
+      if (typeof window.__btShowRoomInboxScreen === "function") {
+        window.__btShowRoomInboxScreen();
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    window.__btReturnToRoomInbox = returnToRoomInbox;
 
     function openChatroomPage(roomId = "", updateUrl = false) {
       if (!chatroomPage) return;

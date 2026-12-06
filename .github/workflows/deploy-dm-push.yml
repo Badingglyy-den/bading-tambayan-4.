@@ -3,6 +3,8 @@ name: Deploy private-message push function
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - "supabase/functions/send-dm-push/**"
       - "supabase/functions/_shared/**"
@@ -10,6 +12,7 @@ on:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository

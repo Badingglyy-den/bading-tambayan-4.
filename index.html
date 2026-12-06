@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="auth-checking">
 <head>
   
   <meta charset="UTF-8">
@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Tambayan Universe">
   <title>Tambayan Universe</title>
-  <link rel="stylesheet" href="style.css?v=20261205-chaos-hardmode2">
+  <link rel="stylesheet" href="style.css?v=20261206-auth-flash-guard4">
   <link rel="stylesheet" href="sticker-system.css?v=8">
   <link rel="stylesheet" href="meme-system.css?v=3">
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
@@ -36,6 +36,365 @@
   <link rel="stylesheet" href="community-garden.css?v=1">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
+
+  <style id="bt-dm-static-layout">
+    /* DM layout is kept in the document stylesheet so it applies even if a
+       later multiplayer initialization task exits early. */
+    #btDmLauncher {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      gap:8px!important;min-width:88px!important;min-height:42px!important;padding:0 13px!important;
+      border:1px solid rgba(226,204,255,.72)!important;border-radius:14px!important;
+      background:linear-gradient(135deg,#e0c6ff,#b184e8 55%,#8059c0)!important;
+      color:#251633!important;font:900 13px/1 inherit!important;
+      box-shadow:0 5px 18px rgba(71,39,104,.3),inset 0 1px 0 #ffffff80!important;
+      position:relative!important;white-space:nowrap!important;cursor:pointer!important;
+    }
+    #btDmLauncher>span:first-child {
+      display:grid!important;place-items:center!important;width:25px!important;height:25px!important;
+      border-radius:9px!important;background:#ffffff70!important;font-size:16px!important;
+    }
+    #btDmLauncher .bt-dm-top-label {display:inline!important;font-size:12px!important}
+    #btDmLauncher #btDmUnread {
+      position:absolute!important;top:-7px!important;right:-7px!important;z-index:3!important;
+      display:inline-grid!important;place-items:center!important;min-width:19px!important;height:19px!important;
+      padding:0 5px!important;border:2px solid #17112f!important;border-radius:20px!important;
+      background:#ff5b87!important;color:white!important;font:900 10px/1 sans-serif!important;
+    }
+    #btDmLauncher #btDmUnread[hidden] {display:none!important}
+    #btDmPanel {
+      position:fixed!important;z-index:2147483646!important;top:calc(env(safe-area-inset-top) + 72px)!important;
+      right:12px!important;left:auto!important;bottom:auto!important;width:min(420px,calc(100vw - 24px))!important;
+      height:min(620px,calc(100dvh - 92px - env(safe-area-inset-bottom)))!important;
+      max-height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important;min-height:280px!important;
+      display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important;
+      border:1px solid #c8a7ed!important;border-radius:20px!important;
+      background:linear-gradient(155deg,#2b2040,#171122)!important;color:#f8f2ff!important;
+      box-shadow:0 20px 60px #05020dcc!important;
+    }
+    #btDmPanel[hidden] {display:none!important}
+    #btDmPanel .bt-dm-head {
+      display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+      flex:0 0 auto!important;width:100%!important;min-height:62px!important;padding:10px 14px 10px 17px!important;
+      box-sizing:border-box!important;background:linear-gradient(120deg,#493365,#302342)!important;
+      border-bottom:1px solid #ffffff20!important;color:white!important;
+    }
+    #btDmPanel .bt-dm-head>span:last-child {
+      display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;
+      flex:0 0 auto!important;margin:0!important;
+    }
+    #btDmPanel #btDmEnableNotifications,#btDmPanel #btDmClosePanel {
+      display:grid!important;place-items:center!important;flex:0 0 38px!important;
+      width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+      margin:0!important;padding:0!important;border:1px solid #efdeff55!important;border-radius:12px!important;
+      background:#ffffff18!important;color:#fff!important;font-size:19px!important;line-height:1!important;
+    }
+    #btDmPanel #btDmClosePanel {font-size:24px!important;background:#ffffff10!important}
+    #btDmPanel #btDmSearch {
+      flex:0 0 auto!important;width:calc(100% - 24px)!important;margin:11px 12px 7px!important;
+      padding:12px!important;border:1px solid #80679d!important;border-radius:12px!important;
+      background:#171020!important;color:#fff!important;box-sizing:border-box!important;font-size:16px!important;
+    }
+    #btDmPanel #btDmList {
+      display:block!important;flex:1 1 0!important;min-height:0!important;height:auto!important;
+      overflow-y:auto!important;overflow-x:hidden!important;padding:8px 11px 14px!important;
+      overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    }
+    #btDmWindow:not([hidden]) {
+      display:flex!important;flex-direction:column!important;position:fixed!important;z-index:2147483647!important;
+      right:max(14px,env(safe-area-inset-right))!important;bottom:max(14px,env(safe-area-inset-bottom))!important;
+      left:auto!important;top:auto!important;width:min(440px,calc(100vw - 28px))!important;
+      height:min(690px,calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
+      min-width:0!important;min-height:300px!important;max-width:calc(100vw - 28px)!important;
+      max-height:calc(100dvh - 28px)!important;margin:0!important;padding:0!important;box-sizing:border-box!important;
+      overflow:hidden!important;border:1px solid #d3b6f2!important;border-radius:21px!important;
+      background:linear-gradient(180deg,#261b36,#17111f)!important;color:#fbf7ff!important;
+      box-shadow:0 22px 70px #05020dcc!important;
+    }
+    #btDmWindow[hidden] {display:none!important}
+    #btDmWindow .bt-dm-head {
+      display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+      flex:0 0 auto!important;min-height:62px!important;padding:10px 12px!important;box-sizing:border-box!important;
+      background:linear-gradient(115deg,#50366b,#30223f)!important;border-bottom:1px solid #e2c9ff2b!important;
+    }
+    #btDmWindow #btDmTitle {
+      display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
+      white-space:nowrap!important;font-weight:900!important;
+    }
+    #btDmWindow .bt-dm-head-actions {
+      display:flex!important;align-items:center!important;justify-content:flex-end!important;
+      gap:6px!important;flex:0 0 auto!important;margin:0!important;
+    }
+    #btDmWindow .bt-dm-head-actions button {
+      display:grid!important;place-items:center!important;flex:0 0 36px!important;
+      width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+      max-width:36px!important;max-height:36px!important;margin:0!important;padding:0!important;
+      border:1px solid #f5e7ff40!important;border-radius:11px!important;
+      background:#ffffff18!important;color:#fff!important;font-size:17px!important;line-height:1!important;
+    }
+    #btDmWindow .bt-dm-head-actions #btDmClose {
+      background:#ff698b30!important;border-color:#ffa0b766!important;color:#ffeaf0!important;font-size:24px!important;
+    }
+    #btDmWindow #btDmMessages {
+      display:flex!important;flex:1 1 0!important;flex-direction:column!important;gap:11px!important;
+      min-height:0!important;height:auto!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+      box-sizing:border-box!important;margin:10px 10px 0!important;padding:15px 13px!important;
+      border:1px solid #d3b4f52e!important;border-radius:16px!important;
+      background:linear-gradient(180deg,#100b1b66,#100b1b24)!important;
+      overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    }
+    #btDmWindow #btDmTyping {flex:0 0 auto!important}
+    #btDmWindow #btDmReplyComposer {flex:0 0 auto!important;margin:0 10px!important}
+    #btDmWindow .bt-dm-tools {
+      display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important;
+      min-height:52px!important;padding:7px 12px 3px!important;box-sizing:border-box!important;
+    }
+    #btDmWindow #btDmForm {
+      display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important;
+      width:100%!important;min-width:0!important;margin:0!important;padding:8px 12px max(12px,env(safe-area-inset-bottom))!important;
+      box-sizing:border-box!important;background:#21172f!important;border-top:1px solid #d2b5f433!important;
+    }
+    #btDmWindow #btDmInput {flex:1 1 auto!important;width:0!important;min-width:0!important;min-height:42px!important;margin:0!important}
+    #btDmWindow #btDmForm button {flex:0 0 auto!important;min-width:66px!important;min-height:42px!important}
+    #btDmWindow.bt-dm-maximized {
+      position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
+      display:flex!important;flex-direction:column!important;width:100vw!important;height:100dvh!important;
+      min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+      margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+      border:0!important;border-radius:0!important;overflow:hidden!important;transform:none!important;
+    }
+    #btDmWindow.bt-dm-maximized .bt-dm-head {
+      min-height:64px!important;padding:8px 14px!important;
+      padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmMessages {
+      flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+      margin:10px max(10px,env(safe-area-inset-left))!important;padding:16px 14px!important;
+      border:1px solid #d3b4f533!important;border-radius:17px!important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmForm {
+      padding-bottom:max(12px,env(safe-area-inset-bottom))!important;
+      padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important;
+    }
+    @media(max-width:600px) {
+      #btDmLauncher {min-width:42px!important;width:42px!important;height:42px!important;padding:0!important;border-radius:13px!important}
+      #btDmLauncher .bt-dm-top-label {display:none!important}
+      #btDmPanel {top:calc(env(safe-area-inset-top) + 62px)!important;right:10px!important;left:10px!important;width:auto!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) {
+        right:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;
+        width:calc(100vw - 16px)!important;height:min(76dvh,680px)!important;
+        max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;border-radius:19px!important;
+      }
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) .bt-dm-head {min-height:58px!important;padding:8px 10px!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) .bt-dm-head-actions {gap:4px!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) .bt-dm-head-actions button {
+        width:33px!important;height:33px!important;min-width:33px!important;min-height:33px!important;
+        max-width:33px!important;max-height:33px!important;flex-basis:33px!important;
+      }
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) #btDmMessages {margin:0 7px!important;padding:11px 9px!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) #btDmForm {padding:7px 9px max(9px,env(safe-area-inset-bottom))!important}
+      #btDmWindow.bt-dm-maximized {height:100dvh!important;padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important}
+    }
+  
+    /* Conversation header: make the actual contact identity the visual anchor. */
+    #btDmWindow .bt-dm-head {
+      min-height:66px!important;padding:10px 13px!important;gap:12px!important;
+      flex-wrap:nowrap!important;align-items:center!important;
+    }
+    #btDmWindow #btDmTitle {
+      display:flex!important;align-items:center!important;gap:10px!important;
+      flex:1 1 auto!important;min-width:0!important;max-width:calc(100% - 205px)!important;
+      color:#fff!important;font-size:15px!important;font-weight:900!important;
+      line-height:1.2!important;white-space:nowrap!important;
+    }
+    #btDmWindow #btDmTitle .bt-dm-title-avatar {
+      display:grid!important;place-items:center!important;flex:0 0 38px!important;
+      width:38px!important;height:38px!important;overflow:hidden!important;
+      border:1px solid #e9d6ff88!important;border-radius:50%!important;
+      background:#ffffff20!important;font-size:21px!important;
+    }
+    #btDmWindow #btDmTitle .bt-dm-title-avatar img {
+      display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
+      border-radius:50%!important;vertical-align:middle!important;
+    }
+    #btDmWindow .bt-dm-head-actions {gap:5px!important;flex:0 0 auto!important}
+    #btDmWindow .bt-dm-head-actions button {
+      width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+      max-width:34px!important;max-height:34px!important;flex:0 0 34px!important;
+      padding:0!important;border-radius:10px!important;font-size:16px!important;
+    }
+
+    /* A deliberate composer stack: message history, optional panels, tools, then input. */
+    #btDmWindow #btDmMessages {order:1!important;flex:1 1 0!important;min-height:0!important}
+    #btDmWindow #btDmTyping {order:2!important}
+    #btDmWindow #btDmReplyComposer {order:3!important;flex:0 0 auto!important;margin:5px 10px 0!important;border-radius:11px!important}
+    #btDmWindow #btDmEmoji {
+      order:4!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;
+      gap:6px!important;max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;
+      padding:8px 11px!important;background:#21172f!important;border-top:1px solid #d2b5f422!important;
+      scrollbar-width:thin!important;
+    }
+    #btDmWindow #btDmEmoji[hidden] {display:none!important}
+    #btDmWindow #btDmEmoji button {
+      display:grid!important;place-items:center!important;flex:0 0 36px!important;
+      width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+      padding:0!important;border:1px solid #ffffff20!important;border-radius:11px!important;
+      background:#49365f!important;font-size:19px!important;
+    }
+    #btDmWindow #btDmVoicePreview {
+      order:5!important;flex:0 0 auto!important;margin:0!important;padding:10px 12px!important;
+      background:#2a2038!important;border-top:1px solid #d2b5f433!important;
+    }
+    #btDmWindow #btDmVoicePreview[hidden] {display:none!important}
+    #btDmWindow #btDmVoicePreview audio {width:100%!important;height:38px!important}
+    #btDmWindow #btDmVoicePreview>div {display:flex!important;justify-content:flex-end!important;gap:8px!important}
+    #btDmWindow #btDmVoicePreview button {
+      min-height:36px!important;padding:0 13px!important;border:1px solid #ffffff25!important;
+      border-radius:10px!important;font-size:12px!important;font-weight:800!important;
+    }
+    #btDmWindow #btDmVoiceDiscard {background:#51445f!important;color:#fff!important}
+    #btDmWindow #btDmVoiceSend {background:#bd8cff!important;color:#241532!important}
+    #btDmWindow .bt-dm-tools {
+      order:6!important;position:relative!important;display:flex!important;align-items:center!important;
+      gap:8px!important;flex:0 0 auto!important;min-height:52px!important;width:100%!important;
+      padding:8px 12px 5px!important;box-sizing:border-box!important;
+      background:#21172f!important;border-top:1px solid #d2b5f422!important;
+    }
+    #btDmWindow .bt-dm-tools>button {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      gap:6px!important;flex:0 0 auto!important;min-width:42px!important;width:auto!important;
+      min-height:38px!important;height:38px!important;padding:0 12px!important;
+      border:1px solid #9477b1!important;border-radius:12px!important;
+      background:#49365f!important;color:#fff!important;font-size:13px!important;font-weight:800!important;
+      line-height:1!important;box-shadow:none!important;
+    }
+    #btDmWindow #btDmToolsToggle {min-width:92px!important;background:#5a4275!important}
+    #btDmWindow #btDmEmojiToggle,#btDmWindow #btDmVoice {width:42px!important;min-width:42px!important;padding:0!important;font-size:18px!important}
+    #btDmWindow #btDmVoiceStatus {
+      flex:1 1 auto!important;min-width:0!important;color:#ffd0dc!important;
+      font-size:12px!important;font-weight:800!important;
+    }
+    #btDmWindow #btDmVoiceStatus[hidden] {display:none!important}
+    #btDmWindow .bt-dm-tools-menu {
+      position:absolute!important;left:12px!important;bottom:calc(100% + 7px)!important;
+      z-index:30!important;width:min(250px,calc(100vw - 48px))!important;
+      padding:10px!important;border:1px solid #b99ae2!important;border-radius:14px!important;
+      background:#21182f!important;box-shadow:0 12px 34px #08040dcc!important;
+    }
+    #btDmWindow .bt-dm-tools-menu[hidden] {display:none!important}
+    #btDmWindow #btDmForm {
+      order:7!important;display:flex!important;align-items:center!important;gap:9px!important;
+      flex:0 0 auto!important;width:100%!important;margin:0!important;padding:8px 12px max(12px,env(safe-area-inset-bottom))!important;
+      background:#21172f!important;border-top:0!important;
+    }
+    #btDmWindow #btDmInput {
+      flex:1 1 auto!important;width:0!important;min-width:0!important;height:44px!important;min-height:44px!important;
+      margin:0!important;padding:0 14px!important;border:1px solid #8a70a5!important;border-radius:14px!important;
+      background:#130e1b!important;color:#fff!important;font-size:15px!important;line-height:1.3!important;
+      box-shadow:inset 0 1px 3px #0005!important;
+    }
+    #btDmWindow #btDmForm button {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 68px!important;width:68px!important;min-width:68px!important;height:44px!important;min-height:44px!important;
+      margin:0!important;padding:0 12px!important;border:1px solid #e1c8ff!important;border-radius:13px!important;
+      background:linear-gradient(135deg,#d7b5ff,#a77be3)!important;color:#241532!important;
+      font-size:13px!important;font-weight:900!important;box-shadow:0 4px 12px #08030f55!important;
+    }
+
+    /* Consistent message bubbles, timestamps and discreet message actions. */
+    #btDmWindow .bt-dm-bubble {
+      position:relative!important;display:flex!important;flex-direction:column!important;
+      align-self:flex-start!important;width:fit-content!important;max-width:min(82%,520px)!important;
+      min-width:0!important;margin:3px 0!important;padding:11px 13px 8px!important;
+      border:1px solid #ffffff16!important;border-radius:16px 16px 16px 5px!important;
+      background:linear-gradient(145deg,#493a5c,#382b49)!important;color:#f8f2ff!important;
+      overflow-wrap:anywhere!important;white-space:pre-wrap!important;line-height:1.48!important;
+      font-size:14px!important;box-shadow:0 3px 11px #07030d33!important;
+    }
+    #btDmWindow .bt-dm-bubble.mine {
+      align-self:flex-end!important;margin-left:auto!important;
+      border-color:#f0dcff66!important;border-radius:16px 16px 5px 16px!important;
+      background:linear-gradient(145deg,#d4b6f7,#b58be6)!important;color:#241532!important;
+    }
+    #btDmWindow .bt-dm-message-content {display:block!important;min-width:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+    #btDmWindow .bt-dm-time {
+      display:block!important;align-self:flex-end!important;margin:5px 1px 0!important;
+      color:inherit!important;opacity:.68!important;font-size:10px!important;line-height:1.2!important;
+      white-space:nowrap!important;
+    }
+    #btDmWindow .bt-dm-message-actions {
+      display:flex!important;align-items:center!important;justify-content:flex-start!important;
+      flex-wrap:wrap!important;gap:6px!important;margin:7px 0 0!important;padding-top:6px!important;
+      border-top:1px solid #ffffff20!important;
+    }
+    #btDmWindow .bt-dm-message-actions button {
+      min-width:0!important;min-height:26px!important;height:26px!important;margin:0!important;padding:0 8px!important;
+      border:1px solid #ffffff2b!important;border-radius:8px!important;background:#ffffff16!important;
+      color:inherit!important;font-size:10px!important;font-weight:750!important;line-height:1!important;
+      box-shadow:none!important;
+    }
+    #btDmWindow .bt-dm-quote {
+      display:flex!important;flex-direction:column!important;gap:3px!important;width:100%!important;
+      min-width:0!important;margin:0 0 7px!important;padding:7px 9px!important;
+      border:0!important;border-left:3px solid #d6b4ff!important;border-radius:7px!important;
+      background:#100b1b35!important;color:inherit!important;text-align:left!important;
+    }
+    #btDmWindow .bt-dm-quote strong {font-size:10px!important;font-weight:900!important}
+    #btDmWindow .bt-dm-quote span {font-size:11px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+    #btDmWindow .bt-dm-photo {display:block!important;max-width:min(100%,280px)!important;max-height:300px!important;object-fit:contain!important;border-radius:12px!important}
+    #btDmWindow .bt-dm-voice-card {display:flex!important;align-items:center!important;gap:9px!important;max-width:100%!important}
+    #btDmWindow .bt-dm-voice-info {min-width:0!important;overflow-wrap:anywhere!important;font-size:12px!important}
+    #btDmWindow .bt-dm-bubble .bt-message-reactions {display:flex!important;flex-wrap:wrap!important;gap:4px!important;margin-top:5px!important}
+
+    /* Chathead wrapper is deliberately invisible; only the circular avatar and
+       its detached dismiss control should be visible and tappable. */
+    #btDmHeads .bt-dm-headitem {
+      position:fixed!important;display:block!important;width:48px!important;height:48px!important;
+      min-width:48px!important;min-height:48px!important;margin:0!important;padding:0!important;
+      border:0!important;border-radius:0!important;background:transparent!important;
+      box-shadow:none!important;outline:0!important;overflow:visible!important;
+      pointer-events:auto!important;isolation:isolate!important;
+    }
+    #btDmHeads .bt-dm-headbubble {
+      position:absolute!important;inset:0 auto auto 0!important;display:grid!important;place-items:center!important;
+      width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+      max-width:48px!important;max-height:48px!important;margin:0!important;padding:0!important;
+      overflow:visible!important;border:2px solid #e5ceff!important;border-radius:50%!important;
+      background:linear-gradient(145deg,#765593,#39264e)!important;
+      box-shadow:0 5px 15px #0007!important;
+    }
+    #btDmHeads .bt-dm-headbubble img {display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+    #btDmHeads .bt-dm-headbubble small {
+      position:absolute!important;right:-5px!important;bottom:-4px!important;display:grid!important;place-items:center!important;
+      min-width:17px!important;height:17px!important;padding:0 4px!important;border:2px solid #21172f!important;
+      border-radius:20px!important;background:#ff5b87!important;color:#fff!important;font:900 9px/1 sans-serif!important;
+    }
+    #btDmHeads .bt-dm-head-close {
+      position:absolute!important;top:-8px!important;right:-8px!important;left:auto!important;bottom:auto!important;
+      z-index:5!important;display:grid!important;place-items:center!important;
+      width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;
+      max-width:21px!important;max-height:21px!important;margin:0!important;padding:0!important;
+      border:2px solid #21172f!important;border-radius:50%!important;
+      background:#d95e83!important;color:#fff!important;font:900 14px/1 sans-serif!important;
+      box-shadow:0 2px 7px #0008!important;transform:none!important;
+    }
+    #btDmHeads .bt-dm-head-close:active {transform:scale(.92)!important}
+    @media(max-width:600px) {
+      #btDmWindow .bt-dm-head {min-height:60px!important;padding:8px 9px!important}
+      #btDmWindow #btDmTitle {font-size:13px!important;gap:7px!important;max-width:calc(100% - 150px)!important}
+      #btDmWindow #btDmTitle .bt-dm-title-avatar {width:34px!important;height:34px!important;flex-basis:34px!important}
+      #btDmWindow .bt-dm-head-actions {gap:3px!important}
+      #btDmWindow .bt-dm-head-actions button {width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;flex-basis:30px!important}
+      #btDmWindow .bt-dm-bubble {max-width:88%!important;padding:10px 11px 8px!important;font-size:13px!important}
+      #btDmWindow .bt-dm-tools {gap:6px!important;padding:7px 9px 4px!important}
+      #btDmWindow .bt-dm-tools>button {min-height:36px!important;height:36px!important}
+      #btDmWindow #btDmToolsToggle {min-width:82px!important;padding:0 9px!important}
+      #btDmWindow #btDmEmojiToggle,#btDmWindow #btDmVoice {width:38px!important;min-width:38px!important}
+      #btDmWindow #btDmForm {gap:7px!important;padding:7px 9px max(9px,env(safe-area-inset-bottom))!important}
+      #btDmWindow #btDmInput {height:42px!important;min-height:42px!important;font-size:16px!important}
+      #btDmWindow #btDmForm button {height:42px!important;min-height:42px!important;flex-basis:62px!important;width:62px!important;min-width:62px!important}
+    }
+</style>
+
   <style id="tambayanverse-map-desktop-fix">
 @media (min-width: 601px) {
 
@@ -551,8 +910,8 @@ body .verse-map-panel .map-location:hover{
   const beginExit = () => {
     window.setTimeout(() => {
       splash.classList.add("is-leaving");
-      window.setTimeout(() => splash.remove(), 700);
-    }, 1650);
+      window.setTimeout(() => splash.remove(), 350);
+    }, 500);
   };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", beginExit, { once: true });
@@ -2330,19 +2689,19 @@ body .verse-map-panel .map-location:hover{
   <!-- Supabase library required by online multiplayer -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Online multiplayer module -->
-  <script src="multiplayer.js?v=20261206-private-chat-fullscreen1"></script>
+  <script src="multiplayer.js?v=20261206-room-theme-original-styles1"></script>
   <script src="sticker-system.js?v=10"></script>
   <script src="meme-system.js?v=3"></script>
-  <script src="owner-members.js?v=20261205-visitor-ip-logs2"></script>
+  <script src="owner-members.js?v=20261206-owner-auth-preview-fix1"></script>
   <script src="rage-room.js?v=2"></script>
   <script src="cosmic-frontier.js?v=20261130-account-save1"></script>
   <!-- Public Community module -->
-  <script src="community.js?v=20261206-room-inbox-repair10"></script>
+  <script src="community.js?v=20261206-room-inbox-sessionfix11"></script>
   <script src="kindness.js?v=2"></script>
   <!-- Separate-screen navigation -->
   <script src="lounge.js?v=20261126-6"></script>
   <script src="community-garden.js?v=1"></script>
-<script src="layout.js?v=20261206-room-maximized-layer1"></script>
+<script src="layout.js?v=20261206-room-inbox-return1"></script>
   <script src="dopamine-district.js?v=20261130-account-save1"></script>
   <script src="game-corner-social.js?v=20261129-gamecontent1"></script>
   <script src="secret-hunt-extras.js?v=20261128-clueladder1"></script>
@@ -2390,4 +2749,59 @@ body .verse-map-panel .map-location:hover{
 
   <script src="world-declutter.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
+  <script>
+  /* BT_STARTUP_FAILSAFE_20261206
+     Independent recovery for failures that happen before multiplayer.js can
+     register its own initialize().catch() handler. */
+  (() => {
+    let activated = false;
+    const activate = (reason) => {
+      if (activated) return;
+      const root = document.documentElement;
+      if (!root.classList.contains("auth-checking")) return;
+      activated = true;
+      console.error("[BT STARTUP FAILSAFE] Releasing the startup screen:", reason || "startup did not complete");
+      root.classList.remove("auth-checking");
+      root.classList.add("auth-locked");
+      root.dataset.btAuthState = "startup-recovery";
+      const gate = document.getElementById("authGate");
+      if (gate) gate.style.display = "none";
+      const welcome = document.getElementById("welcomeUniverse");
+      if (welcome) {
+        welcome.hidden = false;
+        welcome.style.display = "grid";
+        root.classList.add("welcome-open");
+      }
+      const enter = document.getElementById("enterUniverseButton");
+      const dialog = document.getElementById("accountDialog");
+      if (enter && dialog && !enter.dataset.btFallbackBound) {
+        enter.dataset.btFallbackBound = "1";
+        enter.addEventListener("click", () => {
+          welcome.hidden = true;
+          welcome.style.display = "none";
+          root.classList.remove("welcome-open");
+          if (!dialog.open) dialog.showModal();
+          const status = document.getElementById("accountStatus");
+          if (status) status.textContent = "The account service is still reconnecting. If login does not respond, refresh this page and try again.";
+        }, { once: true });
+      }
+      const status = document.getElementById("accountStatus");
+      if (status) status.textContent = "The app could not finish starting. Your saved account data has not been changed. Please refresh to reconnect.";
+    };
+    window.addEventListener("error", (event) => {
+      const target = event.target;
+      if (target && target.tagName === "SCRIPT" && /multiplayer\.js/i.test(target.src || "")) {
+        activate("multiplayer.js failed to load");
+      } else if (event.message && /multiplayer\.js/i.test(String(event.filename || ""))) {
+        activate(event.message);
+      }
+    }, true);
+    window.addEventListener("unhandledrejection", (event) => {
+      if (document.documentElement.classList.contains("auth-checking")) {
+        activate(event.reason?.message || "unhandled startup rejection");
+      }
+    });
+    window.setTimeout(() => activate("startup exceeded 20 seconds"), 20000);
+  })();
+  </script>
 </body>                                                       </html>
