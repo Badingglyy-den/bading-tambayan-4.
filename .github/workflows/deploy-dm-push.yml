@@ -3,6 +3,8 @@ name: Deploy private-message push function
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - "supabase/functions/send-dm-push/**"
       - "supabase/functions/_shared/**"
