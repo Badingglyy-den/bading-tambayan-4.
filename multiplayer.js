@@ -2187,6 +2187,12 @@
   function applyChatTheme(themeId) {
     const choice = chatThemeChoices.find(item => item[0] === themeId) || chatThemeChoices[0];
     activeRoomThemeChoice = choice;
+    // The room section is created dynamically; never let a missing style target
+    // interrupt authentication/startup or prevent the rest of the app from loading.
+    if (!section || !section.style) {
+      console.warn("[BT ROOM THEME] Theme target is not ready; deferring palette application.");
+      return;
+    }
     section.dataset.chatTheme = choice[0];
     section.style.setProperty("--chat-personal-bg", choice[2]);
     section.style.setProperty("--chat-personal-fg", choice[3]);
@@ -8275,6 +8281,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const choice=chatThemeChoices.find(item=>item[0]===themeId) || chatThemeChoices[0];
     const [, , bg, fg, bubble, muted]=choice;
     const win=$("btDmWindow");
+    // The DM window is mounted lazily. A theme preference may be restored
+    // before the window exists, so skip safely and apply again when it opens.
+    if (!win || !win.style) {
+      console.warn("[BT DM THEME] Conversation window is not ready; skipping early theme paint.");
+      return;
+    }
     const dark=["midnight","midnight-blue","amoled","neon","neon-pink"].includes(choice[0]);
     const header=dark ? bubble : bubble;
     const panel=dark ? (choice[0]==="amoled" ? "#0d0f14" : bg) : bg;
