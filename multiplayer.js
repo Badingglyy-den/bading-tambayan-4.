@@ -2328,7 +2328,7 @@ window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
       stack.id = "btChatToastStack";
       stack.setAttribute("aria-live", "polite");
       stack.setAttribute("aria-relevant", "additions");
-      stack.style.cssText = "position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100vw - 28px));pointer-events:none;font:600 13px/1.45 inherit";
+      stack.style.cssText = "position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100vw - 28px));pointer-events:none;font-family:inherit;font-size:13px;font-weight:600;line-height:1.45";
       document.body.appendChild(stack);
     }
     const toast = document.createElement("div");
@@ -4651,9 +4651,12 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     content: `[[PHOTO]]${path}`
   }).select("id,room_id,user_id,content,created_at,reply_to").single();
 
-  if (error) throw error;
+  if (error) {
+    await client.storage.from("chat-photos").remove([path]);
+    throw error;
+  }
   await appendMessage(insertedPhoto, false, false);
-  notifyRoomMembers(currentRoom.id, insertedPhoto.id);
+  notifyRoomMembers(roomId, insertedPhoto.id);
       }
 
 
@@ -7094,7 +7097,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     .bt-dm-headbubble small{position:absolute;right:-4px;top:-4px;background:#ff557d;color:white;border-radius:20px;font:bold 10px/16px sans-serif;min-width:16px;padding:0 3px}
     @media(max-width:600px){
       #btDmDock{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
-      #btDmWindow{right:10px;bottom:calc(78px + env(safe-area-inset-bottom));width:calc(100vw - 20px);height:min(62vh,480px)}
+      #btDmWindow{right:10px;bottom:calc(78px + env(safe-area-inset-bottom));width:calc(100vw - 20px);height:min(74dvh,620px);max-height:calc(100dvh - 100px - env(safe-area-inset-bottom))}
       #btDmPanel{right:10px;top:76px;width:calc(100vw - 20px);max-height:65vh}
       #btDmHeads{max-height:58vh}
     }
@@ -8544,6 +8547,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       });
       if (error) {
         console.warn("Private-message push request failed:", error);
+        showChatToast("Your message was sent, but its push notification could not be delivered.", "error");
         return;
       }
       if (!data?.sent) console.warn("Private-message push had no registered recipient devices.", data);
