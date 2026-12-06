@@ -101,6 +101,25 @@
     }
   };
 
+  const missionState = {makers:false,canvas:false,dome:false};
+  function updateMission(key) {
+    if (key) missionState[key] = true;
+    const count = Object.values(missionState).filter(Boolean).length;
+    const counter = $("commonsMissionCount");
+    const progress = $("commonsMissionProgress");
+    if (counter) counter.innerHTML = "<strong>"+count+" / 3</strong><small>details completed</small>";
+    if (progress) progress.style.width = (count/3*100)+"%";
+    Object.keys(missionState).forEach(name => {
+      const item = document.querySelector('[data-mission-item="'+name+'"]');
+      if (!item) return;
+      item.classList.toggle("is-done",missionState[name]);
+      const status = item.querySelector(".commons-mission-status");
+      const button = item.querySelector("button");
+      if (status) status.textContent = missionState[name] ? "Finished this visit ✓" : "Ready when you are";
+      if (button) button.textContent = missionState[name] ? "Revisit" : "Start";
+    });
+  }
+
   function openRoom(key) {
     const item = destinations[key];
     if (!item) return;
@@ -138,6 +157,14 @@
     ]
   };
   document.addEventListener("click", event => {
+    const mission = event.target.closest("[data-commons-mission]");
+    if (mission) {
+      const target = mission.dataset.commonsMission;
+      openRoom(target);
+      const item = document.querySelector('[data-mission-item="'+target+'"]');
+      const status = item?.querySelector(".commons-mission-status");
+      if (status && !missionState[target]) status.textContent = "In progress · make your choice";
+    }
     const quest = event.target.closest("[data-commons-quest]");
     if (quest) {
       const options = curiosityPrompts[quest.dataset.commonsQuest] || [];
@@ -155,7 +182,8 @@
       const feedback = $("commonsMakerFeedback");
       const preview = $("commonsMakerPreview");
       if (feedback) feedback.textContent = names[maker.dataset.maker] + " selected. This is a visual contribution preview only.";
-      if (preview) preview.innerHTML = "<strong>Welcome Pavilion · Your design choice</strong><p>"+names[maker.dataset.maker]+" has been added to this preview.</p>";
+      if (preview) preview.innerHTML = "<strong>Welcome Pavilion · Your design choice</strong><p>"+names[maker.dataset.maker]+" has been added to this preview. The entrance is taking shape.</p>";
+      updateMission("makers");
     }
     const skill = event.target.closest("[data-skill]");
     if (skill) {
@@ -185,7 +213,7 @@
       }[scene.dataset.scene];
       $("commonsDomeScene").dataset.scene = scene.dataset.scene;
       $("commonsDomeTitle").textContent = details[0];
-      $("commonsDomeCopy").textContent = details[1];
+      $("commonsDomeCopy").textContent = details[1];\n      updateMission("dome");
     }
   });
 
