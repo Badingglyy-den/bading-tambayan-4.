@@ -3,6 +3,29 @@
 <head>
   <script>
   document.documentElement.classList.add("auth-locked", "auth-checking");
+
+  // Startup recovery guard: if the multiplayer bootstrap throws before it can
+  // finish session restoration, never leave the visitor on an endless spinner.
+  (function () {
+    function showStartupRecovery(message) {
+      var root = document.documentElement;
+      if (!root.classList.contains("auth-checking")) return;
+      root.classList.remove("auth-checking");
+      var description = document.querySelector("#authGate .auth-gate-description");
+      if (description) description.textContent = message;
+    }
+
+    window.addEventListener("error", function (event) {
+      var source = String(event.filename || event.target && event.target.src || "");
+      if (source.indexOf("multiplayer.js") !== -1) {
+        showStartupRecovery("The chat startup script could not finish loading. Please tap Log in to reconnect. Your saved progress and messages have not been changed.");
+      }
+    }, true);
+
+    window.setTimeout(function () {
+      showStartupRecovery("Tambayan is taking longer than expected to reconnect. Please tap Log in to try again. Your saved progress and messages have not been changed.");
+    }, 18000);
+  })();
 </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
