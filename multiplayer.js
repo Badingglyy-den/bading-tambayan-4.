@@ -6,6 +6,7 @@
   // These are var declarations intentionally: startup functions are defined and
   // sometimes invoked above the DM UI section, so let/const would create TDZ errors.
   var dmLoadVersion = 0;
+  var dmConversationsLoadPromise = null;
   var dmConversations = new Map();
   var dmChannel = null;
   var dmActiveConversation = null;
@@ -8535,10 +8536,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     return result;
   }
 
-  async function loadDmConversations() {
-    if (!client || !currentUser) return;
+  function loadDmConversations() {
+    if (!client || !currentUser) return Promise.resolve();
+    if (dmConversationsLoadPromise) return dmConversationsLoadPromise;
     loadDmClosedHeads();
-    const loadVersion = ++dmLoadVersion;
+    const pending = (async () => {
     const {data: mine, error} = await withRoomLoadTimeout(client.from("dm_participants")
       .select("conversation_id").eq("user_id", currentUser.id), "Private inbox memberships", 15000);
     if (error) throw error;
@@ -8556,7 +8558,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         if (peerId) next.set(id,{peerId,profile:byId.get(peerId)||{display_name:"Tambay",avatar:"💜"}});
       }
     }
-    if (loadVersion !== dmLoadVersion) return;
     dmConversations = next;
     // Existing conversations stay in the inbox; heads appear only after a chat is selected or a new DM arrives.
     // Prefer server-side read state so unread counts remain consistent across devices.
@@ -8602,10 +8603,15 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     } else {
       dmLatestMessages.clear();
     }
-    if (loadVersion !== dmLoadVersion) return;
     await renderDmDirectory();
     renderDmHeads();
-    window.dispatchEvent(new CustomEvent("bt-dm-unread-change", { detail: { count: [...dmUnreadCounts.values()].reduce((sum, value) => sum + value, 0) } }));
+    window.dispatchEvent(new CustomEvent("bt-dm-unread-change", { detail: { count: [...dmUnreadCounts.values()].reduce((sum, value) => sum + value, 0) } }));    })();
+    dmConversationsLoadPromise = pending;
+    pending.then(
+      () => { if (dmConversationsLoadPromise === pending) dmConversationsLoadPromise = null; },
+      () => { if (dmConversationsLoadPromise === pending) dmConversationsLoadPromise = null; }
+    );
+    return pending;
   }
 
   async function loadDmDirectory(skipRoomRefresh = false) {
