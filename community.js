@@ -976,15 +976,25 @@
       list.innerHTML = '<p class="community-empty" role="status">Loading your chatrooms…</p>';
       Promise.resolve().then(() => renderer(list)).catch(error => {
         console.error("[BT ROOM INBOX] Renderer failed:", error);
-        list.innerHTML = '<div class="community-inbox-error" role="alert"><p>Your chatrooms could not be loaded. Please try again.</p><button type="button" data-room-inbox-screen-retry>↻ Try again</button></div>';
+        const detail = String(error?.message || "Please check your connection and try again.").slice(0, 240);
+        const message = document.createElement("p");
+        message.textContent = "Your chatrooms could not be loaded: " + detail;
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.dataset.roomInboxScreenRetry = "";
+        retry.textContent = "↻ Try again";
+        list.replaceChildren(message, retry);
       });
       return;
     }
-    if (attempt < 5) {
+    // multiplayer.js can finish restoring the shared Supabase session after
+    // community.js has mounted. Wait for the room renderer instead of showing
+    // a premature Retry state after only 1.25 seconds.
+    if (attempt < 60) {
       window.setTimeout(() => renderRoomInboxScreen(attempt + 1), 250);
       return;
     }
-    list.innerHTML = '<div class="community-inbox-error" role="alert"><p>The chatroom service is still connecting. Your rooms have not been changed.</p><button type="button" data-room-inbox-screen-retry>↻ Try again</button></div>';
+    list.innerHTML = '<div class="community-inbox-error" role="alert"><p>The chatroom service did not finish starting. Your rooms and messages have not been changed.</p><button type="button" data-room-inbox-screen-retry>↻ Try again</button></div>';
   }
   function closeRoomInboxScreen(restoreView = true) {
     roomInboxScreen.hidden = true;
