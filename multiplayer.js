@@ -8759,8 +8759,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       return;
     }
     loadDmClosedHeads();
+    loadDmClosedHeads();
     dmClosedHeads.delete(id);
     saveDmClosedHeads();
+    const activeDmWindow = $("btDmWindow");
+    if (activeDmWindow && !activeDmWindow.hidden && dmActiveConversation) minimizeDmWindow();
     // Detect the actual screen, not a body class that another navigation
     // handler may have cleared while the room lookup was awaiting Supabase.
     window.__btRoomOpenedFromInbox = !!(
