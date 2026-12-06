@@ -197,19 +197,20 @@
     const mount = () => {
       const actions = document.querySelector(".topbar .top-actions");
       if (!actions) return false;
+      if (launch.parentElement === actions) return true;
       const inbox = $("btDmLauncher");
       if (inbox && inbox.parentElement === actions) inbox.insertAdjacentElement("afterend", launch);
       else actions.appendChild(launch);
       return true;
     };
-    if (mount()) return;
-    if (!window.__btOwnerHeaderObserver) {
+    mount();
+    // The app rebuilds its top bar during some preview/navigation flows.
+    // Keep the owner launcher attached when that happens instead of disconnecting
+    // the observer after its first successful mount.
+    if (!window.__btOwnerHeaderObserver && window.MutationObserver) {
       window.__btOwnerHeaderObserver = new MutationObserver(() => {
-        const button = $("ownerMembersLaunch");
-        if (button && mount()) {
-          window.__btOwnerHeaderObserver.disconnect();
-          window.__btOwnerHeaderObserver = null;
-        }
+        if (launch.isConnected && launch.parentElement === document.querySelector(".topbar .top-actions")) return;
+        mount();
       });
       window.__btOwnerHeaderObserver.observe(document.body, { childList: true, subtree: true });
     }
@@ -279,22 +280,51 @@
   }
   function closeDirectory() { $("ownerMembersModal")?.classList.remove("open"); }
 
-  let ownerInitStarted = false;
+  let ownerAuthSubscription = null;
+  let ownerAccessCheckInFlight = false;
+  async function refreshOwnerAccess() {
+    const client = window.tambayanSupabaseClient;
+    if (!client?.auth || ownerAccessCheckInFlight) return;
+    ownerAccessCheckInFlight = true;
+    try {
+      const { data, error } = await client.auth.getUser();
+      if (error) throw error;
+      const isOwner = (data.user?.email || "").toLowerCase() === OWNER;
+      if (isOwner) {
+        ensureUI();
+        const launch = $("ownerMembersLaunch");
+        if (launch) {
+          launch.hidden = false;
+          launch.style.display = "inline-flex";
+          mountOwnerLauncher(launch);
+        }
+      } else {
+        const launch = $("ownerMembersLaunch");
+        if (launch) launch.style.display = "none";
+      }
+    } catch (error) {
+      // A transient auth restore/network failure should not permanently disable
+      // owner controls; a later auth event or retry can safely check again.
+      console.warn("[BT OWNER] Owner access check will retry:", error);
+    } finally {
+      ownerAccessCheckInFlight = false;
+    }
+  }
+
   function init() {
     const client = window.tambayanSupabaseClient;
     if (!client?.auth) {
       setTimeout(init, 500);
       return;
     }
-    if (ownerInitStarted) return;
-    ownerInitStarted = true;
-    client.auth.getUser().then(({ data }) => {
-      if ((data.user?.email || "").toLowerCase() === OWNER) {
-        ensureUI();
-        const launch = $("ownerMembersLaunch");
-        if (launch) launch.style.display = "inline-flex";
-      }
-    }).catch(() => { ownerInitStarted = false; });
+    if (!ownerAuthSubscription && typeof client.auth.onAuthStateChange === "function") {
+      const { data } = client.auth.onAuthStateChange(() => {
+        // Defer the network-backed identity check outside the auth callback.
+        setTimeout(refreshOwnerAccess, 0);
+      });
+      ownerAuthSubscription = data?.subscription || true;
+    }
+    refreshOwnerAccess();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(init, 250));
