@@ -2709,8 +2709,15 @@ html.auth-locked #authGate {
   display: none !important;
 }
 
-html.auth-locked #authGate {
+/* While Supabase restores the session, never flash the local default profile. */
+html.auth-checking body > :not(#authGate):not(#welcomeUniverse):not(#bt-maintenance-screen) {
+  display: none !important;
+}
+html.auth-checking #authGate {
   display: grid !important;
+}
+html.auth-checking #welcomeUniverse {
+  display: none !important;
 }
 
 .auth-gate {
