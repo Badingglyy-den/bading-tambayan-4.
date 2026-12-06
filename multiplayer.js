@@ -2471,7 +2471,12 @@ function handleProgressSaved(event) {
       if (!window.supabase?.createClient) await loadSupabase();
       client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       window.tambayanSupabaseClient = client;
-      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      // One shared session read prevents startup modules from racing
+      // multiple GoTrue getSession() calls against the same browser lock.
+      if (!window.tambayanSessionReady) {
+        window.tambayanSessionReady = client.auth.getSession();
+      }
+      const { data: sessionData, error: sessionError } = await window.tambayanSessionReady;
 
 if (sessionError) throw sessionError;
 
