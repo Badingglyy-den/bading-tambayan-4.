@@ -8451,7 +8451,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         "cursor":"pointer"
       };
       forceStyle(dmToolsMenu, {
-        "display":"grid","grid-template-columns":"repeat(2,minmax(0,1fr))",
+        "grid-template-columns":"repeat(2,minmax(0,1fr))",
         "align-items":"stretch","gap":"9px","width":"min(300px,calc(100vw - 32px))",
         "box-sizing":"border-box","padding":"12px","border":"1px solid #b99ae2",
         "border-radius":"15px","background":"#21182f","box-shadow":"0 12px 34px #08040dcc",
