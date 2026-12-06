@@ -4443,8 +4443,10 @@ renderRoomList();
         "padding-top":"5px"
       });
       bubble.querySelectorAll(".online-message-actions button").forEach(button => set(button, {
-        "min-height":"24px","height":"24px","margin":"0","padding":"2px 6px",
-        "font-size":"9px","line-height":"1","border-radius":"7px"
+        "box-sizing":"border-box","min-width":"0","min-height":"26px","height":"26px",
+        "margin":"0","padding":"3px 8px","font-size":"10px","font-weight":"700",
+        "line-height":"1","border-radius":"8px","flex":"0 0 auto",
+        "white-space":"nowrap"
       }));
       set(bubble.querySelector(".online-message-receipt"), {
         "margin-top":"3px","font-size":"8px","line-height":"1.1"
@@ -4467,6 +4469,8 @@ renderRoomList();
       <div class="online-message-actions">${mine && !String(message.content || "").startsWith("[[PHOTO]]") && !String(message.content || "").startsWith("[[VOICE]]") && !String(message.content || "").startsWith("[[STICKER]]") ? `<button type="button" class="online-edit-button">✎ Edit</button>` : ""}<button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
       ${mine ? `<span class="online-message-receipt">${receiptMessageIds.has(id) ? "✓✓ Seen" : "✓ Sent"}</span>` : ""}
     `;
+    // Apply action-button sizing only after Edit / Reply / React exist in the DOM.
+    applyCompactRoomBubble(item);
     if (message.reply_to) {
       const quoted = await client.from("messages").select("id,user_id,content").eq("id", message.reply_to).maybeSingle();
       if (quoted.data) {
@@ -9436,13 +9440,19 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const reply=document.createElement("button"); reply.type="button"; reply.textContent="↩ Reply";
     reply.onclick=()=>setDmReplyTarget(message);
     actions.append(reply); item.appendChild(actions);
-    attachBubbleReactionGesture(item,message,"dm");
     const time=document.createElement("small"); time.className="bt-dm-time";
     time.dataset.createdAt = message.created_at || "";
     time.dataset.mine = mine ? "true" : "false";
     time.dataset.clockLabel = new Date(message.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     time.textContent = time.dataset.clockLabel + (mine && dmPeerLastReadAt && new Date(dmPeerLastReadAt)>=new Date(message.created_at) ? " · Seen" : " · Sent");
-    item.appendChild(time); box.appendChild(item); box.scrollTop=box.scrollHeight;
+    item.appendChild(time); box.appendChild(item);
+    // Enable the same long-press / right-click reaction picker used in chatrooms.
+    // Attach after mounting so the gesture is active on the visible DM bubble.
+    item.dataset.btLongPressReact = "enabled";
+    item.style.setProperty("touch-action","pan-y");
+    item.style.setProperty("-webkit-touch-callout","none");
+    attachBubbleReactionGesture(item,message,"dm");
+    box.scrollTop=box.scrollHeight;
     refreshDmMessageReactions(message.id);
   }
 
