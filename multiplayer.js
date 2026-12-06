@@ -1611,7 +1611,6 @@
   const btFocusedMembersBox = section.querySelector("#onlineMembers")?.closest(".online-box");
   if (btFocusedRoomActions && !btFocusedRoomActions.querySelector(".bt-room-options")) {
     const btFocusedLeave = btFocusedRoomActions.querySelector("#onlineLeaveMembership");
-    const btFocusedBack = btFocusedRoomActions.querySelector("#onlineLeaveRoom");
     const btFocusedMenu = document.createElement("details");
     btFocusedMenu.className = "bt-room-options";
     btFocusedMenu.innerHTML = '<summary aria-label="More room tools" title="More room tools">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">ROOM TOOLS</p></div>';
@@ -1634,15 +1633,6 @@
       btFocusedMenuPanel.appendChild(btFocusedMembersDetails);
     }
     if (btFocusedLeave) btFocusedMenuPanel.appendChild(btFocusedLeave);
-    if (btFocusedBack) {
-      btFocusedBack.textContent = "← Back to Room Inbox";
-      btFocusedBack.setAttribute("aria-label", "Back to Room Inbox");
-      btFocusedBack.title = "Back to Room Inbox";
-      // Keep navigation separate from the conversation header and its room tools.
-      const roomHeader = section.querySelector(".online-room-top");
-      if (roomHeader) roomHeader.parentNode.insertBefore(btFocusedBack, roomHeader);
-      else btFocusedRoomActions.insertBefore(btFocusedBack, btFocusedRoomActions.firstChild);
-    }
     btFocusedRoomActions.appendChild(btFocusedMenu);
   }
 
@@ -1905,13 +1895,23 @@
     if (!roomHeading) {
       roomHeading = document.createElement("div");
       roomHeading.className = "bt-room-conversation-heading";
-      const navRow = document.createElement("div");
-      navRow.className = "bt-room-nav-row";
-      roomHeading.appendChild(navRow);
       roomConversationRoot.insertBefore(roomHeading, roomConversationColumns || roomConversationHeader);
-      navRow.appendChild(roomBackControl);
-      roomHeading.appendChild(roomConversationHeader);
     }
+
+    // One authoritative header placement: Back is row one; the room title
+    // and its right-side Media/menu actions remain together in row two.
+    let navRow = roomHeading.querySelector(".bt-room-nav-row");
+    if (!navRow) {
+      navRow = document.createElement("div");
+      navRow.className = "bt-room-nav-row";
+      roomHeading.prepend(navRow);
+    }
+    if (roomBackControl.parentElement !== navRow) navRow.appendChild(roomBackControl);
+    if (roomConversationHeader.parentElement !== roomHeading) roomHeading.appendChild(roomConversationHeader);
+    if (roomHeading.parentElement !== roomConversationRoot) {
+      roomConversationRoot.insertBefore(roomHeading, roomConversationColumns || roomConversationHeader);
+    }
+
     roomBackControl.textContent = "← Back to Room Inbox";
     roomBackControl.setAttribute("aria-label", "Back to Room Inbox");
     roomBackControl.title = "Back to Room Inbox";
@@ -2814,6 +2814,23 @@ if (accountEmailDisplay) {
     ]).finally(() => window.clearTimeout(timer));
   }
 
+  function renderRoomListLoadError(list, error) {
+    if (!list) return;
+    const message = safeText(error?.message || "Your chatrooms could not be loaded.");
+    list.innerHTML =
+      '<span class="online-muted" role="alert">' + message + '</span>' +
+      '<button type="button" data-refresh-room-list>↻ Refresh</button>';
+    const refreshButton = list.querySelector("[data-refresh-room-list]");
+    if (refreshButton) {
+      refreshButton.addEventListener("click", () => {
+        refreshButton.disabled = true;
+        refreshRoomList().catch(refreshError => {
+          console.warn("Room-list refresh failed:", refreshError);
+        });
+      });
+    }
+  }
+
   async function refreshRoomList() {
     if (!client || !currentUser) return;
     const loadVersion = (refreshRoomList._loadVersion = (refreshRoomList._loadVersion || 0) + 1);
@@ -2824,17 +2841,18 @@ if (accountEmailDisplay) {
       .from("room_members")
       .select("room_id")
       .eq("user_id", currentUser.id);
-    const { data: memberships, error: memberError } = await withRoomLoadTimeout(
+    const { data: memberships } = await withRoomLoadTimeout(
       membershipsRequest,
       "Your chatroom memberships"
-    );
+    ).then(result => {
+      if (result.error) throw result.error;
+      return result;
+    }).catch(error => {
+      if (loadVersion === refreshRoomList._loadVersion) renderRoomListLoadError(list, error);
+      throw error;
+    });
 
     if (loadVersion !== refreshRoomList._loadVersion) return;
-    if (memberError) {
-      console.warn("Could not load joined rooms:", memberError);
-      if (list) list.innerHTML = '<span class="online-muted">Could not load your rooms. You can still join with a code.</span>';
-      return;
-    }
 
     const ids = [...new Set((memberships || []).map(row => row.room_id).filter(Boolean))];
     if (!ids.length) {
@@ -2852,17 +2870,18 @@ if (accountEmailDisplay) {
       .from("rooms")
       .select("id,room_code,room_name")
       .in("id", ids);
-    const { data: rooms, error: roomsError } = await withRoomLoadTimeout(
+    const { data: rooms } = await withRoomLoadTimeout(
       roomsRequest,
       "Your chatroom details"
-    );
+    ).then(result => {
+      if (result.error) throw result.error;
+      return result;
+    }).catch(error => {
+      if (loadVersion === refreshRoomList._loadVersion) renderRoomListLoadError(list, error);
+      throw error;
+    });
 
     if (loadVersion !== refreshRoomList._loadVersion) return;
-    if (roomsError) {
-      console.warn("Could not load room details:", roomsError);
-      if (list) list.innerHTML = '<span class="online-muted">Could not load room details. Please refresh.</span>';
-      return;
-    }
 
     // Show the actual room list as soon as room details arrive. Unread counts,
     // latest-message previews and the inbox directory hydrate independently.
@@ -3159,14 +3178,15 @@ renderRoomList();
     profileCache.clear();
     typingUsers.clear();
 
-    await loadMessages();
+    const messagesLoaded = await loadMessages();
 
-    // Do not make opening a room wait for every historical read receipt or
-    // a full inbox refresh. Start live updates immediately and reconcile
-    // unread state in the background after the conversation is visible.
-    markRoomHistoryRead(roomId).catch(error => {
-      console.warn("Could not mark room history as read in the background:", error);
-    });
+    // Only mark history as read after the message history actually loads.
+    // A failed query must not silently clear unread messages.
+    if (messagesLoaded) {
+      markRoomHistoryRead(roomId).catch(error => {
+        console.warn("Could not mark room history as read in the background:", error);
+      });
+    }
     refreshRoomList().catch(error => {
       console.warn("Could not refresh the room list in the background:", error);
     });
@@ -3343,32 +3363,66 @@ renderRoomList();
     const olderStatus = $("onlineOlderMessagesStatus");
     if (olderStatus) olderStatus.style.display = "none";
 
-    const { data, error } = await client.from("messages")
-      .select("id,user_id,content,created_at,reply_to")
-      .eq("room_id", roomId)
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .limit(50);
+    try {
+      const { data, error } = await withRoomLoadTimeout(
+        client.from("messages")
+          .select("id,user_id,content,created_at,reply_to")
+          .eq("room_id", roomId)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
+          .limit(50),
+        "Chat messages",
+        15000
+      );
 
-    if (error) throw error;
-    if (!currentRoom || currentRoom.id !== roomId) return;
+      if (error) throw error;
+      if (!currentRoom || currentRoom.id !== roomId) return false;
 
-    const messages = (data || []).reverse();
-    messagesBox.innerHTML = "";
-    hasMoreMessages = messages.length === 50;
+      const messages = (data || []).reverse();
+      messagesBox.innerHTML = "";
+      hasMoreMessages = messages.length === 50;
 
-    if (messages.length) {
-      const oldest = messages[0];
-      oldestMessageCursor = { created_at: oldest.created_at, id: oldest.id };
+      if (messages.length) {
+        const oldest = messages[0];
+        oldestMessageCursor = { created_at: oldest.created_at, id: oldest.id };
+      }
+
+      // Receipt/profile work can also involve network requests. Bound the
+      // hydration phase so a slow secondary query cannot strand the chat.
+      await withRoomLoadTimeout((async () => {
+        await prepareMessageReceipts(messages);
+        for (const message of messages) {
+          await appendMessage(message, false, false);
+        }
+      })(), "Chat message details", 15000);
+
+      if (!currentRoom || currentRoom.id !== roomId) return false;
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+      return true;
+    } catch (error) {
+      if (!currentRoom || currentRoom.id !== roomId) return false;
+      console.error("Could not load room messages:", error);
+      messagesBox.innerHTML =
+        '<div class="online-muted" role="alert">' +
+          '<strong>Chat messages could not be loaded.</strong>' +
+          '<p>' + safeText(error?.message || "Check your connection and try again.") + '</p>' +
+          '<button type="button" data-retry-room-messages>↻ Try again</button>' +
+        '</div>';
+      const retryButton = messagesBox.querySelector("[data-retry-room-messages]");
+      if (retryButton) {
+        retryButton.addEventListener("click", async () => {
+          retryButton.disabled = true;
+          const loaded = await loadMessages();
+          if (loaded) {
+            markRoomHistoryRead(roomId).catch(readError => {
+              console.warn("Could not mark room history as read after retry:", readError);
+            });
+          }
+        });
+      }
+      status("The chatroom is open, but its messages could not be loaded. You can try again.", true);
+      return false;
     }
-
-    await prepareMessageReceipts(messages);
-    for (const message of messages) {
-      await appendMessage(message, false, false);
-    }
-
-    // Always open a room at its newest message.
-    messagesBox.scrollTop = messagesBox.scrollHeight;
   }
   async function catchUpRoomMessages() {
     if (!currentRoom) return;
@@ -8508,6 +8562,21 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       !document.getElementById("btRoomInboxScreen").hidden
     );
     try {
+      // Reveal the full-screen conversation immediately. Room lookup and
+      // history loading now happen inside the visible destination.
+      const roomWindow = $("onlineRoom");
+      if (roomWindow) roomWindow.style.display = "block";
+      section.classList.add("bt-room-open");
+      $("onlineRoomTitle").textContent = "Opening chatroom…";
+      $("onlineMessages").innerHTML = '<span class="online-muted">Connecting to your chatroom…</span>';
+      if (typeof section.__btShowOnlineView === "function") {
+        section.__btShowOnlineView("chat");
+      }
+      if (typeof window.__btOpenRoomConversationLayer === "function") {
+        window.__btOpenRoomConversationLayer(id, true);
+      } else {
+        showChatroomView(id);
+      }
       let target = joinedRooms.find(item => String(item.id) === id);
       if (!target) {
         await refreshRoomList();
@@ -8516,20 +8585,26 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       // Fetch the room directly as a fallback; refreshRoomList can finish
       // without updating the local array if a temporary membership query fails.
       if (!target) {
-        const { data: membership, error: membershipError } = await client
-          .from("room_members").select("room_id")
-          .eq("room_id", id).eq("user_id", currentUser.id).maybeSingle();
+        const { data: membership, error: membershipError } = await withRoomLoadTimeout(
+          client.from("room_members").select("room_id")
+            .eq("room_id", id).eq("user_id", currentUser.id).maybeSingle(),
+          "Chatroom membership"
+        );
         if (membershipError) throw membershipError;
         if (!membership) throw new Error("You are no longer a member of this chatroom.");
-        const { data: room, error: roomError } = await client
-          .from("rooms").select("id,room_code,room_name").eq("id", id).single();
+        const { data: room, error: roomError } = await withRoomLoadTimeout(
+          client.from("rooms").select("id,room_code,room_name").eq("id", id).single(),
+          "Chatroom details"
+        );
         if (roomError) throw roomError;
         target = room;
         if (!joinedRooms.some(item => String(item.id) === id)) joinedRooms.push(room);
       }
       if (!target.room_code || !target.room_name) {
-        const { data: room, error } = await client
-          .from("rooms").select("id,room_code,room_name").eq("id", id).single();
+        const { data: room, error } = await withRoomLoadTimeout(
+          client.from("rooms").select("id,room_code,room_name").eq("id", id).single(),
+          "Chatroom details"
+        );
         if (error) throw error;
         target = room;
       }
@@ -8541,15 +8616,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       // Load the selected room first, then move the chat module into a
       // top-level conversation layer above Room Inbox (same behavior as max DM).
       await enterRoom(target.id, target.room_code, target.room_name);
-      if (typeof section.__btShowOnlineView === "function") {
-        section.__btShowOnlineView("chat");
-      }
-      if (typeof window.__btOpenRoomConversationLayer === "function") {
-        window.__btOpenRoomConversationLayer(target.id, true);
-      } else {
-        showChatroomView(target.id);
-      }
-
       // Reassert the complete chat layout after the Online Tambayan panel has
       // been moved into the top-level layer. This prevents a hidden/collapsed
       // flex ancestor from leaving only the room header and Media action visible.
