@@ -8380,6 +8380,18 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const control = $(id);
       if (control && dmToolsMenu && !dmToolsMenu.contains(control)) dmToolsMenu.appendChild(control);
     });
+    // Meme and Sticker modules may inject their controls after the DM window
+    // is created. Keep those two tools in the same four-item menu as Photo
+    // and Voice, while Emoji and Camera remain on the visible toolbar.
+    const moveExtraDmTools = () => {
+      document.querySelectorAll("#btDmWindow .bt-meme-open,#btDmWindow .bt-sticker-open").forEach(control => {
+        if (dmToolsMenu && !dmToolsMenu.contains(control)) dmToolsMenu.appendChild(control);
+      });
+    };
+    moveExtraDmTools();
+    const dmToolsObserver = new MutationObserver(moveExtraDmTools);
+    const dmWindowRoot = $("btDmWindow");
+    if (dmWindowRoot) dmToolsObserver.observe(dmWindowRoot, { childList:true, subtree:true });
     const voiceStatus = $("btDmVoiceStatus");
     if (voiceStatus && dmToolsMenu && !dmToolsMenu.contains(voiceStatus)) dmToolsMenu.appendChild(voiceStatus);
     const closeDmTools = () => { dmToolsMenu.hidden = true; dmToolsToggle.setAttribute("aria-expanded", "false"); };
