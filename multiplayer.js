@@ -6915,18 +6915,28 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     .bt-dm-unread{margin-left:auto;flex:0 0 auto;display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:20px;background:#ff557d;color:#fff;font:bold 11px/21px sans-serif}
     .bt-dm-contact.is-unread{background:#ffffff12}
 
-    #btDmPanel{position:fixed;right:16px;top:82px;width:min(340px,calc(100vw - 28px));max-height:min(68vh,560px);overflow:hidden;border:1px solid #b99ae2;border-radius:19px;background:#21182f;box-shadow:0 16px 55px #08040dbb;display:flex;flex-direction:column}
+    #btDmPanel{position:fixed!important;right:12px!important;top:calc(env(safe-area-inset-top) + 76px)!important;bottom:auto!important;width:min(420px,calc(100vw - 24px))!important;height:min(620px,calc(100dvh - 96px - env(safe-area-inset-bottom)))!important;max-height:calc(100dvh - 96px - env(safe-area-inset-bottom))!important;min-height:260px;overflow:hidden;border:1px solid #b99ae2;border-radius:19px;background:#21182f;box-shadow:0 16px 55px #08040dbb;display:flex;flex-direction:column}
     #btDmPanel[hidden],#btDmWindow[hidden]{display:none!important}
     #btDmPanel:not([hidden]){animation:btDmPanelIn .16s ease-out both}
     #btDmWindow:not([hidden]){animation:btDmWindowIn .18s cubic-bezier(.2,.75,.25,1) both}
-    .bt-dm-loading{margin:auto;padding:18px;color:#d8c8e8;text-align:center;font-size:13px}
+    .bt-dm-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:120px;margin:auto;padding:22px;color:#d8c8e8;text-align:center;font-size:13px}
     @keyframes btDmPanelIn{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
     @keyframes btDmWindowIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
     @media(prefers-reduced-motion:reduce){#btDmPanel:not([hidden]),#btDmWindow:not([hidden]){animation:none}}
     .bt-dm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;background:linear-gradient(120deg,#493365,#302342);font-weight:800}
     .bt-dm-head button{border:0;background:#ffffff18;color:#fff;border-radius:9px;padding:5px 9px;font-size:18px}
     #btDmSearch{margin:10px 12px 6px;width:calc(100% - 24px);box-sizing:border-box;border:1px solid #755d8d;border-radius:11px;padding:11px;background:#171020;color:white;font:inherit}
-    #btDmList{overflow:auto;padding:4px 10px 12px}
+    #btDmList{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px 14px}
+    #btDmPanel .bt-dm-contact{min-height:66px;margin:5px 0;padding:11px 12px;border:1px solid #ffffff16;border-radius:14px;background:linear-gradient(135deg,#ffffff0b,#ffffff04);transition:background .16s ease,border-color .16s ease}
+    #btDmPanel .bt-dm-contact:hover,#btDmPanel .bt-dm-contact:focus-visible{background:#bd8cff18;border-color:#c69aff88;outline:none}
+    #btDmPanel .bt-dm-contact.is-unread{border-color:#d58aff88;background:linear-gradient(135deg,#bd8cff22,#ffffff08)}
+    #btDmPanel .bt-dm-contact strong{font-size:13px;line-height:1.35}
+    #btDmPanel .bt-dm-contact small{line-height:1.4}
+    #btDmPanel .bt-dm-contact .bt-dm-preview{max-width:260px}
+    #btDmPanel .bt-dm-loading-spinner{width:17px;height:17px;border:2px solid #d9c8ef55;border-top-color:#d7b8ff;border-radius:50%;animation:btDmSpin .75s linear infinite}
+    #btDmPanel .bt-dm-load-error{margin:24px 12px 12px;padding:14px;border:1px solid #f29ab555;border-radius:13px;background:#f29ab510;color:#f4d5e2;font-size:13px;line-height:1.5;text-align:center}
+    #btDmPanel .bt-dm-retry{display:block;margin:0 auto 18px;padding:10px 14px;border:1px solid #c69aff88;border-radius:11px;background:#bd8cff;color:#211331;font-weight:800;cursor:pointer}
+    @keyframes btDmSpin{to{transform:rotate(360deg)}}
     .bt-dm-contact{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-radius:12px;background:transparent;color:#fff;text-align:left}
     .bt-dm-contact:hover{background:#ffffff12}
     .bt-dm-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:50%;background:#59436d;font-size:20px}
@@ -8156,7 +8166,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     // Let the [hidden] CSS rule control visibility; forcing display:flex!important
     // prevents close/minimize from hiding this window.
     win.style.setProperty("z-index", "2147483647", "important");
-    messages.innerHTML='<p class="bt-dm-loading" role="status">Opening conversation…</p>';
+    messages.innerHTML='<div class="bt-dm-loading" role="status"><span class="bt-dm-loading-spinner" aria-hidden="true"></span><span>Loading your messages…</span></div>';
     title.textContent="Private chat";
     const peer=dmConversations.get(conversationId);
     if(peer) {
@@ -8183,19 +8193,24 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     $("btDmInput").focus({preventScroll:true});
     try {
       // Fetch history and read status together instead of waiting on two network round trips.
-      const [messagesResult,readResult]=await Promise.all([
+      const [messagesResult,readResult]=await withRoomLoadTimeout(Promise.all([
         client.from("dm_messages").select("id,conversation_id,sender_id,content,created_at,reply_to")
           .eq("conversation_id",conversationId)
           .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100),
         client.from("dm_participants").select("last_read_at")
           .eq("conversation_id",conversationId).eq("user_id",resolvedPeer.peerId).limit(1)
-      ]);
+      ]), "Private messages", 15000);
       if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
       if(messagesResult.error) throw messagesResult.error;
       dmPeerLastReadAt=readResult.data?.[0]?.last_read_at||null;
       $("btDmMessages").innerHTML="";
       // The query returns newest-first; reverse it so the chat renders chronologically.
-      for(const message of [...(messagesResult.data||[])].reverse()) await appendDmMessage(message);
+      await withRoomLoadTimeout((async () => {
+        for(const message of [...(messagesResult.data||[])].reverse()) {
+          if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
+          await appendDmMessage(message);
+        }
+      })(), "Private message details", 15000);
       if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
       $("btDmMessages").scrollTop=$("btDmMessages").scrollHeight;
       markDmRead(conversationId);
@@ -8207,7 +8222,21 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       saveDmClosedHeads();
       renderDmHeads();
     } catch(error) {
-      if(openVersion===dmOpenVersion) $("btDmMessages").textContent=error.message||"Could not load messages. Please try again.";
+      if(openVersion===dmOpenVersion) {
+        const box = $("btDmMessages");
+        if (box) {
+          box.replaceChildren();
+          const note = document.createElement("p");
+          note.className = "bt-dm-load-error";
+          note.textContent = error.message || "Could not load messages. Please try again.";
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.className = "bt-dm-retry";
+          retry.textContent = "↻ Retry loading messages";
+          retry.addEventListener("click", () => openDmConversation(conversationId), { once:true });
+          box.append(note, retry);
+        }
+      }
     }
   }
 
