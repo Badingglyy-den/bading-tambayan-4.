@@ -2,9 +2,10 @@
 (() => {
   "use strict";
 
-  // Startup can call initializeDirectMessages before the DM section below runs.
-  // Function-scope var prevents dmLoadVersion from being in the temporal dead zone.
+  // Startup paths can run before the DM section below is reached.
+  // Keep early-read DM state function-scoped to avoid temporal-dead-zone errors.
   var dmLoadVersion = 0;
+  var dmConversations = new Map();
 
   // iOS/iPadOS can offer Camera and Photo Library from one native photo picker.
   // Keep the dedicated Camera shortcut on Android and other platforms.
@@ -7351,7 +7352,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   updateDmVisibleViewport(0);
 
   let dmChannel = null;
-  let dmConversations = new Map();
   let dmActiveConversation = null;
   let dmActivePeer = null;
   let dmHeads = new Map();
