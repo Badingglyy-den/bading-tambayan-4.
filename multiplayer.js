@@ -3006,23 +3006,32 @@ if (accountEmailDisplay) {
     renderRoomList();
     if (typeof renderDmHeads === "function") renderDmHeads();
 
-    // Complete unread/latest-message hydration before Room Inbox renders.
-    // The room cards no longer race an unfinished background refresh.
-    const hydration = await Promise.allSettled([
-      refreshUnreadCounts(),
-      refreshRoomInboxLatestMessages()
-    ]);
-    hydration.forEach(result => {
-      if (result.status === "rejected") {
-        console.warn("Could not finish room-list hydration:", result.reason);
-      }
+    // Room membership/details are the critical path for Room Inbox.
+    // Unread counts, latest-message previews and the private DM directory are
+    // secondary: hydrate them in the background so a slow RPC cannot replace
+    // a valid room list with a Retry screen.
+    const hydration = Promise.allSettled([
+      withRoomLoadTimeout(refreshUnreadCounts(), "Room unread counts", 7000),
+      withRoomLoadTimeout(refreshRoomInboxLatestMessages(), "Latest room messages", 7000)
+    ]).then(results => {
+      results.forEach(result => {
+        if (result.status === "rejected") {
+          console.warn("Could not finish room-list hydration:", result.reason);
+        }
+      });
+      if (loadVersion !== refreshRoomList._loadVersion) return;
+      renderRoomList();
+      if (typeof renderDmHeads === "function") renderDmHeads();
+      window.__btRenderRoomInboxRows?.();
     });
-    if (loadVersion !== refreshRoomList._loadVersion) return;
-    renderRoomList();
-    if (typeof renderDmHeads === "function") renderDmHeads();
+    hydration.catch(error => console.warn("Room inbox background hydration failed:", error));
+
+    // Updating the private-message directory must never hold the Room Inbox
+    // open or delay loading joined chatrooms.
     if (typeof renderDmDirectory === "function") {
-      try { await renderDmDirectory(); }
-      catch (error) { console.warn("Could not refresh inbox directory:", error); }
+      Promise.resolve().then(() => renderDmDirectory()).catch(error => {
+        console.warn("Could not refresh private inbox directory:", error);
+      });
     }
   }
 
@@ -9049,48 +9058,30 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   }
 
-  window.btRenderRoomInbox = async function(container) {
+  function renderRoomInboxRows(container) {
     if (!container) return;
-    container.innerHTML = '<p class="community-empty">Connecting to your chatrooms…</p>';
-    try {
-      // The community screen can open before Supabase has restored the shared
-      // session in multiplayer.js. Wait briefly rather than falsely rendering
-      // an empty inbox while currentUser is still being initialized.
-      const readyUntil = Date.now() + 15000;
-      while ((!client || !currentUser) && Date.now() < readyUntil) {
-        await new Promise(resolve => window.setTimeout(resolve, 250));
-      }
-      if (!client || !currentUser) {
-        throw new Error("Your account is still reconnecting. Please refresh the inbox in a moment.");
-      }
-      await withRoomLoadTimeout(refreshRoomList(), "Room Inbox", 20000);
-      const roomUnreadTotal = [...roomUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
-      const roomBadge = document.getElementById("communityRoomUnread");
-      if (roomBadge) { roomBadge.textContent = roomUnreadTotal > 99 ? "99+" : String(roomUnreadTotal); roomBadge.hidden = roomUnreadTotal < 1; }
-      const rooms = [...joinedRooms].sort((a,b) => {
-        const aTime = Date.parse(roomLatestMessages.get(String(a.id))?.created_at || "") || 0;
-        const bTime = Date.parse(roomLatestMessages.get(String(b.id))?.created_at || "") || 0;
-        return bTime - aTime;
-      });
-      if (!rooms.length) {
-        container.innerHTML = '<p class="community-empty">You have not joined a chatroom yet. Open Public Tambayan → Chatroom to create or join one.</p>';
-        return;
-      }
-      container.innerHTML = rooms.map(room => {
-        const latest = roomLatestMessages.get(String(room.id));
-        const unread = Number(roomUnreadCounts.get(String(room.id)) || 0);
-        const preview = String(latest?.content || "No messages yet").replace(/\\s+/g," ").slice(0,100);
-        const stamp = latest?.created_at ? new Date(latest.created_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
-        return '<button type="button" class="community-room-inbox-item" data-open-community-room="'+safeText(room.id)+'"><span class="community-room-inbox-icon">💬</span><span class="community-room-inbox-copy"><strong>'+safeText(room.room_name||"Tambayan Room")+'</strong><small>'+safeText(preview)+'</small></span><span class="community-room-inbox-meta">'+(unread?'<b>'+Math.min(unread,99)+(unread>99?"+":"")+'</b>':"")+'<small>'+safeText(stamp)+'</small></span></button>';
-      }).join("");
-    } catch(error) {
-      container.innerHTML = '<div class="community-inbox-error"><p>Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p><button type="button" data-room-inbox-retry>↻ Try again</button></div>';
-      container.querySelector("[data-room-inbox-retry]")?.addEventListener("click", () => window.btRenderRoomInbox(container), { once:true });
+    const roomUnreadTotal = [...roomUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
+    const roomBadge = document.getElementById("communityRoomUnread");
+    if (roomBadge) {
+      roomBadge.textContent = roomUnreadTotal > 99 ? "99+" : String(roomUnreadTotal);
+      roomBadge.hidden = roomUnreadTotal < 1;
+    }
+    const rooms = [...joinedRooms].sort((a,b) => {
+      const aTime = Date.parse(roomLatestMessages.get(String(a.id))?.created_at || "") || 0;
+      const bTime = Date.parse(roomLatestMessages.get(String(b.id))?.created_at || "") || 0;
+      return bTime - aTime;
+    });
+    if (!rooms.length) {
+      container.innerHTML = '<p class="community-empty">You have not joined a chatroom yet. Open Public Tambayan → Chatroom to create or join one.</p>';
       return;
     }
-    // Bind each freshly-rendered room row directly. This avoids relying on
-    // a document-level delegate that can be bypassed by layered app navigation
-    // or stale page listeners on mobile browsers.
+    container.innerHTML = rooms.map(room => {
+      const latest = roomLatestMessages.get(String(room.id));
+      const unread = Number(roomUnreadCounts.get(String(room.id)) || 0);
+      const preview = String(latest?.content || "No messages yet").replace(/\\s+/g," ").slice(0,100);
+      const stamp = latest?.created_at ? new Date(latest.created_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+      return '<button type="button" class="community-room-inbox-item" data-open-community-room="'+safeText(room.id)+'"><span class="community-room-inbox-icon">💬</span><span class="community-room-inbox-copy"><strong>'+safeText(room.room_name||"Tambayan Room")+'</strong><small>'+safeText(preview)+'</small></span><span class="community-room-inbox-meta">'+(unread?'<b>'+Math.min(unread,99)+(unread>99?"+":"")+'</b>':"")+'<small>'+safeText(stamp)+'</small></span></button>';
+    }).join("");
     container.querySelectorAll("[data-open-community-room]").forEach(button => {
       button.addEventListener("click", async event => {
         event.preventDefault();
@@ -9111,12 +9102,42 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
           button.disabled = false;
           button.removeAttribute("aria-busy");
           delete button.dataset.btOpeningRoom;
-          // Restore the row label after success or failure so returning to
-          // the inbox never leaves a stale "Opening…" message behind.
           if (button.isConnected) button.innerHTML = original;
         }
-      }, { passive: false });
+      }, { passive:false });
     });
+  }
+
+  window.__btRenderRoomInboxRows = () => {
+    const fullScreenList = document.getElementById("btRoomInboxScreenList");
+    const embeddedList = document.getElementById("communityRoomInboxList");
+    if (fullScreenList && !document.getElementById("btRoomInboxScreen")?.hidden) renderRoomInboxRows(fullScreenList);
+    if (embeddedList) renderRoomInboxRows(embeddedList);
+  };
+
+  window.btRenderRoomInbox = async function(container) {
+    if (!container) return;
+    container.innerHTML = '<p class="community-empty">Connecting to your chatrooms…</p>';
+    try {
+      // The community screen can open before Supabase has restored the shared
+      // session in multiplayer.js. Wait briefly rather than falsely rendering
+      // an empty inbox while currentUser is still being initialized.
+      const readyUntil = Date.now() + 15000;
+      while ((!client || !currentUser) && Date.now() < readyUntil) {
+        await new Promise(resolve => window.setTimeout(resolve, 250));
+      }
+      if (!client || !currentUser) {
+        throw new Error("Your account is still reconnecting. Please refresh the inbox in a moment.");
+      }
+      await withRoomLoadTimeout(refreshRoomList(), "Room Inbox", 20000);
+      // Memberships and room names are enough to show every joined room.
+      // Unread badges and last-message previews fill in asynchronously.
+      renderRoomInboxRows(container);
+    } catch(error) {
+      container.innerHTML = '<div class="community-inbox-error"><p>Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p><button type="button" data-room-inbox-retry>↻ Try again</button></div>';
+      container.querySelector("[data-room-inbox-retry]")?.addEventListener("click", () => window.btRenderRoomInbox(container), { once:true });
+      return;
+    }
   };
 
 
