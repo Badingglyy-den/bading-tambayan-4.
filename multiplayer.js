@@ -2658,6 +2658,13 @@ if (accountEmailDisplay) {
         .from("profiles").select("user_id,display_name,avatar")
         .eq("user_id", currentUser.id).maybeSingle();
       if (mainProfileError) throw mainProfileError;
+      // The main account profile is authoritative for the account chip.
+      // Do not let an old device-local progress name override the saved profile.
+      const resolvedMainName = String(mainProfile?.display_name || localName)
+        .trim().slice(0, 24) || "Tambay";
+      if (accountChipName && currentUser && !currentUser.is_anonymous) {
+        accountChipName.textContent = resolvedMainName;
+      }
       // Never overwrite an existing main profile during login. The saved
       // progress cache may be stale or belong to a previous profile state;
       // Avatar Studio's explicit Save action is the authoritative updater.
@@ -4876,10 +4883,42 @@ $("onlineManageAccount").onclick = () => {
 };
     
     // BADING TAMBAYAN — OPEN MAIN ACCOUNT WINDOW
-  $("accountOpen").onclick = () => {
+  $("accountOpen").onclick = async () => {
   const message = $("accountStatus");
 
-  if (currentUser && !currentUser.is_anonymous) {
+  // Re-check the persisted Supabase session when the account chip is tapped.
+  // This prevents a cached profile name from looking signed in after a stale
+  // or expired session has already become invalid.
+  try {
+    const authClient = client || await ensureSupabaseClient();
+    const { data: latestSession, error: sessionCheckError } = await authClient.auth.getSession();
+    if (sessionCheckError) {
+      const sessionMessage = String(sessionCheckError.message || "");
+      if (/session not found|refresh token.*not found|invalid refresh token/i.test(sessionMessage)) {
+        currentUser = null;
+      } else {
+        message.textContent = "I couldn't verify your account session. Please check your connection and try again.";
+        $("accountDialog").showModal();
+        return;
+      }
+    } else {
+      currentUser = latestSession.session?.user || null;
+    }
+  } catch (sessionCheckError) {
+    console.warn("Account session recheck failed:", sessionCheckError);
+    message.textContent = "I couldn't verify your account session. Please check your connection and try again.";
+    $("accountDialog").showModal();
+    return;
+  }
+
+  const signedIn = !!currentUser && !currentUser.is_anonymous;
+  document.documentElement.dataset.btAuthState = signedIn ? "signed-in" : "signed-out";
+  if (!signedIn) {
+    const chipName = $("accountOpen")?.querySelector(".account-chip-name");
+    if (chipName) chipName.textContent = "Log in";
+  }
+
+  if (signedIn) {
     const email = currentUser.email || "No email available";
 
     $("accountTitle").textContent = "My Account 💜";
