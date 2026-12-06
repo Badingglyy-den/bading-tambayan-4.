@@ -771,9 +771,16 @@
     <section id="communityChatroomPanel" class="community-view-panel" data-community-panel="chatroom" hidden>
       <div class="community-panel community-chatroom-shell">
         <div class="community-top">
-          <div><p class="eyebrow">LIVE COMMUNITY CHAT</p><h3>Chatroom</h3><p class="community-muted">Create a room, join with a code, manage your rooms, and use chat tools here. Your Public Tambayan profile is your shared social identity.</p></div>
+          <div>
+            <p class="eyebrow">YOUR SHARED SPACES</p>
+            <h3>Chatroom</h3>
+            <p class="community-muted">Your room conversations live in Room Inbox. Open a room there to read and send messages without duplicate chat screens.</p>
+          </div>
         </div>
-        <div id="communityChatroomMount"></div>
+        <div class="community-empty">
+          <p>💬 Keep all your room conversations together in one place.</p>
+          <button type="button" id="communityOpenRoomInbox">Open Room Inbox →</button>
+        </div>
       </div>
     </section>
     <section id="communityProfilePanel" class="community-panel community-view-panel community-profile-settings" data-community-panel="profile">
@@ -895,14 +902,9 @@
   if (anchor) anchor.insertAdjacentElement("afterend", section);
   else document.querySelector("main.shell")?.appendChild(section);
 
-  // Online Tambayan is now a set of tools inside Public Tambayan's Chatroom,
-  // not a separate destination or section.
-  const chatroomMount = section.querySelector("#communityChatroomMount");
-  const onlineSection = document.getElementById("onlineTambayan");
-  if (chatroomMount && onlineSection) {
-    onlineSection.classList.add("bt-community-chatroom-embedded");
-    chatroomMount.appendChild(onlineSection);
-  }
+  // Keep the live #onlineTambayan node out of Public Tambayan's six-tab
+  // layout. layout.js owns that single node and moves it only between the
+  // dedicated Chatroom page and the Room Inbox conversation layer.
 
   const $ = id => document.getElementById(id);
 
@@ -1329,26 +1331,8 @@
       window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
       $("communityPrivateInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "chatroom") {
-      // The Chatroom page and Room Inbox conversation layer both host the
-      // same live #onlineTambayan node. Never move it back into the embedded
-      // Public Tambayan mount while either full-screen destination is active:
-      // doing so can expose the old page and make the room appear duplicated.
-      const roomLayer = $("btRoomConversationLayer");
-      const chatroomPage = $("btChatroomPage");
-      const dedicatedChatroomActive = document.body.classList.contains("bt-room-conversation-open") ||
-        document.body.classList.contains("bt-chatroom-page-open") ||
-        (roomLayer && !roomLayer.hidden) ||
-        (chatroomPage && !chatroomPage.hidden);
-      if (dedicatedChatroomActive) return;
-
-      // Re-home the live chatroom only when opening the embedded Chatroom tab.
-      const mount = $("communityChatroomMount");
-      const chatroom = $("onlineTambayan");
-      if (mount && chatroom && chatroom.parentElement !== mount) {
-        mount.appendChild(chatroom);
-        chatroom.classList.add("bt-community-chatroom-embedded");
-      }
-      if (chatroom) chatroom.hidden = false;
+      // This tab is an informational landing panel only. The single live
+      // chatroom interface belongs to the dedicated page / Room Inbox layer.
       $("communityChatroomPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "feed") {
       $("publicCommunity").scrollIntoView({behavior:"smooth",block:"start"});
@@ -1359,6 +1343,7 @@
     const button = event.target.closest("[data-community-view]");
     if (button) setCommunityView(button.dataset.communityView);
   });
+  $("communityOpenRoomInbox")?.addEventListener("click", openRoomInboxScreen);
   $("communityFeed").addEventListener("click", async event => {
     const button = event.target.closest("[data-open-community-member]");
     if (!button) return;
