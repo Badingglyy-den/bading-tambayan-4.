@@ -2467,10 +2467,13 @@ if (previewRequested && currentUser && !currentUser.is_anonymous &&
 }
 
 
-// Link an existing device subscription to this signed-in account automatically.
-// This is safe to repeat and prevents the app asking for manual sync each launch.
+// Restore push notifications in the background. Session recovery and the
+// app shell must not wait for service-worker readiness or a push-provider call.
 if (currentUser && !currentUser.is_anonymous) {
-  await restoreChatPushSubscription();
+  restoreChatPushSubscription().catch(error => {
+    pushSubscriptionActive = false;
+    console.warn("Background chat notification restoration failed:", error);
+  });
 } else {
   pushSubscriptionActive = false;
 }
