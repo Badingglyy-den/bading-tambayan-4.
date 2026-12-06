@@ -30,8 +30,16 @@
     memberArea.hidden = true;
   };
 
-  async function checkMembership() {
-    const supabase = client();
+  async function waitForClient(maxAttempts = 80) {
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      const supabase = client();
+      if (supabase?.auth?.getSession && supabase?.from) return supabase;
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    return null;
+  }
+
+  async function checkMembership(supabase = client()) {
     if (!supabase?.auth?.getSession || !supabase?.from) {
       setAccess("Membership check unavailable", "Please refresh after your Tambayan account has finished loading.");
       return;
@@ -113,6 +121,9 @@
   });
 
   document.addEventListener("click", event => {
+    if (event.target.closest("#commonsSkillDone")) {
+      $("commonsSkillFeedback").textContent = "Practice marked complete for this visit. Your account XP and stars were not changed.";
+    }
     const maker = event.target.closest("[data-maker]");
     if (maker) {
       const names = {arch:"An arched entrance",garden:"A planted garden bed",lantern:"A hanging lantern"};
@@ -153,10 +164,6 @@
     }
   });
 
-  $("commonsSkillDone")?.addEventListener("click", () => {
-    $("commonsSkillFeedback").textContent = "Practice marked complete for this visit. Your account XP and stars were not changed.";
-  });
-
   let selectedColor = "#9b7bc5";
   function setupCanvas() {
     const grid = $("commonsCanvasGrid");
@@ -185,9 +192,15 @@
     });
   }
 
-  const supabase = client();
-  if (supabase?.auth?.onAuthStateChange) {
-    supabase.auth.onAuthStateChange(() => setTimeout(checkMembership, 0));
-  }
-  checkMembership();
+  (async () => {
+    const supabase = await waitForClient();
+    if (!supabase) {
+      setAccess("Membership check unavailable", "The account connection did not finish loading. Please refresh and try again.");
+      return;
+    }
+    if (supabase.auth?.onAuthStateChange) {
+      supabase.auth.onAuthStateChange(() => setTimeout(() => checkMembership(supabase), 0));
+    }
+    await checkMembership(supabase);
+  })();
 })();
