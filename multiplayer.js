@@ -3035,6 +3035,39 @@ if (accountEmailDisplay) {
     }
   }
 
+  window.__btRenderRoomInboxRows = () => {
+    const fullScreenList = document.getElementById("btRoomInboxScreenList");
+    const embeddedList = document.getElementById("communityRoomInboxList");
+    if (fullScreenList && !document.getElementById("btRoomInboxScreen")?.hidden) renderRoomInboxRows(fullScreenList);
+    if (embeddedList) renderRoomInboxRows(embeddedList);
+  };
+
+  window.btRenderRoomInbox = async function(container) {
+    if (!container) return;
+    container.innerHTML = '<p class="community-empty">Connecting to your chatrooms…</p>';
+    try {
+      // The community screen can open before Supabase has restored the shared
+      // session in multiplayer.js. Wait briefly rather than falsely rendering
+      // an empty inbox while currentUser is still being initialized.
+      const readyUntil = Date.now() + 15000;
+      while ((!client || !currentUser) && Date.now() < readyUntil) {
+        await new Promise(resolve => window.setTimeout(resolve, 250));
+      }
+      if (!client || !currentUser) {
+        throw new Error("Your account is still reconnecting. Please refresh the inbox in a moment.");
+      }
+      await withRoomLoadTimeout(refreshRoomList(), "Room Inbox", 20000);
+      // Memberships and room names are enough to show every joined room.
+      // Unread badges and last-message previews fill in asynchronously.
+      renderRoomInboxRows(container);
+    } catch(error) {
+      container.innerHTML = '<div class="community-inbox-error"><p>Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p><button type="button" data-room-inbox-retry>↻ Try again</button></div>';
+      container.querySelector("[data-room-inbox-retry]")?.addEventListener("click", () => window.btRenderRoomInbox(container), { once:true });
+      return;
+    }
+  };
+
+
   async function refreshRoomInboxLatestMessages() {
     roomLatestMessages.clear();
     const ids = joinedRooms.map(room => String(room.id));
@@ -9108,37 +9141,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     });
   }
 
-  window.__btRenderRoomInboxRows = () => {
-    const fullScreenList = document.getElementById("btRoomInboxScreenList");
-    const embeddedList = document.getElementById("communityRoomInboxList");
-    if (fullScreenList && !document.getElementById("btRoomInboxScreen")?.hidden) renderRoomInboxRows(fullScreenList);
-    if (embeddedList) renderRoomInboxRows(embeddedList);
-  };
-
-  window.btRenderRoomInbox = async function(container) {
-    if (!container) return;
-    container.innerHTML = '<p class="community-empty">Connecting to your chatrooms…</p>';
-    try {
-      // The community screen can open before Supabase has restored the shared
-      // session in multiplayer.js. Wait briefly rather than falsely rendering
-      // an empty inbox while currentUser is still being initialized.
-      const readyUntil = Date.now() + 15000;
-      while ((!client || !currentUser) && Date.now() < readyUntil) {
-        await new Promise(resolve => window.setTimeout(resolve, 250));
-      }
-      if (!client || !currentUser) {
-        throw new Error("Your account is still reconnecting. Please refresh the inbox in a moment.");
-      }
-      await withRoomLoadTimeout(refreshRoomList(), "Room Inbox", 20000);
-      // Memberships and room names are enough to show every joined room.
-      // Unread badges and last-message previews fill in asynchronously.
-      renderRoomInboxRows(container);
-    } catch(error) {
-      container.innerHTML = '<div class="community-inbox-error"><p>Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p><button type="button" data-room-inbox-retry>↻ Try again</button></div>';
-      container.querySelector("[data-room-inbox-retry]")?.addEventListener("click", () => window.btRenderRoomInbox(container), { once:true });
-      return;
-    }
-  };
 
 
 
