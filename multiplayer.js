@@ -4773,18 +4773,22 @@ $("gateSignup").onclick = () => {
 
     if (error) throw error;
 
-    message.textContent = "Welcome back! Reconnecting... 💜";
+    if (!loginData?.session || !loginData?.user) {
+      throw new Error("Login was accepted but no active session was returned. Please check your email verification and try again.");
+    }
+
+    message.textContent = "Welcome back! Reconnecting your Tambayan... 💜";
     try { sessionStorage.removeItem("tambayanWelcomeShown"); } catch (_) {}
 
-    // Preserve the preview route through authentication. A successful login
-    // alone never grants preview access: the returned account must be the owner.
-    const previewRequested = new URLSearchParams(window.location.search).get("bt-preview") === "1";
-    const signedInEmail = String(loginData?.user?.email || "").toLowerCase();
-    if (previewRequested && signedInEmail === "glydelarat@gmail.com") {
-      window.location.replace(window.location.pathname + "?bt-preview=1");
-    } else {
-      window.location.reload();
+    // Continue in the existing page/client instead of immediately reloading.
+    // This avoids a login loop when the browser's next page load races session
+    // restoration, while initialize() still verifies the persisted auth session.
+    await initialize();
+    if (!currentUser || currentUser.id !== loginData.user.id) {
+      throw new Error("Your login succeeded, but the app could not restore that session. Please try again once the connection is stable.");
     }
+    const accountDialog = $("accountDialog");
+    if (accountDialog?.open) accountDialog.close();
   } catch (error) {
     message.textContent = error.message;
   }
