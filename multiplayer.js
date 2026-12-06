@@ -1575,7 +1575,8 @@
     roomsCard.remove();
     views.chat.appendChild(activeRoom);
 
-    originalGrid.remove();
+    // Keep the grid attached to views.chat. Removing it here detached the
+    // Create/Join controls before the Public Tambayan mount helper could move them.
     onlinePanel.insertBefore(nav, onlinePanel.children[1] || null);
     Object.values(views).forEach(view => onlinePanel.appendChild(view));
 
