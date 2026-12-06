@@ -2109,7 +2109,7 @@
   themePanel.id = "onlineChatThemePanel";
   themePanel.className = "online-chat-theme-panel";
   themePanel.hidden = true;
-  themePanel.innerHTML = '<div class="online-chat-theme-panel-head"><strong>Chat appearance</strong><button type="button" class="online-chat-theme-close" aria-label="Close themes">×</button></div><p>Only you will see your selected theme.</p><div class="online-chat-theme-options"></div>';
+  themePanel.innerHTML = '<div class="online-chat-theme-panel-title"><strong>Conversation theme</strong><span>Only you see this change</span></div><div class="online-chat-theme-options"></div>';
   const themeRoom = section.querySelector(".online-room");
   const themeRoomTop = themeRoom?.querySelector(".online-room-top");
   if (themeRoom && themeRoomTop) {
@@ -2130,19 +2130,9 @@
     choice.type = "button";
     choice.className = "online-chat-theme-choice";
     choice.dataset.chatTheme = id;
-    choice.innerHTML = '<span class="online-chat-theme-preview"><i class="online-chat-theme-preview-in"></i><i class="online-chat-theme-preview-out"></i></span><span class="online-chat-theme-name"></span>';
-    const preview = choice.querySelector(".online-chat-theme-preview");
-    preview.style.setProperty("background", bg, "important");
-    preview.querySelector(".online-chat-theme-preview-in").style.setProperty("background", bubble, "important");
-    preview.querySelector(".online-chat-theme-preview-out").style.setProperty("background", muted, "important");
-    choice.querySelector(".online-chat-theme-name").textContent = name;
-    // Explicit palette colors prevent inherited light text from washing out
-    // the names on pastel themes (and keep dark-theme labels readable too).
-    choice.style.setProperty("background", bg, "important");
-    choice.style.setProperty("color", fg, "important");
-    choice.style.setProperty("-webkit-text-fill-color", fg, "important");
-    choice.querySelector(".online-chat-theme-name").style.setProperty("color", fg, "important");
-    choice.querySelector(".online-chat-theme-name").style.setProperty("-webkit-text-fill-color", fg, "important");
+    choice.innerHTML = '<span class="online-chat-theme-swatch"></span><span></span>';
+    choice.querySelector(".online-chat-theme-swatch").style.background = `linear-gradient(135deg,${bg} 0 50%,${bubble} 50% 100%)`;
+    choice.querySelector("span:last-child").textContent = name;
     choice.setAttribute("aria-label", name);
     choice.setAttribute("aria-pressed", "false");
     themeOptions.appendChild(choice);
@@ -11381,103 +11371,62 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
   document.head.appendChild(roomThemeParityStyle);
 
-  // Match the polished private-DM theme picker instead of flat, same-color tiles.
-  // The selected palette controls the panel, swatches, and both message directions.
+  // Use the same exact theme-picker layout as the working private DM:
+  // compact title/subtitle row, three-column swatch tiles, selected outline.
   const roomThemePickerPolish = document.createElement("style");
   roomThemePickerPolish.id = "bt-room-theme-picker-polish";
   roomThemePickerPolish.textContent = `
-    /* Premium theme sheet: stable header row, pinned close control, and palette cards. */
     #onlineTambayan .online-chat-theme-panel {
-      position:relative!important;display:block!important;box-sizing:border-box!important;
-      width:100%!important;max-width:100%!important;min-width:0!important;
-      max-height:min(58dvh,440px)!important;overflow-y:auto!important;overflow-x:hidden!important;
-      padding:16px!important;margin:8px 0 10px!important;
-      border:1px solid rgba(139,108,171,.28)!important;border-radius:18px!important;
-      background:linear-gradient(145deg,#fff 0%,#f8f2ff 100%)!important;
-      color:#3e2d50!important;box-shadow:0 12px 32px rgba(50,29,73,.15)!important;
+      display:block!important;box-sizing:border-box!important;width:100%!important;
+      min-width:0!important;max-width:100%!important;max-height:min(58dvh,440px)!important;
+      overflow-y:auto!important;overflow-x:hidden!important;
+      padding:10px 12px!important;margin:8px 0 10px!important;
+      border:1px solid var(--bt-room-border,#5a476b)!important;
+      border-radius:14px!important;background:var(--bt-room-panel,#302342)!important;
+      color:var(--bt-room-fg,#f7efff)!important;box-shadow:0 8px 24px rgba(0,0,0,.16)!important;
       text-align:left!important;
     }
-    #onlineTambayan .online-chat-theme-panel-head {
-      position:relative!important;display:flex!important;align-items:center!important;
-      justify-content:flex-start!important;min-height:38px!important;
-      margin:0 0 3px!important;padding:0 46px 0 0!important;
-      box-sizing:border-box!important;
+    #onlineTambayan .online-chat-theme-panel[hidden] {display:none!important}
+    #onlineTambayan .online-chat-theme-panel-title {
+      display:flex!important;justify-content:space-between!important;align-items:center!important;
+      gap:8px!important;margin:0 0 8px!important;
+      color:var(--bt-room-fg,#f7efff)!important;font-size:12px!important;
     }
-    #onlineTambayan .online-chat-theme-panel-head strong {
-      display:block!important;margin:0!important;padding:0!important;
-      color:#3e2d50!important;-webkit-text-fill-color:#3e2d50!important;
-      font-size:14px!important;font-weight:800!important;line-height:1.25!important;
+    #onlineTambayan .online-chat-theme-panel-title strong {
+      color:var(--bt-room-fg,#f7efff)!important;-webkit-text-fill-color:var(--bt-room-fg,#f7efff)!important;
+      font-size:12px!important;font-weight:800!important;
     }
-    #onlineTambayan .online-chat-theme-panel-head .online-chat-theme-close {
-      position:absolute!important;top:0!important;right:0!important;
-      display:flex!important;align-items:center!important;justify-content:center!important;
-      width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
-      max-width:34px!important;max-height:34px!important;margin:0!important;padding:0!important;
-      border:1px solid #d8c9e6!important;border-radius:10px!important;
-      background:#f0e8f8!important;color:#493657!important;
-      -webkit-text-fill-color:#493657!important;font:700 21px/1 sans-serif!important;
-      box-shadow:none!important;transform:none!important;float:none!important;
-      cursor:pointer!important;z-index:2!important;
-    }
-    #onlineTambayan .online-chat-theme-panel > p {
-      margin:0 42px 13px 0!important;padding:0!important;
-      color:#74647f!important;-webkit-text-fill-color:#74647f!important;
-      font-size:10px!important;line-height:1.45!important;
+    #onlineTambayan .online-chat-theme-panel-title span {
+      color:var(--bt-room-muted,#c6b5d7)!important;-webkit-text-fill-color:var(--bt-room-muted,#c6b5d7)!important;
+      font-size:10px!important;opacity:.85!important;text-align:right!important;
     }
     #onlineTambayan .online-chat-theme-options {
-      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      gap:9px!important;width:100%!important;margin:0!important;padding:2px!important;
-      box-sizing:border-box!important;
+      display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+      gap:7px!important;width:100%!important;margin:0!important;padding:0!important;
     }
     #onlineTambayan .online-chat-theme-choice {
-      display:flex!important;align-items:center!important;gap:10px!important;
-      position:relative!important;min-width:0!important;width:100%!important;
-      min-height:58px!important;height:auto!important;margin:0!important;padding:9px 10px!important;
-      box-sizing:border-box!important;border:1px solid rgba(92,69,112,.22)!important;
-      border-radius:13px!important;text-align:left!important;white-space:normal!important;
-      box-shadow:0 3px 9px rgba(48,31,66,.08)!important;
-      font:700 11px/1.25 system-ui,sans-serif!important;
-      -webkit-text-fill-color:currentColor!important;
-      transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important;
-      overflow:hidden!important;
+      min-width:0!important;min-height:40px!important;height:auto!important;
+      display:flex!important;align-items:center!important;gap:6px!important;
+      margin:0!important;padding:7px 6px!important;box-sizing:border-box!important;
+      border:1px solid var(--bt-room-border,#5a476b)!important;border-radius:10px!important;
+      background:transparent!important;color:var(--bt-room-fg,#f7efff)!important;
+      -webkit-text-fill-color:var(--bt-room-fg,#f7efff)!important;
+      font:600 10px/1.2 system-ui,sans-serif!important;text-align:left!important;
+      white-space:normal!important;box-shadow:none!important;overflow:hidden!important;
     }
-    #onlineTambayan .online-chat-theme-choice:active {transform:scale(.98)!important}
     #onlineTambayan .online-chat-theme-choice[aria-pressed="true"],
     #onlineTambayan .online-chat-theme-choice.active {
-      border:2px solid #8c69b2!important;
-      box-shadow:0 0 0 3px rgba(140,105,178,.16),0 5px 13px rgba(48,31,66,.12)!important;
-      padding:8px 9px!important;
+      outline:2px solid var(--bt-room-mine,#9c79c9)!important;
+      outline-offset:0!important;
+      background:color-mix(in srgb,var(--bt-room-mine,#9c79c9) 15%,transparent)!important;
     }
-    #onlineTambayan .online-chat-theme-preview {
-      display:flex!important;flex:0 0 37px!important;flex-direction:column!important;
-      align-items:flex-start!important;justify-content:center!important;gap:4px!important;
-      width:37px!important;height:37px!important;padding:5px!important;
-      box-sizing:border-box!important;border:1px solid rgba(80,60,100,.2)!important;
-      border-radius:10px!important;overflow:hidden!important;
+    #onlineTambayan .online-chat-theme-swatch {
+      display:block!important;width:21px!important;height:21px!important;
+      flex:0 0 21px!important;border-radius:7px!important;
+      border:1px solid #8886!important;
     }
-    #onlineTambayan .online-chat-theme-preview i {
-      display:block!important;height:7px!important;border-radius:5px!important;
-      border:1px solid rgba(60,45,75,.12)!important;
-    }
-    #onlineTambayan .online-chat-theme-preview-in {width:23px!important}
-    #onlineTambayan .online-chat-theme-preview-out {width:18px!important;align-self:flex-end!important}
-    #onlineTambayan .online-chat-theme-name {
-      display:block!important;flex:1 1 auto!important;min-width:0!important;
-      overflow-wrap:anywhere!important;font-weight:750!important;
-    }
-    @media(max-width:420px) {
-      #onlineTambayan .online-chat-theme-panel {padding:13px!important;border-radius:15px!important}
-      #onlineTambayan .online-chat-theme-options {gap:7px!important}
-      #onlineTambayan .online-chat-theme-choice {min-height:54px!important;padding:8px!important;gap:8px!important;font-size:10px!important}
-      #onlineTambayan .online-chat-theme-preview {flex-basis:32px!important;width:32px!important;height:32px!important}
-      #onlineTambayan .online-chat-theme-choice[aria-pressed="true"],
-      #onlineTambayan .online-chat-theme-choice.active {padding:7px!important}
-    }
-    @media(max-width:340px) {
-      #onlineTambayan .online-chat-theme-options {grid-template-columns:minmax(0,1fr)!important}
-    }
-    @media(prefers-reduced-motion:reduce) {
-      #onlineTambayan .online-chat-theme-choice {transition:none!important}
+    @media(max-width:380px) {
+      #onlineTambayan .online-chat-theme-options {grid-template-columns:repeat(2,minmax(0,1fr))!important}
     }
   `;
   document.head.appendChild(roomThemePickerPolish);
