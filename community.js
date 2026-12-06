@@ -1932,7 +1932,7 @@
     }
   });
 
-  client.auth.getSession().then(({ data, error }) => {
+  (window.tambayanSessionReady || client.auth.getSession()).then(({ data, error }) => {
     if (error) {
       status(error.message, true);
     } else if (data.session) {
