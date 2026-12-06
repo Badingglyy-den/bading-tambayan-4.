@@ -2563,8 +2563,12 @@ async function syncPlayerProgress() {
 
   if (error) throw error;
 
+  // Legacy profile-photo migration can involve Storage upload + profile update.
+  // Do not make the app's initial progress-ready state wait on that optional work.
   if (cloudRow?.progress) {
-    await restoreMainProfilePhotoFromCloudProgress(cloudRow.progress);
+    Promise.resolve()
+      .then(() => restoreMainProfilePhotoFromCloudProgress(cloudRow.progress))
+      .catch(photoError => console.warn("[BT PROFILE] Background photo migration failed:", photoError));
   }
 
   let mergedProgress = window.tambayanProgress.getState();
@@ -2577,14 +2581,21 @@ async function syncPlayerProgress() {
     mergedProgress = window.tambayanProgress.applyCloudProgress(cloudRow.progress);
   }
 
-  // Persist even a new account's initial state to its own cloud row.
-  await savePlayerProgress(mergedProgress);
-
+  // Mark the account save ready after the cloud read/merge. A write on every
+  // launch added another network round-trip to startup; sync the merged result
+  // in the background instead, without delaying the restored app.
   window.removeEventListener("tambayan:progress-saved", handleProgressSaved);
   window.addEventListener("tambayan:progress-saved", handleProgressSaved);
   progressSyncReady = true;
   window.tambayanProgress.accountProgressReady = true;
   window.dispatchEvent(new CustomEvent("tambayan:account-progress-ready"));
+
+  window.setTimeout(() => {
+    queuePlayerProgressSave(mergedProgress).catch(saveError => {
+      console.error("Background startup progress sync failed:", saveError);
+      status("Your progress is saved on this device, but cloud sync is still catching up. 💜", true);
+    });
+  }, 900);
 }
 
 function handleProgressSaved(event) {
