@@ -7960,7 +7960,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
             const preview = raw.startsWith("[[PHOTO]]") ? "📷 sent a photo" :
               raw.startsWith("[[VOICE]]") ? "🎙️ sent a voice message" :
               raw.startsWith("[[STICKER]]") ? "✨ sent a sticker" :
-              raw.startsWith("[[MEME]]") ? "😂 sent a meme" : raw.trim().replace(/\\s+/g, " ").slice(0, 90);
+              raw.startsWith("[[MEME]]") ? "😂 sent a meme" : raw.trim().replace(/\s+/g, " ").slice(0, 90);
             if (!document.hidden) {
               showChatToast((peer.profile.display_name || "A tambay friend") + " · " + (preview || "sent you a message"), "info");
             }
@@ -8603,7 +8603,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if(raw.startsWith("[[VOICE]]")) return "🎙️ Voice message";
     if(raw.startsWith("[[STICKER]]")) return "✨ Sticker";
     if(raw.startsWith("[[MEME]]")) return "😂 Meme";
-    return raw.trim().replace(/\\s+/g," ").slice(0,110) || "Message";
+    return raw.trim().replace(/\s+/g," ").slice(0,110) || "Message";
   }
 
   function dmSenderLabel(senderId) {
@@ -9078,7 +9078,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     container.innerHTML = rooms.map(room => {
       const latest = roomLatestMessages.get(String(room.id));
       const unread = Number(roomUnreadCounts.get(String(room.id)) || 0);
-      const preview = String(latest?.content || "No messages yet").replace(/\\s+/g," ").slice(0,100);
+      const preview = String(latest?.content || "No messages yet").replace(/\s+/g," ").slice(0,100);
       const stamp = latest?.created_at ? new Date(latest.created_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
       return '<button type="button" class="community-room-inbox-item" data-open-community-room="'+safeText(room.id)+'"><span class="community-room-inbox-icon">💬</span><span class="community-room-inbox-copy"><strong>'+safeText(room.room_name||"Tambayan Room")+'</strong><small>'+safeText(preview)+'</small></span><span class="community-room-inbox-meta">'+(unread?'<b>'+Math.min(unread,99)+(unread>99?"+":"")+'</b>':"")+'<small>'+safeText(stamp)+'</small></span></button>';
     }).join("");
