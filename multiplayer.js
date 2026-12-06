@@ -5674,14 +5674,15 @@ $("gateSignup").onclick = () => {
       }
     }
   }
+  // Bind only to the conversation's "Back to Room Inbox" control.
+  // The separate #btRoomInboxBack button belongs to the list screen and must
+  // keep its own behavior. A single capture listener avoids competing
+  // document-level and target-level handlers firing for the same tap.
   const roomInboxBackControl = $("onlineLeaveRoom");
-  roomInboxBackControl.onclick = handleRoomInboxBack;
-  roomInboxBackControl.addEventListener("click", handleRoomInboxBack);
-  document.addEventListener("click", event => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-    if (!target?.closest("#onlineLeaveRoom")) return;
-    handleRoomInboxBack(event);
-  }, true);
+  if (roomInboxBackControl && !roomInboxBackControl.dataset.btInboxBackBound) {
+    roomInboxBackControl.dataset.btInboxBackBound = "true";
+    roomInboxBackControl.addEventListener("click", handleRoomInboxBack, true);
+  }
   // This button removes membership; the adjacent button only returns to the room list.
   $("onlineLeaveMembership").onclick = leaveChatroom;
 
