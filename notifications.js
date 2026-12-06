@@ -258,7 +258,7 @@
   async function attach() {
     if (!window.tambayanSupabaseClient) { setTimeout(attach, 300); return; }
     client = window.tambayanSupabaseClient;
-    const { data } = await client.auth.getSession();
+    const { data } = await (window.tambayanSessionReady || client.auth.getSession());
     user = data.session?.user || null;
     await load();
     const params = new URLSearchParams(location.search);
