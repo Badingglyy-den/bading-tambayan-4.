@@ -593,38 +593,6 @@
     // The chat module inserts this section into the Lounge layout before this file runs.
     const onlinePanel = loungeLayout.querySelector("#onlineTambayan");
 
-    // Keep the existing Create Room / Join with Code controls inside the
-    // Public Tambayan Chatroom tab. Move the original nodes (never clone),
-    // preserving their existing handlers and the live form IDs.
-    const publicChatroomMount = publicPanel?.querySelector("#communityChatroomMount");
-
-    // multiplayer.js builds the room-entry card after its async account setup.
-    // The first layout pass can therefore happen before the Create/Join controls
-    // receive their class and are moved into the Chat Room view. Keep watching
-    // the original online panel and move the live node as soon as it exists.
-    const mountRoomCreationTools = () => {
-      const roomCreationTools = onlinePanel?.querySelector(".online-chatroom-create-join");
-      if (!publicChatroomMount || !roomCreationTools) return false;
-      if (roomCreationTools.parentElement !== publicChatroomMount) {
-        publicChatroomMount.appendChild(roomCreationTools);
-      }
-      return true;
-    };
-
-    if (!mountRoomCreationTools() && onlinePanel && publicChatroomMount) {
-      const roomToolsObserver = new MutationObserver(() => {
-        if (mountRoomCreationTools()) roomToolsObserver.disconnect();
-      });
-      roomToolsObserver.observe(onlinePanel, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["class"]
-      });
-      // Recheck after observing in case the controls appeared between checks.
-      if (mountRoomCreationTools()) roomToolsObserver.disconnect();
-    }
-
     let chatroomPage = null;
     let roomConversationLayer = null;
     if (onlinePanel) {
