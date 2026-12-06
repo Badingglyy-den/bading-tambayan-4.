@@ -6664,10 +6664,18 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       cameraLabel.title = "Take a photo with your camera";
       cameraLabel.setAttribute("aria-label", "Take a photo with your camera");
     }
-    [photoLabel, cameraLabel].forEach(control => { if (control) menu.appendChild(control); });
+    [photoLabel, cameraLabel, emojiButton, micButton].forEach(control => {
+      if (control) menu.appendChild(control);
+    });
+    // Sticker and Meme controls may be injected by their own modules after this
+    // composer initializes, so collect them now and whenever the composer changes.
+    const moveExtraToolsIntoMenu = () => {
+      mobileComposer.querySelectorAll(".bt-meme-open,.bt-sticker-open").forEach(control => {
+        if (!menu.contains(control)) menu.appendChild(control);
+      });
+    };
+    moveExtraToolsIntoMenu();
     tools.append(toggle, menu);
-    if (emojiButton) tools.appendChild(emojiButton);
-    if (micButton) tools.appendChild(micButton);
     if (sendButton) tools.appendChild(sendButton);
     mobileComposer.appendChild(tools);
     const closeTools = () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); };
@@ -6681,8 +6689,15 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (action === emojiButton) {
         if (emojiPanel) emojiPanel.hidden = false;
         emojiButton.setAttribute("aria-expanded", "true");
-      } else if (action.tagName === "LABEL" || action.matches(".bt-meme-open,.bt-sticker-open")) closeTools();
+        closeTools();
+      } else {
+        closeTools();
+      }
     });
+    if (window.MutationObserver) {
+      const toolsObserver = new MutationObserver(() => moveExtraToolsIntoMenu());
+      toolsObserver.observe(mobileComposer, { childList: true, subtree: true });
+    }
     document.addEventListener("click", event => { if (!tools.contains(event.target)) closeTools(); });
     document.addEventListener("keydown", event => { if (event.key === "Escape") closeTools(); });
   }
@@ -10161,7 +10176,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   // padding, colors, corner shape, typography and message spacing as DM.
   const roomMessagesMatchDmStyle = document.createElement("style");
   roomMessagesMatchDmStyle.textContent = `
-    #onlineTambayan #onlineMessages {
+    #onlineRoom #onlineMessages {
       display:flex !important;
       flex-direction:column !important;
       align-items:stretch !important;
@@ -10169,7 +10184,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       padding:12px !important;
       box-sizing:border-box !important;
     }
-    #onlineTambayan #onlineMessages > .online-message {
+    #onlineRoom #onlineMessages > .online-message {
       display:flex !important;
       flex:0 0 auto !important;
       flex-direction:column !important;
@@ -10190,13 +10205,13 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       line-height:1.45 !important;
       box-shadow:none !important;
     }
-    #onlineTambayan #onlineMessages > .online-message.is-mine {
+    #onlineRoom #onlineMessages > .online-message.is-mine {
       align-self:flex-end !important;
       background:#9c79c9 !important;
       color:#1d1428 !important;
       border-radius:13px 13px 4px 13px !important;
     }
-    #onlineTambayan #onlineMessages > .online-message > small:first-child {
+    #onlineRoom #onlineMessages > .online-message > small:first-child {
       display:block !important;
       margin:0 0 4px !important;
       padding:0 !important;
@@ -10206,11 +10221,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       opacity:.72 !important;
       overflow-wrap:anywhere !important;
     }
-    #onlineTambayan #onlineMessages > .online-message > small:first-child strong {
+    #onlineRoom #onlineMessages > .online-message > small:first-child strong {
       color:inherit !important;
       font-weight:800 !important;
     }
-    #onlineTambayan #onlineMessages > .online-message .online-message-content {
+    #onlineRoom #onlineMessages > .online-message .online-message-content {
       display:block !important;
       min-width:0 !important;
       color:inherit !important;
@@ -10219,13 +10234,13 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       white-space:pre-wrap !important;
       overflow-wrap:anywhere !important;
     }
-    #onlineTambayan #onlineMessages > .online-message .online-message-actions {
+    #onlineRoom #onlineMessages > .online-message .online-message-actions {
       display:flex !important;
       flex-wrap:wrap !important;
       gap:5px !important;
       margin-top:5px !important;
     }
-    #onlineTambayan #onlineMessages > .online-message .online-message-actions button {
+    #onlineRoom #onlineMessages > .online-message .online-message-actions button {
       min-height:24px !important;
       margin:0 !important;
       padding:3px 7px !important;
@@ -10237,7 +10252,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       font-size:11px !important;
       line-height:1.2 !important;
     }
-    #onlineTambayan #onlineMessages > .online-message .online-message-receipt {
+    #onlineRoom #onlineMessages > .online-message .online-message-receipt {
       display:block !important;
       margin-top:4px !important;
       color:inherit !important;
@@ -10246,24 +10261,139 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       text-align:right !important;
       opacity:.7 !important;
     }
-    #onlineTambayan #onlineMessages > .online-message.is-mine .online-message-receipt {
+    #onlineRoom #onlineMessages > .online-message.is-mine .online-message-receipt {
       color:#1d1428 !important;
     }
-    #onlineTambayan #onlineMessages > .online-message .online-reply-preview {
+    #onlineRoom #onlineMessages > .online-message .online-reply-preview {
       max-width:100% !important;
       box-sizing:border-box !important;
       color:inherit !important;
     }
-    #onlineTambayan #onlineMessages > .online-message .bt-dm-photo,
-    #onlineTambayan #onlineMessages > .online-message .bt-dm-voice-card,
-    #onlineTambayan #onlineMessages > .online-message video {
+    #onlineRoom #onlineMessages > .online-message .bt-dm-photo,
+    #onlineRoom #onlineMessages > .online-message .bt-dm-voice-card,
+    #onlineRoom #onlineMessages > .online-message video {
       max-width:100% !important;
     }
     @media(max-width:600px) {
-      #onlineTambayan #onlineMessages {gap:8px !important;padding:11px 9px !important}
-      #onlineTambayan #onlineMessages > .online-message {max-width:88% !important}
+      #onlineRoom #onlineMessages {gap:8px !important;padding:11px 9px !important}
+      #onlineRoom #onlineMessages > .online-message {max-width:88% !important}
     }
   `;
   document.head.appendChild(roomMessagesMatchDmStyle);
+
+
+  // ROOM CONVERSATION FINAL OVERRIDES.
+  // The Inbox moves #onlineRoom out of #onlineTambayan, so these rules must
+  // target the mounted conversation itself. The hidden attribute must win over
+  // the menu's grid display rule or the dropdown leaks all controls onto screen.
+  const roomConversationControlsFinalStyle = document.createElement("style");
+  roomConversationControlsFinalStyle.textContent = `
+    #onlineRoom.bt-room-maximized #onlineMessages,
+    #onlineRoom.bt-room-maximized .online-messages {
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      gap:8px !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm > .online-compose-actions {
+      position:relative !important;
+      display:flex !important;
+      flex:0 0 auto !important;
+      flex-direction:row !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      gap:8px !important;
+      width:100% !important;
+      min-width:0 !important;
+      overflow:visible !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu {
+      position:absolute !important;
+      display:grid !important;
+      grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+      gap:8px !important;
+      left:0 !important;
+      right:auto !important;
+      bottom:calc(100% + 8px) !important;
+      width:min(280px,calc(100vw - 36px)) !important;
+      padding:10px !important;
+      border:1px solid rgba(213,185,255,.32) !important;
+      border-radius:14px !important;
+      background:#21182f !important;
+      color:#fff !important;
+      box-shadow:0 12px 34px rgba(0,0,0,.4) !important;
+      z-index:10050 !important;
+      box-sizing:border-box !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu[hidden] {
+      display:none !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu > label,
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu > button {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      gap:8px !important;
+      width:100% !important;
+      min-width:0 !important;
+      min-height:42px !important;
+      margin:0 !important;
+      padding:8px 10px !important;
+      border:1px solid rgba(255,255,255,.14) !important;
+      border-radius:10px !important;
+      background:rgba(255,255,255,.1) !important;
+      color:#fff !important;
+      font-size:13px !important;
+      line-height:1.25 !important;
+      white-space:normal !important;
+      box-sizing:border-box !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu > input[type=file] {
+      display:none !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineToolsToggle {
+      display:inline-flex !important;
+      flex:0 0 auto !important;
+      align-items:center !important;
+      justify-content:center !important;
+      min-width:76px !important;
+      width:auto !important;
+      height:42px !important;
+      min-height:42px !important;
+      margin:0 !important;
+      padding:0 12px !important;
+      border:1px solid rgba(213,185,255,.22) !important;
+      border-radius:12px !important;
+      background:rgba(169,139,255,.2) !important;
+      color:#fff !important;
+      font-size:12px !important;
+      font-weight:800 !important;
+      white-space:nowrap !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+      display:none !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu #onlineEmojiToggle,
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu #onlineVoiceRecordButton {
+      display:inline-flex !important;
+      width:100% !important;
+      min-width:0 !important;
+      max-width:none !important;
+      height:auto !important;
+      min-height:42px !important;
+      flex:0 0 auto !important;
+      padding:8px 10px !important;
+    }
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > button[type="submit"] {
+      margin-left:auto !important;
+    }
+    @media(max-width:760px) {
+      #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu {
+        width:min(276px,calc(100vw - 28px)) !important;
+      }
+    }
+  `;
+  document.head.appendChild(roomConversationControlsFinalStyle);
 
 })();
