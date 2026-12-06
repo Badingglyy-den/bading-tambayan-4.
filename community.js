@@ -1,11 +1,18 @@
 
-(() => {
+(async () => {
   "use strict";
 
   const SUPABASE_URL = "https://lieisalrqexbqvgjwekv.supabase.co";
   const SUPABASE_KEY = "sb_publishable_sDPQI0S05ykOaMye6_CrzA_zMOskR0P";
 
-  if (!window.supabase || document.getElementById("publicCommunity")) return;
+  if (document.getElementById("publicCommunity")) return;
+  try {
+    if (window.tambayanSupabaseReady) await window.tambayanSupabaseReady;
+    else if (!window.supabase?.createClient) return;
+  } catch (error) {
+    console.warn("[BT COMMUNITY] Supabase library unavailable:", error);
+    return;
+  }
 
   // Share the main app's Supabase client so auth/session state is consistent.
   const client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
