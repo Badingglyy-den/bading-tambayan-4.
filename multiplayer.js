@@ -2338,7 +2338,7 @@ window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
     if (!window.supabase?.createClient) {
       throw new Error("The account service is still loading. Please try again.");
     }
-    client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: "sb-lieisalrqexbqvgjwekv-auth-token" } });
+    client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, storageKey: "sb-lieisalrqexbqvgjwekv-auth-token" } });
     window.tambayanSupabaseClient = client;
     if (!client?.auth) throw new Error("The account service couldn't initialize. Please try again.");
     return client;
