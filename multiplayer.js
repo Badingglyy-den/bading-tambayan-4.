@@ -8771,6 +8771,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         section.__btShowOnlineView("chat");
       }
       if (window.__btRoomOpenedFromInbox && typeof window.__btOpenRoomConversationLayer === "function") {
+        // The Inbox screen sits above normal app layers; hide it before
+        // revealing the conversation, then restore it when the user goes back.
+        window.__btCloseRoomInboxScreen?.();
         window.__btOpenRoomConversationLayer(id, true);
       } else {
         // Room heads and the private-message inbox return through the normal
