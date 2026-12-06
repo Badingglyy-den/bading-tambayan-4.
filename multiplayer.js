@@ -2591,7 +2591,9 @@ async function syncPlayerProgress() {
   window.dispatchEvent(new CustomEvent("tambayan:account-progress-ready"));
 
   window.setTimeout(() => {
-    queuePlayerProgressSave(mergedProgress).catch(saveError => {
+    // Read the latest state at write time so an interaction during startup
+    // can never be overwritten by the earlier startup snapshot.
+    queuePlayerProgressSave(window.tambayanProgress.getState()).catch(saveError => {
       console.error("Background startup progress sync failed:", saveError);
       status("Your progress is saved on this device, but cloud sync is still catching up. 💜", true);
     });
