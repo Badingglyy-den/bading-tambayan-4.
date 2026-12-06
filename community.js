@@ -398,6 +398,22 @@
     /* Public Tambayan: roomy social-lounge navigation and views */
     #publicCommunity .community-private-inbox-list{display:grid;gap:10px}
     #publicCommunity #communityPrivateInboxList{display:grid;gap:10px}
+    #publicCommunity #communityPrivateInboxList .bt-home-dm-row{display:flex;align-items:center;gap:12px;width:100%;min-width:0;margin:0 0 9px;padding:13px;border:1px solid rgba(211,188,246,.2);border-radius:15px;background:linear-gradient(135deg,#ffffff10,#ffffff05);color:#f8f3ff;text-align:left;cursor:pointer}
+    #publicCommunity #communityPrivateInboxList .bt-home-dm-row.is-unread{border-color:#d58aff88;background:#bd8cff20}
+    #publicCommunity #communityPrivateInboxList .bt-home-dm-avatar{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;overflow:hidden;border-radius:50%;background:#59436d;font-size:21px}
+    #publicCommunity #communityPrivateInboxList .bt-home-dm-avatar img{width:100%;height:100%;object-fit:cover}
+    #publicCommunity #communityPrivateInboxList .bt-home-dm-copy{display:grid;gap:4px;min-width:0;flex:1}
+    #publicCommunity #communityPrivateInboxList .bt-home-dm-copy strong{font-size:13px}
+    #publicCommunity #communityPrivateInboxList .bt-home-dm-copy small{overflow:hidden;color:#c6b5d7;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+    #publicCommunity #communityPrivateInboxList .bt-home-dm-meta{display:grid;justify-items:end;gap:5px;flex:0 0 auto}
+    #publicCommunity #communityPrivateInboxList .bt-home-dm-meta b{display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:20px;background:#ed5c8b;color:#fff;font-size:11px}
+    #publicCommunity #communityPrivateInboxList .bt-home-dm-meta small{color:#c6b5d7;font-size:10px}
+    #publicCommunity #communityPrivateInboxList .community-inbox-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:110px;padding:20px;color:#d8c8e8}
+    #publicCommunity #communityPrivateInboxList .community-inbox-empty,#publicCommunity #communityPrivateInboxList .community-inbox-error{padding:24px;border:1px solid #ffffff20;border-radius:16px;background:#ffffff08;color:#d8c8e8;text-align:center}
+    #publicCommunity #communityPrivateInboxList .community-inbox-empty>span{display:block;margin-bottom:8px;font-size:28px}
+    #publicCommunity #communityPrivateInboxList .community-inbox-empty strong{display:block;color:#fff;font-size:15px}
+    #publicCommunity #communityPrivateInboxList .community-inbox-empty p{margin:7px 0 0;font-size:12px;line-height:1.5}
+    #publicCommunity #communityPrivateInboxList .community-inbox-error button{margin-top:8px;padding:10px 14px;border:1px solid #c69aff88;border-radius:11px;background:#bd8cff;color:#211331;font-weight:800}
     #publicCommunity #communityPrivateInboxList .bt-dm-contact{display:flex;align-items:center;gap:13px;width:100%;min-width:0;margin:0;padding:14px 15px;border:1px solid var(--line,#ffffff22);border-radius:16px;background:rgba(255,255,255,.055);color:inherit;text-align:left}
     #publicCommunity #communityPrivateInboxList .bt-dm-contact:hover{background:rgba(198,165,255,.12);border-color:#c6a5ff77}
     #publicCommunity #communityPrivateInboxList .bt-dm-avatar{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;background:#c6a5ff20;font-size:21px}
@@ -983,7 +999,17 @@
   // destination after the user closes a conversation.
   window.__btShowRoomInboxScreen = openRoomInboxScreen;
   window.__btCloseRoomInboxScreen = () => closeRoomInboxScreen(false);
-  $("btRoomInboxBack").addEventListener("click", () => closeRoomInboxScreen(true));
+  // Capture the full-screen Back tap before any app-wide navigation handler.
+  // Restore the prior Public Tambayan view even if a stale overlay listener exists.
+  document.addEventListener("click", event => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const back = target?.closest("#btRoomInboxBack");
+    if (!back) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation?.();
+    closeRoomInboxScreen(true);
+  }, true);
   $("btRoomInboxScreenRefresh").addEventListener("click", () => window.btRenderRoomInbox?.($("btRoomInboxScreenList")));
 
 
