@@ -2,10 +2,34 @@
 (() => {
   "use strict";
 
-  // Startup paths can run before the DM section below is reached.
-  // Keep early-read DM state function-scoped to avoid temporal-dead-zone errors.
+  // Shared DM state is initialized before startup/auth callbacks can reach it.
+  // These are var declarations intentionally: startup functions are defined and
+  // sometimes invoked above the DM UI section, so let/const would create TDZ errors.
   var dmLoadVersion = 0;
   var dmConversations = new Map();
+  var dmChannel = null;
+  var dmActiveConversation = null;
+  var dmActivePeer = null;
+  var dmHeads = new Map();
+  var dmClosedHeads = new Set();
+  var dmOpenVersion = 0;
+  var dmUnreadConversations = new Set();
+  var dmUnreadCounts = new Map();
+  var dmLatestMessages = new Map();
+  var dmReplyTo = null;
+  var dmVoiceRecorder = null;
+  var dmVoiceStream = null;
+  var dmVoiceChunks = [];
+  var dmVoicePreviewBlob = null;
+  var dmVoicePreviewUrl = null;
+  var dmPeerLastReadAt = null;
+  var dmSeenPollTimer = null;
+  var dmTypingChannel = null;
+  var dmTypingConversation = null;
+  var dmTypingIdleTimer = null;
+  var dmTypingHideTimer = null;
+  var dmTypingActive = false;
+  var dmTypingLastSentAt = 0;
 
   // iOS/iPadOS can offer Camera and Photo Library from one native photo picker.
   // Keep the dedicated Camera shortcut on Android and other platforms.
@@ -7351,33 +7375,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   });
   updateDmVisibleViewport(0);
 
-  let dmChannel = null;
-  let dmActiveConversation = null;
-  let dmActivePeer = null;
-  let dmHeads = new Map();
-  let dmClosedHeads = new Set();
-  // This state is read by the startup inbox hydration path before the DM block is reached.
-  // var is intentionally function-hoisted to prevent a temporal-dead-zone crash.
+  // The closed-head hydration marker is also initialized before any startup callback.
   window.__btDmClosedHeadsLoadedFor = null;
-  // dmLoadVersion is declared at the top of this IIFE for startup safety.
-  let dmOpenVersion = 0;
-  let dmUnreadConversations = new Set();
-  let dmUnreadCounts = new Map();
-  let dmLatestMessages = new Map();
-  let dmReplyTo = null;
-  let dmVoiceRecorder = null;
-  let dmVoiceStream = null;
-  let dmVoiceChunks = [];
-  let dmVoicePreviewBlob = null;
-  let dmVoicePreviewUrl = null;
-  let dmPeerLastReadAt = null;
-  let dmSeenPollTimer = null;
-  let dmTypingChannel = null;
-  let dmTypingConversation = null;
-  let dmTypingIdleTimer = null;
-  let dmTypingHideTimer = null;
-  let dmTypingActive = false;
-  let dmTypingLastSentAt = 0;
 
   function dmThemeStorageKey(peerId) { return "bt_dm_theme_" + currentUser.id + "_" + String(peerId); }
   function applyDmConversationTheme(peerId, themeId) {
