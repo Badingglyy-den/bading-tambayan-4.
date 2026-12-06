@@ -2467,10 +2467,11 @@ if (previewRequested && currentUser && !currentUser.is_anonymous &&
 }
 
 
-// Link an existing device subscription to this signed-in account automatically.
-// This is safe to repeat and prevents the app asking for manual sync each launch.
+// Restore push notifications in the background. This must never block
+// the account/login gate: serviceWorker.ready or a network request can remain
+// pending even though the user's Supabase session is already available.
 if (currentUser && !currentUser.is_anonymous) {
-  await restoreChatPushSubscription();
+  void restoreChatPushSubscription();
 } else {
   pushSubscriptionActive = false;
 }
