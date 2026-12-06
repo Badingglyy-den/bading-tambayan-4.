@@ -702,6 +702,7 @@
 
   const section = document.createElement("section");
   section.id = "publicCommunity";
+  section.hidden = true;
   section.dataset.communityActiveView = "feed";
   section.innerHTML = `
     <nav class="community-main-nav" aria-label="Public Tambayan navigation">
