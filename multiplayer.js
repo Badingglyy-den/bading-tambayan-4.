@@ -3344,7 +3344,9 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       if (error) throw error;
       const result = Array.isArray(data) ? data[0] : data;
       if (!result?.room_id || !result?.room_code) throw new Error("Unexpected room response.");
-      await enterRoom(result.room_id, result.room_code, name, "🎉 Your room, " + name + ", was created successfully! You can find it later in Public Tambayan → Room Inbox.");
+      await enterRoom(result.room_id, result.room_code, name, "🎉 Your room, " + name + ", was created successfully! You can find it in Public Tambayan → Room Inbox.");
+      // Confirm the new membership is reflected in Room Inbox before returning.
+      await refreshRoomList().catch(error => console.warn("Room Inbox refresh after room creation failed:", error));
       $("onlineRoomName").value = "";
       showChatroomView();
     } catch (error) {
@@ -3366,7 +3368,9 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       const { data: room, error: roomError } = await client
         .from("rooms").select("id,room_code,room_name").eq("id", roomId).single();
       if (roomError) throw roomError;
-      await enterRoom(room.id, room.room_code, room.room_name, "🎉 Successfully joined " + room.room_name + "! To find it later, open Public Tambayan → Chatroom → My Chatrooms.");
+      await enterRoom(room.id, room.room_code, room.room_name, "🎉 Successfully joined " + room.room_name + "! You can find it in Public Tambayan → Room Inbox.");
+      // Confirm the new membership is reflected in Room Inbox before returning.
+      await refreshRoomList().catch(error => console.warn("Room Inbox refresh after joining failed:", error));
       notifyRoomJoin(room.id);
       showChatroomView();
     } catch (error) {
