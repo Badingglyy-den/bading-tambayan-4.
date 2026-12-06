@@ -72,31 +72,31 @@
     makers: {
       label:"THE MAKERS' HALL",
       title:"Build something that belongs to everyone.",
-      intro:"The Makers' Hall is a shared-build experience. Choose a project contribution and preview the piece you would add to the collective structure.",
+      intro:"The Makers' Hall is your design workshop. Shape the Welcome Pavilion, try unexpected combinations, and give the Commons a signature landmark.",
       body:'<div class="commons-room-banner"><strong>Project in focus · The Welcome Pavilion</strong><p>A new gathering structure for The Commons. The first build phase is choosing its shape, materials, and signature details.</p></div><p>Choose a building element to preview your contribution.</p><div class="commons-action-row"><button class="commons-action" data-maker="arch">Add an arch</button><button class="commons-action secondary" data-maker="garden">Add a garden bed</button><button class="commons-action secondary" data-maker="lantern">Add a lantern</button></div><div class="commons-feedback" id="commonsMakerFeedback" role="status">Your selection will appear as a personal preview in this first layout pass.</div><div class="commons-room-banner" id="commonsMakerPreview"><strong>Welcome Pavilion · Blueprint</strong><p>Foundation stage · waiting for its first design choices.</p></div>'
     },
     studio: {
       label:"THE SKILL STUDIO",
       title:"Learn by making, one small skill at a time.",
-      intro:"Short, guided workshops focus on practical creative skills—not tests, experiments, or arcade challenges.",
+      intro:"Bite-sized creative missions help you practice real skills. Try a challenge, compare your choices, and leave with a technique you can use outside the Commons.",
       body:'<div class="commons-skill-list"><button class="commons-skill active" data-skill="visual"><strong>Visual composition</strong><small>Arrange shapes, balance, and negative space.</small></button><button class="commons-skill" data-skill="writing"><strong>Micro-copy writing</strong><small>Make a clear message with fewer words.</small></button><button class="commons-skill" data-skill="design"><strong>Color pairing</strong><small>Build a palette with contrast and harmony.</small></button></div><div class="commons-room-banner" id="commonsSkillLesson"><strong>Workshop · Visual composition</strong><p>Exercise: imagine a poster with one headline, one image, and one button. Place the headline first, then leave enough empty space around the image so the message has room to breathe.</p></div><div class="commons-action-row"><button class="commons-action" id="commonsSkillDone">Finish this practice</button></div><div class="commons-feedback" id="commonsSkillFeedback" role="status">Choose a workshop and try its exercise.</div>'
     },
     festival: {
       label:"THE FESTIVAL GROUNDS",
       title:"A little place for special occasions.",
-      intro:"The grounds transform for seasonal celebrations, creative showcases, and limited-time member events.",
+      intro:"The grounds host themed celebrations, playful festival activities, creative showcases, and limited-time surprises. Each event has its own little atmosphere.",
       body:'<div class="commons-event-list"><article class="commons-event"><span class="event-date">SEASONAL SHOWCASE</span><h4>Lanterns in Bloom</h4><p>A night-time installation where glowing lanterns form a shared constellation of color.</p><button class="commons-action" data-event="lanterns">Save my place</button></article><article class="commons-event"><span class="event-date">CREATIVE WEEKEND</span><h4>Make & Display</h4><p>A themed showcase for handmade visual pieces, tiny designs, and creative experiments.</p><button class="commons-action secondary" data-event="display">Save my place</button></article></div><div class="commons-feedback" id="commonsFestivalFeedback" role="status">Event interest is a local preview in this first layout pass; live member RSVPs will need shared event storage.</div>'
     },
     canvas: {
       label:"THE LIVING CANVAS",
       title:"One artwork. Many little contributions.",
-      intro:"Tap a tile to add a color to the mural preview. The final concept is a large evolving artwork built from individual contributions.",
+      intro:"Paint a tiny pattern, make a color trail, or turn the blank grid into a mini pixel scene. Every tile is yours to experiment with in this preview.",
       body:'<div class="commons-room-banner"><strong>Canvas theme · A place we grow together</strong><p>Use the palette to make a small pattern. This is a local preview, not yet the shared member canvas.</p></div><div class="commons-canvas-tools" id="commonsPalette"><button class="commons-swatch active" style="background:#9b7bc5" data-color="#9b7bc5" aria-label="Lavender"></button><button class="commons-swatch" style="background:#e7a9bf" data-color="#e7a9bf" aria-label="Rose"></button><button class="commons-swatch" style="background:#8ab9a2" data-color="#8ab9a2" aria-label="Sage"></button><button class="commons-swatch" style="background:#e7c77e" data-color="#e7c77e" aria-label="Gold"></button><button class="commons-swatch" style="background:#86a9d5" data-color="#86a9d5" aria-label="Blue"></button><button class="commons-swatch" style="background:#44395d" data-color="#44395d" aria-label="Deep violet"></button></div><div class="commons-canvas-grid" id="commonsCanvasGrid" aria-label="Interactive mural preview"></div><div class="commons-action-row"><button class="commons-action secondary" id="commonsCanvasClear">Clear my preview</button></div><div class="commons-feedback" id="commonsCanvasFeedback" role="status">Choose a color, then tap tiles to paint.</div>'
     },
     dome: {
       label:"THE EXPERIENCE DOME",
       title:"Step inside a scene that changes around you.",
-      intro:"The dome is for immersive visual environments and shared moments—not another world to explore or another game to win.",
+      intro:"The dome is a mood-changing escape. Switch the atmosphere, discover its hidden visual details, and choose the scene that matches your moment.",
       body:'<div class="commons-dome-scene" id="commonsDomeScene" data-scene="twilight"><strong id="commonsDomeTitle">Twilight Atrium</strong><p id="commonsDomeCopy">A quiet vaulted space beneath a sky of drifting lights. Choose another atmosphere to transform the room.</p></div><div class="commons-action-row"><button class="commons-action" data-scene="aurora">Aurora Drift</button><button class="commons-action secondary" data-scene="garden">Sunlit Conservatory</button><button class="commons-action secondary" data-scene="ocean">Blue Hour</button><button class="commons-action secondary" data-scene="twilight">Twilight Atrium</button></div><div class="commons-feedback" role="status">Select an atmosphere to change the dome.</div>'
     }
   };
@@ -120,7 +120,32 @@
     $("commonsDestinations")?.scrollIntoView({behavior:"smooth",block:"start"});
   });
 
+  const curiosityPrompts = {
+    imagine: [
+      "Imagine the Commons had a secret room that appeared only once a year. What would be inside—and what would visitors have to do to find it?",
+      "Invent a mascot for The Commons. Give it a name, one unusual talent, and a tiny flaw.",
+      "Design a festival that celebrates something ordinary, like rainy afternoons or midnight snacks."
+    ],
+    make: [
+      "Create a three-color identity for the Welcome Pavilion: one welcoming color, one surprising accent, and one readable text color.",
+      "Sketch a tiny emblem using only three shapes. What story does it tell about belonging?",
+      "Invent a festival keepsake that is useful, beautiful, and small enough to fit in a pocket."
+    ],
+    explore: [
+      "Choose a dome atmosphere and imagine what sound belongs there. Is it rain on glass, distant waves, or a soft night breeze?",
+      "Find a pattern in the Living Canvas: make a repeating shape, a hidden initial, or a tiny constellation.",
+      "Pick one corner of the Makers' Hall and imagine the detail that would make a first-time visitor smile."
+    ]
+  };
   document.addEventListener("click", event => {
+    const quest = event.target.closest("[data-commons-quest]");
+    if (quest) {
+      const options = curiosityPrompts[quest.dataset.commonsQuest] || [];
+      const prompt = options[Math.floor(Math.random() * options.length)];
+      const result = $("commonsQuestResult");
+      if (result) result.textContent = prompt + " ✦";
+      document.querySelectorAll("[data-commons-quest]").forEach(button => button.setAttribute("aria-pressed", String(button === quest)));
+    }
     if (event.target.closest("#commonsSkillDone")) {
       $("commonsSkillFeedback").textContent = "Practice marked complete for this visit. Your account XP and stars were not changed.";
     }
