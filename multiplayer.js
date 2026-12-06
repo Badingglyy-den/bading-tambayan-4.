@@ -6933,9 +6933,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #btDmPanel .bt-dm-contact strong{font-size:13px;line-height:1.35}
     #btDmPanel .bt-dm-contact small{line-height:1.4}
     #btDmPanel .bt-dm-contact .bt-dm-preview{max-width:260px}
-    #btDmPanel .bt-dm-loading-spinner{width:17px;height:17px;border:2px solid #d9c8ef55;border-top-color:#d7b8ff;border-radius:50%;animation:btDmSpin .75s linear infinite}
-    #btDmPanel .bt-dm-load-error{margin:24px 12px 12px;padding:14px;border:1px solid #f29ab555;border-radius:13px;background:#f29ab510;color:#f4d5e2;font-size:13px;line-height:1.5;text-align:center}
-    #btDmPanel .bt-dm-retry{display:block;margin:0 auto 18px;padding:10px 14px;border:1px solid #c69aff88;border-radius:11px;background:#bd8cff;color:#211331;font-weight:800;cursor:pointer}
+    #btDmWindow .bt-dm-loading-spinner{width:17px;height:17px;border:2px solid #d9c8ef55;border-top-color:#d7b8ff;border-radius:50%;animation:btDmSpin .75s linear infinite}
+    #btDmWindow .bt-dm-load-error{margin:24px 12px 12px;padding:14px;border:1px solid #f29ab555;border-radius:13px;background:#f29ab510;color:#f4d5e2;font-size:13px;line-height:1.5;text-align:center}
+    #btDmWindow .bt-dm-retry{display:block;margin:0 auto 18px;padding:10px 14px;border:1px solid #c69aff88;border-radius:11px;background:#bd8cff;color:#211331;font-weight:800;cursor:pointer}
     @keyframes btDmSpin{to{transform:rotate(360deg)}}
     .bt-dm-contact{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-radius:12px;background:transparent;color:#fff;text-align:left}
     .bt-dm-contact:hover{background:#ffffff12}
