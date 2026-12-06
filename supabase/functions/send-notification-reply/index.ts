@@ -74,8 +74,9 @@ Deno.serve(async (request) => {
     const recipientQuery = capability.target_type === "room"
       ? admin.from("room_members").select("user_id").eq("room_id", targetId).neq("user_id", recipientId)
       : admin.from("dm_participants").select("user_id").eq("conversation_id", targetId).neq("user_id", recipientId);
-    const profileQuery = admin.from("chat_profiles")
-      .select("display_name").eq("user_id", recipientId).maybeSingle();
+    const profileQuery = capability.target_type === "dm"
+      ? admin.from("profiles").select("display_name").eq("user_id", recipientId).maybeSingle()
+      : admin.from("chat_profiles").select("display_name").eq("user_id", recipientId).maybeSingle();
     const [{ data: recipients, error: recipientsError }, { data: sender }] = await Promise.all([
       recipientQuery, profileQuery
     ]);

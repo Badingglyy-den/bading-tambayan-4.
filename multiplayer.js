@@ -6959,6 +6959,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
 
   const chatVisualViewport = window.visualViewport;
   let chatViewportFrame = 0;
+  let chatViewportBaselineHeight = Math.max(window.innerHeight || 0, chatVisualViewport?.height || 0);
   function updateChatKeyboardViewport() {
     if (chatViewportFrame) cancelAnimationFrame(chatViewportFrame);
     chatViewportFrame = requestAnimationFrame(() => {
@@ -6970,13 +6971,16 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       document.documentElement.style.setProperty("--bt-chat-vv-top", top + "px");
       const active = document.activeElement;
       const isChatInput = active?.id === "btDmInput" || active?.id === "onlineMessageInput";
-      const keyboardOpen = !!isChatInput && height < window.innerHeight - 100;
+      if (!isChatInput && height > chatViewportBaselineHeight - 80) {
+        chatViewportBaselineHeight = Math.max(chatViewportBaselineHeight, height);
+      }
+      // Android may shrink both innerHeight and VisualViewport when its keyboard
+      // opens. Compare against the last stable, keyboard-closed viewport instead.
+      const keyboardReferenceHeight = Math.max(chatViewportBaselineHeight, window.innerHeight || 0);
+      const keyboardOpen = !!isChatInput && height < keyboardReferenceHeight - 100;
       document.documentElement.classList.toggle("bt-chat-keyboard-open", keyboardOpen);
 
-      // Set the maximized chat roots to the measured viewport itself.
-      // This avoids relying on percentage/dvh sizing inherited from app cards
-      // or mobile browser viewport calculations that can leave a blank strip.
-      const viewportHeight = Math.max(180, Math.round(keyboardOpen ? height : (window.innerHeight || height)));
+      const viewportHeight = Math.max(180, Math.round(height));
       const viewportTop = keyboardOpen ? top : 0;
       const applyViewport = (element, enabled) => {
         if (!element) return;
@@ -6999,8 +7003,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         }
       };
       const dmWindow = document.getElementById("btDmWindow");
-      const dmMaximized = !!dmWindow?.classList.contains("bt-dm-maximized");
-      applyViewport(dmWindow, dmMaximized);
+      applyViewport(dmWindow, !!dmWindow?.classList.contains("bt-dm-maximized"));
+
+      // The live room surface is #onlineTambayan.bt-room-open, not the old
+      // #onlineRoom.bt-room-maximized selector used by earlier layout code.
+      const roomRoot = document.getElementById("onlineTambayan");
+      applyViewport(roomRoot, !!roomRoot?.classList.contains("bt-room-open"));
 
       if (keyboardOpen) {
         const messages = active.id === "btDmInput"
@@ -7359,7 +7367,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   const dmViewportStyle = document.createElement("style");
   dmViewportStyle.textContent = `
     @media (max-width: 600px) {
-      #btDmWindow.bt-dm-viewport-aware {
+      #btDmWindow.bt-dm-viewport-aware:not(.bt-dm-maximized) {
         bottom: calc(var(--bt-dm-vv-bottom, 0px) + 8px + env(safe-area-inset-bottom)) !important;
         height: min(480px, max(220px, calc(var(--bt-dm-vv-height, 100dvh) - 16px - env(safe-area-inset-bottom)))) !important;
         max-height: calc(var(--bt-dm-vv-height, 100dvh) - 16px - env(safe-area-inset-bottom)) !important;
@@ -7367,7 +7375,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         animation: none !important;
         will-change: auto !important;
       }
-      #btDmWindow.bt-dm-keyboard-open {
+      #btDmWindow.bt-dm-maximized.bt-dm-viewport-aware {
+        top: var(--bt-chat-vv-top, 0px) !important;
+        right: 0 !important; bottom: auto !important; left: 0 !important;
+        width: 100vw !important; height: var(--bt-chat-vv-height, 100dvh) !important;
+        max-width: none !important; max-height: none !important;
+        border-radius: 0 !important;
+      }
+      #btDmWindow.bt-dm-keyboard-open:not(.bt-dm-maximized) {
         border-bottom-left-radius: 14px;
         border-bottom-right-radius: 14px;
       }
