@@ -29,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Tambayan Universe">
   <title>Tambayan Universe</title>
-  <link rel="stylesheet" href="style.css?v=20261205-chaos-hardmode2">
+  <link rel="stylesheet" href="style.css?v=20261206-commons-hub1">
   <link rel="stylesheet" href="sticker-system.css?v=8">
   <link rel="stylesheet" href="meme-system.css?v=3">
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
@@ -894,7 +894,7 @@ body .verse-map-panel .map-location:hover{
       <a class="world-card lab" href="#lab"><span class="world-icon">🧪</span><span class="world-kicker">WORLD 03</span><h3>The Experiment Lab</h3><p>Tests, meters, and questionable science.</p><b>Enter world ↗</b></a>
       <a class="world-card library" href="#mystery"><span class="world-icon">🔮</span><span class="world-kicker">WORLD 04</span><h3>The Mystery Library</h3><p>Fortunes, secrets, and strange little truths.</p><b>Enter world ↗</b></a>
       <a class="world-card diary" href="#diary"><span class="world-icon">📔</span><span class="world-kicker">WORLD 05</span><h3>The Confession Room</h3><p>Letters, journal entries, and memory keeping.</p><b>Enter world ↗</b></a>
-      <a class="world-card community" href="#hangout"><span class="world-icon">🌟</span><span class="world-kicker">WORLD 06</span><h3>Tambayan Lounge</h3><p>Games, daily activities, discoveries, and community spaces.</p><b>Enter world ↗</b></a>
+      <a class="world-card community commons-world-card" href="#hangout"><span class="world-icon">✦</span><span class="world-kicker">MEMBERS’ DESTINATION</span><h3>The Commons</h3><p>Exclusive spaces to create, learn, celebrate, and experience.</p><b>Enter destination ↗</b></a>
       <a class="world-card rage" href="#rageRoom"><span class="world-icon">🔥</span><span class="world-kicker">WORLD 07</span><h3>The Rage Room</h3><p>Smash virtual plates, pin the doll, punch it out, and release the pressure.</p><b>Enter world ↗</b></a>
       <a class="world-card cosmic" href="#cosmicFrontier"><span class="world-icon">🚀</span><span class="world-kicker">WORLD 08</span><h3>The Cosmic Frontier</h3><p>Explore distant planets, discover alien life and begin your cosmic missions.</p><b>Launch expedition ↗</b></a>
       <a class="world-card dopamine" href="#dopamineDistrict"><span class="world-icon">🪩</span><span class="world-kicker">WORLD 09</span><h3>Dopamine District</h3><p>Quick games, sensory resets, little hunts, and a room to make your own.</p><b>Explore World 09 ↗</b></a>
@@ -1536,223 +1536,87 @@ body .verse-map-panel .map-location:hover{
       <p class="diary-expansion-footnote">🔒 These keepsakes are private to this browser and stored separately. They do not edit or replace your existing diary entries, stars, collectibles, or account progress.</p>
     </section>
 
-    <section class="section-heading" id="hangout">
+    <section class="section-heading commons-heading" id="hangout">
       <div>
-        <p class="eyebrow">WORLD 06 · YOUR COMMUNITY UNIVERSE</p>
-        <h2>Tambayan Lounge</h2>
+        <p class="eyebrow">A PRIVATE DESTINATION FOR PUBLIC TAMBAYAN MEMBERS</p>
+        <h2>The Commons</h2>
       </div>
-      <span class="section-note">Your little corner of the internet 💜</span>
+      <span class="section-note">Create something. Experience something. Together. 💜</span>
     </section>
 
-    <section class="hangout-layout">
-      <article class="panel hangout-card lounge-welcome">
-        <span class="big-icon">🌟</span>
-        <h3>Welcome to the Tambayan Lounge!</h3>
-        <p>A place to play, connect, discover little surprises, and spend time with the community.</p>
-      </article>
-
-      <div class="lounge-section">
-        <p class="eyebrow">01 · GAME CORNER</p>
-        <h3>Play Together</h3>
-        <div id="gameCornerSocial" class="game-corner-social" aria-live="polite">
-          <div class="gc-intro">A little room for group chaos. Pick an activity, prepare a round, then bring it to the Tambayan chat.</div>
-          <div class="gc-activity-tabs" role="group" aria-label="Game Corner activities">
-            <button type="button" class="gc-tab active" data-gc-tab="plot">📖 Plot Twist</button>
-            <button type="button" class="gc-tab" data-gc-tab="opinion">💬 Unpopular Opinion Club</button>
-            <button type="button" class="gc-tab" data-gc-tab="court">⚖️ Tambayan Court</button>
-            <button type="button" class="gc-tab" data-gc-tab="word">🧩 One Word at a Time</button>
-            <button type="button" class="gc-tab" data-gc-tab="alibi">🕵️ The Alibi Room</button>
-            <button type="button" class="gc-tab" data-gc-tab="sell">📣 Sell Me This</button>
-          </div>
-          <section class="gc-game-panel" data-gc-panel="plot">
-            <p class="eyebrow">CO-WRITE A LITTLE CHAOS</p>
-            <h4>Plot Twist</h4>
-            <p class="gc-description">Start a story with a prompt, then invite everyone to add one sentence each. Copy the growing story between turns.</p>
-            <div class="gc-prompt-card"><span class="gc-kicker">STORY STARTER</span><p id="gcPlotPrompt">Choose a prompt to begin your story.</p></div>
-            <div class="gc-actions"><button type="button" class="small-btn gc-primary" id="gcPlotNew">New story prompt</button><button type="button" class="small-btn" id="gcPlotCopy" disabled>Copy story</button></div>
-            <label class="gc-label" for="gcPlotContribution">Add the next sentence</label>
-            <textarea id="gcPlotContribution" rows="3" maxlength="300" placeholder="And just when everything seemed normal..."></textarea>
-            <div class="gc-actions"><button type="button" class="small-btn" id="gcPlotAdd" disabled>Add sentence</button><span class="gc-char-count" id="gcPlotCount">0 / 300</span></div>
-            <div class="gc-prompt-card gc-story-card"><span class="gc-kicker">THE STORY SO FAR</span><p id="gcPlotStory">Your story will appear here.</p></div>
-          </section>
-          <section class="gc-game-panel" data-gc-panel="opinion" hidden>
-            <p class="eyebrow">SAY IT WITH YOUR CHEST</p>
-            <h4>Unpopular Opinion Club</h4>
-            <p class="gc-description">Draw a harmless hot-take starter, write your opinion, then invite the group to agree, disagree, and explain their reasoning.</p>
-            <div class="gc-prompt-card"><span class="gc-kicker">HOT-TAKE STARTER</span><p id="gcOpinionPrompt">Tap the button to get a conversation starter.</p></div>
-            <div class="gc-actions"><button type="button" class="small-btn gc-primary" id="gcOpinionNew">Give me a hot take</button><button type="button" class="small-btn" id="gcOpinionCopyPrompt" disabled>Copy starter</button></div>
-            <label class="gc-label" for="gcOpinionText">Your opinion</label>
-            <textarea id="gcOpinionText" rows="3" maxlength="500" placeholder="I will defend this opinion because..."></textarea>
-            <div class="gc-actions"><button type="button" class="small-btn" id="gcOpinionCopy" disabled>Copy my take</button><span class="gc-char-count" id="gcOpinionCount">0 / 500</span></div>
-            <p class="gc-footnote">Keep it playful and respectful. Debate the idea, not the person.</p>
-          </section>
-          <section class="gc-game-panel" data-gc-panel="court" hidden>
-            <p class="eyebrow">ALL RISE FOR NONSENSE</p>
-            <h4>Tambayan Court</h4>
-            <p class="gc-description">Read the case, hear both sides in chat, then cast your verdict. The buttons tally your vote on this device only.</p>
-            <div class="gc-prompt-card"><span class="gc-kicker">CASE BEFORE THE COURT</span><p id="gcCourtCase">Open a case to call the court to order.</p><div class="gc-case-meta" id="gcCourtQuestion"></div></div>
-            <div class="gc-actions"><button type="button" class="small-btn gc-primary" id="gcCourtNew">Open a new case</button><button type="button" class="small-btn" id="gcCourtCopy" disabled>Copy case for group</button></div>
-            <div class="gc-actions gc-verdicts"><button type="button" class="small-btn" id="gcGuilty" disabled>⚖️ Guilty <b id="gcGuiltyCount">0</b></button><button type="button" class="small-btn" id="gcInnocent" disabled>🕊️ Innocent <b id="gcInnocentCount">0</b></button><button type="button" class="small-btn" id="gcAbstain" disabled>🤔 Need more evidence</button></div>
-            <p class="gc-footnote" id="gcCourtResult" aria-live="polite">Open a case, discuss it with the group, and cast your verdict.</p>
-          </section>
-          <section class="gc-game-panel" data-gc-panel="word" hidden>
-            <p class="eyebrow">ONE WORD. ONE TURN. TOTAL CHAOS.</p>
-            <h4>One Word at a Time</h4>
-            <p class="gc-description">Build one shared sentence together. Each person adds exactly one word, then passes the turn to the next member.</p>
-            <div class="gc-prompt-card"><span class="gc-kicker">THE OPENING LINE</span><p id="gcWordPrompt">Start a new sentence to begin.</p><div class="gc-case-meta" id="gcWordStory">The group sentence will appear here.</div></div>
-            <div class="gc-actions"><button type="button" class="small-btn gc-primary" id="gcWordNew">Start a new sentence</button><button type="button" class="small-btn" id="gcWordCopy" disabled>Copy sentence</button><button type="button" class="small-btn" id="gcWordUndo" disabled>Undo last word</button></div>
-            <label class="gc-label" for="gcWordInput">Add exactly one word</label>
-            <input id="gcWordInput" type="text" maxlength="30" placeholder="Your one word..." autocomplete="off">
-            <div class="gc-actions"><button type="button" class="small-btn" id="gcWordAdd" disabled>Add my word</button><span class="gc-char-count" id="gcWordCount">0 words</span></div>
-            <p class="gc-footnote" id="gcWordStatus" aria-live="polite">Take turns in chat. No sentences, punctuation-only turns, or sneaky two-word entries!</p>
-          </section>
-          <section class="gc-game-panel" data-gc-panel="alibi">
-            <p class="eyebrow">CASE FILE · GROUP ROLEPLAY</p>
-            <h4>The Alibi Room</h4>
-            <p class="gc-description">One person has a secret role. Everyone else has to build an alibi while the group asks questions and tries to catch the suspicious one.</p>
-            <div class="gc-prompt-card">
-              <span class="gc-kicker">TONIGHT'S CASE</span>
-              <p id="gcAlibiCase">Press “Deal a case” to open a new investigation.</p>
-              <div class="gc-case-meta" id="gcAlibiEvidence"></div>
-            </div>
-            <div class="gc-actions">
-              <button type="button" class="small-btn gc-primary" id="gcDealCase">Deal a case</button>
-              <button type="button" class="small-btn" id="gcCopyCase" disabled>Copy group brief</button>
-              <button type="button" class="small-btn" id="gcRevealRole" disabled>Reveal host-only role</button>
-            </div>
-            <div class="gc-secret" id="gcSecretRole" hidden></div>
-            <label class="gc-label" for="gcAlibiNotes">Your alibi / interrogation notes</label>
-            <textarea id="gcAlibiNotes" rows="3" maxlength="500" placeholder="Where were you? What did you see? What doesn't add up?"></textarea>
-            <p class="gc-footnote">Host tip: share the group brief in Online Tambayan or Public Tambayan. Send the secret role privately to the chosen player. Answers and voting happen in chat.</p>
-          </section>
-          <section class="gc-game-panel" data-gc-panel="sell" hidden>
-            <p class="eyebrow">IMPROV CHALLENGE · PITCH IT</p>
-            <h4>Sell Me This</h4>
-            <p class="gc-description">Get a ridiculous product, a very specific audience, and one sales restriction. Convince everyone it deserves to exist.</p>
-            <div class="gc-prompt-card">
-              <span class="gc-kicker">YOUR IMPOSSIBLE PRODUCT</span>
-              <p id="gcSellProduct">Press “Give me a product” to draw your challenge.</p>
-              <div class="gc-case-meta" id="gcSellConstraint"></div>
-            </div>
-            <div class="gc-actions">
-              <button type="button" class="small-btn gc-primary" id="gcDrawProduct">Give me a product</button>
-              <button type="button" class="small-btn" id="gcCopyChallenge" disabled>Copy challenge</button>
-            </div>
-            <label class="gc-label" for="gcSellPitch">Your sales pitch</label>
-            <textarea id="gcSellPitch" rows="4" maxlength="700" placeholder="Ladies, gentlemen, and highly skeptical frogs..."></textarea>
-            <div class="gc-actions">
-              <button type="button" class="small-btn" id="gcCopyPitch" disabled>Copy my pitch</button>
-              <span class="gc-char-count" id="gcPitchCount">0 / 700</span>
-            </div>
-            <p class="gc-footnote">Bring the challenge to the group, then let everyone pitch. The room can vote on the most convincing or funniest sales pitch.</p>
-          </section>
+    <section class="commons-shell" aria-labelledby="commonsTitle">
+      <div class="commons-hero">
+        <div class="commons-hero-copy">
+          <span class="commons-overline">✦ YOUR MEMBERS' SANCTUARY ✦</span>
+          <h2 id="commonsTitle">A place to make things happen.</h2>
+          <p>Step into a members-only collection of creative spaces, hands-on workshops, celebrations, and immersive experiences.</p>
+          <a class="commons-hero-link" href="#commonsDestinations">Explore the destinations <span aria-hidden="true">↓</span></a>
         </div>
+        <div class="commons-hero-art" aria-hidden="true">
+          <span class="commons-orbit orbit-one"></span><span class="commons-orbit orbit-two"></span>
+          <span class="commons-hero-moon">✦</span><span class="commons-hero-plant plant-one">🌿</span>
+          <span class="commons-hero-plant plant-two">🪻</span><span class="commons-hero-star">✧</span>
+        </div>
+        <div class="commons-hero-foot"><span>THE COMMONS</span><span>CREATE · LEARN · CELEBRATE · EXPERIENCE</span></div>
       </div>
 
-      <section class="lounge-section lounge-community-garden" id="communityGarden">
-        <div class="garden-heading">
-          <p class="eyebrow">02 · COMMUNITY GARDEN</p>
-          <h3>Grow Together</h3>
-          <p class="garden-intro">A little corner to check in, leave something kind, and watch your small moments bloom.</p>
-        </div>
-
-        <div class="garden-hub" id="gardenHub">
-          <div class="garden-landscape" aria-label="A little garden with flowers and a winding path">
-            <div class="garden-landscape-sky"><span>☀️</span><span>🦋</span><span>☁️</span></div>
-            <div class="garden-landscape-copy">
-              <span class="garden-kicker">YOUR TAMBAYAN GARDEN</span>
-              <strong>Take a breath.<br>See what's growing.</strong>
-              <span>There is always room for one more little bloom.</span>
-            </div>
-            <div class="garden-landscape-ground" aria-hidden="true"><span>🌷</span><span>🌼</span><span>🌿</span><span>🌻</span><span>🪻</span></div>
-          </div>
-
-          <div class="garden-feature-spots" aria-label="Main garden destinations">
-            <button class="garden-spot garden-spot-featured" type="button" data-garden-open="poll">
-              <span class="garden-spot-icon">📊</span>
-              <span class="garden-spot-copy"><strong>Daily Poll</strong><small>Cast your vote and see the community results.</small></span>
-              <span class="garden-spot-arrow" aria-hidden="true">↗</span>
-            </button>
-            <button class="garden-spot garden-spot-featured" type="button" data-garden-open="mood">
-              <span class="garden-spot-icon">🌷</span>
-              <span class="garden-spot-copy"><strong>Mood Garden</strong><small>Plant the flower that matches your day.</small></span>
-              <span class="garden-spot-arrow" aria-hidden="true">↗</span>
-            </button>
-          </div>
-
-          <div class="garden-paths">
-            <div class="garden-paths-heading">
-              <div><span class="garden-kicker">FOLLOW A LITTLE PATH</span><h4>More places to wander</h4></div>
-              <span aria-hidden="true">✿</span>
-            </div>
-            <button class="garden-path-toggle" id="gardenPathsToggle" type="button" aria-expanded="false" aria-controls="gardenExtraPaths">
-              <span>Explore 5 more garden spots</span><span class="garden-toggle-mark" aria-hidden="true">＋</span>
-            </button>
-            <div class="garden-extra-paths" id="gardenExtraPaths" hidden>
-              <button class="garden-path-button" type="button" data-garden-open="wishes"><span>🌳</span><span><strong>Wish Tree</strong><small>Leave a hope among the branches.</small></span><b>↗</b></button>
-              <button class="garden-path-button" type="button" data-garden-open="acts"><span>🌱</span><span><strong>Little Acts, Big Blooms</strong><small>Try one small kindness today.</small></span><b>↗</b></button>
-              <button class="garden-path-button" type="button" data-garden-open="notes"><span>💌</span><span><strong>Garden Notes</strong><small>Write a gentle reminder or kind note.</small></span><b>↗</b></button>
-              <button class="garden-path-button" type="button" data-garden-open="fireflies"><span>✨</span><span><strong>Firefly Moments</strong><small>Keep a tiny moment worth remembering.</small></span><b>↗</b></button>
-              <button class="garden-path-button" type="button" data-garden-open="greenhouse"><span>🏡</span><span><strong>Seasonal Greenhouse</strong><small>Choose the season for your little patch.</small></span><b>↗</b></button>
-            </div>
-          </div>
-          <p class="garden-storage-note">Daily Poll and Mood Garden use the existing community service. Your other garden keepsakes are saved privately on this device.</p>
-        </div>
-
-        <div class="garden-room-view" id="gardenRoomView" hidden>
-          <button class="garden-back-button" type="button" id="gardenBackButton">← Back to the garden</button>
-          <div class="garden-room-content" id="gardenRoomContent" aria-live="polite">
-            <article class="tool-card panel garden-service-room" id="gardenDailyPollRoom" hidden>
-              <span>📊</span><h3>Daily Poll</h3>
-              <p>Share your vote and see what everyone thinks.</p>
-              <button class="small-btn" type="button" disabled>Loading today's poll...</button>
-            </article>
-            <article class="tool-card panel garden-service-room" id="gardenMoodGardenRoom" hidden>
-              <span>🌷</span><h3>Mood Garden</h3>
-              <p>Plant a flower that represents your mood today.</p>
-              <button class="small-btn" type="button" disabled>Loading today's garden...</button>
-            </article>
-            <div id="gardenLocalRoom" class="garden-local-room"></div>
-          </div>
-        </div>
-      </section>
-
-      <div class="lounge-section lounge-discovery-corner">
-        <p class="eyebrow">03 · DISCOVERY CORNER</p>
-        <h3>Find Something Special</h3>
-        <div class="tool-grid">
-          <article class="tool-card panel">
-            <span>🔎</span>
-            <h3>Secret Hunt</h3>
-            <p>Explore the Tambayanverse and uncover hidden surprises.</p>
-            <button class="small-btn" type="button" disabled>Coming soon</button>
-          </article>
-          <article class="tool-card panel">
-            <span>🧚</span>
-            <h3>NPC of the Day</h3>
-            <p>Meet a new character and see what they have to say.</p>
-            <button class="small-btn" type="button" disabled>Coming soon</button>
-          </article>
-        </div>
+      <div id="commonsAccess" class="commons-access" aria-live="polite">
+        <div class="commons-access-mark">✦</div>
+        <div><strong>Checking your Public Tambayan membership…</strong><p>Please wait while we verify your access.</p></div>
       </div>
 
-      <div class="lounge-section shared-spaces-intro">
-        <p class="eyebrow">04 · COMMUNITY SPACES</p>
-        <h3>Our Shared Spaces</h3>
-        <p class="shared-spaces-intro-copy">One home for community posts, member profiles, live chatrooms, and two separate inboxes.</p>
-
-        <div class="tool-grid shared-spaces-grid" style="grid-template-columns:minmax(0,1fr)">
-          <button class="tool-card panel shared-space-card" type="button" data-lounge-open="public" aria-label="Open Public Tambayan">
-            <span aria-hidden="true">🌍</span>
-            <h3>Public Tambayan</h3>
-            <p>Share thoughts, meet members, explore live chatrooms, and keep room conversations separate from private messages.</p>
-            <strong class="shared-space-action">Enter Public Tambayan <span aria-hidden="true">↗</span></strong>
-          </button>
+      <div id="commonsMemberArea" hidden>
+        <div class="commons-welcome-strip">
+          <div><span class="commons-kicker">WELCOME INSIDE</span><h3>Your membership opens these five destinations.</h3></div>
+          <span class="commons-welcome-sparkle" aria-hidden="true">✧</span>
         </div>
+
+        <div class="commons-plaza">
+          <div class="commons-plaza-heading">
+            <div><span class="commons-kicker">THE CENTRAL COURTYARD</span><h3>Where would you like to go?</h3></div>
+            <span class="commons-plaza-mark" aria-hidden="true">✿</span>
+          </div>
+          <div class="commons-destinations" id="commonsDestinations">
+            <button class="commons-destination makers" type="button" data-commons-open="makers">
+              <span class="commons-destination-art" aria-hidden="true"><span>🏛️</span><i>✦</i></span>
+              <span class="commons-destination-number">01 · BUILD TOGETHER</span><strong>The Makers' Hall</strong>
+              <small>Contribute to one evolving collective creation.</small><span class="commons-enter">Enter the hall ↗</span>
+            </button>
+            <button class="commons-destination studio" type="button" data-commons-open="studio">
+              <span class="commons-destination-art" aria-hidden="true"><span>🧰</span><i>✧</i></span>
+              <span class="commons-destination-number">02 · LEARN BY DOING</span><strong>The Skill Studio</strong>
+              <small>Try practical creative workshops and guided exercises.</small><span class="commons-enter">Enter the studio ↗</span>
+            </button>
+            <button class="commons-destination festival" type="button" data-commons-open="festival">
+              <span class="commons-destination-art" aria-hidden="true"><span>🎪</span><i>✦</i></span>
+              <span class="commons-destination-number">03 · SPECIAL OCCASIONS</span><strong>The Festival Grounds</strong>
+              <small>Step into seasonal celebrations and limited-time events.</small><span class="commons-enter">Visit the grounds ↗</span>
+            </button>
+            <button class="commons-destination canvas" type="button" data-commons-open="canvas">
+              <span class="commons-destination-art" aria-hidden="true"><span>🎨</span><i>✧</i></span>
+              <span class="commons-destination-number">04 · MAKE ONE MASTERPIECE</span><strong>The Living Canvas</strong>
+              <small>Add your touch to a growing collaborative artwork.</small><span class="commons-enter">Open the canvas ↗</span>
+            </button>
+            <button class="commons-destination dome" type="button" data-commons-open="dome">
+              <span class="commons-destination-art" aria-hidden="true"><span>🌌</span><i>✦</i></span>
+              <span class="commons-destination-number">05 · STEP INTO A NEW WORLD</span><strong>The Experience Dome</strong>
+              <small>Discover immersive scenes and changing environments.</small><span class="commons-enter">Enter the dome ↗</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="commons-featured" aria-label="Featured Commons project">
+          <div class="commons-featured-copy"><span class="commons-kicker">IN THE MAKING</span><h3>A place shaped by its members.</h3><p>The Commons is designed around experiences and creations—not another feed. Each destination has its own purpose and its own way to participate.</p></div>
+          <div class="commons-featured-art" aria-hidden="true"><span>✧</span><b>✿</b><i>✦</i></div>
+        </section>
+
+        <section class="commons-room" id="commonsRoom" hidden aria-live="polite">
+          <div class="commons-room-top"><button type="button" class="commons-back" id="commonsBack">← Back to courtyard</button><span class="commons-room-label" id="commonsRoomLabel">THE COMMONS</span></div>
+          <div id="commonsRoomContent"></div>
+        </section>
       </div>
     </section>
 
- 
     <section id="rageRoom" aria-labelledby="rageRoomTitle">
       <div class="rage-shell">
         <header class="rage-hero">
@@ -2343,6 +2207,7 @@ body .verse-map-panel .map-location:hover{
   <script src="kindness.js?v=2"></script>
   <!-- Separate-screen navigation -->
   <script src="lounge.js?v=20261126-6"></script>
+<script src="commons.js?v=20261206-members-hub1"></script>
   <script src="community-garden.js?v=1"></script>
 <script src="layout.js?v=20261206-room-maximized-layer1"></script>
   <script src="dopamine-district.js?v=20261130-account-save1"></script>
