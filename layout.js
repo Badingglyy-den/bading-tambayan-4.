@@ -506,6 +506,16 @@
 
   if (loungeView && loungeLayout && !loungeView.querySelector(".lounge-hub")) {
     const welcome = loungeLayout.querySelector(".lounge-welcome");
+
+    // community.js mounts Public Tambayan beside .hangout-layout. Move it
+    // into the Lounge before building the destination list, otherwise the
+    // lookup scoped to loungeView misses it and silently drops its tile.
+    const publicPanel = document.querySelector("#publicCommunity");
+    if (publicPanel && publicPanel.parentElement !== loungeLayout) {
+      loungeLayout.appendChild(publicPanel);
+    }
+    if (publicPanel) publicPanel.hidden = true;
+
     const destinations = [
       {
         id: "games",
@@ -540,7 +550,7 @@
         label: "Public Tambayan",
         icon: "🌍",
         description: "Posts, comments, and members",
-        panel: loungeView.querySelector("#publicCommunity")
+        panel: publicPanel
       },
     ].filter(item => item.panel);
 
@@ -579,13 +589,6 @@
       if (item.id === "garden") item.panel.classList.add("lounge-community-garden");
       item.panel.hidden = true;
     });
-
-    // The public community module creates its own section beside the Lounge.
-    // Bring it into the Lounge layout so it can use the same compact navigation.
-    const publicPanel = loungeView.querySelector("#publicCommunity");
-    if (publicPanel && publicPanel.parentElement !== loungeLayout) {
-      loungeLayout.appendChild(publicPanel);
-    }
 
     // The chat module inserts this section into the Lounge layout before this file runs.
     const onlinePanel = loungeLayout.querySelector("#onlineTambayan");
