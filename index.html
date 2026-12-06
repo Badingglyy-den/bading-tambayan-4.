@@ -10,9 +10,38 @@
     function showStartupRecovery(message) {
       var root = document.documentElement;
       if (!root.classList.contains("auth-checking")) return;
+
+      // Keep the authentication gate as the only visible layer, but explicitly
+      // override the normal post-check CSS that hides it when auth-locked remains.
       root.classList.remove("auth-checking");
+      root.classList.add("auth-startup-failed");
+
+      var style = document.getElementById("auth-startup-recovery-style");
+      if (!style) {
+        style = document.createElement("style");
+        style.id = "auth-startup-recovery-style";
+        style.textContent = [
+          "html.auth-locked.auth-startup-failed #authGate { display:grid !important; visibility:visible !important; opacity:1 !important; pointer-events:auto !important; }",
+          "html.auth-locked.auth-startup-failed #authGate .auth-gate-actions, html.auth-locked.auth-startup-failed #authGate .auth-gate-footer { display:flex !important; visibility:visible !important; }",
+          "html.auth-locked.auth-startup-failed #authGate .auth-gate-description { font-size:14px !important; }",
+          "html.auth-locked.auth-startup-failed #authGate .auth-gate-description::after { content:none !important; }"
+        ].join("\\n");
+        document.head.appendChild(style);
+      }
+
       var description = document.querySelector("#authGate .auth-gate-description");
       if (description) description.textContent = message;
+
+      var actions = document.querySelector("#authGate .auth-gate-actions");
+      if (actions && !document.getElementById("authStartupReload")) {
+        var reload = document.createElement("button");
+        reload.id = "authStartupReload";
+        reload.type = "button";
+        reload.className = "soft-btn full-btn";
+        reload.textContent = "Refresh Tambayan";
+        reload.addEventListener("click", function () { window.location.reload(); });
+        actions.appendChild(reload);
+      }
     }
 
     window.addEventListener("error", function (event) {
