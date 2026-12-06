@@ -8,7 +8,20 @@
   if (!window.supabase || document.getElementById("publicCommunity")) return;
 
   // Share the main app's Supabase client so auth/session state is consistent.
-  const client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // Create exactly one Supabase client for the whole app. If Community loads
+  // before multiplayer.js, publish the client globally immediately so the
+  // auth bootstrap reuses it instead of opening a second refresh-token client.
+  const client = window.tambayanSupabaseClient || (window.tambayanSupabaseClient =
+    window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true,
+        storage: window.localStorage,
+        storageKey: "sb-lieisalrqexbqvgjwekv-auth-token"
+      }
+    })
+  );
 
   const EMOJIS = [
     "💜", "💗", "💖", "💕", "🌸", "🌷", "🌻", "🌼", "🦋", "🐱",
