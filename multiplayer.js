@@ -2,6 +2,10 @@
 (() => {
   "use strict";
 
+  // Startup can call initializeDirectMessages before the DM section below runs.
+  // Function-scope var prevents dmLoadVersion from being in the temporal dead zone.
+  var dmLoadVersion = 0;
+
   // iOS/iPadOS can offer Camera and Photo Library from one native photo picker.
   // Keep the dedicated Camera shortcut on Android and other platforms.
   const isAppleTouchDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
@@ -7355,7 +7359,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   // This state is read by the startup inbox hydration path before the DM block is reached.
   // var is intentionally function-hoisted to prevent a temporal-dead-zone crash.
   window.__btDmClosedHeadsLoadedFor = null;
-  let dmLoadVersion = 0;
+  // dmLoadVersion is declared at the top of this IIFE for startup safety.
   let dmOpenVersion = 0;
   let dmUnreadConversations = new Set();
   let dmUnreadCounts = new Map();
