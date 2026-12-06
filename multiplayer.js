@@ -3487,7 +3487,10 @@ saveActiveRoom(currentRoom);
 roomUnreadCounts.delete(String(roomId));
 if (typeof renderDmHeads === "function") renderDmHeads();
 $("onlineRoom").style.display = "flex";
-$("onlineRoom").classList.add("bt-room-maximized");
+// Room Inbox conversations use the dedicated full-screen layer styling.
+// The legacy maximized-card class adds a second, conflicting layout system.
+if (window.__btRoomOpenedFromInbox) $("onlineRoom").classList.remove("bt-room-maximized");
+else $("onlineRoom").classList.add("bt-room-maximized");
 section.classList.add("bt-room-open");
 renderRoomList();
     $("onlineRoomTitle").textContent = roomName;
@@ -9636,7 +9639,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const roomRoot = $("onlineTambayan");
       const chatView = roomRoot?.querySelector('.online-section-view[data-online-panel="chat"]');
       const roomWindow = $("onlineRoom");
-      if (roomWindow) roomWindow.classList.add("bt-room-maximized");
+      if (roomWindow) {
+        if (window.__btRoomOpenedFromInbox) roomWindow.classList.remove("bt-room-maximized");
+        else roomWindow.classList.add("bt-room-maximized");
+      }
       const roomColumns = roomWindow?.querySelector(".online-columns");
       const messageBox = roomColumns?.querySelector(":scope > .online-box:first-child");
       const messages = $("onlineMessages");
