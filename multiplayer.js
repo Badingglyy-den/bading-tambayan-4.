@@ -1579,61 +1579,7 @@
     onlinePanel.insertBefore(nav, onlinePanel.children[1] || null);
     Object.values(views).forEach(view => onlinePanel.appendChild(view));
 
-    // Public Tambayan owns the room-entry controls. Move the original live
-    // Create/Join grid directly into its Chatroom tab after multiplayer builds it.
-    const mountPublicRoomTools = () => {
-      const mount = document.getElementById("communityChatroomMount");
-      if (!mount || !createRoomCard) return false;
-      createRoomCard.classList.add("bt-public-room-tools");
-      if (createRoomCard.parentElement !== mount) mount.appendChild(createRoomCard);
-      return true;
-    };
-    if (!mountPublicRoomTools()) {
-      const publicRoomToolsObserver = new MutationObserver(() => {
-        if (mountPublicRoomTools()) publicRoomToolsObserver.disconnect();
-      });
-      publicRoomToolsObserver.observe(document.documentElement, { childList: true, subtree: true });
-      // Avoid missing a mount inserted between the initial check and observer.
-      if (mountPublicRoomTools()) publicRoomToolsObserver.disconnect();
-    }
 
-    const publicRoomToolsStyle = document.createElement("style");
-    publicRoomToolsStyle.textContent = `
-      #publicCommunity #communityChatroomMount .bt-public-room-tools {
-        display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:12px;width:100%;margin:12px 0 18px;padding:0;
-      }
-      #publicCommunity #communityChatroomMount .bt-public-room-tools>.online-entry-card {
-        display:flex;flex-direction:column;align-items:stretch;min-width:0;
-        box-sizing:border-box;padding:17px;border:1px solid rgba(190,155,235,.22);
-        border-radius:16px;background:var(--panel,rgba(255,255,255,.045));
-      }
-      #publicCommunity #communityChatroomMount .bt-public-room-tools h3 {
-        margin:0 0 8px;color:var(--text,#fff);font-size:15px;
-      }
-      #publicCommunity #communityChatroomMount .bt-public-room-tools p {
-        color:var(--muted,#b9aecb);font-size:12px;line-height:1.5;
-      }
-      #publicCommunity #communityChatroomMount .bt-public-room-tools label {
-        display:block;margin:10px 0 5px;color:var(--text,#fff);font-size:12px;font-weight:700;
-      }
-      #publicCommunity #communityChatroomMount .bt-public-room-tools input {
-        width:100%;min-width:0;box-sizing:border-box;padding:12px;border-radius:11px;
-        border:1px solid var(--line,rgba(190,160,255,.3));
-        background:var(--bg,rgba(255,255,255,.07));color:var(--text,#fff);
-      }
-      #publicCommunity #communityChatroomMount .bt-public-room-tools button {
-        width:100%;min-height:42px;margin-top:10px;padding:10px 12px;border:0;
-        border-radius:11px;background:var(--accent,#9b78d0);color:#fff;
-        font:inherit;font-size:12px;font-weight:800;cursor:pointer;
-      }
-      @media(max-width:640px) {
-        #publicCommunity #communityChatroomMount .bt-public-room-tools {
-          grid-template-columns:minmax(0,1fr);
-        }
-      }
-    `;
-    document.head.appendChild(publicRoomToolsStyle);
 
     const showOnlineView = key => {
       Object.entries(views).forEach(([name, view]) => {
@@ -1707,6 +1653,65 @@
       }
     `;
     document.head.appendChild(sectionNavStyle);
+  }
+
+  // Always mount the original Create/Join grid in Public Tambayan, even if an
+  // unrelated legacy account panel is missing and the optional view setup skips.
+  const ensurePublicRoomEntryGrid = () => {
+    const mount = document.getElementById("communityChatroomMount");
+    const roomEntryGrid = section.querySelector(".online-room-entry-grid");
+    if (!mount || !roomEntryGrid) return false;
+    roomEntryGrid.classList.add("bt-public-room-tools");
+    if (roomEntryGrid.parentElement !== mount) mount.appendChild(roomEntryGrid);
+    return true;
+  };
+  if (!ensurePublicRoomEntryGrid()) {
+    const publicRoomEntryObserver = new MutationObserver(() => {
+      if (ensurePublicRoomEntryGrid()) publicRoomEntryObserver.disconnect();
+    });
+    publicRoomEntryObserver.observe(document.documentElement, {childList:true,subtree:true});
+    if (ensurePublicRoomEntryGrid()) publicRoomEntryObserver.disconnect();
+  }
+
+  if (!document.getElementById("bt-public-room-tools-style")) {
+    const publicRoomToolsStyle = document.createElement("style");
+    publicRoomToolsStyle.id = "bt-public-room-tools-style";
+    publicRoomToolsStyle.textContent = `
+      #publicCommunity #communityChatroomMount .bt-public-room-tools {
+        display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:12px;width:100%;margin:12px 0 18px;padding:0;
+      }
+      #publicCommunity #communityChatroomMount .bt-public-room-tools>.online-entry-card {
+        display:flex;flex-direction:column;align-items:stretch;min-width:0;
+        box-sizing:border-box;padding:17px;border:1px solid rgba(190,155,235,.22);
+        border-radius:16px;background:var(--panel,rgba(255,255,255,.045));
+      }
+      #publicCommunity #communityChatroomMount .bt-public-room-tools h3 {
+        margin:0 0 8px;color:var(--text,#fff);font-size:15px;
+      }
+      #publicCommunity #communityChatroomMount .bt-public-room-tools p {
+        color:var(--muted,#b9aecb);font-size:12px;line-height:1.5;
+      }
+      #publicCommunity #communityChatroomMount .bt-public-room-tools label {
+        display:block;margin:10px 0 5px;color:var(--text,#fff);font-size:12px;font-weight:700;
+      }
+      #publicCommunity #communityChatroomMount .bt-public-room-tools input {
+        width:100%;min-width:0;box-sizing:border-box;padding:12px;border-radius:11px;
+        border:1px solid var(--line,rgba(190,160,255,.3));
+        background:var(--bg,rgba(255,255,255,.07));color:var(--text,#fff);
+      }
+      #publicCommunity #communityChatroomMount .bt-public-room-tools button {
+        width:100%;min-height:42px;margin-top:10px;padding:10px 12px;border:0;
+        border-radius:11px;background:var(--accent,#9b78d0);color:#fff;
+        font:inherit;font-size:12px;font-weight:800;cursor:pointer;
+      }
+      @media(max-width:640px) {
+        #publicCommunity #communityChatroomMount .bt-public-room-tools {
+          grid-template-columns:minmax(0,1fr);
+        }
+      }
+    `;
+    document.head.appendChild(publicRoomToolsStyle);
   }
 
 
