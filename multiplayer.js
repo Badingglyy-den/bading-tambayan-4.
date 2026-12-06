@@ -8367,6 +8367,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       dmUnreadConversations.delete(conversationId);
       dmUnreadCounts.delete(conversationId);
       dmHeads.delete(conversationId);
+      loadDmClosedHeads();
       dmClosedHeads.delete(conversationId);
       saveDmClosedHeads();
       renderDmHeads();
@@ -8736,6 +8737,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       status("Please wait for chat to finish connecting, then try again.", true);
       return;
     }
+    loadDmClosedHeads();
     dmClosedHeads.delete(id);
     saveDmClosedHeads();
     // Detect the actual screen, not a body class that another navigation
