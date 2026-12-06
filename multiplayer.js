@@ -10155,4 +10155,115 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
   document.head.appendChild(dmFinalLayoutStyle);
 
+
+  // ROOM MESSAGE BUBBLES — mirror the Private DM conversation treatment.
+  // Keep room sender identity visible, but use the same bubble width, alignment,
+  // padding, colors, corner shape, typography and message spacing as DM.
+  const roomMessagesMatchDmStyle = document.createElement("style");
+  roomMessagesMatchDmStyle.textContent = `
+    #onlineTambayan #onlineMessages {
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      gap:8px !important;
+      padding:12px !important;
+      box-sizing:border-box !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message {
+      display:flex !important;
+      flex:0 0 auto !important;
+      flex-direction:column !important;
+      align-self:flex-start !important;
+      width:fit-content !important;
+      max-width:85% !important;
+      min-width:0 !important;
+      margin:0 !important;
+      padding:9px 11px !important;
+      box-sizing:border-box !important;
+      border:0 !important;
+      border-radius:13px 13px 13px 4px !important;
+      background:#40334f !important;
+      color:#f7efff !important;
+      overflow-wrap:anywhere !important;
+      white-space:pre-wrap !important;
+      font-size:14px !important;
+      line-height:1.45 !important;
+      box-shadow:none !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message.is-mine {
+      align-self:flex-end !important;
+      background:#9c79c9 !important;
+      color:#1d1428 !important;
+      border-radius:13px 13px 4px 13px !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message > small:first-child {
+      display:block !important;
+      margin:0 0 4px !important;
+      padding:0 !important;
+      color:inherit !important;
+      font-size:10px !important;
+      line-height:1.3 !important;
+      opacity:.72 !important;
+      overflow-wrap:anywhere !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message > small:first-child strong {
+      color:inherit !important;
+      font-weight:800 !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message .online-message-content {
+      display:block !important;
+      min-width:0 !important;
+      color:inherit !important;
+      font-size:14px !important;
+      line-height:1.45 !important;
+      white-space:pre-wrap !important;
+      overflow-wrap:anywhere !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message .online-message-actions {
+      display:flex !important;
+      flex-wrap:wrap !important;
+      gap:5px !important;
+      margin-top:5px !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message .online-message-actions button {
+      min-height:24px !important;
+      margin:0 !important;
+      padding:3px 7px !important;
+      border:0 !important;
+      border-radius:7px !important;
+      background:rgba(255,255,255,.13) !important;
+      color:inherit !important;
+      box-shadow:none !important;
+      font-size:11px !important;
+      line-height:1.2 !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message .online-message-receipt {
+      display:block !important;
+      margin-top:4px !important;
+      color:inherit !important;
+      font-size:10px !important;
+      line-height:1.2 !important;
+      text-align:right !important;
+      opacity:.7 !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message.is-mine .online-message-receipt {
+      color:#1d1428 !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message .online-reply-preview {
+      max-width:100% !important;
+      box-sizing:border-box !important;
+      color:inherit !important;
+    }
+    #onlineTambayan #onlineMessages > .online-message .bt-dm-photo,
+    #onlineTambayan #onlineMessages > .online-message .bt-dm-voice-card,
+    #onlineTambayan #onlineMessages > .online-message video {
+      max-width:100% !important;
+    }
+    @media(max-width:600px) {
+      #onlineTambayan #onlineMessages {gap:8px !important;padding:11px 9px !important}
+      #onlineTambayan #onlineMessages > .online-message {max-width:88% !important}
+    }
+  `;
+  document.head.appendChild(roomMessagesMatchDmStyle);
+
 })();
