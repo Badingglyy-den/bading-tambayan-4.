@@ -11411,7 +11411,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   const roomDmThemePickerParity = document.createElement("style");
   roomDmThemePickerParity.id = "bt-room-dm-theme-picker-parity";
   roomDmThemePickerParity.textContent = `
-    #onlineChatThemePanel.online-chat-theme-panel {
+    #onlineChatThemePanel#onlineChatThemePanel.bt-dm-theme-panel.online-chat-theme-panel {
       display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
       margin:0!important;padding:12px!important;
       background:var(--bt-room-panel,#302342)!important;
@@ -11420,25 +11420,25 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       border-radius:14px!important;
       box-shadow:0 8px 22px rgba(0,0,0,.16)!important;
     }
-    #onlineChatThemePanel.online-chat-theme-panel[hidden]{display:none!important}
-    #onlineChatThemePanel .bt-dm-theme-panel-title {
+    #onlineChatThemePanel#onlineChatThemePanel.bt-dm-theme-panel.online-chat-theme-panel[hidden]{display:none!important}
+    #onlineChatThemePanel#onlineChatThemePanel .bt-dm-theme-panel-title {
       display:flex!important;justify-content:space-between!important;align-items:center!important;
       gap:8px!important;font-size:12px!important;color:var(--bt-room-fg,#f7efff)!important;
       margin:0 0 10px!important;padding:0!important;border:0!important;
     }
-    #onlineChatThemePanel .bt-dm-theme-panel-title strong {
+    #onlineChatThemePanel#onlineChatThemePanel .bt-dm-theme-panel-title strong {
       color:var(--bt-room-fg,#f7efff)!important;-webkit-text-fill-color:var(--bt-room-fg,#f7efff)!important;
       font-family:inherit!important;font-size:12px!important;font-weight:700!important;line-height:1.3!important;
     }
-    #onlineChatThemePanel .bt-dm-theme-panel-title span {
+    #onlineChatThemePanel#onlineChatThemePanel .bt-dm-theme-panel-title span {
       color:var(--bt-room-fg,#f7efff)!important;-webkit-text-fill-color:var(--bt-room-fg,#f7efff)!important;
       font-size:10px!important;opacity:.72!important;text-align:right!important;
     }
-    #onlineChatThemePanel .bt-dm-theme-options {
+    #onlineChatThemePanel#onlineChatThemePanel .bt-dm-theme-options {
       display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
       width:100%!important;margin:0!important;padding:0!important;
     }
-    #onlineChatThemePanel .bt-dm-theme-choice {
+    #onlineChatThemePanel#onlineChatThemePanel .bt-dm-theme-choice {
       min-width:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
       gap:8px!important;width:100%!important;min-height:42px!important;height:auto!important;
       margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;
@@ -11450,19 +11450,19 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       font:600 11px/1.2 system-ui,sans-serif!important;text-align:left!important;white-space:normal!important;
       box-shadow:none!important;transform:none!important;
     }
-    #onlineChatThemePanel .bt-dm-theme-choice[aria-pressed="true"] {
+    #onlineChatThemePanel#onlineChatThemePanel .bt-dm-theme-choice[aria-pressed="true"] {
       outline:2px solid var(--bt-room-mine,#9c79c9)!important;outline-offset:1px!important;
       border-color:transparent!important;
       background:color-mix(in srgb,var(--bt-room-mine,#9c79c9) 18%,var(--bt-room-panel,#302342))!important;
     }
-    #onlineChatThemePanel .bt-dm-theme-swatch {
+    #onlineChatThemePanel#onlineChatThemePanel .bt-dm-theme-swatch {
       display:block!important;width:21px!important;height:21px!important;flex:0 0 21px!important;
       border-radius:50%!important;border:1px solid #8888!important;
       box-shadow:inset 0 0 0 1px #ffffff22!important;
     }
     @media(max-width:340px) {
-      #onlineChatThemePanel .bt-dm-theme-choice {gap:6px!important;padding:7px!important;font-size:10px!important}
-      #onlineChatThemePanel .bt-dm-theme-swatch {width:19px!important;height:19px!important;flex-basis:19px!important}
+      #onlineChatThemePanel#onlineChatThemePanel .bt-dm-theme-choice {gap:6px!important;padding:7px!important;font-size:10px!important}
+      #onlineChatThemePanel#onlineChatThemePanel .bt-dm-theme-swatch {width:19px!important;height:19px!important;flex-basis:19px!important}
     }
   `;
   document.head.appendChild(roomDmThemePickerParity);
