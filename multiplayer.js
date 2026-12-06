@@ -2312,6 +2312,21 @@ window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
       document.head.appendChild(script);
     });
   }
+
+  // Authentication buttons can be reached by the startup recovery screen even
+  // if the normal bootstrap is still pending. Always obtain a usable client
+  // before touching client.auth.
+  async function ensureSupabaseClient() {
+    if (client?.auth) return client;
+    await withStartupTimeout(loadSupabase(), "Supabase loading");
+    if (!window.supabase?.createClient) {
+      throw new Error("The account service is still loading. Please try again.");
+    }
+    client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    window.tambayanSupabaseClient = client;
+    if (!client?.auth) throw new Error("The account service couldn't initialize. Please try again.");
+    return client;
+  }
   let progressSyncTimer = null;
 let progressSyncReady = false;
 
@@ -4747,9 +4762,11 @@ $("gateSignup").onclick = () => {
   }
 
   try {
+    message.textContent = "Connecting to your account...";
+    const authClient = await ensureSupabaseClient();
     message.textContent = "Logging in...";
 
-    const { data: loginData, error } = await client.auth.signInWithPassword({
+    const { data: loginData, error } = await authClient.auth.signInWithPassword({
       email,
       password
     });
@@ -4788,6 +4805,8 @@ $("gateSignup").onclick = () => {
   }
 
   try {
+    message.textContent = "Connecting to your account...";
+    const authClient = await ensureSupabaseClient();
     message.textContent = "Creating your account...";
 
     // Flush the previous account's debounced save before changing identities.
@@ -4797,12 +4816,12 @@ $("gateSignup").onclick = () => {
     // Sign out any current guest/account first so its identity and progress
     // are never converted into, or carried into, the new email account.
     await disableCurrentDevicePushNotifications();
-    const { error: signOutError } = await client.auth.signOut();
+    const { error: signOutError } = await authClient.auth.signOut();
     if (signOutError) throw signOutError;
     currentUser = null;
     if (window.tambayanProgress) window.tambayanProgress.accountProgressReady = false;
 
-    const { data, error } = await client.auth.signUp({
+    const { data, error } = await authClient.auth.signUp({
       email,
       password,
       options: {
