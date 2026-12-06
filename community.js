@@ -968,6 +968,25 @@
   // remains viewport-relative on Android Chrome and installed PWA windows.
   document.documentElement.appendChild(roomInboxScreen);
   let roomInboxReturnView = "feed";
+  function renderRoomInboxScreen(attempt = 0) {
+    const list = $("btRoomInboxScreenList");
+    if (!list || roomInboxScreen.hidden) return;
+    const renderer = window.btRenderRoomInbox;
+    if (typeof renderer === "function") {
+      list.innerHTML = '<p class="community-empty" role="status">Loading your chatrooms…</p>';
+      Promise.resolve().then(() => renderer(list)).catch(error => {
+        console.error("[BT ROOM INBOX] Renderer failed:", error);
+        list.innerHTML = '<div class="community-inbox-error" role="alert"><p>Your chatrooms could not be loaded. Please try again.</p><button type="button" data-room-inbox-screen-retry>↻ Try again</button></div>';
+      });
+      return;
+    }
+    if (attempt < 5) {
+      window.setTimeout(() => renderRoomInboxScreen(attempt + 1), 250);
+      return;
+    }
+    list.innerHTML = '<div class="community-inbox-error" role="alert"><p>The chatroom service is still connecting. Your rooms have not been changed.</p><button type="button" data-room-inbox-screen-retry>↻ Try again</button></div>';
+  }
+  let roomInboxReturnView = "feed";
   function closeRoomInboxScreen(restoreView = true) {
     roomInboxScreen.hidden = true;
     document.body.classList.remove("bt-room-inbox-screen-open");
@@ -982,35 +1001,35 @@
     document.querySelectorAll("#publicCommunity [data-community-view]").forEach(button => {
       button.setAttribute("aria-current", String(button.dataset.communityView === "room-inbox" ? "page" : "false"));
     });
-    if (roomInboxScreen.parentElement !== document.documentElement) {
-      document.documentElement.appendChild(roomInboxScreen);
-    }
+    if (roomInboxScreen.parentElement !== document.documentElement) document.documentElement.appendChild(roomInboxScreen);
     roomInboxScreen.hidden = false;
     roomInboxScreen.style.setProperty("position", "fixed", "important");
     roomInboxScreen.style.setProperty("inset", "0", "important");
     roomInboxScreen.style.setProperty("width", "100vw", "important");
     roomInboxScreen.style.setProperty("height", "100dvh", "important");
-    roomInboxScreen.style.setProperty("z-index", "2147483644", "important");
+    roomInboxScreen.style.setProperty("z-index", "2147483647", "important");
     roomInboxScreen.style.setProperty("display", "flex", "important");
+    roomInboxScreen.style.setProperty("pointer-events", "auto", "important");
     document.body.classList.add("bt-room-inbox-screen-open");
-    window.btRenderRoomInbox?.($("btRoomInboxScreenList"));
+    renderRoomInboxScreen();
   }
   // Used by the room conversation controller to restore the exact Inbox
   // destination after the user closes a conversation.
   window.__btShowRoomInboxScreen = openRoomInboxScreen;
   window.__btCloseRoomInboxScreen = () => closeRoomInboxScreen(false);
-  // Capture the full-screen Back tap before any app-wide navigation handler.
-  // Restore the prior Public Tambayan view even if a stale overlay listener exists.
-  document.addEventListener("click", event => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-    const back = target?.closest("#btRoomInboxBack");
-    if (!back) return;
+  const roomInboxBackButton = $("btRoomInboxBack");
+  roomInboxBackButton.style.setProperty("position", "relative", "important");
+  roomInboxBackButton.style.setProperty("z-index", "3", "important");
+  roomInboxBackButton.style.setProperty("pointer-events", "auto", "important");
+  roomInboxBackButton.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
-    event.stopImmediatePropagation?.();
     closeRoomInboxScreen(true);
-  }, true);
-  $("btRoomInboxScreenRefresh").addEventListener("click", () => window.btRenderRoomInbox?.($("btRoomInboxScreenList")));
+  });
+  $("btRoomInboxScreenList").addEventListener("click", event => {
+    if (event.target.closest("[data-room-inbox-screen-retry]")) renderRoomInboxScreen();
+  });
+  $("btRoomInboxScreenRefresh").addEventListener("click", () => renderRoomInboxScreen());
 
 
   let currentUser = null;
