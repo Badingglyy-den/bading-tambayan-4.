@@ -20,8 +20,9 @@
     if (action) {
       const link = document.createElement("a");
       link.className = "commons-access-action";
-      link.href = action.href;
+      link.href = action.href || "#home";
       link.textContent = action.label;
+      if (action.account) link.addEventListener("click", event => { event.preventDefault(); document.getElementById("accountOpen")?.click(); });
       copy.appendChild(link);
     }
     access.append(mark, copy);
@@ -39,7 +40,7 @@
       let sessionResult = await supabase.auth.getSession();
       let user = sessionResult?.data?.session?.user || null;
       if (!user) {
-        setAccess("Sign in to enter The Commons", "The Commons is reserved for signed-in Public Tambayan members.", {href:"#login",label:"Go to sign in"});
+        setAccess("Sign in to enter The Commons", "The Commons is reserved for signed-in Public Tambayan members.", {account:true,label:"Open account sign in"});
         return;
       }
       const { data, error } = await supabase.from("community_members").select("user_id,display_name").eq("user_id", user.id).maybeSingle();
