@@ -7369,7 +7369,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       flex: 0 0 54px !important;
       margin: 0 !important;
       padding: 0 !important;
-      overflow: visible !important;
+      overflow: hidden !important;
       border: 2px solid #d8bfff !important;
       border-radius: 50% !important;
       line-height: 1 !important;
@@ -7398,8 +7398,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     #btDmHeads .bt-dm-headbubble > small {
       z-index: 2 !important;
-      right: -5px !important;
-      top: -5px !important;
+      right: 1px !important;
+      top: 1px !important;
       display: grid !important;
       place-items: center !important;
       box-sizing: border-box !important;
@@ -7947,6 +7947,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
             dmClosedHeads.delete(msg.conversation_id);
             saveDmClosedHeads();
             dmHeads.set(msg.conversation_id, peer);
+            const raw = String(msg.content || "");
+            const preview = raw.startsWith("[[PHOTO]]") ? "📷 sent a photo" :
+              raw.startsWith("[[VOICE]]") ? "🎙️ sent a voice message" :
+              raw.startsWith("[[STICKER]]") ? "✨ sent a sticker" :
+              raw.startsWith("[[MEME]]") ? "😂 sent a meme" : raw.trim().replace(/\\s+/g, " ").slice(0, 90);
+            if (!document.hidden) {
+              showChatToast((peer.profile.display_name || "A tambay friend") + " · " + (preview || "sent you a message"), "info");
+            }
           }
           dmUnreadConversations.add(msg.conversation_id);
           dmUnreadCounts.set(msg.conversation_id, (dmUnreadCounts.get(msg.conversation_id) || 0) + 1);
@@ -8303,8 +8311,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const channel = client.channel("bt-dm-typing-" + conversationId, {
       config:{ broadcast:{ self:false, ack:false } }
     });
-    dmTypingChannel = channel;
-    dmTypingConversation = conversationId;
     channel.on("broadcast", { event:"typing" }, payload => {
       const data = payload?.payload || {};
       if (data.sender_id === currentUser.id || dmActiveConversation !== conversationId) return;
@@ -8313,18 +8319,50 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (dmTypingHideTimer) clearTimeout(dmTypingHideTimer);
       if (data.is_typing) {
         const peerName = dmActivePeer?.profile?.display_name || "They";
-        indicator.innerHTML = dmEscape(peerName) + ' is typing<span class="bt-dm-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+        indicator.textContent = "";
+        const label = document.createElement("span");
+        label.textContent = peerName + " is typing";
+        const dots = document.createElement("span");
+        dots.className = "bt-dm-typing-dots";
+        dots.setAttribute("aria-hidden", "true");
+        dots.innerHTML = "<i></i><i></i><i></i>";
+        indicator.append(label, dots);
         indicator.hidden = false;
         dmTypingHideTimer = setTimeout(() => { indicator.hidden = true; }, 3200);
       } else {
         indicator.hidden = true;
       }
     });
-    channel.subscribe(status => {
-      if (status === "SUBSCRIBED" && dmTypingChannel === channel) {
-        // Channel is ready; typing events are sent only while the user is active.
-      }
+
+    // Do not expose the channel to the composer until Supabase confirms that
+    // the broadcast subscription is live. Sending before SUBSCRIBED can drop
+    // the first typing event on slower mobile connections.
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => finish(new Error("Typing channel connection timed out.")), 8000);
+      const finish = error => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (error) reject(error);
+        else resolve();
+      };
+      channel.subscribe(status => {
+        if (status === "SUBSCRIBED") finish();
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          finish(new Error("Typing channel could not connect (" + status + ")."));
+        }
+      });
+    }).catch(async error => {
+      try { await client.removeChannel(channel); } catch (_) {}
+      throw error;
     });
+    if (dmActiveConversation !== conversationId) {
+      try { await client.removeChannel(channel); } catch (_) {}
+      return;
+    }
+    dmTypingChannel = channel;
+    dmTypingConversation = conversationId;
   }
 
   function sendDmTypingState(isTyping) {
@@ -9253,12 +9291,25 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         const image = document.createElement("img");
         image.src = peer.profile.photo_url;
         image.alt = "";
-        image.loading = "lazy";
+        image.loading = "eager";
         image.decoding = "async";
-        image.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%";
+        image.draggable = false;
+        image.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%;pointer-events:none";
+        image.addEventListener("error", () => {
+          image.remove();
+          if (!button.querySelector("img")) {
+            const fallback = document.createElement("span");
+            fallback.className = "bt-dm-head-avatar-fallback";
+            fallback.textContent = peer.profile.avatar || "💜";
+            button.prepend(fallback);
+          }
+        }, { once:true });
         button.appendChild(image);
       } else {
-        button.textContent = peer.profile.avatar||"💜";
+        const fallback = document.createElement("span");
+        fallback.className = "bt-dm-head-avatar-fallback";
+        fallback.textContent = peer.profile.avatar || "💜";
+        button.appendChild(fallback);
       }
       if (dmUnreadConversations.has(id)) {
         const dot=document.createElement("small");
