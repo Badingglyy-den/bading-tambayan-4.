@@ -1329,8 +1329,19 @@
       window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
       $("communityPrivateInboxPanel").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "chatroom") {
-      // Re-home the live chatroom at the moment its destination is opened.
-      // This also repairs older cached script-order states without a reload.
+      // The Chatroom page and Room Inbox conversation layer both host the
+      // same live #onlineTambayan node. Never move it back into the embedded
+      // Public Tambayan mount while either full-screen destination is active:
+      // doing so can expose the old page and make the room appear duplicated.
+      const roomLayer = $("btRoomConversationLayer");
+      const chatroomPage = $("btChatroomPage");
+      const dedicatedChatroomActive = document.body.classList.contains("bt-room-conversation-open") ||
+        document.body.classList.contains("bt-chatroom-page-open") ||
+        (roomLayer && !roomLayer.hidden) ||
+        (chatroomPage && !chatroomPage.hidden);
+      if (dedicatedChatroomActive) return;
+
+      // Re-home the live chatroom only when opening the embedded Chatroom tab.
       const mount = $("communityChatroomMount");
       const chatroom = $("onlineTambayan");
       if (mount && chatroom && chatroom.parentElement !== mount) {
