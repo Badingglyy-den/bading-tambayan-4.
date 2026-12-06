@@ -777,8 +777,9 @@
             <p class="community-muted">Your room conversations live in Room Inbox. Open a room there to read and send messages without duplicate chat screens.</p>
           </div>
         </div>
+        <div id="communityChatroomMount" class="community-chatroom-tools-mount" aria-label="Create or join a chatroom"></div>
         <div class="community-empty">
-          <p>💬 Keep all your room conversations together in one place.</p>
+          <p>💬 Your joined rooms are saved automatically in Room Inbox.</p>
           <button type="button" id="communityOpenRoomInbox">Open Room Inbox →</button>
         </div>
       </div>
