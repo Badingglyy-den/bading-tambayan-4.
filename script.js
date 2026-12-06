@@ -1501,7 +1501,8 @@ const colorEmojis = {
   blue: "🔵",
   green: "🟢",
   purple: "🟣",
-  orange: "🟠"
+  orange: "🟠",
+  cyan: "🔷"
 };
 
 let colorAnswer = [];
@@ -2046,6 +2047,98 @@ function initialMigrate() {
   }
 }
 
+
+// CHAOS ARCADE — expanded banks and harder repeatable rounds.
+wyr.push(
+["Would you rather lose every message you sent for a year or publish every unsent draft?","Lose sent messages","Publish every draft"],
+["Would you rather know exactly when someone lies or know why they lie?","Know when","Know why"],
+["Would you rather pause time for 10 seconds or rewind it for 10 seconds?","Pause","Rewind"],
+["Would you rather have perfect memory or perfect focus?","Perfect memory","Perfect focus"],
+["Would you rather solve a 100-piece mystery with one clue or a 10-piece mystery with misleading clues?","One clue","Misleading clues"],
+["Would you rather detect every pattern or remember every detail?","Detect patterns","Remember details"],
+["Would you rather explore the deepest ocean or outer space for a year?","Ocean","Outer space"],
+["Would you rather face one difficult truth now or five small surprises later?","One truth","Five surprises"],
+["Would you rather always arrive 20 minutes early or 10 minutes late?","Early","Late"],
+["Would you rather be famous for something you made or respected for something you did?","Something I made","Something I did"]
+);
+scrambleWords.push("OBSERVATORY","CONTRADICTION","LABYRINTH","CONSTELLATION","ARCHIPELAGO","PHOTOGRAPHY","PERSEVERANCE","METAMORPHOSIS","PARADOX","EQUILIBRIUM","REFLECTION","BLUEPRINT","DISCOVERY","ATMOSPHERE","ENIGMATIC","HYPOTHESIS");
+emojiPuzzles.push(
+{clue:"🧠 + 🌪️",answer:"brainstorm"},{clue:"⏰ + 💣",answer:"time bomb"},{clue:"📚 + 🐛",answer:"bookworm"},
+{clue:"🌙 + 💡",answer:"moonlight"},{clue:"🕵️ + 🔍",answer:"private eye"},{clue:"🌧️ + 🧥",answer:"raincoat"},
+{clue:"🎭 + 🎬",answer:"drama queen"},{clue:"🗝️ + 🧩",answer:"key piece"},{clue:"🌊 + 🐴",answer:"seahorse"},
+{clue:"🔥 + 🪨",answer:"firestone"},{clue:"🐝 + 🏠",answer:"beehive"},{clue:"🌍 + 🏃",answer:"world tour"}
+);
+colorSets.push(["red","cyan","purple","yellow","green","orange"],["blue","green","red","purple","orange","yellow","cyan"],["orange","blue","yellow","green","purple","red","cyan","orange"]);
+$("guessInput").min="1"; $("guessInput").max="50"; $("guessInput").placeholder="1–50 · 7 tries";
+$("guessBtn").onclick=()=>{
+ const input=$("guessInput"), n=Number(input.value);
+ if(!input.dataset.target){input.dataset.target=String(Math.ceil(Math.random()*50));input.dataset.attempts="0";}
+ const target=Number(input.dataset.target);
+ if(!Number.isInteger(n)||n<1||n>50){$("guessResult").textContent="Choose a whole number from 1 to 50.";return;}
+ const tries=Number(input.dataset.attempts||0)+1;input.dataset.attempts=String(tries);
+ if(n===target){$("guessResult").textContent="Correct! You cracked it in "+tries+" attempts. 🎉";input.dataset.target="";input.dataset.attempts="";played();}
+ else if(tries>=7){$("guessResult").textContent="Out of tries! The number was "+target+". Start a fresh round.";input.dataset.target="";input.dataset.attempts="";}
+ else $("guessResult").textContent=(n<target?"Higher":"Lower")+" · "+(7-tries)+" tries left.";
+};
+function setupMemory(){
+ const icons=["🌙","💜","🐸","⭐","🦋","🍓","🪩","🌷","🧿","🍀"];
+ memoryCards=[...icons,...icons].sort(()=>Math.random()-.5);memoryOpen=[];memoryMatches=0;
+ $("memoryBoard").innerHTML=memoryCards.map((_,i)=>'<button class="memory-card" data-card="'+i+'">?</button>').join("");
+ $("memoryResult").textContent="Find all 10 pairs · 20 cards.";
+}
+$("memoryBoard").onclick=e=>{
+ const b=e.target.closest("[data-card]");if(!b||b.disabled||memoryOpen.length===2)return;
+ const i=Number(b.dataset.card);b.textContent=memoryCards[i];b.disabled=true;memoryOpen.push({i,b});
+ if(memoryOpen.length!==2)return;
+ if(memoryCards[memoryOpen[0].i]===memoryCards[memoryOpen[1].i]){
+  memoryOpen.forEach(x=>x.b.classList.add("matched"));memoryMatches++;memoryOpen=[];
+  if(memoryMatches===10){$("memoryResult").textContent="All 10 pairs found! Memory master! 🧠";played();}
+  else $("memoryResult").textContent=memoryMatches+" / 10 pairs found.";
+ }else setTimeout(()=>{memoryOpen.forEach(x=>{x.b.textContent="?";x.b.disabled=false;});memoryOpen=[];},650);
+};
+$("memoryReset").onclick=setupMemory;
+var chaosMathRound=0;
+function newMathQuestion(){
+ const hard=chaosMathRound>=3, op=random(hard?["+","-","×","÷"]:["+","-","×"]);
+ let a=Math.floor(Math.random()*(hard?70:12))+(hard?15:1), b=Math.floor(Math.random()*(hard?24:12))+(hard?2:1);
+ if(op==="-"&&b>a)[a,b]=[b,a];
+ if(op==="÷"){b=Math.floor(Math.random()*11)+2;const q=Math.floor(Math.random()*12)+2;a=b*q;mathAnswer=q;}
+ else if(op==="+")mathAnswer=a+b;else if(op==="-")mathAnswer=a-b;else mathAnswer=a*b;
+ $("mathQuestion").textContent=String(a)+" "+op+" "+b+" = ?";$("mathInput").value="";
+ $("mathResult").textContent=hard?"ADVANCED ROUND · Exact division is included.":"Warm-up · Three correct answers unlock advanced math.";
+}
+$("mathCheck").onclick=()=>{
+ const value=$("mathInput").value.trim();if(!value){$("mathResult").textContent="Enter your answer first.";return;}
+ if(Number(value)===mathAnswer){chaosMathRound++;$("mathResult").textContent="Correct! Round "+chaosMathRound+" cleared.";played();newMathQuestion();}
+ else $("mathResult").textContent="Not quite. Check the operation and try again.";
+};
+var higherAttempts=0;
+function newHigherNumber(){
+ higherAnswer=Math.floor(Math.random()*100)+1;higherFinished=false;higherAttempts=0;
+ $("higherInput").min="1";$("higherInput").max="100";$("higherInput").placeholder="1–100 · 7 tries";$("higherInput").value="";
+ $("higherResult").textContent="I'm thinking of a number from 1 to 100. You have 7 guesses.";
+}
+$("higherCheck").onclick=()=>{
+ if(higherFinished){$("higherResult").textContent="Start a new round to play again.";return;}
+ const input=$("higherInput"),v=Number(input.value);
+ if(!input.value.trim()||!Number.isInteger(v)||v<1||v>100){$("higherResult").textContent="Enter a whole number from 1 to 100.";return;}
+ higherAttempts++;
+ if(v===higherAnswer){higherFinished=true;$("higherResult").textContent="Correct! Found in "+higherAttempts+" guesses. 🎉";played();}
+ else if(higherAttempts>=7){higherFinished=true;$("higherResult").textContent="No guesses left. The number was "+higherAnswer+".";}
+ else $("higherResult").textContent=(v<higherAnswer?"Higher":"Lower")+" · "+(7-higherAttempts)+" guesses left.";
+};
+$("higherNew").onclick=newHigherNumber;
+const extraTruthDares=[
+"Truth: Which tiny decision do you overthink most?","Dare: Describe your mood using only a movie title.",
+"Truth: What harmless hill will you defend forever?","Dare: Give your future self a 10-word pep talk.",
+"Truth: What are you secretly competitive about?","Dare: Invent a dramatic headline for your day.",
+"Truth: What skill do you wish people noticed?","Dare: Make up a two-line theme song for your life.",
+"Truth: What is your oddly specific pet peeve?","Dare: Name three things in your room as if they were suspects.",
+"Truth: What compliment do you still remember?","Dare: Explain your favorite snack like a luxury product.",
+"Truth: What topic can make you talk for an hour?","Dare: Create a slogan for your current life chapter."
+];
+$("promptBtn").onclick=()=>{$("promptResult").textContent=random(extraTruthDares);played();};
+$("coinBtn").onclick=()=>{$("coinResult").textContent=random(["HEADS! 🪙","TAILS! 🪙","HEADS! Choose curiosity over assumption.","TAILS! Trust the evidence, not the first impression.","HEADS! Try a tiny, reversible experiment.","TAILS! A pause is also a decision."]);played();};
 initialMigrate();
 render();
 newWyr();
