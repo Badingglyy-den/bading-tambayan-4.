@@ -8585,7 +8585,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const content=(kind==="photo"?"[[PHOTO]]":"[[VOICE]]")+path;
     const {data,error}=await client.from("dm_messages").insert({conversation_id:conversationId,sender_id:currentUser.id,content,reply_to:replyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
     if(error) { await client.storage.from("dm-media").remove([path]); throw error; }
-    clearDmReplyComposer(); await appendDmMessage(data); requestDmPushForMessage(data.id); loadDmConversations();
+    if (dmActiveConversation === conversationId) {
+      clearDmReplyComposer();
+      await appendDmMessage(data);
+    }
+    requestDmPushForMessage(data.id);
+    loadDmConversations();
   }
 
   function handleDmPhotoSelection(event, fromCamera) {
@@ -8678,23 +8683,31 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   async function sendDirectMessage(event) {
     event.preventDefault();
     const input=$("btDmInput"), content=input.value.trim();
-    if(!content || !dmActiveConversation) return;
+    const conversationId=String(dmActiveConversation||"");
+    const replyTo=dmReplyTo;
+    if(!content || !conversationId) return;
     sendDmTypingState(false);
     const button=$("btDmForm").querySelector("button");
     button.disabled=true;
     try {
       const {data,error}=await client.from("dm_messages").insert({
-        conversation_id:dmActiveConversation,sender_id:currentUser.id,content,reply_to:dmReplyTo
+        conversation_id:conversationId,sender_id:currentUser.id,content,reply_to:replyTo
       }).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
       if(error) throw error;
-      input.value=""; clearDmReplyComposer();
-      await appendDmMessage(data);
+      if (dmActiveConversation === conversationId) {
+        input.value="";
+        clearDmReplyComposer();
+        await appendDmMessage(data);
+      }
       // Request a background push for the other participant's registered devices.
       requestDmPushForMessage(data.id);
       loadDmConversations();
     } catch(error) {
       chatAlert(error.message||"Your message couldn't be sent.");
-    } finally { button.disabled=false; input.focus(); }
+    } finally {
+      button.disabled=false;
+      if (dmActiveConversation === conversationId) input.focus();
+    }
   }
 
   function markDmRead(conversationId) {
