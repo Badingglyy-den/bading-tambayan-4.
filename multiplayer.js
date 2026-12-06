@@ -2293,14 +2293,48 @@ window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
   }
 
   function loadSupabase() {
-    return new Promise((resolve, reject) => {
-      if (window.supabase?.createClient) return resolve();
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("Could not load Supabase."));
-      document.head.appendChild(script);
-    });
+    if (window.supabase?.createClient) return Promise.resolve();
+
+    // Load the SDK without a parser-blocking script tag. Try a second CDN if
+    // the primary host is unavailable, and always settle so the startup gate
+    // cannot remain on "Restoring your Tambayan" forever.
+    const sources = [
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+      "https://unpkg.com/@supabase/supabase-js@2"
+    ];
+
+    return (async () => {
+      let lastError = null;
+      for (const src of sources) {
+        if (window.supabase?.createClient) return;
+        try {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            const timeout = window.setTimeout(() => {
+              script.remove();
+              reject(new Error("Supabase SDK loading timed out."));
+            }, 10000);
+            script.src = src;
+            script.async = true;
+            script.onload = () => {
+              window.clearTimeout(timeout);
+              if (window.supabase?.createClient) resolve();
+              else reject(new Error("Supabase SDK loaded without createClient."));
+            };
+            script.onerror = () => {
+              window.clearTimeout(timeout);
+              script.remove();
+              reject(new Error("Could not load Supabase from " + src));
+            };
+            document.head.appendChild(script);
+          });
+          if (window.supabase?.createClient) return;
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw lastError || new Error("Could not load Supabase.");
+    })();
   }
   let progressSyncTimer = null;
 let progressSyncReady = false;
