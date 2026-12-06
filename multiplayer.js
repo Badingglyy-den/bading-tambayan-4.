@@ -9169,18 +9169,73 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   }
   function placeIndividualDmHead(item, key, index) {
-    // Keep every head in the dock's vertical stack. Per-head fixed coordinates
-    // caused overlaps, off-screen heads, and inconsistent mobile positioning.
+    // Every conversation has its own movable viewport position. The dock is
+    // only a mount point; it must never force all heads into one bottom stack.
     item.dataset.btHeadPositionKey = key;
-    item.style.removeProperty("position");
-    item.style.removeProperty("left");
-    item.style.removeProperty("top");
-    item.style.removeProperty("right");
-    item.style.removeProperty("bottom");
-    item.style.removeProperty("z-index");
-    item.style.removeProperty("touch-action");
-    item.style.removeProperty("cursor");
-    item.style.order = String(index);
+    const positions = readDmIndividualHeadPositions();
+    const saved = positions[key];
+    const width = Math.max(0, window.innerWidth - 54);
+    const height = Math.max(0, window.innerHeight - 54);
+    const defaultX = Math.max(8, width - 14);
+    const defaultY = Math.max(92, Math.min(height - 8, Math.round(window.innerHeight * 0.36) + index * 58));
+    let x = Number.isFinite(Number(saved?.x)) ? Number(saved.x) : defaultX;
+    let y = Number.isFinite(Number(saved?.y)) ? Number(saved.y) : defaultY;
+    x = Math.max(6, Math.min(width, x));
+    y = Math.max(76, Math.min(height, y));
+    item.style.setProperty("position", "fixed", "important");
+    item.style.setProperty("left", x + "px", "important");
+    item.style.setProperty("top", y + "px", "important");
+    item.style.setProperty("right", "auto", "important");
+    item.style.setProperty("bottom", "auto", "important");
+    item.style.setProperty("z-index", "2147483646", "important");
+    item.style.setProperty("width", "48px", "important");
+    item.style.setProperty("height", "48px", "important");
+    item.style.setProperty("touch-action", "none", "important");
+    item.style.setProperty("cursor", "grab", "important");
+
+    if (item.dataset.btDragReady === "1") return;
+    item.dataset.btDragReady = "1";
+    let drag = null;
+    item.addEventListener("pointerdown", event => {
+      if (event.target?.closest?.(".bt-dm-head-close") || event.button > 0) return;
+      const rect = item.getBoundingClientRect();
+      drag = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        left: rect.left,
+        top: rect.top,
+        moved: false
+      };
+      item.style.cursor = "grabbing";
+      try { item.setPointerCapture(event.pointerId); } catch (_) {}
+    });
+    item.addEventListener("pointermove", event => {
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      const dx = event.clientX - drag.startX;
+      const dy = event.clientY - drag.startY;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      drag.moved = true;
+      event.preventDefault();
+      const nextX = Math.max(6, Math.min(window.innerWidth - 54, drag.left + dx));
+      const nextY = Math.max(76, Math.min(window.innerHeight - 54, drag.top + dy));
+      item.style.setProperty("left", nextX + "px", "important");
+      item.style.setProperty("top", nextY + "px", "important");
+    }, { passive: false });
+    const finishDrag = event => {
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      const finished = drag;
+      drag = null;
+      item.style.cursor = "grab";
+      if (finished.moved) {
+        const rect = item.getBoundingClientRect();
+        saveDmIndividualHeadPosition(key, Math.round(rect.left), Math.round(rect.top));
+        item.dataset.btSuppressClickUntil = String(Date.now() + 500);
+      }
+      try { if (item.hasPointerCapture(event.pointerId)) item.releasePointerCapture(event.pointerId); } catch (_) {}
+    };
+    item.addEventListener("pointerup", finishDrag);
+    item.addEventListener("pointercancel", finishDrag);
   }
 
   function renderDmHeads(hasNew=false) {
@@ -9427,14 +9482,16 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #btDmWindow #btDmForm{align-items:center;gap:8px;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:#21172f;border-top:1px solid rgba(210,181,244,.2)}
     #btDmWindow #btDmInput{min-height:42px;border-radius:14px;border-color:#79618f;background:#130e1b}
     #btDmWindow #btDmForm button{min-width:44px;min-height:42px;border-radius:13px;box-shadow:0 4px 12px rgba(8,3,15,.2)}
-    #btDmHeads{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:10px!important;max-width:60px!important;max-height:min(58vh,480px)!important;overflow-y:auto!important;overflow-x:visible!important;padding:5px 4px 7px 0!important}
-    #btDmHeads .bt-dm-headitem{position:relative!important;inset:auto!important;display:block!important;width:50px!important;height:50px!important;flex:0 0 50px!important;order:initial}
-    #btDmHeads .bt-dm-headbubble{width:50px!important;height:50px!important;border:2px solid #e1caff!important;background:linear-gradient(145deg,#6a4c85,#352442)!important;box-shadow:0 7px 20px rgba(0,0,0,.34),0 0 0 3px rgba(197,162,242,.10)!important;transition:transform .16s ease,box-shadow .16s ease!important}
-    #btDmHeads .bt-dm-headbubble:active{transform:scale(.94)}
+    #btDmDock{position:static!important;inset:auto!important;width:0!important;height:0!important;max-width:none!important;pointer-events:none!important}
+    #btDmHeads{position:static!important;display:contents!important;pointer-events:none!important;overflow:visible!important;max-width:none!important;max-height:none!important;padding:0!important}
+    #btDmHeads .bt-dm-headitem{position:fixed!important;display:block!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;margin:0!important;padding:0!important;pointer-events:auto!important;overflow:visible!important;will-change:left,top}
+    #btDmHeads .bt-dm-headbubble{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;border:2px solid #e1caff!important;background:linear-gradient(145deg,#6a4c85,#352442)!important;box-shadow:0 6px 16px rgba(0,0,0,.28),0 0 0 2px rgba(197,162,242,.10)!important;transition:box-shadow .16s ease!important}
+    #btDmHeads .bt-dm-headbubble:active{transform:scale(.96)}
+    #btDmHeads .bt-dm-head-close{top:-5px!important;right:-5px!important;left:auto!important}
     #btDmHeads .bt-dm-head-close{position:absolute!important;top:-5px!important;right:-5px!important;z-index:3!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;padding:0!important;border:1px solid #f4eaff!important;border-radius:50%!important;background:#a84b72!important;color:#fff!important;font-size:14px!important;line-height:18px!important;box-shadow:0 2px 8px #0008!important}
     @media(max-width:600px){
-      #btDmDock{right:10px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important}
-      #btDmHeads{max-height:48vh!important}
+      #btDmDock{right:auto!important;bottom:auto!important}
+      #btDmHeads{max-height:none!important}
       #btDmWindow.bt-dm-maximized{border-radius:0!important}
       #btDmWindow.bt-dm-maximized .bt-dm-head{min-height:60px!important;padding-top:max(12px,env(safe-area-inset-top))!important}
       #btDmWindow.bt-dm-maximized #btDmMessages{padding:14px 12px!important}
