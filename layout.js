@@ -592,6 +592,16 @@
 
     // The chat module inserts this section into the Lounge layout before this file runs.
     const onlinePanel = loungeLayout.querySelector("#onlineTambayan");
+
+    // Keep the existing Create Room / Join with Code controls inside the
+    // Public Tambayan Chatroom tab. Move the original nodes (never clone),
+    // preserving their existing handlers and the live form IDs.
+    const publicChatroomMount = publicPanel?.querySelector("#communityChatroomMount");
+    const roomCreationTools = onlinePanel?.querySelector(".online-chatroom-create-join");
+    if (publicChatroomMount && roomCreationTools) {
+      publicChatroomMount.appendChild(roomCreationTools);
+    }
+
     let chatroomPage = null;
     let roomConversationLayer = null;
     if (onlinePanel) {
