@@ -2549,6 +2549,11 @@ function handleProgressSaved(event) {
 if (sessionError) throw sessionError;
 
 currentUser = sessionData.session?.user || null;
+document.documentElement.dataset.btAuthState = currentUser && !currentUser.is_anonymous ? "signed-in" : "signed-out";
+if (!currentUser || currentUser.is_anonymous) {
+  const chipName = $("accountOpen")?.querySelector(".account-chip-name");
+  if (chipName) chipName.textContent = "Log in";
+}
 
 // Maintenance stays active for everyone except the verified site owner.
 // The query parameter only reveals the login form; it never grants access by itself.
@@ -2640,6 +2645,10 @@ if (accountEmailDisplay) {
         document.getElementById("welcomeName")?.textContent ||
         "Tambay";
       const localAvatar = savedProgress?.profile?.avatar || "💜";
+      const accountChipName = $("accountOpen")?.querySelector(".account-chip-name");
+      if (accountChipName && currentUser && !currentUser.is_anonymous) {
+        accountChipName.textContent = localName;
+      }
 
       // Ensure the overall Bading Tambayan identity exists independently
       // of the Online Tambayan/chatroom profile. Older accounts may predate
@@ -2732,7 +2741,7 @@ if (accountEmailDisplay) {
           const welcomeScreen = $("welcomeUniverse");
           if (welcomeScreen) welcomeScreen.hidden = true;
           document.documentElement.classList.remove("welcome-open");
-          await openDmConversation(notificationDmId);
+          await openDmConversation(notificationDmId, { fullscreen: true });
           if (notificationMessageId) {
             const targetMessage = $("btDmMessages")?.querySelector('[data-dm-message="' + CSS.escape(notificationMessageId) + '"]');
             if (targetMessage) {
@@ -5034,6 +5043,7 @@ $("gateSignup").onclick = () => {
     const { error: signOutError } = await authClient.auth.signOut();
     if (signOutError) throw signOutError;
     currentUser = null;
+    document.documentElement.dataset.btAuthState = "signed-out";
     if (window.tambayanProgress) window.tambayanProgress.accountProgressReady = false;
 
     const { data, error } = await authClient.auth.signUp({
@@ -7553,7 +7563,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         }
         const conversationId = String(conversationRow.dataset.dmConversation || "");
         try {
-          await openDmConversation(conversationId);
+          await openDmConversation(conversationId, { fullscreen: true });
         } catch (error) {
           console.error("Could not open private conversation:", error);
           const messages = $("btDmMessages");
@@ -8042,7 +8052,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (row.dataset.dmConversation) {
         event.preventDefault();
         const conversationId = String(row.dataset.dmConversation);
-        try { await openDmConversation(conversationId); }
+        try { await openDmConversation(conversationId, { fullscreen: true }); }
         catch (error) {
           console.error("Could not open private conversation:", error);
           const messages = $("btDmMessages");
@@ -8074,7 +8084,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if(error) throw error;
       await loadDmConversations();
       $("btDmPanel").hidden=true;
-      await openDmConversation(data);
+      await openDmConversation(data, { fullscreen: true });
     } catch(error) {
       chatAlert(error.message||"Could not open private conversation.");
     }
@@ -8134,7 +8144,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       try {
         const panel = $("btDmPanel");
         if (panel) panel.hidden = true;
-        await openDmConversation(conversationId);
+        await openDmConversation(conversationId, { fullscreen: true });
         const win = $("btDmWindow");
         if (win) win.hidden = false;
       } catch (error) {
@@ -8279,7 +8289,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     dmSeenPollTimer = setInterval(poll, 5000);
   }
 
-  async function openDmConversation(conversationId) {
+  async function openDmConversation(conversationId, options = {}) {
     stopDmSeenPolling();
     ensureDmDock();
     conversationId = String(conversationId || "");
@@ -8293,11 +8303,21 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       throw new Error("Private chat UI diagnostic — missing: " + (missing.join(", ") || "none") + (duplicates.length ? "; duplicate IDs: " + duplicates.join(", ") : "") + ". Please send me this exact message.");
     }
     const openVersion=++dmOpenVersion;
-    win.classList.remove("bt-dm-maximized");
-    document.documentElement.classList.remove("bt-chat-fullscreen-open");
-    document.body.style.removeProperty("overflow");
+    // Inbox conversations open as a proper full-screen chat. Floating chatheads
+    // keep their compact window unless the current conversation is already maximized.
+    const fullscreen = options.fullscreen === true ||
+      (options.fullscreen !== false && win.classList.contains("bt-dm-maximized"));
+    win.classList.toggle("bt-dm-maximized", fullscreen);
+    document.documentElement.classList.toggle("bt-chat-fullscreen-open", fullscreen);
+    if (fullscreen) document.body.style.setProperty("overflow", "hidden");
+    else document.body.style.removeProperty("overflow");
     const maximizeControl = $("btDmMaximize");
-    if (maximizeControl) { maximizeControl.textContent = "⛶"; maximizeControl.title = "Maximize chat"; maximizeControl.setAttribute("aria-pressed","false"); }
+    if (maximizeControl) {
+      maximizeControl.textContent = fullscreen ? "❐" : "⛶";
+      maximizeControl.title = fullscreen ? "Restore chat size" : "Maximize chat";
+      maximizeControl.setAttribute("aria-label", fullscreen ? "Restore chat size" : "Maximize chat");
+      maximizeControl.setAttribute("aria-pressed", fullscreen ? "true" : "false");
+    }
     // Reveal the chat immediately; resolve missing peer details and history after it is visible.
     panel.hidden=true;
     win.hidden=false;
@@ -8327,7 +8347,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
           const note=document.createElement("p"); note.className="bt-dm-load-error";
           note.textContent="This conversation could not be matched to your account. Refresh the inbox and try again.";
           const retry=document.createElement("button"); retry.type="button"; retry.className="bt-dm-retry"; retry.textContent="↻ Refresh inbox";
-          retry.addEventListener("click",async()=>{try{await loadDmConversations();await openDmConversation(conversationId);}catch(error){chatAlert(error.message||"Inbox refresh failed.");}},{once:true});
+          retry.addEventListener("click",async()=>{try{await loadDmConversations();await openDmConversation(conversationId, { fullscreen: true });}catch(error){chatAlert(error.message||"Inbox refresh failed.");}},{once:true});
           box.append(note,retry);
         }
       }
@@ -8951,7 +8971,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       status("Opening private chat…");
       try {
         if ($("btDmPanel")) $("btDmPanel").hidden = true;
-        await openDmConversation(conversationId);
+        await openDmConversation(conversationId, { fullscreen: true });
         if ($("btDmWindow")) $("btDmWindow").hidden = false;
       } catch (error) {
         console.error("[BT DM TAP] Could not open private conversation:", error);
