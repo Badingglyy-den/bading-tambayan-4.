@@ -8564,8 +8564,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     try {
       // Reveal the full-screen conversation immediately. Room lookup and
       // history loading now happen inside the visible destination.
-      const roomWindow = $("onlineRoom");
-      if (roomWindow) roomWindow.style.display = "block";
+      const openingRoomWindow = $("onlineRoom");
+      if (openingRoomWindow) openingRoomWindow.style.display = "block";
       section.classList.add("bt-room-open");
       $("onlineRoomTitle").textContent = "Opening chatroom…";
       $("onlineMessages").innerHTML = '<span class="online-muted">Connecting to your chatroom…</span>';
