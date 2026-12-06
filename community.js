@@ -988,6 +988,10 @@
   }
   function closeRoomInboxScreen(restoreView = true) {
     roomInboxScreen.hidden = true;
+    // openRoomInboxScreen applies an inline !important display value; remove it
+    // so the native hidden state can actually take the screen off the viewport.
+    roomInboxScreen.style.removeProperty("display");
+    roomInboxScreen.style.removeProperty("pointer-events");
     document.body.classList.remove("bt-room-inbox-screen-open");
     document.body.style.removeProperty("overflow");
     if (restoreView) setCommunityView(roomInboxReturnView);
