@@ -2618,11 +2618,20 @@ if (accountEmailDisplay) {
       const notificationDmId = notificationParams.get("openDm");
       const notificationRoomId = notificationParams.get("openRoom");
       const notificationMessageId = notificationParams.get("openMessage");
-      // Hydrate both inbox sources in a deterministic order on first load.
-      // Rooms must be ready before the DM directory's first render; then load
-      // conversations and member profiles so private chats are visible immediately.
-      await refreshRoomList();
-      await initializeDirectMessages();
+      // Keep the homepage responsive: show it first, then hydrate room and
+      // private-inbox data independently. Notification deep links still wait
+      // for the room/conversation data they need before opening a destination.
+      if (!notificationDmId && !notificationRoomId) {
+        showWelcomeUniverse();
+        refreshRoomList().catch(error => console.warn("Background room-list loading failed:", error));
+        initializeDirectMessages().catch(error => console.warn("Background private-inbox loading failed:", error));
+        loadDmDirectory(true).catch(error => console.warn("Background member directory loading failed:", error));
+        return;
+      }
+      await Promise.all([
+        refreshRoomList(),
+        initializeDirectMessages()
+      ]);
       if (!notificationDmId) await loadDmDirectory(true);
 
       if (notificationDmId) {
@@ -2793,16 +2802,32 @@ if (accountEmailDisplay) {
     return true;
   };
 
+  function withRoomLoadTimeout(request, label, timeoutMs = 12000) {
+    let timer;
+    return Promise.race([
+      Promise.resolve(request),
+      new Promise((_, reject) => {
+        timer = window.setTimeout(() => {
+          reject(new Error(label + " are taking too long to load. Check your connection and tap Refresh to try again."));
+        }, timeoutMs);
+      })
+    ]).finally(() => window.clearTimeout(timer));
+  }
+
   async function refreshRoomList() {
     if (!client || !currentUser) return;
     const loadVersion = (refreshRoomList._loadVersion = (refreshRoomList._loadVersion || 0) + 1);
     const list = $("onlineRoomList");
     if (list) list.innerHTML = '<span class="online-muted">Loading your rooms…</span>';
 
-    const { data: memberships, error: memberError } = await client
+    const membershipsRequest = client
       .from("room_members")
       .select("room_id")
       .eq("user_id", currentUser.id);
+    const { data: memberships, error: memberError } = await withRoomLoadTimeout(
+      membershipsRequest,
+      "Your chatroom memberships"
+    );
 
     if (loadVersion !== refreshRoomList._loadVersion) return;
     if (memberError) {
@@ -2823,10 +2848,14 @@ if (accountEmailDisplay) {
       return;
     }
 
-    const { data: rooms, error: roomsError } = await client
+    const roomsRequest = client
       .from("rooms")
       .select("id,room_code,room_name")
       .in("id", ids);
+    const { data: rooms, error: roomsError } = await withRoomLoadTimeout(
+      roomsRequest,
+      "Your chatroom details"
+    );
 
     if (loadVersion !== refreshRoomList._loadVersion) return;
     if (roomsError) {
