@@ -45,13 +45,20 @@
       return;
     }
     try {
-      let sessionResult = await supabase.auth.getSession();
+      const withTimeout = (promise, label, ms = 12000) => Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out")), ms))
+      ]);
+      let sessionResult = await withTimeout(supabase.auth.getSession(), "Account session check");
       let user = sessionResult?.data?.session?.user || null;
       if (!user) {
         setAccess("Sign in to enter The Commons", "The Commons is reserved for signed-in Public Tambayan members.", {account:true,label:"Open account sign in"});
         return;
       }
-      const { data, error } = await supabase.from("community_members").select("user_id,display_name").eq("user_id", user.id).maybeSingle();
+      const { data, error } = await withTimeout(
+        supabase.from("community_members").select("user_id,display_name").eq("user_id", user.id).maybeSingle(),
+        "Public Tambayan membership lookup"
+      );
       if (error) throw error;
       if (!data) {
         setAccess("A members-only destination", "Join Public Tambayan first. Your universe account and existing progress stay separate and safe.", {href:"#publicCommunity",label:"Visit Public Tambayan"});
