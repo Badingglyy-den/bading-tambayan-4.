@@ -7412,8 +7412,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         height < window.innerHeight - 100;
       const win = document.getElementById("btDmWindow");
       if (win) {
-        win.classList.toggle("bt-dm-viewport-aware", true);
-        win.classList.toggle("bt-dm-keyboard-open", keyboardLikelyOpen);
+        const maximized = win.classList.contains("bt-dm-maximized");
+        // Full-screen conversations use the whole visual viewport. Compact
+        // keyboard offsets must never override their top/inset/height rules.
+        win.classList.toggle("bt-dm-viewport-aware", !maximized);
+        win.classList.toggle("bt-dm-keyboard-open", !maximized && keyboardLikelyOpen);
       }
     }, delay);
   }
@@ -8308,6 +8311,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const fullscreen = options.fullscreen === true ||
       (options.fullscreen !== false && win.classList.contains("bt-dm-maximized"));
     win.classList.toggle("bt-dm-maximized", fullscreen);
+    // The compact-window keyboard viewport class applies bottom/height offsets.
+    // Clear it before entering full-screen mode so it cannot pull the chat down.
+    if (fullscreen) win.classList.remove("bt-dm-viewport-aware", "bt-dm-keyboard-open");
     document.documentElement.classList.toggle("bt-chat-fullscreen-open", fullscreen);
     if (fullscreen) document.body.style.setProperty("overflow", "hidden");
     else document.body.style.removeProperty("overflow");
