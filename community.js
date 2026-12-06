@@ -861,7 +861,7 @@
 
   // Public Tambayan is placed after the Lounge; the chatroom system itself
   // is mounted inside its Chatroom tab by multiplayer.js.
-  const anchor = document.querySelector(".hangout-layout");
+  const anchor = document.querySelector(".commons-shell") || document.querySelector(".hangout-layout");
 
   if (anchor) anchor.insertAdjacentElement("afterend", section);
   else document.querySelector("main.shell")?.appendChild(section);
