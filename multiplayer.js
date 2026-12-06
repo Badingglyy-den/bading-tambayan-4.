@@ -71,6 +71,17 @@
       gap: 12px;
       margin: 16px 0;
     }
+    /* Room entry cards stay full-width stacked on narrow screens. */
+    @media (max-width: 640px) {
+      #onlineTambayan .online-room-entry-grid {
+        display:grid!important;
+        grid-template-columns:minmax(0,1fr)!important;
+        width:100%!important;
+      }
+      #onlineTambayan .online-room-entry-grid > .online-entry-card {
+        width:100%!important; min-width:0!important; box-sizing:border-box!important;
+      }
+    }
     #onlineTambayan input, #onlineTambayan button { font: inherit; }
     #onlineTambayan input {
       width: 100%; box-sizing: border-box; border-radius: 12px;
@@ -1602,6 +1613,16 @@
     btFocusedMenu.className = "bt-room-options";
     btFocusedMenu.innerHTML = '<summary aria-label="More room tools" title="More room tools">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">ROOM TOOLS</p></div>';
     const btFocusedMenuPanel = btFocusedMenu.querySelector(".bt-room-options-panel");
+    // Keep the shared social-profile editor out of Room Inbox and place it
+    // inside the room's settings menu, where profile settings belong.
+    const btSocialProfileBox = section.querySelector(".online-profile-box");
+    if (btSocialProfileBox) {
+      const btProfileSettings = document.createElement("details");
+      btProfileSettings.className = "bt-room-profile-settings";
+      btProfileSettings.innerHTML = "<summary>🪩 Your social profile</summary>";
+      btProfileSettings.appendChild(btSocialProfileBox);
+      btFocusedMenuPanel.appendChild(btProfileSettings);
+    }
     if (btFocusedMembersBox) {
       const btFocusedMembersDetails = document.createElement("details");
       btFocusedMembersDetails.className = "bt-room-members-options";
