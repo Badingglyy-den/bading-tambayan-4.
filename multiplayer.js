@@ -9497,6 +9497,197 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       #btDmWindow.bt-dm-maximized #btDmMessages{padding:14px 12px!important}
     }
   `;
+
   document.head.appendChild(dmPolishStyle);
+
+  // Final layout authority for the DM inbox, conversation surface and launcher.
+  // Keep this after legacy responsive rules so old dock/window declarations
+  // cannot pull controls out of alignment on touch devices.
+  const dmFinalLayoutStyle = document.createElement("style");
+  dmFinalLayoutStyle.id = "bt-dm-final-layout-consolidation";
+  dmFinalLayoutStyle.textContent = `
+    /* Branded, properly sized top-bar inbox launcher. */
+    #btDmLauncher.bt-dm-top-launcher {
+      display:inline-flex!important; position:relative!important; isolation:isolate!important;
+      align-items:center!important; justify-content:center!important; gap:8px!important;
+      min-width:88px!important; min-height:42px!important; padding:0 13px!important;
+      margin:0!important; border:1px solid rgba(226,204,255,.62)!important;
+      border-radius:14px!important;
+      background:linear-gradient(135deg,#d7b5ff 0%,#a77be3 52%,#7953bd 100%)!important;
+      color:#241532!important; font-size:13px!important; font-weight:900!important;
+      line-height:1!important; box-shadow:0 5px 18px rgba(71,39,104,.3),inset 0 1px 0 #ffffff80!important;
+      cursor:pointer!important; white-space:nowrap!important; flex:0 0 auto!important;
+    }
+    #btDmLauncher.bt-dm-top-launcher > span:first-child {
+      display:grid!important; place-items:center!important; width:25px!important;height:25px!important;
+      border-radius:9px!important;background:rgba(255,255,255,.42)!important;font-size:16px!important;
+    }
+    #btDmLauncher .bt-dm-top-label {display:inline!important;font-size:12px!important;letter-spacing:.02em!important}
+    #btDmLauncher #btDmUnread {
+      position:absolute!important;top:-7px!important;right:-7px!important;z-index:2!important;
+      display:inline-grid!important;place-items:center!important;min-width:19px!important;height:19px!important;
+      padding:0 5px!important;border:2px solid #17112f!important;border-radius:20px!important;
+      background:#ff5b87!important;color:#fff!important;font:900 10px/1 sans-serif!important;
+    }
+    #btDmLauncher #btDmUnread[hidden] {display:none!important}
+    #btDmLauncher:focus-visible {outline:3px solid #e7ceff!important;outline-offset:3px!important}
+    #btDmLauncher:active {transform:translateY(1px)!important;filter:brightness(.97)!important}
+    @media(max-width:600px) {
+      #btDmLauncher.bt-dm-top-launcher {min-width:42px!important;width:42px!important;height:42px!important;padding:0!important;border-radius:13px!important}
+      #btDmLauncher .bt-dm-top-label {display:none!important}
+    }
+
+    /* Inbox panel header: bell and close stay aligned as two distinct controls. */
+    #btDmPanel .bt-dm-head {
+      display:flex!important;align-items:center!important;justify-content:space-between!important;
+      gap:12px!important;width:100%!important;min-height:60px!important;box-sizing:border-box!important;
+      padding:10px 13px 10px 17px!important;flex:0 0 auto!important;
+    }
+    #btDmPanel .bt-dm-head > span:first-child {
+      display:flex!important;align-items:center!important;min-width:0!important;
+      font-size:15px!important;font-weight:900!important;letter-spacing:.01em!important;
+    }
+    #btDmPanel .bt-dm-head > span:last-child {
+      display:flex!important;align-items:center!important;justify-content:flex-end!important;
+      gap:8px!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap!important;
+    }
+    #btDmPanel #btDmEnableNotifications,
+    #btDmPanel #btDmClosePanel {
+      position:relative!important;display:grid!important;place-items:center!important;
+      width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+      max-width:38px!important;max-height:38px!important;margin:0!important;padding:0!important;
+      border:1px solid rgba(239,222,255,.28)!important;border-radius:12px!important;
+      background:rgba(255,255,255,.12)!important;color:#fff!important;
+      font-size:18px!important;font-weight:800!important;line-height:1!important;
+      box-shadow:0 3px 10px rgba(5,2,12,.18)!important;flex:0 0 38px!important;
+    }
+    #btDmPanel #btDmClosePanel {background:rgba(255,255,255,.08)!important;font-size:23px!important}
+    #btDmPanel #btDmEnableNotifications:active,
+    #btDmPanel #btDmClosePanel:active {transform:scale(.94)!important;background:rgba(255,255,255,.22)!important}
+
+    /* Inbox list remains a real, scrollable panel beneath its fixed header. */
+    #btDmPanel {
+      display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+      overflow:hidden!important;min-height:280px!important;
+      height:min(660px,calc(100dvh - 92px - env(safe-area-inset-bottom)))!important;
+      max-height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important;
+    }
+    #btDmPanel #btDmSearch {flex:0 0 auto!important;min-height:44px!important}
+    #btDmPanel #btDmList {
+      display:block!important;flex:1 1 0!important;min-height:0!important;height:auto!important;
+      overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+      -webkit-overflow-scrolling:touch!important;
+    }
+
+    /* Compact chathead-opened conversation: a complete floating chat window. */
+    #btDmWindow:not([hidden]) {
+      display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+      position:fixed!important;right:max(14px,env(safe-area-inset-right))!important;
+      bottom:max(14px,env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important;
+      width:min(440px,calc(100vw - 28px))!important;
+      height:min(690px,calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
+      min-width:0!important;min-height:300px!important;max-width:calc(100vw - 28px)!important;
+      max-height:calc(100dvh - 28px)!important;margin:0!important;padding:0!important;
+      border:1px solid rgba(219,190,255,.58)!important;border-radius:21px!important;
+      overflow:hidden!important;background:var(--bt-dm-bg,#21172f)!important;
+      box-shadow:0 22px 70px rgba(5,2,13,.58),0 0 0 1px rgba(255,255,255,.04)!important;
+      z-index:2147483647!important;
+    }
+    #btDmWindow[hidden] {display:none!important}
+    #btDmWindow:not([hidden]) .bt-dm-head {
+      display:flex!important;align-items:center!important;justify-content:space-between!important;
+      gap:10px!important;flex:0 0 auto!important;min-height:62px!important;
+      padding:10px 12px!important;box-sizing:border-box!important;
+    }
+    #btDmWindow #btDmTitle {
+      display:block!important;min-width:0!important;overflow:hidden!important;
+      text-overflow:ellipsis!important;white-space:nowrap!important;font-weight:900!important;
+    }
+    #btDmWindow .bt-dm-head-actions {
+      display:flex!important;align-items:center!important;justify-content:flex-end!important;
+      gap:6px!important;flex:0 0 auto!important;margin:0!important;
+    }
+    #btDmWindow .bt-dm-head-actions button {
+      display:grid!important;place-items:center!important;flex:0 0 36px!important;
+      width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+      max-width:36px!important;max-height:36px!important;margin:0!important;padding:0!important;
+      border:1px solid rgba(245,231,255,.25)!important;border-radius:11px!important;
+      background:rgba(255,255,255,.11)!important;color:inherit!important;font-size:17px!important;
+      line-height:1!important;box-shadow:none!important;
+    }
+    #btDmWindow .bt-dm-head-actions #btDmClose {
+      background:rgba(255,105,139,.19)!important;border-color:rgba(255,160,183,.48)!important;
+      color:#ffeaf0!important;font-size:23px!important;
+    }
+    #btDmWindow .bt-dm-head-actions button:active {transform:scale(.94)!important}
+    #btDmWindow #btDmMessages {
+      display:flex!important;flex:1 1 0!important;min-height:0!important;height:auto!important;
+      max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+      box-sizing:border-box!important;margin:0 10px!important;padding:14px 12px!important;
+      border:1px solid rgba(211,180,245,.17)!important;border-radius:15px!important;
+      background:linear-gradient(180deg,rgba(9,5,17,.23),rgba(9,5,17,.08))!important;
+      overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    }
+    #btDmWindow #btDmTyping {flex:0 0 auto!important}
+    #btDmWindow #btDmReplyComposer {flex:0 0 auto!important;margin:0 10px!important}
+    #btDmWindow .bt-dm-tools {
+      display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important;
+      min-height:54px!important;padding:7px 12px 3px!important;box-sizing:border-box!important;
+    }
+    #btDmWindow #btDmForm {
+      display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important;
+      width:100%!important;min-width:0!important;margin:0!important;padding:8px 12px max(12px,env(safe-area-inset-bottom))!important;
+      box-sizing:border-box!important;
+    }
+    #btDmWindow #btDmInput {flex:1 1 auto!important;width:0!important;min-width:0!important;margin:0!important}
+    #btDmWindow #btDmForm button {flex:0 0 auto!important;min-width:66px!important}
+
+    /* Inbox conversations open as a tall, contained full-screen messenger view. */
+    #btDmWindow.bt-dm-maximized {
+      position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
+      display:flex!important;flex-direction:column!important;width:100vw!important;height:100dvh!important;
+      min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+      margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+      border:0!important;border-radius:0!important;overflow:hidden!important;transform:none!important;
+      background:linear-gradient(180deg,#21172f 0%,#17111f 100%)!important;
+    }
+    #btDmWindow.bt-dm-maximized .bt-dm-head {
+      min-height:64px!important;padding:8px 14px!important;
+      padding-left:max(14px,env(safe-area-inset-left))!important;
+      padding-right:max(14px,env(safe-area-inset-right))!important;
+      border-bottom:1px solid rgba(224,201,255,.18)!important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmMessages {
+      flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+      margin:10px max(10px,env(safe-area-inset-left))!important;
+      padding:16px 14px!important;border-radius:17px!important;
+      border:1px solid rgba(211,180,245,.2)!important;
+      background:linear-gradient(180deg,rgba(12,8,19,.25),rgba(12,8,19,.08))!important;
+    }
+    #btDmWindow.bt-dm-maximized #btDmForm {
+      padding-bottom:max(12px,env(safe-area-inset-bottom))!important;
+      padding-left:max(12px,env(safe-area-inset-left))!important;
+      padding-right:max(12px,env(safe-area-inset-right))!important;
+    }
+    @media(max-width:600px) {
+      #btDmPanel {top:calc(env(safe-area-inset-top) + 62px)!important;right:10px!important;left:10px!important;width:auto!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) {
+        right:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;
+        width:calc(100vw - 16px)!important;height:min(76dvh,680px)!important;
+        max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;
+        border-radius:19px!important;
+      }
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) .bt-dm-head {min-height:58px!important;padding:8px 10px!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) .bt-dm-head-actions {gap:4px!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) .bt-dm-head-actions button {
+        width:33px!important;height:33px!important;min-width:33px!important;min-height:33px!important;
+        max-width:33px!important;max-height:33px!important;flex-basis:33px!important;
+      }
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) #btDmMessages {margin:0 7px!important;padding:11px 9px!important}
+      #btDmWindow:not(.bt-dm-maximized):not([hidden]) #btDmForm {padding:7px 9px max(9px,env(safe-area-inset-bottom))!important}
+      #btDmWindow.bt-dm-maximized {height:100dvh!important;padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important}
+    }
+  `;
+  document.head.appendChild(dmFinalLayoutStyle);
 
 })();
