@@ -542,13 +542,6 @@
         description: "Posts, comments, and members",
         panel: loungeView.querySelector("#publicCommunity")
       },
-      {
-        id: "online",
-        label: "Online Tambayan",
-        icon: "🪩",
-        description: "Private rooms and live chat",
-        panel: loungeLayout.querySelector("#onlineTambayan")
-      }
     ].filter(item => item.panel);
 
     const hub = document.createElement("section");
@@ -718,8 +711,14 @@
     window.__btShowLoungeHub = showLoungeHub;
 
     function openLoungePanel(id, updateUrl = false) {
-      if (id === "online" && chatroomPage) {
-        openChatroomPage("", updateUrl);
+      if (id === "online") {
+        // Legacy Lounge links now lead into Public Tambayan's Chatroom tab.
+        // Online Tambayan remains an internal conversation host for Room Inbox,
+        // not a separate Lounge destination.
+        openLoungePanel("public", updateUrl);
+        requestAnimationFrame(() => {
+          loungeView.querySelector('#publicCommunity [data-community-view="chatroom"]')?.click();
+        });
         return;
       }
       const item = destinations.find(destination => destination.id === id);
