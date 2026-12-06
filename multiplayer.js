@@ -1574,15 +1574,12 @@
     views.chat.appendChild(createRoomCard);
     if (statusLine) views.chat.appendChild(statusLine);
     if (notificationArea) views.chat.appendChild(notificationArea);
-    // Joined rooms are accessed from Public Tambayan's dedicated Room Inbox.
-    // Keep the legacy list mounted (and refreshed) for compatibility, but do
-    // not show a duplicate room directory inside the Create/Join chatroom area.
-    const roomListCompatibility = document.createElement("div");
-    roomListCompatibility.id = "onlineRoomListCompatibility";
-    roomListCompatibility.hidden = true;
-    roomListCompatibility.setAttribute("aria-hidden", "true");
-    roomListCompatibility.appendChild(roomsCard);
-    onlinePanel.appendChild(roomListCompatibility);
+    // Joined rooms are rendered only by the dedicated Room Inbox.
+    // Remove the obsolete legacy directory completely so no later layout rule,
+    // view switch, or browser restoration can make a second copy visible.
+    // renderRoomList() safely becomes a no-op when its legacy node is absent;
+    // the Inbox reads joinedRooms directly and is unaffected.
+    roomsCard.remove();
     views.chat.appendChild(activeRoom);
 
     originalGrid.remove();
