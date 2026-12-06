@@ -4515,22 +4515,23 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const extension = mime === "audio/mp4" ? "m4a" :
       mime === "audio/ogg" ? "ogg" : mime === "audio/mpeg" ? "mp3" :
       mime === "audio/wav" ? "wav" : "webm";
-    const path = `${currentRoom.id}/${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+    const roomId = currentRoom.id;
+    const path = `${roomId}/${currentUser.id}/${crypto.randomUUID()}.${extension}`;
     const { error: uploadError } = await client.storage.from("chat-voice").upload(path, blob, {
       contentType: mime, upsert: false
     });
     if (uploadError) throw uploadError;
-    const roomId = currentRoom.id;
     const { data: insertedMessage, error } = await client.from("messages").insert({
       room_id: roomId, user_id: currentUser.id, content: `[[VOICE]]${path}`,
       ...(replyToMessage ? { reply_to: replyToMessage.id } : {})
-    }).select("id").single();
+    }).select("id,room_id,user_id,content,created_at,reply_to").single();
     if (error) {
       await client.storage.from("chat-voice").remove([path]);
       throw error;
     }
     replyToMessage = null;
     renderReplyComposer();
+    await appendMessage(insertedMessage, false, false);
     notifyRoomMembers(roomId, insertedMessage.id);
   }
 
@@ -4631,8 +4632,9 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     throw new Error("Photo must be 5MB or smaller.");
   }
 
+  const roomId = currentRoom.id;
   const extension = file.type.split("/")[1].replace("jpeg", "jpg");
-  const path = `${currentRoom.id}/${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+  const path = `${roomId}/${currentUser.id}/${crypto.randomUUID()}.${extension}`;
 
   const { error: uploadError } = await client.storage
     .from("chat-photos")
@@ -4644,7 +4646,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   if (uploadError) throw uploadError;
 
   const { data: insertedPhoto, error } = await client.from("messages").insert({
-    room_id: currentRoom.id,
+    room_id: roomId,
     user_id: currentUser.id,
     content: `[[PHOTO]]${path}`
   }).select("id,room_id,user_id,content,created_at,reply_to").single();
@@ -8553,12 +8555,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   async function uploadDmMedia(file, kind) {
     if(!file || !dmActiveConversation) return;
     if(file.size>10*1024*1024) throw new Error("Media must be 10MB or smaller.");
+    const conversationId=String(dmActiveConversation);
+    const replyTo=dmReplyTo;
     const ext=(file.name.split(".").pop()|| (kind==="photo"?"jpg":"webm")).replace(/[^a-z0-9]/gi,"").toLowerCase();
-    const path=dmActiveConversation+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+    const path=conversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
     const {error:uploadError}=await client.storage.from("dm-media").upload(path,file,{contentType:file.type||undefined,upsert:false});
     if(uploadError) throw uploadError;
     const content=(kind==="photo"?"[[PHOTO]]":"[[VOICE]]")+path;
-    const {data,error}=await client.from("dm_messages").insert({conversation_id:dmActiveConversation,sender_id:currentUser.id,content,reply_to:dmReplyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
+    const {data,error}=await client.from("dm_messages").insert({conversation_id:conversationId,sender_id:currentUser.id,content,reply_to:replyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
     if(error) { await client.storage.from("dm-media").remove([path]); throw error; }
     clearDmReplyComposer(); await appendDmMessage(data); requestDmPushForMessage(data.id); loadDmConversations();
   }
