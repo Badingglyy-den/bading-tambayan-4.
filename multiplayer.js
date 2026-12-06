@@ -6176,20 +6176,61 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
   document.head.appendChild(roomConversationFinishStyle);
 
-  initialize().catch((startupError) => {
+  initialize().catch(async (startupError) => {
     console.error("[BT AUTH] Startup/session restoration failed:", startupError);
 
-    // A failed SDK/session request must never strand the app on the loading gate.
-    // Keep private account data locked, but let signed-out visitors reach the
-    // welcome screen and open the normal login/create-account dialog.
+    // A startup/network error is not proof that the user signed out.
+    // Re-read the persisted session before showing the login flow.
+    let restoredUser = currentUser && !currentUser.is_anonymous ? currentUser : null;
+    let sessionCheckFailed = false;
+    if (!restoredUser) {
+      if (!client?.auth) {
+        sessionCheckFailed = true;
+      } else {
+        try {
+          const recovery = await withStartupTimeout(
+            client.auth.getSession(),
+            "Account session recovery",
+            8000
+          );
+          if (recovery.error) throw recovery.error;
+          restoredUser = recovery.data?.session?.user || null;
+        } catch (recoveryError) {
+          sessionCheckFailed = true;
+          console.warn("[BT AUTH] Could not verify the saved session yet:", recoveryError);
+        }
+      }
+    }
+
     const root = document.documentElement;
     root.classList.remove("auth-checking");
-    root.classList.add("auth-locked");
-    root.dataset.btAuthState = "signed-out";
-
     const gate = $("authGate");
     if (gate) gate.style.display = "none";
 
+    if (restoredUser && !restoredUser.is_anonymous) {
+      // Preserve the signed-in state and never ask for another login just
+      // because a secondary startup step failed.
+      currentUser = restoredUser;
+      root.classList.remove("auth-locked");
+      root.dataset.btAuthState = "signed-in";
+      showWelcomeUniverse({ force: true });
+      status("Your account is still signed in. The app had a temporary startup problem; refresh when your connection is stable. Your saved progress is safe. 💜", true);
+      return;
+    }
+
+    if (sessionCheckFailed) {
+      // Keep account data locked, but do not label an unverified session as
+      // signed out or prompt the user to log in repeatedly.
+      root.classList.add("auth-locked");
+      root.dataset.btAuthState = "session-recovery";
+      showWelcomeUniverse({ force: true });
+      status("We couldn't verify your saved login right now. This does not mean you were logged out. Check your connection and refresh to reconnect. 💜", true);
+      return;
+    }
+
+    // Only a confirmed empty session should open the signed-out login flow.
+    root.classList.add("auth-locked");
+    root.dataset.btAuthState = "signed-out";
     const dialog = $("accountDialog");
     showWelcomeUniverse({
       force: true,
@@ -6205,7 +6246,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         $("accountNewPasswordLabel").style.display = "none";
         $("accountNewPassword").style.display = "none";
         $("accountChangePassword").style.display = "none";
-        $("accountStatus").textContent = "We couldn't restore your session. Please check your connection and try again.";
+        $("accountStatus").textContent = "Your session is no longer active. Please log in again.";
         dialog.showModal();
         window.setTimeout(() => $("accountEmail")?.focus(), 80);
       }
@@ -9991,6 +10032,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         // revealing the conversation, then restore it when the user goes back.
         window.__btCloseRoomInboxScreen?.();
         if (typeof window.__btOpenRoomConversationLayer === "function") {
+          // Close any stale Chatroom page/layer first, then move the single
+          // live chat interface into the Inbox conversation layer.
+          window.__btCloseChatroomPage?.();
           window.__btOpenRoomConversationLayer(id, true);
         } else {
           showChatroomView(id);
@@ -10084,11 +10128,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       roomBadge.textContent = roomUnreadTotal > 99 ? "99+" : String(roomUnreadTotal);
       roomBadge.hidden = roomUnreadTotal < 1;
     }
-    const rooms = [...joinedRooms].sort((a,b) => {
-      const aTime = Date.parse(roomLatestMessages.get(String(a.id))?.created_at || "") || 0;
-      const bTime = Date.parse(roomLatestMessages.get(String(b.id))?.created_at || "") || 0;
-      return bTime - aTime;
-    });
+    // A room is represented once, even if a stale membership response
+    // briefly repeats an ID while the inbox is refreshing.
+    const rooms = [...new Map(joinedRooms.map(room => [String(room.id), room])).values()]
+      .sort((a,b) => {
+        const aTime = Date.parse(roomLatestMessages.get(String(a.id))?.created_at || "") || 0;
+        const bTime = Date.parse(roomLatestMessages.get(String(b.id))?.created_at || "") || 0;
+        return bTime - aTime;
+      });
     if (!rooms.length) {
       container.innerHTML = '<p class="community-empty">You have not joined a chatroom yet. Open Public Tambayan → Chatroom to create or join one.</p>';
       return;
