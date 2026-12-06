@@ -2704,11 +2704,24 @@ if (accountEmailDisplay) {
         loadDmDirectory(true).catch(error => console.warn("Background member directory loading failed:", error));
         return;
       }
-      await Promise.all([
+      const [roomLoadResult, dmLoadResult] = await Promise.allSettled([
         refreshRoomList(),
         initializeDirectMessages()
       ]);
-      if (!notificationDmId) await loadDmDirectory(true);
+      if (roomLoadResult.status === "rejected") {
+        console.warn("Room data could not be prepared for the notification route:", roomLoadResult.reason);
+      }
+      if (dmLoadResult.status === "rejected") {
+        console.warn("Private-message data could not be prepared for the notification route:", dmLoadResult.reason);
+      }
+      // A failure in the unrelated chat system must not block opening the
+      // destination the user actually tapped in their notification.
+      if (notificationDmId && dmLoadResult.status === "rejected") throw dmLoadResult.reason;
+      if (notificationRoomId && roomLoadResult.status === "rejected") throw roomLoadResult.reason;
+      if (!notificationDmId) {
+        try { await loadDmDirectory(true); }
+        catch (directoryError) { console.warn("Private member directory could not load:", directoryError); }
+      }
 
       if (notificationDmId) {
         // Remove the one-time deep link so refreshes do not reopen the same chat.
