@@ -5510,7 +5510,41 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
   document.head.appendChild(chatInteractionPolish);
 
-  initialize();
+  initialize().catch((startupError) => {
+    console.error("[BT AUTH] Startup/session restoration failed:", startupError);
+
+    // A failed SDK/session request must never strand the app on the loading gate.
+    // Keep private account data locked, but let signed-out visitors reach the
+    // welcome screen and open the normal login/create-account dialog.
+    const root = document.documentElement;
+    root.classList.remove("auth-checking");
+    root.classList.add("auth-locked");
+    root.dataset.btAuthState = "signed-out";
+
+    const gate = $("authGate");
+    if (gate) gate.style.display = "none";
+
+    const dialog = $("accountDialog");
+    showWelcomeUniverse({
+      force: true,
+      onEnter: () => {
+        if (!dialog || dialog.open) return;
+        $("accountTitle").textContent = "Welcome to Tambayan Universe 💜";
+        $("accountDescription").textContent = "Log in or create an account to enter your own Tambayan Universe.";
+        $("accountEmail").style.display = "";
+        $("accountPassword").style.display = "";
+        $("accountLogin").style.display = "";
+        $("accountSignup").style.display = "";
+        $("accountForgot").style.display = "";
+        $("accountNewPasswordLabel").style.display = "none";
+        $("accountNewPassword").style.display = "none";
+        $("accountChangePassword").style.display = "none";
+        $("accountStatus").textContent = "We couldn't restore your session. Please check your connection and try again.";
+        dialog.showModal();
+        window.setTimeout(() => $("accountEmail")?.focus(), 80);
+      }
+    });
+  });
     // ONLINE TAMBAYAN — FINAL VISUAL UPGRADE
   const chatroomFinalStyle = document.createElement("style");
   chatroomFinalStyle.textContent = `
