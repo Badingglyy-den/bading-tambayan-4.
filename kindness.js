@@ -9,15 +9,24 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[c]);
 
-  function start() {
+  async function start() {
     const promptBox = document.querySelector(".prompt-box");
-    if (!promptBox || !window.supabase || $("kindnessWallStatus")) return;
+    if (!promptBox || $("kindnessWallStatus")) return;
+    try {
+      if (window.tambayanSupabaseReady) await window.tambayanSupabaseReady;
+    } catch (error) {
+      console.warn("[BT KINDNESS] Waiting for the shared Supabase client failed:", error);
+      return;
+    }
+    if (!window.supabase?.createClient) return;
     const textarea = $("kindMessage");
     const button = $("kindPost");
     const feed = $("kindFeed");
     if (!textarea || !button || !feed) return;
 
-    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // Reuse the main app client; do not create a second auth client.
+    const client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    window.tambayanSupabaseClient = client;
     let currentUser = null;
     let loading = false;
 
@@ -84,18 +93,14 @@
       render(data || []);
     }
 
-    async function refreshSession() {
-      const { data, error } = await client.auth.getSession();
-      if (error) {
-        setStatus("Connecting to the community…", true);
-        return;
-      }
-      currentUser = data.session?.user || null;
+    function applySession(session) {
+      currentUser = session?.user || null;
       button.disabled = !currentUser || loading;
-      if (!currentUser) setStatus("Connecting you to the tambayan…");
-      else {
+      if (!currentUser) {
+        setStatus("Connecting you to the tambayan…");
+      } else {
         setStatus("Shared kindness wall · visible to everyone");
-        await loadWall();
+        void loadWall();
       }
     }
 
@@ -155,12 +160,7 @@
     });
 
     client.auth.onAuthStateChange((_event, session) => {
-      currentUser = session?.user || null;
-      button.disabled = !currentUser || loading;
-      if (currentUser) {
-        setStatus("Shared kindness wall · visible to everyone");
-        loadWall();
-      }
+      applySession(session);
     });
 
     client.channel("kindness-wall-live")
@@ -170,7 +170,8 @@
 
     button.disabled = true;
     setStatus("Connecting to the tambayan…");
-    refreshSession();
+    // Supabase emits INITIAL_SESSION to this listener; avoid a second
+    // getSession() call racing the main app's startup restoration.
   }
 
   if (document.readyState === "loading") {
