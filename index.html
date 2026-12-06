@@ -2330,7 +2330,8 @@ body .verse-map-panel .map-location:hover{
   <script src="script.js?v=20261205-chaos-hardmode2"></script>
   <script src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
-  <!-- Supabase SDK is loaded asynchronously by multiplayer.js with a CDN fallback. -->
+  <!-- Supabase library required by online multiplayer -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Online multiplayer module -->
   <script src="multiplayer.js?v=20261206-async-supabase-loader1"></script>
   <script src="sticker-system.js?v=10"></script>
@@ -2372,10 +2373,14 @@ body .verse-map-panel .map-location:hover{
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
-        .then(registration => {
+        .then(async registration => {
           console.log("Notification service worker ready:", registration.scope);
-          // Chrome checks for worker updates on its normal schedule. Do not
-          // force an update check on every app launch or refresh.
+          try {
+            await registration.update();
+            console.log("Notification service worker update check complete.");
+          } catch (updateError) {
+            console.warn("Notification service worker update check failed:", updateError);
+          }
         })
         .catch(error => {
           console.error("Service worker registration failed:", error);
