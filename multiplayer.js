@@ -73,6 +73,7 @@
     }
     /* Room entry cards stay full-width stacked on narrow screens. */
     @media (max-width: 640px) {
+      #onlineTambayan .online-panel { display:block!important; }
       #onlineTambayan .online-room-entry-grid {
         display:grid!important;
         grid-template-columns:minmax(0,1fr)!important;
