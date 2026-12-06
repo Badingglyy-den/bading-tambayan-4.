@@ -2319,16 +2319,47 @@ window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
     }
   }
 
+  function showChatToast(message, kind = "info") {
+    const text = String(message || "").trim();
+    if (!text) return;
+    let stack = document.getElementById("btChatToastStack");
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.id = "btChatToastStack";
+      stack.setAttribute("aria-live", "polite");
+      stack.setAttribute("aria-relevant", "additions");
+      stack.style.cssText = "position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100vw - 28px));pointer-events:none;font:600 13px/1.45 inherit";
+      document.body.appendChild(stack);
+    }
+    const toast = document.createElement("div");
+    const palette = kind === "error" ? ["#4b1f36","#ffc4d8","#ff8db3"] : kind === "success" ? ["#263b35","#d1f7e7","#80dfb8"] : ["#302342","#f5edff","#bd9aff"];
+    toast.setAttribute("role", kind === "error" ? "alert" : "status");
+    toast.style.cssText = "display:flex;align-items:center;gap:10px;padding:12px 15px;border:1px solid "+palette[2]+"88;border-radius:14px;background:"+palette[0]+";color:"+palette[1]+";box-shadow:0 10px 30px #08040dcc;pointer-events:auto;overflow-wrap:anywhere;animation:btChatToastIn .18s ease-out both";
+    toast.textContent = text;
+    stack.appendChild(toast);
+    window.setTimeout(() => {
+      toast.style.transition = "opacity .2s ease,transform .2s ease";
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(6px)";
+      window.setTimeout(() => toast.remove(), 220);
+    }, kind === "error" ? 5600 : 3600);
+    if (!document.getElementById("bt-chat-toast-style")) {
+      const style = document.createElement("style");
+      style.id = "bt-chat-toast-style";
+      style.textContent = "@keyframes btChatToastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}";
+      document.head.appendChild(style);
+    }
+  }
+
+  function chatAlert(message, kind = "error") { showChatToast(message, kind); }
+
   function status(message, error = false) {
     const statusElement = $("onlineStatus");
-    // Some app views do not render the optional online-status label.
-    // A missing label must never interrupt inbox actions or chat opening.
-    if (!statusElement) {
-      console.info("[BT STATUS]", message);
-      return;
-    }
-    statusElement.textContent = message;
-    statusElement.style.color = error ? "#ffaaaa" : "#cbbaff";
+    if (statusElement) {
+      statusElement.textContent = message;
+      statusElement.style.color = error ? "#ffaaaa" : "#cbbaff";
+    } else console.info("[BT STATUS]", message);
+    if (error) showChatToast(message, "error");
   }
 
   function safeText(value) {
@@ -3716,7 +3747,7 @@ renderRoomList();
       pill.className="bt-message-reaction-pill"+(users.includes(currentUser.id)?" is-mine":"");
       pill.title=users.map(id=>reactingNames.get(id)||"Member").join(", ")+" · tap to toggle yours";
       pill.style.cssText="border:1px solid rgba(190,150,230,.3);border-radius:999px;padding:3px 8px;background:"+(users.includes(currentUser.id)?"rgba(190,140,255,.32)":"rgba(160,120,220,.16)")+";color:inherit;font:inherit;font-size:12px;cursor:pointer";
-      pill.onclick=async event=>{event.stopPropagation();try{if(users.includes(currentUser.id)){const {error:e}=await client.from(table).delete().eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji);if(e)throw e;}else{const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};const {error:e}=await client.from(table).insert(row);if(e&&e.code!=="23505")throw e;if(!e)window.btPushActivityNotification?.(dm?"dm_reaction":"chat_reaction",dm?"dm_message":"chat_message",message.id);}const refreshed=await refreshBubbleReactions(item,message,kind);if(refreshed?.error)throw refreshed.error;}catch(e){console.warn("Reaction update failed:",e);alert("Could not update this reaction: "+(e?.message||"Please try again."));}};
+      pill.onclick=async event=>{event.stopPropagation();try{if(users.includes(currentUser.id)){const {error:e}=await client.from(table).delete().eq("message_id",message.id).eq("user_id",currentUser.id).eq("emoji",emoji);if(e)throw e;}else{const row=dm?{message_id:message.id,conversation_id:message.conversation_id,user_id:currentUser.id,emoji}:{message_id:message.id,room_id:message.room_id||currentRoom?.id,user_id:currentUser.id,emoji};const {error:e}=await client.from(table).insert(row);if(e&&e.code!=="23505")throw e;if(!e)window.btPushActivityNotification?.(dm?"dm_reaction":"chat_reaction",dm?"dm_message":"chat_message",message.id);}const refreshed=await refreshBubbleReactions(item,message,kind);if(refreshed?.error)throw refreshed.error;}catch(e){console.warn("Reaction update failed:",e);chatAlert("Could not update this reaction: "+(e?.message||"Please try again."));}};
       list.appendChild(pill);
     }
     list.hidden=!grouped.size;
@@ -3747,7 +3778,7 @@ renderRoomList();
         const refreshed=await refreshBubbleReactions(item,message,kind);
         if(refreshed?.error)throw refreshed.error;
         closeBubbleReactionPicker();
-      }catch(e){console.warn("Could not toggle reaction:",e);alert("Could not add your reaction: "+(e?.message||"Please try again."));}
+      }catch(e){console.warn("Could not toggle reaction:",e);chatAlert("Could not add your reaction: "+(e?.message||"Please try again."));}
     };
     const render=emoji=>{
       const b=document.createElement("button");b.type="button";b.textContent=emoji;
@@ -4096,6 +4127,7 @@ renderRoomList();
       notify &&
       !mine &&
       document.hidden &&
+      !pushSubscriptionActive &&
       "Notification" in window &&
       Notification.permission === "granted"
     ) {
@@ -4618,6 +4650,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   }).select("id").single();
 
   if (error) throw error;
+  await appendMessage(insertedPhoto, false, false);
   notifyRoomMembers(currentRoom.id, insertedPhoto.id);
       }
 
@@ -4686,9 +4719,10 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const { data: insertedMessage, error } = await client.from("messages").insert({
       room_id: roomId, user_id: currentUser.id, content: "[[STICKER]]" + stickerId,
       ...(replyToMessage ? { reply_to: replyToMessage.id } : {})
-    }).select("id").single();
+    }).select("id,room_id,user_id,content,created_at,reply_to").single();
     if (error) throw error;
     replyToMessage = null; renderReplyComposer();
+    await appendMessage(insertedMessage, false, false);
     notifyRoomMembers(roomId, insertedMessage.id);
   }
 
@@ -4699,9 +4733,10 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const { data: insertedMessage, error } = await client.from("messages").insert({
       room_id: roomId, user_id: currentUser.id, content: "[[MEME]]" + memeId,
       ...(replyToMessage ? { reply_to: replyToMessage.id } : {})
-    }).select("id").single();
+    }).select("id,room_id,user_id,content,created_at,reply_to").single();
     if (error) throw error;
     replyToMessage = null; renderReplyComposer();
+    await appendMessage(insertedMessage, false, false);
     notifyRoomMembers(roomId, insertedMessage.id);
   }
 
@@ -4713,10 +4748,11 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const { data: insertedMessage, error } = await client.from("messages").insert({
       room_id: roomId, user_id: currentUser.id, content: text,
       ...(replyToMessage ? { reply_to: replyToMessage.id } : {})
-    }).select("id").single();
+    }).select("id,room_id,user_id,content,created_at,reply_to").single();
+    if (error) throw error;
     replyToMessage = null;
     renderReplyComposer();
-    if (error) throw error;
+    await appendMessage(insertedMessage, false, false);
     notifyRoomMembers(roomId, insertedMessage.id);
   }
 
@@ -7102,23 +7138,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         bottom: max(24px, env(safe-area-inset-bottom)) !important;
       }
       #btDmHeads {
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: flex-end !important;
-        flex-wrap: nowrap !important;
-        gap: 12px !important;
-        max-width: min(72vw, 520px) !important;
-        max-height: none !important;
-        overflow-x: auto !important;
-        overflow-y: visible !important;
-        padding: 8px 10px 8px 8px !important;
+        flex-direction: column !important; align-items:flex-end !important; justify-content:flex-end !important;
+        flex-wrap:nowrap !important; gap:9px !important; width:66px !important; max-width:66px !important;
+        max-height:min(58vh,480px) !important; overflow-x:hidden !important; overflow-y:auto !important; padding:5px 4px !important;
       }
-      .bt-dm-headitem,
-      .bt-dm-headbubble {
-        width: 52px !important;
-        height: 52px !important;
-        flex: 0 0 52px !important;
-      }
+      .bt-dm-headitem,.bt-dm-headbubble { width:50px !important;height:50px !important;flex:0 0 50px !important; }
       #btDmWindow {
         right: 24px !important;
         bottom: calc(92px + env(safe-area-inset-bottom)) !important;
@@ -7192,6 +7216,13 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       scrollbar-width: none;
     }
     #btDmHeads::-webkit-scrollbar { display: none !important; }
+    #btDmHeads .bt-dm-headitem { position:relative;width:54px;height:54px;flex:0 0 54px;pointer-events:auto; }
+    #btDmHeads .bt-dm-head-close {
+      position:absolute;left:-5px;top:-5px;z-index:5;display:grid;place-items:center;
+      width:22px;height:22px;min-width:22px;min-height:22px;padding:0;
+      border:2px solid #21182f;border-radius:50%;background:#f3d5ff;color:#241532;
+      font:900 15px/1 sans-serif;box-shadow:0 3px 10px #0008;cursor:pointer;touch-action:manipulation;
+    }
     #btDmHeads .bt-dm-headbubble {
       touch-action: none !important;
       cursor: grab !important;
@@ -7499,7 +7530,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         }
         if (notificationButton) {
           try { await requestDmNotifications(); }
-          catch (error) { alert(error?.message || "Could not enable notifications."); }
+          catch (error) { chatAlert(error?.message || "Could not enable notifications."); }
           return;
         }
         const conversationId = String(conversationRow.dataset.dmConversation || "");
@@ -7513,7 +7544,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
             const win = $("btDmWindow");
             if (win) win.hidden = false;
           } else {
-            alert(error?.message || "Could not open this conversation.");
+            chatAlert(error?.message || "Could not open this conversation.");
           }
         }
       }, true);
@@ -7711,12 +7742,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       await enableChatPushNotifications();
       const status = $("onlineNotificationStatus")?.textContent || "";
       if (status.includes("all set") || pushSubscriptionActive) {
-        alert("Private-message push notifications are registered on this device. 💜");
+        chatAlert("Private-message push notifications are registered on this device. 💜","success");
       } else if (status) {
-        alert(status);
+        chatAlert(status);
       }
     } catch (error) {
-      alert(error.message || "Could not enable private-message notifications.");
+      chatAlert(error.message || "Could not enable private-message notifications.");
     }
   }
 
@@ -8027,7 +8058,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       $("btDmPanel").hidden=true;
       await openDmConversation(data);
     } catch(error) {
-      alert(error.message||"Could not open private conversation.");
+      chatAlert(error.message||"Could not open private conversation.");
     }
   }
   window.btOpenDmWithUser = startDirectConversation;
@@ -8271,12 +8302,23 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     const resolvedPeer=dmConversations.get(conversationId);
     if(!resolvedPeer) {
-      if(openVersion===dmOpenVersion) $("btDmMessages").textContent="This conversation is not available. Please reopen your inbox.";
+      if(openVersion===dmOpenVersion) {
+        const box=$("btDmMessages");
+        if(box) {
+          box.replaceChildren();
+          const note=document.createElement("p"); note.className="bt-dm-load-error";
+          note.textContent="This conversation could not be matched to your account. Refresh the inbox and try again.";
+          const retry=document.createElement("button"); retry.type="button"; retry.className="bt-dm-retry"; retry.textContent="↻ Refresh inbox";
+          retry.addEventListener("click",async()=>{try{await loadDmConversations();await openDmConversation(conversationId);}catch(error){chatAlert(error.message||"Inbox refresh failed.");}},{once:true});
+          box.append(note,retry);
+        }
+      }
       return;
     }
     dmActiveConversation=conversationId;
     dmActivePeer=resolvedPeer;
-    await joinDmTypingChannel(conversationId);
+    try { await joinDmTypingChannel(conversationId); }
+    catch (typingError) { console.warn("DM typing presence could not connect:", typingError); }
     $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(resolvedPeer.profile.photo_url?'<img src="'+dmEscape(resolvedPeer.profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(resolvedPeer.profile.avatar||"💜"))+'</span> '+dmEscape(resolvedPeer.profile.display_name||"Tambay");
     loadDmConversationTheme(resolvedPeer.peerId);
     $("btDmInput").focus({preventScroll:true});
@@ -8549,14 +8591,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       await uploadDmMedia(new File([dmVoicePreviewBlob],"voice-message."+extension,{type:mime}),"voice");
       clearDmVoicePreview();
     } catch(error) {
-      alert(error.message||"Could not send voice message.");
+      chatAlert(error.message||"Could not send voice message.");
     } finally { sendButton.disabled=false; }
   }
 
   async function toggleDmVoiceRecording() {
     const button=$("btDmVoice");
     if(dmVoiceRecorder && dmVoiceRecorder.state!=="inactive") { dmVoiceRecorder.stop(); return; }
-    if(!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder==="undefined") { alert("Voice recording is not supported in this browser."); return; }
+    if(!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder==="undefined") { chatAlert("Voice recording is not supported in this browser."); return; }
     clearDmVoicePreview();
     try {
       dmVoiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -8569,8 +8611,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         const blob=new Blob(dmVoiceChunks,{type:recordedMime});
         dmVoiceStream?.getTracks().forEach(t=>t.stop()); dmVoiceStream=null; dmVoiceRecorder=null; dmVoiceChunks=[];
         $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
-        if(!blob.size) { alert("No audio was recorded. Please try again."); return; }
-        if(blob.size>10*1024*1024) { alert("Voice message must be 10MB or smaller."); return; }
+        if(!blob.size) { chatAlert("No audio was recorded. Please try again."); return; }
+        if(blob.size>10*1024*1024) { chatAlert("Voice message must be 10MB or smaller."); return; }
         dmVoicePreviewBlob=blob;
         dmVoicePreviewUrl=URL.createObjectURL(blob);
         $("btDmVoicePreviewAudio").src=dmVoicePreviewUrl;
@@ -8582,7 +8624,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     } catch(error) {
       dmVoiceStream?.getTracks().forEach(t=>t.stop()); dmVoiceStream=null; dmVoiceRecorder=null;
       $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
-      alert(error.message||"Microphone access was unavailable.");
+      chatAlert(error.message||"Microphone access was unavailable.");
     }
   }
 
@@ -8629,7 +8671,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       requestDmPushForMessage(data.id);
       loadDmConversations();
     } catch(error) {
-      alert(error.message||"Your message couldn't be sent.");
+      chatAlert(error.message||"Your message couldn't be sent.");
     } finally { button.disabled=false; input.focus(); }
   }
 
@@ -8839,26 +8881,28 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     document.documentElement.dataset.btDirectMessageTapDelegate = "1";
     document.addEventListener("click", async event => {
       const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-      const row = target?.closest('#btDmList button[data-dm-conversation]');
-      if (!row || !document.getElementById("btDmList")?.contains(row)) return;
+      const row = target?.closest('#btDmList button[data-dm-conversation], #communityPrivateInboxList button[data-dm-conversation]');
+      if (!row || !row.closest("#btDmList, #communityPrivateInboxList")?.contains(row)) return;
       const conversationId = String(row.dataset.dmConversation || "");
       if (!conversationId || row.dataset.btOpeningDm === "1") return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation?.();
       row.dataset.btOpeningDm = "1";
+      row.disabled = true;
       status("Opening private chat…");
       try {
+        if ($("btDmPanel")) $("btDmPanel").hidden = true;
         await openDmConversation(conversationId);
-        status("Private chat opened.");
+        if ($("btDmWindow")) $("btDmWindow").hidden = false;
       } catch (error) {
         console.error("[BT DM TAP] Could not open private conversation:", error);
-        const messages = $("btDmMessages");
-        const win = $("btDmWindow");
+        const messages = $("btDmMessages"), win = $("btDmWindow");
         if (messages) messages.textContent = error?.message || "Could not open this conversation.";
         if (win) win.hidden = false;
         status(error?.message || "Could not open private chat.", true);
       } finally {
+        row.disabled = false;
         delete row.dataset.btOpeningDm;
       }
     }, true);
@@ -8917,7 +8961,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   function placeIndividualDmHead(button, key, index) {
     const saved = readDmIndividualHeadPositions()[key];
     const size = window.innerWidth <= 600 ? 50 : 54;
-    const tabletRow = window.matchMedia?.("(min-width: 601px) and (max-width: 1180px) and (pointer: coarse)").matches;
+    const tabletRow = false;
     const defaultX = tabletRow
       ? window.innerWidth - 76 - index * (size + 12)
       : window.innerWidth - size - 14;
@@ -8984,6 +9028,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     box.innerHTML="";
     let individualHeadIndex = 0;
     for(const [id,peer] of dmHeads) {
+      const item=document.createElement("div");
+      item.className="bt-dm-headitem";
       const button=document.createElement("button");
       button.type="button"; button.className="bt-dm-headbubble";
       button.title=peer.profile.display_name||"Private chat";
@@ -9006,11 +9052,20 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         button.appendChild(dot);
       }
       button.onclick=()=> {
-        if (Number(button.dataset.btSuppressClickUntil || 0) > Date.now()) return;
-        openDmConversation(id);
+        if (Number(item.dataset.btSuppressClickUntil || 0) > Date.now()) return;
+        openDmConversation(id).catch(error=>{console.error("Could not open chathead conversation:",error);chatAlert(error?.message||"Private chat could not be opened.");});
       };
-      placeIndividualDmHead(button, "dm:" + id, individualHeadIndex++);
-      box.appendChild(button);
+      const dismiss=document.createElement("button");
+      dismiss.type="button"; dismiss.className="bt-dm-head-close"; dismiss.textContent="×";
+      dismiss.setAttribute("aria-label","Dismiss chathead for "+(peer.profile.display_name||"this conversation"));
+      dismiss.title="Dismiss chathead";
+      dismiss.addEventListener("click",event=>{
+        event.preventDefault();event.stopPropagation();
+        dmHeads.delete(id);dmClosedHeads.add(id);saveDmClosedHeads();item.remove();renderDmHeads();
+      });
+      item.append(button,dismiss);
+      placeIndividualDmHead(item, "dm:" + id, individualHeadIndex++);
+      box.appendChild(item);
     }
     // Room heads appear while joined chatrooms have unread messages.
     for (const room of joinedRooms) {
