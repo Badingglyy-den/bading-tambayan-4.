@@ -2906,17 +2906,24 @@ if (accountEmailDisplay) {
     renderRoomList();
     if (typeof renderDmHeads === "function") renderDmHeads();
 
-    Promise.all([
+    // Complete unread/latest-message hydration before Room Inbox renders.
+    // The room cards no longer race an unfinished background refresh.
+    const hydration = await Promise.allSettled([
       refreshUnreadCounts(),
       refreshRoomInboxLatestMessages()
-    ]).then(async () => {
-      if (loadVersion !== refreshRoomList._loadVersion) return;
-      renderRoomList();
-      if (typeof renderDmHeads === "function") renderDmHeads();
-      if (typeof renderDmDirectory === "function") await renderDmDirectory();
-    }).catch(error => {
-      console.warn("Could not finish room-list background hydration:", error);
+    ]);
+    hydration.forEach(result => {
+      if (result.status === "rejected") {
+        console.warn("Could not finish room-list hydration:", result.reason);
+      }
     });
+    if (loadVersion !== refreshRoomList._loadVersion) return;
+    renderRoomList();
+    if (typeof renderDmHeads === "function") renderDmHeads();
+    if (typeof renderDmDirectory === "function") {
+      try { await renderDmDirectory(); }
+      catch (error) { console.warn("Could not refresh inbox directory:", error); }
+    }
   }
 
   async function refreshRoomInboxLatestMessages() {
