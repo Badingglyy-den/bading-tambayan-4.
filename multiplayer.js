@@ -8990,7 +8990,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     button.dataset.btIndividualDragReady = "1";
     let drag = null;
     button.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || event.isPrimary === false) return;
+      if (event.button !== 0 || event.isPrimary === false || event.target?.closest?.(".bt-dm-head-close")) return;
       const rect = button.getBoundingClientRect();
       drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
         left: rect.left, top: rect.top, moved: false };
@@ -9056,10 +9056,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         dot.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
         button.appendChild(dot);
       }
-      button.onclick=()=> {
+      item.addEventListener("click",event=>{
+        if (event.target?.closest?.(".bt-dm-head-close")) return;
         if (Number(item.dataset.btSuppressClickUntil || 0) > Date.now()) return;
         openDmConversation(id).catch(error=>{console.error("Could not open chathead conversation:",error);chatAlert(error?.message||"Private chat could not be opened.");});
-      };
+      });
       const dismiss=document.createElement("button");
       dismiss.type="button"; dismiss.className="bt-dm-head-close"; dismiss.textContent="×";
       dismiss.setAttribute("aria-label","Dismiss chathead for "+(peer.profile.display_name||"this conversation"));
