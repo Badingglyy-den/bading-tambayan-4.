@@ -5989,6 +5989,17 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-controls", "onlineToolsMenu");
     const menu = document.createElement("div");
     menu.className = "online-tools-menu"; menu.id = "onlineToolsMenu"; menu.hidden = true;
+    // Give the two upload actions the same clear text-label treatment as Stickers and Meme.
+    if (photoLabel) {
+      photoLabel.textContent = "🖼️ Gallery";
+      photoLabel.title = "Choose a photo from your gallery";
+      photoLabel.setAttribute("aria-label", "Choose a photo from your gallery");
+    }
+    if (cameraLabel) {
+      cameraLabel.textContent = "📷 Camera";
+      cameraLabel.title = "Take a photo with your camera";
+      cameraLabel.setAttribute("aria-label", "Take a photo with your camera");
+    }
     [photoLabel, cameraLabel].forEach(control => { if (control) menu.appendChild(control); });
     tools.append(toggle, menu);
     if (emojiButton) tools.appendChild(emojiButton);
