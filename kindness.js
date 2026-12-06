@@ -11,13 +11,15 @@
 
   function start() {
     const promptBox = document.querySelector(".prompt-box");
-    if (!promptBox || !window.supabase || $("kindnessWallStatus")) return;
+    if (!promptBox || !window.supabase || !window.tambayanSupabaseClient?.auth || $("kindnessWallStatus")) return;
     const textarea = $("kindMessage");
     const button = $("kindPost");
     const feed = $("kindFeed");
     if (!textarea || !button || !feed) return;
 
-    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // Reuse the app-wide auth client. A second Supabase client with the same
+    // storage key can contend with session restoration/refresh on startup.
+    const client = window.tambayanSupabaseClient;
     let currentUser = null;
     let loading = false;
 
