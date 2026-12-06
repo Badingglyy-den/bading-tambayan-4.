@@ -7345,7 +7345,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   let dmActivePeer = null;
   let dmHeads = new Map();
   let dmClosedHeads = new Set();
-  let dmClosedHeadsLoadedFor = null;
+  // This state is read by the startup inbox hydration path before the DM block is reached.
+  // var is intentionally function-hoisted to prevent a temporal-dead-zone crash.
+  var dmClosedHeadsLoadedFor = null;
   let dmLoadVersion = 0;
   let dmOpenVersion = 0;
   let dmUnreadConversations = new Set();
