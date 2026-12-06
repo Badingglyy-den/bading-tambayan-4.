@@ -11370,4 +11370,84 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
   document.head.appendChild(roomThemeParityStyle);
 
+  // Match the polished private-DM theme picker instead of flat, same-color tiles.
+  // The selected palette controls the panel, swatches, and both message directions.
+  const roomThemePickerPolish = document.createElement("style");
+  roomThemePickerPolish.id = "bt-room-theme-picker-polish";
+  roomThemePickerPolish.textContent = `
+    #onlineRoom[data-room-theme] .online-chat-theme-panel {
+      padding:14px!important;
+      border:1px solid color-mix(in srgb,var(--bt-room-fg) 24%,transparent)!important;
+      border-radius:16px!important;
+      background:linear-gradient(145deg,
+        color-mix(in srgb,var(--bt-room-panel) 88%,var(--bt-room-fg) 12%),
+        var(--bt-room-panel))!important;
+      box-shadow:0 10px 28px rgba(0,0,0,.16)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-panel-head {
+      min-height:30px!important;
+      margin:0 0 3px!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-panel-head strong {
+      font-size:13px!important;font-weight:800!important;letter-spacing:.01em!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-panel-head button {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 30px!important;width:30px!important;height:30px!important;min-height:30px!important;
+      margin:0!important;padding:0!important;border-radius:9px!important;
+      border:1px solid color-mix(in srgb,var(--bt-room-fg) 22%,transparent)!important;
+      background:color-mix(in srgb,var(--bt-room-fg) 9%,var(--bt-room-panel))!important;
+      color:var(--bt-room-fg)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-panel > p {
+      margin:3px 0 12px!important;font-size:10px!important;line-height:1.45!important;
+      opacity:.76!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-options {
+      display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+      gap:7px!important;width:100%!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-choice {
+      display:flex!important;align-items:center!important;justify-content:flex-start!important;
+      gap:6px!important;width:100%!important;min-width:0!important;min-height:42px!important;
+      margin:0!important;padding:7px 6px!important;box-sizing:border-box!important;
+      border:1px solid color-mix(in srgb,var(--bt-room-fg) 28%,transparent)!important;
+      border-radius:10px!important;
+      background:color-mix(in srgb,var(--bt-room-panel) 90%,var(--bt-room-fg) 10%)!important;
+      color:var(--bt-room-fg)!important;-webkit-text-fill-color:var(--bt-room-fg)!important;
+      font:600 10px/1.2 inherit!important;text-align:left!important;
+      white-space:normal!important;overflow-wrap:anywhere!important;
+      box-shadow:0 2px 6px rgba(0,0,0,.07)!important;
+      transition:background .16s ease,border-color .16s ease,transform .16s ease!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-choice:active {
+      transform:scale(.97)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-choice.active,
+    #onlineRoom[data-room-theme] .online-chat-theme-choice[aria-pressed="true"] {
+      outline:2px solid var(--bt-room-mine)!important;outline-offset:1px!important;
+      border-color:var(--bt-room-mine)!important;
+      background:color-mix(in srgb,var(--bt-room-mine) 22%,var(--bt-room-panel))!important;
+      box-shadow:0 0 0 3px color-mix(in srgb,var(--bt-room-mine) 13%,transparent)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-swatch {
+      display:block!important;flex:0 0 25px!important;width:25px!important;height:25px!important;
+      border:1px solid rgba(90,70,110,.28)!important;border-radius:7px!important;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 1px 3px rgba(0,0,0,.12)!important;
+    }
+    @media(max-width:420px) {
+      #onlineRoom[data-room-theme] .online-chat-theme-panel {padding:11px!important}
+      #onlineRoom[data-room-theme] .online-chat-theme-options {
+        grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;
+      }
+      #onlineRoom[data-room-theme] .online-chat-theme-choice {
+        min-height:40px!important;padding:7px!important;font-size:10px!important;
+      }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #onlineRoom[data-room-theme] .online-chat-theme-choice {transition:none!important}
+    }
+  `;
+  document.head.appendChild(roomThemePickerPolish);
+
 })();
