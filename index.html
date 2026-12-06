@@ -2390,4 +2390,59 @@ body .verse-map-panel .map-location:hover{
 
   <script src="world-declutter.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
+  <script>
+  /* BT_STARTUP_FAILSAFE_20261206
+     Independent recovery for failures that happen before multiplayer.js can
+     register its own initialize().catch() handler. */
+  (() => {
+    let activated = false;
+    const activate = (reason) => {
+      if (activated) return;
+      const root = document.documentElement;
+      if (!root.classList.contains("auth-checking")) return;
+      activated = true;
+      console.error("[BT STARTUP FAILSAFE] Releasing the startup screen:", reason || "startup did not complete");
+      root.classList.remove("auth-checking");
+      root.classList.add("auth-locked");
+      root.dataset.btAuthState = "startup-recovery";
+      const gate = document.getElementById("authGate");
+      if (gate) gate.style.display = "none";
+      const welcome = document.getElementById("welcomeUniverse");
+      if (welcome) {
+        welcome.hidden = false;
+        welcome.style.display = "grid";
+        root.classList.add("welcome-open");
+      }
+      const enter = document.getElementById("enterUniverseButton");
+      const dialog = document.getElementById("accountDialog");
+      if (enter && dialog && !enter.dataset.btFallbackBound) {
+        enter.dataset.btFallbackBound = "1";
+        enter.addEventListener("click", () => {
+          welcome.hidden = true;
+          welcome.style.display = "none";
+          root.classList.remove("welcome-open");
+          if (!dialog.open) dialog.showModal();
+          const status = document.getElementById("accountStatus");
+          if (status) status.textContent = "The account service is still reconnecting. If login does not respond, refresh this page and try again.";
+        }, { once: true });
+      }
+      const status = document.getElementById("accountStatus");
+      if (status) status.textContent = "The app could not finish starting. Your saved account data has not been changed. Please refresh to reconnect.";
+    };
+    window.addEventListener("error", (event) => {
+      const target = event.target;
+      if (target && target.tagName === "SCRIPT" && /multiplayer\.js/i.test(target.src || "")) {
+        activate("multiplayer.js failed to load");
+      } else if (event.message && /multiplayer\.js/i.test(String(event.filename || ""))) {
+        activate(event.message);
+      }
+    }, true);
+    window.addEventListener("unhandledrejection", (event) => {
+      if (document.documentElement.classList.contains("auth-checking")) {
+        activate(event.reason?.message || "unhandled startup rejection");
+      }
+    });
+    window.setTimeout(() => activate("startup exceeded 20 seconds"), 20000);
+  })();
+  </script>
 </body>                                                       </html>
