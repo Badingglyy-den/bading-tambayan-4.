@@ -11396,7 +11396,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     #onlineChatThemePanel .bt-dm-theme-panel-title strong {
       color:var(--bt-room-fg,#f7efff)!important;-webkit-text-fill-color:var(--bt-room-fg,#f7efff)!important;
-      font:700 12px/1.3 inherit!important;
+      font-family:inherit!important;font-size:12px!important;font-weight:700!important;line-height:1.3!important;
     }
     #onlineChatThemePanel .bt-dm-theme-panel-title span {
       color:var(--bt-room-fg,#f7efff)!important;-webkit-text-fill-color:var(--bt-room-fg,#f7efff)!important;
