@@ -10860,6 +10860,30 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       #btDmWindow:not(.bt-dm-maximized):not([hidden]) #btDmForm {padding:7px 9px max(9px,env(safe-area-inset-bottom))!important}
       #btDmWindow.bt-dm-maximized {height:100dvh!important;padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important}
     }
+
+    /* Conversation identity: a slightly larger avatar beside the recipient name. */
+    #btDmWindow #btDmTitle {
+      display:flex!important;align-items:center!important;gap:10px!important;
+      flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;
+      font-size:15px!important;line-height:1.25!important;
+    }
+    #btDmWindow #btDmTitle .bt-dm-title-avatar {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 40px!important;width:40px!important;height:40px!important;
+      border-radius:50%!important;overflow:hidden!important;
+      background:rgba(255,255,255,.16)!important;font-size:25px!important;
+      line-height:1!important;vertical-align:middle!important;
+    }
+    #btDmWindow #btDmTitle .bt-dm-title-avatar img {
+      display:block!important;width:100%!important;height:100%!important;
+      max-width:none!important;object-fit:cover!important;border-radius:50%!important;
+    }
+    @media(max-width:600px) {
+      #btDmWindow:not([hidden]) #btDmTitle {gap:8px!important;font-size:14px!important}
+      #btDmWindow:not([hidden]) #btDmTitle .bt-dm-title-avatar {
+        flex-basis:38px!important;width:38px!important;height:38px!important;font-size:23px!important;
+      }
+    }
   `;
   document.head.appendChild(dmFinalLayoutStyle);
 
