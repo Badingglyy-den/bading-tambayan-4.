@@ -27,11 +27,27 @@
       launcher.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
       if (!panel.hidden) {
         if (currentUser && !currentUser.is_anonymous) {
-          loadDmDirectory().catch(error => {
-            console.error("[BT INBOX] Could not load inbox:", error);
-            const list = document.getElementById("btDmList");
-            if (list) list.textContent = error?.message || "Couldn't load your inbox. Please try again.";
-          });
+          Promise.resolve()
+            .then(() => withRoomLoadTimeout(loadDmConversations(), "Private inbox conversations", 15000))
+            .then(() => withRoomLoadTimeout(loadDmDirectory(), "Private inbox member directory", 15000))
+            .catch(error => {
+              console.error("[BT INBOX] Could not load inbox:", error);
+              const list = document.getElementById("btDmList");
+              if (list) {
+                list.innerHTML = '<p class="bt-dm-load-error"></p><button type="button" class="bt-dm-retry">↻ Retry loading inbox</button>';
+                list.querySelector(".bt-dm-load-error").textContent = error?.message || "Couldn't load your inbox.";
+                list.querySelector(".bt-dm-retry").addEventListener("click", () => {
+                  const launcher = document.getElementById("btDmLauncher");
+                  launcher?.click();
+                  const panel = document.getElementById("btDmPanel");
+                  if (panel) panel.hidden = false;
+                  loadDmConversations().then(() => loadDmDirectory()).catch(nextError => {
+                    const note = list.querySelector(".bt-dm-load-error");
+                    if (note) note.textContent = nextError?.message || "Couldn't load your inbox.";
+                  });
+                }, { once:true });
+              }
+            });
         } else {
           const list = document.getElementById("btDmList");
           if (list) list.innerHTML = '<p style="padding:12px;color:#c6b5d7">Please log in to view your private messages.</p>';
@@ -7423,6 +7439,29 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       </section>
     `;
     document.body.appendChild(dock);
+    if (!document.getElementById("bt-dm-inbox-visual-fix")) {
+      const visualFix = document.createElement("style");
+      visualFix.id = "bt-dm-inbox-visual-fix";
+      visualFix.textContent = [
+        "#btDmPanel{position:fixed!important;top:calc(env(safe-area-inset-top) + 72px)!important;right:12px!important;bottom:auto!important;left:auto!important;width:min(430px,calc(100vw - 24px))!important;height:min(620px,calc(100dvh - 92px - env(safe-area-inset-bottom)))!important;max-height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important;min-height:280px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important;border:1px solid #b99ae2!important;border-radius:20px!important;background:linear-gradient(155deg,#2b2040,#171122)!important;color:#f8f2ff!important;box-shadow:0 20px 60px #05020dcc!important;z-index:2147483647!important}",
+        "#btDmPanel[hidden]{display:none!important}",
+        "#btDmPanel .bt-dm-head{flex:0 0 auto!important;min-height:54px!important;padding:13px 15px!important;background:linear-gradient(120deg,#493365,#302342)!important;color:#fff!important}",
+        "#btDmPanel #btDmSearch{flex:0 0 auto!important;width:calc(100% - 24px)!important;margin:11px 12px 7px!important;padding:12px!important;border:1px solid #80679d!important;border-radius:12px!important;background:#171020!important;color:#fff!important;box-sizing:border-box!important;font-size:16px!important}",
+        "#btDmPanel #btDmList{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 11px 14px!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}",
+        "#btDmPanel .bt-dm-contact{display:flex!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:66px!important;margin:5px 0!important;padding:11px!important;border:1px solid #ffffff20!important;border-radius:14px!important;background:#ffffff0a!important;color:#fff!important;text-align:left!important;box-sizing:border-box!important}",
+        "#btDmPanel .bt-dm-contact.is-unread{border-color:#d58aff88!important;background:#bd8cff20!important}",
+        "#btDmPanel .bt-dm-avatar{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:50%!important;overflow:hidden!important;background:#59436d!important}",
+        "#btDmPanel .bt-dm-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}",
+        "#btDmPanel .bt-dm-contact strong,#btDmPanel .bt-dm-contact small{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}",
+        "#btDmPanel .bt-dm-contact small{margin-top:3px!important;color:#c6b5d7!important;font-size:12px!important}",
+        "#btDmPanel .bt-dm-loading-spinner{display:inline-block!important;width:18px!important;height:18px!important;border:2px solid #d9c8ef55!important;border-top-color:#d7b8ff!important;border-radius:50%!important;animation:btDmSpin .75s linear infinite!important}",
+        "#btDmPanel .bt-dm-load-error{margin:18px 12px 10px!important;padding:13px!important;border:1px solid #f29ab555!important;border-radius:13px!important;background:#f29ab510!important;color:#f4d5e2!important;text-align:center!important}",
+        "#btDmPanel .bt-dm-retry{display:block!important;margin:0 auto 15px!important;padding:10px 14px!important;border:1px solid #c69aff88!important;border-radius:11px!important;background:#bd8cff!important;color:#211331!important;font-weight:800!important}",
+        "@keyframes btDmSpin{to{transform:rotate(360deg)}}",
+        "@media(max-width:600px){#btDmPanel{top:calc(env(safe-area-inset-top) + 64px)!important;right:10px!important;width:calc(100vw - 20px)!important;height:min(68dvh,620px)!important;max-height:calc(100dvh - 82px - env(safe-area-inset-bottom))!important}}"
+      ].join("\n");
+      document.head.appendChild(visualFix);
+    }
 
     // Individual chatheads are positioned and dragged independently.
     // Each conversation/room keeps its own viewport position on this device.
