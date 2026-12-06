@@ -229,7 +229,8 @@
       cell.setAttribute("aria-label","Mural tile "+(i+1));
       cell.addEventListener("click", () => {
         cell.style.background = selectedColor;
-        $("commonsCanvasFeedback").textContent = "Tile "+(i+1)+" updated in your local mural preview.";
+        $("commonsCanvasFeedback").textContent = "Tile "+(i+1)+" updated. Your signature pattern is taking shape.";
+        updateMission("canvas");
       });
       grid.appendChild(cell);
     }
