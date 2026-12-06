@@ -8355,7 +8355,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     // Clear those offsets and set viewport geometry inline so older media rules
     // cannot pull a maximized inbox conversation down the screen.
     win.classList.remove("bt-dm-viewport-aware", "bt-dm-keyboard-open");
-    const viewportStyles = ["position","top","right","bottom","left","width","height","min-width","min-height","max-width","max-height","margin","padding","border-radius","transform"];
+    const viewportStyles = ["position","top","right","bottom","left","inset","width","height","min-width","min-height","max-width","max-height","margin","padding","border-radius","transform"];
     viewportStyles.forEach(property => win.style.removeProperty(property));
     if (fullscreen) {
       win.style.setProperty("position", "fixed", "important");
