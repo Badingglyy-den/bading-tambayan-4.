@@ -2139,33 +2139,54 @@
   function chatThemeStorageKey() {
     return "bt_online_chat_theme_" + (currentUser?.id || "guest");
   }
-  function applyChatTheme(themeId) {
-    const choice = chatThemeChoices.find(item => item[0] === themeId) || chatThemeChoices[0];
-    const [, , bg, fg, bubble, muted] = choice;
+  let activeRoomThemeChoice = chatThemeChoices[0];
+  function paintRoomThemeElements() {
     const room = $("onlineRoom") || section.querySelector(".online-room");
+    if (!room) return;
+    const choice = activeRoomThemeChoice || chatThemeChoices[0];
+    const [, , bg, fg, bubble, muted] = choice;
     const dark = ["midnight","midnight-blue","amoled","neon","neon-pink"].includes(choice[0]);
     const panel = dark ? (choice[0] === "amoled" ? "#0d0f14" : bg) : bg;
     const input = dark ? (choice[0] === "amoled" ? "#090a0d" : "#0b1020") : "#ffffff";
-
-    // Mirror the working DM theme model, but scope it to the room conversation.
+    const set = (node, values) => {
+      if (!node) return;
+      Object.entries(values).forEach(([key,value]) => node.style.setProperty(key,value,"important"));
+    };
+    room.dataset.roomTheme = choice[0];
+    set(room, {"--bt-room-bg":bg,"--bt-room-fg":fg,"--bt-room-bubble":bubble,
+      "--bt-room-mine":muted,"--bt-room-mine-fg":dark?"#242238":"#30213a",
+      "--bt-room-header":bubble,"--bt-room-panel":panel,"--bt-room-input":input,
+      "--bt-room-muted":muted,"--bt-room-border":muted,"background":bg,"color":fg});
+    set(room.querySelector(".online-room-top"),{background:panel,color:fg,borderColor:muted});
+    set(room.querySelector(".bt-room-chat-header"),{background:panel,color:fg,borderColor:muted});
+    room.querySelectorAll(".online-columns > .online-box, .online-columns, #onlineMessages, .online-messages").forEach(node =>
+      set(node,{background:panel,color:fg,borderColor:muted}));
+    room.querySelectorAll(".online-message").forEach(node => {
+      const mine=node.classList.contains("is-mine");
+      const bubbleBg=mine?muted:bubble;
+      const bubbleFg=mine?(dark?"#242238":"#30213a"):fg;
+      set(node,{background:bubbleBg,color:bubbleFg,borderColor:muted});
+      node.querySelectorAll(".online-message-content,small,strong,p,.online-reply-preview,.online-message-receipt").forEach(child =>
+        set(child,{color:bubbleFg,"-webkit-text-fill-color":bubbleFg}));
+      node.querySelectorAll(".online-message-actions button").forEach(button =>
+        set(button,{background:panel,color:fg,borderColor:muted}));
+    });
+    set(room.querySelector("#onlineMessageForm"),{background:panel,color:fg,borderColor:muted});
+    set(room.querySelector(".online-compose"),{background:panel,color:fg,borderColor:muted});
+    set(room.querySelector("#onlineMessageInput"),{background:input,color:fg,"-webkit-text-fill-color":fg,borderColor:muted});
+    set(room.querySelector("#onlineReplyComposer"),{background:panel,color:fg,borderColor:muted});
+    room.querySelectorAll(".online-reactions, .online-reply-composer").forEach(node =>
+      set(node,{background:panel,color:fg,borderColor:muted}));
+  }
+  function applyChatTheme(themeId) {
+    const choice = chatThemeChoices.find(item => item[0] === themeId) || chatThemeChoices[0];
+    activeRoomThemeChoice = choice;
     section.dataset.chatTheme = choice[0];
-    section.style.setProperty("--chat-personal-bg", bg);
-    section.style.setProperty("--chat-personal-fg", fg);
-    section.style.setProperty("--chat-personal-bubble", bubble);
-    section.style.setProperty("--chat-personal-muted", muted);
-    if (room) {
-      room.dataset.roomTheme = choice[0];
-      room.style.setProperty("--bt-room-bg", bg);
-      room.style.setProperty("--bt-room-fg", fg);
-      room.style.setProperty("--bt-room-bubble", bubble);
-      room.style.setProperty("--bt-room-mine", muted);
-      room.style.setProperty("--bt-room-mine-fg", dark ? "#242238" : "#30213a");
-      room.style.setProperty("--bt-room-header", bubble);
-      room.style.setProperty("--bt-room-panel", panel);
-      room.style.setProperty("--bt-room-input", input);
-      room.style.setProperty("--bt-room-muted", muted);
-      room.style.setProperty("--bt-room-border", muted);
-    }
+    section.style.setProperty("--chat-personal-bg", choice[2]);
+    section.style.setProperty("--chat-personal-fg", choice[3]);
+    section.style.setProperty("--chat-personal-bubble", choice[4]);
+    section.style.setProperty("--chat-personal-muted", choice[5]);
+    paintRoomThemeElements();
     themeOptions?.querySelectorAll("[data-chat-theme]").forEach(button => {
       const active = button.dataset.chatTheme === choice[0];
       button.classList.toggle("active", active);
@@ -2173,6 +2194,11 @@
     });
     try { localStorage.setItem(chatThemeStorageKey(), choice[0]); } catch (_) {}
   }
+  // Room messages are rendered asynchronously; repaint newly inserted bubbles
+  // so the chosen palette remains active as messages arrive or history loads.
+  const roomThemeObserver = new MutationObserver(() => paintRoomThemeElements());
+  const observedRoom = $("onlineRoom") || section.querySelector(".online-room");
+  if (observedRoom) roomThemeObserver.observe(observedRoom,{childList:true,subtree:true});
   themeButton.addEventListener("click", () => {
     themePanel.hidden = !themePanel.hidden;
     themeButton.setAttribute("aria-expanded", themePanel.hidden ? "false" : "true");
