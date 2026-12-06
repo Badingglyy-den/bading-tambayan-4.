@@ -487,17 +487,10 @@
   `;
   document.head.appendChild(style);
 
-  // Joined chatrooms belong exclusively in Public Tambayan → Room Inbox.
-  // Keep the legacy list node in the DOM for existing room-state logic, but
-  // hide its duplicate presentation in the main Chatroom section.
-  const roomInboxOnlyStyle = document.createElement("style");
-  roomInboxOnlyStyle.id = "bt-room-inbox-only-list-style";
-  roomInboxOnlyStyle.textContent = `
-    #onlineTambayan #onlineMyRoomsBox {
-      display: none !important;
-    }
-  `;
-  document.head.appendChild(roomInboxOnlyStyle);
+  // Joined rooms live only in Public Tambayan → Room Inbox.
+  // The obsolete main-Chatroom directory is removed from the DOM at layout
+  // setup; this renderer also removes it defensively if any legacy script
+  // recreates it later. Room Inbox renders directly from joinedRooms.
   
   // ONLINE TAMBAYAN — CHATROOM REDESIGN
   const layoutStyle = document.createElement("style");
@@ -3217,44 +3210,10 @@ if (accountEmailDisplay) {
   }
 
   function renderRoomList() {
-    const list = $("onlineRoomList");
-    if (!list) return;
-
-    if (!joinedRooms.length) {
-      list.innerHTML = '<span class="online-muted">No chatrooms yet. Create one or join using a code!</span>';
-      return;
-    }
-
-    list.innerHTML = joinedRooms.map(room => `
-      <button type="button"
-        class="online-room-card ${currentRoom?.id === room.id ? "active" : ""}"
-        data-open-room="${safeText(room.id)}">
-                <span>💬 <strong>${safeText(room.room_name || "Tambayan Room")}</strong>
-          ${(roomUnreadCounts.get(String(room.id)) || 0) > 0
-            ? '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:20px;background:#e85d91;color:white;font-size:11px;font-weight:800;">' +
-              Math.min(roomUnreadCounts.get(String(room.id)), 99) +
-              (roomUnreadCounts.get(String(room.id)) > 99 ? "+" : "") +
-              '</span>'
-            : ""}
-          <small>Code: ${safeText(room.room_code || "")}</small>
-        </span>
-        <span aria-hidden="true">›</span>
-      </button>
-    `).join("");
-
-    list.querySelectorAll("[data-open-room]").forEach(button => {
-      button.onclick = async () => {
-        const room = joinedRooms.find(item => item.id === button.dataset.openRoom);
-        if (!room) return;
-        try {
-          showChatroomView(room.id);
-          await enterRoom(room.id, room.room_code, room.room_name);
-        } catch (error) {
-          console.error(error);
-          status(error.message || "Couldn't open room.", true);
-        }
-      };
-    });
+    // Do not render joined-room cards in the main Chatroom section.
+    // The Room Inbox is the single source of room navigation.
+    const obsoleteBox = $("onlineMyRoomsBox");
+    if (obsoleteBox) obsoleteBox.remove();
   }
     function syncBackgroundRoomListeners() {
     if (!client || !currentUser) return;
