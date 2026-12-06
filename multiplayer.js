@@ -2292,6 +2292,16 @@ window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
     })[char]);
   }
 
+  function withStartupTimeout(promise, label, timeoutMs = 12000) {
+    let timeoutId;
+    const timeout = new Promise((_, reject) => {
+      timeoutId = window.setTimeout(() => {
+        reject(new Error(label + " timed out. Please check your connection and try again."));
+      }, timeoutMs);
+    });
+    return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timeoutId));
+  }
+
   function loadSupabase() {
     return new Promise((resolve, reject) => {
       if (window.supabase?.createClient) return resolve();
@@ -2435,10 +2445,15 @@ function handleProgressSaved(event) {
       // Create/reuse the shared client synchronously when the Supabase SDK is
       // already loaded by index.html. This lets community.js reuse the same
       // auth client instead of racing a second GoTrue client into existence.
-      if (!window.supabase?.createClient) await loadSupabase();
+      if (!window.supabase?.createClient) {
+        await withStartupTimeout(loadSupabase(), "Supabase loading");
+      }
       client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       window.tambayanSupabaseClient = client;
-      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      const { data: sessionData, error: sessionError } = await withStartupTimeout(
+        client.auth.getSession(),
+        "Account session restoration"
+      );
 
 if (sessionError) throw sessionError;
 
