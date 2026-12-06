@@ -7347,7 +7347,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   let dmClosedHeads = new Set();
   // This state is read by the startup inbox hydration path before the DM block is reached.
   // var is intentionally function-hoisted to prevent a temporal-dead-zone crash.
-  var dmClosedHeadsLoadedFor = null;
+  window.__btDmClosedHeadsLoadedFor = null;
   let dmLoadVersion = 0;
   let dmOpenVersion = 0;
   let dmUnreadConversations = new Set();
@@ -7405,8 +7405,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   function dmReadKey(id) { return "bt_dm_read_" + currentUser.id + "_" + id; }
   function dmClosedHeadsKey() { return "bt_dm_closed_heads_" + currentUser.id; }
   function loadDmClosedHeads() {
-    if (!currentUser || dmClosedHeadsLoadedFor === currentUser.id) return;
-    dmClosedHeadsLoadedFor = currentUser.id;
+    if (!currentUser || window.__btDmClosedHeadsLoadedFor === currentUser.id) return;
+    window.__btDmClosedHeadsLoadedFor = currentUser.id;
     try {
       const saved = JSON.parse(localStorage.getItem(dmClosedHeadsKey()) || "[]");
       dmClosedHeads = new Set(Array.isArray(saved) ? saved : []);
@@ -7425,22 +7425,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       "btDmDock", "btDmPanel", "btDmList", "btDmWindow",
       "btDmTitle", "btDmMessages", "btDmInput", "btDmForm"
     ];
-    if (requiredDmNodes.every(id => $(id))) return;
-    // Rebuild the complete UI if any required child is missing, not merely
-    // when the outer dock/window nodes are absent.
-    $("btDmDock")?.remove();
-    $("btDmWindow")?.remove();
-    const dock = document.createElement("div");
-    dock.id = "btDmDock";
-    dock.innerHTML = `
-      <div id="btDmHeads"></div>
-      <section id="btDmPanel" hidden>
-        <div class="bt-dm-head"><span>💌 Private messages</span><span><button type="button" id="btDmEnableNotifications" title="Enable message notifications">🔔</button> <button type="button" id="btDmClosePanel" aria-label="Close">×</button></span></div>
-        <input id="btDmSearch" type="search" placeholder="Find a member…" autocomplete="off">
-        <div id="btDmList"><p style="padding:8px;color:#c6b5d7">Loading your conversations…</p></div>
-      </section>
-    `;
-    document.body.appendChild(dock);
     if (!document.getElementById("bt-dm-inbox-visual-fix")) {
       const visualFix = document.createElement("style");
       visualFix.id = "bt-dm-inbox-visual-fix";
@@ -7465,6 +7449,22 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       document.head.appendChild(visualFix);
     }
 
+    if (requiredDmNodes.every(id => $(id))) return;
+    // Rebuild the complete UI if any required child is missing, not merely
+    // when the outer dock/window nodes are absent.
+    $("btDmDock")?.remove();
+    $("btDmWindow")?.remove();
+    const dock = document.createElement("div");
+    dock.id = "btDmDock";
+    dock.innerHTML = `
+      <div id="btDmHeads"></div>
+      <section id="btDmPanel" hidden>
+        <div class="bt-dm-head"><span>💌 Private messages</span><span><button type="button" id="btDmEnableNotifications" title="Enable message notifications">🔔</button> <button type="button" id="btDmClosePanel" aria-label="Close">×</button></span></div>
+        <input id="btDmSearch" type="search" placeholder="Find a member…" autocomplete="off">
+        <div id="btDmList"><p style="padding:8px;color:#c6b5d7">Loading your conversations…</p></div>
+      </section>
+    `;
+    document.body.appendChild(dock);
     // Individual chatheads are positioned and dragged independently.
     // Each conversation/room keeps its own viewport position on this device.
     // Route the inbox's critical actions from one stable parent in capture
