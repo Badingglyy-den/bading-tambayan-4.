@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v134";
+const CACHE_NAME = "bading-tambayan-shell-v135";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -12,10 +12,21 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(key => key.startsWith("bading-tambayan-shell-") && key !== CACHE_NAME)
-        .map(key => caches.delete(key))
-    )).then(() => self.clients.claim())
+    caches.keys().then(keys => {
+      // Retain the immediately previous shell cache for instant warm startup.
+      const previous = keys
+        .filter(key => key.startsWith("bading-tambayan-shell-") && key !== CACHE_NAME)
+        .sort((a, b) => {
+          const av = Number((a.match(/-v(\d+)$/) || [])[1] || 0);
+          const bv = Number((b.match(/-v(\d+)$/) || [])[1] || 0);
+          return bv - av;
+        });
+      const keep = new Set([CACHE_NAME, previous[0]].filter(Boolean));
+      return Promise.all(
+        keys.filter(key => key.startsWith("bading-tambayan-shell-") && !keep.has(key))
+          .map(key => caches.delete(key))
+      );
+    }).then(() => self.clients.claim())
   );
 });
 
@@ -26,7 +37,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Keep the latest page online-first; use its cached shell only when offline.
+  // Always check the live HTML first so new releases appear on the next visit.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(response => {
@@ -40,24 +51,23 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Cache same-origin static assets only. Supabase and external services are untouched.
+  // Serve cached app assets immediately and refresh them in the background.
   if (/\.(?:css|js|svg|png|jpg|jpeg|webp|woff2?)$/i.test(url.pathname) ||
       url.pathname.endsWith("manifest.webmanifest")) {
-    // Network-first for app scripts and styles so installed Home Screen apps
-    // receive the latest login and owner-settings fixes on their next launch.
-    // Previously cached assets remain available when the device is offline.
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok && response.type === "basic") {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
-        }
-        return response;
-      } catch (_) {
-        const cached = await caches.match(request);
-        return cached || Response.error();
+    const networkResponse = fetch(request).then(response => {
+      if (response && response.ok && response.type === "basic") {
+        return caches.open(CACHE_NAME)
+          .then(cache => cache.put(request, response.clone()))
+          .then(() => response);
       }
+      return response;
+    }).catch(() => null);
+
+    event.waitUntil(networkResponse.then(() => undefined));
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      return (await networkResponse) || Response.error();
     })());
   }
 });
