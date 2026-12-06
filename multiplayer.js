@@ -8770,11 +8770,15 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (typeof section.__btShowOnlineView === "function") {
         section.__btShowOnlineView("chat");
       }
-      if (window.__btRoomOpenedFromInbox && typeof window.__btOpenRoomConversationLayer === "function") {
+      if (window.__btRoomOpenedFromInbox) {
         // The Inbox screen sits above normal app layers; hide it before
         // revealing the conversation, then restore it when the user goes back.
         window.__btCloseRoomInboxScreen?.();
-        window.__btOpenRoomConversationLayer(id, true);
+        if (typeof window.__btOpenRoomConversationLayer === "function") {
+          window.__btOpenRoomConversationLayer(id, true);
+        } else {
+          showChatroomView(id);
+        }
       } else {
         // Room heads and the private-message inbox return through the normal
         // Chatroom page. Reserve the overlay layer for the Public Room Inbox.
