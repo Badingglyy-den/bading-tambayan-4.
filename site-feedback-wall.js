@@ -131,7 +131,7 @@
   async function attach(){
     if(!window.tambayanSupabaseClient){setTimeout(attach,400);return;}
     client=window.tambayanSupabaseClient;
-    const {data}=await client.auth.getSession(); user=data.session?.user||null;
+    const {data}=await (window.tambayanSessionReady || client.auth.getSession()); user=data.session?.user||null;
     isOwner=(user?.email||"").toLowerCase()===OWNER;
     if(user) await load(); else $("fwNotes").innerHTML='<div class="fw-empty">💜 Sign in to view the community feedback wall and pin your own note.</div>';
     client.auth.onAuthStateChange(async(_event,session)=>{
