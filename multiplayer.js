@@ -4069,29 +4069,48 @@ renderRoomList();
     let timer=null,longPressed=false,startX=0,startY=0;
     const cancel=()=>{if(timer)clearTimeout(timer);timer=null;};
     const ignored=target=>!!target?.closest?.("button,a,input,audio,video,textarea,select,.bt-message-reaction-list");
-    item.addEventListener("contextmenu",e=>{if(ignored(e.target))return;e.preventDefault();showBubbleReactionPicker(item,message,kind);});
+    const begin=(x,y)=>{
+      cancel();longPressed=false;startX=x;startY=y;
+      timer=setTimeout(()=>{
+        timer=null;
+        longPressed=true;
+        showBubbleReactionPicker(item,message,kind);
+      },480);
+    };
+    item.addEventListener("contextmenu",e=>{
+      if(ignored(e.target))return;
+      e.preventDefault();showBubbleReactionPicker(item,message,kind);
+    });
+    // Pointer Events cover touchscreens and desktop consistently. The old
+    // handler excluded touch pointers and depended only on touchstart, which
+    // can be cancelled by mobile browser gesture handling in DM overlays.
     item.addEventListener("pointerdown",e=>{
-      if(ignored(e.target)||e.button===2||e.pointerType==="touch")return;
-      longPressed=false;cancel();startX=e.clientX;startY=e.clientY;
-      timer=setTimeout(()=>{timer=null;longPressed=true;showBubbleReactionPicker(item,message,kind);},400);
-    });
+      if(ignored(e.target)||e.button===2)return;
+      if(e.pointerType==="mouse"&&e.button!==0)return;
+      begin(e.clientX,e.clientY);
+    },{passive:true});
     item.addEventListener("pointermove",e=>{
-      if(e.pointerType!=="touch"&&timer&&(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12))cancel();
-    });
-    // Android/iOS: use native touch events for a reliable long press.
-    item.addEventListener("touchstart",e=>{
-      if(ignored(e.target)||!e.touches?.length)return;
-      const t=e.touches[0];longPressed=false;cancel();startX=t.clientX;startY=t.clientY;
-      timer=setTimeout(()=>{timer=null;longPressed=true;showBubbleReactionPicker(item,message,kind);},450);
+      if(timer&&(Math.abs(e.clientX-startX)>14||Math.abs(e.clientY-startY)>14))cancel();
     },{passive:true});
-    item.addEventListener("touchmove",e=>{
-      if(!timer||!e.touches?.length)return;
-      const t=e.touches[0];
-      if(Math.abs(t.clientX-startX)>14||Math.abs(t.clientY-startY)>14)cancel();
-    },{passive:true});
-    ["touchend","touchcancel","pointerup","pointercancel","pointerleave"].forEach(name=>item.addEventListener(name,cancel));
+    ["pointerup","pointercancel","pointerleave"].forEach(name=>item.addEventListener(name,cancel));
+    // Fallback for older browsers without Pointer Events.
+    if(!window.PointerEvent){
+      item.addEventListener("touchstart",e=>{
+        if(ignored(e.target)||!e.touches?.length)return;
+        begin(e.touches[0].clientX,e.touches[0].clientY);
+      },{passive:true});
+      item.addEventListener("touchmove",e=>{
+        if(!timer||!e.touches?.length)return;
+        const t=e.touches[0];
+        if(Math.abs(t.clientX-startX)>14||Math.abs(t.clientY-startY)>14)cancel();
+      },{passive:true});
+      ["touchend","touchcancel"].forEach(name=>item.addEventListener(name,cancel));
+    }
     item.addEventListener("click",e=>{
-      if(longPressed){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation?.();longPressed=false;}
+      if(longPressed){
+        e.preventDefault();e.stopPropagation();e.stopImmediatePropagation?.();
+        longPressed=false;
+      }
     },true);
   }
 
@@ -5066,16 +5085,19 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     } catch (error) { if (button) button.disabled = false; status(error.message || "Photo could not be deleted.", true); }
   }
   async function leaveRoom(updateStatus = true) {
+    // Return to the destination immediately. Realtime channel removal and
+    // typing cleanup are best-effort background work; neither may block Back.
     clearTimeout(typingTimer);
     typingTimer = null;
-    if (isTyping) {
-      isTyping = false;
-      await broadcastTyping(false);
+    const channelToRemove = roomChannel;
+    const wasTyping = isTyping;
+    isTyping = false;
+    if (wasTyping) {
+      Promise.resolve().then(() => broadcastTyping(false)).catch(error =>
+        console.warn("Could not clear room typing presence:", error)
+      );
     }
-    if (roomChannel && client) {
-      await client.removeChannel(roomChannel);
-      roomChannel = null;
-    }
+    roomChannel = null;
     typingUsers.forEach(person => clearTimeout(person.timer));
     typingUsers.clear();
     if ($("onlineTypingIndicator")) $("onlineTypingIndicator").textContent = "";
@@ -5093,8 +5115,6 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
       (roomLayer && !roomLayer.hidden)
     );
     if (updateStatus && returningToRoomInbox) {
-      // The active app-level conversation layer is authoritative. Do not rely
-      // only on a flag that may be cleared during asynchronous room setup.
       window.__btRoomOpenedFromInbox = false;
       window.__btCloseRoomConversationLayer?.();
       window.__btCloseChatroomPage?.();
@@ -5103,6 +5123,11 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
       status("Back to Room Inbox. Your room membership is saved.");
     } else if (updateStatus && client) {
       status("Back to Chatroom. Your room membership is saved.");
+    }
+    if (channelToRemove && client) {
+      Promise.resolve(client.removeChannel(channelToRemove)).catch(error =>
+        console.warn("Could not cleanly remove the previous room channel:", error)
+      );
     }
   }
 
