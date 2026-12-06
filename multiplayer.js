@@ -3326,6 +3326,96 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
 
   async function enterRoom(roomId, code, roomName, connectedNotice = "") {
     await leaveRoom(false);
+
+    // Normalize the composer every time a room is opened. This catches utility
+    // controls injected after initial page load by the feature modules.
+    const roomComposer = $("onlineMessageForm");
+    const roomActions = roomComposer?.querySelector(".online-compose-actions");
+    const roomMenu = roomActions?.querySelector(".online-tools-menu");
+    const roomToggle = roomActions?.querySelector(".online-tools-toggle");
+    if (roomComposer && roomActions && roomMenu && roomToggle) {
+      roomComposer.querySelectorAll(
+        ".online-photo-button,#onlineEmojiToggle,#onlineVoiceRecordButton,.bt-meme-open,.bt-sticker-open"
+      ).forEach(control => {
+        if (!roomMenu.contains(control)) roomMenu.appendChild(control);
+      });
+      roomMenu.hidden = true;
+      roomMenu.setAttribute("hidden", "");
+      roomToggle.setAttribute("aria-expanded", "false");
+    }
+
+    // Install the final room treatment after the app's other layout modules
+    // have loaded, so their later styles cannot undo the DM-matching design.
+    let roomFinalStyle = document.getElementById("bt-room-live-message-style");
+    if (!roomFinalStyle) {
+      roomFinalStyle = document.createElement("style");
+      roomFinalStyle.id = "bt-room-live-message-style";
+      document.head.appendChild(roomFinalStyle);
+    }
+    roomFinalStyle.textContent = `
+      #onlineRoom #onlineMessages {
+        display:flex!important;flex-direction:column!important;align-items:stretch!important;
+        gap:8px!important;padding:12px!important;box-sizing:border-box!important;
+      }
+      #onlineRoom #onlineMessages > .online-message {
+        display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+        align-self:flex-start!important;width:fit-content!important;max-width:85%!important;
+        min-width:0!important;margin:0!important;padding:9px 11px!important;
+        box-sizing:border-box!important;border:0!important;border-radius:13px 13px 13px 4px!important;
+        background:#40334f!important;color:#f7efff!important;overflow-wrap:anywhere!important;
+        white-space:pre-wrap!important;font-size:14px!important;line-height:1.45!important;
+        box-shadow:none!important;
+      }
+      #onlineRoom #onlineMessages > .online-message.is-mine {
+        align-self:flex-end!important;background:#9c79c9!important;color:#1d1428!important;
+        border-radius:13px 13px 4px 13px!important;
+      }
+      #onlineRoom #onlineMessages > .online-message > small:first-child {
+        display:block!important;margin:0 0 4px!important;padding:0!important;color:inherit!important;
+        font-size:10px!important;line-height:1.3!important;opacity:.72!important;
+      }
+      #onlineRoom #onlineMessages > .online-message .online-message-content {
+        display:block!important;min-width:0!important;color:inherit!important;
+        font-size:14px!important;line-height:1.45!important;white-space:pre-wrap!important;
+        overflow-wrap:anywhere!important;
+      }
+      #onlineRoom #onlineMessageForm > .online-compose-actions {
+        position:relative!important;display:flex!important;align-items:center!important;
+        justify-content:space-between!important;gap:8px!important;width:100%!important;min-width:0!important;
+      }
+      #onlineRoom #onlineMessageForm .online-tools-menu {
+        position:absolute!important;left:0!important;right:auto!important;bottom:calc(100% + 8px)!important;
+        z-index:10050!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        gap:8px!important;width:min(290px,calc(100vw - 36px))!important;
+        max-height:min(45dvh,320px)!important;overflow:auto!important;padding:10px!important;
+        border:1px solid rgba(213,185,255,.32)!important;border-radius:14px!important;
+        background:#21182f!important;color:#fff!important;box-shadow:0 12px 34px rgba(0,0,0,.4)!important;
+        box-sizing:border-box!important;
+      }
+      #onlineRoom #onlineMessageForm .online-tools-menu[hidden] {display:none!important}
+      #onlineRoom #onlineMessageForm .online-tools-menu > label,
+      #onlineRoom #onlineMessageForm .online-tools-menu > button {
+        display:flex!important;align-items:center!important;justify-content:flex-start!important;
+        gap:8px!important;width:100%!important;min-width:0!important;min-height:42px!important;
+        margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;
+        border:1px solid rgba(255,255,255,.14)!important;border-radius:10px!important;
+        background:rgba(255,255,255,.1)!important;color:#fff!important;font-size:13px!important;
+        line-height:1.25!important;white-space:normal!important;
+      }
+      #onlineRoom #onlineMessageForm .online-tools-menu > input[type=file] {display:none!important}
+      #onlineRoom #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+      #onlineRoom #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
+      #onlineRoom #onlineMessageForm .online-compose-actions > .online-photo-button {display:none!important}
+      #onlineRoom #onlineMessageForm .online-compose-actions > button[type=submit] {
+        display:inline-flex!important;flex:0 0 auto!important;min-width:64px!important;
+        min-height:42px!important;margin-left:auto!important;
+      }
+      @media(max-width:600px) {
+        #onlineRoom #onlineMessages {gap:8px!important;padding:11px 9px!important}
+        #onlineRoom #onlineMessages > .online-message {max-width:88%!important}
+      }
+    `;
+
     currentRoom = { id: roomId, code, name: roomName };
 saveActiveRoom(currentRoom);
 roomUnreadCounts.delete(String(roomId));
