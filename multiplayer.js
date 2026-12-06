@@ -1471,8 +1471,10 @@
   // Tambayan Lounge: turn the account/profile/room areas into four simple views.
   const onlinePanel = section.querySelector(".online-panel");
   const originalGrid = onlinePanel?.querySelector(".online-grid");
-  const profileCard = originalGrid?.children[0];
-  const createRoomCard = originalGrid?.children[1];
+  // The profile editor is a separate panel after the room-entry grid.
+  // Keep both Create Room and Join with a Code cards together in the Chat Room view.
+  const profileCard = onlinePanel?.querySelector(".online-profile-box");
+  const createRoomCard = originalGrid;
   const accountCard = section.querySelector("#onlineAccountBox");
   const statusLine = section.querySelector("#onlineStatus");
   const notificationArea = section.querySelector(".online-notification-settings");
