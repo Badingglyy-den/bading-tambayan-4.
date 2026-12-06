@@ -2152,7 +2152,17 @@
     const input = dark ? (choice[0] === "amoled" ? "#090a0d" : "#0b1020") : "#ffffff";
     const set = (node, values) => {
       if (!node) return;
-      Object.entries(values).forEach(([key,value]) => node.style.setProperty(key,value,"important"));
+      const apply = target => {
+        if (!target?.style || typeof target.style.setProperty !== "function") return;
+        Object.entries(values).forEach(([key,value]) => target.style.setProperty(key,value,"important"));
+      };
+      // querySelectorAll() returns a NodeList, not an element. Apply the
+      // palette to each matching element instead of reading NodeList.style.
+      if (!node.style && typeof node.forEach === "function") {
+        node.forEach(apply);
+        return;
+      }
+      apply(node);
     };
     room.dataset.roomTheme = choice[0];
     set(room, {"--bt-room-bg":bg,"--bt-room-fg":fg,"--bt-room-bubble":bubble,
