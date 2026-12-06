@@ -4009,3 +4009,20 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .commons-destination:focus-visible,.commons-action:focus-visible,.commons-back:focus-visible,.commons-quest-actions button:focus-visible,.commons-skill:focus-visible{outline:3px solid #7952a8;outline-offset:3px}
 @media(max-width:650px){.commons-quest{grid-template-columns:1fr;padding:16px}.commons-quest-actions{justify-content:flex-start}.commons-quest-result{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.commons-destination{transition:none}}
+
+
+/* Keep Commons work surfaces light so their dark text stays readable in every site theme. */
+.commons-access,.commons-plaza,.commons-room{background:#fbf9fe;color:#2d2639;border-color:#ded3e9}
+.commons-plaza{background:linear-gradient(145deg,#fbf9fe,#f0eaf7)}
+.commons-destination,.commons-skill,.commons-event{background:#fff;color:#2d2639;border-color:#e1d8e9}
+.commons-destination strong,.commons-skill strong,.commons-event h4{color:#292238}
+.commons-destination small,.commons-skill small,.commons-event p,.commons-room-content>p,.commons-feedback,.commons-access p{color:#51465f}
+.commons-welcome-strip h3,.commons-plaza-heading h3,.commons-room-content h3{color:#292238}
+.commons-room-label{color:#514065}
+.commons-back{background:#f1ebf7;color:#342a43;border-color:#d8cbe5}
+.commons-action.secondary{background:#f1ebf7;color:#342a43;border-color:#d8cbe5}
+.commons-canvas-grid{background:#f0eaf6;border-color:#d8cbe5}
+.commons-canvas-cell{background:#e4ddeb;border-color:#c7b9d2}
+.commons-swatch{border-color:#fff}
+.commons-quest{background:linear-gradient(120deg,#f5effb,#e9f2f2);color:#30263f}
+.commons-featured{color:#fff}
