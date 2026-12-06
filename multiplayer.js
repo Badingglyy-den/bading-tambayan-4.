@@ -5645,28 +5645,42 @@ $("gateSignup").onclick = () => {
   $("onlineCreateRoom").onclick = createRoom;
   $("onlineJoinRoom").onclick = joinRoom;
 
-  $("onlineLeaveRoom").onclick = event => {
+  function handleRoomInboxBack(event) {
     event?.preventDefault?.();
-    leaveRoom(true);
-  };
-  document.addEventListener("click", event => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-    const back = target?.closest("#onlineLeaveRoom");
-    if (!back) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation?.();
-    window.__btRoomInboxReturnActive = true;
-    // Clear the active conversation first, then use the layout's single
-    // authoritative navigation function instead of stacking several closers.
-    leaveRoom(true);
+    event?.stopPropagation?.();
+    event?.stopImmediatePropagation?.();
+    // Navigation is immediate; room cleanup runs without invoking the legacy
+    // navigation branch, so the Inbox is not hidden by a second transition.
+    window.__btRoomInboxReturnActive = false;
+    window.__btRoomOpenedFromInbox = false;
+    saveActiveRoom(null);
+    try {
+      const cleanup = leaveRoom(false);
+      cleanup?.catch?.(error => console.warn("[BT ROOM] Background cleanup failed:", error));
+    } catch (error) {
+      console.warn("[BT ROOM] Background cleanup failed:", error);
+    }
     if (typeof window.__btReturnToRoomInbox === "function") {
       window.__btReturnToRoomInbox();
     } else {
       window.__btCloseRoomConversationLayer?.();
       window.__btCloseChatroomPage?.();
       window.__btShowRoomInboxScreen?.();
+      const inbox = document.getElementById("btRoomInboxScreen");
+      if (inbox) {
+        inbox.hidden = false;
+        inbox.style.setProperty("display", "flex", "important");
+        inbox.style.setProperty("pointer-events", "auto", "important");
+      }
     }
+  }
+  const roomInboxBackControl = $("onlineLeaveRoom");
+  roomInboxBackControl.onclick = handleRoomInboxBack;
+  roomInboxBackControl.addEventListener("click", handleRoomInboxBack);
+  document.addEventListener("click", event => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    if (!target?.closest("#onlineLeaveRoom")) return;
+    handleRoomInboxBack(event);
   }, true);
   // This button removes membership; the adjacent button only returns to the room list.
   $("onlineLeaveMembership").onclick = leaveChatroom;
