@@ -4506,7 +4506,9 @@ renderRoomList();
     const applyCompactRoomBubble = bubble => {
       if (!bubble) return;
       const set = (node, values) => {
-        if (!node) return;
+        // Some legacy message fragments are not HTMLElement nodes and do not
+        // expose a CSSStyleDeclaration. Skip them instead of aborting login.
+        if (!node || !node.style || typeof node.style.setProperty !== "function") return;
         for (const [property, value] of Object.entries(values)) node.style.setProperty(property, value, "important");
       };
       set(bubble, {
