@@ -4039,8 +4039,11 @@ renderRoomList();
       picker.style.left=Math.max(12,Math.min(innerWidth-bounds.width-12,anchor.left))+"px";
       picker.style.top=Math.max(12,Math.min(innerHeight-bounds.height-12,anchor.top-bounds.height-8))+"px";
     }
-    document.body.appendChild(picker);
+    // Mount at document root so the picker is not trapped below the full-screen DM stacking context.
+    picker.style.pointerEvents="auto";
+    document.documentElement.appendChild(picker);
     positionPicker();
+    requestAnimationFrame(positionPicker);
     btActiveReactionPicker=picker;
     // Dismiss on completed outside clicks, not pointerdown. On mobile,
     // removing the picker during pointerdown can prevent the emoji button's
@@ -5653,7 +5656,11 @@ $("gateSignup").onclick = () => {
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation?.();
+    window.__btRoomInboxReturnActive = true;
     leaveRoom(true);
+    window.__btCloseRoomConversationLayer?.();
+    window.__btCloseChatroomPage?.();
+    window.__btShowRoomInboxScreen?.();
   }, true);
   // This button removes membership; the adjacent button only returns to the room list.
   $("onlineLeaveMembership").onclick = leaveChatroom;
@@ -9468,7 +9475,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     reply.onclick=()=>setDmReplyTarget(message);
     const react=document.createElement("button"); react.type="button"; react.textContent="☺ React";
     react.setAttribute("aria-label","React to message");
-    react.onclick=event=>{event.preventDefault();event.stopPropagation();showBubbleReactionPicker(item,message,"dm");};
+    react.onclick=event=>{event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();try{showBubbleReactionPicker(item,message,"dm");}catch(error){console.error("[BT DM] Reaction picker failed:",error);chatAlert("Reaction picker could not open. Please try again.");}};
     actions.append(reply,react); item.appendChild(actions);
     const time=document.createElement("small"); time.className="bt-dm-time";
     time.dataset.createdAt = message.created_at || "";
