@@ -4647,7 +4647,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     room_id: currentRoom.id,
     user_id: currentUser.id,
     content: `[[PHOTO]]${path}`
-  }).select("id").single();
+  }).select("id,room_id,user_id,content,created_at,reply_to").single();
 
   if (error) throw error;
   await appendMessage(insertedPhoto, false, false);
@@ -7306,11 +7306,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     @media (min-width: 601px) and (max-width: 1180px) {
       #btDmHeads {
-        width: auto !important;
-        max-width: min(76vw, 520px) !important;
-        max-height: none !important;
-        overflow-x: auto !important;
-        overflow-y: visible !important;
+        width:66px !important;max-width:66px !important;max-height:min(58vh,480px) !important;
+        overflow-x:hidden !important;overflow-y:auto !important;
       }
     }
     @media (min-width: 1181px) {
