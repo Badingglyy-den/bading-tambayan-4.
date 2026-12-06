@@ -2142,14 +2142,34 @@
   function applyChatTheme(themeId) {
     const choice = chatThemeChoices.find(item => item[0] === themeId) || chatThemeChoices[0];
     const [, , bg, fg, bubble, muted] = choice;
+    const room = $("onlineRoom") || section.querySelector(".online-room");
+    const dark = ["midnight","midnight-blue","amoled","neon","neon-pink"].includes(choice[0]);
+    const panel = dark ? (choice[0] === "amoled" ? "#0d0f14" : bg) : bg;
+    const input = dark ? (choice[0] === "amoled" ? "#090a0d" : "#0b1020") : "#ffffff";
+
+    // Mirror the working DM theme model, but scope it to the room conversation.
     section.dataset.chatTheme = choice[0];
     section.style.setProperty("--chat-personal-bg", bg);
     section.style.setProperty("--chat-personal-fg", fg);
     section.style.setProperty("--chat-personal-bubble", bubble);
     section.style.setProperty("--chat-personal-muted", muted);
+    if (room) {
+      room.dataset.roomTheme = choice[0];
+      room.style.setProperty("--bt-room-bg", bg);
+      room.style.setProperty("--bt-room-fg", fg);
+      room.style.setProperty("--bt-room-bubble", bubble);
+      room.style.setProperty("--bt-room-mine", muted);
+      room.style.setProperty("--bt-room-mine-fg", dark ? "#242238" : "#30213a");
+      room.style.setProperty("--bt-room-header", bubble);
+      room.style.setProperty("--bt-room-panel", panel);
+      room.style.setProperty("--bt-room-input", input);
+      room.style.setProperty("--bt-room-muted", muted);
+      room.style.setProperty("--bt-room-border", muted);
+    }
     themeOptions?.querySelectorAll("[data-chat-theme]").forEach(button => {
-      button.classList.toggle("active", button.dataset.chatTheme === choice[0]);
-      button.setAttribute("aria-pressed", button.dataset.chatTheme === choice[0] ? "true" : "false");
+      const active = button.dataset.chatTheme === choice[0];
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
     });
     try { localStorage.setItem(chatThemeStorageKey(), choice[0]); } catch (_) {}
   }
@@ -11223,5 +11243,105 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   `;
   document.head.appendChild(roomThemeFinalStyle);
+
+  // Room conversation palette parity with the working private-DM theme picker.
+  // These selectors are rooted at #onlineRoom so they still apply when the
+  // room conversation is moved into the full-screen conversation layer.
+  const roomThemeParityStyle = document.createElement("style");
+  roomThemeParityStyle.id = "bt-room-theme-parity-style";
+  roomThemeParityStyle.textContent = `
+    #onlineRoom[data-room-theme] {
+      background:var(--bt-room-bg)!important;
+      color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+      transition:background-color .2s ease,color .2s ease,border-color .2s ease;
+    }
+    #onlineRoom[data-room-theme] .online-room-top,
+    #onlineRoom[data-room-theme] .bt-room-chat-header {
+      background:var(--bt-room-header)!important;
+      color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] .online-room-top :is(h1,h2,h3,strong,p,small),
+    #onlineRoom[data-room-theme] .bt-room-chat-header :is(h1,h2,h3,strong,p,small) {
+      color:var(--bt-room-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-fg)!important;
+    }
+    #onlineRoom[data-room-theme] .online-columns > .online-box:first-child,
+    #onlineRoom[data-room-theme] .online-messages,
+    #onlineRoom[data-room-theme] #onlineMessages {
+      background:var(--bt-room-panel)!important;
+      color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] .online-message {
+      background:var(--bt-room-bubble)!important;
+      color:var(--bt-room-fg)!important;
+      border:1px solid color-mix(in srgb,var(--bt-room-fg) 22%,transparent)!important;
+      box-shadow:0 3px 10px #0002;
+    }
+    #onlineRoom[data-room-theme] .online-message :is(.online-message-content,small,strong,p,.online-reply-preview,.online-message-receipt) {
+      color:var(--bt-room-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-fg)!important;
+    }
+    #onlineRoom[data-room-theme] .online-message.is-mine {
+      background:var(--bt-room-mine)!important;
+      color:var(--bt-room-mine-fg)!important;
+      border-color:color-mix(in srgb,var(--bt-room-fg) 30%,transparent)!important;
+    }
+    #onlineRoom[data-room-theme] .online-message.is-mine :is(.online-message-content,small,strong,p,.online-reply-preview,.online-message-receipt) {
+      color:var(--bt-room-mine-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-mine-fg)!important;
+    }
+    #onlineRoom[data-room-theme] .online-message-actions button,
+    #onlineRoom[data-room-theme] .online-reply-composer,
+    #onlineRoom[data-room-theme] .online-reactions {
+      background:var(--bt-room-panel)!important;
+      color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] #onlineMessageForm,
+    #onlineRoom[data-room-theme] .online-compose {
+      background:var(--bt-room-panel)!important;
+      color:var(--bt-room-fg)!important;
+      border:1px solid var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] #onlineMessageInput,
+    #onlineRoom[data-room-theme] .online-compose input:not([type=file]) {
+      background:var(--bt-room-input)!important;
+      color:var(--bt-room-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-fg)!important;
+      border:1px solid var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] #onlineMessageInput::placeholder {
+      color:var(--bt-room-muted)!important;
+      -webkit-text-fill-color:var(--bt-room-muted)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-panel {
+      background:var(--bt-room-panel)!important;
+      color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-panel :is(strong,p) {
+      color:var(--bt-room-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-fg)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-choice {
+      background:var(--bt-room-panel)!important;
+      color:var(--bt-room-fg)!important;
+      -webkit-text-fill-color:var(--bt-room-fg)!important;
+      border-color:var(--bt-room-border)!important;
+    }
+    #onlineRoom[data-room-theme] .online-chat-theme-choice.active,
+    #onlineRoom[data-room-theme] .online-chat-theme-choice[aria-pressed="true"] {
+      outline:2px solid var(--bt-room-mine)!important;
+      background:color-mix(in srgb,var(--bt-room-mine) 18%,var(--bt-room-panel))!important;
+    }
+    #onlineRoom[data-room-theme="neon"] { box-shadow:0 0 0 1px #00f5d455,0 0 24px #00f5d433,0 16px 55px #08040d88; }
+    #onlineRoom[data-room-theme="neon"] .online-message { border-color:#00f5d455!important;box-shadow:0 0 12px #00f5d422; }
+    #onlineRoom[data-room-theme="neon-pink"] { box-shadow:0 0 0 1px #ff4fd855,0 0 24px #ff4fd833,0 16px 55px #08040d88; }
+    #onlineRoom[data-room-theme="neon-pink"] .online-message { border-color:#ff4fd855!important;box-shadow:0 0 12px #ff4fd822; }
+  `;
+  document.head.appendChild(roomThemeParityStyle);
 
 })();
