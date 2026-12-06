@@ -2795,18 +2795,19 @@ if (accountEmailDisplay) {
 
   async function refreshRoomList() {
     if (!client || !currentUser) return;
-
+    const loadVersion = (refreshRoomList._loadVersion = (refreshRoomList._loadVersion || 0) + 1);
     const list = $("onlineRoomList");
-    list.innerHTML = '<span class="online-muted">Loading your rooms…</span>';
+    if (list) list.innerHTML = '<span class="online-muted">Loading your rooms…</span>';
 
     const { data: memberships, error: memberError } = await client
       .from("room_members")
       .select("room_id")
       .eq("user_id", currentUser.id);
 
+    if (loadVersion !== refreshRoomList._loadVersion) return;
     if (memberError) {
       console.warn("Could not load joined rooms:", memberError);
-      list.innerHTML = '<span class="online-muted">Could not load your rooms. You can still join with a code.</span>';
+      if (list) list.innerHTML = '<span class="online-muted">Could not load your rooms. You can still join with a code.</span>';
       return;
     }
 
@@ -2818,7 +2819,7 @@ if (accountEmailDisplay) {
       syncBackgroundRoomListeners();
       renderRoomList();
       if (typeof renderDmHeads === "function") renderDmHeads();
-      if (typeof renderDmDirectory === "function") await renderDmDirectory();
+      if (typeof renderDmDirectory === "function") renderDmDirectory().catch(error => console.warn("Could not refresh inbox directory:", error));
       return;
     }
 
@@ -2827,18 +2828,31 @@ if (accountEmailDisplay) {
       .select("id,room_code,room_name")
       .in("id", ids);
 
+    if (loadVersion !== refreshRoomList._loadVersion) return;
     if (roomsError) {
       console.warn("Could not load room details:", roomsError);
-      list.innerHTML = '<span class="online-muted">Could not load room details. Please refresh.</span>';
+      if (list) list.innerHTML = '<span class="online-muted">Could not load room details. Please refresh.</span>';
       return;
     }
 
+    // Show the actual room list as soon as room details arrive. Unread counts,
+    // latest-message previews and the inbox directory hydrate independently.
     joinedRooms = rooms || [];
-    await refreshUnreadCounts();
-    await refreshRoomInboxLatestMessages();
     syncBackgroundRoomListeners();
     renderRoomList();
-    if (typeof renderDmDirectory === "function") await renderDmDirectory();
+    if (typeof renderDmHeads === "function") renderDmHeads();
+
+    Promise.all([
+      refreshUnreadCounts(),
+      refreshRoomInboxLatestMessages()
+    ]).then(async () => {
+      if (loadVersion !== refreshRoomList._loadVersion) return;
+      renderRoomList();
+      if (typeof renderDmHeads === "function") renderDmHeads();
+      if (typeof renderDmDirectory === "function") await renderDmDirectory();
+    }).catch(error => {
+      console.warn("Could not finish room-list background hydration:", error);
+    });
   }
 
   async function refreshRoomInboxLatestMessages() {
@@ -3117,11 +3131,16 @@ renderRoomList();
     typingUsers.clear();
 
     await loadMessages();
-    // Only the latest 50 messages are rendered; mark the full room history
-    // read so older unread messages cannot leave a chathead badge stuck.
-    await markRoomHistoryRead(roomId);
-    await refreshRoomList();
-    renderRoomList();
+
+    // Do not make opening a room wait for every historical read receipt or
+    // a full inbox refresh. Start live updates immediately and reconcile
+    // unread state in the background after the conversation is visible.
+    markRoomHistoryRead(roomId).catch(error => {
+      console.warn("Could not mark room history as read in the background:", error);
+    });
+    refreshRoomList().catch(error => {
+      console.warn("Could not refresh the room list in the background:", error);
+    });
 
     roomChannel = client.channel("online-room-" + roomId, {
       config: { presence: { key: currentUser.id }, broadcast: { self: false, ack: true } }
