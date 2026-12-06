@@ -5657,10 +5657,16 @@ $("gateSignup").onclick = () => {
     event.stopPropagation();
     event.stopImmediatePropagation?.();
     window.__btRoomInboxReturnActive = true;
+    // Clear the active conversation first, then use the layout's single
+    // authoritative navigation function instead of stacking several closers.
     leaveRoom(true);
-    window.__btCloseRoomConversationLayer?.();
-    window.__btCloseChatroomPage?.();
-    window.__btShowRoomInboxScreen?.();
+    if (typeof window.__btReturnToRoomInbox === "function") {
+      window.__btReturnToRoomInbox();
+    } else {
+      window.__btCloseRoomConversationLayer?.();
+      window.__btCloseChatroomPage?.();
+      window.__btShowRoomInboxScreen?.();
+    }
   }, true);
   // This button removes membership; the adjacent button only returns to the room list.
   $("onlineLeaveMembership").onclick = leaveChatroom;
