@@ -5057,6 +5057,19 @@ $("gateSignup").onclick = () => {
     if (!currentUser || currentUser.id !== loginData.user.id) {
       throw new Error("Your login succeeded, but the app could not restore that session. Please try again once the connection is stable.");
     }
+
+    // A startup-recovery screen may have set auth-locked before the user
+    // successfully signed in. Explicitly release that temporary gate only
+    // after the authenticated session has been verified.
+    const authRoot = document.documentElement;
+    authRoot.classList.remove("auth-checking", "auth-locked", "welcome-open");
+    authRoot.dataset.btAuthState = "signed-in";
+    const welcomeScreen = $("welcomeUniverse");
+    if (welcomeScreen) {
+      welcomeScreen.hidden = true;
+      welcomeScreen.style.display = "none";
+      welcomeScreen.setAttribute("aria-hidden", "true");
+    }
     const accountDialog = $("accountDialog");
     if (accountDialog?.open) accountDialog.close();
   } catch (error) {
