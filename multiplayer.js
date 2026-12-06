@@ -6112,7 +6112,48 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #onlineTambayan .online-reactions[hidden] {display:none !important}
     @media(max-width:760px) {#onlineTambayan #onlineMessageForm .online-compose-actions {justify-content:flex-start !important}}
   `;
+
   document.head.appendChild(unifiedRoomToolsStyle);
+
+  // Keep the Gallery and Camera labels fully inside their menu tiles.
+  // The original controls were icon-sized; text labels need their own roomy layout.
+  const roomToolsLabelFitStyle = document.createElement("style");
+  roomToolsLabelFitStyle.textContent = `
+    #onlineTambayan #onlineMessageForm .online-tools-menu {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      align-items: stretch !important;
+      width: min(276px, calc(100vw - 40px)) !important;
+      gap: 8px !important;
+      padding: 10px !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-menu > label,
+    #onlineTambayan #onlineMessageForm .online-tools-menu > button {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 7px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 46px !important;
+      padding: 9px 10px !important;
+      box-sizing: border-box !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+      line-height: 1.2 !important;
+      text-align: left !important;
+      font-size: 13px !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-menu > label {
+      cursor: pointer !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-menu > label > *,
+    #onlineTambayan #onlineMessageForm .online-tools-menu > button > * {
+      flex: 0 0 auto !important;
+      min-width: 0 !important;
+    }
+  `;
+  document.head.appendChild(roomToolsLabelFitStyle);
 
   // TABLET + DESKTOP FINAL OVERRIDE.
   // Controls are moved into .online-compose-actions above, so style that wrapper
