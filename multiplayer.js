@@ -2191,19 +2191,22 @@
     });
   }
 
-  function showWelcomeUniverse() {
+  function showWelcomeUniverse(options = {}) {
     const screen = $("welcomeUniverse");
     if (!screen) return;
-    // Remember that the welcome screen was shown across app/browser restarts.
-    // localStorage persists when the app is closed and reopened; sessionStorage does not.
-    try {
-      if (localStorage.getItem("tambayanWelcomeShown") === "yes") return;
-      localStorage.setItem("tambayanWelcomeShown", "yes");
-    } catch (_) {
+    const force = options.force === true;
+    // Signed-out visitors must always see the welcome screen before the
+    // account form. Signed-in visitors retain the existing once-per-device flow.
+    if (!force) {
       try {
-        if (sessionStorage.getItem("tambayanWelcomeShown") === "yes") return;
-        sessionStorage.setItem("tambayanWelcomeShown", "yes");
-      } catch (_) {}
+        if (localStorage.getItem("tambayanWelcomeShown") === "yes") return;
+        localStorage.setItem("tambayanWelcomeShown", "yes");
+      } catch (_) {
+        try {
+          if (sessionStorage.getItem("tambayanWelcomeShown") === "yes") return;
+          sessionStorage.setItem("tambayanWelcomeShown", "yes");
+        } catch (_) {}
+      }
     }
     screen.hidden = false;
     document.documentElement.classList.add("welcome-open");
@@ -2215,6 +2218,7 @@
         screen.classList.remove("is-entering");
         document.documentElement.classList.remove("welcome-open");
         window.scrollTo(0, 0);
+        if (typeof options.onEnter === "function") options.onEnter();
       }, 560);
     };
   }
@@ -2599,25 +2603,32 @@ try {
 if (!currentUser || currentUser.is_anonymous) {
   document.documentElement.classList.remove("auth-checking");
   document.documentElement.classList.add("auth-locked");
+  document.documentElement.dataset.btAuthState = "signed-out";
 
-  // Visitors go straight to the actual email/password form.
+  // Never expose the local default profile as if it were a real account.
+  // The signed-out journey is: loading -> welcome -> login/create account.
   const gate = $("authGate");
   if (gate) gate.style.display = "none";
   const dialog = $("accountDialog");
-  if (dialog && !dialog.open) {
-    $("accountTitle").textContent = "Welcome back! 💜";
-    $("accountDescription").textContent = "Log in to continue your Bading Tambayan journey.";
-    $("accountEmail").style.display = "";
-    $("accountPassword").style.display = "";
-    $("accountLogin").style.display = "";
-    $("accountSignup").style.display = "";
-    $("accountForgot").style.display = "";
-    $("accountNewPasswordLabel").style.display = "none";
-    $("accountNewPassword").style.display = "none";
-    $("accountChangePassword").style.display = "none";
-    $("accountStatus").textContent = "";
-    dialog.showModal();
-  }
+  showWelcomeUniverse({
+    force: true,
+    onEnter: () => {
+      if (!dialog || dialog.open) return;
+      $("accountTitle").textContent = "Welcome to Tambayan Universe 💜";
+      $("accountDescription").textContent = "Log in or create an account to enter your own Tambayan Universe.";
+      $("accountEmail").style.display = "";
+      $("accountPassword").style.display = "";
+      $("accountLogin").style.display = "";
+      $("accountSignup").style.display = "";
+      $("accountForgot").style.display = "";
+      $("accountNewPasswordLabel").style.display = "none";
+      $("accountNewPassword").style.display = "none";
+      $("accountChangePassword").style.display = "none";
+      $("accountStatus").textContent = "";
+      dialog.showModal();
+      window.setTimeout(() => $("accountEmail")?.focus(), 80);
+    }
+  });
   return;
 }
 
@@ -9110,69 +9121,19 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       console.warn("[BT DM] Could not save individual chathead position:", error);
     }
   }
-  function placeIndividualDmHead(button, key, index) {
-    const saved = readDmIndividualHeadPositions()[key];
-    const size = window.innerWidth <= 600 ? 50 : 54;
-    const tabletRow = false;
-    const defaultX = tabletRow
-      ? window.innerWidth - 76 - index * (size + 12)
-      : window.innerWidth - size - 14;
-    const defaultY = tabletRow
-      ? window.innerHeight - size - 28
-      : window.innerHeight - size - 28 - index * (size + 10);
-    const maxX = Math.max(8, window.innerWidth - size - 8);
-    const maxY = Math.max(8, window.innerHeight - size - 8);
-    const x = Math.max(8, Math.min(Number.isFinite(saved?.x) ? saved.x : defaultX, maxX));
-    const y = Math.max(8, Math.min(Number.isFinite(saved?.y) ? saved.y : defaultY, maxY));
-    button.style.setProperty("position", "fixed", "important");
-    button.style.setProperty("left", x + "px", "important");
-    button.style.setProperty("top", y + "px", "important");
-    button.style.setProperty("right", "auto", "important");
-    button.style.setProperty("bottom", "auto", "important");
-    button.style.setProperty("z-index", String(2147483645 + Math.min(index, 2)), "important");
-    button.style.setProperty("touch-action", "none", "important");
-    button.style.setProperty("cursor", "grab", "important");
-    button.dataset.btHeadPositionKey = key;
-    if (button.dataset.btIndividualDragReady) return;
-    button.dataset.btIndividualDragReady = "1";
-    let drag = null;
-    button.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || event.isPrimary === false || event.target?.closest?.(".bt-dm-head-close")) return;
-      const rect = button.getBoundingClientRect();
-      drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
-        left: rect.left, top: rect.top, moved: false };
-      try { button.setPointerCapture(event.pointerId); } catch (_) {}
-    });
-    button.addEventListener("pointermove", event => {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      const dx = event.clientX - drag.startX;
-      const dy = event.clientY - drag.startY;
-      if (!drag.moved && Math.hypot(dx, dy) < 7) return;
-      drag.moved = true;
-      const rect = button.getBoundingClientRect();
-      const maxX = Math.max(8, window.innerWidth - rect.width - 8);
-      const maxY = Math.max(8, window.innerHeight - rect.height - 8);
-      const x = Math.max(8, Math.min(drag.left + dx, maxX));
-      const y = Math.max(8, Math.min(drag.top + dy, maxY));
-      button.style.setProperty("left", x + "px", "important");
-      button.style.setProperty("top", y + "px", "important");
-      button.style.setProperty("cursor", "grabbing", "important");
-      event.preventDefault();
-    });
-    const finishIndividualHeadDrag = event => {
-      if (!drag || (event && event.pointerId !== drag.pointerId)) return;
-      const moved = drag.moved;
-      drag = null;
-      button.style.setProperty("cursor", "grab", "important");
-      if (moved) {
-        const rect = button.getBoundingClientRect();
-        saveDmIndividualHeadPosition(key, rect.left, rect.top);
-        button.dataset.btSuppressClickUntil = String(Date.now() + 450);
-        event?.preventDefault?.();
-      }
-    };
-    button.addEventListener("pointerup", finishIndividualHeadDrag);
-    button.addEventListener("pointercancel", finishIndividualHeadDrag);
+  function placeIndividualDmHead(item, key, index) {
+    // Keep every head in the dock's vertical stack. Per-head fixed coordinates
+    // caused overlaps, off-screen heads, and inconsistent mobile positioning.
+    item.dataset.btHeadPositionKey = key;
+    item.style.removeProperty("position");
+    item.style.removeProperty("left");
+    item.style.removeProperty("top");
+    item.style.removeProperty("right");
+    item.style.removeProperty("bottom");
+    item.style.removeProperty("z-index");
+    item.style.removeProperty("touch-action");
+    item.style.removeProperty("cursor");
+    item.style.order = String(index);
   }
 
   function renderDmHeads(hasNew=false) {
@@ -9404,5 +9365,34 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   `;
   document.head.appendChild(messageActionConsistencyStyle);
+
+  // Final DM polish: clearer hierarchy, calmer spacing, and a stable
+  // full-height message/composer layout on phones and desktop.
+  const dmPolishStyle = document.createElement("style");
+  dmPolishStyle.textContent = `
+    #btDmWindow{color:#fbf7ff;background:linear-gradient(180deg,#21172f 0%,#17111f 100%);border:1px solid rgba(207,178,244,.42);box-shadow:0 22px 70px rgba(7,3,15,.52)}
+    #btDmWindow .bt-dm-head{min-height:58px;box-sizing:border-box;padding:12px 15px;background:linear-gradient(115deg,#49315f,#30223f);border-bottom:1px solid rgba(226,204,255,.16)}
+    #btDmWindow .bt-dm-head button{min-width:36px;min-height:36px;border:1px solid rgba(238,222,255,.2);background:rgba(255,255,255,.1);transition:background .16s ease,transform .16s ease}
+    #btDmWindow .bt-dm-head button:active{transform:scale(.95);background:rgba(255,255,255,.2)}
+    #btDmWindow #btDmMessages{gap:11px;padding:16px 14px;background:linear-gradient(180deg,rgba(12,8,19,.18),rgba(12,8,19,.04))}
+    #btDmWindow .bt-dm-bubble{padding:10px 13px;line-height:1.5;border:1px solid rgba(255,255,255,.055);box-shadow:0 3px 12px rgba(0,0,0,.12)}
+    #btDmWindow .bt-dm-bubble.mine{background:linear-gradient(145deg,#c5a2f2,#a982d8);border-color:rgba(245,229,255,.25);color:#241630}
+    #btDmWindow #btDmForm{align-items:center;gap:8px;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:#21172f;border-top:1px solid rgba(210,181,244,.2)}
+    #btDmWindow #btDmInput{min-height:42px;border-radius:14px;border-color:#79618f;background:#130e1b}
+    #btDmWindow #btDmForm button{min-width:44px;min-height:42px;border-radius:13px;box-shadow:0 4px 12px rgba(8,3,15,.2)}
+    #btDmHeads{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:10px!important;max-width:60px!important;max-height:min(58vh,480px)!important;overflow-y:auto!important;overflow-x:visible!important;padding:5px 4px 7px 0!important}
+    #btDmHeads .bt-dm-headitem{position:relative!important;inset:auto!important;display:block!important;width:50px!important;height:50px!important;flex:0 0 50px!important;order:initial}
+    #btDmHeads .bt-dm-headbubble{width:50px!important;height:50px!important;border:2px solid #e1caff!important;background:linear-gradient(145deg,#6a4c85,#352442)!important;box-shadow:0 7px 20px rgba(0,0,0,.34),0 0 0 3px rgba(197,162,242,.10)!important;transition:transform .16s ease,box-shadow .16s ease!important}
+    #btDmHeads .bt-dm-headbubble:active{transform:scale(.94)}
+    #btDmHeads .bt-dm-head-close{position:absolute!important;top:-5px!important;right:-5px!important;z-index:3!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;padding:0!important;border:1px solid #f4eaff!important;border-radius:50%!important;background:#a84b72!important;color:#fff!important;font-size:14px!important;line-height:18px!important;box-shadow:0 2px 8px #0008!important}
+    @media(max-width:600px){
+      #btDmDock{right:10px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important}
+      #btDmHeads{max-height:48vh!important}
+      #btDmWindow.bt-dm-maximized{border-radius:0!important}
+      #btDmWindow.bt-dm-maximized .bt-dm-head{min-height:60px!important;padding-top:max(12px,env(safe-area-inset-top))!important}
+      #btDmWindow.bt-dm-maximized #btDmMessages{padding:14px 12px!important}
+    }
+  `;
+  document.head.appendChild(dmPolishStyle);
 
 })();
