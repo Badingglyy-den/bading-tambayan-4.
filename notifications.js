@@ -2,6 +2,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   let client = null, user = null, channel = null, rows = [], open = false;
+  let authSyncQueue = Promise.resolve();
 
   const style = document.createElement("style");
   style.textContent = [
@@ -255,12 +256,73 @@
   });
   $("btNotifReadAll").addEventListener("click", markAllRead);
 
+  async function syncNotificationSession(session) {
+    const nextUser = session?.user || null;
+    const nextUserId = nextUser?.id || null;
+
+    // Repeated INITIAL_SESSION / TOKEN_REFRESHED events for the same account
+    // must not create a second channel with the same topic.
+    if (user?.id === nextUserId && channel) {
+      user = nextUser;
+      return;
+    }
+
+    if (channel) {
+      const oldChannel = channel;
+      channel = null;
+      try { await client.removeChannel(oldChannel); }
+      catch (error) { console.warn("Could not replace the notifications listener:", error); }
+    }
+
+    user = nextUser;
+    rows = [];
+    render();
+    if (!nextUserId) return;
+
+    await load();
+    if (user?.id !== nextUserId) return;
+
+    const topic = "bt-notifications-" + nextUserId;
+    // Recover from a stale channel left by an earlier script instance.
+    const existing = client.getChannels?.().find(item => item.topic === "realtime:" + topic);
+    if (existing) {
+      await client.removeChannel(existing);
+      if (channel === existing) channel = null;
+    }
+
+    const nextChannel = client.channel(topic)
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "notifications",
+        filter: "recipient_id=eq." + nextUserId
+      }, () => load())
+      .subscribe((state, error) => {
+        if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") {
+          console.warn("Public Tambayan notification listener:", state, error || "");
+        }
+      });
+    channel = nextChannel;
+  }
+
+  function queueNotificationSession(session) {
+    authSyncQueue = authSyncQueue
+      .then(() => syncNotificationSession(session))
+      .catch(error => console.warn("Could not synchronize notification session:", error));
+    return authSyncQueue;
+  }
+
   async function attach() {
     if (!window.tambayanSupabaseClient) { setTimeout(attach, 300); return; }
     client = window.tambayanSupabaseClient;
-    const { data } = await client.auth.getSession();
-    user = data.session?.user || null;
-    await load();
+
+    // Register first so an auth event cannot race the initial getSession call.
+    client.auth.onAuthStateChange((_event, session) => {
+      queueNotificationSession(session);
+    });
+
+    const { data, error } = await client.auth.getSession();
+    if (error) console.warn("Could not read the notification session:", error);
+    await queueNotificationSession(data?.session || null);
+
     const params = new URLSearchParams(location.search);
     const openedNotification = params.get("openNotificationId");
     if (openedNotification) {
@@ -270,23 +332,6 @@
       cleanUrl.searchParams.delete("openNotificationId");
       history.replaceState(history.state, "", cleanUrl.href);
     }
-    if (channel) client.removeChannel(channel);
-    if (user) {
-      channel = client.channel("bt-notifications-" + user.id)
-        .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, () => load())
-        .subscribe();
-    }
-    client.auth.onAuthStateChange(async (_event, session) => {
-      user = session?.user || null;
-      if (channel) { client.removeChannel(channel); channel = null; }
-      rows = [];
-      if (user) {
-        await load();
-        channel = client.channel("bt-notifications-" + user.id)
-          .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, () => load())
-          .subscribe();
-      } else render();
-    });
   }
   attach();
 
