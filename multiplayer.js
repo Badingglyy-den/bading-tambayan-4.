@@ -2322,7 +2322,7 @@ window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
     if (!window.supabase?.createClient) {
       throw new Error("The account service is still loading. Please try again.");
     }
-    client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: "sb-lieisalrqexbqvgjwekv-auth-token" } });
     window.tambayanSupabaseClient = client;
     if (!client?.auth) throw new Error("The account service couldn't initialize. Please try again.");
     return client;
@@ -2463,7 +2463,7 @@ function handleProgressSaved(event) {
       if (!window.supabase?.createClient) {
         await withStartupTimeout(loadSupabase(), "Supabase loading");
       }
-      client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: "sb-lieisalrqexbqvgjwekv-auth-token" } });
       window.tambayanSupabaseClient = client;
       const { data: sessionData, error: sessionError } = await withStartupTimeout(
         client.auth.getSession(),
@@ -5187,7 +5187,19 @@ $("gateSignup").onclick = () => {
   $("onlineCreateRoom").onclick = createRoom;
   $("onlineJoinRoom").onclick = joinRoom;
 
-  $("onlineLeaveRoom").onclick = () => leaveRoom();
+  $("onlineLeaveRoom").onclick = event => {
+    event?.preventDefault?.();
+    leaveRoom(true);
+  };
+  document.addEventListener("click", event => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const back = target?.closest("#onlineLeaveRoom");
+    if (!back) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation?.();
+    leaveRoom(true);
+  }, true);
   // This button removes membership; the adjacent button only returns to the room list.
   $("onlineLeaveMembership").onclick = leaveChatroom;
 
@@ -7773,18 +7785,18 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if (!client || !currentUser) return;
     loadDmClosedHeads();
     const loadVersion = ++dmLoadVersion;
-    const {data: mine, error} = await client.from("dm_participants")
-      .select("conversation_id").eq("user_id", currentUser.id);
+    const {data: mine, error} = await withRoomLoadTimeout(client.from("dm_participants")
+      .select("conversation_id").eq("user_id", currentUser.id), "Private inbox memberships", 15000);
     if (error) throw error;
     const ids = [...new Set((mine||[]).map(x=>x.conversation_id))];
     const next = new Map();
     if (ids.length) {
-      const {data: participants, error: pError} = await client.from("dm_participants")
-        .select("conversation_id,user_id").in("conversation_id",ids);
+      const {data: participants, error: pError} = await withRoomLoadTimeout(client.from("dm_participants")
+        .select("conversation_id,user_id").in("conversation_id",ids), "Private inbox participants", 15000);
       if (pError) throw pError;
       const peers = [...new Set((participants||[]).map(x=>x.user_id).filter(id=>id!==currentUser.id))];
       // Homepage DM conversations always display the Main Universe Profile.
-      const byId = await getMainProfiles(peers);
+      const byId = await withRoomLoadTimeout(getMainProfiles(peers), "Private inbox profiles", 15000);
       for (const id of ids) {
         const peerId = (participants||[]).find(x=>x.conversation_id===id && x.user_id!==currentUser.id)?.user_id;
         if (peerId) next.set(id,{peerId,profile:byId.get(peerId)||{display_name:"Tambay",avatar:"💜"}});
@@ -7797,7 +7809,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     dmUnreadCounts.clear();
     dmUnreadConversations.clear();
     if (ids.length) {
-      const {data: unreadRows, error: unreadError} = await client.rpc("get_my_dm_unread_counts");
+      const {data: unreadRows, error: unreadError} = await withRoomLoadTimeout(client.rpc("get_my_dm_unread_counts"), "Private inbox unread counts", 15000);
       if (!unreadError && Array.isArray(unreadRows)) {
         for (const row of unreadRows) {
           const count = Number(row.unread_count || 0);
@@ -7808,10 +7820,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         }
       } else {
         // Backward-compatible fallback until the feature-parity SQL migration is applied.
-        const {data: recentMessages, error: messageError} = await client.from("dm_messages")
+        const {data: recentMessages, error: messageError} = await withRoomLoadTimeout(client.from("dm_messages")
           .select("conversation_id,sender_id,created_at")
           .in("conversation_id", ids).neq("sender_id", currentUser.id)
-          .order("created_at", {ascending:true}).limit(2000);
+          .order("created_at", {ascending:true}).limit(2000), "Private inbox unread messages", 15000);
         if (messageError) throw messageError;
         for (const id of ids) {
           let readAt = "";
@@ -7825,9 +7837,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
           }
         }
       }
-      const {data: latestRows, error: latestError} = await client.from("dm_messages")
+      const {data: latestRows, error: latestError} = await withRoomLoadTimeout(client.from("dm_messages")
         .select("id,conversation_id,sender_id,content,created_at")
-        .in("conversation_id", ids).order("created_at", {ascending:false}).limit(2000);
+        .in("conversation_id", ids).order("created_at", {ascending:false}).limit(2000), "Private inbox latest messages", 15000);
       if (latestError) throw latestError;
       dmLatestMessages.clear();
       for (const message of latestRows || []) {
@@ -7971,40 +7983,66 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
 
   window.btRenderPrivateInbox = async function(container) {
     if (!container) return;
-    container.innerHTML = '<p class="community-empty">Loading private conversations…</p>';
-    if (!client || !currentUser) {
-      container.innerHTML = '<p class="community-empty">Sign in to see your private inbox.</p>';
+    const retry = () => {
+      const button = container.querySelector("[data-private-inbox-retry]");
+      if (button) button.addEventListener("click", () => window.btRenderPrivateInbox(container), { once:true });
+    };
+    container.innerHTML = '<div class="community-inbox-loading"><span class="bt-dm-loading-spinner" aria-hidden="true"></span><span>Loading your private conversations…</span></div>';
+    if (!client || !currentUser || currentUser.is_anonymous) {
+      container.innerHTML = '<p class="community-empty">Please sign in to view your private messages.</p>';
       return;
     }
     try {
-      await loadDmConversations();
-      await renderDmDirectory();
-      const dmUnreadTotal = [...dmUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
-      const dmBadge = document.getElementById("communityDmUnread");
-      if (dmBadge) { dmBadge.textContent = dmUnreadTotal > 99 ? "99+" : String(dmUnreadTotal); dmBadge.hidden = dmUnreadTotal < 1; }
-      const source = $("btDmList");
-      const rows = [...(source?.querySelectorAll('button[data-dm-conversation]') || [])];
-      if (!rows.length) {
-        container.innerHTML = '<p class="community-empty">No private conversations yet. Visit Members and choose someone to start a private chat.</p>';
+      await withRoomLoadTimeout(loadDmConversations(), "Private inbox", 20000);
+      const entries = [...dmConversations.entries()].map(([id, item]) => ({ id, ...item }));
+      entries.sort((a,b) => {
+        const at = Date.parse(dmLatestMessages.get(a.id)?.created_at || "") || 0;
+        const bt = Date.parse(dmLatestMessages.get(b.id)?.created_at || "") || 0;
+        return bt - at;
+      });
+      if (!entries.length) {
+        container.innerHTML = '<div class="community-inbox-empty"><span aria-hidden="true">💌</span><strong>Your inbox is quiet</strong><p>Start a private conversation by visiting Members and choosing Message.</p></div>';
         return;
       }
-      container.replaceChildren(...rows.map(row => row.cloneNode(true)));
+      container.innerHTML = entries.map(item => {
+        const latest = dmLatestMessages.get(item.id);
+        const raw = String(latest?.content || "No messages yet");
+        const preview = raw.startsWith("[[PHOTO]]") ? "📷 Photo" : raw.startsWith("[[VOICE]]") ? "🎙️ Voice message" : raw;
+        const unread = Number(dmUnreadCounts.get(item.id) || 0);
+        const stamp = latest?.created_at ? new Date(latest.created_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+        const avatar = item.profile.photo_url
+          ? '<img src="' + dmEscape(item.profile.photo_url) + '" alt="" loading="lazy">'
+          : dmEscape(item.profile.avatar || "💜");
+        return '<button type="button" class="bt-home-dm-row ' + (unread ? "is-unread" : "") + '" data-dm-conversation="' + dmEscape(item.id) + '">' +
+          '<span class="bt-home-dm-avatar">' + avatar + '</span>' +
+          '<span class="bt-home-dm-copy"><strong>' + dmEscape(item.profile.display_name || "Tambay") + '</strong><small>' + dmEscape(preview.slice(0,90)) + '</small></span>' +
+          '<span class="bt-home-dm-meta">' + (unread ? '<b>' + (unread > 99 ? "99+" : unread) + '</b>' : '') + '<small>' + dmEscape(stamp) + '</small></span>' +
+          '</button>';
+      }).join("");
     } catch (error) {
-      container.innerHTML = '<p class="community-empty">Could not load private inbox: '+dmEscape(error.message || "Please try again.")+'</p>';
+      container.innerHTML = '<div class="community-inbox-error"><p>' + dmEscape(error.message || "Your conversations could not be loaded.") + '</p><button type="button" data-private-inbox-retry>↻ Try again</button></div>';
+      retry();
+      return;
     }
     container.onclick = async event => {
       const row = event.target.closest("button[data-dm-conversation]");
-      if (!row || !container.contains(row)) return;
+      if (!row || !container.contains(row) || row.dataset.opening === "1") return;
       const conversationId = String(row.dataset.dmConversation || "");
       if (!conversationId) return;
+      row.dataset.opening = "1";
       row.disabled = true;
       try {
-        $("btDmPanel").hidden = true;
+        const panel = $("btDmPanel");
+        if (panel) panel.hidden = true;
         await openDmConversation(conversationId);
+        const win = $("btDmWindow");
+        if (win) win.hidden = false;
       } catch (error) {
         console.error("Could not open private inbox conversation:", error);
-        container.insertAdjacentHTML("afterbegin", '<p class="community-status">'+dmEscape(error.message || "Could not open this conversation.")+'</p>');
-      } finally { row.disabled = false; }
+        row.disabled = false;
+        delete row.dataset.opening;
+        status(error.message || "Could not open this conversation.", true);
+      }
     };
   };
 
@@ -8685,7 +8723,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       return;
     }
     try {
-      await refreshRoomList();
+      await withRoomLoadTimeout(refreshRoomList(), "Room Inbox", 20000);
       const roomUnreadTotal = [...roomUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
       const roomBadge = document.getElementById("communityRoomUnread");
       if (roomBadge) { roomBadge.textContent = roomUnreadTotal > 99 ? "99+" : String(roomUnreadTotal); roomBadge.hidden = roomUnreadTotal < 1; }
@@ -8706,7 +8744,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         return '<button type="button" class="community-room-inbox-item" data-open-community-room="'+safeText(room.id)+'"><span class="community-room-inbox-icon">💬</span><span class="community-room-inbox-copy"><strong>'+safeText(room.room_name||"Tambayan Room")+'</strong><small>'+safeText(preview)+'</small></span><span class="community-room-inbox-meta">'+(unread?'<b>'+Math.min(unread,99)+(unread>99?"+":"")+'</b>':"")+'<small>'+safeText(stamp)+'</small></span></button>';
       }).join("");
     } catch(error) {
-      container.innerHTML = '<p class="community-empty">Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p>';
+      container.innerHTML = '<div class="community-inbox-error"><p>Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p><button type="button" data-room-inbox-retry>↻ Try again</button></div>';
+      container.querySelector("[data-room-inbox-retry]")?.addEventListener("click", () => window.btRenderRoomInbox(container), { once:true });
+      return;
     }
     // Bind each freshly-rendered room row directly. This avoids relying on
     // a document-level delegate that can be bypassed by layered app navigation
