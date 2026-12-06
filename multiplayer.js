@@ -8657,26 +8657,34 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
 
   async function sendStickerToDm(stickerId) {
     if (!client || !currentUser || !dmActiveConversation) throw new Error("Open a private conversation first.");
+    const conversationId = String(dmActiveConversation), replyTo = dmReplyTo;
     const sticker = window.BTStickerCatalog?.find(item => item.id === stickerId);
     if (!sticker) throw new Error("Sticker not found.");
     const { data, error } = await client.from("dm_messages").insert({
-      conversation_id: dmActiveConversation, sender_id: currentUser.id,
-      content: "[[STICKER]]" + stickerId, reply_to: dmReplyTo
+      conversation_id: conversationId, sender_id: currentUser.id,
+      content: "[[STICKER]]" + stickerId, reply_to: replyTo
     }).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
     if (error) throw error;
-    clearDmReplyComposer(); await appendDmMessage(data);
+    if (dmActiveConversation === conversationId) {
+      clearDmReplyComposer();
+      await appendDmMessage(data);
+    }
     requestDmPushForMessage(data.id); loadDmConversations();
   }
 
   async function sendMemeToDm(memeId) {
     if (!client || !currentUser || !dmActiveConversation) throw new Error("Open a private conversation first.");
+    const conversationId = String(dmActiveConversation), replyTo = dmReplyTo;
     if (!window.BTMemeCatalog?.some(item => item.id === memeId)) throw new Error("Meme not found.");
     const { data, error } = await client.from("dm_messages").insert({
-      conversation_id: dmActiveConversation, sender_id: currentUser.id,
-      content: "[[MEME]]" + memeId, reply_to: dmReplyTo
+      conversation_id: conversationId, sender_id: currentUser.id,
+      content: "[[MEME]]" + memeId, reply_to: replyTo
     }).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
     if (error) throw error;
-    clearDmReplyComposer(); await appendDmMessage(data);
+    if (dmActiveConversation === conversationId) {
+      clearDmReplyComposer();
+      await appendDmMessage(data);
+    }
     requestDmPushForMessage(data.id); loadDmConversations();
   }
 
