@@ -8759,7 +8759,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       return;
     }
     loadDmClosedHeads();
-    loadDmClosedHeads();
     dmClosedHeads.delete(id);
     saveDmClosedHeads();
     const activeDmWindow = $("btDmWindow");
