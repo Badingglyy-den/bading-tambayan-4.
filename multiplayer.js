@@ -486,6 +486,18 @@
     }
   `;
   document.head.appendChild(style);
+
+  // Joined chatrooms belong exclusively in Public Tambayan → Room Inbox.
+  // Keep the legacy list node in the DOM for existing room-state logic, but
+  // hide its duplicate presentation in the main Chatroom section.
+  const roomInboxOnlyStyle = document.createElement("style");
+  roomInboxOnlyStyle.id = "bt-room-inbox-only-list-style";
+  roomInboxOnlyStyle.textContent = `
+    #onlineTambayan #onlineMyRoomsBox {
+      display: none !important;
+    }
+  `;
+  document.head.appendChild(roomInboxOnlyStyle);
   
   // ONLINE TAMBAYAN — CHATROOM REDESIGN
   const layoutStyle = document.createElement("style");
