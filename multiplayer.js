@@ -6779,6 +6779,106 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
 
   document.head.appendChild(unifiedRoomToolsStyle);
 
+
+  // ROOM COMPOSER — keep the writing field roomy and use the same compact
+  // Tools / emoji / voice / Send action row as the Private Messages composer.
+  const roomComposerDmLayoutStyle = document.createElement("style");
+  roomComposerDmLayoutStyle.textContent = `
+    #onlineTambayan #onlineMessageForm.online-compose {
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      justify-content:flex-start !important;
+      gap:8px !important;
+      width:100% !important;
+      min-width:0 !important;
+      box-sizing:border-box !important;
+      overflow:visible !important;
+    }
+    #onlineTambayan #onlineMessageForm > #onlineMessageInput {
+      display:block !important;
+      order:0 !important;
+      flex:0 0 auto !important;
+      width:100% !important;
+      min-width:0 !important;
+      max-width:100% !important;
+      min-height:52px !important;
+      height:52px !important;
+      max-height:120px !important;
+      box-sizing:border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm > .online-compose-actions {
+      display:flex !important;
+      flex:0 0 auto !important;
+      flex-direction:row !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      flex-wrap:nowrap !important;
+      gap:8px !important;
+      width:100% !important;
+      min-width:0 !important;
+      margin:0 !important;
+      padding:0 !important;
+      overflow:visible !important;
+      box-sizing:border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-toggle,
+    #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+    #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+      display:inline-flex !important;
+      flex:0 0 auto !important;
+      align-items:center !important;
+      justify-content:center !important;
+      min-width:42px !important;
+      width:auto !important;
+      height:42px !important;
+      min-height:42px !important;
+      margin:0 !important;
+      padding:0 11px !important;
+      box-sizing:border-box !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-toggle {
+      min-width:78px !important;
+      white-space:nowrap !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+    #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+      width:42px !important;
+      padding:0 !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-compose-actions > button[type="submit"] {
+      display:inline-flex !important;
+      flex:0 0 auto !important;
+      align-items:center !important;
+      justify-content:center !important;
+      min-width:64px !important;
+      width:auto !important;
+      height:42px !important;
+      min-height:42px !important;
+      margin:0 0 0 auto !important;
+      padding:0 15px !important;
+      white-space:nowrap !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-menu {
+      left:0 !important;
+      right:auto !important;
+      bottom:calc(100% + 8px) !important;
+    }
+    @media(max-width:760px) {
+      #onlineTambayan #onlineMessageForm > #onlineMessageInput {
+        min-height:50px !important;
+        height:50px !important;
+      }
+      #onlineTambayan #onlineMessageForm > .online-compose-actions {
+        gap:7px !important;
+      }
+      #onlineTambayan #onlineMessageForm .online-tools-toggle {
+        min-width:74px !important;
+      }
+    }
+  `;
+  document.head.appendChild(roomComposerDmLayoutStyle);
+
   // Keep the Gallery and Camera labels fully inside their menu tiles.
   // The original controls were icon-sized; text labels need their own roomy layout.
   const roomToolsLabelFitStyle = document.createElement("style");
