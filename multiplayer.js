@@ -2293,14 +2293,47 @@ window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
   }
 
   function loadSupabase() {
-    return new Promise((resolve, reject) => {
-      if (window.supabase?.createClient) return resolve();
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("Could not load Supabase."));
-      document.head.appendChild(script);
+    if (window.supabase?.createClient) {
+      window.tambayanSupabaseReady = Promise.resolve();
+      return window.tambayanSupabaseReady;
+    }
+    if (window.tambayanSupabaseReady) return window.tambayanSupabaseReady;
+    window.tambayanSupabaseReady = new Promise((resolve, reject) => {
+      const sources = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "https://unpkg.com/@supabase/supabase-js@2"];
+      let index = 0;
+      const tryNext = () => {
+        if (window.supabase?.createClient) return resolve();
+        if (index >= sources.length) return reject(new Error("Could not load the secure connection library. Check your internet connection and reload."));
+        const script = document.createElement("script");
+        const source = sources[index++];
+        let settled = false;
+        const timeout = window.setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          script.remove();
+          tryNext();
+        }, 12000);
+        script.src = source;
+        script.async = true;
+        script.onload = () => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeout);
+          if (window.supabase?.createClient) resolve();
+          else tryNext();
+        };
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeout);
+          script.remove();
+          tryNext();
+        };
+        document.head.appendChild(script);
+      };
+      tryNext();
     });
+    return window.tambayanSupabaseReady;
   }
   let progressSyncTimer = null;
 let progressSyncReady = false;
