@@ -8552,7 +8552,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (pError) throw pError;
       const peers = [...new Set((participants||[]).map(x=>x.user_id).filter(id=>id!==currentUser.id))];
       // Homepage DM conversations always display the Main Universe Profile.
-      const byId = await withRoomLoadTimeout(getMainProfiles(peers), "Private inbox profiles", 15000);
+      // Profile decoration is optional: a profile/RLS/network hiccup must
+      // never make valid private conversations disappear from the inbox.
+      let byId = new Map();
+      try {
+        byId = await withRoomLoadTimeout(getMainProfiles(peers), "Private inbox profiles", 15000);
+      } catch (profileError) {
+        console.warn("[BT DM] Could not hydrate private inbox profile details; using fallback names:", profileError);
+      }
       for (const id of ids) {
         const peerId = (participants||[]).find(x=>x.conversation_id===id && x.user_id!==currentUser.id)?.user_id;
         if (peerId) next.set(id,{peerId,profile:byId.get(peerId)||{display_name:"Tambay",avatar:"💜"}});
@@ -8564,41 +8571,50 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     dmUnreadCounts.clear();
     dmUnreadConversations.clear();
     if (ids.length) {
-      const {data: unreadRows, error: unreadError} = await withRoomLoadTimeout(client.rpc("get_my_dm_unread_counts"), "Private inbox unread counts", 15000);
-      if (!unreadError && Array.isArray(unreadRows)) {
-        for (const row of unreadRows) {
-          const count = Number(row.unread_count || 0);
-          if (count > 0 && row.conversation_id !== dmActiveConversation) {
-            dmUnreadCounts.set(row.conversation_id, count);
-            dmUnreadConversations.add(row.conversation_id);
+      try {
+        const {data: unreadRows, error: unreadError} = await withRoomLoadTimeout(client.rpc("get_my_dm_unread_counts"), "Private inbox unread counts", 15000);
+        if (!unreadError && Array.isArray(unreadRows)) {
+          for (const row of unreadRows) {
+            const count = Number(row.unread_count || 0);
+            if (count > 0 && row.conversation_id !== dmActiveConversation) {
+              dmUnreadCounts.set(row.conversation_id, count);
+              dmUnreadConversations.add(row.conversation_id);
+            }
+          }
+        } else {
+          // Backward-compatible fallback until the feature-parity SQL migration is applied.
+          const {data: recentMessages, error: messageError} = await withRoomLoadTimeout(client.from("dm_messages")
+            .select("conversation_id,sender_id,created_at")
+            .in("conversation_id", ids).neq("sender_id", currentUser.id)
+            .order("created_at", {ascending:true}).limit(2000), "Private inbox unread messages", 15000);
+          if (messageError) throw messageError;
+          for (const id of ids) {
+            let readAt = "";
+            try { readAt = localStorage.getItem(dmReadKey(id)) || ""; } catch (_) {}
+            const count = (recentMessages || []).filter(message =>
+              message.conversation_id === id && message.created_at > readAt
+            ).length;
+            if (count > 0 && id !== dmActiveConversation) {
+              dmUnreadCounts.set(id, count);
+              dmUnreadConversations.add(id);
+            }
           }
         }
-      } else {
-        // Backward-compatible fallback until the feature-parity SQL migration is applied.
-        const {data: recentMessages, error: messageError} = await withRoomLoadTimeout(client.from("dm_messages")
-          .select("conversation_id,sender_id,created_at")
-          .in("conversation_id", ids).neq("sender_id", currentUser.id)
-          .order("created_at", {ascending:true}).limit(2000), "Private inbox unread messages", 15000);
-        if (messageError) throw messageError;
-        for (const id of ids) {
-          let readAt = "";
-          try { readAt = localStorage.getItem(dmReadKey(id)) || ""; } catch (_) {}
-          const count = (recentMessages || []).filter(message =>
-            message.conversation_id === id && message.created_at > readAt
-          ).length;
-          if (count > 0 && id !== dmActiveConversation) {
-            dmUnreadCounts.set(id, count);
-            dmUnreadConversations.add(id);
-          }
-        }
+      } catch (unreadError) {
+        console.warn("[BT DM] Unread counts unavailable; keeping conversations visible:", unreadError);
       }
-      const {data: latestRows, error: latestError} = await withRoomLoadTimeout(client.from("dm_messages")
-        .select("id,conversation_id,sender_id,content,created_at")
-        .in("conversation_id", ids).order("created_at", {ascending:false}).limit(2000), "Private inbox latest messages", 15000);
-      if (latestError) throw latestError;
-      dmLatestMessages.clear();
-      for (const message of latestRows || []) {
-        if (!dmLatestMessages.has(message.conversation_id)) dmLatestMessages.set(message.conversation_id, message);
+      try {
+        const {data: latestRows, error: latestError} = await withRoomLoadTimeout(client.from("dm_messages")
+          .select("id,conversation_id,sender_id,content,created_at")
+          .in("conversation_id", ids).order("created_at", {ascending:false}).limit(2000), "Private inbox latest messages", 15000);
+        if (latestError) throw latestError;
+        dmLatestMessages.clear();
+        for (const message of latestRows || []) {
+          if (!dmLatestMessages.has(message.conversation_id)) dmLatestMessages.set(message.conversation_id, message);
+        }
+      } catch (latestError) {
+        console.warn("[BT DM] Latest-message previews unavailable; keeping conversations visible:", latestError);
+        dmLatestMessages.clear();
       }
     } else {
       dmLatestMessages.clear();
@@ -9484,6 +9500,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const top = room?.querySelector(".online-room-top");
     const actions = top?.querySelector(".online-room-actions");
     if (!room || !top || !actions) return;
+    // Room Inbox already owns the preferred two-row header. Do not rebuild it
+    // with the legacy chat-header wrapper after the room has been moved.
+    if (room.querySelector(".bt-room-conversation-heading")) return;
     if (top.querySelector(".bt-room-chat-header")) return;
 
     const titleBlock = top.firstElementChild;
@@ -10573,5 +10592,59 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   `;
   document.head.appendChild(roomConversationControlsFinalStyle);
+
+  // The preferred Room Inbox layout intentionally does not use
+  // .bt-room-maximized. Apply the same single-Tools-button behavior directly
+  // to its dedicated conversation layer so legacy styles cannot expose every
+  // composer control beside the input.
+  const roomInboxComposerStyle = document.createElement("style");
+  roomInboxComposerStyle.textContent = `
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm > .online-compose-actions {
+      display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;
+      min-width:0!important;position:relative!important;overflow:visible!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu {
+      position:absolute!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      gap:8px!important;left:0!important;right:auto!important;bottom:calc(100% + 8px)!important;
+      width:min(280px,calc(100vw - 36px))!important;padding:10px!important;
+      border:1px solid rgba(213,185,255,.32)!important;border-radius:14px!important;
+      background:#21182f!important;color:#fff!important;box-shadow:0 12px 34px rgba(0,0,0,.4)!important;
+      z-index:10050!important;box-sizing:border-box!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu[hidden] {
+      display:none!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu > label,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu > button {
+      display:flex!important;align-items:center!important;justify-content:flex-start!important;
+      gap:8px!important;width:100%!important;min-width:0!important;min-height:42px!important;
+      margin:0!important;padding:8px 10px!important;border:1px solid rgba(255,255,255,.14)!important;
+      border-radius:10px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;
+      font-size:13px!important;line-height:1.25!important;white-space:normal!important;box-sizing:border-box!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu > input[type=file] {display:none!important}
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .online-photo-button,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .bt-meme-open,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .bt-sticker-open {display:none!important}
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineToolsToggle {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 auto!important;min-width:76px!important;width:auto!important;height:42px!important;min-height:42px!important;
+      margin:0!important;padding:0 12px!important;border:1px solid rgba(213,185,255,.22)!important;
+      border-radius:12px!important;background:rgba(169,139,255,.16)!important;color:#fff!important;
+      font-size:12px!important;font-weight:800!important;white-space:nowrap!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu #onlineEmojiToggle,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu #onlineVoiceRecordButton {
+      display:inline-flex!important;width:100%!important;min-width:0!important;max-width:none!important;
+      height:auto!important;min-height:42px!important;flex:0 0 auto!important;padding:8px 10px!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > button[type="submit"] {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 66px!important;width:66px!important;min-width:66px!important;margin-left:auto!important;
+    }
+  `;
+  document.head.appendChild(roomInboxComposerStyle);
 
 })();
