@@ -6833,19 +6833,19 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       min-width:34px;min-height:34px;padding:4px;margin:0;
       background:rgba(100,70,120,.12);color:var(--chat-personal-fg,#493657);
     }
-    #onlineTambayan .online-chat-theme-options {
+    #onlineTambayan .online-chat-theme-panel .online-chat-theme-options {
       display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
     }
-    #onlineTambayan .online-chat-theme-choice {
+    #onlineTambayan .online-chat-theme-panel .online-chat-theme-choice {
       display:flex;align-items:center;gap:9px;min-width:0;margin:0;padding:9px;
       border:1px solid rgba(100,70,120,.2);border-radius:12px;
       background:rgba(255,255,255,.55);color:#352b3d;
       text-align:left;font-size:.82rem;
     }
-    #onlineTambayan .online-chat-theme-choice.active {
+    #onlineTambayan .online-chat-theme-panel .online-chat-theme-choice.active {
       outline:2px solid #80629b;border-color:transparent;
     }
-    #onlineTambayan .online-chat-theme-swatch {
+    #onlineTambayan .online-chat-theme-panel .online-chat-theme-swatch {
       flex:0 0 28px;width:28px;height:28px;border-radius:50%;
       border:1px solid rgba(0,0,0,.12);
     }
@@ -11400,11 +11400,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       color:var(--bt-room-muted,#c6b5d7)!important;-webkit-text-fill-color:var(--bt-room-muted,#c6b5d7)!important;
       font-size:10px!important;opacity:.85!important;text-align:right!important;
     }
-    #onlineTambayan .online-chat-theme-options {
+    #onlineTambayan .online-chat-theme-panel .online-chat-theme-options {
       display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
       gap:7px!important;width:100%!important;margin:0!important;padding:0!important;
     }
-    #onlineTambayan .online-chat-theme-choice {
+    #onlineTambayan .online-chat-theme-panel .online-chat-theme-choice {
       min-width:0!important;min-height:40px!important;height:auto!important;
       display:flex!important;align-items:center!important;gap:6px!important;
       margin:0!important;padding:7px 6px!important;box-sizing:border-box!important;
@@ -11414,19 +11414,19 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       font:600 10px/1.2 system-ui,sans-serif!important;text-align:left!important;
       white-space:normal!important;box-shadow:none!important;overflow:hidden!important;
     }
-    #onlineTambayan .online-chat-theme-choice[aria-pressed="true"],
-    #onlineTambayan .online-chat-theme-choice.active {
+    #onlineTambayan .online-chat-theme-panel .online-chat-theme-choice[aria-pressed="true"],
+    #onlineTambayan .online-chat-theme-panel .online-chat-theme-choice.active {
       outline:2px solid var(--bt-room-mine,#9c79c9)!important;
       outline-offset:0!important;
       background:color-mix(in srgb,var(--bt-room-mine,#9c79c9) 15%,transparent)!important;
     }
-    #onlineTambayan .online-chat-theme-swatch {
+    #onlineTambayan .online-chat-theme-panel .online-chat-theme-swatch {
       display:block!important;width:21px!important;height:21px!important;
       flex:0 0 21px!important;border-radius:7px!important;
       border:1px solid #8886!important;
     }
     @media(max-width:380px) {
-      #onlineTambayan .online-chat-theme-options {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      #onlineTambayan .online-chat-theme-panel .online-chat-theme-options {grid-template-columns:repeat(2,minmax(0,1fr))!important}
     }
   `;
   document.head.appendChild(roomThemePickerPolish);
