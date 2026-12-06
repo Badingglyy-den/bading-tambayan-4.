@@ -2330,9 +2330,9 @@ body .verse-map-panel .map-location:hover{
   <script src="script.js?v=20261205-chaos-hardmode2"></script>
   <script src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Supabase SDK is loaded asynchronously by multiplayer.js with a CDN fallback. -->
   <!-- Online multiplayer module -->
-  <script src="multiplayer.js?v=20261206-nonblocking-push-restore1"></script>
+  <script src="multiplayer.js?v=20261206-async-supabase-loader1"></script>
   <script src="sticker-system.js?v=10"></script>
   <script src="meme-system.js?v=3"></script>
   <script src="owner-members.js?v=20261205-visitor-ip-logs2"></script>
