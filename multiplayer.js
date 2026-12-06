@@ -4416,6 +4416,42 @@ renderRoomList();
     item.dataset.messageId = id;
     item.dataset.createdAt = message.created_at || "";
 
+    // Compact room bubbles at creation time, independent of the many legacy
+    // chat theme stylesheets that also target .online-message.
+    const applyCompactRoomBubble = bubble => {
+      if (!bubble) return;
+      const set = (node, values) => {
+        if (!node) return;
+        for (const [property, value] of Object.entries(values)) node.style.setProperty(property, value, "important");
+      };
+      set(bubble, {
+        "box-sizing":"border-box","width":"fit-content","max-width":"78%",
+        "min-width":"0","margin":"0","padding":"8px 10px",
+        "border-radius":"12px 12px 12px 4px","font-size":"12px",
+        "line-height":"1.35","overflow-wrap":"anywhere"
+      });
+      set(bubble.querySelector(".online-message-content"), {
+        "margin":"0","padding":"0","font-size":"12px","line-height":"1.35",
+        "overflow-wrap":"anywhere"
+      });
+      set(bubble.querySelector("small"), {
+        "display":"block","margin":"0 0 3px","padding":"0",
+        "font-size":"9px","line-height":"1.2"
+      });
+      set(bubble.querySelector(".online-message-actions"), {
+        "display":"flex","flex-wrap":"wrap","gap":"4px","margin-top":"5px",
+        "padding-top":"5px"
+      });
+      bubble.querySelectorAll(".online-message-actions button").forEach(button => set(button, {
+        "min-height":"24px","height":"24px","margin":"0","padding":"2px 6px",
+        "font-size":"9px","line-height":"1","border-radius":"7px"
+      }));
+      set(bubble.querySelector(".online-message-receipt"), {
+        "margin-top":"3px","font-size":"8px","line-height":"1.1"
+      });
+    };
+    applyCompactRoomBubble(item);
+
     const time = message.created_at ? new Date(message.created_at).toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit"
@@ -8393,6 +8429,55 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const memeButton = dmToolsWindow.querySelector(".bt-meme-open");
       const stickerButton = dmToolsWindow.querySelector(".bt-sticker-open");
 
+      // Apply dimensions directly to the live controls. Several older theme
+      // sheets style labels and buttons differently, so class-only CSS was not
+      // sufficient to keep these four actions visually identical.
+      const forceStyle = (node, values) => {
+        if (!node) return;
+        for (const [property, value] of Object.entries(values)) {
+          node.style.setProperty(property, value, "important");
+        }
+      };
+      const toolButtonStyle = {
+        "appearance":"none","-webkit-appearance":"none","display":"flex",
+        "align-items":"center","justify-content":"center","box-sizing":"border-box",
+        "width":"100%","min-width":"0","max-width":"none","height":"46px",
+        "min-height":"46px","max-height":"46px","flex":"0 0 auto","margin":"0",
+        "padding":"0 10px","border":"1px solid rgba(255,255,255,.18)",
+        "border-radius":"11px","background":"#40334f","color":"#fff",
+        "box-shadow":"none","font-family":"inherit","font-size":"13px",
+        "font-weight":"750","line-height":"1","text-align":"center",
+        "text-decoration":"none","white-space":"nowrap","overflow":"hidden",
+        "cursor":"pointer"
+      };
+      forceStyle(dmToolsMenu, {
+        "display":"grid","grid-template-columns":"repeat(2,minmax(0,1fr))",
+        "align-items":"stretch","gap":"9px","width":"min(300px,calc(100vw - 32px))",
+        "box-sizing":"border-box","padding":"12px","border":"1px solid #b99ae2",
+        "border-radius":"15px","background":"#21182f","box-shadow":"0 12px 34px #08040dcc",
+        "z-index":"10070"
+      });
+      [photoLabel, voiceButton, memeButton, stickerButton].forEach(node => forceStyle(node, toolButtonStyle));
+      if (photoInput) photoInput.hidden = true;
+
+      const shortcutStyle = {
+        "appearance":"none","-webkit-appearance":"none","display":"inline-flex",
+        "align-items":"center","justify-content":"center","box-sizing":"border-box",
+        "flex":"0 0 44px","width":"44px","min-width":"44px","max-width":"44px",
+        "height":"44px","min-height":"44px","max-height":"44px","margin":"0","padding":"0",
+        "border":"1px solid #9477b1","border-radius":"11px","background":"#49365f",
+        "color":"#fff","box-shadow":"none","font-family":"inherit","font-size":"19px",
+        "font-weight":"700","line-height":"1","text-align":"center","cursor":"pointer"
+      };
+      forceStyle(cameraLabel, shortcutStyle);
+      forceStyle(emojiButton, shortcutStyle);
+      forceStyle(dmToolsToggle, {
+        "display":"inline-flex","align-items":"center","justify-content":"center",
+        "height":"44px","min-height":"44px","max-height":"44px","padding":"0 12px",
+        "border":"1px solid #9477b1","border-radius":"11px","background":"#5a4275",
+        "color":"#fff","font-size":"12px","font-weight":"800","line-height":"1"
+      });
+
       if (photoLabel) {
         photoLabel.classList.add("bt-dm-tool-button");
         if (photoLabel.textContent !== "🖼️ Photo") photoLabel.textContent = "🖼️ Photo";
@@ -10853,5 +10938,61 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   `;
   document.head.appendChild(dmToolbarFinalStyle);
+
+  // Re-apply the compact sizing to older messages and to messages inserted by
+  // realtime updates, history pagination, or another room render path.
+  const compactRoomMessageRoot = document.getElementById("onlineMessages");
+  if (compactRoomMessageRoot) {
+    compactRoomMessageRoot.querySelectorAll(".online-message").forEach(bubble => {
+      bubble.style.setProperty("max-width","78%","important");
+      bubble.style.setProperty("padding","8px 10px","important");
+      bubble.style.setProperty("font-size","12px","important");
+      bubble.style.setProperty("line-height","1.35","important");
+      bubble.style.setProperty("margin","0","important");
+      const content = bubble.querySelector(".online-message-content");
+      if (content) {
+        content.style.setProperty("font-size","12px","important");
+        content.style.setProperty("line-height","1.35","important");
+        content.style.setProperty("padding","0","important");
+        content.style.setProperty("margin","0","important");
+      }
+    });
+    const roomMessageObserver = new MutationObserver(records => {
+      for (const record of records) {
+        record.addedNodes.forEach(node => {
+          if (node.nodeType !== 1) return;
+          if (node.matches?.(".online-message")) {
+            node.style.setProperty("max-width","78%","important");
+            node.style.setProperty("padding","8px 10px","important");
+            node.style.setProperty("font-size","12px","important");
+            node.style.setProperty("line-height","1.35","important");
+            node.style.setProperty("margin","0","important");
+            const content = node.querySelector(".online-message-content");
+            if (content) {
+              content.style.setProperty("font-size","12px","important");
+              content.style.setProperty("line-height","1.35","important");
+              content.style.setProperty("padding","0","important");
+              content.style.setProperty("margin","0","important");
+            }
+          }
+          node.querySelectorAll?.(".online-message").forEach(bubble => {
+            bubble.style.setProperty("max-width","78%","important");
+            bubble.style.setProperty("padding","8px 10px","important");
+            bubble.style.setProperty("font-size","12px","important");
+            bubble.style.setProperty("line-height","1.35","important");
+            bubble.style.setProperty("margin","0","important");
+            const content = bubble.querySelector(".online-message-content");
+            if (content) {
+              content.style.setProperty("font-size","12px","important");
+              content.style.setProperty("line-height","1.35","important");
+              content.style.setProperty("padding","0","important");
+              content.style.setProperty("margin","0","important");
+            }
+          });
+        });
+      }
+    });
+    roomMessageObserver.observe(compactRoomMessageRoot,{childList:true,subtree:true});
+  }
 
 })();
