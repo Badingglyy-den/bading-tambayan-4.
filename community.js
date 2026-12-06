@@ -998,7 +998,7 @@
   }
   function openRoomInboxScreen() {
     const active = $("publicCommunity").dataset.communityActiveView || "feed";
-    if (active !== "room-inbox") roomInboxReturnView = ["feed","members","chatroom","profile"].includes(active) ? active : "feed";
+    if (active !== "room-inbox") roomInboxReturnView = ["feed","members","chatroom","profile","private-inbox"].includes(active) ? active : "feed";
     $("publicCommunity").dataset.communityActiveView = "room-inbox";
     document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => { panel.hidden = true; });
     document.querySelectorAll("#publicCommunity [data-community-view]").forEach(button => {
