@@ -7646,9 +7646,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       <div id="btDmEmoji" class="bt-dm-emoji" aria-label="Insert emoji" hidden><button type="button" data-dm-emoji="💜">💜</button><button type="button" data-dm-emoji="❤️">❤️</button><button type="button" data-dm-emoji="🩷">🩷</button><button type="button" data-dm-emoji="😂">😂</button><button type="button" data-dm-emoji="😭">😭</button><button type="button" data-dm-emoji="🥹">🥹</button><button type="button" data-dm-emoji="😍">😍</button><button type="button" data-dm-emoji="😘">😘</button><button type="button" data-dm-emoji="🫶">🫶</button><button type="button" data-dm-emoji="👏">👏</button><button type="button" data-dm-emoji="🙌">🙌</button><button type="button" data-dm-emoji="✨">✨</button><button type="button" data-dm-emoji="🥰">🥰</button><button type="button" data-dm-emoji="🤣">🤣</button><button type="button" data-dm-emoji="😳">😳</button><button type="button" data-dm-emoji="🤍">🤍</button></div>
       <form id="btDmForm"><input id="btDmInput" maxlength="2000" placeholder="Message…" autocomplete="off"><button type="submit">Send</button></form>
     `;
-    // Attach the window before querying its theme controls by document ID.
-    // Otherwise the theme-options lookup returns null and aborts Inbox creation.
-    document.body.appendChild(win);
+    // Mount the conversation at the document root, outside transformed app/body
+    // wrappers. A fixed child of a transformed ancestor is positioned against
+    // that ancestor, which can pin the conversation near the bottom of the page.
+    document.documentElement.appendChild(win);
 
     // Each one-to-one conversation keeps its own private, device-local theme.
     const dmThemeStyle = document.createElement("style");
@@ -8351,8 +8352,25 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       (options.fullscreen !== false && win.classList.contains("bt-dm-maximized"));
     win.classList.toggle("bt-dm-maximized", fullscreen);
     // The compact-window keyboard viewport class applies bottom/height offsets.
-    // Clear it before entering full-screen mode so it cannot pull the chat down.
-    if (fullscreen) win.classList.remove("bt-dm-viewport-aware", "bt-dm-keyboard-open");
+    // Clear those offsets and set viewport geometry inline so older media rules
+    // cannot pull a maximized inbox conversation down the screen.
+    win.classList.remove("bt-dm-viewport-aware", "bt-dm-keyboard-open");
+    const viewportStyles = ["position","top","right","bottom","left","width","height","min-width","min-height","max-width","max-height","margin","padding","border-radius","transform"];
+    viewportStyles.forEach(property => win.style.removeProperty(property));
+    if (fullscreen) {
+      win.style.setProperty("position", "fixed", "important");
+      win.style.setProperty("inset", "0", "important");
+      win.style.setProperty("width", "100vw", "important");
+      win.style.setProperty("height", "100dvh", "important");
+      win.style.setProperty("min-width", "0", "important");
+      win.style.setProperty("min-height", "0", "important");
+      win.style.setProperty("max-width", "none", "important");
+      win.style.setProperty("max-height", "none", "important");
+      win.style.setProperty("margin", "0", "important");
+      win.style.setProperty("padding", "0", "important");
+      win.style.setProperty("border-radius", "0", "important");
+      win.style.setProperty("transform", "none", "important");
+    }
     document.documentElement.classList.toggle("bt-chat-fullscreen-open", fullscreen);
     if (fullscreen) document.body.style.setProperty("overflow", "hidden");
     else document.body.style.removeProperty("overflow");
@@ -8796,7 +8814,11 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   function minimizeDmWindow() {
     // The visual action must happen before persistence or rendering work.
     const win = $("btDmWindow");
-    if (win) { win.hidden = true; win.classList.remove("bt-dm-maximized"); }
+    if (win) {
+      win.hidden = true;
+      win.classList.remove("bt-dm-maximized", "bt-dm-viewport-aware", "bt-dm-keyboard-open");
+      ["position","top","right","bottom","left","inset","width","height","min-width","min-height","max-width","max-height","margin","padding","border-radius","transform"].forEach(property => win.style.removeProperty(property));
+    }
     document.documentElement.classList.remove("bt-chat-fullscreen-open");
     document.body.style.removeProperty("overflow");
     stopDmSeenPolling();
@@ -8933,12 +8955,18 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
 
   window.btRenderRoomInbox = async function(container) {
     if (!container) return;
-    container.innerHTML = '<p class="community-empty">Loading your chatrooms…</p>';
-    if (!client || !currentUser) {
-      container.innerHTML = '<p class="community-empty">Sign in to see your chatroom inbox.</p>';
-      return;
-    }
+    container.innerHTML = '<p class="community-empty">Connecting to your chatrooms…</p>';
     try {
+      // The community screen can open before Supabase has restored the shared
+      // session in multiplayer.js. Wait briefly rather than falsely rendering
+      // an empty inbox while currentUser is still being initialized.
+      const readyUntil = Date.now() + 15000;
+      while ((!client || !currentUser) && Date.now() < readyUntil) {
+        await new Promise(resolve => window.setTimeout(resolve, 250));
+      }
+      if (!client || !currentUser) {
+        throw new Error("Your account is still reconnecting. Please refresh the inbox in a moment.");
+      }
       await withRoomLoadTimeout(refreshRoomList(), "Room Inbox", 20000);
       const roomUnreadTotal = [...roomUnreadCounts.values()].reduce((sum, count) => sum + Number(count || 0), 0);
       const roomBadge = document.getElementById("communityRoomUnread");
