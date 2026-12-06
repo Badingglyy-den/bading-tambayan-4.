@@ -8493,10 +8493,53 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     // Each one-to-one conversation keeps its own private, device-local theme.
     const dmThemeStyle = document.createElement("style");
     dmThemeStyle.textContent = `
-      #btDmWindow { background:var(--bt-dm-bg,#21182f); color:var(--bt-dm-fg,#f7efff); border-color:var(--bt-dm-border,#b99ae2); transition:background-color .2s ease,color .2s ease,border-color .2s ease; }
-      #btDmWindow .bt-dm-head { background:linear-gradient(120deg,var(--bt-dm-header,#493365),var(--bt-dm-bubble,#40334f)); color:var(--bt-dm-fg,#fff); }
-      #btDmWindow #btDmMessages { background:var(--bt-dm-bg,#21182f); }
-      #btDmWindow .bt-dm-typing { min-height:0; padding:0 14px; color:var(--bt-dm-muted,#c6b5d7); background:var(--bt-dm-bg,#21182f); font-size:12px; font-style:italic; }
+      /* Theme tokens must win over the older sitewide DM layout rules, which
+         intentionally use !important for their default dark surfaces. */
+      #btDmWindow[data-dm-theme] {
+        background:var(--bt-dm-bg)!important;color:var(--bt-dm-fg)!important;
+        border-color:var(--bt-dm-border)!important;
+        transition:background-color .2s ease,color .2s ease,border-color .2s ease;
+      }
+      #btDmWindow[data-dm-theme] .bt-dm-head {
+        background:var(--bt-dm-header)!important;color:var(--bt-dm-fg)!important;
+        border-color:var(--bt-dm-border)!important;
+      }
+      #btDmWindow[data-dm-theme] #btDmTitle,
+      #btDmWindow[data-dm-theme] .bt-dm-head-actions button {
+        color:var(--bt-dm-fg)!important;
+      }
+      #btDmWindow[data-dm-theme] #btDmMessages {
+        background:var(--bt-dm-bg)!important;color:var(--bt-dm-fg)!important;
+        border-color:var(--bt-dm-border)!important;
+      }
+      #btDmWindow[data-dm-theme] .bt-dm-bubble {
+        background:var(--bt-dm-bubble)!important;color:var(--bt-dm-fg)!important;
+        border-color:var(--bt-dm-border)!important;
+      }
+      #btDmWindow[data-dm-theme] .bt-dm-bubble.mine {
+        background:var(--bt-dm-mine)!important;color:var(--bt-dm-mine-fg)!important;
+      }
+      #btDmWindow[data-dm-theme] .bt-dm-typing {
+        min-height:0;padding:0 14px;color:var(--bt-dm-muted)!important;
+        background:var(--bt-dm-bg)!important;font-size:12px;font-style:italic;
+      }
+      #btDmWindow[data-dm-theme] #btDmForm,
+      #btDmWindow[data-dm-theme] .bt-dm-tools,
+      #btDmWindow[data-dm-theme] .bt-dm-theme-panel,
+      #btDmWindow[data-dm-theme] .bt-dm-emoji,
+      #btDmWindow[data-dm-theme] .bt-dm-voice-preview,
+      #btDmWindow[data-dm-theme] #btDmReplyComposer {
+        background:var(--bt-dm-panel)!important;color:var(--bt-dm-fg)!important;
+        border-color:var(--bt-dm-border)!important;
+      }
+      #btDmWindow[data-dm-theme] #btDmInput {
+        background:var(--bt-dm-input)!important;color:var(--bt-dm-fg)!important;
+        border-color:var(--bt-dm-border)!important;
+        -webkit-text-fill-color:var(--bt-dm-fg)!important;
+      }
+      #btDmWindow[data-dm-theme] #btDmInput::placeholder {
+        color:var(--bt-dm-muted)!important;-webkit-text-fill-color:var(--bt-dm-muted)!important;
+      }
       #btDmWindow .bt-dm-typing:not([hidden]) { padding-top:5px; padding-bottom:7px; }
       #btDmWindow .bt-dm-typing-dots { display:inline-flex; gap:3px; margin-left:4px; vertical-align:middle; }
       #btDmWindow .bt-dm-typing-dots i { width:4px;height:4px;border-radius:50%;background:currentColor;animation:btDmTypingPulse .9s infinite ease-in-out; }
