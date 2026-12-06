@@ -8375,26 +8375,64 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     });
     const dmToolsMenu = $("btDmToolsMenu");
     const dmToolsToggle = $("btDmToolsToggle");
-    // Keep Emoji and Camera directly on the DM toolbar; only the four utility tools stay in this menu.
-    ["btDmVoice"].forEach(id => {
-      const control = $(id);
-      if (control && dmToolsMenu && !dmToolsMenu.contains(control)) dmToolsMenu.appendChild(control);
-    });
-    // Meme and Sticker modules may inject their controls after the DM window
-    // is created. Keep those two tools in the same four-item menu as Photo
-    // and Voice, while Emoji and Camera remain on the visible toolbar.
-    const moveExtraDmTools = () => {
-      document.querySelectorAll("#btDmWindow .bt-meme-open,#btDmWindow .bt-sticker-open").forEach(control => {
-        if (dmToolsMenu && !dmToolsMenu.contains(control)) dmToolsMenu.appendChild(control);
-      });
+    const dmToolsWindow = $("btDmWindow");
+    const dmToolsBar = dmToolsWindow?.querySelector(".bt-dm-tools");
+
+    // Keep the four utility actions inside Tools. Camera and Emoji remain
+    // direct toolbar shortcuts. Normalize the real nodes (never clone them),
+    // so their existing event handlers and file-input associations survive.
+    const normalizeDmTools = () => {
+      if (!dmToolsMenu || !dmToolsWindow) return;
+
+      const photoLabel = dmToolsMenu.querySelector('label[for="btDmPhoto"]');
+      const photoInput = $("btDmPhoto");
+      const voiceButton = $("btDmVoice");
+      const voiceStatus = $("btDmVoiceStatus");
+      const cameraLabel = dmToolsWindow.querySelector('label[for="btDmCamera"]');
+      const emojiButton = $("btDmEmojiToggle");
+      const memeButton = dmToolsWindow.querySelector(".bt-meme-open");
+      const stickerButton = dmToolsWindow.querySelector(".bt-sticker-open");
+
+      if (photoLabel) {
+        photoLabel.classList.add("bt-dm-tool-button");
+        photoLabel.textContent = "🖼️ Photo";
+        photoLabel.setAttribute("aria-label", "Choose a photo from gallery");
+      }
+      if (voiceButton) {
+        voiceButton.classList.add("bt-dm-tool-button");
+        voiceButton.textContent = "🎙️ Voice";
+        voiceButton.setAttribute("aria-label", "Record voice message");
+      }
+      if (memeButton) {
+        memeButton.classList.add("bt-dm-tool-button");
+        memeButton.textContent = "😂 Meme";
+        memeButton.setAttribute("aria-label", "Open Meme Library");
+      }
+      if (stickerButton) {
+        stickerButton.classList.add("bt-dm-tool-button");
+        stickerButton.textContent = "✨ Sticker";
+        stickerButton.setAttribute("aria-label", "Open sticker collection");
+      }
+
+      // The camera and emoji controls must never be swallowed by the menu.
+      if (dmToolsBar && cameraLabel && cameraLabel.parentElement !== dmToolsBar) dmToolsBar.appendChild(cameraLabel);
+      if (dmToolsBar && emojiButton && emojiButton.parentElement !== dmToolsBar) dmToolsBar.appendChild(emojiButton);
+
+      const ordered = [photoLabel, photoInput, voiceButton, memeButton, stickerButton, voiceStatus].filter(Boolean);
+      const current = Array.from(dmToolsMenu.children);
+      if (ordered.some((node, index) => current[index] !== node) || current.length !== ordered.length) {
+        ordered.forEach(node => dmToolsMenu.appendChild(node));
+      }
     };
-    moveExtraDmTools();
-    const dmToolsObserver = new MutationObserver(moveExtraDmTools);
-    const dmWindowRoot = $("btDmWindow");
-    if (dmWindowRoot) dmToolsObserver.observe(dmWindowRoot, { childList:true, subtree:true });
-    const voiceStatus = $("btDmVoiceStatus");
-    if (voiceStatus && dmToolsMenu && !dmToolsMenu.contains(voiceStatus)) dmToolsMenu.appendChild(voiceStatus);
-    const closeDmTools = () => { dmToolsMenu.hidden = true; dmToolsToggle.setAttribute("aria-expanded", "false"); };
+
+    normalizeDmTools();
+    const dmToolsObserver = new MutationObserver(normalizeDmTools);
+    if (dmToolsWindow) dmToolsObserver.observe(dmToolsWindow, { childList:true, subtree:true });
+
+    const closeDmTools = () => {
+      dmToolsMenu.hidden = true;
+      dmToolsToggle.setAttribute("aria-expanded", "false");
+    };
     dmToolsToggle.onclick = () => {
       dmToolsMenu.hidden = !dmToolsMenu.hidden;
       dmToolsToggle.setAttribute("aria-expanded", dmToolsMenu.hidden ? "false" : "true");
@@ -8402,8 +8440,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     dmToolsMenu.addEventListener("click", event => {
       if (event.target.closest("label,button,.bt-meme-open,.bt-sticker-open")) closeDmTools();
     });
-    win.addEventListener("click", event => { if (!event.target.closest(".bt-dm-tools")) closeDmTools(); });
-    win.addEventListener("keydown", event => { if (event.key === "Escape") closeDmTools(); });
+    win.addEventListener("click", event => {
+      if (!event.target.closest(".bt-dm-tools")) closeDmTools();
+    });
+    win.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeDmTools();
+    });
     const dmEmojiPanel = $("btDmEmoji");
     const dmEmojiToggle = $("btDmEmojiToggle");
     dmEmojiToggle.onclick = () => {
@@ -10686,85 +10728,130 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
   document.head.appendChild(roomInboxComposerStyle);
 
-  const dmToolsUniformStyle = document.createElement("style");
-  dmToolsUniformStyle.textContent = `
-    #btDmWindow .bt-dm-tools { position:relative!important; flex-wrap:wrap!important; }
-    #btDmWindow .bt-dm-tools-menu {
-      display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      align-items:stretch!important; gap:8px!important; width:min(300px,calc(100vw - 32px))!important;
-      box-sizing:border-box!important;
-    }
-    #btDmWindow .bt-dm-tools-menu[hidden] { display:none!important; }
-    #btDmWindow .bt-dm-tools-menu > label,
-    #btDmWindow .bt-dm-tools-menu > button,
-    #btDmWindow .bt-dm-tools-menu > .bt-meme-open,
-    #btDmWindow .bt-dm-tools-menu > .bt-sticker-open {
-      appearance:none!important;-webkit-appearance:none!important;
-      display:flex!important;align-items:center!important;justify-content:center!important;
-      box-sizing:border-box!important;flex:1 1 0!important;width:100%!important;min-width:0!important;
-      max-width:none!important;height:44px!important;min-height:44px!important;max-height:44px!important;
-      margin:0!important;padding:0 8px!important;border:1px solid #ffffff24!important;
-      border-radius:10px!important;background:#40334f!important;color:#fff!important;
-      box-shadow:none!important;font-family:inherit!important;font-size:13px!important;font-weight:700!important;
-      line-height:1!important;text-align:center!important;text-decoration:none!important;
-      white-space:nowrap!important;overflow:hidden!important;cursor:pointer!important;
-    }
-    #btDmWindow .bt-dm-tools-menu > #btDmVoice {grid-column:auto!important}
-    #btDmWindow .bt-dm-tools-menu > input[type=file] {display:none!important}
-    #btDmWindow .bt-dm-tools-menu > input[type=file] { display:none!important; }
-    #btDmWindow .bt-dm-tools-menu #btDmVoiceStatus {
-      grid-column:1 / -1!important; min-height:0!important; height:auto!important;
-      padding:4px 6px!important; color:#e5d5fa!important; font-size:11px!important;
-    }
-  `;
-  document.head.appendChild(dmToolsUniformStyle);
-
-  // Emoji and Camera remain visible beside Tools; keep their hit areas consistent.
-  const dmToolbarShortcutsStyle = document.createElement("style");
-  dmToolbarShortcutsStyle.textContent = `
+  // One authoritative style layer for the DM toolbar and compact room bubbles.
+  // It is appended after legacy styles so older rules cannot enlarge controls.
+  const dmToolbarFinalStyle = document.createElement("style");
+  dmToolbarFinalStyle.id = "bt-dm-room-visual-final";
+  dmToolbarFinalStyle.textContent = `
     #btDmWindow .bt-dm-tools {
-      display:flex!important;align-items:center!important;gap:8px!important;
-    }
-    #btDmWindow .bt-dm-tools > #btDmEmojiToggle,
-    #btDmWindow .bt-dm-tools > .bt-dm-camera-shortcut {
-      appearance:none!important;-webkit-appearance:none!important;
-      display:inline-flex!important;align-items:center!important;justify-content:center!important;
-      box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;
-      max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;
-      margin:0!important;padding:0!important;border:1px solid #ffffff24!important;border-radius:11px!important;
-      background:#40334f!important;color:#fff!important;box-shadow:none!important;
-      font-family:inherit!important;font-size:19px!important;font-weight:700!important;line-height:1!important;
-      text-align:center!important;text-decoration:none!important;cursor:pointer!important;
+      position:relative!important;display:flex!important;flex-wrap:nowrap!important;
+      align-items:center!important;gap:8px!important;width:100%!important;
+      min-height:52px!important;box-sizing:border-box!important;
     }
     #btDmWindow .bt-dm-tools > #btDmToolsToggle {
-      flex:0 0 auto!important;width:auto!important;min-width:76px!important;padding:0 11px!important;
-      font-size:12px!important;font-weight:800!important;
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 auto!important;width:auto!important;min-width:82px!important;height:42px!important;
+      min-height:42px!important;max-height:42px!important;margin:0!important;padding:0 12px!important;
+      box-sizing:border-box!important;border:1px solid #9477b1!important;border-radius:11px!important;
+      background:#5a4275!important;color:#fff!important;font-size:12px!important;font-weight:800!important;
+      line-height:1!important;box-shadow:none!important;
     }
-    #btDmWindow .bt-dm-tools > input[type=file] {display:none!important}
-    #btDmWindow .bt-dm-tools-menu > label,
-    #btDmWindow .bt-dm-tools-menu > button {
+    #btDmWindow .bt-dm-tools-menu {
+      position:absolute!important;left:0!important;right:auto!important;bottom:calc(100% + 8px)!important;
+      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      align-items:stretch!important;gap:8px!important;width:min(300px,calc(100vw - 32px))!important;
+      max-width:calc(100vw - 32px)!important;max-height:min(55dvh,420px)!important;
+      overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
+      padding:10px!important;border:1px solid #b99ae2!important;border-radius:14px!important;
+      background:#21182f!important;color:#fff!important;box-shadow:0 12px 34px #08040dcc!important;
+      z-index:10070!important;
+    }
+    #btDmWindow .bt-dm-tools-menu[hidden] {display:none!important}
+    #btDmWindow .bt-dm-tools-menu > label[for="btDmPhoto"],
+    #btDmWindow .bt-dm-tools-menu > #btDmVoice,
+    #btDmWindow .bt-dm-tools-menu > .bt-meme-open,
+    #btDmWindow .bt-dm-tools-menu > .bt-sticker-open,
+    #btDmWindow .bt-dm-tools-menu > .bt-dm-tool-button {
+      appearance:none!important;-webkit-appearance:none!important;
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:none!important;
       height:44px!important;min-height:44px!important;max-height:44px!important;
+      margin:0!important;padding:0 8px!important;box-sizing:border-box!important;
+      border:1px solid #ffffff2b!important;border-radius:10px!important;
+      background:#40334f!important;color:#fff!important;box-shadow:none!important;
+      font-family:inherit!important;font-size:12px!important;font-weight:750!important;
+      line-height:1.1!important;text-align:center!important;text-decoration:none!important;
+      white-space:nowrap!important;overflow:hidden!important;cursor:pointer!important;
     }
-    /* Public Chatroom bubbles now use the same compact metrics as DM bubbles. */
-    #onlineTambayan .online-message,
-    #onlineRoom #onlineMessages > .online-message,
-    #btRoomConversationLayer #onlineMessages > .online-message {
-      box-sizing:border-box!important;max-width:85%!important;
-      padding:10px 13px!important;border-radius:13px 13px 13px 4px!important;
-      font-size:14px!important;line-height:1.5!important;
+    #btDmWindow .bt-dm-tools-menu > input[type="file"] {display:none!important}
+    #btDmWindow .bt-dm-tools-menu #btDmVoiceStatus {
+      grid-column:1 / -1!important;display:block!important;min-height:0!important;height:auto!important;
+      padding:4px 6px!important;color:#e5d5fa!important;font-size:11px!important;
     }
-    #onlineTambayan .online-message > small,
-    #onlineRoom #onlineMessages > .online-message > small,
-    #btRoomConversationLayer #onlineMessages > .online-message > small {
+    #btDmWindow .bt-dm-tools > .bt-dm-camera-shortcut,
+    #btDmWindow .bt-dm-tools > #btDmEmojiToggle {
+      appearance:none!important;-webkit-appearance:none!important;
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;
+      height:42px!important;min-height:42px!important;max-height:42px!important;
+      margin:0!important;padding:0!important;box-sizing:border-box!important;
+      border:1px solid #9477b1!important;border-radius:11px!important;
+      background:#49365f!important;color:#fff!important;box-shadow:none!important;
+      font-family:inherit!important;font-size:18px!important;font-weight:700!important;
+      line-height:1!important;text-align:center!important;text-decoration:none!important;cursor:pointer!important;
+    }
+    #btDmWindow .bt-dm-tools > input[type="file"] {display:none!important}
+
+    /* Match the DM conversation's compact message rhythm in every room view. */
+    #onlineTambayan .online-messages,
+    #onlineRoom .online-messages,
+    #btRoomConversationLayer .online-messages,
+    #onlineMessages {
+      gap:7px!important;padding:8px 10px!important;
+    }
+    body #onlineTambayan .online-message,
+    body #onlineRoom .online-message,
+    body #btRoomConversationLayer .online-message,
+    body #onlineMessages .online-message {
+      display:block!important;box-sizing:border-box!important;
+      width:fit-content!important;max-width:88%!important;min-width:0!important;
+      margin:0!important;padding:10px 11px 8px!important;
+      border-radius:13px 13px 13px 4px!important;
+      font-size:13px!important;line-height:1.4!important;
+      overflow-wrap:anywhere!important;
+    }
+    body #onlineTambayan .online-message > small,
+    body #onlineRoom .online-message > small,
+    body #btRoomConversationLayer .online-message > small,
+    body #onlineMessages .online-message > small {
       display:block!important;margin:0 0 4px!important;padding:0!important;
-      font-size:10px!important;line-height:1.3!important;
+      font-size:10px!important;line-height:1.25!important;
     }
-    #onlineTambayan .online-message .online-message-content,
-    #onlineRoom #onlineMessages > .online-message .online-message-content,
-    #btRoomConversationLayer #onlineMessages > .online-message .online-message-content {
-      font-size:14px!important;line-height:1.5!important;
+    body #onlineTambayan .online-message .online-message-content,
+    body #onlineRoom .online-message .online-message-content,
+    body #btRoomConversationLayer .online-message .online-message-content,
+    body #onlineMessages .online-message .online-message-content {
+      margin:0!important;padding:0!important;font-size:13px!important;line-height:1.4!important;
+      overflow-wrap:anywhere!important;
+    }
+    body #onlineTambayan .online-message-actions,
+    body #onlineRoom .online-message-actions,
+    body #btRoomConversationLayer .online-message-actions,
+    body #onlineMessages .online-message-actions {
+      display:flex!important;flex-wrap:wrap!important;gap:4px!important;margin-top:5px!important;
+    }
+    body #onlineTambayan .online-message-actions button,
+    body #onlineRoom .online-message-actions button,
+    body #btRoomConversationLayer .online-message-actions button,
+    body #onlineMessages .online-message-actions button {
+      min-height:26px!important;height:26px!important;margin:0!important;padding:3px 7px!important;
+      border-radius:8px!important;font-size:10px!important;line-height:1!important;
+    }
+    body #onlineTambayan .online-message .online-message-receipt,
+    body #onlineRoom .online-message .online-message-receipt,
+    body #btRoomConversationLayer .online-message .online-message-receipt,
+    body #onlineMessages .online-message .online-message-receipt {
+      margin-top:4px!important;font-size:9px!important;line-height:1.2!important;
+    }
+    @media(max-width:620px) {
+      #btDmWindow .bt-dm-tools {gap:7px!important}
+      #btDmWindow .bt-dm-tools-menu {left:0!important;width:min(280px,calc(100vw - 28px))!important}
+      body #onlineTambayan .online-message,
+      body #onlineRoom .online-message,
+      body #btRoomConversationLayer .online-message,
+      body #onlineMessages .online-message {max-width:90%!important}
     }
   `;
-  document.head.appendChild(dmToolbarShortcutsStyle);
+  document.head.appendChild(dmToolbarFinalStyle);
 
 })();
