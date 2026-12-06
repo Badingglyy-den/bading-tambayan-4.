@@ -8230,8 +8230,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         <button type="button" id="btDmToolsToggle" aria-label="Open message tools" aria-expanded="false" aria-controls="btDmToolsMenu">＋ Tools</button>
         <div class="bt-dm-tools-menu" id="btDmToolsMenu" hidden>
           <label for="btDmPhoto" title="Choose a photo from gallery">🖼️ Photo</label><input id="btDmPhoto" type="file" accept="image/*" hidden>
-          <label for="btDmCamera" title="Take a photo">📷 Camera</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
         </div>
+        <label class="bt-dm-camera-shortcut" for="btDmCamera" title="Take a photo" aria-label="Take a photo">📷</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
         <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false" title="Emojis">😊</button>
         <button type="button" id="btDmVoice" title="Record voice message" aria-label="Record voice message">🎙️</button>
         <span id="btDmVoiceStatus" hidden>Recording…</span>
@@ -8375,8 +8375,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     });
     const dmToolsMenu = $("btDmToolsMenu");
     const dmToolsToggle = $("btDmToolsToggle");
-    // Put every utility inside the same Tools menu. Moving nodes preserves handlers.
-    ["btDmEmojiToggle", "btDmVoice"].forEach(id => {
+    // Keep Emoji and Camera directly on the DM toolbar; only the four utility tools stay in this menu.
+    ["btDmVoice"].forEach(id => {
       const control = $(id);
       if (control && dmToolsMenu && !dmToolsMenu.contains(control)) dmToolsMenu.appendChild(control);
     });
@@ -10700,5 +10700,47 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   `;
   document.head.appendChild(dmToolsUniformStyle);
+
+  // Emoji and Camera remain visible beside Tools; keep their hit areas consistent.
+  const dmToolbarShortcutsStyle = document.createElement("style");
+  dmToolbarShortcutsStyle.textContent = `
+    #btDmWindow .bt-dm-tools {
+      display:flex!important;align-items:center!important;gap:8px!important;
+    }
+    #btDmWindow .bt-dm-tools > #btDmToolsToggle,
+    #btDmWindow .bt-dm-tools > #btDmEmojiToggle,
+    #btDmWindow .bt-dm-tools > .bt-dm-camera-shortcut {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;
+      height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;
+      border:1px solid #ffffff24!important;border-radius:11px!important;
+      background:#40334f!important;color:#fff!important;font-size:19px!important;line-height:1!important;
+      cursor:pointer!important;
+    }
+    #btDmWindow .bt-dm-tools > #btDmToolsToggle {
+      flex:0 0 auto!important;width:auto!important;min-width:76px!important;padding:0 11px!important;
+      font-size:12px!important;font-weight:800!important;
+    }
+    #btDmWindow .bt-dm-tools > input[type=file] {display:none!important}
+    #btDmWindow .bt-dm-tools-menu > label,
+    #btDmWindow .bt-dm-tools-menu > button {
+      height:44px!important;min-height:44px!important;max-height:44px!important;
+    }
+    /* Slightly tighter message bubbles in the public Chatroom. */
+    #onlineTambayan .online-message,
+    #onlineRoom #onlineMessages > .online-message,
+    #btRoomConversationLayer #onlineMessages > .online-message {
+      padding:10px 12px!important;
+      font-size:.9rem!important;
+      line-height:1.42!important;
+    }
+    #onlineTambayan .online-message small,
+    #onlineRoom #onlineMessages > .online-message small,
+    #btRoomConversationLayer #onlineMessages > .online-message small {
+      font-size:.73rem!important;
+      line-height:1.3!important;
+    }
+  `;
+  document.head.appendChild(dmToolbarShortcutsStyle);
 
 })();
