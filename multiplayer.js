@@ -6061,8 +6061,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       box-sizing:border-box!important;
     }
     #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu[hidden] {display:none!important}
-    #onlineRoom.bt-room-maximized .bt-room-more-menu > button,
-    #onlineRoom.bt-room-maximized .bt-room-more-menu > .online-chat-theme-panel {
+    #onlineRoom.bt-room-maximized .bt-room-more-menu > button {
       display:flex !important;align-items:center !important;justify-content:flex-start !important;
       width:100% !important;min-width:0 !important;min-height:42px !important;
       margin:0 !important;padding:10px 12px !important;box-sizing:border-box !important;
@@ -11327,28 +11326,79 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   }
 
 
-  // FINAL CHAT THEME FIX — the theme panel is hosted inside the room's
-  // three-dot menu in maximized mode. Earlier menu rules overrode [hidden],
-  // and the previous palette rules only covered mobile layouts.
+  // Keep the room theme picker as a real panel/grid inside More Options.
+  // It must not inherit the single-row button styling used by sibling menu actions.
   const roomThemeFinalStyle = document.createElement("style");
+  roomThemeFinalStyle.id = "bt-room-theme-picker-layout-fix";
   roomThemeFinalStyle.textContent = `
-    /* Keep the theme panel collapsed until its own toggle is tapped. */
-    #onlineRoom.bt-room-maximized .bt-room-more-menu > .online-chat-theme-panel[hidden],
-    #btRoomConversationLayer #onlineRoom .bt-room-more-menu > .online-chat-theme-panel[hidden] {
+    #onlineRoom .bt-room-more-menu > .online-chat-theme-panel[hidden] {
       display:none!important;
     }
-    #onlineRoom.bt-room-maximized .bt-room-more-menu > .online-chat-theme-panel:not([hidden]),
-    #btRoomConversationLayer #onlineRoom .bt-room-more-menu > .online-chat-theme-panel:not([hidden]) {
-      display:block!important;
+    #onlineRoom .bt-room-more-menu > .online-chat-theme-panel:not([hidden]) {
+      display:block!important;flex:0 0 auto!important;
       width:100%!important;min-width:0!important;max-width:100%!important;
       min-height:0!important;height:auto!important;max-height:min(52dvh,390px)!important;
-      overflow:auto!important;box-sizing:border-box!important;
-      margin:2px 0 0!important;padding:12px!important;
-      border:1px solid rgba(211,188,246,.25)!important;border-radius:14px!important;
-      background:var(--chat-personal-bg,#f2eafa)!important;
-      color:var(--chat-personal-fg,#493657)!important;
-      align-items:initial!important;justify-content:initial!important;
-      text-align:left!important;
+      overflow:auto!important;overscroll-behavior:contain!important;
+      box-sizing:border-box!important;margin:2px 0 0!important;padding:12px!important;
+      border:1px solid rgba(211,188,246,.32)!important;border-radius:14px!important;
+      background:var(--bt-room-panel,var(--chat-personal-bg,#f2eafa))!important;
+      color:var(--bt-room-fg,var(--chat-personal-fg,#493657))!important;
+      align-items:stretch!important;justify-content:initial!important;
+      text-align:left!important;box-shadow:0 8px 22px rgba(10,5,20,.16)!important;
+    }
+    #onlineRoom .bt-room-more-menu > .online-chat-theme-panel .bt-dm-theme-panel-title {
+      display:flex!important;flex-direction:row!important;align-items:center!important;
+      justify-content:space-between!important;gap:8px!important;width:100%!important;
+      min-height:0!important;margin:0 0 10px!important;padding:0!important;
+      background:transparent!important;border:0!important;
+      color:var(--bt-room-fg,var(--chat-personal-fg,#493657))!important;
+      font-size:12px!important;line-height:1.3!important;text-align:left!important;
+    }
+    #onlineRoom .bt-room-more-menu > .online-chat-theme-panel .bt-dm-theme-panel-title strong {
+      color:inherit!important;font-size:12px!important;font-weight:800!important;
+    }
+    #onlineRoom .bt-room-more-menu > .online-chat-theme-panel .bt-dm-theme-panel-title span {
+      color:inherit!important;font-size:10px!important;opacity:.72!important;text-align:right!important;
+    }
+    #onlineRoom .bt-room-more-menu > .online-chat-theme-panel .online-chat-theme-options {
+      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      align-items:stretch!important;justify-items:stretch!important;
+      gap:8px!important;width:100%!important;min-width:0!important;
+      margin:0!important;padding:0!important;
+    }
+    #onlineRoom .bt-room-more-menu > .online-chat-theme-panel .online-chat-theme-choice {
+      display:flex!important;flex-direction:row!important;align-items:center!important;
+      justify-content:flex-start!important;gap:8px!important;
+      box-sizing:border-box!important;width:100%!important;min-width:0!important;
+      min-height:44px!important;height:auto!important;max-height:none!important;
+      margin:0!important;padding:8px 9px!important;
+      border:1px solid color-mix(in srgb,var(--bt-room-fg,#493657) 25%,transparent)!important;
+      border-radius:11px!important;
+      background:color-mix(in srgb,var(--bt-room-fg,#493657) 7%,var(--bt-room-panel,#f2eafa))!important;
+      color:var(--bt-room-fg,#493657)!important;
+      -webkit-text-fill-color:var(--bt-room-fg,#493657)!important;
+      font:700 11px/1.2 system-ui,sans-serif!important;
+      text-align:left!important;white-space:normal!important;
+      box-shadow:none!important;transform:none!important;
+    }
+    #onlineRoom .bt-room-more-menu > .online-chat-theme-panel .online-chat-theme-choice.active,
+    #onlineRoom .bt-room-more-menu > .online-chat-theme-panel .online-chat-theme-choice[aria-pressed="true"] {
+      outline:2px solid var(--bt-room-mine,#9c79c9)!important;outline-offset:1px!important;
+      border-color:transparent!important;
+      background:color-mix(in srgb,var(--bt-room-mine,#9c79c9) 18%,var(--bt-room-panel,#f2eafa))!important;
+    }
+    #onlineRoom .bt-room-more-menu > .online-chat-theme-panel .bt-dm-theme-swatch {
+      display:block!important;flex:0 0 21px!important;width:21px!important;
+      min-width:21px!important;height:21px!important;min-height:21px!important;
+      margin:0!important;padding:0!important;border:1px solid #8888!important;
+      border-radius:50%!important;box-shadow:inset 0 0 0 1px #ffffff22!important;
+    }
+    @media(max-width:380px) {
+      #onlineRoom .bt-room-more-menu > .online-chat-theme-panel {padding:10px!important}
+      #onlineRoom .bt-room-more-menu > .online-chat-theme-panel .online-chat-theme-options {gap:6px!important}
+      #onlineRoom .bt-room-more-menu > .online-chat-theme-panel .online-chat-theme-choice {
+        min-height:42px!important;padding:7px 6px!important;font-size:10px!important;gap:6px!important;
+      }
     }
 
     /* Apply every selected palette on mobile AND desktop, including when the
