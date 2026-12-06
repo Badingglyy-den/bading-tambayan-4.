@@ -986,7 +986,6 @@
     }
     list.innerHTML = '<div class="community-inbox-error" role="alert"><p>The chatroom service is still connecting. Your rooms have not been changed.</p><button type="button" data-room-inbox-screen-retry>↻ Try again</button></div>';
   }
-  let roomInboxReturnView = "feed";
   function closeRoomInboxScreen(restoreView = true) {
     roomInboxScreen.hidden = true;
     document.body.classList.remove("bt-room-inbox-screen-open");
