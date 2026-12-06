@@ -7236,8 +7236,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #btDmHeads::-webkit-scrollbar { display: none !important; }
     #btDmHeads .bt-dm-headitem { position:relative;width:54px;height:54px;flex:0 0 54px;pointer-events:auto; }
     #btDmHeads .bt-dm-head-close {
-      position:absolute;left:-5px;top:-5px;z-index:5;display:grid;place-items:center;
-      width:22px;height:22px;min-width:22px;min-height:22px;padding:0;
+      position:absolute;left:1px;top:1px;z-index:5;display:grid;place-items:center;
+      width:20px;height:20px;min-width:20px;min-height:20px;padding:0;box-sizing:border-box;
       border:2px solid #21182f;border-radius:50%;background:#f3d5ff;color:#241532;
       font:900 15px/1 sans-serif;box-shadow:0 3px 10px #0008;cursor:pointer;touch-action:manipulation;
     }
