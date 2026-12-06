@@ -597,6 +597,7 @@
     // The chat module inserts this section into the Lounge layout before this file runs.
     const onlinePanel = loungeLayout.querySelector("#onlineTambayan");
     let chatroomPage = null;
+    let roomConversationLayer = null;
     if (onlinePanel) {
       onlinePanel.dataset.loungePanel = "online";
       onlinePanel.hidden = true;
@@ -616,14 +617,58 @@
       main.appendChild(chatroomPage);
       chatroomPage.appendChild(onlinePanel);
 
+      // A room opened from Room Inbox gets its own app-level layer, separate
+      // from the Chatroom page's stacking context. This lets it sit above Inbox
+      // exactly like the maximized private DM window.
+      roomConversationLayer = document.createElement("section");
+      roomConversationLayer.id = "btRoomConversationLayer";
+      roomConversationLayer.hidden = true;
+      roomConversationLayer.setAttribute("aria-label", "Chatroom conversation");
+      document.body.appendChild(roomConversationLayer);
+
       chatroomPage.querySelector(".bt-chatroom-back").addEventListener("click", () => {
         history.pushState({ view: "community" }, "", "#community");
         activateFromHash();
       });
     }
 
+    function closeRoomConversationLayer() {
+      if (roomConversationLayer) roomConversationLayer.hidden = true;
+      if (onlinePanel && chatroomPage && onlinePanel.parentElement === roomConversationLayer) {
+        chatroomPage.appendChild(onlinePanel);
+      }
+      document.body.classList.remove("bt-room-conversation-open");
+    }
+
+    function openRoomConversationLayer(roomId = "", updateUrl = false) {
+      if (!roomConversationLayer || !onlinePanel || !chatroomPage) return;
+      if (onlinePanel.parentElement !== roomConversationLayer) {
+        roomConversationLayer.appendChild(onlinePanel);
+      }
+      chatroomPage.hidden = true;
+      roomConversationLayer.hidden = false;
+      onlinePanel.hidden = false;
+      document.body.classList.add("bt-room-conversation-open", "bt-chatroom-page-open");
+      if (welcome) welcome.hidden = true;
+      if (updateUrl) {
+        const route = roomId ? "#chatroom/" + encodeURIComponent(String(roomId)) : "#chatroom";
+        history.pushState({ view: "chatroom", roomId: String(roomId || "") }, "", route);
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    window.__btOpenRoomConversationLayer = openRoomConversationLayer;
+    window.__btCloseRoomConversationLayer = closeRoomConversationLayer;
+
     function openChatroomPage(roomId = "", updateUrl = false) {
       if (!chatroomPage) return;
+      closeRoomConversationLayer();
+      // Community navigation can move #onlineTambayan back into its embedded
+      // mount. Re-home it every time this full-screen destination opens so the
+      // conversation never opens into an empty overlay.
+      if (onlinePanel && onlinePanel.parentElement !== chatroomPage) {
+        chatroomPage.appendChild(onlinePanel);
+      }
       chatroomPage.hidden = false;
       if (onlinePanel) onlinePanel.hidden = false;
       document.body.classList.add("bt-chatroom-page-open");
@@ -636,6 +681,7 @@
     }
 
     function closeChatroomPage() {
+      closeRoomConversationLayer();
       if (chatroomPage) chatroomPage.hidden = true;
       document.body.classList.remove("bt-chatroom-page-open");
     }
@@ -687,6 +733,19 @@
   chatroomPageStyle.id = "bt-chatroom-page-styles";
   chatroomPageStyle.textContent = `
     #btChatroomPage[hidden] { display:none !important; }
+    #btRoomConversationLayer[hidden] { display:none !important; }
+    #btRoomConversationLayer {
+      position:fixed; inset:0; z-index:2147483645; display:block;
+      width:100vw; height:100vh; height:100dvh; overflow:hidden;
+      box-sizing:border-box; padding:0; margin:0;
+      background:#171126; overscroll-behavior:contain;
+    }
+    body.bt-room-conversation-open { overflow:hidden !important; }
+    #btRoomConversationLayer #onlineTambayan {
+      position:fixed !important; inset:0 !important; z-index:1 !important;
+      width:100vw !important; height:100vh !important; height:100dvh !important;
+      max-width:none !important; margin:0 !important;
+    }
     #btChatroomPage {
       position:fixed; inset:0; z-index:10020; overflow:auto;
       box-sizing:border-box; padding:calc(14px + env(safe-area-inset-top)) clamp(12px,2.5vw,30px) calc(24px + env(safe-area-inset-bottom));
@@ -904,12 +963,18 @@
     if (!viewId && route === "community") viewId = "community";
     if (viewId) {
       activate(viewId);
-      if (viewId === "community" && parts[1] && window.__btOpenLoungePanel) {
-        const loungeId = decodeURIComponent(parts[1]);
-        if (loungeId === "hub") {
-          window.__btShowLoungeHub?.(false);
+      if (viewId === "community") {
+        if (parts[1] && window.__btOpenLoungePanel) {
+          const loungeId = decodeURIComponent(parts[1]);
+          if (loungeId === "hub") {
+            window.__btShowLoungeHub?.(false);
+          } else {
+            window.__btOpenLoungePanel(loungeId, false);
+          }
         } else {
-          window.__btOpenLoungePanel(loungeId, false);
+          // A plain #community route always means the Lounge hub.
+          // This is the destination of the full-screen chatroom Back button.
+          window.__btShowLoungeHub?.(false);
         }
       }
       return;

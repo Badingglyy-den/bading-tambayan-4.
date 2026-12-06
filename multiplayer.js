@@ -1590,14 +1590,12 @@
   const btFocusedRoomActions = section.querySelector(".online-room-actions");
   const btFocusedMembersBox = section.querySelector("#onlineMembers")?.closest(".online-box");
   if (btFocusedRoomActions && !btFocusedRoomActions.querySelector(".bt-room-options")) {
-    const btFocusedMedia = btFocusedRoomActions.querySelector('[data-open-media-album="room"]');
     const btFocusedLeave = btFocusedRoomActions.querySelector("#onlineLeaveMembership");
     const btFocusedBack = btFocusedRoomActions.querySelector("#onlineLeaveRoom");
     const btFocusedMenu = document.createElement("details");
     btFocusedMenu.className = "bt-room-options";
-    btFocusedMenu.innerHTML = '<summary aria-label="Chatroom options" title="Chatroom options">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">CHATROOM OPTIONS</p></div>';
+    btFocusedMenu.innerHTML = '<summary aria-label="More room tools" title="More room tools">⋯</summary><div class="bt-room-options-panel"><p class="bt-room-options-label">ROOM TOOLS</p></div>';
     const btFocusedMenuPanel = btFocusedMenu.querySelector(".bt-room-options-panel");
-    if (btFocusedMedia) btFocusedMenuPanel.appendChild(btFocusedMedia);
     if (btFocusedMembersBox) {
       const btFocusedMembersDetails = document.createElement("details");
       btFocusedMembersDetails.className = "bt-room-members-options";
@@ -1607,10 +1605,13 @@
     }
     if (btFocusedLeave) btFocusedMenuPanel.appendChild(btFocusedLeave);
     if (btFocusedBack) {
-      btFocusedBack.textContent = "← Back";
-      btFocusedBack.setAttribute("aria-label", "Back to chatroom list");
-      btFocusedBack.title = "Back to chatroom list";
-      btFocusedRoomActions.insertBefore(btFocusedBack, btFocusedRoomActions.firstChild);
+      btFocusedBack.textContent = "← Back to Room Inbox";
+      btFocusedBack.setAttribute("aria-label", "Back to Room Inbox");
+      btFocusedBack.title = "Back to Room Inbox";
+      // Keep navigation separate from the conversation header and its room tools.
+      const roomHeader = section.querySelector(".online-room-top");
+      if (roomHeader) roomHeader.parentNode.insertBefore(btFocusedBack, roomHeader);
+      else btFocusedRoomActions.insertBefore(btFocusedBack, btFocusedRoomActions.firstChild);
     }
     btFocusedRoomActions.appendChild(btFocusedMenu);
   }
@@ -1632,6 +1633,7 @@
     }
     #onlineTambayan.bt-room-open .section-heading,
     #onlineTambayan.bt-room-open .online-section-nav,
+    #onlineTambayan.bt-room-open .online-chatroom-create-join,
     #onlineTambayan.bt-room-open .online-section-view:not([data-online-panel="chat"]) { display:none!important; }
     #onlineTambayan.bt-room-open .online-section-view[data-online-panel="chat"] {
       display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
@@ -1664,7 +1666,14 @@
       min-height:40px!important; width:42px!important; padding:7px!important;
       margin:0!important; font-size:0!important; border-radius:12px!important;
     }
-    #onlineTambayan.bt-room-open #onlineLeaveRoom::after { content:"←"; font-size:20px; }
+    #onlineTambayan.bt-room-open #onlineLeaveRoom {
+      display:grid!important; place-items:center!important; min-width:42px!important;
+      width:42px!important; height:42px!important; min-height:42px!important;
+      padding:0!important; border:1px solid rgba(194,158,255,.28)!important;
+      border-radius:12px!important; background:rgba(255,255,255,.08)!important;
+      color:#fff!important; font-size:26px!important; line-height:1!important;
+    }
+    #onlineTambayan.bt-room-open #onlineLeaveRoom::after { content:none!important; }
     #onlineTambayan.bt-room-open .bt-room-options { position:relative!important; }
     #onlineTambayan.bt-room-open .bt-room-options > summary {
       list-style:none!important; display:grid!important; place-items:center!important;
@@ -1762,13 +1771,236 @@
       display:flex!important; width:100%!important; justify-content:flex-start!important;
       margin:5px 0!important; text-align:left!important;
     }
+    /* Match the maximized DM: the conversation owns the entire viewport. */
+    #onlineTambayan.bt-room-open {
+      display:flex!important; align-items:stretch!important; justify-content:stretch!important;
+      padding:0!important; margin:0!important;
+    }
+    #onlineTambayan.bt-room-open .online-panel {
+      width:100%!important; max-width:none!important; height:100%!important;
+      min-height:0!important; margin:0!important; padding:0!important;
+    }
+    #onlineTambayan.bt-room-open .online-section-view[data-online-panel="chat"] {
+      flex:1 1 0!important; min-height:0!important;
+    }
+    #onlineTambayan.bt-room-open #onlineRoom {
+      flex:1 1 0!important; min-height:0!important; height:100%!important;
+    }
+    #onlineTambayan.bt-room-open .online-columns {
+      display:flex!important; flex:1 1 0!important; flex-direction:column!important;
+      min-height:0!important; height:auto!important; margin:0!important;
+      overflow:hidden!important;
+    }
+    #onlineTambayan.bt-room-open .online-columns > .online-box:first-child {
+      display:flex!important; flex:1 1 0!important; flex-direction:column!important;
+      min-height:0!important; height:auto!important; overflow:hidden!important;
+    }
+    #onlineTambayan.bt-room-open .online-columns > .online-box:last-child {
+      display:none!important;
+    }
+    #onlineTambayan.bt-room-open #onlineMessages {
+      display:flex!important; flex:1 1 0!important; min-height:0!important;
+      height:auto!important; max-height:none!important; overflow-y:auto!important;
+    }
+    #onlineTambayan.bt-room-open .online-compose .online-photo-button,
+    #onlineTambayan.bt-room-open .online-compose #onlineEmojiToggle,
+    #onlineTambayan.bt-room-open .online-compose #onlineVoiceRecordButton,
+    #onlineTambayan.bt-room-open .online-compose button[type="submit"] {
+      display:inline-flex!important; flex:0 0 auto!important; visibility:visible!important;
+    }
+    #onlineTambayan.bt-room-open .online-compose .online-photo-button {
+      width:40px!important; min-width:40px!important; height:40px!important;
+      min-height:40px!important; padding:0!important;
+    }
+    #onlineTambayan.bt-room-open .online-compose #onlineMessageInput {
+      flex:1 1 0!important; min-width:0!important;
+    }
+    #onlineTambayan.bt-room-open .online-room-actions [data-open-media-album="room"] {
+      display:inline-flex!important; flex:0 0 auto!important; min-width:74px!important;
+      align-items:center!important; justify-content:center!important;
+    }
     @media(min-width:760px) {
-      #onlineTambayan.bt-room-open { padding:12px 24px!important; }
-      #onlineTambayan.bt-room-open .online-panel { max-width:1100px!important; margin:0 auto!important; }
-      #onlineTambayan.bt-room-open .online-room-top { padding:12px 4px 15px!important; }
+      #onlineTambayan.bt-room-open .online-room-top { padding:12px 16px 15px!important; }
+    }
+  `;
+  btFocusedRoomStyle.textContent += `
+    /* Explicitly size every conversation ancestor inside the app-level overlay. */
+    #btRoomConversationLayer #onlineTambayan {
+      display:flex!important; flex-direction:column!important; align-items:stretch!important;
+      justify-content:flex-start!important; min-height:0!important;
+    }
+    #btRoomConversationLayer #onlineTambayan > .online-panel {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      width:100%!important; height:100%!important; min-height:0!important; max-height:none!important;
+      overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan > .online-panel > .online-muted:first-child {
+      display:none!important;
+    }
+    #btRoomConversationLayer #onlineTambayan .online-section-view[data-online-panel="chat"]:not([hidden]) {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      width:100%!important; height:100%!important; min-height:0!important; overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan #onlineRoom {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      width:100%!important; height:100%!important; min-height:0!important; overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan .online-columns {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      width:100%!important; min-height:0!important; overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan .online-columns > .online-box:first-child {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      width:100%!important; min-height:0!important; overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan #onlineMessages {
+      display:flex!important; flex:1 1 auto!important; min-height:0!important;
+      height:auto!important; max-height:none!important; overflow-y:auto!important;
+    }
+    #btRoomConversationLayer #onlineTambayan #onlineMessageForm {
+      display:flex!important; flex:0 0 auto!important; width:100%!important;
+      visibility:visible!important;
     }
   `;
   document.head.appendChild(btFocusedRoomStyle);
+
+  // Build one explicit header stack: navigation row first, room title/tools second.
+  // This avoids relying on flex rules across the older, overlapping chatroom styles.
+  const roomConversationRoot = section.querySelector("#onlineRoom");
+  const roomBackControl = section.querySelector("#onlineLeaveRoom");
+  const roomConversationHeader = roomConversationRoot?.querySelector(".online-room-top");
+  const roomConversationColumns = roomConversationRoot?.querySelector(".online-columns");
+  if (roomConversationRoot && roomBackControl && roomConversationHeader) {
+    let roomHeading = roomConversationRoot.querySelector(".bt-room-conversation-heading");
+    if (!roomHeading) {
+      roomHeading = document.createElement("div");
+      roomHeading.className = "bt-room-conversation-heading";
+      const navRow = document.createElement("div");
+      navRow.className = "bt-room-nav-row";
+      roomHeading.appendChild(navRow);
+      roomConversationRoot.insertBefore(roomHeading, roomConversationColumns || roomConversationHeader);
+      navRow.appendChild(roomBackControl);
+      roomHeading.appendChild(roomConversationHeader);
+    }
+    roomBackControl.textContent = "← Back to Room Inbox";
+    roomBackControl.setAttribute("aria-label", "Back to Room Inbox");
+    roomBackControl.title = "Back to Room Inbox";
+  }
+
+  const roomInboxHeaderStyle = document.createElement("style");
+  roomInboxHeaderStyle.textContent = `
+    /* Two independent header rows with breathing room between navigation and room identity. */
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom {
+      display:flex!important; flex-direction:column!important; min-height:0!important;
+      height:100%!important; overflow:hidden!important; gap:0!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom > .bt-room-conversation-heading {
+      display:flex!important; flex:0 0 auto!important; flex-direction:column!important;
+      width:100%!important; min-width:0!important; margin:0!important; padding:0!important;
+      border:0!important; background:transparent!important; gap:0!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-nav-row {
+      display:flex!important; flex:0 0 auto!important; align-items:center!important;
+      justify-content:flex-start!important; width:100%!important; min-height:58px!important;
+      box-sizing:border-box!important; margin:0!important; padding:8px 14px 11px!important;
+      border:0!important; border-bottom:1px solid rgba(194,158,255,.24)!important;
+      background:transparent!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-nav-row #onlineLeaveRoom {
+      display:inline-flex!important; flex:0 0 auto!important; align-items:center!important;
+      justify-content:flex-start!important; width:auto!important; min-width:0!important;
+      max-width:100%!important; height:38px!important; min-height:38px!important;
+      margin:0!important; padding:0 12px!important; border:1px solid rgba(194,158,255,.24)!important;
+      border-radius:11px!important; background:rgba(169,139,255,.10)!important;
+      color:#eadfff!important; box-shadow:none!important; font-size:13px!important;
+      font-weight:700!important; line-height:1!important; white-space:nowrap!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .online-room-top {
+      display:flex!important; flex:0 0 auto!important; flex-direction:row!important;
+      flex-wrap:nowrap!important; align-items:center!important; justify-content:space-between!important;
+      width:100%!important; min-width:0!important; min-height:70px!important;
+      box-sizing:border-box!important; margin:0!important; padding:12px 14px!important;
+      border:0!important; border-bottom:1px solid rgba(194,158,255,.24)!important;
+      border-radius:0!important; background:transparent!important; gap:12px!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .online-room-top > div:first-child {
+      display:flex!important; flex:1 1 auto!important; flex-direction:column!important;
+      align-items:flex-start!important; justify-content:center!important;
+      min-width:0!important; width:auto!important; gap:3px!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom #onlineRoomTitle {
+      margin:0!important; max-width:100%!important; font-size:19px!important;
+      font-weight:800!important; line-height:1.25!important; overflow-wrap:anywhere!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .online-room-actions {
+      display:flex!important; flex:0 0 auto!important; align-items:center!important;
+      justify-content:flex-end!important; flex-wrap:nowrap!important; width:auto!important;
+      max-width:max-content!important; margin:0 0 0 auto!important; gap:8px!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .online-columns {
+      display:flex!important; flex:1 1 0!important; min-height:0!important;
+      height:auto!important; margin:0!important; overflow:hidden!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .online-columns > .online-box:first-child {
+      flex:1 1 0!important; min-height:0!important; height:100%!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom #onlineMessages {
+      flex:1 1 0!important; min-height:0!important; height:auto!important;
+      max-height:none!important; overflow-y:auto!important;
+    }
+    @media(max-width:480px) {
+      #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-nav-row {
+        min-height:56px!important; padding:7px 12px 10px!important;
+      }
+      #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .online-room-top {
+        min-height:68px!important; padding:10px 12px!important; gap:8px!important;
+      }
+      #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom #onlineRoomTitle {
+        font-size:17px!important;
+      }
+      #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .online-room-actions {
+        gap:6px!important;
+      }
+    }
+
+    /* Give every action in the room-tools popover one consistent button size. */
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel {
+      display:flex!important; flex-direction:column!important; align-items:stretch!important;
+      gap:8px!important; box-sizing:border-box!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > button,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .online-chat-theme-toggle,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .bt-room-members-options > summary {
+      display:flex!important; align-items:center!important; justify-content:flex-start!important;
+      box-sizing:border-box!important; width:100%!important; min-width:0!important;
+      min-height:46px!important; height:46px!important; margin:0!important;
+      padding:0 14px!important; border:1px solid rgba(194,158,255,.22)!important;
+      border-radius:11px!important; background:rgba(169,139,255,.10)!important;
+      color:#f3eaff!important; font:inherit!important; font-size:13px!important;
+      font-weight:700!important; line-height:1.2!important; text-align:left!important;
+      white-space:normal!important; cursor:pointer!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .bt-room-members-options {
+      display:flex!important; flex-direction:column!important; width:100%!important;
+      min-width:0!important; margin:0!important; padding:0!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .bt-room-members-options[open] > summary {
+      border-color:rgba(194,158,255,.48)!important;
+      background:rgba(169,139,255,.18)!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > button:hover,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .online-chat-theme-toggle:hover,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .bt-room-members-options > summary:hover {
+      background:rgba(169,139,255,.20)!important;
+      border-color:rgba(194,158,255,.45)!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineRoom .bt-room-options-panel > .bt-room-options-label {
+      flex:0 0 auto!important; min-height:0!important; height:auto!important;
+      margin:2px 5px 4px!important; padding:0!important; border:0!important;
+      background:transparent!important;
+    }
+  `;
+  document.head.appendChild(roomInboxHeaderStyle);
 
   // Personal chat appearance and a collapsible emoji picker.
   const chatThemeChoices = [
@@ -1810,35 +2042,11 @@
     themeRoom?.prepend(themePanel);
   }
 
-  // Keep the room conversation focused like a private DM: attachments and
-  // emoji reactions are available on demand instead of taking permanent space.
-  const roomMessageForm = section.querySelector("#onlineMessageForm");
-  if (roomMessageForm && !roomMessageForm.querySelector("#onlineRoomToolsToggle")) {
-    const photoLabel = roomMessageForm.querySelector('label[for="onlinePhotoInput"]');
-    const cameraLabel = roomMessageForm.querySelector('label[for="onlineCameraInput"]');
-    const messageInput = roomMessageForm.querySelector("#onlineMessageInput");
-    const toolsToggle = document.createElement("button");
-    toolsToggle.type = "button";
-    toolsToggle.id = "onlineRoomToolsToggle";
-    toolsToggle.className = "online-room-tools-toggle";
-    toolsToggle.textContent = "＋";
-    toolsToggle.title = "Photo and camera";
-    toolsToggle.setAttribute("aria-label", "Open photo and camera tools");
-    toolsToggle.setAttribute("aria-expanded", "false");
-    const toolsMenu = document.createElement("div");
-    toolsMenu.className = "online-room-tools-menu";
-    toolsMenu.hidden = true;
-    toolsMenu.id = "onlineRoomToolsMenu";
-    if (photoLabel) toolsMenu.appendChild(photoLabel);
-    if (cameraLabel) toolsMenu.appendChild(cameraLabel);
-    roomMessageForm.insertBefore(toolsToggle, roomMessageForm.firstChild);
-    if (messageInput) roomMessageForm.insertBefore(toolsMenu, messageInput);
-    else roomMessageForm.appendChild(toolsMenu);
-    toolsToggle.addEventListener("click", () => {
-      toolsMenu.hidden = !toolsMenu.hidden;
-      toolsToggle.setAttribute("aria-expanded", toolsMenu.hidden ? "false" : "true");
-    });
-  }
+  // The unified Tools control below owns photo and camera access.
+  // Remove the older duplicate plus shortcut so the composer has one tools entry point.
+  const duplicateRoomToolsToggle = section.querySelector("#onlineRoomToolsToggle");
+  duplicateRoomToolsToggle?.remove();
+  section.querySelector("#onlineRoomToolsMenu")?.remove();
 
   const themeOptions = themePanel.querySelector(".online-chat-theme-options");
   chatThemeChoices.forEach(([id, name, bg, fg, bubble, muted]) => {
@@ -1960,32 +2168,25 @@ let loadingOlderMessages = false;
   async function getSocialProfiles(userIds) {
     const ids = [...new Set((userIds || []).filter(Boolean))];
     if (!ids.length) return new Map();
-    const [mainResult, chatResult, communityResult] = await Promise.all([
+    const [mainResult, chatResult] = await Promise.all([
       client.from("profiles").select("user_id,display_name,avatar,photo_url").in("user_id", ids),
-      client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", ids),
-      client.from("community_members").select("user_id,display_name,avatar").in("user_id", ids)
+      client.from("chat_profiles").select("user_id,display_name,avatar").in("user_id", ids)
     ]);
     if (mainResult.error) throw mainResult.error;
     if (chatResult.error) throw chatResult.error;
-    if (communityResult.error) throw communityResult.error;
     const result = new Map();
+    // Main profile is only a fallback for accounts without an Online Tambayan profile.
     for (const row of mainResult.data || []) result.set(row.user_id, {
       user_id: row.user_id, display_name: row.display_name || "Tambay",
       avatar: row.avatar || "💜", photo_url: row.photo_url || ""
     });
+    // Chatroom identity always wins here; Community profile data is intentionally
+    // not queried or used by the Online Tambayan identity resolver.
     for (const row of chatResult.data || []) result.set(row.user_id, {
       ...(result.get(row.user_id) || {}), user_id: row.user_id,
       display_name: row.display_name || result.get(row.user_id)?.display_name || "Tambay",
       avatar: row.avatar || result.get(row.user_id)?.avatar || "💜", photo_url: ""
     });
-    for (const row of communityResult.data || []) {
-      const communityAvatar = String(row.avatar || "💜");
-      const isPhoto = /^https:\/\//i.test(communityAvatar);
-      result.set(row.user_id, {
-        user_id: row.user_id, display_name: row.display_name || "Tambay",
-        avatar: isPhoto ? "💜" : communityAvatar, photo_url: isPhoto ? communityAvatar : ""
-      });
-    }
     return result;
   }
   const seenMessageIds = new Set();
@@ -2201,8 +2402,11 @@ function handleProgressSaved(event) {
 
   async function initialize() {
     try {
-      await loadSupabase();
-      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      // Create/reuse the shared client synchronously when the Supabase SDK is
+      // already loaded by index.html. This lets community.js reuse the same
+      // auth client instead of racing a second GoTrue client into existence.
+      if (!window.supabase?.createClient) await loadSupabase();
+      client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       window.tambayanSupabaseClient = client;
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
 
@@ -4338,7 +4542,21 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     section.classList.remove("bt-room-open");
     section.querySelector(".bt-room-options")?.removeAttribute("open");
     renderRoomList();
-    if (updateStatus && client) status("Back to Chatroom. Your room membership is saved.");
+    if (updateStatus && window.__btRoomOpenedFromInbox) {
+      // Close the standalone chatroom layer so the still-open Room Inbox is
+      // revealed underneath it. Replace the route to avoid reopening the room
+      // when this tab is refreshed.
+      window.__btRoomOpenedFromInbox = false;
+      window.__btCloseRoomConversationLayer?.();
+      window.__btCloseChatroomPage?.();
+      try { history.replaceState({ view: "community", lounge: "hub" }, "", "#community"); } catch (_) {}
+      // Explicitly restore the Inbox instead of relying on the overlay merely
+      // remaining underneath the chatroom layer.
+      window.__btShowRoomInboxScreen?.();
+      status("Back to Room Inbox. Your room membership is saved.");
+    } else if (updateStatus && client) {
+      status("Back to Chatroom. Your room membership is saved.");
+    }
   }
 
   async function leaveChatroom() {
@@ -5771,6 +5989,17 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-controls", "onlineToolsMenu");
     const menu = document.createElement("div");
     menu.className = "online-tools-menu"; menu.id = "onlineToolsMenu"; menu.hidden = true;
+    // Give the two upload actions the same clear text-label treatment as Stickers and Meme.
+    if (photoLabel) {
+      photoLabel.textContent = "🖼️ Gallery";
+      photoLabel.title = "Choose a photo from your gallery";
+      photoLabel.setAttribute("aria-label", "Choose a photo from your gallery");
+    }
+    if (cameraLabel) {
+      cameraLabel.textContent = "📷 Camera";
+      cameraLabel.title = "Take a photo with your camera";
+      cameraLabel.setAttribute("aria-label", "Take a photo with your camera");
+    }
     [photoLabel, cameraLabel].forEach(control => { if (control) menu.appendChild(control); });
     tools.append(toggle, menu);
     if (emojiButton) tools.appendChild(emojiButton);
@@ -5883,7 +6112,48 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #onlineTambayan .online-reactions[hidden] {display:none !important}
     @media(max-width:760px) {#onlineTambayan #onlineMessageForm .online-compose-actions {justify-content:flex-start !important}}
   `;
+
   document.head.appendChild(unifiedRoomToolsStyle);
+
+  // Keep the Gallery and Camera labels fully inside their menu tiles.
+  // The original controls were icon-sized; text labels need their own roomy layout.
+  const roomToolsLabelFitStyle = document.createElement("style");
+  roomToolsLabelFitStyle.textContent = `
+    #onlineTambayan #onlineMessageForm .online-tools-menu {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      align-items: stretch !important;
+      width: min(276px, calc(100vw - 40px)) !important;
+      gap: 8px !important;
+      padding: 10px !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-menu > label,
+    #onlineTambayan #onlineMessageForm .online-tools-menu > button {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 7px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 46px !important;
+      padding: 9px 10px !important;
+      box-sizing: border-box !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+      line-height: 1.2 !important;
+      text-align: left !important;
+      font-size: 13px !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-menu > label {
+      cursor: pointer !important;
+    }
+    #onlineTambayan #onlineMessageForm .online-tools-menu > label > *,
+    #onlineTambayan #onlineMessageForm .online-tools-menu > button > * {
+      flex: 0 0 auto !important;
+      min-width: 0 !important;
+    }
+  `;
+  document.head.appendChild(roomToolsLabelFitStyle);
 
   // TABLET + DESKTOP FINAL OVERRIDE.
   // Controls are moved into .online-compose-actions above, so style that wrapper
@@ -8100,6 +8370,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       status("Please wait for chat to finish connecting, then try again.", true);
       return;
     }
+    // Detect the actual screen, not a body class that another navigation
+    // handler may have cleared while the room lookup was awaiting Supabase.
+    window.__btRoomOpenedFromInbox = !!(
+      document.getElementById("btRoomInboxScreen") &&
+      !document.getElementById("btRoomInboxScreen").hidden
+    );
     try {
       let target = joinedRooms.find(item => String(item.id) === id);
       if (!target) {
@@ -8131,13 +8407,46 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const welcomeScreen = $("welcomeUniverse");
       if (welcomeScreen) welcomeScreen.hidden = true;
       document.documentElement.classList.remove("welcome-open");
-      // Switch to the Chat tab before loading the room so the conversation
-      // is visible even when the launcher was tapped from the floating dock.
-      showChatroomView();
+      // Load the selected room first, then move the chat module into a
+      // top-level conversation layer above Room Inbox (same behavior as max DM).
       await enterRoom(target.id, target.room_code, target.room_name);
-      showChatroomView();
+      if (typeof section.__btShowOnlineView === "function") {
+        section.__btShowOnlineView("chat");
+      }
+      if (typeof window.__btOpenRoomConversationLayer === "function") {
+        window.__btOpenRoomConversationLayer(target.id, true);
+      } else {
+        showChatroomView(target.id);
+      }
+
+      // Reassert the complete chat layout after the Online Tambayan panel has
+      // been moved into the top-level layer. This prevents a hidden/collapsed
+      // flex ancestor from leaving only the room header and Media action visible.
+      const roomRoot = $("onlineTambayan");
+      const chatView = roomRoot?.querySelector('.online-section-view[data-online-panel="chat"]');
+      const roomWindow = $("onlineRoom");
+      const roomColumns = roomWindow?.querySelector(".online-columns");
+      const messageBox = roomColumns?.querySelector(":scope > .online-box:first-child");
+      const messages = $("onlineMessages");
+      const composer = $("onlineMessageForm");
+      [chatView, roomWindow, roomColumns, messageBox, messages, composer].forEach(node => {
+        if (node) node.hidden = false;
+      });
+      if (chatView) chatView.style.setProperty("display", "flex", "important");
+      if (roomWindow) roomWindow.style.setProperty("display", "flex", "important");
+      if (roomColumns) roomColumns.style.setProperty("display", "flex", "important");
+      if (messageBox) messageBox.style.setProperty("display", "flex", "important");
+      if (messages) messages.style.setProperty("display", "flex", "important");
+      if (composer) composer.style.setProperty("display", "flex", "important");
     } catch (error) {
       console.error("Could not open chatroom from floating chathead:", error);
+      if (window.__btRoomOpenedFromInbox) {
+        window.__btRoomOpenedFromInbox = false;
+        try { await leaveRoom(false); } catch (_) {}
+        window.__btCloseChatroomPage?.();
+        try { history.replaceState({ view: "community", lounge: "hub" }, "", "#community"); } catch (_) {}
+        window.__btShowRoomInboxScreen?.();
+      }
       status(error.message || "Couldn't open chatroom.", true);
     }
   }
@@ -8173,13 +8482,35 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     } catch(error) {
       container.innerHTML = '<p class="community-empty">Could not load chatroom inbox: '+safeText(error.message||"Please try again.")+'</p>';
     }
-    container.onclick = async event => {
-      const button = event.target.closest("[data-open-community-room]");
-      if (!button) return;
-      button.disabled = true;
-      try { await openRoomChathead(button.dataset.openCommunityRoom); }
-      finally { button.disabled = false; }
-    };
+    // Bind each freshly-rendered room row directly. This avoids relying on
+    // a document-level delegate that can be bypassed by layered app navigation
+    // or stale page listeners on mobile browsers.
+    container.querySelectorAll("[data-open-community-room]").forEach(button => {
+      button.addEventListener("click", async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (button.dataset.btOpeningRoom === "1") return;
+        button.dataset.btOpeningRoom = "1";
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        const original = button.innerHTML;
+        button.querySelector(".community-room-inbox-copy small")?.replaceChildren("Opening conversation…");
+        status("Opening chatroom…");
+        try {
+          await openRoomChathead(button.dataset.openCommunityRoom);
+        } catch (error) {
+          console.error("[BT ROOM INBOX] Could not open room:", error);
+          status(error?.message || "Couldn't open chatroom.", true);
+        } finally {
+          button.disabled = false;
+          button.removeAttribute("aria-busy");
+          delete button.dataset.btOpeningRoom;
+          // Restore the row label after success or failure so returning to
+          // the inbox never leaves a stale "Opening…" message behind.
+          if (button.isConnected) button.innerHTML = original;
+        }
+      }, { passive: false });
+    });
   };
 
 
