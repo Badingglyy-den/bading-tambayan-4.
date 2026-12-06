@@ -1294,24 +1294,30 @@
     </div>
     <div class="online-panel">
       <p class="online-muted">Create a private room, share its six-character code, and chat live with friends.</p>
-      <div class="online-grid">
-        <div>
-          <h3>🪩 Your social profile</h3>
-          <p class="online-muted">Your Public Tambayan nickname and avatar appear here when you've joined the community. Changes are shared with chat and private messages.</p>
-          <label for="onlineName">Social nickname</label>
-          <input id="onlineName" maxlength="24" placeholder="Your social nickname">
-          <label for="onlineAvatar">Social avatar (emoji)</label>
-          <input id="onlineAvatar" maxlength="8" value="💜">
-          <button id="onlineSaveProfile">Save profile</button>
-        </div>
-        <div>
+      <div class="online-grid online-room-entry-grid">
+        <div class="online-entry-card">
           <h3>✨ Create a room</h3>
+          <p class="online-muted">Start a private space and invite your friends.</p>
+          <label for="onlineRoomName">Room name</label>
           <input id="onlineRoomName" maxlength="40" placeholder="Give your room a name">
           <button id="onlineCreateRoom">Create private room</button>
-          <h3 style="margin-top:14px">🔑 Join with a code</h3>
+        </div>
+        <div class="online-entry-card">
+          <h3>🔑 Join with a code</h3>
+          <p class="online-muted">Enter the six-character code shared by a friend.</p>
+          <label for="onlineJoinCode">Room code</label>
           <input id="onlineJoinCode" maxlength="6" placeholder="Six-character code">
           <button id="onlineJoinRoom">Join room</button>
         </div>
+      </div>
+      <div class="online-box online-profile-box">
+        <h3>🪩 Your social profile</h3>
+        <p class="online-muted">Your Public Tambayan nickname and avatar appear here when you've joined the community. Changes are shared with chat and private messages.</p>
+        <label for="onlineName">Social nickname</label>
+        <input id="onlineName" maxlength="24" placeholder="Your social nickname">
+        <label for="onlineAvatar">Social avatar (emoji)</label>
+        <input id="onlineAvatar" maxlength="8" value="💜">
+        <button id="onlineSaveProfile">Save profile</button>
       </div>
             <div class="online-box" id="onlineAccountBox">
   <h3>💜 My Tambayan Account</h3>
@@ -5376,7 +5382,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #onlineTambayan .section-heading { margin-bottom: 13px; }
     #onlineTambayan .online-panel {
       display: grid;
-      grid-template-columns: repeat(12,minmax(0,1fr));
+      grid-template-columns: minmax(0,1fr);
       gap: 14px;
       padding: clamp(14px,2.5vw,24px);
       background: linear-gradient(155deg,#201832 0%,#171222 70%,#1c1729 100%);
@@ -5385,12 +5391,22 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     #onlineTambayan .online-panel > .online-muted { grid-column: 1/-1; margin: 0; }
     #onlineTambayan .online-grid {
-      grid-column: span 7;
+      grid-column: 1/-1;
+      display: grid;
       grid-template-columns: repeat(2,minmax(0,1fr));
       gap: 12px;
       margin: 0;
     }
+    #onlineTambayan .online-entry-card {
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid rgba(203,177,235,.15);
+      border-radius: 15px;
+      background: rgba(255,255,255,.035);
+    }
+    #onlineTambayan .online-profile-box { grid-column: 1/-1; }
     #onlineTambayan .online-grid > div,
+    #onlineTambayan .online-profile-box,
     #onlineTambayan #onlineAccountBox,
     #onlineTambayan #onlineMyRoomsBox,
     #onlineTambayan .online-columns > .online-box {
@@ -5402,6 +5418,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       box-shadow: none;
     }
     #onlineTambayan .online-grid h3,
+    #onlineTambayan .online-profile-box h3,
     #onlineTambayan #onlineAccountBox h3,
     #onlineTambayan #onlineMyRoomsBox h3,
     #onlineTambayan .online-columns h3 {
@@ -5410,7 +5427,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       color: #f1e9fa;
     }
     #onlineTambayan #onlineAccountBox {
-      grid-column: span 5;
+      grid-column: 1/-1;
       align-self: stretch;
       display: flex;
       flex-direction: column;
@@ -5483,7 +5500,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     @media(max-width:760px) {
       #onlineTambayan .online-panel { gap: 11px; padding: 12px; }
       #onlineTambayan .online-grid { grid-column: 1/-1; grid-template-columns: 1fr; }
-      #onlineTambayan #onlineAccountBox { grid-column: 1/-1; }
+      #onlineTambayan #onlineAccountBox,
+      #onlineTambayan .online-profile-box { grid-column: 1/-1; }
       #onlineTambayan .online-columns { grid-template-columns: 1fr; }
       #onlineTambayan .online-columns > .online-box { padding: 12px; }
       #onlineTambayan .online-messages {
