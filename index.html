@@ -909,17 +909,13 @@ body .verse-map-panel .map-location:hover{
 (() => {
   const splash = document.getElementById("btStartupSplash");
   if (!splash) return;
-  const beginExit = () => {
-    window.setTimeout(() => {
-      splash.classList.add("is-leaving");
-      window.setTimeout(() => splash.remove(), 350);
-    }, 500);
-  };
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", beginExit, { once: true });
-  } else {
-    beginExit();
-  }
+  // Never tie the visual intro to DOMContentLoaded: that event waits for every
+  // deferred script, including optional third-party libraries. A slow CDN must
+  // not leave the logo covering the app indefinitely.
+  window.setTimeout(() => {
+    splash.classList.add("is-leaving");
+    window.setTimeout(() => splash.remove(), 700);
+  }, 1200);
 })();
 </script>
   <main id="bt-maintenance-screen" role="alert" aria-live="polite">
