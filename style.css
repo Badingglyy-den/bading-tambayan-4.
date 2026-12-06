@@ -2695,7 +2695,17 @@ html.auth-locked body {
   overflow: hidden;
 }
 
-html.auth-locked body > :not(#authGate):not(dialog) {
+html.auth-locked body > :not(#authGate):not(dialog):not(#welcomeUniverse) {
+  display: none !important;
+}
+
+/* Signed-out visitors see the welcome layer first; the account dialog opens
+   only after they choose Enter the Universe. */
+html.auth-locked #welcomeUniverse:not([hidden]) {
+  display: grid !important;
+  z-index: 100000 !important;
+}
+html.auth-locked #authGate {
   display: none !important;
 }
 
