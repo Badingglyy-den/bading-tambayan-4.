@@ -948,7 +948,9 @@
     </header>
     <div class="bt-room-inbox-screen-body"><div class="bt-room-inbox-screen-content" id="btRoomInboxScreenList"><p class="community-empty">Loading your chatrooms…</p></div></div>
   `;
-  document.body.appendChild(roomInboxScreen);
+  // Mount the Inbox outside transformed homepage sections so fixed positioning
+  // remains viewport-relative on Android Chrome and installed PWA windows.
+  document.documentElement.appendChild(roomInboxScreen);
   let roomInboxReturnView = "feed";
   function closeRoomInboxScreen(restoreView = true) {
     roomInboxScreen.hidden = true;
@@ -964,7 +966,16 @@
     document.querySelectorAll("#publicCommunity [data-community-view]").forEach(button => {
       button.setAttribute("aria-current", String(button.dataset.communityView === "room-inbox" ? "page" : "false"));
     });
+    if (roomInboxScreen.parentElement !== document.documentElement) {
+      document.documentElement.appendChild(roomInboxScreen);
+    }
     roomInboxScreen.hidden = false;
+    roomInboxScreen.style.setProperty("position", "fixed", "important");
+    roomInboxScreen.style.setProperty("inset", "0", "important");
+    roomInboxScreen.style.setProperty("width", "100vw", "important");
+    roomInboxScreen.style.setProperty("height", "100dvh", "important");
+    roomInboxScreen.style.setProperty("z-index", "2147483644", "important");
+    roomInboxScreen.style.setProperty("display", "flex", "important");
     document.body.classList.add("bt-room-inbox-screen-open");
     window.btRenderRoomInbox?.($("btRoomInboxScreenList"));
   }
@@ -1283,7 +1294,7 @@
   $("communityPrivateInboxRefresh").addEventListener("click", () => {
     window.btRenderPrivateInbox?.($("communityPrivateInboxList"));
   });
-  $("communityRoomInboxRefresh").addEventListener("click", () => window.btRenderRoomInbox?.($("btRoomInboxScreenList")));
+  $("communityRoomInboxRefresh").addEventListener("click", () => window.btRenderRoomInbox?.($("communityRoomInboxList")));
 
   $("communityProfileMessage").addEventListener("click", () => {
     const userId = $("communityProfileMessage").dataset.memberId;
