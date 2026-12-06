@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v122";
+const CACHE_NAME = "bading-tambayan-shell-v120";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -7,7 +7,7 @@ self.addEventListener("install", event => {
       .then(cache => cache.addAll(APP_SHELL))
       .catch(() => {})
   );
-  // Keep the current installed app session on its existing release.
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
@@ -15,7 +15,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys => Promise.all(
       keys.filter(key => key.startsWith("bading-tambayan-shell-") && key !== CACHE_NAME)
         .map(key => caches.delete(key))
-    ))
+    )).then(() => self.clients.claim())
   );
 });
 
@@ -26,27 +26,40 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first keeps the live app usable when a release changes while
-  // retaining a cached fallback for offline visits. Cache only successful
-  // same-origin responses; never let an old cached page mask a live update.
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    try {
-      const response = await fetch(request);
-      if (response && response.ok && response.type === "basic") {
-        await cache.put(request, response.clone());
+  // Keep the latest page online-first; use its cached shell only when offline.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+        }
+        return response;
+      }).catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  // Cache same-origin static assets only. Supabase and external services are untouched.
+  if (/\.(?:css|js|svg|png|jpg|jpeg|webp|woff2?)$/i.test(url.pathname) ||
+      url.pathname.endsWith("manifest.webmanifest")) {
+    // Network-first for app scripts and styles so installed Home Screen apps
+    // receive the latest login and owner-settings fixes on their next launch.
+    // Previously cached assets remain available when the device is offline.
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok && response.type === "basic") {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (_) {
+        const cached = await caches.match(request);
+        return cached || Response.error();
       }
-      return response;
-    } catch (error) {
-      const cached = await cache.match(request);
-      if (cached) return cached;
-      if (request.mode === "navigate") {
-        const shell = await cache.match("./index.html") || await cache.match("./");
-        if (shell) return shell;
-      }
-      return Response.error();
-    }
-  })());
+    })());
+  }
 });
 
 // Keep a short, device-local message history so rapid messages in the same
