@@ -4087,14 +4087,18 @@ renderRoomList();
     item.addEventListener("pointerdown",e=>{
       if(ignored(e.target)||e.button===2)return;
       if(e.pointerType==="mouse"&&e.button!==0)return;
+      // DM touch uses the dedicated touchstart path below. This avoids
+      // Android/iOS pointer cancellation suppressing the long-press timer.
+      if(kind==="dm"&&e.pointerType==="touch")return;
       begin(e.clientX,e.clientY);
     },{passive:true});
     item.addEventListener("pointermove",e=>{
       if(timer&&(Math.abs(e.clientX-startX)>14||Math.abs(e.clientY-startY)>14))cancel();
     },{passive:true});
     ["pointerup","pointercancel","pointerleave"].forEach(name=>item.addEventListener(name,cancel));
-    // Fallback for older browsers without Pointer Events.
-    if(!window.PointerEvent){
+    // DM touch long-press is registered explicitly on modern browsers too:
+    // mobile browsers can cancel Pointer Events during native gesture handling.
+    if(!window.PointerEvent||kind==="dm"){
       item.addEventListener("touchstart",e=>{
         if(ignored(e.target)||!e.touches?.length)return;
         begin(e.touches[0].clientX,e.touches[0].clientY);
@@ -5106,12 +5110,14 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     renderRoomList();
     const roomLayer = document.getElementById("btRoomConversationLayer");
     const returningToRoomInbox = !!(
+      window.__btRoomInboxReturnActive ||
       window.__btRoomOpenedFromInbox ||
       document.body.classList.contains("bt-room-conversation-open") ||
       (roomLayer && !roomLayer.hidden)
     );
     if (updateStatus && returningToRoomInbox) {
       window.__btRoomOpenedFromInbox = false;
+      window.__btRoomInboxReturnActive = false;
       window.__btCloseRoomConversationLayer?.();
       window.__btCloseChatroomPage?.();
       try { history.replaceState({ view: "community", lounge: "hub" }, "", "#community"); } catch (_) {}
@@ -9460,7 +9466,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     const reply=document.createElement("button"); reply.type="button"; reply.textContent="↩ Reply";
     reply.onclick=()=>setDmReplyTarget(message);
-    actions.append(reply); item.appendChild(actions);
+    const react=document.createElement("button"); react.type="button"; react.textContent="☺ React";
+    react.setAttribute("aria-label","React to message");
+    react.onclick=event=>{event.preventDefault();event.stopPropagation();showBubbleReactionPicker(item,message,"dm");};
+    actions.append(reply,react); item.appendChild(actions);
     const time=document.createElement("small"); time.className="bt-dm-time";
     time.dataset.createdAt = message.created_at || "";
     time.dataset.mine = mine ? "true" : "false";
@@ -9790,6 +9799,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       document.getElementById("btRoomInboxScreen") &&
       !document.getElementById("btRoomInboxScreen").hidden
     );
+    window.__btRoomInboxReturnActive = window.__btRoomOpenedFromInbox;
     try {
       // Reveal the full-screen conversation immediately. Room lookup and
       // history loading now happen inside the visible destination.
