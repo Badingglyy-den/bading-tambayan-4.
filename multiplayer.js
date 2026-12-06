@@ -5646,43 +5646,84 @@ $("gateSignup").onclick = () => {
   $("onlineJoinRoom").onclick = joinRoom;
 
   function handleRoomInboxBack(event) {
-    event?.preventDefault?.();
-    event?.stopPropagation?.();
-    event?.stopImmediatePropagation?.();
-    // Navigation is immediate; room cleanup runs without invoking the legacy
-    // navigation branch, so the Inbox is not hidden by a second transition.
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    // This control belongs to the opened conversation, not the Back button
+    // on the Room Inbox list. Force the destination screen first; do not make
+    // navigation depend on leaveRoom() or the legacy route stack.
+    const inbox = document.getElementById("btRoomInboxScreen");
+    const roomLayer = document.getElementById("btRoomConversationLayer");
+    const chatroomPage = document.getElementById("btChatroomPage");
+    const onlinePanel = document.getElementById("onlineTambayan");
+
+    if (!inbox) {
+      console.error("[BT ROOM] Room Inbox screen is missing; cannot navigate back.");
+      return;
+    }
+
+    if (roomLayer && onlinePanel && chatroomPage && onlinePanel.parentElement === roomLayer) {
+      chatroomPage.appendChild(onlinePanel);
+    }
+    if (roomLayer) roomLayer.hidden = true;
+    if (chatroomPage) chatroomPage.hidden = true;
+    document.body.classList.remove("bt-chatroom-page-open", "bt-room-conversation-open");
+    document.body.classList.add("bt-room-inbox-screen-open");
+
+    inbox.hidden = false;
+    inbox.style.setProperty("position", "fixed", "important");
+    inbox.style.setProperty("inset", "0", "important");
+    inbox.style.setProperty("width", "100vw", "important");
+    inbox.style.setProperty("height", "100dvh", "important");
+    inbox.style.setProperty("z-index", "2147483647", "important");
+    inbox.style.setProperty("display", "flex", "important");
+    inbox.style.setProperty("pointer-events", "auto", "important");
+
     window.__btRoomInboxReturnActive = false;
     window.__btRoomOpenedFromInbox = false;
-    saveActiveRoom(null);
+    try { saveActiveRoom(null); } catch (error) {
+      console.warn("[BT ROOM] Could not clear active-room marker:", error);
+    }
+
+    // Clean up the live channel only after the list is visible. This call
+    // deliberately uses leaveRoom(false), which does not remove membership
+    // and cannot run its older navigation branch.
     try {
       const cleanup = leaveRoom(false);
-      cleanup?.catch?.(error => console.warn("[BT ROOM] Background cleanup failed:", error));
+      cleanup?.catch?.(error => console.warn("[BT ROOM] Room cleanup failed:", error));
     } catch (error) {
-      console.warn("[BT ROOM] Background cleanup failed:", error);
+      console.warn("[BT ROOM] Room cleanup failed:", error);
     }
-    if (typeof window.__btReturnToRoomInbox === "function") {
-      window.__btReturnToRoomInbox();
-    } else {
-      window.__btCloseRoomConversationLayer?.();
-      window.__btCloseChatroomPage?.();
-      window.__btShowRoomInboxScreen?.();
-      const inbox = document.getElementById("btRoomInboxScreen");
-      if (inbox) {
-        inbox.hidden = false;
-        inbox.style.setProperty("display", "flex", "important");
-        inbox.style.setProperty("pointer-events", "auto", "important");
-      }
+
+    // Refresh the list after the screen is already restored.
+    try { window.__btShowRoomInboxScreen?.(); } catch (error) {
+      console.warn("[BT ROOM] Inbox refresh failed:", error);
     }
+    inbox.hidden = false;
+    inbox.style.setProperty("display", "flex", "important");
+    inbox.style.setProperty("pointer-events", "auto", "important");
   }
-  // Bind only to the conversation's "Back to Room Inbox" control.
-  // The separate #btRoomInboxBack button belongs to the list screen and must
-  // keep its own behavior. A single capture listener avoids competing
-  // document-level and target-level handlers firing for the same tap.
-  const roomInboxBackControl = $("onlineLeaveRoom");
-  if (roomInboxBackControl && !roomInboxBackControl.dataset.btInboxBackBound) {
-    roomInboxBackControl.dataset.btInboxBackBound = "true";
-    roomInboxBackControl.addEventListener("click", handleRoomInboxBack, true);
-  }
+
+  // Capture at window level so this still works if the conversation header
+  // re-parents or recreates its button. Match only #onlineLeaveRoom; the
+  // separate #btRoomInboxBack list-screen button is never intercepted.
+  window.addEventListener("click", event => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const backToInbox = target?.closest("#onlineLeaveRoom");
+    if (!backToInbox) return;
+
+    const roomLayer = document.getElementById("btRoomConversationLayer");
+    const cameFromRoomInbox = !!(
+      window.__btRoomOpenedFromInbox ||
+      window.__btRoomInboxReturnActive ||
+      document.body.classList.contains("bt-room-conversation-open") ||
+      (roomLayer && !roomLayer.hidden)
+    );
+    if (!cameFromRoomInbox) return;
+
+    handleRoomInboxBack(event);
+  }, true);
   // This button removes membership; the adjacent button only returns to the room list.
   $("onlineLeaveMembership").onclick = leaveChatroom;
 
