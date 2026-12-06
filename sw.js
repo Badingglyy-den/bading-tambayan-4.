@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v121";
+const CACHE_NAME = "bading-tambayan-shell-v122";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -26,15 +26,11 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Stable-release strategy: serve the installed release from its cache.
-  // A newly deployed worker waits until existing app windows are closed;
-  // activation then removes the previous cache and the next launch loads
-  // the newly released files. This prevents refreshes from mixing releases.
+  // Network-first keeps the live app usable when a release changes while
+  // retaining a cached fallback for offline visits. Cache only successful
+  // same-origin responses; never let an old cached page mask a live update.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
-    if (cached) return cached;
-
     try {
       const response = await fetch(request);
       if (response && response.ok && response.type === "basic") {
@@ -42,6 +38,8 @@ self.addEventListener("fetch", event => {
       }
       return response;
     } catch (error) {
+      const cached = await cache.match(request);
+      if (cached) return cached;
       if (request.mode === "navigate") {
         const shell = await cache.match("./index.html") || await cache.match("./");
         if (shell) return shell;
