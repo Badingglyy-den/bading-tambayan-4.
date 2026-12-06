@@ -8395,22 +8395,22 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
 
       if (photoLabel) {
         photoLabel.classList.add("bt-dm-tool-button");
-        photoLabel.textContent = "🖼️ Photo";
+        if (photoLabel.textContent !== "🖼️ Photo") photoLabel.textContent = "🖼️ Photo";
         photoLabel.setAttribute("aria-label", "Choose a photo from gallery");
       }
       if (voiceButton) {
         voiceButton.classList.add("bt-dm-tool-button");
-        voiceButton.textContent = "🎙️ Voice";
+        if (voiceButton.textContent !== "🎙️ Voice") voiceButton.textContent = "🎙️ Voice";
         voiceButton.setAttribute("aria-label", "Record voice message");
       }
       if (memeButton) {
         memeButton.classList.add("bt-dm-tool-button");
-        memeButton.textContent = "😂 Meme";
+        if (memeButton.textContent !== "😂 Meme") memeButton.textContent = "😂 Meme";
         memeButton.setAttribute("aria-label", "Open Meme Library");
       }
       if (stickerButton) {
         stickerButton.classList.add("bt-dm-tool-button");
-        stickerButton.textContent = "✨ Sticker";
+        if (stickerButton.textContent !== "✨ Sticker") stickerButton.textContent = "✨ Sticker";
         stickerButton.setAttribute("aria-label", "Open sticker collection");
       }
 
