@@ -5090,13 +5090,9 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     clearTimeout(typingTimer);
     typingTimer = null;
     const channelToRemove = roomChannel;
-    const wasTyping = isTyping;
+    // Removing the old realtime channel also clears its presence state.
+    // Do not await or schedule a typing broadcast against a channel being closed.
     isTyping = false;
-    if (wasTyping) {
-      Promise.resolve().then(() => broadcastTyping(false)).catch(error =>
-        console.warn("Could not clear room typing presence:", error)
-      );
-    }
     roomChannel = null;
     typingUsers.forEach(person => clearTimeout(person.timer));
     typingUsers.clear();
