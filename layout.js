@@ -624,7 +624,10 @@
       roomConversationLayer.id = "btRoomConversationLayer";
       roomConversationLayer.hidden = true;
       roomConversationLayer.setAttribute("aria-label", "Chatroom conversation");
-      document.body.appendChild(roomConversationLayer);
+      // Keep the full-screen layer outside body/app wrappers that may use
+      // transforms or containment. This makes fixed positioning viewport-wide
+      // on Android Chrome and installed PWA windows.
+      document.documentElement.appendChild(roomConversationLayer);
 
       chatroomPage.querySelector(".bt-chatroom-back").addEventListener("click", () => {
         history.pushState({ view: "community" }, "", "#community");
