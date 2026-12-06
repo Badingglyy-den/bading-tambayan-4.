@@ -2329,16 +2329,17 @@ body .verse-map-panel .map-location:hover{
   <!-- Existing Bading Tambayan features -->
   <script src="script.js?v=20261205-chaos-hardmode2"></script>
   <script src="sound-engine.js?v=20261128-ui-foley2"></script>
-  <!-- Supabase loads asynchronously through the shared multiplayer loader. -->
+  <!-- Supabase library required by online multiplayer -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Online multiplayer module -->
-  <script src="multiplayer.js?v=20261206-shared-session2"></script>
+  <script src="multiplayer.js?v=20261206-social-profile-panel-fix2"></script>
   <script src="sticker-system.js?v=10"></script>
   <script src="meme-system.js?v=3"></script>
   <script src="owner-members.js?v=20261205-visitor-ip-logs2"></script>
   <script src="rage-room.js?v=2"></script>
   <script src="cosmic-frontier.js?v=20261130-account-save1"></script>
   <!-- Public Community module -->
-  <script src="community.js?v=20261206-shared-session2"></script>
+  <script src="community.js?v=20261206-room-inbox-directtap4"></script>
   <script src="kindness.js?v=2"></script>
   <!-- Separate-screen navigation -->
   <script src="lounge.js?v=20261126-6"></script>
@@ -2371,14 +2372,10 @@ body .verse-map-panel .map-location:hover{
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
-        .then(async registration => {
+        .then(registration => {
           console.log("Notification service worker ready:", registration.scope);
-          try {
-            await registration.update();
-            console.log("Notification service worker update check complete.");
-          } catch (updateError) {
-            console.warn("Notification service worker update check failed:", updateError);
-          }
+          // Chrome checks for worker updates on its normal schedule. Do not
+          // force an update check on every app launch or refresh.
         })
         .catch(error => {
           console.error("Service worker registration failed:", error);
@@ -2389,8 +2386,8 @@ body .verse-map-panel .map-location:hover{
 
   <script src="dreamscape.js?v=16"></script>
   <script src="null-world.js?v=20261130-account-save1"></script>
-  <script src="site-feedback-wall.js?v=20261206-shared-session2"></script>
-  <script src="notifications.js?v=20261206-shared-session2"></script>
+  <script src="site-feedback-wall.js?v=20261201-notification-hooks1"></script>
+  <script src="notifications.js?v=20261205-public-alerts-only1"></script>
   <script src="site-visit-counter.js?v=20261205-visitor-ip-logs1"></script>
 
   <script src="world-declutter.js?v=1"></script>
