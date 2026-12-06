@@ -1031,18 +1031,20 @@
   window.__btShowRoomInboxScreen = openRoomInboxScreen;
   window.__btCloseRoomInboxScreen = () => closeRoomInboxScreen(false);
   const roomInboxBackButton = $("btRoomInboxBack");
-  roomInboxBackButton.style.setProperty("position", "relative", "important");
-  roomInboxBackButton.style.setProperty("z-index", "3", "important");
-  roomInboxBackButton.style.setProperty("pointer-events", "auto", "important");
-  roomInboxBackButton.addEventListener("click", event => {
+  if (roomInboxBackButton?.style) {
+    roomInboxBackButton.style.setProperty("position", "relative", "important");
+    roomInboxBackButton.style.setProperty("z-index", "3", "important");
+    roomInboxBackButton.style.setProperty("pointer-events", "auto", "important");
+  }
+  roomInboxBackButton?.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
     closeRoomInboxScreen(true);
   });
-  $("btRoomInboxScreenList").addEventListener("click", event => {
+  $("btRoomInboxScreenList")?.addEventListener("click", event => {
     if (event.target.closest("[data-room-inbox-screen-retry]")) renderRoomInboxScreen();
   });
-  $("btRoomInboxScreenRefresh").addEventListener("click", () => renderRoomInboxScreen());
+  $("btRoomInboxScreenRefresh")?.addEventListener("click", () => renderRoomInboxScreen());
 
 
   let currentUser = null;
