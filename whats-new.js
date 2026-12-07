@@ -7,8 +7,8 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-barangay-explore-destinations1";
-const notes=[
+const UPDATE_ID="2026-12-07-neighborhood-adventure1";
+const notes=[\n{icon:"🧺",title:"Barangay Chronicles has new places and changing neighborhood events",text:"Explore the Palengke for market shopping and basket-prep activities, or visit the Jeepney Stop to choose routes and get ready for your ride. The neighborhood also has changing little events, from market specials and basketball games to clean-up drives and fresh merienda. Your basketball court, tricycle terminal, and resident screens remain available."},
 {icon:"🧭",title:"Explore Barangay Chronicles one destination at a time",text:"Start with Explore Barangay, then enter the basketball court for its own game modes, team settings, and free-throw challenge, or visit the tricycle terminal for route choices, dispatch settings, and a pre-trip checklist. Each place now has its own screen and activities."},
 {icon:"🏘️",title:"Every Barangay Chronicles resident has a place of their own",text:"Tap Aling Nena, Kuya Jun, or Tita Baby to enter a dedicated illustrated screen. Explore their own activities, stories, and little adventures, then return to the neighborhood hub whenever you like."},
 {icon:"🇵🇭",title:"Barangay Chronicles brings Pinoy neighborhood life to the Lounge",text:"Explore an illustrated Filipino neighborhood with a sari-sari store, carinderia, basketball court, tricycle and tambayan sa kanto. Visit each spot and choose playful Taglish conversations with familiar neighborhood characters. This is the first district, with more streets, residents and events planned."},
