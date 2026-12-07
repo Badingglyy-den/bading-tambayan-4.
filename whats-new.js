@@ -7,8 +7,9 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-sudoku-lab";
+const UPDATE_ID="2026-12-07-lounge-cast-hangouts";
 const notes=[
+{icon:"💜",title:"The Lounge Cast can now play with you",text:"Meet a daily resident for a character-specific mini activity: guide Lumi’s star, solve Bibi’s snack mystery, help Nubi make a kinder forecast, uncover Ruru’s keepsake, and more. Complete a daily hangout to grow your friendship bond and watch the friendship meter progress. Your existing stories, clues, endings, and account progress remain intact."},
 {icon:"🔢",title:"Sudoku now generates fresh puzzles",text:"Every board uses a randomized valid 6×6 solution, with six progressive difficulty steps and a changing set of empty cells. Check your entries, clear each board, and keep the original 16 XP completion reward."},
 {icon:"🎨",title:"Color Reaction becomes Chromatic Rush",text:"Master 30 rounds across ten color levels. Choose Classic, timed Sprint, or Precision with only three mistakes allowed. Sprint wrong taps cost three seconds; the original completion reward remains in place."},
 {icon:"🔎",title:"Spot the Difference becomes a 24-stage expedition",text:"Explore six illustrated scenes across Warm-up, Focused, Expert, and Master difficulty. Reveal up to two optional detail clues per stage; each clue reduces the stage XP reward. Original stage rewards remain unchanged when you solve without hints."},
