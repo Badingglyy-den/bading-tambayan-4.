@@ -224,11 +224,11 @@
     notesShelf.replaceChildren();
     const summary=$("summary",{},"Your NPC notebook · "+data.notes.length+" saved notes");
     notesShelf.append(summary);
-    if (!data.notes.length) {
+    if (!visibleNotes.length) {
       notesShelf.append($("p",{className:"npc-progress-note"},"Writing drafts, reflections, research notes, and idea plans will appear here."));
       return;
     }
-    data.notes.forEach(note=>{
+    visibleNotes.forEach(note=>{
       const article=$("article",{className:"npc-saved-note"});
       const head=$("strong",{},note.title||"Untitled note");
       const meta=$("small",{},(note.kind||"note")+" · "+new Date(note.at||Date.now()).toLocaleDateString());
