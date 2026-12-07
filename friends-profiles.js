@@ -102,6 +102,6 @@ $("btFriendsSearch")?.addEventListener("input",e=>{term=String(e.target.value||"
 $("btFriendsRefresh")?.addEventListener("click",()=>refresh().catch(e=>say(e.message,true)));
 $("btFriendsSavePrivacy")?.addEventListener("click",()=>savePrivacy().catch(e=>say(e.message,true)));
 $("btFriendsBack")?.addEventListener("click",()=>showProfile(false));
-async function boot(){for(let i=0;i<80;i++){db=window.tambayanSupabaseClient||null;if(db?.auth)break;await new Promise(r=>setTimeout(r,250));}if(!db?.auth){say("Account service is still loading. Reopen this panel shortly.",true);return;}db.auth.onAuthStateChange((event,session)=>{if(dlg.open){if(session?.user&&!session.user.is_anonymous)refresh().catch(e=>say(e.message,true));else say("Please log in with your main account.",true);}});}
+async function boot(){for(let i=0;i<80;i++){db=window.tambayanSupabaseClient||null;if(db?.auth)break;await new Promise(r=>setTimeout(r,250));}if(!db?.auth){say("Account service is still loading. Reopen this panel shortly.",true);return;}db.auth.onAuthStateChange((event,session)=>{if(dlg.open){if(session?.user&&!session.user.is_anonymous)window.setTimeout(()=>refresh().catch(e=>say(e.message,true)),0);else say("Please log in with your main account.",true);}});}
 boot();
 })();
