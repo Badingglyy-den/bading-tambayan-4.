@@ -83,28 +83,69 @@
   $("riddleInput").addEventListener("keydown",event=>{if(event.key==="Enter")checkRiddle();});
   nextRiddle();
 
-    // CODE BREAKER
-  let code="",codeAttempts=0,codeSolved=false,codeRound=0,codeLength=4,codeMaxAttempts=5;
-  function newCode(){
-    codeLength=codeRound<3?4:5;codeMaxAttempts=codeRound<3?5:4;
-    const first=String(Math.floor(Math.random()*9)+1);
-    const rest=["0","1","2","3","4","5","6","7","8","9"].filter(x=>x!==first).sort(()=>Math.random()-.5);
-    code=first+rest.slice(0,codeLength-1).join("");codeAttempts=0;codeSolved=false;
-    $("codeInput").value="";$("codeInput").placeholder=codeLength+" digits";
-    $("codeResult").textContent="HARD MODE · "+codeLength+" different digits · "+codeMaxAttempts+" attempts. ✓ = right place; • = right digit, wrong place.";
+    // CODE BREAKER: CRACK THE VAULT
+  const codeModes={
+    starter:{length:3,attempts:8,label:"STARTER"},
+    standard:{length:4,attempts:7,label:"STANDARD"},
+    expert:{length:5,attempts:6,label:"EXPERT"},
+    vault:{length:6,attempts:6,label:"VAULT"}
+  };
+  let code="",codeAttempts=0,codeSolved=false,codeRound=0,codeLength=4,codeMaxAttempts=7,codeMode="standard",codeHistory=[],codeStreak=0,codeBestStreak=0;
+  const codeModeSelect=$("codeMode"),codeMeta=$("codeMeta"),codeHistoryView=$("codeHistory");
+  function makeSecretCode(length){
+    const digits=["0","1","2","3","4","5","6","7","8","9"];
+    for(let i=digits.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[digits[i],digits[j]]=[digits[j],digits[i]];}
+    if(digits[0]==="0"){const nonzero=digits.findIndex((digit,index)=>index>0&&digit!=="0");[digits[0],digits[nonzero]]=[digits[nonzero],digits[0]];}
+    return digits.slice(0,length).join("");
   }
-  $("codeCheck").addEventListener("click",()=>{
+  function renderCodeHistory(){
+    if(!codeHistory.length){codeHistoryView.innerHTML='<span class="code-history-empty">Your attempts will appear here.</span>';return;}
+    codeHistoryView.innerHTML=codeHistory.map((item,index)=>'<div class="code-history-row"><span class="code-history-guess">#'+(index+1)+' · '+item.guess+'</span><span class="code-history-clue">'+item.exact+' exact · '+item.near+' misplaced</span></div>').join("");
+  }
+  function newCode(){
+    const config=codeModes[codeMode]||codeModes.standard;
+    codeLength=config.length;codeMaxAttempts=config.attempts;
+    code=makeSecretCode(codeLength);codeAttempts=0;codeSolved=false;codeHistory=[];
+    $("codeInput").value="";$("codeInput").disabled=false;$("codeCheck").disabled=false;
+    $("codeInput").placeholder=codeLength+" different digits";
+    $("codeResult").textContent="Crack the "+codeLength+"-digit code. Each digit appears only once.";
+    codeMeta.textContent=config.label+" · "+codeLength+" DIGITS · "+codeMaxAttempts+" ATTEMPTS";
+    renderCodeHistory();
+  }
+  function checkCode(){
     if(codeSolved||codeAttempts>=codeMaxAttempts)return;
     const guess=$("codeInput").value.trim();
-    if(!(new RegExp("^\\d{"+codeLength+"}$")).test(guess)||new Set(guess).size!==codeLength){$("codeResult").textContent="Enter "+codeLength+" different digits.";return;}
-    codeAttempts++;let exact=0,near=0;
+    if(!(new RegExp("^\\d{"+codeLength+"}$")).test(guess)||new Set(guess).size!==codeLength){
+      $("codeResult").textContent="Enter exactly "+codeLength+" different digits. Repeated digits are not allowed.";return;
+    }
+    codeAttempts++;
+    let exact=0,near=0;
     [...guess].forEach((digit,i)=>{if(code[i]===digit)exact++;else if(code.includes(digit))near++;});
-    if(exact===codeLength){codeSolved=true;codeRound++;$("codeResult").textContent="CODE CRACKED! Next round gets tougher. +10 XP";reward("Code Breaker solved!",10);}
-    else{$("codeResult").textContent="Attempt "+codeAttempts+"/"+codeMaxAttempts+" · "+exact+" correct place ✓ · "+near+" right digit, wrong place •";if(codeAttempts>=codeMaxAttempts)$("codeResult").textContent+=" · The code was "+code+". Start a new code!";}
-  });
-  $("codeNew").addEventListener("click",newCode);newCode();
+    codeHistory.push({guess,exact,near});renderCodeHistory();
+    if(exact===codeLength){
+      codeSolved=true;codeStreak++;codeBestStreak=Math.max(codeBestStreak,codeStreak);
+      $("codeResult").textContent="VAULT OPENED! Perfect deduction. +10 XP";
+      $("codeInput").disabled=true;$("codeCheck").disabled=true;
+      codeMeta.textContent=codeModes[codeMode].label+" · STREAK "+codeStreak+" · BEST "+codeBestStreak;
+      reward("Code Breaker solved!",10);
+    }else{
+      const left=codeMaxAttempts-codeAttempts;
+      $("codeResult").textContent="Attempt "+codeAttempts+"/"+codeMaxAttempts+" · "+exact+" exact position ✓ · "+near+" correct digit, wrong position ↗ · "+left+" left";
+      if(left===0){
+        codeStreak=0;$("codeResult").textContent+=" · Vault sealed. The code was "+code+".";
+        $("codeInput").disabled=true;$("codeCheck").disabled=true;
+        codeMeta.textContent=codeModes[codeMode].label+" · STREAK RESET · BEST "+codeBestStreak;
+      }
+    }
+    $("codeInput").value="";
+  }
+  $("codeCheck").addEventListener("click",checkCode);
+  $("codeNew").addEventListener("click",newCode);
+  codeModeSelect.addEventListener("change",()=>{codeMode=codeModeSelect.value;newCode();});
+  $("codeInput").addEventListener("keydown",event=>{if(event.key==="Enter")checkCode();});
+  newCode();
 
-  // SPOT THE DIFFERENCE — illustrated scene mode
+    // SPOT THE DIFFERENCE — illustrated scene mode
   const diffScenes = [
     { name:"The Cozy Living Room", bg:"#d9c4a6", wall:"#f2dfc6", floor:"#b77d55", features:[
       {x:100,y:68,r:28,label:"window"},{x:510,y:71,r:24,label:"clock"},{x:312,y:222,r:25,label:"cushion"},{x:555,y:236,r:24,label:"plant"},{x:320,y:324,r:24,label:"rug"}
