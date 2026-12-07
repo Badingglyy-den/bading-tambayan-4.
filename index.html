@@ -1530,10 +1530,10 @@ body .verse-map-panel .map-location:hover{
           <button class="tiny-link" id="higherNew" type="button">New number ↻</button>
         </article>
         <article class="game-card color-memory-game">
-          <div class="game-emoji">🎨</div><h3>Color Memory</h3><p>Memorize the sequence, then type it back.</p>
-          <h3 id="colorSequence">🔴 🟡 🔵</h3>
-          <div class="inline-form"><input id="colorInput" type="text" placeholder="red yellow blue"><button class="small-btn" id="colorCheck">Check</button></div>
-          <p class="game-result" id="colorResult">Remember the colors in order!</p><button class="tiny-link" id="colorNew">New sequence ↻</button>
+          <div class="game-emoji">🎨</div><h3>Color Memory</h3><p>Watch each color flash, then recall the exact order.</p>
+          <h3 id="colorSequence" aria-live="polite">Press Start</h3>
+          <div class="inline-form"><input id="colorInput" type="text" placeholder="red yellow blue" disabled><button class="small-btn" id="colorCheck" disabled>Check</button></div>
+          <p class="game-result" id="colorResult">Ready when you are. The colors won't appear until you start.</p><button class="tiny-link" id="colorNew" type="button">Start challenge</button>
         </article>
         <article class="game-card expansion-game">
           <div class="game-emoji">🕵️</div><h3>Riddle Room: Case Files</h3><p>29 riddles across three difficulty levels. Read each case carefully, use optional hints, and build your solving streak.</p>
@@ -2737,7 +2737,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261207-progress-bridge-recovery4"></script>
+  <script defer src="script.js?v=20261207-color-memory-player-start1"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
@@ -2768,7 +2768,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="npc-workshop.js?v=20261130-account-refresh1"></script>
   <script defer src="daily-tambayan.js?v=20261130-account-refresh1"></script>
   <script defer src="attic.js?v=9"></script>
-  <script defer src="arcade-expansion.js?v=20261207-sudoku-lab1"></script>
+  <script defer src="arcade-expansion.js?v=20261207-arcade-tier-filter-fix1"></script>
   <script defer src="arcade-championships.js?v=20261207-season1"></script>
   <script defer src="lab-workshop.js?v=20261130-account-refresh1"></script>
 
