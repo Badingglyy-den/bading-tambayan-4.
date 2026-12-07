@@ -7,8 +7,8 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-lounge-cast-conversations";
-const notes=[
+const UPDATE_ID="2026-12-07-lounge-cast-living1";
+const notes=[\n{icon:"🌤",title:"The Lounge Cast has a life beyond conversations",text:"Check each resident’s changing daily scene, discover a once-a-day surprise encounter, collect your shared moments in a personal memory album, and join playful group scenes with other residents. These additions use each resident’s existing story memory and keep your friendship bonds, stories, and equipped looks intact."},
 {icon:"💜",title:"The Lounge Cast has deeper conversations and reactions",text:"Get to know all 14 residents through personal questions and character-specific answers. Each resident remembers which topics you have explored, and closer friendships unlock more private conversations. Their portraits now react with expressive movement and mood animations when you interact. Existing friendship bonds, stories, and equipped looks are preserved."},
 {icon:"💜",title:"The Lounge Cast can now play with you",text:"Meet a daily resident for a character-specific mini activity: guide Lumi’s star, solve Bibi’s snack mystery, help Nubi make a kinder forecast, uncover Ruru’s keepsake, and more. Complete a daily hangout to grow your friendship bond and watch the friendship meter progress. Your existing stories, clues, endings, and account progress remain intact."},
 {icon:"🔢",title:"Sudoku now generates fresh puzzles",text:"Every board uses a randomized valid 6×6 solution, with six progressive difficulty steps and a changing set of empty cells. Check your entries, clear each board, and keep the original 16 XP completion reward."},
