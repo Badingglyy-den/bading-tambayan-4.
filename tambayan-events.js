@@ -61,7 +61,7 @@ highlights.insertAdjacentElement("afterend",shell);
 const $=id=>document.getElementById(id), PREFIX="__BT_EVENT_RSVP__:";
 let user=null,member=null,events=[],rsvps=[],busy=false;
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function decode(raw){const s=String(raw||"");if(!s.startsWith("BTMETA1:"))return{meta:{},body:s};const i=s.indexOf("\\n");if(i<0)return{meta:{},body:s};try{return{meta:JSON.parse(s.slice(8,i)),body:s.slice(i+1)};}catch(_){return{meta:{},body:s};}}
+function decode(raw){const s=String(raw||"");if(!s.startsWith("BTMETA1:"))return{meta:{},body:s};const i=s.indexOf("\n");if(i<0)return{meta:{},body:s};try{return{meta:JSON.parse(s.slice(8,i)),body:s.slice(i+1)};}catch(_){return{meta:{},body:s};}}
 function start(e){const d=new Date(String(e.date||"")+"T"+String(e.time||"23:59"));return Number.isNaN(d.getTime())?0:d.getTime();}
 function dateLabel(e){const t=start(e);return t?new Date(t).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Date to be confirmed";}
 function say(m,err){const el=$("btEventStatus");if(el){el.textContent=m||"";el.style.color=err?"#ff9eae":"";}}
@@ -98,7 +98,7 @@ ev.preventDefault();if(!user||!member){say("Join the community before creating a
 const title=$("btEventTitle").value.trim(),date=$("btEventDate").value,time=$("btEventTime").value,location=$("btEventPlace").value.trim(),description=$("btEventDescription").value.trim(),data={title,date,time,location,description};
 if(!title||!date||!time){say("Add an event name, date, and time.",true);return;}if(start(data)<=Date.now()){say("Choose a future date and time.",true);return;}
 busy=true;const submit=$("btEventForm").querySelector('[type="submit"]');submit.disabled=true;
-try{const meta={kind:"event",anonymous:false,event:data},content="BTMETA1:"+JSON.stringify(meta)+"\\n"+(description||"A new barkada gathering is on the calendar!");const q=await client.from("community_posts").insert({user_id:user.id,author_name:member.display_name||"Tambayan member",author_avatar:member.avatar||"💜",content});if(q.error)throw q.error;$("btEventForm").reset();$("btEventForm").hidden=true;say("Your event is posted! ✨");await loadEvents();root.querySelector("#communityRefresh")?.click();}catch(e){say(e.message||"Could not create that event.",true);}finally{busy=false;submit.disabled=false;}
+try{const meta={kind:"event",anonymous:false,event:data},content="BTMETA1:"+JSON.stringify(meta)+"\n"+(description||"A new barkada gathering is on the calendar!");const q=await client.from("community_posts").insert({user_id:user.id,author_name:member.display_name||"Tambayan member",author_avatar:member.avatar||"💜",content});if(q.error)throw q.error;$("btEventForm").reset();$("btEventForm").hidden=true;say("Your event is posted! ✨");await loadEvents();root.querySelector("#communityRefresh")?.click();}catch(e){say(e.message||"Could not create that event.",true);}finally{busy=false;submit.disabled=false;}
 });
 client.auth.onAuthStateChange((_e,session)=>{if(!session?.user){identity(null,null);render();}else loadIdentity().catch(e=>console.warn("[BT EVENTS] identity",e));});
 loadIdentity().catch(e=>console.warn("[BT EVENTS] identity",e));render();
