@@ -559,7 +559,8 @@ function render() {
     const badgeInfo = {
       first_world:["🌍","First World"], forbidden:["🗝️","Forbidden Secret"], first_entry:["📖","First Entry"],
       first_favorite:["💜","First Favorite"], shopper:["🛍️","First Purchase"],
-      collector_celestial:["🌙","Celestial Collector"], collector_chaos:["🪩","Chaos Collector"], collector_soft:["🧸","Soft Hours Collector"]
+      collector_celestial:["🌙","Celestial Collector"], collector_chaos:["🪩","Chaos Collector"], collector_soft:["🧸","Soft Hours Collector"],
+      collector_starlit:["☄️","Starlit Collector"], collector_nightsky:["🦉","Night Sky Collector"], collector_cosmos:["🌌","Grand Cosmos Collector"]
     };
     const earnedBadges = (state.badges || []).map(id => {
       const info = badgeInfo[id] || ["🏅", id.replaceAll("_", " ")];
@@ -733,29 +734,57 @@ const shopItems = [
   { id:"aura_nebula", icon:"🌌", name:"Nebula Aura", desc:"A cosmic glow for your collection showcase.", cost:260, rarity:"Epic", category:"Auras" },
   { id:"avatar_crown", icon:"👑", name:"Golden Crown", desc:"A royal profile collectible fit for a legend.", cost:400, rarity:"Legendary", category:"Avatars" },
   { id:"wings_phoenix", icon:"🔥", name:"Phoenix Wings", desc:"A once-in-a-universe treasure. Rise iconic.", cost:480, rarity:"Legendary", category:"Auras" },
-  { id:"frame_galaxy", icon:"💫", name:"Galaxy Frame", desc:"A whole little universe around your profile.", cost:500, rarity:"Legendary", category:"Frames" }
+  { id:"frame_galaxy", icon:"💫", name:"Galaxy Frame", desc:"A whole little universe around your profile.", cost:500, rarity:"Legendary", category:"Frames" },
+  { id:"title_moonlit", icon:"🌙", name:"Moonlit Dreamer Title", desc:"A quiet little title for the ones who collect midnight thoughts.", cost:95, rarity:"Common", category:"Titles", minLevel:2 },
+  { id:"avatar_comet", icon:"☄️", name:"Comet Companion", desc:"A bright little visitor for your profile.", cost:155, rarity:"Rare", category:"Avatars", minLevel:3 },
+  { id:"title_storykeeper", icon:"📚", name:"Storykeeper Title", desc:"For the ones who leave a little story in every world.", cost:175, rarity:"Rare", category:"Titles", minLevel:4 },
+  { id:"badge_nightowl", icon:"🦉", name:"Night Owl Badge", desc:"A mark for curious minds that keep exploring.", cost:185, rarity:"Rare", category:"Badges", minLevel:4 },
+  { id:"avatar_sunbeam", icon:"🌞", name:"Pocket Sunbeam", desc:"A warm burst of sunshine for your profile.", cost:245, rarity:"Epic", category:"Avatars", minLevel:5 },
+  { id:"frame_stardust", icon:"✨", name:"Stardust Frame", desc:"A sparkling frame earned by climbing the levels.", cost:285, rarity:"Epic", category:"Frames", minLevel:5 },
+  { id:"badge_mastermind", icon:"🧠", name:"Mastermind Badge", desc:"For the patient puzzle-solvers of the Tambayanverse.", cost:295, rarity:"Epic", category:"Badges", minLevel:6 },
+  { id:"aura_auroraring", icon:"🌈", name:"Aurora Ring", desc:"A soft aurora glow around your profile.", cost:430, rarity:"Legendary", category:"Auras", minLevel:7 },
+  { id:"frame_roseglass", icon:"🌸", name:"Roseglass Frame", desc:"A rare rosy frame for a well-travelled profile.", cost:535, rarity:"Legendary", category:"Frames", minLevel:8 },
+  { id:"aura_voidlight", icon:"🌌", name:"Voidlight Aura", desc:"A deep-space glow reserved for high-level collectors.", cost:720, rarity:"Legendary", category:"Auras", minLevel:10 }
 ];
 
 const shopSets = [
   { id:"celestial", name:"Celestial Dreamer Set", icon:"🌙", items:["title_star","avatar_moonhalo","frame_galaxy"], reward:"A complete moon-to-stars collection.", rewardStars:100, badgeReward:"collector_celestial" },
   { id:"chaos", name:"Certified Chaos Set", icon:"🪩", items:["title_delulu","badge_frog","badge_chaos"], reward:"A collection for the wonderfully chaotic.", rewardStars:100, badgeReward:"collector_chaos" },
-  { id:"soft", name:"Soft Hours Set", icon:"🧸", items:["title_soft","avatar_aurora","frame_cloud"], reward:"A little collection of gentle things.", rewardStars:100, badgeReward:"collector_soft" }
+  { id:"soft", name:"Soft Hours Set", icon:"🧸", items:["title_soft","avatar_aurora","frame_cloud"], reward:"A little collection of gentle things.", rewardStars:100, badgeReward:"collector_soft" },
+  { id:"starlit", name:"Starlit Path Set", icon:"☄️", items:["title_moonlit","avatar_comet","frame_stardust"], reward:"A trail of little lights for a growing explorer.", rewardStars:60, rewardXP:40, badgeReward:"collector_starlit" },
+  { id:"night_sky", name:"Night Sky Society", icon:"🦉", items:["title_storykeeper","badge_nightowl","aura_auroraring"], reward:"A collection for the curious and the quietly brilliant.", rewardStars:80, rewardXP:60, badgeReward:"collector_nightsky" },
+  { id:"grand_cosmos", name:"Grand Cosmos Set", icon:"🌌", items:["badge_mastermind","frame_roseglass","aura_voidlight"], reward:"A long-term collection for dedicated universe builders.", rewardStars:120, rewardXP:100, badgeReward:"collector_cosmos" }
 ];
 
 let shopFilter = "All";
 
 function renderShop() {
   const visibleItems = shopItems.filter(i => shopFilter === "All" || i.rarity === shopFilter);
+  const currentLevel = level();
+  const xpIntoLevel = Math.max(0, Number(state.xp) || 0) % 100;
+  const levelLabel = $("shopLevelLabel");
+  const levelProgress = $("shopLevelProgress");
+  const levelText = $("shopXpText");
+  const nextUnlock = $("shopNextUnlock");
+  if (levelLabel) levelLabel.textContent = "LEVEL " + currentLevel;
+  if (levelProgress) levelProgress.style.width = xpIntoLevel + "%";
+  if (levelText) levelText.textContent = xpIntoLevel + " / 100 XP to Level " + (currentLevel + 1);
+  if (nextUnlock) {
+    const upcoming = shopItems.filter(item => (item.minLevel || 1) > currentLevel).sort((a,b) => a.minLevel - b.minLevel)[0];
+    nextUnlock.textContent = upcoming ? "Next boutique tier: Level " + upcoming.minLevel + " · " + upcoming.name : "All current boutique tiers unlocked";
+  }
   $("shopGrid").innerHTML = visibleItems.map(i => {
     const owned = state.ownedItems.includes(i.id);
+    const requiredLevel = i.minLevel || 1;
+    const levelLocked = currentLevel < requiredLevel;
     return `
       <article class="shop-item shop-item-${i.rarity.toLowerCase()}">
         <div class="shop-item-top"><span>${i.icon}</span><small class="shop-rarity">${i.rarity}</small></div>
         <h4>${i.name}</h4>
         <p>${i.desc}</p>
-        <small class="shop-category">${i.category}</small>
-        <button class="small-btn" data-buy="${i.id}" ${owned || state.stars < i.cost ? "disabled" : ""}>
-          ${owned ? "✓ Collected" : `⭐ ${i.cost} · Unlock`}
+        <small class="shop-category">${i.category}${requiredLevel > 1 ? " · Level " + requiredLevel : ""}</small>
+        <button class="small-btn" data-buy="${i.id}" ${owned || state.stars < i.cost || levelLocked ? "disabled" : ""}>
+          ${owned ? "✓ Collected" : levelLocked ? "🔒 Level " + requiredLevel : `⭐ ${i.cost} · Unlock`}
         </button>
       </article>
     `;
@@ -2107,7 +2136,8 @@ $("shopGrid").onclick = e => {
   if (
     !item ||
     state.ownedItems.includes(item.id) ||
-    state.stars < item.cost
+    state.stars < item.cost ||
+    level() < (item.minLevel || 1)
   ) {
     return;
   }
@@ -2129,8 +2159,9 @@ $("collectionSets").addEventListener("click", e => {
   state.completedCollections.push(set.id);
   state.stars += set.rewardStars;
   addBadge(set.badgeReward);
-  save();
-  toast(`${set.name} completed! +${set.rewardStars} stars and a collector badge! ✨`);
+  if (set.rewardXP) awardXP(set.rewardXP, set.name + " completed!");
+  else save();
+  toast(`${set.name} completed! +${set.rewardStars} stars${set.rewardXP ? " · +" + set.rewardXP + " XP" : ""} and a collector badge! ✨`);
 });
 
 $("themeOptions").onclick = e => {
