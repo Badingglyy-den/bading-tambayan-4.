@@ -707,6 +707,7 @@ try {
           latest.conversationCount = (Number(latest.conversationCount) || 0) + 1;
           latest.lastConversation = topic[0];
           saveStoryMemory(latest);
+          awardCastBond("conversation", index);
           recordCastMemory("conversation", topic[0], topic[1 + (repeated ? 1 : 0)]);
           dialogue.textContent = topic[1 + (repeated ? 1 : 0)];
           setReaction(topic[3]);
@@ -987,6 +988,46 @@ try {
       latest.castMemories = entries.slice(0, 24);
       saveStoryMemory(latest);
     }
+    function awardCastBond(kind, identity) {
+      const latest = getStoryMemory();
+      const stamp = castTodayKey() + ":" + kind + ":" + String(identity);
+      const earned = Array.isArray(latest.bondedMoments) ? latest.bondedMoments : [];
+      if (!earned.includes(stamp)) {
+        latest.bondedMoments = earned.concat(stamp).slice(-60);
+        latest.affinity = Math.max(0, Number(latest.affinity) || 0) + 1;
+        saveStoryMemory(latest);
+      }
+      updateFriendship();
+      return Math.max(0, Number(getStoryMemory().affinity) || 0);
+    }
+    function recordGroupMemoryForCast(group, title, detail) {
+      const progress = window.tambayanProgress?.getNPCWorkshop?.() || {};
+      const notes = Array.isArray(progress.notes) ? progress.notes.slice() : [];
+      const day = castTodayKey();
+      group.names.forEach(name => {
+        const resident = NPCS.find(item => item.name === name);
+        if (!resident) return;
+        let memory = notes.find(item => item && item.kind === "npc-story-memory" && item.npcId === resident.id);
+        if (!memory) {
+          memory = {kind:"npc-story-memory",npcId:resident.id,title:resident.name,affinity:0,chapter:1,lastDay:"",choices:[]};
+          notes.unshift(memory);
+        }
+        const stamp = day + ":group:" + title;
+        const earned = Array.isArray(memory.bondedMoments) ? memory.bondedMoments : [];
+        if (!earned.includes(stamp)) {
+          memory.bondedMoments = earned.concat(stamp).slice(-60);
+          memory.affinity = Math.max(0,Number(memory.affinity)||0)+1;
+        }
+        const entries = Array.isArray(memory.castMemories) ? memory.castMemories.slice() : [];
+        if (!entries.some(item => item && item.kind === "group-moment" && item.day === day && item.title === title)) {
+          entries.unshift({kind:"group-moment",title,detail,day});
+        }
+        memory.castMemories = entries.slice(0,24);
+      });
+      progress.notes = notes.slice(0,50);
+      window.tambayanProgress?.setNPCWorkshop?.(progress);
+      updateFriendship();
+    }
     function castPanelIntro(title, copy, mood) {
       dialogue.textContent = copy;
       setReaction(mood || "curious");
@@ -1030,7 +1071,8 @@ try {
         latest.lastDailyLifeDay=castTodayKey(); latest.dailyLifeVisits=(Number(latest.dailyLifeVisits)||0)+1;
         latest.castMemories=[{kind:"daily-life",title:scene.title,detail:scene.text,day:castTodayKey()},...(latest.castMemories||[])].slice(0,24);
         saveStoryMemory(latest);
-        dialogue.textContent=npc.name+" seems glad you stayed for a little while. Nothing else needed to happen.";
+        const bond=awardCastBond("daily-life","check-in");
+        dialogue.textContent=npc.name+" seems glad you stayed for a little while. Nothing else needed to happen.\n\nFriendship +1 · Total bond: "+bond;
         setReaction("heart"); btn.textContent="A moment saved to your memory album ✓"; btn.disabled=true;
       });
       choices.append(btn); addCastBackButton();
@@ -1053,7 +1095,9 @@ try {
           const latest=getStoryMemory();if(latest.lastSurpriseDay===today)return;
           latest.lastSurpriseDay=today;latest.surpriseCount=(Number(latest.surpriseCount)||0)+1;
           latest.castMemories=[{kind:"surprise",title:event[0],detail:event[1],day:today},...(latest.castMemories||[])].slice(0,24);
-          saveStoryMemory(latest);dialogue.textContent="“I'm glad you were here for that,” "+npc.name+" says. The little moment is tucked into your memory album.";
+          saveStoryMemory(latest);
+          const bond=awardCastBond("surprise","daily-encounter");
+          dialogue.textContent="“I'm glad you were here for that,” "+npc.name+" says. The little moment is tucked into your memory album.\n\nFriendship +1 · Total bond: "+bond;
           setReaction("heart");accept.disabled=true;accept.textContent="Surprise saved ✓";
         });
         choices.append(accept);
@@ -1091,9 +1135,9 @@ try {
       choices.appendChild(response);
       const join=document.createElement("button");join.type="button";join.className="small-btn npc-day-choice";join.textContent="💜 Join the group";
       join.addEventListener("click",()=>{
-        recordCastMemory("group-moment",group.title,group.text);
-        dialogue.textContent="You spend a little time with the group. "+npc.name+" makes sure you feel included.";
-        setReaction("heart");join.disabled=true;join.textContent="Group moment saved ✓";
+        recordGroupMemoryForCast(group,group.title,group.text);
+        dialogue.textContent="You spend a little time with the group. "+npc.name+" makes sure you feel included.\n\nThe moment was saved for everyone who joined, and each resident's friendship grew.";
+        setReaction("heart");join.disabled=true;join.textContent="Group moment saved for everyone ✓";
       });
       choices.append(join);addCastBackButton();
     }
