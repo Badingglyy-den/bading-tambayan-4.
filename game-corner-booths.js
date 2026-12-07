@@ -9,6 +9,11 @@
   showView.className = "gcb-view";
   showView.id = "gcb-game-show";
   showView.hidden = true;
+  const showBack = document.createElement("button");
+  showBack.type = "button";
+  showBack.className = "gcb-back gcb-show-back";
+  showBack.textContent = "← Back to booths";
+  showView.appendChild(showBack);
   if (legacyStage) showView.appendChild(legacyStage);
 
   const style = document.createElement("style");
