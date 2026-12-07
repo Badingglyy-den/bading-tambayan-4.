@@ -1058,7 +1058,7 @@ function renderProfileStudioOptions() {
   [["studioFrameSelect","Frames","frame"],["studioThemeSelect","Card Themes","cardTheme"],["studioAccessorySelect","Avatars","avatar"],["studioAuraSelect","Auras","aura"],["studioBadgeSelect","Badges","badge"]].forEach(([id,category,key]) => {
     const select=$(id); if(!select)return;
     const items=shopItems.filter(item=>item.category===category);
-    select.innerHTML='<option value="">'+(key==="frame"?"No frame":key==="cardTheme"?"Original card":"None")+'</option>'+items.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.icon+" "+item.name+(state.ownedItems.includes(item.id)?" · Owned":" · Preview only"))+'</option>').join("");
+    select.innerHTML='<option value="">'+(key==="frame"?"No frame":key==="cardTheme"?"Default card look":"None")+'</option>'+items.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.icon+" "+item.name+(item.free?" · FREE":state.ownedItems.includes(item.id)?" · Owned":" · Preview only"))+'</option>').join("");
     select.value=profileStudioDraft?.[key]||"";
   });
   renderProfileStudioPreview();
