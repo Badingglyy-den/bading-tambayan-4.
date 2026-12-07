@@ -1500,10 +1500,12 @@ body .verse-map-panel .map-location:hover{
           <p class="game-result" id="mathResult">Get it right to earn XP.</p><button class="tiny-link" id="mathNew">New question ↻</button>
         </article>
         <article class="game-card">
-          <div class="game-emoji">🔤</div><h3>Word Scramble</h3><p>Unscramble the hidden word.</p>
-          <h3 id="scrambleWord">T A M B A Y A N</h3>
-          <div class="inline-form"><input id="scrambleInput" type="text" placeholder="Your answer"><button class="small-btn" id="scrambleCheck">Guess</button></div>
-          <p class="game-result" id="scrambleResult">Unscramble it!</p><button class="tiny-link" id="scrambleNew">New word ↻</button>
+          <div class="game-emoji">🔤</div><h3>Word Lab</h3><p>Unscramble words across three difficulty tiers. Use a clue if you get stuck, then build a streak without hints.</p>
+          <div class="word-lab-toolbar"><label for="scrambleLevel">Difficulty <select id="scrambleLevel"><option value="all">Mixed challenge</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label><span id="scrambleMeta" class="word-lab-meta">EASY · MIXED · 7 LETTERS</span></div>
+          <h3 id="scrambleWord" class="word-lab-letters">T · A · M · B · A · Y · A · N</h3>
+          <div class="inline-form"><input id="scrambleInput" type="text" autocomplete="off" autocapitalize="characters" placeholder="Type the hidden word"><button class="small-btn" id="scrambleCheck" type="button">Guess</button></div>
+          <div class="word-lab-actions"><button class="tiny-link" id="scrambleHint" type="button">Need a hint?</button><button class="tiny-link" id="scrambleNew" type="button">Skip / New ↻</button></div>
+          <p class="game-result" id="scrambleResult" aria-live="polite">Unscramble the letters. Hints are optional.</p>
         </article>
         <article class="game-card">
           <div class="game-emoji">🧩</div><h3>Emoji Decoder</h3><p>Decode the emojis into a phrase.</p>
@@ -2690,7 +2692,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261206-account-chip-auth1"></script>
+  <script defer src="script.js?v=20261207-word-lab1"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
