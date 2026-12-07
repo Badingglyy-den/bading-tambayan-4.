@@ -29,7 +29,7 @@
   <title>Tambayan Universe</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://lieisalrqexbqvgjwekv.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261207-number-hunt1">
+  <link rel="stylesheet" href="style.css?v=20261207-math-quest1">
   <link rel="stylesheet" href="sticker-system.css?v=8">
   <link rel="stylesheet" href="meme-system.css?v=3">
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
@@ -1493,11 +1493,13 @@ body .verse-map-panel .map-location:hover{
           <div class="choice-row"><button class="choice-btn" data-rps="rock">✊ Rock</button><button class="choice-btn" data-rps="paper">✋ Paper</button><button class="choice-btn" data-rps="scissors">✌️ Scissors</button></div>
           <p class="game-result" id="rpsResult">Make your move!</p>
         </article>
-        <article class="game-card">
-          <div class="game-emoji">➕</div><h3>Quick Math</h3><p>Warm-up arithmetic grows into advanced equations and exact division.</p>
-          <p class="game-result" id="mathQuestion">Ready for a math challenge?</p>
-          <div class="inline-form"><input id="mathInput" type="number" placeholder="Your answer"><button class="small-btn" id="mathCheck">Check</button></div>
-          <p class="game-result" id="mathResult">Get it right to earn XP.</p><button class="tiny-link" id="mathNew">New question ↻</button>
+        <article class="game-card expansion-game math-quest">
+          <div class="game-emoji">🧮</div><h3>Math Quest</h3><p>Work through warm-up sums, mixed operations, and multi-step expert equations. Solve at your own pace and build a streak.</p>
+          <div class="word-lab-toolbar"><label for="mathMode">Difficulty <select id="mathMode"><option value="easy" selected>Warm-up</option><option value="medium">Focused</option><option value="hard">Expert</option></select></label><span id="mathMeta" class="word-lab-meta">WARM-UP · SOLVED 0 · STREAK 0</span></div>
+          <p class="game-result math-quest-problem" id="mathQuestion">Ready for a math challenge?</p>
+          <div class="inline-form"><input id="mathInput" type="number" inputmode="numeric" placeholder="Your answer"><button class="small-btn" id="mathCheck" type="button">Check</button></div>
+          <div class="word-lab-actions"><button class="tiny-link" id="mathHint" type="button">Need a hint?</button><button class="tiny-link" id="mathNew" type="button">Next question ↻</button></div>
+          <p class="game-result" id="mathResult" aria-live="polite">Get it right to earn XP.</p>
         </article>
         <article class="game-card">
           <div class="game-emoji">🔤</div><h3>Word Lab</h3><p>Unscramble words across three difficulty tiers. Use a clue if you get stuck, then build a streak without hints.</p>
@@ -2713,7 +2715,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261207-number-hunt1"></script>
+  <script defer src="script.js?v=20261207-math-quest1"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
