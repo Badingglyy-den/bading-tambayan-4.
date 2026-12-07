@@ -106,3 +106,17 @@
  #btBarangayChronicles .bc-status{display:none}
 }
 @media(max-width:390px){#btBarangayChronicles .bc-scene{height:390px}#btBarangayChronicles .bc-hotspot{font-size:9px;padding:7px 8px}}
+
+
+/* Living barangay: gentle movement keeps the illustrated neighborhood feeling active. */
+#btBarangayChronicles .bc-landscape .bc-clouds{animation:bc-cloud-drift 24s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+#btBarangayChronicles .bc-landscape .bc-moving-trike{animation:bc-trike-cruise 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#btBarangayChronicles .bc-landscape .bc-walking-neighbors{animation:bc-neighbor-step 1.15s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes bc-cloud-drift{from{translate:-9px 0}to{translate:18px 2px}}
+@keyframes bc-trike-cruise{0%,100%{translate:0 0}50%{translate:24px -2px}}
+@keyframes bc-neighbor-step{from{translate:0 0}to{translate:0 -5px}}
+@media(prefers-reduced-motion:reduce){
+ #btBarangayChronicles .bc-landscape .bc-clouds,
+ #btBarangayChronicles .bc-landscape .bc-moving-trike,
+ #btBarangayChronicles .bc-landscape .bc-walking-neighbors{animation:none!important}
+}
