@@ -107,3 +107,42 @@
 #btFriendsDialog :focus-visible{outline:3px solid #f0d1ff!important;outline-offset:3px!important}
 #btFriendsDialog .modal-close button{color:#fff!important;background:#49345f!important;border:1px solid #a88bc2!important}
 @media(max-width:560px){#btFriendsDialog .bt-friends-heading p,#btFriendsDialog #btFriendsStatus,#btFriendsDialog .bt-friends-empty,#btFriendsDialog .bt-friends-loading{font-size:12px!important}#btFriendsDialog .bt-friends-tabs button{font-size:11px!important}}
+
+
+/* FINAL READABILITY FIX — Friends & Profiles. Keep dialog copy light on plum,
+   while explicitly switching text to dark on white member rows and form fields. */
+#btFriendsDialog,
+#btFriendsDialog *{
+  color:#f8efff!important;
+}
+#btFriendsDialog .bt-friends-heading h2{color:#fff8ff!important;text-shadow:0 1px 3px #100817!important}
+#btFriendsDialog .bt-friends-heading p,
+#btFriendsDialog .bt-friends-kicker,
+#btFriendsDialog #btFriendsStatus,
+#btFriendsDialog .bt-friends-empty,
+#btFriendsDialog .bt-friends-loading,
+#btFriendsDialog .bt-friends-privacy summary,
+#btFriendsDialog .bt-friends-privacy-grid label{color:#f4e8ff!important}
+#btFriendsDialog .bt-friends-tabs button{color:#f0e4fb!important}
+#btFriendsDialog .bt-friends-tabs button.is-active{color:#342044!important}
+#btFriendsDialog .bt-friend-member,
+#btFriendsDialog .bt-friend-member *{color:#30203d!important}
+#btFriendsDialog .bt-friend-member-copy strong{color:#281a35!important}
+#btFriendsDialog .bt-friend-member-copy small{color:#594765!important}
+#btFriendsDialog .bt-friend-state{color:#55336b!important}
+#btFriendsDialog .bt-friends-toolbar input,
+#btFriendsDialog .bt-friends-privacy-grid select,
+#btFriendsDialog .bt-friends-toolbar input::placeholder{color:#30203d!important;-webkit-text-fill-color:#30203d!important}
+#btFriendsDialog .bt-friends-toolbar button,
+#btFriendsDialog .bt-friend-member-actions button,
+#btFriendsDialog .bt-public-profile-actions button,
+#btFriendsDialog #btFriendsBack{color:#fff7ff!important;-webkit-text-fill-color:#fff7ff!important}
+#btFriendsDialog .bt-friend-member-actions .bt-friend-primary-btn,
+#btFriendsDialog .bt-public-profile-actions .bt-friend-primary-btn,
+#btFriendsDialog #btFriendsSavePrivacy{color:#291735!important;-webkit-text-fill-color:#291735!important}
+#btFriendsDialog .bt-public-profile-card,
+#btFriendsDialog .bt-public-profile-card *{color:inherit!important}
+#btFriendsDialog .bt-public-profile-card[data-profile-style="rose"] *,
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_rose"] *{color:#402638!important}
+#btFriendsDialog .bt-friends-privacy{color:#f8efff!important}
+#btFriendsDialog .bt-friends-privacy-grid select option{color:#30203d!important;background:#fffaff!important}
