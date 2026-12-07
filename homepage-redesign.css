@@ -6867,3 +6867,29 @@ html.welcome-open #btDmLauncher{display:none!important}
   #profileDialog .avatar-studio-fold>summary span,
   #profileDialog .studio-catalog-fold>summary span{color:#e0cbed!important}
 }
+
+
+/* FULL PROFILE PREVIEW STUDIO — explicit free Original theme */
+#profileDialog .profile-studio-preview[data-card-theme="card_original"]{
+  background:
+    radial-gradient(circle at 92% 8%,#fff2cf 0 22px,transparent 23px),
+    radial-gradient(circle at 8% 100%,#eadcf5 0 30%,transparent 31%),
+    linear-gradient(135deg,#f8e8d5 0%,#fffaf2 52%,#e8e1f4 100%) !important;
+  border:2px solid #b99bce !important;
+  color:#55445f !important;
+  box-shadow:0 12px 28px #57406a24, inset 0 0 0 1px #ffffffb8 !important;
+}
+#profileDialog .profile-studio-preview[data-card-theme="card_original"] .profile-studio-preview-identity,
+#profileDialog .profile-studio-preview[data-card-theme="card_original"] .profile-studio-identity,
+#profileDialog .profile-studio-preview[data-card-theme="card_original"] .profile-studio-bio,
+#profileDialog .profile-studio-preview[data-card-theme="card_original"] .profile-studio-footer,
+#profileDialog .profile-studio-preview[data-card-theme="card_original"] .profile-studio-identity small,
+#profileDialog .profile-studio-preview[data-card-theme="card_original"] .profile-studio-identity strong,
+#profileDialog .profile-studio-preview[data-card-theme="card_original"] .profile-studio-footer span{
+  color:#55445f !important;
+}
+#profileDialog .studio-theme-sample[data-card-theme="card_original"]{
+  --sample-bg:radial-gradient(circle at 90% 8%,#fff2cf 0 7px,transparent 8px),linear-gradient(135deg,#f8e8d5,#fff9f0 54%,#e8e1f4);
+  --sample-edge:#b99bce;
+  --sample-ink:#55445f;
+}
