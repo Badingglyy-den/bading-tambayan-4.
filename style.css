@@ -3916,3 +3916,14 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .ca25-chess-square.dark{background:#8b9b82;color:#fff;}
 .ca25-chess-options{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
 @media(max-width:480px){.ca25-nono-clues{font-size:.65rem;gap:8px}.ca25-tier-heading{align-items:flex-start;flex-direction:column;gap:3px}.ca25-sudoku-board{max-width:100%}.ca25-hanoi-rod{min-height:130px}.ca25-hanoi-stack{height:95px}}
+
+
+/* Chaos Arcade discovery controls */
+.ca25-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,190px) auto;gap:12px;align-items:end;margin:0 0 18px;padding:14px;border:1px solid var(--line,rgba(130,120,160,.22));border-radius:16px;background:var(--card,rgba(255,255,255,.045));}
+.ca25-search-label,.ca25-filter-label{display:grid;gap:6px;min-width:0;}
+.ca25-search-label>span,.ca25-filter-label>span{color:var(--muted,#827b91);font-size:.68rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;}
+.ca25-search-label input,.ca25-filter-label select{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid var(--line,rgba(130,120,160,.28));border-radius:11px;background:var(--surface,rgba(255,255,255,.08));color:var(--text,#252238);font:inherit;font-size:.88rem;}
+.ca25-search-label input::placeholder{color:var(--muted,#827b91);opacity:.8;}
+.ca25-game-count{display:flex;align-items:center;justify-content:center;min-height:43px;padding:8px 12px;border-radius:11px;background:rgba(139,107,214,.12);color:var(--text,#252238);font-size:.75rem;font-weight:800;white-space:nowrap;}
+.game-grid>.game-card[hidden],.game-grid>.ca25-tier-heading[hidden]{display:none!important;}
+@media(max-width:620px){.ca25-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding:11px;}.ca25-search-label{grid-column:1/-1;}.ca25-game-count{grid-column:1/-1;justify-content:flex-start;min-height:34px;}}
