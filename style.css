@@ -4156,3 +4156,20 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .spot-difference-card #differenceHint:disabled{opacity:.5;cursor:not-allowed}
 .spot-difference-card .difference-stats span{font-variant-numeric:tabular-nums}
 @media(max-width:420px){.spot-difference-card .difference-actions{display:grid;grid-template-columns:1fr 1fr}.spot-difference-card #differenceHint{grid-column:1/-1}}
+
+
+/* Chromatic Rush — responsive controls and readable tiles across themes */
+.chromatic-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
+.chromatic-toolbar label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;font-size:.9rem}
+.chromatic-toolbar select{max-width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+#reactionStatus{font-size:.72rem;font-weight:900;letter-spacing:.08em;color:var(--accent)}
+.chromatic-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.chromatic-stats span{padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--muted);font-size:.8rem;text-align:center}
+.chromatic-stats strong{display:block;color:var(--text);font-size:1.05rem;margin-top:3px}
+#reactionClockWrap[hidden]{display:none}
+.color-reaction-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px}
+.color-reaction-tile{min-height:76px;border:3px solid var(--tile-border);border-radius:14px;background:var(--tile-color);color:#171522;font-weight:900;letter-spacing:.03em;text-shadow:0 1px 1px #ffffff88;box-shadow:0 5px 0 #0002;transition:transform .14s,filter .14s}
+.color-reaction-tile:active{transform:translateY(2px);box-shadow:0 2px 0 #0002}
+.color-reaction-tile.color-reaction-wrong{filter:grayscale(.65);outline:3px solid #e65d68;transform:translateX(3px)}
+.color-reaction-tile.color-reaction-correct{outline:4px solid #48d5a0;transform:scale(.96)}
+@media(max-width:420px){.chromatic-toolbar{align-items:stretch}.chromatic-toolbar label{width:100%;align-items:flex-start;flex-direction:column}.chromatic-toolbar select{width:100%}.color-reaction-board{grid-template-columns:repeat(2,minmax(0,1fr))}.color-reaction-tile{min-height:68px}}
