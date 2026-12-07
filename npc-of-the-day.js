@@ -199,13 +199,39 @@
     root.className = "npc-portrait" + (className ? " " + className : "");
     root.dataset.character = id;
     root.setAttribute("role", "img");
-    root.setAttribute("aria-label", character ? character.name + " character portrait" : "Tambayan resident portrait");
-    const shape = document.createElement("span"); shape.className = "npc-portrait-shape";
-    const face = document.createElement("span"); face.className = "npc-portrait-face";
-    const mark = document.createElement("span"); mark.className = "npc-portrait-mark";
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = ({lumi:"✦",bibi:"•",momo:"✧",pochi:"♡",nubi:"♡",ruru:"✧",yuki:"☾",tavi:"✎",kiko:"⌁",sora:"✦",pippa:"◷",remy:"⌖",olli:"✿",aki:"★"})[id] || "✦";
-    root.append(shape, face, mark);
+    root.setAttribute("aria-label", character ? character.name + " illustrated character" : "Tambayan resident");
+    let memory = {};
+    try {
+      const notes = window.tambayanProgress?.getNPCWorkshop?.()?.notes || [];
+      memory = notes.find(item => item && item.kind === "npc-story-memory" && item.npcId === id) || {};
+    } catch (_) {}
+    const look = memory.equippedLook || "classic";
+    const art = {
+      lumi:{c:"#f5c85d",d:"#b979d2",skin:"#fff0c7",shape:'<path d="M80 19 93 48 124 36 108 66 139 82 106 96 116 129 83 112 62 139 57 105 23 108 43 79 17 57 53 58Z"/><path d="M54 89Q80 59 107 89L111 120Q81 143 50 120Z" fill="#ffe8a0"/>',extra:'<path d="M49 55Q39 30 67 26Q88 7 105 32Q128 35 115 59" fill="none" stroke="#fff6c9" stroke-width="7" stroke-linecap="round"/><path d="M43 48l-9-9m82 9 10-10" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'},
+      bibi:{c:"#77c98b",d:"#31865b",skin:"#b9f0a7",shape:'<path d="M37 76Q23 43 39 29Q55 24 63 52Q80 43 97 52Q106 24 122 30Q139 48 123 78Q137 113 112 133Q80 151 48 132Q24 113 37 76Z"/><ellipse cx="55" cy="64" rx="16" ry="19"/><ellipse cx="105" cy="64" rx="16" ry="19"/>',extra:'<ellipse cx="55" cy="64" rx="8" ry="12" fill="#fff"/><ellipse cx="105" cy="64" rx="8" ry="12" fill="#fff"/><path d="M76 93Q80 101 84 93" fill="none" stroke="#276747" stroke-width="3"/>'},
+      momo:{c:"#a99ad9",d:"#5c4c83",skin:"#e7ddff",shape:'<path d="M80 27Q111 28 115 62L125 126Q80 147 35 126L45 62Q49 28 80 27Z"/><path d="M50 57Q39 20 75 20Q108 9 111 52Q94 40 80 48Q65 39 50 57Z"/>',extra:'<path d="M50 96Q35 108 42 127M110 96Q125 108 118 127" fill="none" stroke="#e7ddff" stroke-width="9" stroke-linecap="round"/><path d="M64 102Q80 116 96 102" fill="none" stroke="#5c4c83" stroke-width="3"/>'},
+      pochi:{c:"#d7a77e",d:"#93634e",skin:"#ffe2c9",shape:'<path d="M43 63 31 22Q55 23 67 48Q80 40 94 48Q107 22 130 22L117 68Q133 102 112 129Q80 149 48 129Q27 102 43 63Z"/>',extra:'<path d="M43 57 39 34 59 52M117 57l4-23-20 18" fill="#f4b7a4" stroke="#93634e" stroke-width="3"/><path d="M67 94l-8-5m42 5 8-5M73 108q7 7 14 0" stroke="#765047" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+      nubi:{c:"#a8b9f3",d:"#6e79bd",skin:"#e4eaff",shape:'<path d="M39 104Q17 99 27 77Q30 58 51 60Q56 30 82 38Q100 22 115 48Q141 46 137 76Q151 103 122 112Q112 136 84 127Q56 142 39 104Z"/><path d="M44 91Q51 72 68 78Q83 61 99 78Q116 72 123 94Q117 119 84 116Q54 123 44 91Z" fill="#dce5ff"/>',extra:'<path d="M48 57Q39 42 54 35M112 47q14-16 24-4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M72 99q8 9 16 0" stroke="#6677b4" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+      ruru:{c:"#b78d72",d:"#694e49",skin:"#f4d4b7",shape:'<path d="M42 70 32 26 65 43Q80 34 96 43L128 26 118 73Q132 111 108 132Q80 148 52 132Q28 111 42 70Z"/>',extra:'<path d="M39 83Q58 65 77 81Q97 65 121 83L112 99Q97 92 80 99Q61 92 47 99Z" fill="#57454c"/><path d="M57 54l-9-13m64 13 9-13" stroke="#f1d4b4" stroke-width="4" stroke-linecap="round"/>'},
+      yuki:{c:"#c4d9ef",d:"#758eae",skin:"#f2f7ff",shape:'<path d="M45 62Q37 30 57 22Q74 17 80 51Q87 17 105 22Q124 31 115 64Q135 104 111 130Q80 148 49 130Q25 104 45 62Z"/>',extra:'<path d="M47 52Q37 9 60 18Q74 28 70 52M90 52Q88 26 104 18Q127 9 116 52" fill="#f4f8ff" stroke="#758eae" stroke-width="3"/><path d="M69 105q11 9 22 0" stroke="#758eae" stroke-width="3" fill="none"/>'},
+      tavi:{c:"#b8895f",d:"#72513b",skin:"#f5d7aa",shape:'<path d="M39 35Q80 19 121 35L115 130Q80 142 45 130Z"/><path d="M48 45Q80 30 112 45L108 121Q80 132 52 121Z" fill="#f9e9c8"/>',extra:'<path d="M80 40V128" stroke="#b8895f" stroke-width="4"/><path d="M91 53l18 18-18 18" fill="none" stroke="#d28b58" stroke-width="4"/><path d="M61 76h12m-12 12h12" stroke="#a58a69" stroke-width="3"/>'},
+      kiko:{c:"#d2a66f",d:"#8a603e",skin:"#f4d5a5",shape:'<path d="M42 51Q80 28 118 51L125 120Q80 143 35 120Z"/><path d="M35 66Q80 39 125 66" fill="none" stroke="#8a603e" stroke-width="8"/>',extra:'<path d="M43 80h74M40 97h80M45 114h70" stroke="#fff0ca" stroke-width="5"/><path d="M60 50q20-22 40 0" fill="none" stroke="#8a603e" stroke-width="5"/>'},
+      sora:{c:"#72b9df",d:"#426eaa",skin:"#d7f1ff",shape:'<path d="M80 22 132 78 80 137 28 78Z"/><path d="M80 22V137M28 78h104" stroke="#e5f8ff" stroke-width="3"/>',extra:'<path d="M80 22 80 137" stroke="#426eaa" stroke-width="3"/><path d="M53 78q27-22 54 0-27 22-54 0Z" fill="#e8f8ff"/><path d="M80 137q-8 13-20 17" fill="none" stroke="#426eaa" stroke-width="4"/>'},
+      pippa:{c:"#e8a1bd",d:"#a65f86",skin:"#ffe0eb",shape:'<path d="M63 28Q80 18 97 28L92 58Q119 73 112 111Q105 139 80 137Q55 139 48 111Q41 73 68 58Z"/>',extra:'<path d="M80 29v28m0 0-13 16m13-16 13 16" stroke="#a65f86" stroke-width="4" fill="none"/><circle cx="80" cy="92" r="24" fill="none" stroke="#fff0f5" stroke-width="5"/><path d="M80 92V76m0 16 12 7" stroke="#a65f86" stroke-width="3" stroke-linecap="round"/>'},
+      remy:{c:"#9b9eb5",d:"#5e627d",skin:"#e7e8f4",shape:'<path d="M80 26Q119 26 124 70Q129 113 96 132Q80 142 64 132Q31 113 36 70Q41 26 80 26Z"/>',extra:'<circle cx="80" cy="81" r="29" fill="none" stroke="#eaf0ff" stroke-width="7"/><path d="M102 104l21 22" stroke="#5e627d" stroke-width="8" stroke-linecap="round"/><path d="M58 58q22-17 44 0" stroke="#fff" stroke-width="4" fill="none"/>'},
+      olli:{c:"#7cbf83",d:"#477d52",skin:"#e1f4c7",shape:'<path d="M80 135Q38 118 42 78Q46 43 80 24Q114 43 118 78Q122 118 80 135Z"/>',extra:'<path d="M80 128Q75 79 108 49M80 104Q64 75 51 68" stroke="#477d52" stroke-width="5" fill="none"/><path d="M80 128v13" stroke="#477d52" stroke-width="5"/><path d="M66 72q7-8 14 0m10 0q7-8 14 0" stroke="#477d52" stroke-width="3" fill="none"/>'},
+      aki:{c:"#e49c68",d:"#a95745",skin:"#ffe0b7",shape:'<path d="M80 25 119 43 135 80 119 117 80 135 41 117 25 80 41 43Z"/><path d="M80 39 107 52 120 80 107 108 80 121 53 108 40 80 53 52Z" fill="#ffd19c"/>',extra:'<path d="M58 50l-9-16m62 16 9-16" stroke="#a95745" stroke-width="5" stroke-linecap="round"/><path d="M63 100q17 15 34 0" stroke="#a95745" stroke-width="4" fill="none" stroke-linecap="round"/>'}
+    };
+    const p = art[id] || art.nubi;
+    const outfit = look === "starlight" ? '<path d="M42 103Q80 127 118 103L129 145H31Z" fill="#765bb5" stroke="#fff0a8" stroke-width="4"/><path d="M80 112l5 9 10 1-8 7 2 10-9-5-9 5 2-10-8-7 10-1Z" fill="#ffe58c"/>' :
+      look === "moonbeam" ? '<path d="M39 104Q80 125 121 104L128 145H32Z" fill="#536b9c" stroke="#dcecff" stroke-width="4"/><path d="M109 35a15 15 0 1 0 17 18 17 17 0 1 1-17-18Z" fill="#fff0b2"/>' :
+      look === "heartglow" ? '<path d="M39 105Q80 129 121 105L130 145H30Z" fill="#bd6d9e" stroke="#ffe3f2" stroke-width="4"/><path d="M80 111c-18-14-28 7 0 24 28-17 18-38 0-24Z" fill="#fff0f5"/>' : "";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 160 160");
+    svg.setAttribute("aria-hidden","true");
+    svg.innerHTML = '<defs><linearGradient id="body-'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p.c+'"/><stop offset="1" stop-color="'+p.d+'"/></linearGradient><radialGradient id="shine-'+id+'"><stop stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse cx="80" cy="143" rx="43" ry="7" fill="#44345d" opacity=".12"/><g stroke="'+p.d+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g fill="url(#body-'+id+')">'+p.shape+'</g>'+p.extra+outfit+'</g><g fill="'+p.skin+'" stroke="'+p.d+'" stroke-width="2"><ellipse cx="80" cy="79" rx="27" ry="25"/></g><g fill="#fff"><ellipse cx="69" cy="77" rx="7" ry="9"/><ellipse cx="91" cy="77" rx="7" ry="9"/></g><g fill="#3b3150"><ellipse cx="70" cy="79" rx="3.2" ry="5"/><ellipse cx="90" cy="79" rx="3.2" ry="5"/></g><g fill="#ee9cae" opacity=".72"><ellipse cx="58" cy="91" rx="7" ry="3.5"/><ellipse cx="102" cy="91" rx="7" ry="3.5"/></g><path d="M72 96Q80 103 88 96" fill="none" stroke="#71465b" stroke-width="2.8" stroke-linecap="round"/><path d="M58 68q9-8 17-2m10 0q8-6 17 2" fill="none" stroke="'+p.d+'" stroke-width="3" stroke-linecap="round"/><ellipse cx="53" cy="49" rx="34" ry="27" fill="url(#shine-'+id+')" opacity=".45"/></svg>';
+    root.appendChild(svg);
+    root.dataset.look = look;
     return root;
   };
 
@@ -256,6 +282,16 @@
     style.id = "npcOfDayStyles";
 
   style.textContent = `
+  .npc-portrait>svg{position:relative;z-index:1;width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 4px 3px #30204a20);animation:npcPortraitBob 3.6s ease-in-out infinite}
+  .npc-portrait[data-character="nubi"]>svg{animation:npcCloudFloat 4.2s ease-in-out infinite}
+  @keyframes npcPortraitBob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+  @keyframes npcCloudFloat{0%,100%{transform:translateY(1px) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+  .npc-wardrobe{margin:12px auto 0;max-width:290px;text-align:left}
+  .npc-wardrobe-title{font-size:.82rem;font-weight:800;color:var(--text)}
+  .npc-wardrobe-hint{margin:4px 0 8px;font-size:.72rem;line-height:1.4;color:var(--muted)}
+  .npc-wardrobe-choices{display:flex;flex-wrap:wrap;gap:6px}
+  .npc-look-choice{font-size:.72rem;padding:6px 9px}
+  .npc-look-choice:disabled{opacity:.5;cursor:not-allowed}
   .npc-friendship{max-width:220px;margin:12px auto 0;text-align:left}
   .npc-friendship-label{display:block;margin-bottom:5px;font-size:.72rem;font-weight:750;color:var(--text,#55436e)}
   .npc-friendship-track{display:block;height:7px;overflow:hidden;border-radius:20px;background:rgba(120,95,160,.16)}
@@ -431,6 +467,51 @@ try {
     personality.textContent = npc.personality;
 
     profile.append(avatar, name, title, personality);
+    const wardrobe = document.createElement("div");
+    wardrobe.className = "npc-wardrobe";
+    const wardrobeTitle = document.createElement("div");
+    wardrobeTitle.className = "npc-wardrobe-title";
+    wardrobeTitle.textContent = "Friendship looks";
+    const wardrobeHint = document.createElement("p");
+    wardrobeHint.className = "npc-wardrobe-hint";
+    wardrobe.append(wardrobeTitle, wardrobeHint);
+    const wardrobeChoices = document.createElement("div");
+    wardrobeChoices.className = "npc-wardrobe-choices";
+    wardrobe.appendChild(wardrobeChoices);
+    function renderWardrobe() {
+      const memory = getStoryMemory();
+      const bond = Math.max(0, Number(memory.affinity) || 0);
+      const looks = [
+        {id:"classic",label:"Original",need:0},
+        {id:"starlight",label:"Starlight cape",need:3},
+        {id:"moonbeam",label:"Moonbeam cloak",need:6},
+        {id:"heartglow",label:"Heartglow form",need:12}
+      ];
+      wardrobeChoices.replaceChildren();
+      looks.forEach(item => {
+        const unlocked = bond >= item.need;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "small-btn npc-look-choice";
+        button.disabled = !unlocked;
+        button.textContent = (memory.equippedLook === item.id || (!memory.equippedLook && item.id === "classic") ? "✓ " : "") + item.label + (unlocked ? "" : " · " + item.need + " bond");
+        button.addEventListener("click", () => {
+          if (!unlocked) return;
+          const latest = getStoryMemory();
+          latest.equippedLook = item.id;
+          saveStoryMemory(latest);
+          document.querySelectorAll('.npc-portrait[data-character="'+npc.id+'"]').forEach(oldPortrait => {
+            const fresh = window.createTambayanNPCPortrait(npc.id, oldPortrait.className.replace("npc-portrait","").trim());
+            oldPortrait.replaceWith(fresh);
+          });
+          renderWardrobe();
+        });
+        wardrobeChoices.appendChild(button);
+      });
+      wardrobeHint.textContent = "Earn bond through daily hangouts to unlock new appearances. " + bond + " friendship points.";
+    }
+    renderWardrobe();
+    profile.appendChild(wardrobe);
     const friendship = document.createElement("div");
     friendship.className = "npc-friendship";
     const friendshipLabel = document.createElement("span");
