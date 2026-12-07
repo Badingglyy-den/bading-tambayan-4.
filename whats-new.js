@@ -7,7 +7,7 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-secret-encounters1";
+const UPDATE_ID="2026-12-07-whats-new-organized1";
 const notes=[
 {icon:"🗝️",title:"Secret Encounters are waiting between the worlds",text:"Follow three connected mysteries across the Chaos Arcade, Mystery Library, and Comfort Corner. Meet Bibi, Ruru, and Yuki in unexpected places, choose how each encounter unfolds, and keep your discoveries in a personal journal. Each first-time encounter grants 12 XP, with a 20 XP completion bonus. Progress saves with your Tambayan account."},
 {icon:"🛍️",title:"My Space now has its own Collection and Space Shop",text:"My Room, My Collection, and the Space Shop now have separate sections. Your owned decorations appear in your collection, and you can preview furniture before exchanging Stars. The main Tambayan Star Shop stays separate. Existing room arrangements are preserved."},
@@ -67,10 +67,46 @@ toggle.querySelector(".whats-new-label").textContent=opening?"Hide updates":"See
 if(opening){dot.hidden=true;try{localStorage.setItem(STORAGE_KEY,UPDATE_ID);}catch(_){}}
 });
 const list=root.querySelector("#whatsNewList");
-notes.forEach(note=>{
+const makeItem=(note)=>{
 const item=document.createElement("article");item.className="whats-new-item";
 const icon=document.createElement("span");icon.className="whats-new-icon";icon.setAttribute("aria-hidden","true");icon.textContent=note.icon;
 const copy=document.createElement("div");const heading=document.createElement("h3");heading.textContent=note.title;
-const paragraph=document.createElement("p");paragraph.textContent=note.text;copy.append(heading,paragraph);item.append(icon,copy);list.append(item);
+const paragraph=document.createElement("p");paragraph.textContent=note.text;copy.append(heading,paragraph);item.append(icon,copy);return item;
+};
+const categoryFor=(note)=>{
+const value=(note.title+" "+note.text).toLowerCase();
+if(/my space|my room|space shop|prize counter|badge & collection|collectible|collection completion/.test(value))return "Personal spaces & collectibles";
+if(/lounge cast|resident|public tambayan|anonymous corner|polls|daily tambay|community activity|creative clubhouse|game show|chatroom|community garden|kindness postcard/.test(value))return "Community & characters";
+if(/sudoku|color reaction|spot the difference|memory match|quick math|higher or lower|emoji detective|color memory|memory under pressure|word lab|emoji cipher|riddle room|crack the vault|think sideways|sequence lab|chaos arcade|arcade|game corner|game corner|advanced operations/.test(value))return "Games & challenges";
+if(/dreamscape|dreamkeeper|secret encounter|secret society|festival|diary|forgotten attic|dopamine district|where did i put|world 11|world 10|mystery library|expedition|little festival|wish tree|seasonal/.test(value))return "Worlds & discoveries";
+if(/home screen|install|music box/.test(value))return "Website & app improvements";
+return "Worlds & discoveries";
+};
+const latest=notes.slice(0,3);
+const archive=notes.slice(3);
+const latestSection=document.createElement("section");latestSection.className="whats-new-latest";
+const latestHeading=document.createElement("h3");latestHeading.className="whats-new-section-title";latestHeading.textContent="Fresh from the universe";
+const latestGrid=document.createElement("div");latestGrid.className="whats-new-latest-grid";
+latest.forEach(note=>latestGrid.append(makeItem(note)));
+latestSection.append(latestHeading,latestGrid);list.append(latestSection);
+const groups=new Map();
+archive.forEach(note=>{const category=categoryFor(note);if(!groups.has(category))groups.set(category,[]);groups.get(category).push(note);});
+const order=["Worlds & discoveries","Games & challenges","Community & characters","Personal spaces & collectibles","Website & app improvements"];
+const archiveHeading=document.createElement("h3");archiveHeading.className="whats-new-section-title whats-new-archive-title";archiveHeading.textContent="Explore the update archive";
+list.append(archiveHeading);
+const archiveGrid=document.createElement("div");archiveGrid.className="whats-new-categories";
+order.forEach(category=>{
+const entries=groups.get(category);if(!entries||!entries.length)return;
+const details=document.createElement("details");details.className="whats-new-category";
+const summary=document.createElement("summary");
+const label=document.createElement("span");label.className="whats-new-category-name";label.textContent=category;
+const count=document.createElement("span");count.className="whats-new-category-count";count.textContent=entries.length+" updates";
+summary.append(label,count);details.append(summary);
+const body=document.createElement("div");body.className="whats-new-category-items";
+entries.forEach(note=>body.append(makeItem(note)));
+details.append(body);archiveGrid.append(details);
 });
+list.append(archiveGrid);
+const total=document.createElement("p");total.className="whats-new-total";total.textContent=notes.length+" updates, organized so you can find what you’re looking for.";
+list.append(total);
 })();
