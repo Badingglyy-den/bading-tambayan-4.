@@ -1542,9 +1542,17 @@ body .verse-map-panel .map-location:hover{
           <div class="game-emoji">🧠</div><h3>Pattern Panic</h3><p id="patternQuestion">2 · 4 · 8 · 16 · ?</p>
           <div class="choice-row" id="patternChoices"></div><p class="game-result" id="patternResult">What comes next?</p><button class="tiny-link" id="patternNext">New pattern ↻</button>
         </article>
-        <article class="game-card expansion-game">
-          <div class="game-emoji">📁</div><h3>Emoji Detective</h3><p id="detectiveStory">A tiny case has landed on your desk...</p>
-          <div class="choice-row" id="detectiveChoices"></div><p class="game-result" id="detectiveResult">Read the clues and identify the culprit.</p><button class="tiny-link" id="detectiveNext">New case ↻</button>
+        <article class="game-card expansion-game detective-casebook">
+          <div class="game-emoji">🕵️</div><h3>Emoji Detective · Casebook</h3>
+          <div class="detective-meta"><span id="detectiveCaseNumber">FILE 01 / 03</span><span id="detectiveStage">DEDUCTION 1 / 03</span></div>
+          <h4 id="detectiveTitle">THE MISSING MOONSTONE</h4>
+          <p id="detectiveStory">A three-part investigation is waiting...</p>
+          <section class="detective-board"><h5>Evidence board</h5><ol id="detectiveEvidence"></ol></section>
+          <section class="detective-board"><h5>Persons of interest</h5><ul id="detectiveSuspects"></ul></section>
+          <p class="detective-prompt" id="detectivePrompt">Which timeline fits the records?</p>
+          <div class="choice-row" id="detectiveChoices"></div>
+          <p class="game-result" id="detectiveResult" aria-live="polite">Study the evidence before making a deduction.</p>
+          <button class="tiny-link" id="detectiveNext" disabled>Next deduction →</button>
         </article>
 
         <article class="game-card expansion-game ca25-game">
@@ -2713,7 +2721,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="npc-workshop.js?v=20261130-account-refresh1"></script>
   <script defer src="daily-tambayan.js?v=20261130-account-refresh1"></script>
   <script defer src="attic.js?v=9"></script>
-  <script defer src="arcade-expansion.js?v=20261207-arcade-discovery1"></script>
+  <script defer src="arcade-expansion.js?v=20261207-detective-casebook1"></script>
   <script defer src="lab-workshop.js?v=20261130-account-refresh1"></script>
 
 <script defer src="seasons.js?v=1"></script>
