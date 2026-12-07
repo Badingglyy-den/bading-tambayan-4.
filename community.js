@@ -750,6 +750,32 @@
     @keyframes btCommunitySpotlight{0%,100%{box-shadow:0 0 0 0 #d6b4ff00}35%{box-shadow:0 0 0 8px #d6b4ff35}}
     @media(max-width:700px){#publicCommunity .community-highlights{padding:14px;margin-bottom:17px}#publicCommunity .community-highlight-grid{grid-template-columns:1fr;gap:9px}#publicCommunity .community-highlight-card{min-height:0;padding:13px}#publicCommunity .community-highlight-card button{margin-top:12px}#publicCommunity .community-highlights-heading>span{font-size:8px}}
   `;
+
+  communityHighlightsStyle.textContent += String.raw`
+    /* Compact highlight tiles, sized like the Public Tambayan section shortcuts. */
+    #publicCommunity .community-highlights{padding:14px;margin:0 0 16px;border-radius:18px}
+    #publicCommunity .community-highlights-heading{margin-bottom:10px}
+    #publicCommunity .community-highlights-heading h3{font-size:18px}
+    #publicCommunity .community-highlight-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    #publicCommunity .community-highlight-card{min-height:145px;padding:11px;border-radius:14px}
+    #publicCommunity .community-highlight-icon{width:29px;height:29px;margin-bottom:7px;border-radius:9px;font-size:16px}
+    #publicCommunity .community-highlight-label{font-size:8px;margin-bottom:5px;letter-spacing:.06em}
+    #publicCommunity .community-highlight-card>strong{font-size:11px;line-height:1.4}
+    #publicCommunity .community-highlight-card>p:not(.community-highlight-label){font-size:10px;line-height:1.4;margin-top:5px}
+    #publicCommunity .community-highlight-card button{padding:7px 8px;margin-top:9px;font-size:9px;border-radius:9px}
+    @media(max-width:700px){
+      #publicCommunity .community-highlights{padding:12px;margin-bottom:14px}
+      #publicCommunity .community-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      #publicCommunity .community-highlight-card{min-height:132px;padding:10px}
+      #publicCommunity .community-highlight-card button{margin-top:auto}
+    }
+    @media(max-width:380px){
+      #publicCommunity .community-highlight-grid{gap:7px}
+      #publicCommunity .community-highlight-card{min-height:138px;padding:9px}
+      #publicCommunity .community-highlight-card>strong{font-size:10px}
+      #publicCommunity .community-highlight-card>p:not(.community-highlight-label){font-size:9px}
+    }
+  `;
   document.head.appendChild(communityHighlightsStyle);
 
   const section = document.createElement("section");
