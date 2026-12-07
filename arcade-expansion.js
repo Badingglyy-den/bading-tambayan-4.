@@ -9,39 +9,81 @@
   const pick = list => list[Math.floor(Math.random() * list.length)];
   const normalize = value => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
 
-  // RIDDLE ROOM
+  // RIDDLE ROOM: CASE FILES
   const riddles = [
-    { q: "I have keys but no locks, space but no room. What am I?", a: ["keyboard", "a keyboard"] },
-    { q: "The more you take, the more you leave behind. What are they?", a: ["footsteps", "steps"] },
-    { q: "I speak without a mouth and hear without ears. What am I?", a: ["echo", "an echo"] },
-    { q: "I get wetter the more I dry. What am I?", a: ["towel", "a towel"] },
-    { q: "I have a face and two hands, but no arms or legs. What am I?", a: ["clock", "a clock"] },
-    { q: "What has one eye but cannot see?", a: ["needle", "a needle"] },
-    { q: "I can travel around the world while staying in one corner. What am I?", a: ["stamp", "a stamp"] },
-    { q: "What belongs to you but other people use it more?", a: ["your name", "name"] },
-    { q: "What has many teeth but cannot bite?", a: ["comb", "a comb"] },
-    { q: "I have cities but no houses, forests but no trees, and rivers but no water. What am I?", a: ["map", "a map"] },
-    { q: "What can fill a room but takes up no space?", a: ["light"] },
-    { q: "What has a neck but no head?", a: ["bottle", "a bottle"] },
-    { q: "What has words but never speaks?", a: ["book", "a book"] },
-    { q: "What gets bigger the more you take away from it?", a: ["hole", "a hole"] },
-    { q: "I am full of holes but still hold water. What am I?", a: ["sponge", "a sponge"] },
-    { q: "What has branches but no fruit, trunk, or leaves?", a: ["bank", "a bank"] },
-    { q: "What has one head, one foot, and four legs?", a: ["bed", "a bed"] },
-    { q: "What begins with T, ends with T, and has T inside?", a: ["teapot", "a teapot"] },
-    { q: "What can you catch but not throw?", a: ["cold", "a cold"] },
-    { q: "What goes up but never comes down?", a: ["age", "your age"] }
+    {level:"easy",category:"EVERYDAY",q:"I have pages but I am not a website. I have a spine but no bones. What am I?",a:["book","a book"],hint:"You might find me on a shelf."},
+    {level:"easy",category:"NATURE",q:"I fall but never get hurt. I can cover the ground without a blanket. What am I?",a:["snow"],hint:"I am made of frozen water."},
+    {level:"easy",category:"OBJECTS",q:"I have a face and hands, but I cannot smile or clap. What am I?",a:["clock","a clock"],hint:"I help you know when it is time."},
+    {level:"easy",category:"FOOD",q:"I have a shell, but I am not a turtle. Crack me open and breakfast may be inside. What am I?",a:["egg","an egg"],hint:"Chickens lay me."},
+    {level:"easy",category:"NATURE",q:"I have a bed but never sleep, and a mouth but never eat. What am I?",a:["river","a river"],hint:"I flow toward a lake or sea."},
+    {level:"easy",category:"OBJECTS",q:"The more I dry, the wetter I become. What am I?",a:["towel","a towel"],hint:"You use me after a shower."},
+    {level:"easy",category:"EVERYDAY",q:"I can be opened, closed, and read, but I am not a door. What am I?",a:["book","a book"],hint:"My pages hold words or pictures."},
+    {level:"easy",category:"NATURE",q:"I have roots nobody sees, I am taller than trees, and I reach up but never grow. What am I?",a:["mountain","a mountain"],hint:"I am a very high landform."},
+    {level:"easy",category:"OBJECTS",q:"I have many teeth but never bite. What am I?",a:["comb","a comb"],hint:"You use me to tidy your hair."},
+    {level:"easy",category:"EVERYDAY",q:"I belong to you, but other people say me more often than you do. What am I?",a:["your name","name"],hint:"It is what people call you."},
+    {level:"medium",category:"WORDPLAY",q:"What five-letter word becomes shorter when you add two letters to it?",a:["short","the word short"],hint:"The answer is the opposite of long."},
+    {level:"medium",category:"LOGIC",q:"A farmer has 17 sheep. All but 9 wander away. How many remain?",a:["9","nine"],hint:"Read the words 'all but' carefully."},
+    {level:"medium",category:"WORDPLAY",q:"What can travel around the world while staying in the same corner?",a:["stamp","a stamp"],hint:"You might stick me on an envelope."},
+    {level:"medium",category:"LOGIC",q:"Two fathers and two sons go fishing. They catch three fish, and each person gets one. How is that possible?",a:["there are three people","three people","grandfather father son","a grandfather a father and a son"],hint:"One person is both a father and a son."},
+    {level:"medium",category:"EVERYDAY",q:"I can fill an entire room but take up no space. What am I?",a:["light"],hint:"Flip a switch and I may appear."},
+    {level:"medium",category:"WORDPLAY",q:"What has cities, roads, and rivers, but no people, cars, or water?",a:["map","a map"],hint:"You use me to find your way."},
+    {level:"medium",category:"LOGIC",q:"A one-story house is completely blue: blue walls, blue doors, and blue furniture. What color are its stairs?",a:["there are no stairs","no stairs"],hint:"Notice how many floors the house has."},
+    {level:"medium",category:"OBJECTS",q:"I have branches, but no leaves, fruit, or trunk. What am I?",a:["bank","a bank"],hint:"People may visit me to deposit money."},
+    {level:"medium",category:"LOGIC",q:"Before Mount Everest was discovered, what was the highest mountain in the world?",a:["mount everest","everest"],hint:"Discovering something does not change its height."},
+    {level:"medium",category:"WORDPLAY",q:"What gets bigger the more you remove from it?",a:["hole","a hole"],hint:"Digging makes me larger."},
+    {level:"hard",category:"LATERAL THINKING",q:"A woman pushes her car to a hotel and immediately knows she is bankrupt. Why?",a:["she is playing monopoly","monopoly"],hint:"The hotel is not a real hotel."},
+    {level:"hard",category:"LOGIC",q:"You see a boat filled with people. It has not sunk, but when you look again you cannot see a single person on board. Why?",a:["everyone is married","they are all married","no one is single","there are no single people"],hint:"The word 'single' has another meaning."},
+    {level:"hard",category:"WORDPLAY",q:"I am an odd number. Remove one letter and I become even. What number am I?",a:["seven","7"],hint:"Spell the number in English."},
+    {level:"hard",category:"LATERAL THINKING",q:"A man shaves several times a day but still has a beard. Who is he?",a:["barber","a barber"],hint:"He shaves other people's faces."},
+    {level:"hard",category:"LOGIC",q:"You have three switches outside a closed room and one bulb inside. You may enter the room only once. How can you identify the correct switch?",a:["turn one on wait turn it off turn another on then enter","use heat","heat and light","turn one on then off and another on"],hint:"The bulb gives you more information than whether it is glowing."},
+    {level:"hard",category:"WORDPLAY",q:"What English word is pronounced the same even after you remove four of its five letters?",a:["queue"],hint:"It is a word for a line of people waiting."},
+    {level:"hard",category:"LATERAL THINKING",q:"A man is found dead in a room with a puddle of water and broken glass. There is no sign of a struggle. What happened?",a:["a fishbowl broke","fishbowl","his fishbowl broke"],hint:"The glass and water may have belonged to something alive."},
+    {level:"hard",category:"LOGIC",q:"You have two ropes. Each takes exactly one hour to burn, but they burn unevenly. How can you measure 45 minutes?",a:["light one rope at both ends and the other at one end then light the other end when first burns out","burn one rope at both ends and the other at one end"],hint:"Lighting a rope at both ends changes its total burn time."},
+    {level:"hard",category:"LATERAL THINKING",q:"A person looks at a portrait and says: 'Brothers and sisters I have none, but that person's father is my father's son.' Who is in the portrait?",a:["his son","her son","their son","his child","her child","their child"],hint:"If there are no siblings, who is 'my father's son'?"}
   ];
-  let riddle = null, riddleSolved = false;
-  function nextRiddle() { riddle = pick(riddles); riddleSolved = false; $("riddlePrompt").textContent = riddle.q; $("riddleInput").value = ""; $("riddleResult").textContent = "Think carefully. Hint: the answer is an everyday thing."; }
-  $("riddleCheck").addEventListener("click", () => {
-    if (riddleSolved) return;
-    if (riddle.a.map(normalize).includes(normalize($("riddleInput").value))) { riddleSolved = true; $("riddleResult").textContent = "Correct! Your detective brain is awake. +8 XP"; reward("Riddle solved!"); }
-    else $("riddleResult").textContent = "Not quite. Try another angle!";
-  });
-  $("riddleNext").addEventListener("click", nextRiddle); nextRiddle();
+  let riddle=null,riddleSolved=false,riddleHintUsed=false,riddleLast=null,riddleSolvedCount=0,riddleStreak=0;
+  const riddleLevel=$("riddleLevel"),riddleHint=$("riddleHint"),riddleMeta=$("riddleMeta");
+  function nextRiddle(){
+    const level=riddleLevel?.value||"all";
+    let pool=riddles.filter(item=>level==="all"||item.level===level);
+    if(pool.length>1)pool=pool.filter(item=>item!==riddleLast);
+    riddle=pick(pool);riddleLast=riddle;riddleSolved=false;riddleHintUsed=false;
+    $("riddlePrompt").textContent=riddle.q;
+    $("riddleInput").value="";$("riddleInput").disabled=false;
+    $("riddleCheck").disabled=false;$("riddleHint").disabled=false;
+    riddleHint.textContent="Need a hint?";
+    $("riddleResult").textContent="Case opened. Read carefully and enter your answer.";
+    riddleMeta.textContent=riddle.level.toUpperCase()+" · "+riddle.category+" · Solved: "+riddleSolvedCount;
+  }
+  function useRiddleHint(){
+    if(!riddle||riddleSolved||riddleHintUsed)return;
+    riddleHintUsed=true;riddleHint.disabled=true;riddleHint.textContent="Hint revealed";
+    $("riddleResult").textContent="CASE HINT: "+riddle.hint;
+  }
+  function checkRiddle(){
+    if(riddleSolved)return;
+    const answer=normalize($("riddleInput").value);
+    if(!answer){$("riddleResult").textContent="Enter your answer first.";return;}
+    if(riddle.a.map(normalize).includes(answer)){
+      riddleSolved=true;riddleSolvedCount++;riddleStreak++;
+      $("riddleResult").textContent="Case solved! Your reasoning is sharp. +8 XP"+(riddleHintUsed?" · Hint used.":" · No hint needed.");
+      $("riddleInput").disabled=true;$("riddleCheck").disabled=true;riddleHint.disabled=true;
+      $("riddleMeta").textContent=riddle.level.toUpperCase()+" · "+riddle.category+" · Streak: "+riddleStreak+" · Solved: "+riddleSolvedCount;
+      reward("Riddle solved!");
+    }else{
+      riddleStreak=0;
+      $("riddleResult").textContent="Not quite. Re-read the clue and consider another interpretation.";
+      $("riddleMeta").textContent=riddle.level.toUpperCase()+" · "+riddle.category+" · Streak reset · Solved: "+riddleSolvedCount;
+    }
+  }
+  $("riddleCheck").addEventListener("click",checkRiddle);
+  $("riddleNext").addEventListener("click",nextRiddle);
+  riddleHint.addEventListener("click",useRiddleHint);
+  riddleLevel.addEventListener("change",nextRiddle);
+  $("riddleInput").addEventListener("keydown",event=>{if(event.key==="Enter")checkRiddle();});
+  nextRiddle();
 
-  // CODE BREAKER
+    // CODE BREAKER
   let code="",codeAttempts=0,codeSolved=false,codeRound=0,codeLength=4,codeMaxAttempts=5;
   function newCode(){
     codeLength=codeRound<3?4:5;codeMaxAttempts=codeRound<3?5:4;
