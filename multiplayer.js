@@ -2644,11 +2644,13 @@ async function syncPlayerProgress() {
   let lastError = null;
   let progressBridge = null;
   let cloudRow = null;
+  let lastStage = "starting the cloud restore";
 
   // Retry transient installed-PWA startup/network races. Never mark the
   // account ready, or queue a default-state save, until cloud data is read.
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
+      lastStage = "loading the progress module";
       progressBridge = await withStartupTimeout(
         ensureTambayanProgressBridge(),
         "Progress module loading",
@@ -2664,8 +2666,10 @@ async function syncPlayerProgress() {
         throw new Error("The progress module loaded incompletely. Please reopen the app and try again.");
       }
 
+      lastStage = "selecting the active account's local progress";
       progressBridge.useAccount(currentUser.id);
 
+      lastStage = "requesting the saved cloud progress record";
       const result = await withStartupTimeout(
         client
           .from("player_progress")
@@ -2688,6 +2692,7 @@ async function syncPlayerProgress() {
         throw new Error("Your cloud progress record could not be read. No default progress was uploaded.");
       }
 
+      lastStage = "applying the saved cloud progress to the account";
       // Only a valid cloud record may replace the temporary account view.
       progressBridge.applyCloudProgress(cloudRow.progress);
       lastError = null;
@@ -2704,7 +2709,8 @@ async function syncPlayerProgress() {
   if (lastError) {
     progressSyncReady = false;
     if (progressBridge) progressBridge.accountProgressReady = false;
-    throw lastError;
+    const detail = String(lastError?.message || lastError || "Unknown error").slice(0, 180);
+    throw new Error("Failed while " + lastStage + ": " + detail);
   }
 
   // Legacy profile-photo migration is optional and must not delay restoration.
@@ -2850,7 +2856,10 @@ try {
   await syncPlayerProgress();
 } catch (progressError) {
   console.error("Player progress sync failed:", progressError);
-  status("Cloud sync couldn't load. Your local progress is safe. 💜", true);
+  const diagnostic = String(progressError?.message || "Unknown startup error")
+    .replace(/[\r\n]+/g, " ")
+    .slice(0, 220);
+  status("Cloud sync couldn't load: " + diagnostic + ". Your local progress is safe. 💜", true);
 }
 document.documentElement.classList.remove("auth-checking");
 document.documentElement.classList.remove("auth-locked");
