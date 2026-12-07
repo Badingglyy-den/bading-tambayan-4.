@@ -78,3 +78,20 @@ on public.main_profile_cards for select to authenticated using (
      or (f.addressee_id=(select auth.uid()) and f.requester_id=main_profile_cards.user_id))
  ))
 );
+
+-- Copy only explicitly shareable main-profile fields from each owner's saved
+-- progress row. Never publish the complete progress JSON or private game data.
+update public.main_profile_cards c
+set bio = left(coalesce(p.progress #>> '{profile,bio}',''),180),
+    mood = left(coalesce(p.progress #>> '{profile,mood}',''),40),
+    quote = left(coalesce(p.progress #>> '{profile,quote}',''),100),
+    profile_style = case
+      when p.progress #>> '{profile,profileStyle}' in ('twilight','rose','ocean','meadow','royal','cyber','celestial','academia','kawaii','holographic','tropical','zen')
+      then p.progress #>> '{profile,profileStyle}' else 'twilight' end,
+    equipped_items = case when jsonb_typeof(p.progress->'equippedItems')='object'
+      then p.progress->'equippedItems' else '{}'::jsonb end,
+    featured_showcase = case when jsonb_typeof(p.progress #> '{profile,featuredShowcase}')='array'
+      then p.progress #> '{profile,featuredShowcase}' else '[]'::jsonb end,
+    updated_at = now()
+from public.player_progress p
+where p.user_id=c.user_id;
