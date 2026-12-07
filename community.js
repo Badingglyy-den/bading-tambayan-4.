@@ -1192,6 +1192,7 @@
     catch (_) { return { meta: { kind: "general", anonymous: false }, body: value }; }
   }
   const isPollVote = comment => String(comment.content || "").startsWith("__BT_POLL_VOTE__:");
+  const isEventRSVP = comment => String(comment.content || "").startsWith("__BT_EVENT_RSVP__:");
   const pollVoteIndex = comment => Number(String(comment.content).split(":")[1]);
   function persistSavedPosts() { try { localStorage.setItem(SAVED_POSTS_KEY, JSON.stringify(savedPostIds)); } catch (_) {} }
   function postMatchesFilter(post, meta) {
@@ -1562,7 +1563,7 @@
     }
     $("communityFeed").innerHTML=posts.map(post=>{
       const decoded=decodePost(post.content),meta=decoded.meta||{},body=decoded.body;
-      const postComments=allCommunityComments.filter(item=>item.post_id===post.id&&!isPollVote(item));
+      const postComments=allCommunityComments.filter(item=>item.post_id===post.id&&!isPollVote(item)&&!isEventRSVP(item));
       const votes=allCommunityComments.filter(item=>item.post_id===post.id&&isPollVote(item));
       const postReactions=allCommunityReactions.filter(item=>item.post_id===post.id);
       const reactionCounts=REACTIONS.map(emoji=>{const count=postReactions.filter(item=>item.reaction===emoji).length;return count?'<span>'+emoji+' '+count+'</span>':"";}).filter(Boolean).join(" ");
@@ -1570,7 +1571,7 @@
       const myVote=myCommunityVotes.find(item=>item.post_id===post.id&&isPollVote(item));
       const author=meta.anonymous?"Anonymous":(post.author_name||"Tambayan member");
       const avatar=meta.anonymous?"🕶️":(post.author_avatar||"💜");
-      const kindLabels={question:"QUESTION / DISCUSSION",activity:"COMMUNITY ACTIVITY",meme:"😂 MEME TAMBAYAN",poll:"COMMUNITY POLL",prompt:"DAILY PROMPT",general:"COMMUNITY POST"};
+      const kindLabels={question:"QUESTION / DISCUSSION",activity:"COMMUNITY ACTIVITY",meme:"😂 MEME TAMBAYAN",poll:"COMMUNITY POLL",event:"📅 TAMBAYAN EVENT",prompt:"DAILY PROMPT",general:"COMMUNITY POST"};
       const deleteButton=myCommunityPostIds.has(String(post.id))?'<button class="secondary" data-delete-post="'+post.id+'" type="button">Delete</button>':"";
       const saved=savedPostIds.includes(String(post.id));
       const renderComment=(comment,isReply=false)=>{
