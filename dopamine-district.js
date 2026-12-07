@@ -51,7 +51,7 @@
     if(memoryTimer){clearInterval(memoryTimer);memoryTimer=null;}
   }
   function finishMemoryRound(message){
-    stopMemoryTimer();memoryRunId++;memoryDeadline=0;memoryAnswer="";
+    stopMemoryTimer();memoryRunId++;memoryDeadline=0;memoryAnswer="";memoryLevel=1;
     memoryInput.disabled=true;memoryCheck.disabled=true;memoryStart.disabled=false;
     setText("#dopMemoryStatus",message+" · Best level: "+Number(saved.memoryPressureBest||0)+". Press Start for another attempt.");
   }
@@ -506,6 +506,7 @@
     setText("#dopBubbleStatus", "Personal best: "+(Number(saved.bubbleBest)||0)+" bubbles");
     setText("#dopStarStatus", "Personal best: "+(Number(saved.starBest)||0)+" stars");
     setText("#dopPatternStatus", "Best: "+patternBest+" colors");
+    memoryLevel=1;memoryStatus();
     write();
   }
   window.addEventListener("tambayan:account-progress-ready",restoreDopamineAccountSave);
