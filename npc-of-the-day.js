@@ -461,6 +461,22 @@ try {
         olli: "A mysterious seed has sprouted overnight in the Community Garden. Olli wants to find out what kind of care it needs.",
         aki: "A challenge card appeared with no instructions—only a symbol and the words: 'Make the impossible practical.'"
       };
+      const secrets = {
+        lumi: "I keep one tiny star for the people who make this place feel less lonely.",
+        bibi: "I pretend everything is a joke when I am nervous. You make that easier.",
+        momo: "The envelope was written by me, but I do not remember writing it. I think it is a message from a braver version of myself.",
+        pochi: "I built the blanket fort for anyone who needs somewhere to rest. I was hoping someone would find it.",
+        nubi: "Sometimes I hold the rain because I do not want anyone to think it is their fault.",
+        ruru: "The key belongs to a little box of keepsakes from every friend I have made.",
+        yuki: "The wish in the paper boat was for someone to feel at home, wherever they are.",
+        tavi: "The changing page is a lesson I wrote for myself when I was afraid to ask for help.",
+        kiko: "The objects spell 'thank you'. I wanted to say it without making a fuss.",
+        sora: "The missing sketch is a map of a place we have not built yet. Maybe we can build it together.",
+        pippa: "The clock pauses so I can enjoy one quiet minute without feeling behind.",
+        remy: "I planted the silly clue myself. I wanted to see whether someone would enjoy solving a mystery with me.",
+        olli: "The seed grows best when people care for the garden together, not when one person does everything.",
+        aki: "The challenge was never about doing something impossible. It was about finding a first step."
+      };
       const scene = scenes[npc.id] || ("Something unusual has happened in the Lounge, and " + npc.name + " could use a trusted companion.");
       const alreadyChoseToday = memory.lastDay === todayKey;
       dialogue.textContent = "📖 " + scene + (alreadyChoseToday ? "\n\nYou already made today's choice together. Your bond: " + memory.affinity + " trust points." : "\n\nWhat will you do?");
@@ -487,8 +503,10 @@ try {
           latest.chapter = Math.max(1, Number(latest.chapter) || 1) + 1;
           latest.choices = Array.isArray(latest.choices) ? latest.choices.slice(-19) : [];
           latest.choices.push({ day: todayKey, choice: option.label, chapter: latest.chapter });
+          const revealSecret = latest.affinity >= 6 && latest.secretUnlocked !== true;
+          if (revealSecret) latest.secretUnlocked = true;
           saveStoryMemory(latest);
-          dialogue.textContent = option.reply + "\n\n💜 " + npc.name + " trusts you a little more. Bond: " + latest.affinity + " · Story chapter: " + latest.chapter + (latest.affinity >= 6 ? "\n\n✨ A deeper secret is beginning to unfold between you." : "");
+          dialogue.textContent = option.reply + "\n\n💜 " + npc.name + " trusts you a little more. Bond: " + latest.affinity + " · Story chapter: " + latest.chapter + (revealSecret ? "\n\n🔐 A secret from " + npc.name + ": " + (secrets[npc.id] || "I am glad we became friends.") : "");
           choices.replaceChildren();
           const back = document.createElement("button");
           back.type = "button"; back.className = "small-btn npc-day-choice"; back.textContent = "Continue chatting";
