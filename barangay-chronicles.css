@@ -269,3 +269,90 @@
  #btBarangayChronicles .bc-location-jeepney .bc-location-art:before{left:5%;right:5%;height:33%}
  #btBarangayChronicles .bc-location-jeepney .bc-location-art:after{left:11%;right:11%;font-size:16px}
 }
+
+
+/* Barangay Chronicles contrast repair: keep text readable on pale cards
+   even when site-wide theme button/text rules are active. */
+#btBarangayChronicles,
+#btBarangayChronicles .bc-shell,
+#btBarangayChronicles .bc-resident-screen,
+#btBarangayChronicles .bc-location-screen{
+  color-scheme:light;
+  color:#38251e!important;
+}
+#btBarangayChronicles .bc-card,
+#btBarangayChronicles .bc-dialogue,
+#btBarangayChronicles .bc-event-card,
+#btBarangayChronicles .bc-screen-body,
+#btBarangayChronicles .bc-location-content,
+#btBarangayChronicles .bc-location-section,
+#btBarangayChronicles .bc-screen-result,
+#btBarangayChronicles .bc-location-result{
+  color:#493326!important;
+}
+#btBarangayChronicles .bc-card h3,
+#btBarangayChronicles .bc-card p,
+#btBarangayChronicles .bc-card strong,
+#btBarangayChronicles .bc-card small,
+#btBarangayChronicles .bc-card label,
+#btBarangayChronicles .bc-event-card strong,
+#btBarangayChronicles .bc-event-card p,
+#btBarangayChronicles .bc-screen-copy h2,
+#btBarangayChronicles .bc-screen-copy p,
+#btBarangayChronicles .bc-screen-heading h3,
+#btBarangayChronicles .bc-screen-result,
+#btBarangayChronicles .bc-screen-result p,
+#btBarangayChronicles .bc-screen-result strong,
+#btBarangayChronicles .bc-location-hero h2,
+#btBarangayChronicles .bc-location-hero p,
+#btBarangayChronicles .bc-location-section h3,
+#btBarangayChronicles .bc-location-section p,
+#btBarangayChronicles .bc-location-result,
+#btBarangayChronicles .bc-location-result p{
+  color:#493326!important;
+}
+#btBarangayChronicles .bc-location-option,
+#btBarangayChronicles .bc-location-option strong,
+#btBarangayChronicles .bc-location-option small,
+#btBarangayChronicles .bc-activity,
+#btBarangayChronicles .bc-activity strong,
+#btBarangayChronicles .bc-activity small,
+#btBarangayChronicles .bc-screen-back,
+#btBarangayChronicles .bc-choice,
+#btBarangayChronicles .bc-resident,
+#btBarangayChronicles .bc-resident strong,
+#btBarangayChronicles .bc-resident small{
+  color:#493326!important;
+}
+#btBarangayChronicles .bc-screen-role,
+#btBarangayChronicles .bc-screen-stamp,
+#btBarangayChronicles .bc-speaker,
+#btBarangayChronicles .bc-kicker{
+  color:#87452d!important;
+}
+#btBarangayChronicles .bc-location-start,
+#btBarangayChronicles .bc-shoot-button{
+  color:#fff!important;
+}
+#btBarangayChronicles .bc-reset-button{
+  color:#493326!important;
+}
+#btBarangayChronicles .bc-location-option,
+#btBarangayChronicles .bc-activity,
+#btBarangayChronicles .bc-screen-back{
+  background-color:#fffaf0!important;
+}
+#btBarangayChronicles .bc-location-section,
+#btBarangayChronicles .bc-screen-body,
+#btBarangayChronicles .bc-card{
+  background-color:#fffefa!important;
+}
+#btBarangayChronicles .bc-checklist label{
+  background:#f3ecdf!important;
+  color:#493326!important;
+}
+#btBarangayChronicles .bc-location-option.is-selected,
+#btBarangayChronicles .bc-activity.is-selected{
+  background:#fff0d6!important;
+  color:#493326!important;
+}
