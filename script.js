@@ -1213,6 +1213,17 @@ $("saveProfile").onclick = async () => {
         photo: state.profile.photo || ""
       });
     }
+    if (typeof window.tambayanSyncMainProfileCard === "function") {
+      const selected = new Set(state.profile.featuredShowcase || []);
+      const featured = getProfileShowcaseOptions().filter(item => selected.has(item.id))
+        .map(item => ({ id:item.id, icon:item.icon, name:item.name, detail:item.detail }));
+      await window.tambayanSyncMainProfileCard({
+        name:state.profile.name, avatar:state.profile.avatar, bio:state.profile.bio || "",
+        mood:state.profile.mood || "", quote:state.profile.quote || "",
+        profileStyle:state.profile.profileStyle || "twilight",
+        equippedItems:state.equippedItems || {}, featuredShowcase:featured
+      });
+    }
     $("profileDialog").close();
     toast("Profile updated and synced! 💜");
   } catch (error) {
