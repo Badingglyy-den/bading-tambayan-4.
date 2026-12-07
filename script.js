@@ -1096,7 +1096,49 @@ function renderProfileStudioPreview() {
 }
 function initProfileStudio(){profileStudioDraft=getProfileStudioDraft();if($("profileStyle"))$("profileStyle").value=profileStudioDraft.identityStyle;renderProfileStudioOptions();}
 [["studioFrameSelect","frame"],["studioAccessorySelect","avatar"],["studioAuraSelect","aura"],["studioBadgeSelect","badge"]].forEach(([id,key])=>$(id)?.addEventListener("change",()=>{if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();profileStudioDraft[key]=$(id).value;renderProfileStudioPreview();}));
-$("studioThemeSelect")?.addEventListener("change",()=>{if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();const value=$("studioThemeSelect").value;if(value.startsWith("style:")){profileStudioDraft.identityStyle=value.slice(6);profileStudioDraft.cardTheme="";if($("profileStyle"))$("profileStyle").value=profileStudioDraft.identityStyle;}else{profileStudioDraft.cardTheme=value;profileStudioDraft.identityStyle=state.profile.profileStyle||"twilight";if($("profileStyle"))$("profileStyle").value=profileStudioDraft.identityStyle;}renderProfileStudioPreview();});
+async function syncAppliedStudioLook(){
+  if(typeof window.tambayanSyncMainProfileCard!=="function")return;
+  try{
+    const selected=new Set(state.profile.featuredShowcase||[]);
+    const featured=getProfileShowcaseOptions().filter(item=>selected.has(item.id)).map(item=>({id:item.id,icon:item.icon,name:item.name,detail:item.detail}));
+    await window.tambayanSyncMainProfileCard({name:state.profile.name,avatar:state.profile.avatar,bio:state.profile.bio||"",mood:state.profile.mood||"",quote:state.profile.quote||"",profileStyle:state.profile.profileStyle||"twilight",equippedItems:state.equippedItems||{},featuredShowcase:featured});
+  }catch(error){console.error("Could not sync applied Avatar Studio look:",error);toast("Your look is saved here, but online profile sync needs another try.");}
+}
+$("studioThemeSelect")?.addEventListener("change",async()=>{
+  if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();
+  const value=$("studioThemeSelect").value;
+  if(value.startsWith("style:")){
+    const style=value.slice(6);
+    if(!identityStylesForStudio[style])return;
+    profileStudioDraft.identityStyle=style;
+    profileStudioDraft.cardTheme="";
+    state.profile.profileStyle=style;
+    state.equippedItems=state.equippedItems||{};
+    state.equippedItems.cardTheme="";
+    if($("profileStyle"))$("profileStyle").value=style;
+    save();
+    renderProfileStudioOptions();
+    await syncAppliedStudioLook();
+    toast("Identity appearance applied to your main profile! ✨");
+    return;
+  }
+  const selectedItem=shopItems.find(item=>item.id===value&&item.category==="Card Themes");
+  if(!selectedItem)return;
+  profileStudioDraft.cardTheme=value;
+  profileStudioDraft.identityStyle=state.profile.profileStyle||"twilight";
+  if($("profileStyle"))$("profileStyle").value=profileStudioDraft.identityStyle;
+  if(!selectedItem.free&&!state.ownedItems.includes(selectedItem.id)){
+    renderProfileStudioPreview();
+    toast("Preview only — exchange for this theme first to apply it.");
+    return;
+  }
+  state.equippedItems=state.equippedItems||{};
+  state.equippedItems.cardTheme=selectedItem.id;
+  save();
+  renderProfileStudioOptions();
+  await syncAppliedStudioLook();
+  toast(selectedItem.name+" applied to your main profile! 💜");
+});
 $("studioResetLook")?.addEventListener("click",initProfileStudio);
 ["profileName","profileBio"].forEach(id=>$(id)?.addEventListener("input",renderProfileStudioPreview));
 
