@@ -4569,32 +4569,47 @@ renderRoomList();
         for (const [property, value] of Object.entries(values)) node.style.setProperty(property, value, "important");
       };
       set(bubble, {
-        "box-sizing":"border-box","width":"fit-content","max-width":"78%",
-        "min-width":"0","margin":"0","padding":"8px 10px",
-        "border-radius":"12px 12px 12px 4px","font-size":"12px",
-        "line-height":"1.35","overflow-wrap":"anywhere"
+        "box-sizing":"border-box","width":"fit-content","max-width":"min(88%, 520px)",
+        "min-width":"min(0, 220px)","margin":"0 0 12px","padding":"12px 14px",
+        "border-radius":"17px 17px 17px 6px","font-size":"14px",
+        "line-height":"1.5","overflow-wrap":"anywhere","box-shadow":"0 3px 12px rgba(0,0,0,.12)"
       });
+      if (bubble.classList.contains("is-mine")) {
+        set(bubble, {"margin-left":"auto","margin-right":"0","border-radius":"17px 17px 6px 17px"});
+      } else {
+        set(bubble, {"margin-left":"0","margin-right":"auto"});
+      }
       set(bubble.querySelector(".online-message-content"), {
-        "margin":"0","padding":"0","font-size":"12px","line-height":"1.35",
-        "overflow-wrap":"anywhere"
+        "margin":"0","padding":"0","font-size":"14px","line-height":"1.5",
+        "overflow-wrap":"anywhere","white-space":"pre-wrap"
       });
       set(bubble.querySelector("small"), {
-        "display":"block","margin":"0 0 3px","padding":"0",
-        "font-size":"9px","line-height":"1.2"
+        "display":"flex","align-items":"center","flex-wrap":"wrap","gap":"5px",
+        "margin":"0 0 9px","padding":"0","font-size":"11px","line-height":"1.3",
+        "font-weight":"600","opacity":".9"
+      });
+      set(bubble.querySelector(".online-message-avatar"), {
+        "display":"inline-grid","place-items":"center","flex":"0 0 28px",
+        "width":"28px","height":"28px","border-radius":"50%",
+        "background":"rgba(255,255,255,.13)","font-size":"17px","overflow":"hidden"
       });
       set(bubble.querySelector(".online-message-actions"), {
-        "display":"flex","flex-wrap":"wrap","gap":"4px","margin-top":"5px",
-        "padding-top":"5px"
+        "display":"flex","flex-wrap":"wrap","align-items":"center","gap":"7px",
+        "margin-top":"10px","padding-top":"9px","border-top":"1px solid rgba(150,140,170,.22)"
       });
       bubble.querySelectorAll(".online-message-actions button").forEach(button => set(button, {
-        "box-sizing":"border-box","min-width":"0","min-height":"26px","height":"26px",
-        "margin":"0","padding":"3px 8px","font-size":"10px","font-weight":"700",
-        "line-height":"1","border-radius":"8px","flex":"0 0 auto",
-        "white-space":"nowrap"
+        "box-sizing":"border-box","min-width":"76px","min-height":"34px","height":"34px",
+        "margin":"0","padding":"6px 11px","font-size":"12px","font-weight":"700",
+        "line-height":"1.1","border-radius":"10px","flex":"0 1 auto",
+        "white-space":"nowrap","cursor":"pointer"
       }));
       set(bubble.querySelector(".online-message-receipt"), {
-        "margin-top":"3px","font-size":"8px","line-height":"1.1"
+        "display":"block","margin-top":"7px","font-size":"10px","line-height":"1.2","text-align":"right"
       });
+      bubble.querySelectorAll(".online-message-content img, .online-message-content video").forEach(media => set(media, {
+        "display":"block","width":"auto","max-width":"100%","max-height":"280px",
+        "height":"auto","object-fit":"contain","border-radius":"12px","margin":"4px auto"
+      }));
     };
     applyCompactRoomBubble(item);
 
@@ -4604,10 +4619,10 @@ renderRoomList();
     }) : "";
 
     item.innerHTML = `
-      <small>
-        <span aria-hidden="true">${safeText(avatar || "💜")}</span>
-        <strong>${safeText(who || "Tambay")}</strong>
-        · ${safeText(time)}
+      <small class="online-message-sender">
+        <span class="online-message-avatar" aria-hidden="true">${safeText(avatar || "💜")}</span>
+        <strong class="online-message-sender-name">${safeText(who || "Tambay")}</strong>
+        <span class="online-message-time">· ${safeText(time)}</span>
       </small>
       <div class="online-message-content">${safeText(message.content)}</div>
       <div class="online-message-actions">${mine && !String(message.content || "").startsWith("[[PHOTO]]") && !String(message.content || "").startsWith("[[VOICE]]") && !String(message.content || "").startsWith("[[STICKER]]") ? `<button type="button" class="online-edit-button">✎ Edit</button>` : ""}<button type="button" class="online-reply-button">↩ Reply</button><button type="button" class="online-react-button" aria-label="React to message">☺ React</button>${mine && String(message.content || "").startsWith("[[PHOTO]]") ? `<button type="button" class="online-delete-photo-button">Delete for everyone</button>` : ""}</div>
