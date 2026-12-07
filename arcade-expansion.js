@@ -155,9 +155,18 @@
     ]},
     { name:"The Busy Kitchen", bg:"#b9d4df", wall:"#e8edf0", floor:"#a9b6bd", features:[
       {x:107,y:98,r:24,label:"cabinet"},{x:310,y:92,r:23,label:"clock"},{x:399,y:132,r:24,label:"fruit bowl"},{x:150,y:250,r:24,label:"stool"},{x:430,y:320,r:24,label:"tiles"}
+    ]},
+    { name:"The Quiet Library", bg:"#9b775b", wall:"#ead9bd", floor:"#8c6347", features:[
+      {x:100,y:105,r:25,label:"book spine"},{x:290,y:72,r:24,label:"wall picture"},{x:500,y:110,r:25,label:"lamp"},{x:360,y:250,r:25,label:"open book"},{x:545,y:300,r:24,label:"floor mat"}
+    ]},
+    { name:"The Seaside Picnic", bg:"#65b8d8", wall:"#d9f0f5", floor:"#e5c98b", features:[
+      {x:105,y:70,r:27,label:"sun"},{x:270,y:190,r:25,label:"beach ball"},{x:510,y:115,r:24,label:"sail"},{x:410,y:285,r:24,label:"picnic basket"},{x:145,y:300,r:24,label:"shell"}
+    ]},
+    { name:"The Little Bakery", bg:"#c98f68", wall:"#f3dfc6", floor:"#b97850", features:[
+      {x:105,y:95,r:24,label:"menu sign"},{x:300,y:90,r:24,label:"hanging light"},{x:500,y:135,r:25,label:"cake display"},{x:185,y:270,r:24,label:"bread basket"},{x:475,y:300,r:24,label:"floor tile"}
     ]}
   ];
-  let diffSceneIndex=0, diffStageIndex=-1, diffFound=new Set(), diffMistakes=0, diffSolved=false, diffSeconds=60, diffTimer=null;
+  let diffSceneIndex=0, diffStageIndex=-1, diffFound=new Set(), diffMistakes=0, diffSolved=false, diffSeconds=60, diffTimer=null, diffHintsUsed=0;
   const diffTotal=5;
   const diffLevels=[
     {name:"WARM-UP",seconds:60,maxMistakes:7,radius:42,xp:8},
@@ -185,7 +194,7 @@
       '<path d="M525 270q-20-30 0-44q25 14 0 44M525 270q25-32 43-15q-5 25-43 15" fill="#4e884b"/><path d="M500 270H552L545 310H508Z" fill="'+(altered?'#d26c55':'#6b8ea0')+'"/>'+
       '<path d="M270 360Q320 300 370 360" fill="none" stroke="'+(altered?'#d9c59a':'#e8d8ae')+'" stroke-width="28"/>'+
       '<path d="M30 260q10-45 38-42q20 7 22 42M50 260q-5-42-34-38" fill="#568c4e"/><path d="M570 260q10-45 38-42" fill="none" stroke="#568c4e" stroke-width="16"/>';
-    } else {
+    } else if(sceneIndex===2) {
       art='<rect width="640" height="360" fill="#a9b6bd"/><rect width="640" height="270" fill="#e8edf0"/><path d="M0 270H640" stroke="#87969d" stroke-width="5"/>'+
       '<rect x="55" y="42" width="105" height="112" rx="8" fill="'+(altered?'#d9b66c':'#8da5ad')+'" stroke="#60747c" stroke-width="7"/><path d="M108 48V148M62 98H153" stroke="#f7f0dc" stroke-width="5"/>'+
       '<circle cx="300" cy="92" r="34" fill="#fff" stroke="#7d8c91" stroke-width="6"/><path d="M300 92L300 '+(altered?'65':'70')+' M300 92L'+(altered?'322':'320')+' 104" stroke="#43545c" stroke-width="4"/>'+
@@ -193,6 +202,25 @@
       '<ellipse cx="395" cy="145" rx="55" ry="19" fill="#fff"/><circle cx="370" cy="132" r="16" fill="#d95d4f"/><circle cx="399" cy="128" r="17" fill="'+(altered?'#e6c44d':'#6fa45d')+'"/><circle cx="425" cy="135" r="14" fill="#e6c44d"/>'+
       '<rect x="95" y="260" width="110" height="15" fill="#755b4a"/><path d="M110 275V335M190 275V335" stroke="#755b4a" stroke-width="9"/><rect x="125" y="238" width="50" height="24" rx="5" fill="'+(altered?'#4f748d':'#c68d62')+'"/>'+
       '<path d="M0 315H640M0 345H640" stroke="'+(altered?'#d9b7a1':'#f7f7f1')+'" stroke-width="5"/><path d="M80 270V360M210 270V360M340 270V360M470 270V360M600 270V360" stroke="#f7f7f1" stroke-width="4"/>';
+    } else if(sceneIndex===3) {
+      art='<rect width="640" height="360" fill="#8c6347"/><rect width="640" height="270" fill="#ead9bd"/><path d="M0 270H640" stroke="#704b37" stroke-width="6"/>'+
+      '<rect x="45" y="55" width="175" height="180" rx="7" fill="#76503a"/><path d="M60 110H205M60 165H205" stroke="#d7b17d" stroke-width="7"/><rect x="75" y="73" width="18" height="35" fill="'+(altered?'#d45d54':'#547ca2')+'"/><rect x="110" y="78" width="18" height="30" fill="#e0b85c"/><rect x="150" y="70" width="18" height="38" fill="#668d67"/>'+
+      '<rect x="275" y="45" width="100" height="80" fill="#b5d3d8" stroke="#79583f" stroke-width="8"/><path d="M325 45V125M275 85H375" stroke="#fff4df" stroke-width="5"/>'+
+      '<path d="M465 70V160" stroke="#6d513c" stroke-width="9"/><path d="M430 70H500L486 42H444Z" fill="'+(altered?'#e5b94d':'#6f8d9b')+'"/><circle cx="465" cy="164" r="10" fill="#f5d58a"/>'+
+      '<rect x="250" y="205" width="260" height="22" rx="6" fill="#805b40"/><rect x="270" y="227" width="18" height="75" fill="#805b40"/><rect x="480" y="227" width="18" height="75" fill="#805b40"/><rect x="340" y="178" width="95" height="22" rx="4" fill="'+(altered?'#b46d4d':'#d8bd8a')+'"/><path d="M0 330H640" stroke="'+(altered?'#d8b5a0':'#f5e7cf')+'" stroke-width="8"/>';
+    } else if(sceneIndex===4) {
+      art='<rect width="640" height="360" fill="#e5c98b"/><rect width="640" height="235" fill="#d9f0f5"/><path d="M0 235Q120 215 240 240T480 235T640 240V360H0Z" fill="#65b8d8"/>'+
+      (altered?'<circle cx="105" cy="70" r="27" fill="#fff0bd"/>':'<circle cx="105" cy="70" r="27" fill="#f7cf55"/>')+
+      '<path d="M270 190L270 115L330 190Z" fill="'+(altered?'#e6a0a9':'#fff5df')+'" stroke="#6a8490" stroke-width="4"/><path d="M270 115V195" stroke="#725d4d" stroke-width="5"/><circle cx="270" cy="205" r="20" fill="'+(altered?'#e5b94d':'#f08a71')+'"/>'+
+      '<path d="M480 165L515 90L548 165Z" fill="'+(altered?'#d65e55':'#fff4df')+'" stroke="#64828c" stroke-width="4"/><path d="M515 90V165" stroke="#64828c" stroke-width="5"/>'+
+      '<rect x="365" y="260" width="90" height="55" rx="12" fill="#9c633f"/><path d="M375 260Q410 220 445 260" fill="none" stroke="#70472e" stroke-width="8"/><path d="M110 300q20-32 40 0q-20 28-40 0" fill="'+(altered?'#d66d69':'#f3e5cc')+'"/><path d="M0 340H640" stroke="#fff1d0" stroke-width="6"/>';
+    } else {
+      art='<rect width="640" height="360" fill="#b97850"/><rect width="640" height="270" fill="#f3dfc6"/><path d="M0 270H640" stroke="#9a6241" stroke-width="6"/>'+
+      '<rect x="45" y="45" width="130" height="90" rx="8" fill="#fff0d6" stroke="#8c5739" stroke-width="7"/><path d="M65 70H155" stroke="#8c5739" stroke-width="5"/><text x="110" y="105" text-anchor="middle" font-size="22" font-weight="bold" fill="'+(altered?'#d15c50':'#5f795d')+'">BAKE</text>'+
+      '<path d="M290 35V85" stroke="#76543e" stroke-width="6"/><path d="M260 85H320L310 110H270Z" fill="'+(altered?'#e5bd5c':'#f4e5c8')+'"/>'+
+      '<rect x="430" y="125" width="155" height="110" rx="10" fill="#7e5740"/><rect x="445" y="140" width="125" height="80" rx="7" fill="#f6e6d0"/><circle cx="485" cy="180" r="22" fill="'+(altered?'#b96b8b':'#d98b55')+'"/><circle cx="535" cy="180" r="22" fill="#d7ad63"/>'+
+      '<ellipse cx="185" cy="270" rx="80" ry="20" fill="#8a5c3d"/><path d="M120 250q15-45 40-20q20-35 45 0q25-22 40 20Z" fill="'+(altered?'#a85d43':'#d99a58')+'"/>'+
+      '<path d="M390 280H570M410 305H550" stroke="'+(altered?'#e1b4a0':'#fff0d8')+'" stroke-width="7" stroke-dasharray="14 10"/>';
     }
     const markers=[...diffFound].map(i=>{const p=s.features[i];return '<circle cx="'+p.x+'" cy="'+p.y+'" r="24" fill="none" stroke="#57e3b2" stroke-width="5"/><path d="M'+(p.x-8)+' '+p.y+'l6 7 14-17" fill="none" stroke="#57e3b2" stroke-width="5" stroke-linecap="round"/>';}).join("");
     return '<svg viewBox="0 0 640 360" role="img" aria-label="'+s.name+(altered?' altered scene':' original scene')+'" xmlns="http://www.w3.org/2000/svg">'+art+markers+'</svg>';
@@ -202,11 +230,12 @@
     $("differencePuzzle").innerHTML='<div class="difference-heading"><strong>ORIGINAL</strong><strong>CHANGED</strong></div><div class="difference-panels">'+
       '<button class="difference-image" type="button" data-diff-panel="0" aria-label="Find a difference in the original picture">'+sceneSvg(diffSceneIndex,false)+'</button>'+
       '<button class="difference-image" type="button" data-diff-panel="1" aria-label="Find a difference in the changed picture">'+sceneSvg(diffSceneIndex,true)+'</button></div>';
-    $("differenceStage").textContent="STAGE "+(diffStageIndex+1)+"/12 · "+diffDifficulty.name;
+    $("differenceStage").textContent="STAGE "+(diffStageIndex+1)+"/"+(diffScenes.length*diffLevels.length)+" · "+diffDifficulty.name;
     $("differenceResult").textContent=s.name+" · "+diffDifficulty.name+": find all 5 changes. Tap either picture."; 
     $("differenceProgress").textContent=diffFound.size+" / 5 found";
     $("differenceMistakes").textContent=diffMistakes+" / "+diffDifficulty.maxMistakes+" mistakes";
     $("differenceTimer").textContent=diffSeconds+"s";
+    $("differenceHint").disabled=diffSolved||diffHintsUsed>=2||diffFound.size===diffTotal;
   }
   function stopDifferenceTimer(){if(diffTimer){clearInterval(diffTimer);diffTimer=null;}}
   function startDifferenceTimer(){
@@ -220,10 +249,10 @@
   }
   function nextDifference(startTimer=true) {
     stopDifferenceTimer();
-    diffStageIndex=(diffStageIndex+1)%12;
+    diffStageIndex=(diffStageIndex+1)%(diffScenes.length*diffLevels.length);
     diffSceneIndex=diffStageIndex%diffScenes.length;
     diffDifficulty=diffLevels[Math.floor(diffStageIndex/diffScenes.length)];
-    diffFound=new Set(); diffMistakes=0; diffSolved=false; diffSeconds=diffDifficulty.seconds;
+    diffFound=new Set(); diffMistakes=0; diffSolved=false; diffHintsUsed=0; diffSeconds=diffDifficulty.seconds;
     renderDifference();
     if(startTimer)startDifferenceTimer();
   }
@@ -243,7 +272,9 @@
       if(diffFound.size===diffTotal){
         diffSolved=true;stopDifferenceTimer();
         $("differenceResult").textContent="Stage cleared! All 5 differences found with "+diffSeconds+"s left. +"+diffDifficulty.xp+" XP";
-        reward("Spot the Difference "+diffDifficulty.name+" stage cleared!", diffDifficulty.xp);
+        const earnedXp=Math.max(4,diffDifficulty.xp-(diffHintsUsed*3));
+        $("differenceResult").textContent="Stage cleared! All 5 differences found with "+diffSeconds+"s left. +"+earnedXp+" XP";
+        reward("Spot the Difference "+diffDifficulty.name+" stage cleared!", earnedXp);
       }
     } else if(hit<0){
       diffMistakes++; $("differenceMistakes").textContent=diffMistakes+" / "+diffDifficulty.maxMistakes+" mistakes";
@@ -251,9 +282,17 @@
       else $("differenceResult").textContent="Not quite—inspect the details more closely. "+(diffDifficulty.maxMistakes-diffMistakes)+" misses left.";
     } else $("differenceResult").textContent="You already found that one. Keep looking!";
   });
+  $("differenceHint").addEventListener("click",()=>{
+    if(diffSolved||diffHintsUsed>=2)return;
+    const missing=diffScenes[diffSceneIndex].features.find((feature,index)=>!diffFound.has(index));
+    if(!missing)return;
+    diffHintsUsed++;
+    $("differenceResult").textContent="CLUE "+diffHintsUsed+"/2: Look closely at the "+missing.label+". Hint use reduces the stage reward by 3 XP.";
+    $("differenceHint").disabled=diffHintsUsed>=2;
+  });
   $("differenceNext").addEventListener("click",nextDifference);
   $("differenceRestart").addEventListener("click",()=>{
-    stopDifferenceTimer();diffFound=new Set();diffMistakes=0;diffSolved=false;diffSeconds=diffDifficulty.seconds;
+    stopDifferenceTimer();diffFound=new Set();diffMistakes=0;diffSolved=false;diffHintsUsed=0;diffSeconds=diffDifficulty.seconds;
     renderDifference();
     startDifferenceTimer();
   });
