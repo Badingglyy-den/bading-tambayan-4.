@@ -2719,7 +2719,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261207-identity-restore1"></script>
+  <script defer src="script.js?v=20261207-progress-bridge-recovery2"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
@@ -2772,8 +2772,12 @@ body .verse-map-panel .map-location:hover{
       navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
         .then(registration => {
           console.log("Notification service worker ready:", registration.scope);
-          // Chrome checks for worker updates on its normal schedule. Do not
-          // force an update check on every app launch or refresh.
+          // Installed PWAs can remain open on an older shell for long periods.
+          // Check for the current worker on launch; skipWaiting() activates it
+          // without clearing any account data or requiring app reinstallation.
+          registration.update().catch(error => {
+            console.warn("Background app update check failed:", error);
+          });
         })
         .catch(error => {
           console.error("Service worker registration failed:", error);
