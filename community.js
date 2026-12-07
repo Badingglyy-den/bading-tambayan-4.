@@ -771,6 +771,37 @@
     }
     #publicCommunity .community-highlight-goodvibes{background:linear-gradient(145deg,#35433f,#25352f)}
     #publicCommunity .bt-goodvibes-panel{margin:0 0 16px;padding:16px;border:1px solid #a9d8bd38;border-radius:17px;background:linear-gradient(145deg,#1e302b,#202637);color:#f4fff8}
+    #publicCommunity .bt-goodvibes-panel{position:relative;overflow:hidden}
+    #publicCommunity .bt-goodvibes-panel:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 82% 12%,#b8eac31c,transparent 30%),radial-gradient(circle at 10% 90%,#b6d8ff0d,transparent 35%)}
+    #publicCommunity .bt-goodvibes-head{position:relative;min-height:132px;align-items:center}
+    #publicCommunity .bt-goodvibes-intro{position:relative;z-index:2;max-width:390px}
+    #publicCommunity .bt-goodvibes-head h3{font-size:22px;letter-spacing:-.03em}
+    #publicCommunity .bt-goodvibes-scene{position:relative;flex:0 0 142px;height:132px;margin:-4px 4px -2px auto}
+    #publicCommunity .bt-goodvibes-jar-art{position:absolute;left:43px;top:28px;width:61px;height:76px;border:2px solid #c8ead4b8;border-radius:15px 15px 19px 19px;background:linear-gradient(110deg,#ffffff35 0 16%,#bce8c82b 17% 76%,#ffffff18 77%);box-shadow:inset -7px 0 12px #d6ffe326,0 8px 20px #08150f66;transform-origin:50% 88%;animation:btJarFloat 3.8s ease-in-out infinite}
+    #publicCommunity .bt-goodvibes-jar-art:before{content:"";position:absolute;left:10px;right:10px;top:-9px;height:10px;border:2px solid #c8ead4b8;border-radius:5px;background:#9bc9aa}
+    #publicCommunity .bt-goodvibes-jar-art:after{content:"";position:absolute;left:8px;right:8px;bottom:10px;height:22px;border-radius:8px;background:repeating-linear-gradient(135deg,#f9f0b7 0 7px,#e4c9a0 7px 14px);opacity:.88}
+    #publicCommunity .bt-goodvibes-jar-art i{position:absolute;z-index:2;left:14px;top:15px;width:8px;height:39px;border-radius:8px;background:#ffffff48;transform:rotate(8deg)}
+    #publicCommunity .bt-goodvibes-jar-art b{position:absolute;z-index:3;left:23px;top:22px;color:#effff3;font-size:21px;text-shadow:0 2px 5px #163b2a}
+    #publicCommunity .bt-goodvibes-slip{position:absolute;z-index:3;display:grid;place-items:center;width:23px;height:19px;border-radius:4px;background:#f4e9b8;color:#526c55;font-size:14px;box-shadow:0 3px 8px #09140f55}
+    #publicCommunity .bt-goodvibes-slip.slip-one{left:25px;top:61px;transform:rotate(-17deg);animation:btSlipFloat 3.2s ease-in-out infinite}
+    #publicCommunity .bt-goodvibes-slip.slip-two{right:12px;top:46px;background:#f1cbd0;transform:rotate(15deg);animation:btSlipFloat 3.7s ease-in-out infinite reverse}
+    #publicCommunity .bt-goodvibes-spark{position:absolute;color:#e5f7c5;text-shadow:0 0 10px #d9ffc5a0;animation:btSparkle 2.2s ease-in-out infinite}
+    #publicCommunity .bt-goodvibes-spark.spark-one{left:21px;top:22px;font-size:20px}
+    #publicCommunity .bt-goodvibes-spark.spark-two{right:13px;top:15px;font-size:17px;animation-delay:.8s}
+    #publicCommunity .bt-goodvibes-scene-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;color:#b8d9c3;font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+    #publicCommunity .bt-goodvibes-panel.bt-jar-opening .bt-goodvibes-jar-art{animation:btJarOpen .85s cubic-bezier(.2,.8,.2,1) both}
+    #publicCommunity .bt-goodvibes-note{animation:btNoteArrive .45s both;animation-delay:calc(var(--note-index,0)*55ms)}
+    #publicCommunity .bt-goodvibes-note:before{content:"✦";float:right;margin:-3px -2px 0 6px;color:#c6e8b6;font-size:12px;opacity:.8}
+    #publicCommunity .bt-goodvibes-form{position:relative;z-index:1}
+    #publicCommunity .bt-goodvibes-wall{position:relative;z-index:1}
+    @keyframes btJarFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+    @keyframes btJarOpen{0%{transform:rotate(0) scale(1)}28%{transform:rotate(-8deg) scale(1.04)}55%{transform:rotate(7deg) scale(1.06)}100%{transform:rotate(0) scale(1)}}
+    @keyframes btSlipFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+    @keyframes btSparkle{0%,100%{opacity:.35;scale:.8}50%{opacity:1;scale:1.18}}
+    @keyframes btNoteArrive{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(max-width:520px){#publicCommunity .bt-goodvibes-head{min-height:112px}#publicCommunity .bt-goodvibes-scene{flex-basis:104px;height:112px;margin-right:-2px}#publicCommunity .bt-goodvibes-jar-art{left:28px;top:25px;scale:.88}#publicCommunity .bt-goodvibes-slip.slip-one{left:9px}#publicCommunity .bt-goodvibes-slip.slip-two{right:0}#publicCommunity .bt-goodvibes-intro{max-width:calc(100% - 100px)}#publicCommunity .bt-goodvibes-head h3{font-size:18px}}
+    @media(max-width:380px){#publicCommunity .bt-goodvibes-head{align-items:flex-start}#publicCommunity .bt-goodvibes-scene{flex-basis:88px;height:100px}#publicCommunity .bt-goodvibes-jar-art{left:20px;scale:.78}}
+    @media(prefers-reduced-motion:reduce){#publicCommunity .bt-goodvibes-jar-art,#publicCommunity .bt-goodvibes-slip,#publicCommunity .bt-goodvibes-spark,#publicCommunity .bt-goodvibes-note{animation:none!important}}
     #publicCommunity .bt-goodvibes-panel[hidden]{display:none!important}
     #publicCommunity .bt-goodvibes-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
     #publicCommunity .bt-goodvibes-head h3{margin:2px 0 5px;color:#fff;font-size:19px}
@@ -908,7 +939,11 @@
         </section>
 
         <section id="btGoodVibesJar" class="bt-goodvibes-panel" hidden aria-label="Good Vibes Jar">
-          <div class="bt-goodvibes-head"><div><p class="eyebrow">A LITTLE KINDNESS GOES A LONG WAY</p><h3>🫙 Good Vibes Jar</h3><p>Leave a little note for the barkada. Kind words, tiny wins, and reminders that someone might need today.</p></div><button type="button" id="btGoodVibesClose" class="secondary">Close</button></div>
+          <div class="bt-goodvibes-head">
+            <div class="bt-goodvibes-intro"><p class="eyebrow">A LITTLE KINDNESS GOES A LONG WAY</p><h3>Good Vibes Jar</h3><p>Leave a little note for the barkada. Kind words, tiny wins, and reminders that someone might need today.</p></div>
+            <div class="bt-goodvibes-scene" aria-hidden="true"><span class="bt-goodvibes-spark spark-one">✦</span><span class="bt-goodvibes-spark spark-two">✧</span><span class="bt-goodvibes-slip slip-one">♡</span><span class="bt-goodvibes-slip slip-two">✿</span><span class="bt-goodvibes-jar-art"><i></i><b>♡</b></span><span class="bt-goodvibes-scene-caption">a note for you</span></div>
+            <button type="button" id="btGoodVibesClose" class="secondary">Close</button>
+          </div>
           <form id="btGoodVibesForm" class="bt-goodvibes-form">
             <label for="btGoodVibesText">Drop a little good vibe</label><textarea id="btGoodVibesText" maxlength="280" required placeholder="You made it through today. That's already something. 💜"></textarea>
             <div class="bt-goodvibes-form-foot"><label><input id="btGoodVibesAnonymous" type="checkbox"> Leave anonymously</label><button id="btGoodVibesSend" type="submit">Add to the jar ✨</button></div>
@@ -1601,7 +1636,7 @@
         const anonymous = !!decoded.meta?.anonymous;
         const author = anonymous ? "A kind stranger" : (post.author_name || "Tambayan member");
         const stamp = new Date(post.created_at).toLocaleDateString([], { month: "short", day: "numeric" });
-        return '<article class="bt-goodvibes-note"><p>' + escapeText(decoded.body) + '</p><small>💚 ' + escapeText(author) + ' · ' + escapeText(stamp) + '</small></article>';
+        return '<article class="bt-goodvibes-note" style="--note-index:' + notes.indexOf(notes.find(item => item.post.id === post.id)) + '"><p>' + escapeText(decoded.body) + '</p><small>💚 ' + escapeText(author) + ' · ' + escapeText(stamp) + '</small></article>';
       }).join("");
     } catch (error) { console.error("Good Vibes Jar could not load:", error); wall.innerHTML = '<p class="bt-goodvibes-empty">Could not open the jar right now. Please try refreshing.</p>'; }
   }
@@ -1843,6 +1878,9 @@
     if (action === "good-vibes") {
       if (!currentUser || !membership) { status("Join the community first to leave a note in the Good Vibes Jar.", true); setCommunityView("profile"); return; }
       $("btGoodVibesJar").hidden = false;
+      $("btGoodVibesJar").classList.remove("bt-jar-opening");
+      void $("btGoodVibesJar").offsetWidth;
+      $("btGoodVibesJar").classList.add("bt-jar-opening");
       $("btGoodVibesJar").scrollIntoView({ behavior: "smooth", block: "start" });
       loadGoodVibesJar();
       return;
