@@ -527,12 +527,12 @@ try {
         ]}
       };
       const episode = cases[npc.id] || cases.bibi;
-      if (memory.lastDay === todayKey) {
+      if (memory.lastEpisodeDay === todayKey) {
         dialogue.textContent = "🏁 You and " + npc.name + " already finished today's episode: " + (memory.lastEnding || "A new memory together") + ".\n\nYour bond: " + memory.affinity + " · Chapter " + memory.chapter + ". Come back for the next encounter.";
         choices.replaceChildren();
         const replay = document.createElement("button");
         replay.type = "button"; replay.className = "small-btn npc-day-choice"; replay.textContent = "Back to character";
-        replay.addEventListener("click", () => { dialogue.textContent = npc.greeting; });
+        replay.addEventListener("click", () => { dialogue.textContent = npc.greeting; renderActions(); });
         choices.appendChild(replay);
         return;
       }
@@ -581,9 +581,9 @@ try {
               choice.type = "button"; choice.className = "small-btn npc-day-choice npc-episode-ending"; choice.textContent = option.label;
               choice.addEventListener("click", () => {
                 const latest = getStoryMemory();
-                if (latest.lastDay === todayKey) return;
+                if (latest.lastEpisodeDay === todayKey) return;
                 latest.affinity = Math.max(0, Number(latest.affinity) || 0) + option.bond;
-                latest.lastDay = todayKey;
+                latest.lastEpisodeDay = todayKey;
                 latest.chapter = Math.max(1, Number(latest.chapter) || 1) + 1;
                 latest.lastEnding = option.ending;
                 latest.choices = Array.isArray(latest.choices) ? latest.choices.slice(-19) : [];
@@ -611,7 +611,7 @@ try {
                 choices.replaceChildren();
                 const finish = document.createElement("button");
                 finish.type = "button"; finish.className = "small-btn npc-day-choice"; finish.textContent = "Return to " + npc.name;
-                finish.addEventListener("click", () => { dialogue.textContent = npc.goodbye; });
+                finish.addEventListener("click", () => { dialogue.textContent = npc.goodbye; renderActions(); });
                 choices.appendChild(finish);
               });
               choices.appendChild(choice);
@@ -643,14 +643,18 @@ try {
       }
     ];
 
-    actions.forEach(action => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "small-btn npc-day-choice";
-      button.textContent = action.label;
-      button.addEventListener("click", action.run);
-      choices.appendChild(button);
-    });
+    function renderActions() {
+      choices.replaceChildren();
+      actions.forEach(action => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "small-btn npc-day-choice";
+        button.textContent = action.label;
+        button.addEventListener("click", action.run);
+        choices.appendChild(button);
+      });
+    }
+    renderActions();
 
     container.append(profile, dialogue, choices, note);
 
