@@ -224,23 +224,113 @@
   $("patternChoices").addEventListener("click", e => { const b = e.target.closest("[data-pattern]"); if (!b || patternSolved) return; if (b.dataset.pattern === pattern.a) { patternSolved = true; $("patternResult").textContent = "Pattern mastered! +8 XP"; reward("Pattern Panic solved!"); } else $("patternResult").textContent = "Try again. Look at how the sequence changes."; });
   $("patternNext").addEventListener("click", nextPattern); nextPattern();
 
-  // EMOJI DETECTIVE
-  const cases = [
-    { story: "The cupcake vanished. The kitchen log says: the baker was decorating, the cat was asleep, and the guard was outside. Who had the chance to take it?", o: ["The baker", "The cat", "The guard"], a: "The baker" },
-    { story: "A window was found open. The floor is dry, but a wet umbrella is beside the door. What most likely happened?", o: ["Someone came in from rain", "A pipe burst", "The room flooded"], a: "Someone came in from rain" },
-    { story: "Three friends were questioned. Ana says she was reading. Bea says she saw the lights go out. Cy says the power never went out. The room is pitch black. Who is contradicting the evidence?", o: ["Ana", "Bea", "Cy"], a: "Cy" },
-    { story: "The library book is missing. The librarian saw muddy footprints leading from the shelf to the garden, but none coming back. Where should the search begin?", o: ["The garden", "The roof", "The kitchen"], a: "The garden" },
-    { story: "A painting is missing. The alarm never sounded, but the display case is still locked. A tiny glass chip is on the floor outside the case. What should the detective inspect first?", o: ["The case lock and glass", "The garden", "The guest book"], a: "The case lock and glass" },
-    { story: "A room was locked from inside. The only open vent is too small for a person, but a long ribbon trails through it. What should you investigate?", o: ["Whether the ribbon moved the latch", "Who owns the carpet", "The window color"], a: "Whether the ribbon moved the latch" },
-    { story: "A guest claims they never entered the garden. Fresh green pollen is on their sleeve, and the garden gate is the only place with that pollen. What does the clue support?", o: ["They were near the garden", "They were in the kitchen", "They planted a tree"], a: "They were near the garden" },
-    { story: "A phone disappeared during a meeting. The room log shows no one left, but a delivery trolley passed through. Which lead is most relevant?", o: ["Inspect the trolley and delivery route", "Question the meeting topic", "Check the weather"], a: "Inspect the trolley and delivery route" },
-    { story: "A candle burned down while everyone was outside. The windows are closed, but the fan is running and wax has splashed sideways. What likely affected the flame?", o: ["Airflow from the fan", "The moon", "A cold floor"], a: "Airflow from the fan" },
-    { story: "A snowman melted overnight. The door was locked, the heater was on, and the window was closed. What caused it?", o: ["The heater", "A visitor", "Moonlight"], a: "The heater" }
+  // DETECTIVE FILES: THREE LINKED INVESTIGATIONS
+  const detectiveCases = [
+    {
+      title:"THE MISSING MOONSTONE",
+      briefing:"A rare moonstone vanished from the East Gallery during a brief blackout. The display seal is intact, so the thief likely used authorized access.",
+      suspects:[
+        "Mara · Gallery curator — says she left at 8:00 PM",
+        "Pavel · Night guard — says he stayed at the west entrance",
+        "Rin · Visiting researcher — says she was in the reading room"
+      ],
+      evidence:[
+        "8:10 PM — Gallery lights failed for two minutes",
+        "8:11 PM — Badge 14 opened the gallery service door",
+        "8:12 PM — The display alarm reset; the case seal remained intact",
+        "Badge 14 is assigned to Mara. The exit log shows her leaving at 8:24 PM"
+      ],
+      steps:[
+        {prompt:"Put the key events in the order supported by the records.",choices:["8:10 blackout → 8:11 badge entry → 8:12 alarm reset","8:12 alarm reset → 8:10 blackout → 8:11 badge entry","8:11 badge entry → 8:12 alarm reset → 8:10 blackout"],answer:0,explain:"Correct. The badge was used during the blackout, before the alarm reset."},
+        {prompt:"Which piece of evidence most directly challenges Mara's claim that she left at 8:00?",choices:["The display seal was intact","The exit log records Mara leaving at 8:24","The blackout lasted two minutes"],answer:1,explain:"Exactly. The exit record places Mara inside the building after her claimed departure."},
+        {prompt:"Who should be the lead suspect based on access and the conflicting alibi?",choices:["Pavel","Rin","Mara"],answer:2,explain:"The badge assigned to Mara was used during the blackout, and her exit record contradicts her statement."}
+      ]
+    },
+    {
+      title:"THE LAST TRAIN TICKET",
+      briefing:"A sealed envelope containing the final express ticket disappeared from the station office. Three people give different accounts of the ticket machine.",
+      suspects:[
+        "Ivo · Porter — says he was moving luggage on Platform 2",
+        "Leni · Ticket clerk — says she closed the machine before the rain",
+        "Sol · Station manager — says no ticket was printed after 9:00 PM"
+      ],
+      evidence:[
+        "8:58 PM — The station clock was checked and found accurate",
+        "9:02 PM — Heavy rain began; the platform camera shows the entrance mat getting wet",
+        "9:05 PM — The machine printed a duplicate receipt for the final express ticket",
+        "9:07 PM — Sol signed the office log, claiming the machine had been closed since 9:00"
+      ],
+      steps:[
+        {prompt:"Which timeline is consistent with the verified records?",choices:["Rain begins 9:02 → receipt prints 9:05 → Sol signs 9:07","Sol signs 9:07 → rain begins 9:02 → receipt prints 9:05","Receipt prints 9:05 → Sol signs 9:07 → rain begins 9:02"],answer:0,explain:"Correct. The verified clock and receipt place the print after the rain began and before Sol signed."},
+        {prompt:"Which record directly conflicts with Sol's statement that the machine was closed at 9:00?",choices:["The platform mat became wet","The duplicate receipt printed at 9:05","The clock was checked at 8:58"],answer:1,explain:"Right. A machine that was supposedly closed at 9:00 still produced a receipt at 9:05."},
+        {prompt:"Who needs to explain the contradiction in the office log?",choices:["Ivo","Leni","Sol"],answer:2,explain:"Sol's signed statement conflicts with the machine's timestamp. He is the strongest lead."}
+      ]
+    },
+    {
+      title:"THE VANISHING RECIPE",
+      briefing:"A handwritten recipe disappeared from the locked pantry just before the kitchen's signature dish was prepared. The key register may reveal who had access.",
+      suspects:[
+        "Nia · Head chef — says she stayed at the prep counter",
+        "Theo · Assistant chef — says he only collected a tray",
+        "Bea · Pastry chef — says she was beside the oven"
+      ],
+      evidence:[
+        "6:35 PM — Theo checked out the pantry key",
+        "6:40 PM — Theo returned the key; the register bears his initials",
+        "6:42 PM — The oven timer for the signature dish was started",
+        "A fresh flour print was found on the inside pantry latch"
+      ],
+      steps:[
+        {prompt:"Choose the only timeline that matches the key and kitchen records.",choices:["Key returned 6:40 → key checked out 6:35 → oven timer 6:42","Key checked out 6:35 → key returned 6:40 → oven timer 6:42","Oven timer 6:42 → key checked out 6:35 → key returned 6:40"],answer:1,explain:"Correct. Theo had the pantry key from 6:35 to 6:40, immediately before the dish preparation."},
+        {prompt:"Which clue most directly establishes who had pantry access?",choices:["The key register shows Theo checked out and returned the key","The oven timer was started at 6:42","A flour print was found on the latch"],answer:0,explain:"Exactly. The signed key register ties Theo to the pantry during the relevant window."},
+        {prompt:"Who is the strongest suspect to question about the missing recipe?",choices:["Nia","Theo","Bea"],answer:1,explain:"Theo had documented access to the locked pantry shortly before the recipe was needed."}
+      ]
+    }
   ];
-  let currentCase = null, caseSolved = false;
-  function nextCase() { currentCase = pick(cases); caseSolved = false; $("detectiveStory").textContent = currentCase.story; $("detectiveChoices").innerHTML = currentCase.o.map(x => '<button type="button" class="choice-btn" data-case="' + x + '">' + x + '</button>').join(""); $("detectiveResult").textContent = "Study the evidence before accusing anyone."; }
-  $("detectiveChoices").addEventListener("click", e => { const b = e.target.closest("[data-case]"); if (!b || caseSolved) return; if (b.dataset.case === currentCase.a) { caseSolved = true; $("detectiveResult").textContent = "Case closed! Excellent detective work. +8 XP"; reward("Emoji Detective case solved!"); } else $("detectiveResult").textContent = "That theory doesn't fit all the clues. Reconsider."; });
-  $("detectiveNext").addEventListener("click", nextCase); nextCase();
+  let detectiveCaseIndex=0, detectiveStepIndex=0, detectiveAnswered=false, detectiveCaseSolved=false;
+  function detectiveRender(){
+    const file=detectiveCases[detectiveCaseIndex],step=file.steps[detectiveStepIndex];
+    $("detectiveCaseNumber").textContent="FILE "+String(detectiveCaseIndex+1).padStart(2,"0")+" / 03";
+    $("detectiveStage").textContent="DEDUCTION "+(detectiveStepIndex+1)+" / 03";
+    $("detectiveTitle").textContent=file.title;
+    $("detectiveStory").textContent=file.briefing;
+    $("detectiveEvidence").replaceChildren(...file.evidence.map((entry,i)=>{const li=document.createElement("li");li.textContent=entry;li.value=i+1;return li;}));
+    $("detectiveSuspects").replaceChildren(...file.suspects.map(entry=>{const li=document.createElement("li");li.textContent=entry;return li;}));
+    $("detectivePrompt").textContent=step.prompt;
+    const choices=$("detectiveChoices");choices.replaceChildren();
+    step.choices.forEach((choice,index)=>{const button=document.createElement("button");button.type="button";button.className="choice-btn";button.dataset.caseChoice=String(index);button.textContent=choice;choices.appendChild(button);});
+    $("detectiveResult").textContent="Compare the evidence with each statement before choosing.";
+    $("detectiveNext").disabled=true;
+    $("detectiveNext").textContent="Next deduction →";
+    detectiveAnswered=false;detectiveCaseSolved=false;
+  }
+  $("detectiveChoices").addEventListener("click",event=>{
+    const button=event.target.closest("[data-case-choice]");
+    if(!button||detectiveAnswered)return;
+    const file=detectiveCases[detectiveCaseIndex],step=file.steps[detectiveStepIndex];
+    if(Number(button.dataset.caseChoice)!==step.answer){
+      $("detectiveResult").textContent="That conclusion doesn't fit every record. Re-check the timeline and evidence.";
+      return;
+    }
+    detectiveAnswered=true;
+    $("detectiveResult").textContent=step.explain;
+    $("detectiveNext").disabled=false;
+    if(detectiveStepIndex===file.steps.length-1){
+      detectiveCaseSolved=true;
+      reward("Detective Files: "+file.title+" solved!",24);
+      $("detectiveResult").textContent+=" Case closed! +24 XP";
+      $("detectiveNext").textContent=detectiveCaseIndex===detectiveCases.length-1?"Replay casebook ↻":"Next case →";
+    }
+  });
+  $("detectiveNext").addEventListener("click",()=>{
+    if(!detectiveAnswered)return;
+    if(detectiveCaseSolved){
+      detectiveCaseIndex=(detectiveCaseIndex+1)%detectiveCases.length;
+      detectiveStepIndex=0;
+    }else detectiveStepIndex++;
+    detectiveRender();
+  });
+  detectiveRender();
 
   riddles.push(
     {q:"A man pushes his car to a hotel and immediately knows he is bankrupt. Why?",a:["he is playing monopoly","monopoly"]},
