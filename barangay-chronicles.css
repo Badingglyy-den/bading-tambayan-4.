@@ -228,3 +228,5 @@
 #btBarangayChronicles .bc-location-terminal .bc-location-feature{background:linear-gradient(145deg,#f5d78f,#d89a4e)}
 @media(max-width:680px){#btBarangayChronicles .bc-location-options{grid-template-columns:1fr}#btBarangayChronicles .bc-location-option{min-height:82px}#btBarangayChronicles .bc-location-hero{align-items:flex-start}#btBarangayChronicles .bc-location-icon{width:64px;height:64px;border-radius:20px;font-size:38px}#btBarangayChronicles .bc-checklist{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#btBarangayChronicles .bc-location-feature{animation:none}}
+
+#btBarangayChronicles .bc-scene-wrap[hidden],#btBarangayChronicles .bc-lower[hidden]{display:none!important}
