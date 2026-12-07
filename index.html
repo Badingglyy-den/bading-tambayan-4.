@@ -396,7 +396,7 @@
       #btDmWindow #btDmForm button {height:42px!important;min-height:42px!important;flex-basis:62px!important;width:62px!important;min-width:62px!important}
     }
 
-  .lounge-cast-heading{margin-top:34px}
+  .lounge-cast-heading{margin-top:34px}\n  #loungeCast[hidden],#loungeCastExperience[hidden]{display:none!important}\n  .lounge-cast-back{margin:0 0 14px}
   .lounge-cast-shell{margin:0 0 34px;padding:clamp(16px,3vw,28px);border:1px solid rgba(173,135,220,.32);border-radius:24px;background:linear-gradient(145deg,rgba(154,119,205,.13),rgba(255,255,255,.035))}
   .lounge-cast-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
   .lounge-cast-intro h3{margin:5px 0;font-size:clamp(1.2rem,3vw,1.65rem)}
@@ -1288,7 +1288,7 @@ body .verse-map-panel .map-location:hover{
       <a class="world-card library" href="#mystery"><span class="world-icon">🔮</span><span class="world-kicker">WORLD 04</span><h3>The Mystery Library</h3><p>Fortunes, secrets, and strange little truths.</p><b>Enter world ↗</b></a>
       <a class="world-card diary" href="#diary"><span class="world-icon">📔</span><span class="world-kicker">WORLD 05</span><h3>The Confession Room</h3><p>Letters, journal entries, and memory keeping.</p><b>Enter world ↗</b></a>
       <a class="world-card community" href="#hangout"><span class="world-icon">🌟</span><span class="world-kicker">WORLD 06</span><h3>Tambayan Lounge</h3><p>Games, daily activities, discoveries, and community spaces.</p><b>Enter world ↗</b></a>
-      <a class="world-card lounge-cast-card" href="#loungeCast"><span class="world-icon">🎭</span><span class="world-kicker">SPECIAL DESTINATION</span><h3>Lounge Cast: Stories & Secrets</h3><p>Meet the residents, investigate mysteries, build friendships, and uncover hidden stories.</p><b>Meet the cast ↗</b></a>
+      
       <a class="world-card rage" href="#rageRoom"><span class="world-icon">🔥</span><span class="world-kicker">WORLD 07</span><h3>The Rage Room</h3><p>Smash virtual plates, pin the doll, punch it out, and release the pressure.</p><b>Enter world ↗</b></a>
       <a class="world-card cosmic" href="#cosmicFrontier"><span class="world-icon">🚀</span><span class="world-kicker">WORLD 08</span><h3>The Cosmic Frontier</h3><p>Explore distant planets, discover alien life and begin your cosmic missions.</p><b>Launch expedition ↗</b></a>
       <a class="world-card dopamine" href="#dopamineDistrict"><span class="world-icon">🪩</span><span class="world-kicker">WORLD 09</span><h3>Dopamine District</h3><p>Quick games, sensory resets, little hunts, and a room to make your own.</p><b>Explore World 09 ↗</b></a>
@@ -2176,11 +2176,11 @@ body .verse-map-panel .map-location:hover{
             <p>Explore the Tambayanverse and uncover hidden surprises.</p>
             <button class="small-btn" type="button" disabled>Coming soon</button>
           </article>
-          <article class="tool-card panel">
-            <span>🧚</span>
-            <h3>NPC of the Day</h3>
-            <p>Meet a new character and see what they have to say.</p>
-            <button class="small-btn" type="button" disabled>Coming soon</button>
+          <article class="tool-card panel lounge-cast-entry-card">
+            <span>🎭</span>
+            <h3>Lounge Cast: Stories &amp; Secrets</h3>
+            <p>Meet the residents, investigate mysteries, build friendships, and uncover hidden stories.</p>
+            <button class="small-btn" id="loungeCastEnterBtn" type="button">Enter the Lounge Cast ↗</button>
           </article>
         </div>
       </div>
@@ -2201,15 +2201,15 @@ body .verse-map-panel .map-location:hover{
       </div>
     </section>
 
-    <section class="section-heading lounge-cast-heading" id="loungeCast">
+    <section class="section-heading lounge-cast-heading" id="loungeCast" hidden>
       <div>
         <p class="eyebrow">A SPECIAL DESTINATION · STORIES & SECRETS</p>
         <h2>🎭 The Lounge Cast</h2>
         <p class="section-note">A world of familiar faces, curious clues, unexpected endings, and friendships that grow with every visit.</p>
       </div>
     </section>
-    <section class="lounge-cast-shell panel" aria-label="Lounge Cast story experience">
-      <div class="lounge-cast-intro">
+    <section class="lounge-cast-shell panel" id="loungeCastExperience" aria-label="Lounge Cast story experience" hidden>
+      <div class="lounge-cast-intro">\n        <button class="small-btn lounge-cast-back" id="loungeCastBackBtn" type="button">← Back to Tambayan Lounge</button>
         <div><span class="lounge-cast-kicker">YOUR NEXT LITTLE MYSTERY</span><h3>Every resident has a story.</h3><p>The Lounge Cast now has its own home, separate from the Tambayan Lounge sections. You can visit it even if other Lounge areas are hidden.</p></div>
         <span class="lounge-cast-emblem" aria-hidden="true">✦</span>
       </div>
