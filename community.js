@@ -769,6 +769,28 @@
       #publicCommunity .community-highlight-card{min-height:132px;padding:10px}
       #publicCommunity .community-highlight-card button{margin-top:auto}
     }
+    #publicCommunity .community-highlight-goodvibes{background:linear-gradient(145deg,#35433f,#25352f)}
+    #publicCommunity .bt-goodvibes-panel{margin:0 0 16px;padding:16px;border:1px solid #a9d8bd38;border-radius:17px;background:linear-gradient(145deg,#1e302b,#202637);color:#f4fff8}
+    #publicCommunity .bt-goodvibes-panel[hidden]{display:none!important}
+    #publicCommunity .bt-goodvibes-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    #publicCommunity .bt-goodvibes-head h3{margin:2px 0 5px;color:#fff;font-size:19px}
+    #publicCommunity .bt-goodvibes-head p:not(.eyebrow){max-width:560px;margin:0;color:#c7d8cf;font-size:11px;line-height:1.5}
+    #publicCommunity .bt-goodvibes-head .eyebrow{margin:0;color:#a8d7b9;font-size:8px;font-weight:900;letter-spacing:.1em}
+    #publicCommunity .bt-goodvibes-form{margin:13px 0;padding:12px;border:1px solid #b7dfc52b;border-radius:13px;background:#ffffff08}
+    #publicCommunity .bt-goodvibes-form>label{display:block;margin-bottom:6px;color:#e9fff0;font-size:11px;font-weight:850}
+    #publicCommunity .bt-goodvibes-form textarea{display:block;width:100%;min-height:72px;box-sizing:border-box;padding:10px;border:1px solid #ffffff24;border-radius:10px;background:#121d1a;color:#fff;font:inherit;font-size:12px;resize:vertical}
+    #publicCommunity .bt-goodvibes-form-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+    #publicCommunity .bt-goodvibes-form-foot label{display:flex;align-items:center;gap:6px;color:#c9d9cf;font-size:10px}
+    #publicCommunity .bt-goodvibes-form-foot button{margin:0;padding:8px 11px;border:0;border-radius:9px;background:#bce8c8;color:#173023;font-size:10px;font-weight:900}
+    #publicCommunity .bt-goodvibes-status{min-height:14px;margin:7px 0 0;color:#c8f1d2;font-size:10px}
+    #publicCommunity .bt-goodvibes-wall-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#effff3;font-size:11px}
+    #publicCommunity .bt-goodvibes-wall-head button{margin:0;padding:6px 8px;font-size:9px}
+    #publicCommunity .bt-goodvibes-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    #publicCommunity .bt-goodvibes-note{min-width:0;padding:11px;border:1px solid #c1e6ce25;border-radius:12px;background:linear-gradient(145deg,#30483d,#28382f)}
+    #publicCommunity .bt-goodvibes-note p{margin:0 0 9px;color:#f1fff4;font-size:12px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+    #publicCommunity .bt-goodvibes-note small{color:#bdd4c4;font-size:9px}
+    #publicCommunity .bt-goodvibes-empty{grid-column:1/-1;padding:14px;border:1px dashed #c1e6ce35;border-radius:11px;color:#c9d9cf;text-align:center;font-size:11px;line-height:1.5}
+    @media(max-width:520px){#publicCommunity .bt-goodvibes-panel{padding:12px}#publicCommunity .bt-goodvibes-wall{grid-template-columns:1fr}#publicCommunity .bt-goodvibes-head h3{font-size:17px}}
     @media(max-width:380px){
       #publicCommunity .community-highlight-grid{gap:7px}
       #publicCommunity .community-highlight-card{min-height:138px;padding:9px}
@@ -881,7 +903,19 @@
             <article class="community-highlight-card community-highlight-topic"><span class="community-highlight-icon">🇵🇭</span><p class="community-highlight-label">TODAY'S USAPANG TAMBAY</p><strong id="communityHighlightPrompt"></strong><button type="button" data-community-highlight="prompt">Join the usapan ↗</button></article>
             <article class="community-highlight-card community-highlight-spotlight"><span class="community-highlight-icon">🌟</span><p class="community-highlight-label">TAMBAYAN SPOTLIGHT</p><strong id="communityHighlightSpotlight">The latest community moments will show up here.</strong><button type="button" data-community-highlight="spotlight" disabled>See featured post ↗</button></article>
             <article class="community-highlight-card community-highlight-meme"><span class="community-highlight-icon">😂</span><p class="community-highlight-label">MEME TAMBAYAN</p><strong>May kalokohan ka bang gustong i-share?</strong><p>Funny posts, relatable moments, and Pinoy humor live here.</p><button type="button" data-community-highlight="memes">Tambay sa memes ↗</button></article>
+            <article class="community-highlight-card community-highlight-goodvibes"><span class="community-highlight-icon">🫙</span><p class="community-highlight-label">GOOD VIBES JAR</p><strong>Leave a little kindness for someone.</strong><p>Drop a note, compliment, or tiny reminder.</p><button type="button" data-community-highlight="good-vibes">Open the jar ↗</button></article>
           </div>
+        </section>
+
+        <section id="btGoodVibesJar" class="bt-goodvibes-panel" hidden aria-label="Good Vibes Jar">
+          <div class="bt-goodvibes-head"><div><p class="eyebrow">A LITTLE KINDNESS GOES A LONG WAY</p><h3>🫙 Good Vibes Jar</h3><p>Leave a little note for the barkada. Kind words, tiny wins, and reminders that someone might need today.</p></div><button type="button" id="btGoodVibesClose" class="secondary">Close</button></div>
+          <form id="btGoodVibesForm" class="bt-goodvibes-form">
+            <label for="btGoodVibesText">Drop a little good vibe</label><textarea id="btGoodVibesText" maxlength="280" required placeholder="You made it through today. That's already something. 💜"></textarea>
+            <div class="bt-goodvibes-form-foot"><label><input id="btGoodVibesAnonymous" type="checkbox"> Leave anonymously</label><button id="btGoodVibesSend" type="submit">Add to the jar ✨</button></div>
+            <p class="bt-goodvibes-status" id="btGoodVibesStatus" role="status" aria-live="polite"></p>
+          </form>
+          <div class="bt-goodvibes-wall-head"><strong>Little notes from the community</strong><button type="button" id="btGoodVibesRefresh" class="secondary">↻ Refresh</button></div>
+          <div id="btGoodVibesWall" class="bt-goodvibes-wall"><p class="community-empty">Opening the jar…</p></div>
         </section>
 
         <div id="communityComposer" hidden>
@@ -1200,8 +1234,8 @@
     if (activeCommunityFilter === "polls") return meta.kind === "poll" || meta.kind === "question";
     if (activeCommunityFilter === "activities") return meta.kind === "activity";
     if (activeCommunityFilter === "memes") return meta.kind === "meme";
-    if (activeCommunityFilter === "saved") return savedPostIds.includes(String(post.id));
-    return true;
+    if (activeCommunityFilter === "saved") return savedPostIds.includes(String(post.id)) && meta.kind !== "goodvibes";
+    return meta.kind !== "goodvibes";
   }
 
   function renderEmojiPickers() {
@@ -1536,7 +1570,7 @@
     if (prompt) prompt.textContent = dailyPrompt;
     const featured = allCommunityPosts.find(post => {
       const decoded = decodePost(post.content);
-      return !decoded.meta?.anonymous && String(decoded.body || "").trim();
+      return decoded.meta?.kind !== "goodvibes" && !decoded.meta?.anonymous && String(decoded.body || "").trim();
     });
     const title = $("communityHighlightSpotlight");
     const button = $("communityHighlights")?.querySelector('[data-community-highlight="spotlight"]');
@@ -1553,6 +1587,46 @@
     button.disabled = false;
     button.dataset.postId = String(featured.id);
   }
+
+  async function loadGoodVibesJar() {
+    const wall = $("btGoodVibesWall");
+    if (!wall) return;
+    wall.innerHTML = '<p class="bt-goodvibes-empty">Gathering the good vibes…</p>';
+    try {
+      const { data, error } = await client.from("community_posts").select("id,user_id,author_name,author_avatar,content,created_at").order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      const notes = (data || []).map(post => ({ post, decoded: decodePost(post.content) })).filter(item => item.decoded.meta?.kind === "goodvibes").slice(0, 16);
+      if (!notes.length) { wall.innerHTML = '<p class="bt-goodvibes-empty">The jar is still waiting for its first little note. Be the one to start the kindness. 💚</p>'; return; }
+      wall.innerHTML = notes.map(({ post, decoded }) => {
+        const anonymous = !!decoded.meta?.anonymous;
+        const author = anonymous ? "A kind stranger" : (post.author_name || "Tambayan member");
+        const stamp = new Date(post.created_at).toLocaleDateString([], { month: "short", day: "numeric" });
+        return '<article class="bt-goodvibes-note"><p>' + escapeText(decoded.body) + '</p><small>💚 ' + escapeText(author) + ' · ' + escapeText(stamp) + '</small></article>';
+      }).join("");
+    } catch (error) { console.error("Good Vibes Jar could not load:", error); wall.innerHTML = '<p class="bt-goodvibes-empty">Could not open the jar right now. Please try refreshing.</p>'; }
+  }
+  $("btGoodVibesClose").addEventListener("click", () => { $("btGoodVibesJar").hidden = true; });
+  $("btGoodVibesRefresh").addEventListener("click", loadGoodVibesJar);
+  $("btGoodVibesForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!currentUser || !membership) { status("Join the community first to leave a note.", true); setCommunityView("profile"); return; }
+    const input = $("btGoodVibesText"), body = input.value.trim();
+    if (!body || body.length > 280 || busy) return;
+    const anonymous = $("btGoodVibesAnonymous").checked, send = $("btGoodVibesSend"), message = $("btGoodVibesStatus");
+    busy = true; send.disabled = true; message.textContent = "Adding your little note…";
+    try {
+      const meta = { kind: "goodvibes", anonymous };
+      const { error } = await client.from("community_posts").insert({
+        user_id: currentUser.id, author_name: anonymous ? "Anonymous" : membership.display_name,
+        author_avatar: anonymous ? "🌱" : (membership.avatar || "💜"), content: encodePost(meta, body)
+      });
+      if (error) throw error;
+      input.value = ""; $("btGoodVibesAnonymous").checked = false;
+      message.textContent = "Your good vibe is in the jar. Someone might need it today. 💚";
+      await loadGoodVibesJar();
+    } catch (error) { message.textContent = error.message || "Couldn't add your note. Please try again."; }
+    finally { busy = false; send.disabled = false; }
+  });
 
   function renderCommunityFeed() {
     renderCommunityHighlights();
@@ -1766,6 +1840,13 @@
     const button = event.target.closest("[data-community-highlight]");
     if (!button) return;
     const action = button.dataset.communityHighlight;
+    if (action === "good-vibes") {
+      if (!currentUser || !membership) { status("Join the community first to leave a note in the Good Vibes Jar.", true); setCommunityView("profile"); return; }
+      $("btGoodVibesJar").hidden = false;
+      $("btGoodVibesJar").scrollIntoView({ behavior: "smooth", block: "start" });
+      loadGoodVibesJar();
+      return;
+    }
     if (action === "prompt") {
       if (!currentUser || !membership) {
         status("Join the community to start a post with today's prompt.", true);
