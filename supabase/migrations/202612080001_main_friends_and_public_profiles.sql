@@ -24,7 +24,7 @@ alter table public.main_friendships enable row level security;
 drop policy if exists "Members can read visible main profile cards" on public.main_profile_cards;
 create policy "Members can read visible main profile cards" on public.main_profile_cards for select to authenticated using (
  user_id=(select auth.uid())
- or (profile_visibility='public' and exists(select 1 from public.profiles p where p.user_id=main_profile_cards.user_id and p.discoverable=true))
+ or (profile_visibility='public')
  or (profile_visibility='friends' and exists(select 1 from public.main_friendships f where f.status='accepted' and ((f.requester_id=(select auth.uid()) and f.addressee_id=main_profile_cards.user_id) or (f.addressee_id=(select auth.uid()) and f.requester_id=main_profile_cards.user_id))))
 );
 drop policy if exists "Members create own main profile cards" on public.main_profile_cards;
@@ -43,3 +43,37 @@ grant select,insert,update on public.main_profile_cards to authenticated;
 grant select,insert,update,delete on public.main_friendships to authenticated;
 grant select,update on public.profiles to authenticated;
 insert into public.main_profile_cards(user_id) select user_id from public.profiles on conflict(user_id) do nothing;
+
+
+create or replace function public.guard_main_friendship_update()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.requester_id is distinct from old.requester_id
+     or new.addressee_id is distinct from old.addressee_id
+     or new.created_at is distinct from old.created_at
+     or old.status <> 'pending'
+     or new.status <> 'accepted' then
+    raise exception 'Friend request participants are immutable; only the recipient may accept a pending request.';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.guard_main_friendship_update() from public, anon, authenticated;
+drop trigger if exists guard_main_friendship_update on public.main_friendships;
+create trigger guard_main_friendship_update
+before update on public.main_friendships
+for each row execute function public.guard_main_friendship_update();
+
+drop policy if exists "Members can read visible main profile cards" on public.main_profile_cards;
+create policy "Members can read visible main profile cards"
+on public.main_profile_cards for select to authenticated using (
+ user_id=(select auth.uid())
+ or profile_visibility='public'
+ or (profile_visibility='friends' and exists(
+   select 1 from public.main_friendships f where f.status='accepted'
+   and ((f.requester_id=(select auth.uid()) and f.addressee_id=main_profile_cards.user_id)
+     or (f.addressee_id=(select auth.uid()) and f.requester_id=main_profile_cards.user_id))
+ ))
+);
