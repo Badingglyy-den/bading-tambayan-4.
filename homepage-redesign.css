@@ -6468,3 +6468,16 @@ html.welcome-open #btDmLauncher{display:none!important}
 #profileDialog .profile-studio-preview[data-card-theme="card_holographic"] .profile-studio-bio,
 #profileDialog .profile-studio-preview[data-card-theme="card_fairy"] .profile-studio-bio,
 #profileDialog .profile-studio-preview[data-card-theme="card_sakura"] .profile-studio-bio{border-left-color:#594366}
+
+
+/* Equipped profile frames use a square portrait crop to match their frame shape. */
+#home .profile-hero-avatar-wrap{border-radius:21px}
+#home .profile-hero-avatar,
+#home .profile-hero-avatar[data-frame]:not([data-frame=""]){border-radius:17px!important;aspect-ratio:1/1}
+#home .profile-hero-avatar .profile-photo-image{border-radius:13px!important;object-fit:cover}
+@media(max-width:520px){
+  #home .profile-hero-avatar-wrap{border-radius:20px}
+  #home .profile-hero-avatar,
+  #home .profile-hero-avatar[data-frame]:not([data-frame=""]){border-radius:16px!important}
+  #home .profile-hero-avatar .profile-photo-image{border-radius:12px!important}
+}
