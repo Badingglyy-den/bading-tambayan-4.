@@ -1,4 +1,4 @@
-const CACHE_NAME = "bading-tambayan-shell-v190";
+const CACHE_NAME = "bading-tambayan-shell-v191";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./app-icon.png", "./app-icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
@@ -46,7 +46,10 @@ self.addEventListener("fetch", event => {
           caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
         }
         return response;
-      }).catch(() => caches.match("./index.html"))
+      }).catch(async () => {
+        const currentCache = await caches.open(CACHE_NAME);
+        return currentCache.match("./index.html");
+      })
     );
     return;
   }
@@ -65,7 +68,8 @@ self.addEventListener("fetch", event => {
 
     event.waitUntil(networkResponse.then(() => undefined));
     event.respondWith((async () => {
-      const cached = await caches.match(request).catch(() => null);
+      const currentCache = await caches.open(CACHE_NAME);
+      const cached = await currentCache.match(request).catch(() => null);
       if (cached) return cached;
       return (await networkResponse) || Response.error();
     })());
