@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="meme-system.css?v=3">
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
 <link rel="stylesheet" href="sound-engine.css?v=1">
-  <link rel="stylesheet" href="homepage-redesign.css?v=20261207-profile-mood-quote1">
+  <link rel="stylesheet" href="homepage-redesign.css?v=20261207-profile-stats-cleanup1">
   <link rel="stylesheet" href="community-garden.css?v=1">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
@@ -1054,7 +1054,6 @@ body .verse-map-panel .map-location:hover{
       </section>
       <div class="profile-hero-bio"><span class="profile-hero-bio-label">A LITTLE ABOUT ME</span><p id="profileHeroBio">Your introduction will live here. Tell the tambayan a little about yourself.</p></div>
       <div class="profile-hero-bottom">
-        <div class="profile-hero-stats"><span><b id="profileHeroLevel">1</b><small>LEVEL</small></span><span><b id="profileHeroStars">0</b><small>STARS</small></span><span><b id="profileHeroBadges">0</b><small>BADGES</small></span></div>
         <button class="soft-btn profile-edit-btn" id="profileHeroEdit" type="button">Edit my profile ✎</button>
       </div>
     </section>
@@ -1062,6 +1061,7 @@ body .verse-map-panel .map-location:hover{
     <section class="stats-grid">
       <article class="stat panel"><span>LEVEL</span><strong id="levelValue">1</strong><small id="titleValue">Certified Tambay</small></article>
       <article class="stat panel"><span>EXPERIENCE</span><strong id="xpValue">0 XP</strong><div class="progress"><i id="xpBar"></i></div><small id="xpNext">0 / 100 XP to next level</small></article>
+      <article class="stat panel"><span>STARS</span><strong id="starsValue">0</strong><small>Your star balance</small></article>
       <article class="stat panel"><span>DISCOVERIES</span><strong id="discoveryValue">0</strong><small>Secrets found</small></article>
       <article class="stat panel"><span>BADGES</span><strong id="badgeValue">0</strong><small>Iconic achievements</small></article>
     </section>
@@ -2782,7 +2782,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261207-profile-mood-quote1"></script>
+  <script defer src="script.js?v=20261207-profile-stats-cleanup1"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
