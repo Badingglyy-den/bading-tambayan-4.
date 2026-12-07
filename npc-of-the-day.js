@@ -627,6 +627,7 @@ try {
           latest.conversationCount = (Number(latest.conversationCount) || 0) + 1;
           latest.lastConversation = topic[0];
           saveStoryMemory(latest);
+          recordCastMemory("conversation", topic[0], topic[1 + (repeated ? 1 : 0)]);
           dialogue.textContent = topic[1 + (repeated ? 1 : 0)];
           setReaction(topic[3]);
           choices.replaceChildren();
@@ -693,6 +694,7 @@ try {
           latest.hangouts = (Number(latest.hangouts) || 0) + 1;
           latest.affinity = Math.max(0, Number(latest.affinity) || 0) + 1;
           saveStoryMemory(latest);
+          recordCastMemory("hangout", activity.title, index === activity.correct ? activity.success : activity.miss);
           status.textContent = (index === activity.correct ? "✨ " + activity.success : "💬 " + activity.miss) + "\n\nFriendship +" + 1 + " · Total bond: " + latest.affinity;
           status.classList.add("is-complete");
           updateFriendship();
