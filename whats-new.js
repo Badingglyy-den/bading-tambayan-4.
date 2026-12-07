@@ -7,8 +7,9 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-my-space-shop-collection1";
+const UPDATE_ID="2026-12-07-secret-encounters1";
 const notes=[
+{icon:"🗝️",title:"Secret Encounters are waiting between the worlds",text:"Follow three connected mysteries across the Chaos Arcade, Mystery Library, and Comfort Corner. Meet Bibi, Ruru, and Yuki in unexpected places, choose how each encounter unfolds, and keep your discoveries in a personal journal. Each first-time encounter grants 12 XP, with a 20 XP completion bonus. Progress saves with your Tambayan account."},
 {icon:"🛍️",title:"My Space now has its own Collection and Space Shop",text:"My Room, My Collection, and the Space Shop now have separate sections. Your owned decorations appear in your collection, and you can preview furniture before exchanging Stars. The main Tambayan Star Shop stays separate. Existing room arrangements are preserved."},
 {icon:"🏡",title:"Your first My Space room is open",text:"Enter your own cozy illustrated room, change its atmosphere, rearrange the starter furniture, and interact with your little companion. Your room choices save to your Tambayan account and stay separate from the website-wide theme."},
 {icon:"🎁",title:"A Prize Counter has opened in the Game Corner",text:"Save the tickets you earn from booth games and exchange them for four one-time keepsakes: Golden Ticket Pin, Arcade Star Badge, Detective Lens Charm, and Bullseye Ribbon. Your ticket balance and collection are saved with your account."},
