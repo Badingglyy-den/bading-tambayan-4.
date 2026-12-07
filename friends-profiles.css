@@ -27,3 +27,26 @@
 #btFriendsDialog .bt-friends-empty,#btFriendsDialog .bt-friends-loading{color:#51405e}
 #btFriendsDialog .bt-friend-member-copy small{color:#62536b}
 #btFriendsDialog .bt-friends-privacy-grid label{color:#51405e}
+
+
+/* FULL-PAGE CONTRAST PASS — Friends & Profiles screen */
+#btFriendsDialog{color:#382843!important}
+#btFriendsDialog :where(h1,h2,h3,h4,h5,p,span,strong,small,label,summary,legend,dt,dd,li,a){color:#382843}
+#btFriendsDialog :where(.bt-friends-heading h2){color:#281b32!important}
+#btFriendsDialog :where(.bt-friends-heading p){color:#493653!important}
+#btFriendsDialog :where(.bt-friends-kicker){color:#603878!important}
+#btFriendsDialog :where(.bt-friends-tabs button){color:#51405e}
+#btFriendsDialog :where(.bt-friends-tabs button.is-active){color:#432454}
+#btFriendsDialog :where(.bt-friends-toolbar input,#btFriendsDialog .bt-friends-privacy-grid select){color:#382843}
+#btFriendsDialog :where(.bt-friends-toolbar input)::placeholder{color:#71617b;opacity:1}
+#btFriendsDialog :where(.bt-friends-toolbar button,.bt-friend-member-actions button,.bt-public-profile-actions button){color:#493653}
+#btFriendsDialog :where(.bt-friend-member-actions .bt-friend-primary-btn,.bt-public-profile-actions .bt-friend-primary-btn,#btFriendsSavePrivacy){color:#fff!important}
+#btFriendsDialog :where(.bt-friend-member-actions .bt-friend-muted-btn,.bt-public-profile-actions .bt-friend-muted-btn){color:#51405e}
+#btFriendsDialog :where(.bt-friend-state){color:#4b315d}
+#btFriendsDialog :where(.bt-friends-empty,.bt-friends-loading){color:#51405e}
+#btFriendsDialog :where(#btFriendsStatus){color:#51405e}
+#btFriendsDialog :where(#btFriendsStatus.is-error){color:#9b294e}
+#btFriendsDialog :where(.bt-friends-privacy summary,.bt-friends-privacy-grid label){color:#493653}
+#btFriendsDialog :where(.bt-friends-privacy-grid select){color:#382843}
+#btFriendsDialog .bt-public-profile-card,
+#btFriendsDialog .bt-public-profile-card *{color:inherit}
