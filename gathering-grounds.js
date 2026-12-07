@@ -340,6 +340,22 @@
   }
 
   start();
+  const liveClient = client();
+  if (liveClient && typeof liveClient.channel === "function") {
+    const liveChannel = liveClient
+      .channel("gathering-grounds-community-live")
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "gathering_contributions"
+      }, () => {
+        loadData().catch(error => console.warn("Gathering Grounds live refresh:", error));
+      })
+      .subscribe();
+    window.addEventListener("beforeunload", () => {
+      liveClient.removeChannel(liveChannel);
+    }, { once: true });
+  }
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) loadData().catch(error => console.warn("Gathering Grounds refresh:", error));
   });
