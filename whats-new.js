@@ -7,8 +7,8 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-barangay-chronicles1";
-const notes=[\n{icon:"🧑‍🤝‍🧑",title:"Meet the Barangay Chronicles residents",text:"Aling Nena, Kuya Jun, and Tita Baby now have their own conversations and personality-filled choices. Tap a neighbor to hear their stories, jokes, and little barangay mysteries."},
+const UPDATE_ID="2026-12-07-barangay-resident-screens1";
+const notes=[\n{icon:"🏘️",title:"Every Barangay Chronicles resident has a place of their own",text:"Tap Aling Nena, Kuya Jun, or Tita Baby to enter a dedicated illustrated screen. Explore their own activities, stories, and little adventures, then return to the neighborhood hub whenever you like."},
 {icon:"🇵🇭",title:"Barangay Chronicles brings Pinoy neighborhood life to the Lounge",text:"Explore an illustrated Filipino neighborhood with a sari-sari store, carinderia, basketball court, tricycle and tambayan sa kanto. Visit each spot and choose playful Taglish conversations with familiar neighborhood characters. This is the first district, with more streets, residents and events planned."},
 {icon:"🏮",title:"Community Garden becomes The Gathering Grounds",text:"Choose a shared project — Lantern Village, the Community Clubhouse, or the Mysterious Station — and contribute once a day with supplies, ideas, or encouragement. Everyone’s contributions build the same community progress and unlock visible project milestones. Your previous Garden, personal keepsakes, Daily Poll, and Mood Garden are preserved in a tucked-away archive."},
 {icon:"🗝️",title:"Secret Encounters are waiting between the worlds",text:"Follow three connected mysteries across the Chaos Arcade, Mystery Library, and Comfort Corner. Meet Bibi, Ruru, and Yuki in unexpected places, choose how each encounter unfolds, and keep your discoveries in a personal journal. Each first-time encounter grants 12 XP, with a 20 XP completion bonus. Progress saves with your Tambayan account."},
