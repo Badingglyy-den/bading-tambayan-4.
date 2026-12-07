@@ -730,6 +730,9 @@ const shopItems = [
   { id:"key_mystery", icon:"🗝️", name:"Mystery Library Key", desc:"A keepsake from the shelves that whisper.", cost:120, rarity:"Rare", category:"Charms" },
   { id:"avatar_aurora", icon:"🦋", name:"Aurora Butterfly", desc:"A dreamy profile collectible in shifting colors.", cost:130, rarity:"Rare", category:"Avatars" },
   { id:"avatar_moonhalo", icon:"🌙", name:"Moon Halo", desc:"A moonlit halo for your profile showcase.", cost:190, rarity:"Epic", category:"Avatars" },
+  { id:"frame_classic", icon:"◯", name:"Classic Circle Frame", desc:"A clean, simple outline to give every profile a finished look.", cost:0, rarity:"Common", category:"Frames", free:true },
+  { id:"frame_lavender", icon:"💜", name:"Lavender Glow Frame", desc:"A soft lavender ring with a gentle glow.", cost:0, rarity:"Common", category:"Frames", free:true },
+  { id:"frame_pearl", icon:"🤍", name:"Soft Pearl Frame", desc:"A delicate pearl-white border with a little shine.", cost:0, rarity:"Common", category:"Frames", free:true },
   { id:"frame_cloud", icon:"☁️", name:"Cloud Nine Frame", desc:"A soft, floating frame for your profile.", cost:220, rarity:"Epic", category:"Frames" },
   { id:"aura_nebula", icon:"🌌", name:"Nebula Aura", desc:"A cosmic glow for your collection showcase.", cost:260, rarity:"Epic", category:"Auras" },
   { id:"avatar_crown", icon:"👑", name:"Golden Crown", desc:"A royal profile collectible fit for a legend.", cost:400, rarity:"Legendary", category:"Avatars" },
@@ -779,12 +782,13 @@ function renderShop() {
     const levelLocked = currentLevel < requiredLevel;
     return `
       <article class="shop-item shop-item-${i.rarity.toLowerCase()} ${levelLocked ? "shop-item-locked" : ""} ${owned ? "shop-item-owned" : ""}">
-        <div class="shop-item-top"><span>${i.icon}</span><small class="shop-rarity">${i.rarity}</small></div>
+        <div class="shop-item-top"><span>${i.icon}</span><small class="shop-rarity">${i.free ? "FREE" : i.rarity}</small></div>
+        ${i.category === "Frames" ? `<div class="shop-frame-preview" data-frame="${i.id}" aria-label="${i.name} preview"><span>💜</span></div>` : ""}
         <h4>${i.name}</h4>
         <p>${i.desc}</p>
-        <div class="shop-item-meta"><small class="shop-category">${i.category}</small><small class="shop-level-requirement">${levelLocked ? "🔒 Unlocks at Level " + requiredLevel : requiredLevel > 1 ? "✦ Level " + requiredLevel + " treasure" : "✦ Available from Level 1"}</small></div>
+        <div class="shop-item-meta"><small class="shop-category">${i.category}</small><small class="shop-level-requirement">${i.free ? "✦ Free for everyone" : levelLocked ? "🔒 Unlocks at Level " + requiredLevel : requiredLevel > 1 ? "✦ Level " + requiredLevel + " treasure" : "✦ Available from Level 1"}</small></div>
         <button class="small-btn" data-buy="${i.id}" ${owned || state.stars < i.cost || levelLocked ? "disabled" : ""}>
-          ${owned ? "✓ Collected" : levelLocked ? "🔒 Reach Level " + requiredLevel : state.stars < i.cost ? "⭐ Need " + (i.cost - state.stars) + " more" : `⭐ ${i.cost} · Unlock`}
+          ${owned ? "✓ Collected" : i.free ? "＋ Claim free frame" : levelLocked ? "🔒 Reach Level " + requiredLevel : state.stars < i.cost ? "⭐ Need " + (i.cost - state.stars) + " more" : `⭐ ${i.cost} · Unlock`}
         </button>
       </article>
     `;
@@ -2147,10 +2151,10 @@ $("shopGrid").onclick = e => {
   state.stars -= item.cost;
   state.ownedItems.push(item.id);
 
-  addBadge("shopper");
+  if (!item.free) addBadge("shopper");
 
   save();
-  toast(`${item.name} unlocked! ✨`);
+  toast(item.free ? `${item.name} added to your free frames! ✨` : `${item.name} unlocked! ✨`);
 };
 
 $("collectionSets").addEventListener("click", e => {
