@@ -1710,6 +1710,8 @@ function newColorSequence() {
   $("colorCheck").disabled = true;
   $("colorResult").textContent =
     "Watch carefully — each color will flash one at a time.";
+  $("colorNew").disabled = true;
+  $("colorNew").textContent = "Watch sequence…";
   let index = 0;
 
   function showNextColor() {
@@ -1720,6 +1722,8 @@ function newColorSequence() {
       $("colorInput").disabled = false;
       $("colorCheck").disabled = false;
       $("colorInput").focus();
+      $("colorNew").disabled = false;
+      $("colorNew").textContent = "New sequence ↻";
       $("colorResult").textContent =
         "Your turn! Type the color names in the exact order.";
       return;
@@ -1756,7 +1760,8 @@ $("colorCheck").onclick = () => {
     played();
     $("colorInput").disabled = true;
     $("colorCheck").disabled = true;
-    setTimeout(newColorSequence, 750);
+    $("colorNew").disabled = false;
+    $("colorNew").textContent = "Next sequence →";
   } else {
     $("colorResult").textContent =
       "Not quite! The sequence was " +
@@ -1764,6 +1769,8 @@ $("colorCheck").onclick = () => {
       ". Press New sequence to try again.";
     $("colorInput").disabled = true;
     $("colorCheck").disabled = true;
+    $("colorNew").disabled = false;
+    $("colorNew").textContent = "Try again ↻";
   }
 };
 
@@ -1774,7 +1781,10 @@ newMathQuestion();
 newScramble();
 newEmojiPuzzle();
 newHigherNumber();
-newColorSequence();
+$("colorInput").disabled = true;
+$("colorCheck").disabled = true;
+$("colorNew").textContent = "Start challenge";
+$("colorSequence").textContent = "Press Start";
 
 const breathSteps = ["Breathe in gently for 4 counts.", "Hold softly for 4 counts. No strain.", "Breathe out slowly for 6 counts.", "Rest for a moment. You can begin again whenever you want."];
 let breathIndex = 0;
