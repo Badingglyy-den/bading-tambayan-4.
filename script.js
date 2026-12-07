@@ -565,6 +565,7 @@ function render() {
   const heroName = $("profileHeroName"); if (heroName) heroName.textContent = profileName;
   const heroCard = document.querySelector("#home .profile-hero");
   if (heroCard) heroCard.dataset.profileStyle = ["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
+  heroCard.dataset.cardTheme = (state.equippedItems || {}).cardTheme || "";
   const heroBio = $("profileHeroBio"); if (heroBio) heroBio.textContent = (state.profile.bio || "").trim() || "Your introduction will live here. Tell the tambayan a little about yourself.";
   const heroMood = $("profileHeroMood");
   if (heroMood) { const mood = (state.profile.mood || "").trim(); heroMood.textContent = mood; heroMood.hidden = !mood; }
@@ -777,7 +778,24 @@ const shopItems = [
   { id:"badge_mastermind", icon:"🧠", name:"Mastermind Badge", desc:"For the patient puzzle-solvers of the Tambayanverse.", cost:295, rarity:"Epic", category:"Badges", minLevel:6 },
   { id:"aura_auroraring", icon:"🌈", name:"Aurora Ring", desc:"A soft aurora glow around your profile.", cost:430, rarity:"Legendary", category:"Auras", minLevel:7 },
   { id:"frame_roseglass", icon:"🌸", name:"Roseglass Frame", desc:"A rare rosy frame for a well-travelled profile.", cost:535, rarity:"Legendary", category:"Frames", minLevel:8 },
-  { id:"aura_voidlight", icon:"🌌", name:"Voidlight Aura", desc:"A deep-space glow reserved for high-level collectors.", cost:720, rarity:"Legendary", category:"Auras", minLevel:10 }
+  { id:"aura_voidlight", icon:"🌌", name:"Voidlight Aura", desc:"A deep-space glow reserved for high-level collectors.", cost:720, rarity:"Legendary", category:"Auras", minLevel:10 },
+
+  { id:"frame_royalcrest", icon:"👑", name:"Royal Crest Frame", desc:"A sculpted gold crest with jewel-like highlights and a regal double rim.", cost:95, rarity:"Epic", category:"Frames" },
+  { id:"frame_moonlace", icon:"🌙", name:"Moonlace Frame", desc:"Silver filigree, tiny moon details, and a midnight shimmer.", cost:90, rarity:"Epic", category:"Frames" },
+  { id:"frame_bloomcrown", icon:"🌺", name:"Bloom Crown Frame", desc:"Layered botanical petals and a polished rose-gold edge.", cost:85, rarity:"Epic", category:"Frames" },
+  { id:"frame_prism", icon:"💎", name:"Prism Heirloom Frame", desc:"A faceted crystal rim with shifting jewel tones.", cost:110, rarity:"Legendary", category:"Frames" },
+  { id:"frame_starlattice", icon:"✨", name:"Starlattice Frame", desc:"A constellation lattice traced in luminous champagne gold.", cost:120, rarity:"Legendary", category:"Frames" },
+  { id:"frame_obsidian", icon:"🖤", name:"Obsidian Luxe Frame", desc:"A deep black enamel rim with a fine platinum edge.", cost:130, rarity:"Legendary", category:"Frames" },
+  { id:"card_royal", icon:"♛", name:"Royal Heirloom", desc:"Velvet-black panels, ornate gold edging, and a refined crest finish.", cost:120, rarity:"Legendary", category:"Card Themes" },
+  { id:"card_rose", icon:"🌹", name:"Rosé Palace", desc:"Blush satin, rose-gold filigree, and delicate floral detailing.", cost:95, rarity:"Epic", category:"Card Themes" },
+  { id:"card_celestial", icon:"🌙", name:"Celestial Luxe", desc:"A midnight observatory with silver constellations and moonlit accents.", cost:110, rarity:"Legendary", category:"Card Themes" },
+  { id:"card_holographic", icon:"🪩", name:"Holographic Dream", desc:"Iridescent glass, chrome glints, and a shifting spectrum finish.", cost:115, rarity:"Legendary", category:"Card Themes" },
+  { id:"card_academia", icon:"📜", name:"The Academia", desc:"Burgundy leather, aged parchment, and antique brass details.", cost:90, rarity:"Epic", category:"Card Themes" },
+  { id:"card_fairy", icon:"🦋", name:"Fairy Reverie", desc:"Lavender silk, translucent wings, and a soft enchanted glow.", cost:100, rarity:"Epic", category:"Card Themes" },
+  { id:"card_emerald", icon:"💚", name:"Emerald Atelier", desc:"Deep emerald lacquer, botanical engraving, and polished gold.", cost:105, rarity:"Epic", category:"Card Themes" },
+  { id:"card_sakura", icon:"🌸", name:"Sakura Porcelain", desc:"Ivory porcelain, hand-painted blossoms, and rose-pink details.", cost:85, rarity:"Epic", category:"Card Themes" },
+  { id:"card_noir", icon:"🖤", name:"Noir Diamond", desc:"Glossy onyx surfaces, platinum lines, and restrained luxury.", cost:135, rarity:"Legendary", category:"Card Themes" },
+  { id:"card_sunlit", icon:"☀️", name:"Golden Hour Atelier", desc:"Warm champagne gradients, sunlit textures, and fine embossed accents.", cost:100, rarity:"Epic", category:"Card Themes" }
 ];
 
 const levelMilestoneRewards = [
@@ -880,7 +898,7 @@ function renderShop() {
     return `
       <article class="shop-item shop-item-${i.rarity.toLowerCase()} ${levelLocked ? "shop-item-locked" : ""} ${owned ? "shop-item-owned" : ""}">
         <div class="shop-item-top"><span>${i.icon}</span><small class="shop-rarity">${i.free ? "FREE" : i.rarity}</small></div>
-        ${i.category === "Frames" ? `<div class="shop-frame-preview" data-frame="${i.id}" aria-label="${i.name} preview"><span>💜</span></div>` : ""}
+        ${i.category === "Frames" ? `<div class="shop-frame-preview" data-frame="${i.id}" aria-label="${i.name} preview"><span>💜</span></div>` : i.category === "Card Themes" ? `<div class="shop-card-theme-preview" data-card-theme="${i.id}" aria-label="${i.name} preview"><span>${i.icon}</span><b>${i.name}</b><small>YOUR TAMBAYAN IDENTITY</small></div>` : ""}
         <h4>${i.name}</h4>
         <p>${i.desc}</p>
         <div class="shop-item-meta"><small class="shop-category">${i.category}</small><small class="shop-level-requirement">${i.free ? "✦ Free for everyone" : levelLocked ? "🔒 Unlocks at Level " + requiredLevel : requiredLevel > 1 ? "✦ Level " + requiredLevel + " treasure" : "✦ Available from Level 1"}</small></div>
@@ -1036,7 +1054,8 @@ function renderEquipmentOptions() {
     avatar: ["Avatars", "Choose an avatar decoration"],
     frame: ["Frames", "Choose a frame"],
     aura: ["Auras", "Choose an aura"],
-    badge: ["Badges", "Choose a badge"]
+    badge: ["Badges", "Choose a badge"],
+    cardTheme: ["Card Themes", "Choose a premium card theme"]
   };
   const root = $("equipmentOptions");
   if (!root) return;
@@ -1239,7 +1258,7 @@ document.addEventListener("change", event => {
   const slot = select.dataset.equipSlot;
   const categories = {
     title: "Titles", avatar: "Avatars", frame: "Frames",
-    aura: "Auras", badge: "Badges"
+    aura: "Auras", badge: "Badges", cardTheme: "Card Themes"
   };
   if (!Object.prototype.hasOwnProperty.call(categories, slot)) return;
 
@@ -2234,7 +2253,7 @@ $("equipmentOptions").onchange = e => {
   const itemId = select.value;
   if (itemId && !state.ownedItems.includes(itemId)) return;
   const item = itemId ? shopItems.find(entry => entry.id === itemId) : null;
-  const expectedCategory = { title:"Titles", avatar:"Avatars", frame:"Frames", aura:"Auras", badge:"Badges" }[slot];
+  const expectedCategory = { title:"Titles", avatar:"Avatars", frame:"Frames", aura:"Auras", badge:"Badges", cardTheme:"Card Themes" }[slot];
   if (itemId && (!item || item.category !== expectedCategory)) {
     toast("That collectible cannot be equipped in this slot.");
     renderEquipmentOptions();
