@@ -1381,7 +1381,7 @@ const scrambleWords = [
   {word:"METAMORPHOSIS",level:"hard",category:"SCIENCE",clue:"A major change in form during an animal's life."}
 ];
 let scrambleAnswer = "",scramblePuzzle=null,scrambleLastWord="",scrambleSolved=0,scrambleStreak=0,scrambleHintUsed=false,scrambleFinished=false;
-const scrambleLevel=$("#scrambleLevel"),scrambleHint=$("#scrambleHint"),scrambleMeta=$("#scrambleMeta");
+const scrambleLevel=$("scrambleLevel"),scrambleHint=$("scrambleHint"),scrambleMeta=$("scrambleMeta");
 function shuffleWord(word) {
   const letters=word.split("");
   let result=word;
@@ -1398,43 +1398,43 @@ function newScramble() {
   if(pool.length>1)pool=pool.filter(item=>item.word!==scrambleLastWord);
   scramblePuzzle=random(pool);scrambleAnswer=scramblePuzzle.word;scrambleLastWord=scrambleAnswer;
   scrambleFinished=false;scrambleHintUsed=false;
-  $("#scrambleWord").textContent=shuffleWord(scrambleAnswer);
-  $("#scrambleInput").value="";$("#scrambleInput").disabled=false;
-  $("#scrambleCheck").disabled=false;$("#scrambleCheck").textContent="Guess";
-  $("#scrambleNew").textContent="Skip / New ↻";scrambleHint.disabled=false;
+  $("scrambleWord").textContent=shuffleWord(scrambleAnswer);
+  $("scrambleInput").value="";$("scrambleInput").disabled=false;
+  $("scrambleCheck").disabled=false;$("scrambleCheck").textContent="Guess";
+  $("scrambleNew").textContent="Skip / New ↻";scrambleHint.disabled=false;
   scrambleMeta.textContent=scramblePuzzle.level.toUpperCase()+" · "+scramblePuzzle.category+" · "+scrambleAnswer.length+" LETTERS";
   scrambleHint.textContent="Need a hint?";
-  $("#scrambleResult").textContent="Unscramble the letters. Hints are optional.";
+  $("scrambleResult").textContent="Unscramble the letters. Hints are optional.";
 }
 function useScrambleHint(){
-  if(!scramblePuzzle||scrambleSolved||scrambleHintUsed)return;
+  if(!scramblePuzzle||scrambleFinished||scrambleHintUsed)return;
   scrambleHintUsed=true;scrambleHint.disabled=true;
   scrambleHint.textContent="Hint used";
-  $("#scrambleResult").textContent=scramblePuzzle.clue+" First letter: "+scrambleAnswer[0]+".";
+  $("scrambleResult").textContent=scramblePuzzle.clue+" First letter: "+scrambleAnswer[0]+".";
 }
 function checkScramble(){
   if(scrambleFinished)return;
-  const guess=$("#scrambleInput").value.trim().toUpperCase().replace(/[^A-Z]/g,"");
-  if(!guess){$("#scrambleResult").textContent="Type your answer first!";return;}
+  const guess=$("scrambleInput").value.trim().toUpperCase().replace(/[^A-Z]/g,"");
+  if(!guess){$("scrambleResult").textContent="Type your answer first!";return;}
   if(guess===scrambleAnswer){
     scrambleFinished=true;scrambleSolved++;
     scrambleStreak++;
-    $("#scrambleResult").textContent="Correct! "+(scrambleHintUsed?"Solved with a hint.":"Solved without a hint!")+" ✨";
-    $("#scrambleCheck").disabled=true;$("#scrambleInput").disabled=true;scrambleHint.disabled=true;
-    $("#scrambleNew").textContent="Next word ↻";
-    $("#scrambleMeta").textContent=scramblePuzzle.level.toUpperCase()+" · "+scramblePuzzle.category+" · Streak: "+scrambleStreak+" · Solved: "+scrambleSolved;
+    $("scrambleResult").textContent="Correct! "+(scrambleHintUsed?"Solved with a hint.":"Solved without a hint!")+" ✨";
+    $("scrambleCheck").disabled=true;$("scrambleInput").disabled=true;scrambleHint.disabled=true;
+    $("scrambleNew").textContent="Next word ↻";
+    $("scrambleMeta").textContent=scramblePuzzle.level.toUpperCase()+" · "+scramblePuzzle.category+" · Streak: "+scrambleStreak+" · Solved: "+scrambleSolved;
     played();
   }else{
     scrambleStreak=0;
-    $("#scrambleResult").textContent="Not quite. Check the letters and try again!";
-    $("#scrambleMeta").textContent=scramblePuzzle.level.toUpperCase()+" · "+scramblePuzzle.category+" · Streak reset · Solved: "+scrambleSolved;
+    $("scrambleResult").textContent="Not quite. Check the letters and try again!";
+    $("scrambleMeta").textContent=scramblePuzzle.level.toUpperCase()+" · "+scramblePuzzle.category+" · Streak reset · Solved: "+scrambleSolved;
   }
 }
-scrambleCheck.onclick=checkScramble;
-scrambleNew.onclick=newScramble;
+$("scrambleCheck").onclick=checkScramble;
+$("scrambleNew").onclick=newScramble;
 scrambleHint.onclick=useScrambleHint;
 scrambleLevel.onchange=()=>{scrambleLastWord="";newScramble();};
-$("#scrambleInput").addEventListener("keydown",event=>{if(event.key==="Enter")checkScramble();});
+$("scrambleInput").addEventListener("keydown",event=>{if(event.key==="Enter")checkScramble();});
 
 const emojiPuzzles = [
   { clue: "🌧️ + 🐱 + 🐶", answer: "raining cats and dogs" },
