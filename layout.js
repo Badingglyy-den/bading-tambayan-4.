@@ -516,16 +516,9 @@
     }
     if (publicPanel) publicPanel.hidden = true;
 
-    // The two garden destinations must remain separate. The legacy Garden was
-    // archived inside Gathering Grounds in the HTML; lift it back into the Lounge
-    // as its own panel so its Daily Poll, Mood Garden and keepsakes remain reachable.
+    // Gathering Grounds replaces the old Community Garden as the active Lounge destination.
+    // Keep the legacy Garden archived inside Gathering Grounds so existing content remains preserved.
     const gatheringPanel = loungeLayout.querySelector("#communityGarden");
-    const gardenPanel = loungeLayout.querySelector("#communityGardenArchive");
-    const legacyArchive = gardenPanel?.closest(".gg-legacy-archive");
-    if (gatheringPanel && gardenPanel && legacyArchive) {
-      legacyArchive.remove();
-      gatheringPanel.insertAdjacentElement("afterend", gardenPanel);
-    }
 
     const destinations = [
       {
@@ -541,13 +534,6 @@
         icon: "🏮",
         description: "Build shared community projects together",
         panel: gatheringPanel
-      },
-      {
-        id: "garden",
-        label: "Community Garden",
-        icon: "🌷",
-        description: "Your original Daily Poll, Mood Garden and keepsakes",
-        panel: gardenPanel
       },
       {
         id: "discover",
