@@ -252,7 +252,9 @@ window.tambayanProgress = {
       localSaveExists = false;
     }
 
-    render();
+    const accountMilestoneRewards = grantLevelMilestoneRewards();
+    if (accountMilestoneRewards.items.length || accountMilestoneRewards.badges.length) save();
+    else render();
     return JSON.parse(JSON.stringify(state));
   },
 
@@ -356,9 +358,13 @@ window.tambayanProgress = {
       ? normalize(mergeProgress(state, cloudProgress))
       : normalize(cloudProgress);
 
-    localStorage.setItem(activeStorageKey, JSON.stringify(state));
-    localSaveExists = true;
-    render();
+    const cloudMilestoneRewards = grantLevelMilestoneRewards();
+    if (cloudMilestoneRewards.items.length || cloudMilestoneRewards.badges.length) save();
+    else {
+      localStorage.setItem(activeStorageKey, JSON.stringify(state));
+      localSaveExists = true;
+      render();
+    }
     return this.getState();
   }
 };
@@ -398,14 +404,18 @@ function awardXP(n, reason = "") {
     Math.floor(previousXP / 10);
 
   state.stars += bonus;
+  const milestoneRewards = grantLevelMilestoneRewards();
 
   const before = Math.floor(previousXP / 100) + 1;
   const after = Math.floor(state.xp / 100) + 1;
 
   if (after > before) {
+    const rewardNames = milestoneRewards.items.map(item => item.name);
+    const rewardNote = rewardNames.length ? " · 🎁 " + rewardNames.join(", ") : "";
+    const badgeNote = milestoneRewards.badges.length ? " · 🏅 Milestone badge earned" : "";
     toast(
       `LEVEL UP! You're now level ${after} ✨` +
-      (bonus ? ` +${bonus} ⭐` : "")
+      (bonus ? ` +${bonus} ⭐` : "") + rewardNote + badgeNote
     );
   } else {
     toast(
@@ -566,6 +576,9 @@ function render() {
     const badgeInfo = {
       first_world:["🌍","First World"], forbidden:["🗝️","Forbidden Secret"], first_entry:["📖","First Entry"],
       first_favorite:["💜","First Favorite"], shopper:["🛍️","First Purchase"],
+      level_2_moonlit:["🌙","Moonlit Trailblazer"], level_3_comet:["☄️","Comet Chaser"],
+      level_5_stardust:["✨","Stardust Explorer"], level_7_aurora:["🌈","Aurora Voyager"],
+      level_10_voidlight:["🌌","Voidlight Legend"],
       collector_celestial:["🌙","Celestial Collector"], collector_chaos:["🪩","Chaos Collector"], collector_soft:["🧸","Soft Hours Collector"],
       collector_starlit:["☄️","Starlit Collector"], collector_nightsky:["🦉","Night Sky Collector"], collector_cosmos:["🌌","Grand Cosmos Collector"]
     };
@@ -755,6 +768,52 @@ const shopItems = [
   { id:"aura_voidlight", icon:"🌌", name:"Voidlight Aura", desc:"A deep-space glow reserved for high-level collectors.", cost:720, rarity:"Legendary", category:"Auras", minLevel:10 }
 ];
 
+const levelMilestoneRewards = [
+  { level: 2, itemId: "title_moonlit", badgeId: "level_2_moonlit", badgeIcon: "🌙", badgeName: "Moonlit Trailblazer" },
+  { level: 3, itemId: "avatar_comet", badgeId: "level_3_comet", badgeIcon: "☄️", badgeName: "Comet Chaser" },
+  { level: 5, itemId: "frame_stardust", badgeId: "level_5_stardust", badgeIcon: "✨", badgeName: "Stardust Explorer" },
+  { level: 7, itemId: "aura_auroraring", badgeId: "level_7_aurora", badgeIcon: "🌈", badgeName: "Aurora Voyager" },
+  { level: 10, itemId: "aura_voidlight", badgeId: "level_10_voidlight", badgeIcon: "🌌", badgeName: "Voidlight Legend" }
+];
+
+// Milestones grant existing boutique collectibles. Badge IDs make the
+// grants idempotent, including after account/cloud restoration.
+function grantLevelMilestoneRewards() {
+  const result = { items: [], badges: [] };
+  const currentLevel = level();
+  levelMilestoneRewards.forEach(reward => {
+    if (currentLevel < reward.level) return;
+    const item = shopItems.find(entry => entry.id === reward.itemId);
+    if (item && !state.ownedItems.includes(item.id)) {
+      state.ownedItems.push(item.id);
+      result.items.push(item);
+    }
+    if (!state.badges.includes(reward.badgeId)) {
+      state.badges.push(reward.badgeId);
+      result.badges.push(reward);
+    }
+  });
+  return result;
+}
+
+function renderLevelMilestoneRewards() {
+  const root = $("levelMilestoneRewards");
+  if (!root) return;
+  const currentLevel = level();
+  root.innerHTML = levelMilestoneRewards.map(reward => {
+    const item = shopItems.find(entry => entry.id === reward.itemId);
+    const earned = state.badges.includes(reward.badgeId);
+    return `
+      <article class="level-reward-card ${earned ? "is-earned" : ""}">
+        <div class="level-reward-card-top"><span>${item?.icon || "🎁"}</span><small>LEVEL ${reward.level}</small></div>
+        <strong>${escapeHTML(item?.name || "Milestone treasure")}</strong>
+        <small>${escapeHTML(item?.category || "Collectible")} · ${reward.badgeIcon} ${escapeHTML(reward.badgeName)}</small>
+        <em>${earned ? "✓ Added to your collection" : currentLevel >= reward.level ? "Ready to earn" : "🔒 Reach Level " + reward.level}</em>
+      </article>
+    `;
+  }).join("");
+}
+
 const shopSets = [
   { id:"celestial", name:"Celestial Dreamer Set", icon:"🌙", items:["title_star","avatar_moonhalo","frame_galaxy"], reward:"A complete moon-to-stars collection.", rewardStars:100, badgeReward:"collector_celestial" },
   { id:"chaos", name:"Certified Chaos Set", icon:"🪩", items:["title_delulu","badge_frog","badge_chaos"], reward:"A collection for the wonderfully chaotic.", rewardStars:100, badgeReward:"collector_chaos" },
@@ -797,6 +856,7 @@ function renderShop() {
   if (levelLabel) levelLabel.textContent = "LEVEL " + currentLevel;
   if (levelProgress) levelProgress.style.width = xpIntoLevel + "%";
   if (levelText) levelText.textContent = xpIntoLevel + " / 100 XP to Level " + (currentLevel + 1);
+  renderLevelMilestoneRewards();
   if (nextUnlock) {
     const upcoming = shopItems.filter(item => (item.minLevel || 1) > currentLevel).sort((a,b) => a.minLevel - b.minLevel)[0];
     nextUnlock.textContent = upcoming ? "Next boutique tier: Level " + upcoming.minLevel + " · " + upcoming.name : "All current boutique tiers unlocked";
@@ -2552,7 +2612,9 @@ const extraTruthDares=[
 $("promptBtn").onclick=()=>{$("promptResult").textContent=random(extraTruthDares);played();};
 $("coinBtn").onclick=()=>{$("coinResult").textContent=random(["HEADS! 🪙","TAILS! 🪙","HEADS! Choose curiosity over assumption.","TAILS! Trust the evidence, not the first impression.","HEADS! Try a tiny, reversible experiment.","TAILS! A pause is also a decision."]);played();};
 initialMigrate();
-render();
+const initialMilestoneRewards = grantLevelMilestoneRewards();
+if (initialMilestoneRewards.items.length || initialMilestoneRewards.badges.length) save();
+else render();
 newWyr();
 setupMemory();
 
