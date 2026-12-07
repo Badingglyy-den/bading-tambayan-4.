@@ -24,7 +24,7 @@ root.innerHTML=`
     </defs>
     <rect width="1200" height="620" fill="url(#bcSky)"/>
     <circle cx="1000" cy="105" r="55" fill="#ffe79c"/><circle cx="1000" cy="105" r="78" fill="#ffe79c" opacity=".2"/>
-    <g fill="#fff" opacity=".78"><path d="M120 125c-35 0-35-39 0-39 12-35 66-29 70 2 35-4 43 38 7 38z"/><path d="M720 78c-24 0-25-28 0-28 10-26 47-22 51 2 25-3 31 26 5 26z"/></g>
+    <g class="bc-clouds" fill="#fff" opacity=".78"><path d="M120 125c-35 0-35-39 0-39 12-35 66-29 70 2 35-4 43 38 7 38z"/><path d="M720 78c-24 0-25-28 0-28 10-26 47-22 51 2 25-3 31 26 5 26z"/></g>
     <path d="M0 250Q180 160 350 240T720 220T1200 225V390H0Z" fill="#86b77a"/>
     <path d="M0 300Q190 220 380 300T760 275T1200 285V425H0Z" fill="#6ca66d"/>
     <g opacity=".95">
@@ -68,7 +68,7 @@ root.innerHTML=`
     <path d="M0 586Q250 551 500 591T1000 581T1200 581" fill="none" stroke="#f2dfbf" stroke-width="12"/>
     <g stroke="#3e3a38" stroke-width="4" fill="none"><path d="M0 92Q330 165 650 95T1200 100"/><path d="M0 120Q330 193 650 123T1200 128"/></g>
     <g fill="#fff0c8" stroke="#9b593d" stroke-width="3"><path d="M420 105l28 0 0 28-28 0z"/><path d="M470 114l28 0 0 28-28 0z"/><path d="M520 120l28 0 0 28-28 0z"/></g>
-    <g transform="translate(510 455)" filter="url(#bcShadow)">
+    <g class="bc-moving-trike" transform="translate(510 455)" filter="url(#bcShadow)">
      <circle cx="28" cy="62" r="26" fill="#292e32" stroke="#e7d5b4" stroke-width="8"/><circle cx="28" cy="62" r="8" fill="#b6a58e"/>
      <circle cx="152" cy="62" r="26" fill="#292e32" stroke="#e7d5b4" stroke-width="8"/><circle cx="152" cy="62" r="8" fill="#b6a58e"/>
      <path d="M24 40L38 0H127L151 43Z" fill="#e8bd52" stroke="#684c34" stroke-width="7"/>
@@ -77,7 +77,7 @@ root.innerHTML=`
      <path d="M65 5V36M105 5V36" stroke="#f7edce" stroke-width="5"/>
      <text x="88" y="57" font-size="13" font-weight="900" fill="#fff3d5" text-anchor="middle">BAYANIHAN</text>
     </g>
-    <g fill="#f4c8a1" stroke="#6f4c3a" stroke-width="4"><circle cx="390" cy="455" r="17"/><path d="M375 475L365 515H412L406 475Z" fill="#4e87a0"/><circle cx="790" cy="450" r="16"/><path d="M775 470L766 510H810L806 470Z" fill="#d46e5e"/></g>
+    <g class="bc-walking-neighbors" fill="#f4c8a1" stroke="#6f4c3a" stroke-width="4"><circle cx="390" cy="455" r="17"/><path d="M375 475L365 515H412L406 475Z" fill="#4e87a0"/><circle cx="790" cy="450" r="16"/><path d="M775 470L766 510H810L806 470Z" fill="#d46e5e"/></g>
     <g fill="#f5d56e"><circle cx="390" cy="455" r="6"/><circle cx="790" cy="450" r="6"/></g>
     <g opacity=".55" fill="#fff"><circle cx="350" cy="550" r="3"/><circle cx="850" cy="570" r="4"/><circle cx="730" cy="520" r="2"/></g>
    </svg>
