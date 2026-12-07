@@ -41,7 +41,13 @@ const defaultState = () => ({
   lastHangoutQuestion: ""
 });
 
-let state = loadState();
+let state;
+try {
+  state = loadState();
+} catch (error) {
+  window.__BT_PROGRESS_MODULE_BOOT_ERROR = String(error?.message || error || "Initial progress state could not be loaded").slice(0, 180);
+  state = defaultState();
+}
 let toastTimer = null;
 let reactionTimer = null;
 let reactionStart = 0;
@@ -58,8 +64,21 @@ function safeParse(s) {
   }
 }
 
+// Storage access must never prevent the account progress bridge from registering.
+// A blocked or unavailable storage read is reported but does not abort this module.
+let progressStorageReadError = "";
+function safeStorageGet(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch (error) {
+    progressStorageReadError = String(error?.message || error || "Storage read unavailable").slice(0, 160);
+    window.__BT_PROGRESS_MODULE_STORAGE_ERROR = progressStorageReadError;
+    return null;
+  }
+}
+
 function loadState() {
-  let current = safeParse(localStorage.getItem(KEY));
+  let current = safeParse(safeStorageGet(KEY));
 
   if (current?.data) current = current.data;
 
@@ -68,13 +87,16 @@ function loadState() {
   }
 
   for (const k of LEGACY_KEYS) {
-    let old = safeParse(localStorage.getItem(k));
+    let old = safeParse(safeStorageGet(k));
 
     if (old?.data) old = old.data;
 
     if (old && typeof old === "object") {
       const migrated = normalize(old);
-      localStorage.setItem(KEY, JSON.stringify(migrated));
+      try { localStorage.setItem(KEY, JSON.stringify(migrated)); } catch (error) {
+        progressStorageReadError = String(error?.message || error || "Storage write unavailable").slice(0, 160);
+        window.__BT_PROGRESS_MODULE_STORAGE_ERROR = progressStorageReadError;
+      }
       return migrated;
     }
   }
@@ -120,7 +142,7 @@ function normalize(x) {
 }
 
 let activeStorageKey = KEY;
-let localSaveExists = Boolean(localStorage.getItem(KEY));
+let localSaveExists = Boolean(safeStorageGet(KEY));
 const ACCOUNT_OWNER_KEY = "tambayanverse_42_account_owner";
 
 function save() {
@@ -219,7 +241,7 @@ window.tambayanProgress = {
 
     const accountKey = KEY + "_user_" + encodeURIComponent(userId);
     this.accountProgressReady = false;
-    const accountSave = safeParse(localStorage.getItem(accountKey));
+    const accountSave = safeParse(safeStorageGet(accountKey));
 
     activeStorageKey = accountKey;
 
@@ -238,7 +260,7 @@ window.tambayanProgress = {
   },
 
   hasLocalSave() {
-    return localSaveExists && Boolean(localStorage.getItem(activeStorageKey));
+    return localSaveExists && Boolean(safeStorageGet(activeStorageKey));
   },
 
   // Namespaced world saves live inside this account's existing cloud progress row.
