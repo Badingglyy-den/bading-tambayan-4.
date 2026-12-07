@@ -1547,8 +1547,12 @@ body .verse-map-panel .map-location:hover{
           <div class="difference-stats"><span id="differenceStage">STAGE 1/12 · WARM-UP</span><span id="differenceProgress">0 / 5 found</span><span id="differenceMistakes">0 / 5 mistakes</span><span id="differenceTimer">45s</span></div><div class="difference-puzzle" id="differencePuzzle" aria-live="polite"></div><p class="game-result" id="differenceResult">Find all five changes before time runs out.</p><div class="difference-actions"><button class="tiny-link" id="differenceRestart" type="button">↻ Restart Stage</button><button class="tiny-link" id="differenceNext" type="button">Next Stage →</button></div>
         </article>
         <article class="game-card expansion-game">
-          <div class="game-emoji">🎯</div><h3>Odd One Out</h3><p id="oddQuestion">Which one doesn't belong?</p>
-          <div class="choice-row" id="oddChoices"></div><p class="game-result" id="oddResult">Find the one that breaks the pattern.</p><button class="tiny-link" id="oddNext">Next set ↻</button>
+          <div class="game-emoji">🎯</div><h3>Odd One Out: Think Sideways</h3><p>Find the outsider in 30 reasoning puzzles. The rule can be about science, words, numbers, geography, or hidden patterns.</p>
+          <div class="word-lab-toolbar"><label for="oddLevel">Difficulty <select id="oddLevel"><option value="all">Mixed puzzles</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label><span id="oddMeta" class="word-lab-meta">EASY · SPACE · SOLVED: 0</span></div>
+          <p id="oddQuestion" class="odd-reasoning-prompt">Which one doesn't belong?</p>
+          <div class="choice-row" id="oddChoices"></div>
+          <div class="word-lab-actions"><button class="tiny-link" id="oddHint" type="button">Need a clue?</button><button class="tiny-link" id="oddNext" type="button">Next puzzle ↻</button></div>
+          <p class="game-result" id="oddResult" aria-live="polite">Select the outsider. Look for the rule shared by the other three.</p>
         </article>
         <article class="game-card expansion-game">
           <div class="game-emoji">🧠</div><h3>Pattern Panic</h3><p id="patternQuestion">2 · 4 · 8 · 16 · ?</p>
@@ -2733,7 +2737,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="npc-workshop.js?v=20261130-account-refresh1"></script>
   <script defer src="daily-tambayan.js?v=20261130-account-refresh1"></script>
   <script defer src="attic.js?v=9"></script>
-  <script defer src="arcade-expansion.js?v=20261207-crack-the-vault1"></script>
+  <script defer src="arcade-expansion.js?v=20261207-think-sideways1"></script>
   <script defer src="lab-workshop.js?v=20261130-account-refresh1"></script>
 
 <script defer src="seasons.js?v=1"></script>
