@@ -4265,3 +4265,22 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
   #avatarPreview[data-frame="frame_galaxy"]::before,
   #profileHeroAvatar[data-frame="frame_galaxy"]::before { animation: none; }
 }
+
+/* COLLECTION STUDIO UPGRADE — clear unlocks and visible equipped cosmetics. */
+.shop-item-meta{display:grid;gap:3px;margin:0 0 9px;min-height:30px}
+.shop-item-meta .shop-category{margin:0}
+.shop-level-requirement{display:block;font-size:9px;line-height:1.35;font-weight:800;color:var(--accent)}
+.shop-item-locked{border-style:dashed;filter:saturate(.82)}
+.shop-item-owned{border-color:#79c99a88}
+.shop-set-reward-preview{display:grid;gap:3px;margin:9px 0;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.shop-set-reward-preview span{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:800}
+.shop-set-reward-preview strong{font-size:10px;color:var(--text);line-height:1.4}
+#profileHeroAvatar[data-aura="aura_nebula"],#headerAvatar[data-aura="aura_nebula"],#avatarPreview[data-aura="aura_nebula"]{filter:drop-shadow(0 0 5px #a879ff) drop-shadow(0 0 11px #7c48d6)}
+#profileHeroAvatar[data-aura="aura_auroraring"],#headerAvatar[data-aura="aura_auroraring"],#avatarPreview[data-aura="aura_auroraring"]{filter:drop-shadow(0 0 5px #73e7d2) drop-shadow(0 0 12px #b68bff)}
+#profileHeroAvatar[data-aura="aura_voidlight"],#headerAvatar[data-aura="aura_voidlight"],#avatarPreview[data-aura="aura_voidlight"]{filter:drop-shadow(0 0 5px #6c54d9) drop-shadow(0 0 14px #25204d)}
+#profileHeroAvatar[data-aura="wings_phoenix"],#headerAvatar[data-aura="wings_phoenix"],#avatarPreview[data-aura="wings_phoenix"]{filter:drop-shadow(0 0 5px #ff9b54) drop-shadow(0 0 12px #e84f36)}
+#profileHeroAvatar[data-decoration="avatar_moonhalo"]::after,#headerAvatar[data-decoration="avatar_moonhalo"]::after,#avatarPreview[data-decoration="avatar_moonhalo"]::after{content:"🌙";position:absolute;top:-.62em;right:-.55em;font-size:.55em;line-height:1;pointer-events:none}
+#profileHeroAvatar[data-decoration="avatar_aurora"]::after,#headerAvatar[data-decoration="avatar_aurora"]::after,#avatarPreview[data-decoration="avatar_aurora"]::after{content:"🦋";position:absolute;top:-.48em;right:-.52em;font-size:.56em;line-height:1;pointer-events:none}
+#profileHeroAvatar[data-decoration="avatar_crown"]::after,#headerAvatar[data-decoration="avatar_crown"]::after,#avatarPreview[data-decoration="avatar_crown"]::after{content:"👑";position:absolute;top:-.64em;left:50%;transform:translateX(-50%);font-size:.58em;line-height:1;pointer-events:none}
+#profileHeroAvatar[data-decoration="avatar_comet"]::after,#headerAvatar[data-decoration="avatar_comet"]::after,#avatarPreview[data-decoration="avatar_comet"]::after{content:"☄️";position:absolute;top:-.48em;right:-.62em;font-size:.55em;line-height:1;pointer-events:none}
+#profileHeroAvatar[data-decoration="avatar_sunbeam"]::after,#headerAvatar[data-decoration="avatar_sunbeam"]::after,#avatarPreview[data-decoration="avatar_sunbeam"]::after{content:"🌞";position:absolute;top:-.48em;right:-.55em;font-size:.55em;line-height:1;pointer-events:none}
