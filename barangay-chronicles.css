@@ -230,3 +230,26 @@
 @media(prefers-reduced-motion:reduce){#btBarangayChronicles .bc-location-feature{animation:none}}
 
 #btBarangayChronicles .bc-scene-wrap[hidden],#btBarangayChronicles .bc-lower[hidden]{display:none!important}
+
+/* New barangay destinations and changing neighborhood events. */
+#btBarangayChronicles .bc-hotspot.market{left:25%;bottom:8%;top:auto}
+#btBarangayChronicles .bc-hotspot.jeepney{right:3%;bottom:8%;top:auto}
+#btBarangayChronicles .bc-event-card{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:15px 18px;border:1px solid #e5c99c;border-radius:18px;background:linear-gradient(110deg,#fff1d5,#fffaf0);color:#69482f;box-shadow:0 7px 20px #68432210}
+#btBarangayChronicles .bc-event-mark{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:15px;background:#f3dba9;font-size:25px}
+#btBarangayChronicles .bc-event-card .bc-kicker{display:block;margin-bottom:3px;color:#a36c3d;font-size:9px;font-weight:950;letter-spacing:.1em}
+#btBarangayChronicles .bc-event-card strong{display:block;color:#68452d;font-size:15px}
+#btBarangayChronicles .bc-event-card p{margin:4px 0 0;color:#866c52;font-size:12px;line-height:1.5}
+#btBarangayChronicles .bc-event-tag{margin-left:auto;padding:6px 9px;border-radius:99px;background:#e7f0d9;color:#54734b;font-size:9px;font-weight:950;letter-spacing:.08em}
+#btBarangayChronicles .bc-location-market .bc-location-hero{background:linear-gradient(120deg,#fae8bd,#eacb91)}
+#btBarangayChronicles .bc-location-market .bc-location-icon{background:#fff8e6}
+#btBarangayChronicles .bc-location-market .bc-location-feature{background:linear-gradient(145deg,#a9ca7c,#e3b45f)}
+#btBarangayChronicles .bc-location-jeepney .bc-location-hero{background:linear-gradient(120deg,#f6d7a3,#edb96e)}
+#btBarangayChronicles .bc-location-jeepney .bc-location-icon{background:#fff5dc}
+#btBarangayChronicles .bc-location-jeepney .bc-location-feature{background:linear-gradient(145deg,#f7d45f,#d95d48)}
+@media(max-width:680px){
+ #btBarangayChronicles .bc-hotspot.market{left:3%;bottom:7%;top:auto}
+ #btBarangayChronicles .bc-hotspot.jeepney{right:3%;bottom:22%;top:auto}
+ #btBarangayChronicles .bc-hotspot.kanto{left:39%;bottom:7%}
+ #btBarangayChronicles .bc-event-card{align-items:flex-start;padding:13px}
+ #btBarangayChronicles .bc-event-tag{font-size:8px}
+}
