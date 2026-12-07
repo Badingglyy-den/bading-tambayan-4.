@@ -256,6 +256,14 @@
     style.id = "npcOfDayStyles";
 
   style.textContent = `
+  .npc-friendship{max-width:220px;margin:12px auto 0;text-align:left}
+  .npc-friendship-label{display:block;margin-bottom:5px;font-size:.72rem;font-weight:750;color:var(--text,#55436e)}
+  .npc-friendship-track{display:block;height:7px;overflow:hidden;border-radius:20px;background:rgba(120,95,160,.16)}
+  .npc-friendship-fill{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#b99be9,#e8a9ce);transition:width .35s ease}
+  .npc-hangout-status{width:100%;padding:12px;border-radius:13px;background:var(--panel2,rgba(150,120,190,.1));color:var(--text);font-size:.86rem;line-height:1.55;white-space:pre-line}
+  .npc-hangout-status.is-complete{border:1px solid rgba(170,130,220,.4);animation:npcHangoutPop .35s ease}
+  .npc-hangout-option{width:100%;text-align:left}
+  @keyframes npcHangoutPop{0%{transform:scale(.98);opacity:.65}100%{transform:scale(1);opacity:1}}
   .npc-day-card {
     margin-top: 14px;
   }
@@ -423,6 +431,25 @@ try {
     personality.textContent = npc.personality;
 
     profile.append(avatar, name, title, personality);
+    const friendship = document.createElement("div");
+    friendship.className = "npc-friendship";
+    const friendshipLabel = document.createElement("span");
+    friendshipLabel.className = "npc-friendship-label";
+    const friendshipTrack = document.createElement("span");
+    friendshipTrack.className = "npc-friendship-track";
+    const friendshipFill = document.createElement("span");
+    friendshipFill.className = "npc-friendship-fill";
+    friendshipTrack.appendChild(friendshipFill);
+    friendship.append(friendshipLabel, friendshipTrack);
+    profile.appendChild(friendship);
+    function updateFriendship() {
+      const bond = Math.max(0, Number(getStoryMemory().affinity) || 0);
+      const stage = bond >= 12 ? "Heartbound" : bond >= 6 ? "Close friend" : bond >= 3 ? "Getting closer" : "New friend";
+      friendshipLabel.textContent = "💜 " + stage + " · " + bond + " bond";
+      friendshipFill.style.width = Math.min(100, (bond % 3) / 3 * 100) + "%";
+      friendshipTrack.setAttribute("aria-label", bond + " friendship points");
+    }
+    updateFriendship();
 
     const dialogue = document.createElement("div");
     dialogue.className = "npc-day-dialogue";
@@ -452,6 +479,59 @@ try {
   const index = Math.floor(Math.random() * lines.length);
   dialogue.textContent = lines[index];
 }
+
+    function showHangout() {
+      const activities = {
+        lumi:{title:"Catch the falling star",prompt:"A tiny star is drifting between three clouds. Which path will help it land safely?",options:["Follow the warm golden glow","Chase the fastest sparkle","Wait for the wind to settle"],correct:0,success:"You guided the little star home. Lumi gives you a tiny keepsake sparkle.",miss:"The star loops around once more. Lumi giggles and invites you to try again."},
+        bibi:{title:"Bibi's snack detective test",prompt:"Three snack clues are on the table: crumbs, a clean napkin, and a suspicious lettuce leaf. What should you inspect first?",options:["The crumbs trail","The clean napkin","The lettuce leaf"],correct:0,success:"Case solved! Bibi dramatically appoints you Chief Snack Detective.",miss:"Bibi gasps. “A bold theory! But the crumbs are literally pointing at the answer.”"},
+        momo:{title:"The dramatic cue",prompt:"Momo's stage lights are out. Which cue should bring the scene back to life?",options:["A quiet breath before the first line","A thunderous finale before the story starts","A mysterious exit"],correct:0,success:"The stage glows softly. Momo gives you an extravagant bow.",miss:"Momo clutches their chest. “Excellent drama, questionable timing!”"},
+        pochi:{title:"Find the coziest corner",prompt:"Pochi wants to make a quiet rest spot. What belongs there first?",options:["A soft blanket and a little space","A loud alarm clock","A pile of unfinished chores"],correct:0,success:"You made the perfect cozy nook. Pochi settles beside you, purring.",miss:"Pochi blinks slowly. “That sounds… suspiciously not relaxing.”"},
+        nubi:{title:"Make a kinder forecast",prompt:"A friend is having a cloudy day. What should Nubi send first?",options:["A gentle check-in and room to talk","A demand to cheer up immediately","A list of things they did wrong"],correct:0,success:"A tiny rainbow appears. Nubi shares a heart-shaped cloud with you.",miss:"The cloud gets a little droopy. Nubi reminds you that kindness starts with listening."},
+        ruru:{title:"The collector's hidden clue",prompt:"Ruru hid a keepsake in the lounge. One shelf has fresh dust marks, one has a loose thread, and one is perfectly tidy. Where do you look?",options:["Behind the shelf with fresh dust marks","Inside the empty flower vase","Under the perfectly tidy rug"],correct:0,success:"You found the keepsake! Ruru adds you to the trusted treasure-hunter list.",miss:"Ruru twitches their ears. “Interesting guess. Look for the place that was moved recently.”"},
+        yuki:{title:"A wish for the moon",prompt:"The moon has room for one wish tonight. Which wish should Yuki send?",options:["May everyone find a place to belong","May nobody ever make a mistake","May tomorrow be exactly like today"],correct:0,success:"Your wish becomes a small moonbeam. Yuki quietly saves one for you.",miss:"Yuki smiles softly. “Let's choose a wish that leaves room for people to grow.”"},
+        tavi:{title:"The page puzzle",prompt:"A difficult chapter feels overwhelming. What's the best first move?",options:["Turn it into one small question","Read every page twice without pausing","Skip straight to the hardest exercise"],correct:0,success:"Tavi stamps your page with a little gold bookmark. Smart studying!",miss:"Tavi nudges the book closer. “Let's make the first step smaller.”"},
+        kiko:{title:"Sort the lounge parcel",prompt:"Kiko has three things to sort: an urgent note, an old receipt, and a keepsake photo. What goes first?",options:["The urgent note","The old receipt","The keepsake photo"],correct:0,success:"Everything has a place. Kiko gives you a tiny organizer charm.",miss:"Kiko rearranges the pile gently. “Let's start with what needs attention now.”"},
+        sora:{title:"Build the idea bridge",prompt:"Sora has a big idea but no starting point. What should the blueprint contain first?",options:["One clear next action","Ten unrelated future features","A perfect final design before testing"],correct:0,success:"The first bridge piece clicks into place. Sora lights up with excitement.",miss:"Sora sketches again. “Big ideas need a first brick, not the whole castle.”"},
+        pippa:{title:"Beat the clock kindly",prompt:"The timer is running and three tasks are waiting. What's the smartest move?",options:["Choose one task for this focus block","Try to do all three at once","Keep changing tasks every minute"],correct:0,success:"The clock chimes. Pippa celebrates your focused minute with a tiny hourglass pin.",miss:"Pippa pauses the clock. “One thing at a time. You don't have to race everything.”"},
+        remy:{title:"Which clue is reliable?",prompt:"A research note has a bold claim, no source, and a date from years ago. What should Remy check first?",options:["Find the original source and verify the date","Share it because it sounds convincing","Ignore every other source"],correct:0,success:"A clear trail appears in Remy's notebook. You earn the Curious Eye mark.",miss:"Remy adjusts their magnifier. “Let's verify before we believe.”"},
+        olli:{title:"Help the seed grow",prompt:"A new seedling is drooping. What is the best first step?",options:["Check its light and soil before watering","Pour lots of water immediately","Pull it up to inspect the roots"],correct:0,success:"A new leaf unfurls. Olli gives you a little garden token.",miss:"Olli steadies the pot. “Careful observation comes before doing more.”"},
+        aki:{title:"The tiny challenge",prompt:"A challenge looks impossible. How do you make it doable?",options:["Break it into the smallest useful first step","Wait until you feel completely ready","Add even more tasks to the challenge"],correct:0,success:"Challenge cleared! Aki gives you a champion's fist bump.",miss:"Aki grins. “Let's shrink the first step until it's ready to start.”"}
+      };
+      const activity = activities[npc.id] || activities.bibi;
+      const memory = getStoryMemory();
+      const alreadyPlayed = memory.lastHangoutDay === todayKey;
+      dialogue.textContent = "🎮 " + activity.title + "\n\n" + activity.prompt;
+      choices.replaceChildren();
+      const status = document.createElement("p");
+      status.className = "npc-hangout-status";
+      status.textContent = alreadyPlayed ? "You already shared today's little activity. Come back tomorrow for another moment together." : "Choose your answer. A little moment together can grow your friendship.";
+      choices.appendChild(status);
+      activity.options.forEach((option,index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "small-btn npc-day-choice npc-hangout-option";
+        button.textContent = option;
+        button.disabled = alreadyPlayed;
+        button.addEventListener("click", () => {
+          if (button.disabled) return;
+          choices.querySelectorAll("button").forEach(item => item.disabled = true);
+          const latest = getStoryMemory();
+          if (latest.lastHangoutDay === todayKey) return;
+          latest.lastHangoutDay = todayKey;
+          latest.hangouts = (Number(latest.hangouts) || 0) + 1;
+          latest.affinity = Math.max(0, Number(latest.affinity) || 0) + 1;
+          saveStoryMemory(latest);
+          status.textContent = (index === activity.correct ? "✨ " + activity.success : "💬 " + activity.miss) + "\n\nFriendship +" + 1 + " · Total bond: " + latest.affinity;
+          status.classList.add("is-complete");
+          updateFriendship();
+        });
+        choices.appendChild(button);
+      });
+      const back = document.createElement("button");
+      back.type = "button"; back.className = "small-btn npc-day-choice"; back.textContent = "Back to " + npc.name;
+      back.addEventListener("click", () => { dialogue.textContent = npc.greeting; renderActions(); });
+      choices.appendChild(back);
+    }
 
     function getStoryMemory() {
       try {
@@ -643,6 +723,10 @@ try {
     }
 
     const actions = [
+      {
+        label: "🎮 Play together",
+        run: showHangout
+      },
       {
         label: "📖 Story",
         run: showStory
