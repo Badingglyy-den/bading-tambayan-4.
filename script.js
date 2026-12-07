@@ -1050,17 +1050,28 @@ function renderProfileFeaturedShowcase() {
 }
 
 let profileStudioDraft = null;
+const identityStylesForStudio={twilight:"Twilight velvet",rose:"Rose garden",ocean:"Moonlit ocean",meadow:"Dreamy meadow",royal:"Royal prestige",cyber:"Cyber neon",celestial:"Celestial dream",academia:"Dark academia",kawaii:"Kawaii pop",holographic:"Y2K holographic",tropical:"Tropical escape",zen:"Zen minimalist"};
 function getProfileStudioDraft() {
   const equipped = state.equippedItems || {};
-  return {frame:equipped.frame||"",cardTheme:equipped.cardTheme||"",avatar:equipped.avatar||"",aura:equipped.aura||"",badge:equipped.badge||""};
+  return {frame:equipped.frame||"",cardTheme:equipped.cardTheme||"",identityStyle:["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(state.profile.profileStyle)?state.profile.profileStyle:"twilight",avatar:equipped.avatar||"",aura:equipped.aura||"",badge:equipped.badge||""};
 }
 function renderProfileStudioOptions() {
-  [["studioFrameSelect","Frames","frame"],["studioThemeSelect","Card Themes","cardTheme"],["studioAccessorySelect","Avatars","avatar"],["studioAuraSelect","Auras","aura"],["studioBadgeSelect","Badges","badge"]].forEach(([id,category,key]) => {
+  const identityStyles=[["twilight","Twilight velvet"],["rose","Rose garden"],["ocean","Moonlit ocean"],["meadow","Dreamy meadow"],["royal","Royal prestige"],["cyber","Cyber neon"],["celestial","Celestial dream"],["academia","Dark academia"],["kawaii","Kawaii pop"],["holographic","Y2K holographic"],["tropical","Tropical escape"],["zen","Zen minimalist"]];
+  [["studioFrameSelect","Frames","frame"],["studioAccessorySelect","Avatars","avatar"],["studioAuraSelect","Auras","aura"],["studioBadgeSelect","Badges","badge"]].forEach(([id,category,key]) => {
     const select=$(id); if(!select)return;
     const items=shopItems.filter(item=>item.category===category);
-    select.innerHTML='<option value="">'+(key==="frame"?"No frame":key==="cardTheme"?"Default card look":"None")+'</option>'+items.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.icon+" "+item.name+(item.free?" · FREE":state.ownedItems.includes(item.id)?" · Owned":" · Preview only"))+'</option>').join("");
+    select.innerHTML='<option value="">'+(key==="frame"?"No frame":"None")+'</option>'+items.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.icon+" "+item.name+(item.free?" · FREE":state.ownedItems.includes(item.id)?" · Owned":" · Preview only"))+'</option>').join("");
     select.value=profileStudioDraft?.[key]||"";
   });
+  const themeSelect=$("studioThemeSelect");
+  if(themeSelect){
+    const identityOptions=identityStyles.map(([id,name])=>'<option value="style:'+id+'">'+escapeHTML(name)+'</option>').join("");
+    const cardItems=shopItems.filter(item=>item.category==="Card Themes");
+    const cardOptions=cardItems.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.icon+" "+item.name+(item.free?" · FREE":state.ownedItems.includes(item.id)?" · Owned":" · Preview only"))+'</option>').join("");
+    themeSelect.innerHTML='<option value="">Choose a card look</option><optgroup label="Identity Appearance">'+identityOptions+'</optgroup><optgroup label="Card Themes">'+cardOptions+'</optgroup>';
+    const selectedTheme=profileStudioDraft?.cardTheme;
+    themeSelect.value=selectedTheme||("style:"+(profileStudioDraft?.identityStyle||"twilight"));
+  }
   renderProfileStudioPreview();
 }
 function renderProfileStudioPreview() {
@@ -1069,7 +1080,7 @@ function renderProfileStudioPreview() {
   const itemFor=id=>shopItems.find(item=>item.id===id);
   const frame=itemFor(draft.frame),theme=itemFor(draft.cardTheme),accessory=itemFor(draft.avatar),aura=itemFor(draft.aura),badge=itemFor(draft.badge);
   root.dataset.cardTheme=draft.cardTheme||"";
-  root.dataset.profileStyle=$("profileStyle")?.value||state.profile.profileStyle||"twilight";
+  root.dataset.profileStyle=profileStudioDraft?.identityStyle||$("profileStyle")?.value||state.profile.profileStyle||"twilight";
   const avatar=$("profileStudioAvatar");avatar.dataset.frame=draft.frame||"";avatar.dataset.aura=draft.aura||"";
   renderAvatarDisplay(avatar,profileDraftAvatar||state.profile.avatar||"💜",profileDraftPhoto!==null?profileDraftPhoto:(state.profile.photo||""));
   const accessoryEl=$("profileStudioAccessory");accessoryEl.textContent=accessory?.icon||"";accessoryEl.hidden=!accessory;
@@ -1080,13 +1091,14 @@ function renderProfileStudioPreview() {
   if(badge){const chip=document.createElement("span");chip.textContent=badge.icon;chip.title=badge.name;badges.appendChild(chip);}
   (state.badges||[]).slice(0,2).forEach(id=>{const chip=document.createElement("span");chip.textContent="🏅";chip.title=String(id).replaceAll("_"," ");badges.appendChild(chip);});
   $("profileStudioFrameName").textContent=frame?frame.name:"No frame selected";
-  $("profileStudioThemeName").textContent=theme?theme.name:"Original card";
+  $("profileStudioThemeName").textContent=theme?theme.name:(identityStylesForStudio[profileStudioDraft?.identityStyle]||"Original card");
   root.dataset.aura=aura?.id||"";
 }
-function initProfileStudio(){profileStudioDraft=getProfileStudioDraft();renderProfileStudioOptions();}
-[["studioFrameSelect","frame"],["studioThemeSelect","cardTheme"],["studioAccessorySelect","avatar"],["studioAuraSelect","aura"],["studioBadgeSelect","badge"]].forEach(([id,key])=>$(id)?.addEventListener("change",()=>{if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();profileStudioDraft[key]=$(id).value;renderProfileStudioPreview();}));
+function initProfileStudio(){profileStudioDraft=getProfileStudioDraft();if($("profileStyle"))$("profileStyle").value=profileStudioDraft.identityStyle;renderProfileStudioOptions();}
+[["studioFrameSelect","frame"],["studioAccessorySelect","avatar"],["studioAuraSelect","aura"],["studioBadgeSelect","badge"]].forEach(([id,key])=>$(id)?.addEventListener("change",()=>{if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();profileStudioDraft[key]=$(id).value;renderProfileStudioPreview();}));
+$("studioThemeSelect")?.addEventListener("change",()=>{if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();const value=$("studioThemeSelect").value;if(value.startsWith("style:")){profileStudioDraft.identityStyle=value.slice(6);profileStudioDraft.cardTheme="";if($("profileStyle"))$("profileStyle").value=profileStudioDraft.identityStyle;}else{profileStudioDraft.cardTheme=value;profileStudioDraft.identityStyle=state.profile.profileStyle||"twilight";if($("profileStyle"))$("profileStyle").value=profileStudioDraft.identityStyle;}renderProfileStudioPreview();});
 $("studioResetLook")?.addEventListener("click",initProfileStudio);
-["profileName","profileBio","profileStyle"].forEach(id=>$(id)?.addEventListener("input",renderProfileStudioPreview));
+["profileName","profileBio"].forEach(id=>$(id)?.addEventListener("input",renderProfileStudioPreview));
 
 function renderEquipmentOptions() {
   const slots = {
