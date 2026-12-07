@@ -1508,10 +1508,12 @@ body .verse-map-panel .map-location:hover{
           <p class="game-result" id="scrambleResult" aria-live="polite">Unscramble the letters. Hints are optional.</p>
         </article>
         <article class="game-card">
-          <div class="game-emoji">🧩</div><h3>Emoji Decoder</h3><p>Decode the emojis into a phrase.</p>
-          <h3 id="emojiClue">🌧️ + 🐱 + 🐶</h3>
-          <div class="inline-form"><input id="emojiInput" type="text" placeholder="What's the phrase?"><button class="small-btn" id="emojiCheck">Decode</button></div>
-          <p class="game-result" id="emojiResult">What do the emojis mean?</p><button class="tiny-link" id="emojiNew">Next clue ↻</button>
+          <div class="game-emoji">🧩</div><h3>Emoji Cipher</h3><p>Decode 24 picture puzzles across three difficulty tiers. Use clues when needed and build a streak.</p>
+          <div class="word-lab-toolbar"><label for="emojiLevel">Difficulty <select id="emojiLevel"><option value="all">Mixed challenge</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label><span id="emojiMeta" class="word-lab-meta">EASY · EVERYDAY</span></div>
+          <h3 id="emojiClue" class="word-lab-letters emoji-cipher-clue">🌧️ + 🐱 + 🐶</h3>
+          <div class="inline-form"><input id="emojiInput" type="text" autocomplete="off" placeholder="What's the hidden phrase?"><button class="small-btn" id="emojiCheck" type="button">Decode</button></div>
+          <div class="word-lab-actions"><button class="tiny-link" id="emojiHint" type="button">Need a clue?</button><button class="tiny-link" id="emojiNew" type="button">Skip / Next ↻</button></div>
+          <p class="game-result" id="emojiResult" aria-live="polite">Decode the picture clue. Spaces and punctuation won't matter.</p>
         </article>
         <article class="game-card">
           <div class="game-emoji">🔢</div><h3>Higher or Lower</h3><p>Guess the secret number from 1 to 100. You have seven guesses.</p>
@@ -2692,7 +2694,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261207-word-lab1"></script>
+  <script defer src="script.js?v=20261207-emoji-cipher1"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
