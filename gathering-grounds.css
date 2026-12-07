@@ -136,3 +136,8 @@
   .gg-shared-note { align-items:flex-start; flex-wrap:wrap; }
   .gg-connection-state { width:100%; margin-left:26px; }
 }
+
+.gg-enter-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:fit-content;margin-top:14px;padding:11px 16px;border:1px solid rgba(205,174,255,.4);border-radius:14px;background:linear-gradient(120deg,#7250a8,#a477cb);color:#fff!important;text-decoration:none!important;font-size:12px;font-weight:900;box-shadow:0 8px 20px rgba(50,27,76,.2);transition:transform .18s ease,filter .18s ease}
+.gg-enter-link:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.gg-enter-link span{font-size:15px}
+@media(max-width:620px){.gg-enter-link{width:100%}}
