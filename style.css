@@ -4284,3 +4284,14 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 #profileHeroAvatar[data-decoration="avatar_crown"]::after,#headerAvatar[data-decoration="avatar_crown"]::after,#avatarPreview[data-decoration="avatar_crown"]::after{content:"👑";position:absolute;top:-.64em;left:50%;transform:translateX(-50%);font-size:.58em;line-height:1;pointer-events:none}
 #profileHeroAvatar[data-decoration="avatar_comet"]::after,#headerAvatar[data-decoration="avatar_comet"]::after,#avatarPreview[data-decoration="avatar_comet"]::after{content:"☄️";position:absolute;top:-.48em;right:-.62em;font-size:.55em;line-height:1;pointer-events:none}
 #profileHeroAvatar[data-decoration="avatar_sunbeam"]::after,#headerAvatar[data-decoration="avatar_sunbeam"]::after,#avatarPreview[data-decoration="avatar_sunbeam"]::after{content:"🌞";position:absolute;top:-.48em;right:-.55em;font-size:.55em;line-height:1;pointer-events:none}
+
+
+/* Free starter avatar frames + live boutique previews */
+.shop-frame-preview{width:66px;height:66px;margin:12px auto 14px;border-radius:50%;display:grid;place-items:center;position:relative;background:var(--card,rgba(255,255,255,.7));font-size:28px;isolation:isolate}
+.shop-frame-preview span{position:relative;z-index:1}
+.shop-frame-preview[data-frame="frame_classic"]{border:3px solid #a9a9b8;box-shadow:0 0 0 3px rgba(169,169,184,.16)}
+.shop-frame-preview[data-frame="frame_lavender"]{border:3px solid #b99af4;box-shadow:0 0 0 3px #b99af433,0 0 14px #a77be866}
+.shop-frame-preview[data-frame="frame_pearl"]{border:4px double #e8d9ef;box-shadow:0 0 0 3px #c9b5d955,0 0 12px #fff8}
+#headerAvatar[data-frame="frame_classic"],#avatarPreview[data-frame="frame_classic"],#profileHeroAvatar[data-frame="frame_classic"]{outline:2px solid #a9a9b8;outline-offset:3px;border-radius:50%}
+#headerAvatar[data-frame="frame_lavender"],#avatarPreview[data-frame="frame_lavender"],#profileHeroAvatar[data-frame="frame_lavender"]{outline:3px solid #b99af4;outline-offset:3px;border-radius:50%;box-shadow:0 0 12px #a77be866}
+#headerAvatar[data-frame="frame_pearl"],#avatarPreview[data-frame="frame_pearl"],#profileHeroAvatar[data-frame="frame_pearl"]{outline:4px double #e8d9ef;outline-offset:3px;border-radius:50%;box-shadow:0 0 10px #c9b5d955}
