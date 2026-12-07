@@ -786,6 +786,7 @@ const shopItems = [
   { id:"frame_prism", icon:"💎", name:"Prism Heirloom Frame", desc:"A faceted crystal rim with shifting jewel tones.", cost:110, rarity:"Legendary", category:"Frames" },
   { id:"frame_starlattice", icon:"✨", name:"Starlattice Frame", desc:"A constellation lattice traced in luminous champagne gold.", cost:120, rarity:"Legendary", category:"Frames" },
   { id:"frame_obsidian", icon:"🖤", name:"Obsidian Luxe Frame", desc:"A deep black enamel rim with a fine platinum edge.", cost:130, rarity:"Legendary", category:"Frames" },
+  { id:"card_original", icon:"🌷", name:"Original Tambayan Theme", desc:"The classic free profile card look, included for everyone.", cost:0, rarity:"Common", category:"Card Themes", free:true },
   { id:"card_royal", icon:"♛", name:"Royal Heirloom", desc:"Velvet-black panels, ornate gold edging, and a refined crest finish.", cost:120, rarity:"Legendary", category:"Card Themes" },
   { id:"card_rose", icon:"🌹", name:"Rosé Palace", desc:"Blush satin, rose-gold filigree, and delicate floral detailing.", cost:95, rarity:"Epic", category:"Card Themes" },
   { id:"card_celestial", icon:"🌙", name:"Celestial Luxe", desc:"A midnight observatory with silver constellations and moonlit accents.", cost:110, rarity:"Legendary", category:"Card Themes" },
@@ -1099,7 +1100,7 @@ function renderEquipmentOptions() {
   const root = $("equipmentOptions");
   if (!root) return;
   root.innerHTML = Object.entries(slots).map(([slot, config]) => {
-    const items = shopItems.filter(item => item.category === config[0] && state.ownedItems.includes(item.id));
+    const items = shopItems.filter(item => item.category === config[0] && (state.ownedItems.includes(item.id) || item.free));
     const selected = state.equippedItems?.[slot] || "";
     return `
       <label class="equipment-slot"><span>${config[1]}</span>
@@ -1321,7 +1322,7 @@ document.addEventListener("change", event => {
     ? shopItems.find(entry =>
         entry.id === itemId &&
         entry.category === categories[slot] &&
-        state.ownedItems.includes(entry.id)
+        (state.ownedItems.includes(entry.id) || entry.free)
       )
     : null;
 
@@ -2305,7 +2306,7 @@ $("equipmentOptions").onchange = e => {
   if (!select) return;
   const slot = select.dataset.equipSlot;
   const itemId = select.value;
-  if (itemId && !state.ownedItems.includes(itemId)) return;
+  if (itemId && !state.ownedItems.includes(itemId) && !shopItems.find(entry => entry.id === itemId && entry.free)) return;
   const item = itemId ? shopItems.find(entry => entry.id === itemId) : null;
   const expectedCategory = { title:"Titles", avatar:"Avatars", frame:"Frames", aura:"Auras", badge:"Badges", cardTheme:"Card Themes" }[slot];
   if (itemId && (!item || item.category !== expectedCategory)) {
