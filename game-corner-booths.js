@@ -26,6 +26,8 @@
     "#view-community .gcb-ticketbar span:last-child{color:#9b70d2}",
     "#view-community .gcb-booths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}",
     "#view-community .gcb-booth{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:145px;padding:15px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--text);text-align:left;cursor:pointer;overflow:hidden;transition:transform .18s,border-color .18s}",
+    "#view-community .gcb-booth:not([data-booth=\u0027show\u0027]){color:#2a2034}",
+    "#view-community .gcb-booth:not([data-booth=\u0027show\u0027]) small,#view-community .gcb-booth:not([data-booth=\u0027show\u0027]) em{color:#62556f}",
     "#view-community .gcb-booth:active{transform:scale(.985)}",
     "#view-community .gcb-booth:focus-visible{outline:3px solid var(--accent);outline-offset:3px}",
     "#view-community .gcb-booth .gcb-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;font-size:22px;background:var(--panel2)}",
@@ -93,7 +95,7 @@
   root.appendChild(showView);
 
   const $ = id => root.querySelector("#" + id);
-  const dateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const dateKey = () => { const parts = new Intl.DateTimeFormat("en", { timeZone: "Asia/Manila", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()); const part = type => parts.find(item => item.type === type).value; return part("year") + "-" + part("month") + "-" + part("day"); };
   const defaultSave = () => ({ version: 1, date: dateKey(), tickets: 0, completed: {}, bestReaction: null, bestSkill: null, dailyWord: "" });
   let save = defaultSave();
   try {
