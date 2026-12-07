@@ -84,7 +84,7 @@
       #view-community #${PANEL_ID} h2{margin:8px 0;color:var(--text);font-size:clamp(27px,5vw,40px);line-height:1.05}
       #view-community #${PANEL_ID} p{color:var(--muted);font-size:13px;line-height:1.65}
       #view-community #${PANEL_ID} .ss-casebar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-      #view-community #${PANEL_ID} .ss-case-tab{min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font:800 11px inherit;cursor:pointer}
+      #view-community #${PANEL_ID} .ss-case-tab{min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
       #view-community #${PANEL_ID} .ss-case-tab[aria-current=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel));}
       #view-community #${PANEL_ID} .ss-case-tab:disabled{opacity:.45;cursor:not-allowed}
       #view-community #${PANEL_ID} .ss-brief{padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:13px}
@@ -104,7 +104,7 @@
       #view-community #${PANEL_ID} .ss-suspect small{display:block;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.45}
       #view-community #${PANEL_ID} .ss-avatar{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--accent) 20%,var(--panel));font-size:17px}
       #view-community #${PANEL_ID} .ss-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-      #view-community #${PANEL_ID} .ss-btn{min-height:40px;padding:9px 13px;border:1px solid var(--accent);border-radius:11px;background:var(--accent2);color:var(--bt-on-accent,#21172e);font:850 12px inherit;cursor:pointer}
+      #view-community #${PANEL_ID} .ss-btn{min-height:40px;padding:9px 13px;border:1px solid var(--accent);border-radius:11px;background:var(--accent2);color:var(--bt-on-accent,#21172e);font:inherit;font-size:12px;font-weight:850;cursor:pointer}
       #view-community #${PANEL_ID} .ss-btn.alt{background:var(--panel2);color:var(--text)}
       #view-community #${PANEL_ID} .ss-btn:disabled{opacity:.45;cursor:not-allowed}
       #view-community #${PANEL_ID} .ss-feedback{margin-top:12px;padding:13px;border:1px dashed var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font-size:12px;line-height:1.6}
