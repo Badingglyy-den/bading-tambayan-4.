@@ -4148,3 +4148,11 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .memory-match-game .memory-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(max-width:380px){.memory-match-game .memory-board{gap:5px}.memory-match-game .memory-card{min-height:46px;border-radius:9px}.memory-match-stats{gap:5px}}
 @media(prefers-reduced-motion:reduce){.memory-match-game .memory-card{transition:none}}
+
+
+/* Spot the Difference expedition: hint control and six-scene layout */
+.spot-difference-card .difference-actions{gap:8px}
+.spot-difference-card .difference-actions button{flex:1;min-width:0;white-space:normal}
+.spot-difference-card #differenceHint:disabled{opacity:.5;cursor:not-allowed}
+.spot-difference-card .difference-stats span{font-variant-numeric:tabular-nums}
+@media(max-width:420px){.spot-difference-card .difference-actions{display:grid;grid-template-columns:1fr 1fr}.spot-difference-card #differenceHint{grid-column:1/-1}}
