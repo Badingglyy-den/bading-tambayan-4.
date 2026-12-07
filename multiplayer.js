@@ -2613,11 +2613,38 @@ async function restoreMainProfilePhotoFromCloudProgress(progress) {
   return true;
 }
 
+async function ensureTambayanProgressBridge() {
+  if (window.tambayanProgress) return window.tambayanProgress;
+
+  // The installed PWA can occasionally start multiplayer.js even when the
+  // earlier deferred script.js request was missed by its cached app shell.
+  // Retry the bridge with a fresh URL rather than silently skipping cloud sync.
+  await new Promise((resolve, reject) => {
+    const retry = document.createElement("script");
+    retry.src = new URL(
+      "script.js?v=20261207-progress-bridge-recovery2",
+      document.baseURI
+    ).href;
+    retry.async = true;
+    retry.onload = resolve;
+    retry.onerror = () => reject(new Error("The progress module could not be loaded. Please keep this app open and try again."));
+    document.head.appendChild(retry);
+  });
+
+  if (!window.tambayanProgress) {
+    throw new Error("The progress module loaded but did not initialize.");
+  }
+  console.info("[BT PROGRESS] Progress bridge recovered before cloud sync.");
+  return window.tambayanProgress;
+}
+
 async function syncPlayerProgress() {
-  if (!client || !currentUser || !window.tambayanProgress) return;
+  if (!client || !currentUser) return;
+
+  const progressBridge = await ensureTambayanProgressBridge();
 
   // Switch the game to this user's private local save before reading cloud data.
-  window.tambayanProgress.useAccount(currentUser.id);
+  progressBridge.useAccount(currentUser.id);
 
   const { data: cloudRow, error } = await client
     .from("player_progress")
