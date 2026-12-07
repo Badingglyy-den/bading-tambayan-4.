@@ -204,7 +204,6 @@
     submit.textContent = already ? "You helped today ✓" : "Add my contribution";
     $("ggContributionType").disabled = already || busy;
     $("ggContributionNote").disabled = already || busy;
-    $("ggContributionNote").value = "";
     setStatus(already ? "You've already added to this project today. Come back tomorrow for another little contribution. 💜" : "Every small contribution moves the whole project forward.");
     renderActivity(project);
     document.querySelectorAll("[data-gg-open]").forEach(button => {
@@ -301,6 +300,7 @@
 
   function openProject(key) {
     if (!projects.some(project => project.key === key)) return;
+    if (selectedProject !== key) $("ggContributionNote").value = "";
     selectedProject = key;
     $("ggDetailPanel").hidden = false;
     renderDetail();
