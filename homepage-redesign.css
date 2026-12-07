@@ -6295,3 +6295,17 @@ html.welcome-open #btDmLauncher{display:none!important}
 #profileDialog .profile-featured-slot{display:grid;gap:5px;color:#fff8ff;font-size:12px;font-weight:700}
 #profileDialog .profile-featured-slot select{width:100%;min-height:43px;padding:9px 11px;border:1px solid #c5a4e8;border-radius:10px;background:#302442;color:#fff8ff;font:inherit}
 @media(max-width:520px){#home .profile-featured-items{grid-template-columns:repeat(2,minmax(0,1fr))}#profileDialog .profile-featured-editor{padding:12px}}
+
+
+/* Optional mood and quote on the Main Tambayan Identity card. */
+#home .profile-personal-note{display:grid;gap:7px;min-width:0}
+#home .profile-hero-mood{justify-self:start;max-width:100%;padding:6px 10px;border:1px solid var(--profile-card-border);border-radius:999px;background:#ffffff12;color:var(--profile-card-text);font-size:10px;font-weight:800;overflow-wrap:anywhere}
+#home .profile-hero-quote{margin:0;padding:10px 13px;border-left:2px solid var(--profile-card-accent);border-radius:0 10px 10px 0;background:var(--profile-card-panel);color:var(--profile-card-muted);font-size:12px;line-height:1.55;font-style:italic;overflow-wrap:anywhere}
+#home .profile-personal-note [hidden]{display:none!important}
+#profileDialog .profile-personal-editor{display:grid;gap:8px;margin:15px 0;padding:14px;border:1px solid #b99acb66;border-radius:14px;background:#ffffff08}
+#profileDialog .profile-personal-editor h3{margin:0;color:#fff8ff;font-size:16px}
+#profileDialog .profile-personal-editor label{color:#fff8ff;font-size:12px;font-weight:800}
+#profileDialog .profile-personal-editor .equipment-help{margin:0}
+#profileDialog .profile-personal-editor input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #c5a4e8;border-radius:11px;background:#302442;color:#fff8ff;font:inherit;box-sizing:border-box}
+#profileDialog .profile-personal-editor input::placeholder{color:#c9b8d9}
+@media(max-width:520px){#profileDialog .profile-personal-editor{padding:12px}#home .profile-hero-quote{font-size:11px}}
