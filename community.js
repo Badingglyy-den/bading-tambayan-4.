@@ -1740,6 +1740,11 @@
     if (!button) return;
     const action = button.dataset.communityHighlight;
     if (action === "prompt") {
+      if (!currentUser || !membership) {
+        status("Join the community to start a post with today's prompt.", true);
+        setCommunityView("profile");
+        return;
+      }
       $("communityPostKind").value = "prompt";
       $("communityPostText").value = dailyPrompt + "\\n\\n";
       $("communityPostText").focus();
@@ -1754,6 +1759,11 @@
       return;
     }
     if (action === "spotlight" && button.dataset.postId) {
+      if (activeCommunityFilter !== "all") {
+        activeCommunityFilter = "all";
+        $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item => item.setAttribute("aria-pressed", String(item.dataset.communityFilter === "all")));
+        renderCommunityFeed();
+      }
       const target = $("communityFeed").querySelector('[data-post-id="' + CSS.escape(button.dataset.postId) + '"]');
       if (target) {
         target.scrollIntoView({ behavior: "smooth", block: "center" });
