@@ -398,7 +398,7 @@
   }
   function checkPatternAnswer(){
     if(patternBusy||!pattern.length||patternAnswer.disabled)return;
-    const entered=patternAnswer.value.trim().toUpperCase().split(/[\\s,;>→-]+/).filter(Boolean);
+    const entered=patternAnswer.value.trim().toUpperCase().split(/[\s,;>→-]+/).filter(Boolean);
     const expected=pattern.map(i=>patternColors[i].name);
     if(entered.join("|")!==expected.join("|")){
       patternRunId++;
