@@ -7,7 +7,7 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-whats-new-organized1";
+const UPDATE_ID="2026-12-07-whats-new-organized2";
 const notes=[
 {icon:"🗝️",title:"Secret Encounters are waiting between the worlds",text:"Follow three connected mysteries across the Chaos Arcade, Mystery Library, and Comfort Corner. Meet Bibi, Ruru, and Yuki in unexpected places, choose how each encounter unfolds, and keep your discoveries in a personal journal. Each first-time encounter grants 12 XP, with a 20 XP completion bonus. Progress saves with your Tambayan account."},
 {icon:"🛍️",title:"My Space now has its own Collection and Space Shop",text:"My Room, My Collection, and the Space Shop now have separate sections. Your owned decorations appear in your collection, and you can preview furniture before exchanging Stars. The main Tambayan Star Shop stays separate. Existing room arrangements are preserved."},
@@ -67,11 +67,19 @@ toggle.querySelector(".whats-new-label").textContent=opening?"Hide updates":"See
 if(opening){dot.hidden=true;try{localStorage.setItem(STORAGE_KEY,UPDATE_ID);}catch(_){}}
 });
 const list=root.querySelector("#whatsNewList");
-const makeItem=(note)=>{
-const item=document.createElement("article");item.className="whats-new-item";
+const makeItem=(note,collapsible=false)=>{
 const icon=document.createElement("span");icon.className="whats-new-icon";icon.setAttribute("aria-hidden","true");icon.textContent=note.icon;
-const copy=document.createElement("div");const heading=document.createElement("h3");heading.textContent=note.title;
-const paragraph=document.createElement("p");paragraph.textContent=note.text;copy.append(heading,paragraph);item.append(icon,copy);return item;
+const heading=document.createElement("span");heading.className="whats-new-entry-title";heading.textContent=note.title;
+const paragraph=document.createElement("p");paragraph.textContent=note.text;
+if(collapsible){
+const item=document.createElement("details");item.className="whats-new-entry";
+const summary=document.createElement("summary");summary.append(icon,heading);
+const hint=document.createElement("span");hint.className="whats-new-entry-hint";hint.textContent="Details";summary.append(hint);
+item.append(summary,paragraph);return item;
+}
+const item=document.createElement("article");item.className="whats-new-item";
+const copy=document.createElement("div");const title=document.createElement("h3");title.textContent=note.title;
+copy.append(title,paragraph);item.append(icon,copy);return item;
 };
 const categoryFor=(note)=>{
 const value=(note.title+" "+note.text).toLowerCase();
@@ -103,7 +111,7 @@ const label=document.createElement("span");label.className="whats-new-category-n
 const count=document.createElement("span");count.className="whats-new-category-count";count.textContent=entries.length+" updates";
 summary.append(label,count);details.append(summary);
 const body=document.createElement("div");body.className="whats-new-category-items";
-entries.forEach(note=>body.append(makeItem(note)));
+entries.forEach(note=>body.append(makeItem(note,true)));
 details.append(body);archiveGrid.append(details);
 });
 list.append(archiveGrid);
