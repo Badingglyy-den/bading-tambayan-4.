@@ -1620,6 +1620,24 @@ body .verse-map-panel .map-location:hover{
           <div class="ca25-game-meta" id="ca25ChessMeta">TACTIC 1 · MATE IN ONE</div><div class="ca25-chess-board" id="ca25ChessBoard" aria-label="Chess puzzle board"></div>
           <div class="ca25-chess-options" id="ca25ChessOptions"></div><p class="game-result" id="ca25ChessResult">White to move. Find the best continuation.</p><button class="tiny-link" id="ca25ChessNext">Next tactic ↻</button>
         </article>
+      <article class="game-card expansion-game" id="arcadeChampionship">
+        <div class="champ-top"><span class="champ-kicker">🏆 SEASON 01 · THE BRAINSTORM CUP</span><span class="word-lab-meta">8 ROUNDS · 90 SECONDS</span></div>
+        <h3>Arcade Championships</h3>
+        <p>Take on eight rapid-fire questions, build a streak, and beat your personal season record. Choose your tier before the clock starts.</p>
+        <div class="champ-stats">
+          <div class="champ-stat"><b id="champBest">0</b><small>BEST SCORE</small></div>
+          <div class="champ-stat"><b id="champWins">0</b><small>SEASON CLEARS</small></div>
+          <div class="champ-stat"><b id="champAttempts">0</b><small>ATTEMPTS</small></div>
+          <div class="champ-stat"><b id="champClock">90s</b><small>TIME LEFT</small></div>
+        </div>
+        <div class="champ-controls"><label for="champTier">Division <select id="champTier"><option value="bronze">Bronze · Warm-up</option><option value="silver">Silver · Skilled</option><option value="gold">Gold · Expert</option></select></label><button id="champStart" type="button">Start championship</button></div>
+        <div class="champ-arena">
+          <div class="champ-meta"><span id="champProgress">SEASON 1 · READY</span><span>Score: <b id="champScore">0</b> · Streak: <b id="champStreak">0</b></span></div>
+          <h4 id="champQuestion">Your championship stage is ready.</h4>
+          <div class="champ-choices" id="champChoices"></div>
+          <p id="champFeedback" role="status" aria-live="polite">Clear at least six of eight rounds to claim your season result.</p>
+        </div>
+      </article>
       </div>
     </section>
 
@@ -2751,6 +2769,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="daily-tambayan.js?v=20261130-account-refresh1"></script>
   <script defer src="attic.js?v=9"></script>
   <script defer src="arcade-expansion.js?v=20261207-sudoku-lab1"></script>
+  <script defer src="arcade-championships.js?v=20261207-season1"></script>
   <script defer src="lab-workshop.js?v=20261130-account-refresh1"></script>
 
 <script defer src="seasons.js?v=1"></script>
