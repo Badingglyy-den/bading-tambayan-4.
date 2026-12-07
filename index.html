@@ -656,7 +656,23 @@
   <style id="collection-upgrade-styles">
 .collection-stats{padding:13px 0 17px}.collection-progress-head{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;margin-bottom:8px}.collection-progress-track{height:9px;border-radius:99px;background:rgba(150,130,180,.18);overflow:hidden}.collection-progress-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a58bff,#70d9c4)}.collection-stats>small{display:block;margin-top:7px;opacity:.72}.badge-showcase-wrap{margin-top:22px}.badge-showcase{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}.earned-badge{display:grid;justify-items:center;gap:5px;padding:13px 8px;border:1px solid rgba(170,140,220,.25);border-radius:15px;background:rgba(145,115,190,.08);text-align:center}.earned-badge>span{font-size:27px}.earned-badge b{font-size:.82rem}.earned-badge small{font-size:.63rem;letter-spacing:.08em;opacity:.7}.collection-claim{margin-top:10px}.shop-set em{display:block;margin-top:8px}
 @media(max-width:520px){.collection-progress-head{font-size:.8rem}.badge-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  </style>
+  
+.level-rewards-panel{margin:18px 0 22px;padding:16px;border:1px solid rgba(165,139,255,.24);border-radius:16px;background:linear-gradient(145deg,rgba(165,139,255,.09),rgba(112,217,196,.06))}
+.level-rewards-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.level-rewards-heading .eyebrow{margin:0 0 4px}
+.level-rewards-heading h4{margin:0;font-size:1rem}
+.level-rewards-heading>small{max-width:190px;text-align:right;opacity:.7;line-height:1.4}
+.level-milestone-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.level-reward-card{display:flex;min-width:0;flex-direction:column;gap:7px;padding:11px;border:1px solid var(--line,rgba(150,130,180,.2));border-radius:12px;background:var(--panel2,rgba(255,255,255,.04))}
+.level-reward-card.is-earned{border-color:rgba(112,190,157,.55);background:rgba(112,190,157,.09)}
+.level-reward-card-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.level-reward-card-top>span{font-size:22px}
+.level-reward-card-top>small{font-size:9px;font-weight:800;letter-spacing:.08em;opacity:.72}
+.level-reward-card>strong{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.level-reward-card>small{font-size:10px;line-height:1.4;opacity:.72}
+.level-reward-card>em{margin-top:auto;font-size:10px;font-style:normal;font-weight:700;line-height:1.4;color:var(--accent,#a58bff)}
+@media(max-width:760px){.level-milestone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.level-rewards-heading{align-items:flex-start;flex-direction:column}.level-rewards-heading>small{text-align:left;max-width:none}}
+</style>
   <link rel="stylesheet" href="pwa-install-guide.css?v=3">
   <link rel="stylesheet" href="desktop-layout-fix.css?v=20261128-touchmobile2">
   <link rel="stylesheet" href="adaptive-screen-fit.css?v=20261128-1">
@@ -2422,7 +2438,7 @@ body .verse-map-panel .map-location:hover{
     </section>
 
     <section class="section-heading"><div><p class="eyebrow">YOUR LITTLE REWARDS</p><h2>Star Shop & collectibles</h2></div><span class="section-note">Spend stars to unlock goodies.</span></section>
-    <section class="shop-layout"><div class="panel shop-panel"><div class="shop-heading"><div><p class="eyebrow">THE CELESTIAL BOUTIQUE</p><h3>Star Shop</h3></div><span class="currency">⭐ <b id="shopStars">0</b></span></div><p class="shop-season-note">Stars buy your treasures. XP builds your level and unlocks higher boutique tiers. Your existing progress stays yours.</p><div class="shop-level-track"><div class="shop-level-head"><strong id="shopLevelLabel">LEVEL 1</strong><span id="shopXpText">0 / 100 XP to Level 2</span></div><div class="shop-level-bar"><i id="shopLevelProgress"></i></div><small id="shopNextUnlock">Keep earning XP to unlock more boutique treasures.</small></div><div class="shop-filters" id="shopFilters"><button class="shop-filter active" data-shop-filter="All">All treasures</button><button class="shop-filter" data-shop-filter="Common">Common</button><button class="shop-filter" data-shop-filter="Rare">Rare</button><button class="shop-filter" data-shop-filter="Epic">Epic</button><button class="shop-filter" data-shop-filter="Legendary">Legendary</button></div><div id="shopGrid" class="shop-grid"></div></div><div class="panel collection-panel"><p class="eyebrow">YOUR COLLECTION</p><h3>Unlocked goodies</h3><div id="collectionStats" class="collection-stats"></div><div id="collectionList" class="collection-list"></div><div class="collection-sets-wrap"><p class="eyebrow">COLLECTOR'S QUESTS</p><h3>Complete a collection</h3><div id="collectionSets" class="collection-sets"></div></div><div class="badge-showcase-wrap"><p class="eyebrow">YOUR EARNED BADGES</p><h3>Badges you have unlocked</h3><div id="badgeShowcase" class="badge-showcase"></div></div></div></section>
+    <section class="shop-layout"><div class="panel shop-panel"><div class="shop-heading"><div><p class="eyebrow">THE CELESTIAL BOUTIQUE</p><h3>Star Shop</h3></div><span class="currency">⭐ <b id="shopStars">0</b></span></div><p class="shop-season-note">Stars buy your treasures. XP builds your level and unlocks higher boutique tiers. Your existing progress stays yours.</p><div class="shop-level-track"><div class="shop-level-head"><strong id="shopLevelLabel">LEVEL 1</strong><span id="shopXpText">0 / 100 XP to Level 2</span></div><div class="shop-level-bar"><i id="shopLevelProgress"></i></div><small id="shopNextUnlock">Keep earning XP to unlock more boutique treasures.</small></div><section class="level-rewards-panel" aria-label="Level-up milestone rewards"><div class="level-rewards-heading"><div><p class="eyebrow">LEVEL-UP REWARDS</p><h4>Little treasures for big milestones</h4></div><small>Automatically added when you reach each level</small></div><div id="levelMilestoneRewards" class="level-milestone-grid"></div></section><div class="shop-filters" id="shopFilters"><button class="shop-filter active" data-shop-filter="All">All treasures</button><button class="shop-filter" data-shop-filter="Common">Common</button><button class="shop-filter" data-shop-filter="Rare">Rare</button><button class="shop-filter" data-shop-filter="Epic">Epic</button><button class="shop-filter" data-shop-filter="Legendary">Legendary</button></div><div id="shopGrid" class="shop-grid"></div></div><div class="panel collection-panel"><p class="eyebrow">YOUR COLLECTION</p><h3>Unlocked goodies</h3><div id="collectionStats" class="collection-stats"></div><div id="collectionList" class="collection-list"></div><div class="collection-sets-wrap"><p class="eyebrow">COLLECTOR'S QUESTS</p><h3>Complete a collection</h3><div id="collectionSets" class="collection-sets"></div></div><div class="badge-showcase-wrap"><p class="eyebrow">YOUR EARNED BADGES</p><h3>Badges you have unlocked</h3><div id="badgeShowcase" class="badge-showcase"></div></div></div></section>
 
     <section class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Personalize your universe</h2></div></section>
     <section class="panel theme-panel"><div><div><h3>Choose your atmosphere</h3><p>Pick a mood for your little universe. Your choice is saved on this device.</p></div><div class="theme-options" id="themeOptions"><button data-theme="violet" class="theme-choice active">💜 Violet</button><button data-theme="rose" class="theme-choice">🌸 Rose</button><button data-theme="ocean" class="theme-choice">🌊 Ocean</button><button data-theme="midnight" class="theme-choice">🌙 Midnight</button><button data-theme="cloud" class="theme-choice">☁️ Cloud</button><button data-theme="peach" class="theme-choice">🍑 Peach</button><button data-theme="matcha" class="theme-choice">🍵 Matcha</button></div></div></section>
@@ -2782,7 +2798,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261207-profile-stats-cleanup1"></script>
+  <script defer src="script.js?v=20261207-level-rewards1"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
