@@ -535,8 +535,15 @@
         id: "discover",
         label: "Discovery Corner",
         icon: "🔎",
-        description: "Secret hunts and daily characters",
+        description: "Secret hunts and little discoveries",
         panel: loungeLayout.querySelectorAll(".lounge-section")[2]
+      },
+      {
+        id: "cast",
+        label: "Lounge Cast",
+        icon: "🎭",
+        description: "Meet the residents, build friendships, uncover stories",
+        panel: loungeView.querySelector("#loungeCastExperience")
       },
       {
         id: "spaces",
@@ -713,6 +720,12 @@
     }
 
     window.__btShowLoungeHub = showLoungeHub;
+
+    const loungeCastBack = loungeView.querySelector("#loungeCastBackBtn");
+    if (loungeCastBack && !loungeCastBack.dataset.hubBackBound) {
+      loungeCastBack.dataset.hubBackBound = "true";
+      loungeCastBack.addEventListener("click", () => showLoungeHub(true));
+    }
 
     function openLoungePanel(id, updateUrl = false) {
       if (id === "online") {
