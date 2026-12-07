@@ -1313,45 +1313,113 @@ document.querySelector(".game-grid").addEventListener("click", e => {
   played();
 });
 
+// QUICK MATH: MATH QUEST
+const mathModes = {
+  easy: { label: "WARM-UP", range: 12 },
+  medium: { label: "FOCUSED", range: 20 },
+  hard: { label: "EXPERT", range: 30 }
+};
 let mathAnswer = 0;
+let mathHintText = "";
+let mathSolved = false;
+let mathSolvedCount = 0;
+let mathStreak = 0;
+let mathBestStreak = 0;
+let mathAttempts = 0;
+let mathMode = "easy";
+const mathModeSelect = $("mathMode");
+const mathMeta = $("mathMeta");
+const mathInput = $("mathInput");
 
-function newMathQuestion() {
-  const operations = ["+", "-", "×"];
-  const operation = random(operations);
-  let a = Math.floor(Math.random() * 12) + 1;
-  let b = Math.floor(Math.random() * 12) + 1;
+function mathInt(max) { return Math.floor(Math.random() * max) + 1; }
 
-  if (operation === "-" && b > a) {
-    [a, b] = [b, a];
+function buildMathProblem() {
+  const mode = mathMode;
+  const limit = mathModes[mode].range;
+  let a, b, c, expression, answer, hint;
+  if (mode === "easy") {
+    const op = random(["+", "−"]);
+    a = mathInt(limit); b = mathInt(limit);
+    if (op === "−" && b > a) [a,b] = [b,a];
+    answer = op === "+" ? a+b : a-b;
+    expression = a + " " + op + " " + b + " = ?";
+    hint = op === "+" ? "Combine the two numbers. You can split the tens and ones." : "Count up from the smaller number, or subtract the ones and tens.";
+  } else if (mode === "medium") {
+    const op = random(["+", "−", "×", "÷"]);
+    if (op === "+") { a=mathInt(limit); b=mathInt(limit); answer=a+b; }
+    if (op === "−") { a=mathInt(limit); b=mathInt(limit); if(b>a)[a,b]=[b,a]; answer=a-b; }
+    if (op === "×") { a=mathInt(12); b=mathInt(12); answer=a*b; }
+    if (op === "÷") { b=mathInt(12); answer=mathInt(12); a=b*answer; }
+    expression = a + " " + op + " " + b + " = ?";
+    hint = op === "×" ? "Think of multiplication as equal groups." : op === "÷" ? "Ask how many times the second number fits into the first." : op === "+" ? "Add the place values, then combine." : "Find the difference between the two numbers.";
+  } else {
+    const type = random(["multiply-add", "brackets", "square", "divide-add"]);
+    if (type === "multiply-add") { a=mathInt(15); b=mathInt(12); c=mathInt(20); answer=a*b+c; expression=a+" × "+b+" + "+c+" = ?"; hint="Follow order of operations: multiply before adding."; }
+    if (type === "brackets") { a=mathInt(12); b=mathInt(12); c=mathInt(10); answer=(a+b)*c; expression="("+a+" + "+b+") × "+c+" = ?"; hint="Solve inside the brackets first, then multiply."; }
+    if (type === "square") { a=mathInt(15); b=mathInt(20); answer=a*a+b; expression=a+"² + "+b+" = ?"; hint="Square the first number (multiply it by itself), then add."; }
+    if (type === "divide-add") { b=mathInt(12); c=mathInt(20); a=b*mathInt(12); answer=a/b+c; expression=a+" ÷ "+b+" + "+c+" = ?"; hint="Divide first, then add the final number."; }
   }
-
-  if (operation === "+") mathAnswer = a + b;
-  if (operation === "-") mathAnswer = a - b;
-  if (operation === "×") mathAnswer = a * b;
-
-  $("mathQuestion").textContent = `${a} ${operation} ${b} = ?`;
-  $("mathInput").value = "";
-  $("mathResult").textContent = "Solve it to earn your XP!";
+  return { expression, answer, hint };
 }
 
-$("mathCheck").onclick = () => {
-  const value = $("mathInput").value.trim();
+function updateMathMeta() {
+  mathMeta.textContent = mathModes[mathMode].label + " · SOLVED " + mathSolvedCount + " · STREAK " + mathStreak + " · BEST " + mathBestStreak;
+}
 
-  if (value === "") {
-    $("mathResult").textContent = "Enter your answer first, sis.";
+function newMathQuestion() {
+  const problem = buildMathProblem();
+  mathAnswer = problem.answer;
+  mathHintText = problem.hint;
+  mathSolved = false;
+  mathInput.value = "";
+  mathInput.disabled = false;
+  $("mathCheck").disabled = false;
+  $("mathQuestion").textContent = problem.expression;
+  $("mathResult").textContent = "Solve the problem. Take your time — hints are optional.";
+  $("mathHint").textContent = "Need a hint?";
+  updateMathMeta();
+}
+
+function checkMathAnswer() {
+  if (mathSolved) return;
+  const raw = mathInput.value.trim();
+  if (!raw || !Number.isFinite(Number(raw))) {
+    $("mathResult").textContent = "Enter a number first.";
     return;
   }
-
-  if (Number(value) === mathAnswer) {
-    $("mathResult").textContent = "Correct! Math genius era. 🧠✨";
+  mathAttempts++;
+  if (Number(raw) === mathAnswer) {
+    mathSolved = true;
+    mathSolvedCount++;
+    mathStreak++;
+    mathBestStreak = Math.max(mathBestStreak, mathStreak);
+    $("mathResult").textContent = "Correct! You solved it. 🧠✨ +8 XP";
+    mathInput.disabled = true;
+    $("mathCheck").disabled = true;
     played();
-    newMathQuestion();
+    updateMathMeta();
   } else {
-    $("mathResult").textContent = "Not quite! Try again. You got this.";
+    mathStreak = 0;
+    $("mathResult").textContent = "Not quite — try another approach. Your streak has reset.";
+    updateMathMeta();
   }
-};
+}
 
+$("mathCheck").onclick = checkMathAnswer;
 $("mathNew").onclick = newMathQuestion;
+$("mathHint").onclick = () => {
+  if (mathSolved) return;
+  $("mathResult").textContent = "Hint: " + mathHintText;
+  $("mathHint").textContent = "Hint revealed";
+};
+mathModeSelect.addEventListener("change", () => {
+  mathMode = mathModeSelect.value;
+  newMathQuestion();
+});
+mathInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") checkMathAnswer();
+});
+newMathQuestion();
 
 const scrambleWords = [
   {word:"RAINBOW",level:"easy",category:"NATURE",clue:"A colorful arc that can appear after rain."},
