@@ -193,6 +193,21 @@
     }
   ];
    window.tambayanNPCs = NPCS.map(npc => ({ id: npc.id, name: npc.name, emoji: npc.emoji, title: npc.title, personality: npc.personality }));
+  window.createTambayanNPCPortrait = function(id, className) {
+    const character = NPCS.find(item => item.id === id);
+    const root = document.createElement("div");
+    root.className = "npc-portrait" + (className ? " " + className : "");
+    root.dataset.character = id;
+    root.setAttribute("role", "img");
+    root.setAttribute("aria-label", character ? character.name + " character portrait" : "Tambayan resident portrait");
+    const shape = document.createElement("span"); shape.className = "npc-portrait-shape";
+    const face = document.createElement("span"); face.className = "npc-portrait-face";
+    const mark = document.createElement("span"); mark.className = "npc-portrait-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = ({lumi:"✦",bibi:"•",momo:"✧",pochi:"♡",nubi:"♡",ruru:"✧",yuki:"☾",tavi:"✎",kiko:"⌁",sora:"✦",pippa:"◷",remy:"⌖",olli:"✿",aki:"★"})[id] || "✦";
+    root.append(shape, face, mark);
+    return root;
+  };
 
   const RARE_DIALOGUE = {
     lumi: [
@@ -274,6 +289,31 @@
     box-shadow: 0 0 22px rgba(200, 155, 255, .22);
     font-size: 3.5rem;
   }
+
+
+  /* Character portraits: every resident gets their own silhouette and signature details. */
+  .npc-portrait{--npc-main:#bca4e8;--npc-deep:#7660a8;--npc-light:#f4eaff;position:relative;display:grid;place-items:center;flex:none;overflow:hidden;width:104px;height:104px;margin:0 auto 12px;border:1px solid color-mix(in srgb,var(--npc-main) 65%,white);border-radius:28px;background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--npc-light) 72%,transparent),transparent 58%),linear-gradient(145deg,color-mix(in srgb,var(--npc-main) 30%,transparent),color-mix(in srgb,var(--npc-deep) 22%,transparent));box-shadow:0 9px 24px color-mix(in srgb,var(--npc-deep) 18%,transparent);isolation:isolate}
+  .npc-portrait-shape{position:relative;z-index:1;display:block;width:58px;height:58px;background:var(--npc-main);border:2px solid color-mix(in srgb,var(--npc-deep) 42%,white);box-shadow:inset -7px -7px 0 color-mix(in srgb,var(--npc-deep) 16%,transparent),0 5px 12px #30204a22}
+  .npc-portrait-face{position:absolute;z-index:2;left:50%;top:53%;width:26px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 4px 3px,#34294a 0 2px,transparent 2.5px),radial-gradient(circle at 22px 3px,#34294a 0 2px,transparent 2.5px)}
+  .npc-portrait-face:after{content:"";position:absolute;left:50%;top:7px;width:7px;height:3px;transform:translateX(-50%);border-bottom:1.5px solid #65415f;border-radius:0 0 8px 8px}
+  .npc-portrait-mark{position:absolute;z-index:3;right:12px;top:10px;font-size:19px;filter:drop-shadow(0 2px 2px #30204a22)}
+  .npc-portrait[data-character="lumi"]{--npc-main:#f7d56d;--npc-deep:#b982d8;--npc-light:#fff5bd}.npc-portrait[data-character="lumi"] .npc-portrait-shape{width:57px;height:57px;clip-path:polygon(50% 0,62% 34%,98% 38%,70% 61%,79% 98%,50% 77%,20% 98%,29% 61%,2% 38%,38% 34%);border:0;box-shadow:none}.npc-portrait[data-character="lumi"] .npc-portrait-face{top:57%}
+  .npc-portrait[data-character="bibi"]{--npc-main:#79ce8b;--npc-deep:#33865a;--npc-light:#caffd1}.npc-portrait[data-character="bibi"] .npc-portrait-shape{width:61px;height:49px;margin-top:13px;border-radius:48% 48% 44% 44%}.npc-portrait[data-character="bibi"] .npc-portrait-shape:before,.npc-portrait[data-character="bibi"] .npc-portrait-shape:after{content:"";position:absolute;top:-12px;width:19px;height:24px;border-radius:50%;background:var(--npc-main);border:2px solid var(--npc-deep)}.npc-portrait[data-character="bibi"] .npc-portrait-shape:before{left:2px}.npc-portrait[data-character="bibi"] .npc-portrait-shape:after{right:2px}
+  .npc-portrait[data-character="momo"]{--npc-main:#d9d5f6;--npc-deep:#8275c1;--npc-light:#f7f4ff}.npc-portrait[data-character="momo"] .npc-portrait-shape{width:55px;height:65px;border-radius:48% 48% 12px 12px;clip-path:polygon(0 0,100% 0,100% 83%,84% 100%,68% 86%,50% 100%,32% 86%,15% 100%,0 83%)}.npc-portrait[data-character="momo"] .npc-portrait-face{top:48%}
+  .npc-portrait[data-character="pochi"]{--npc-main:#e7ad83;--npc-deep:#a96f55;--npc-light:#ffe1c7}.npc-portrait[data-character="pochi"] .npc-portrait-shape{width:57px;height:54px;border-radius:42% 42% 48% 48%}.npc-portrait[data-character="pochi"] .npc-portrait-shape:before,.npc-portrait[data-character="pochi"] .npc-portrait-shape:after{content:"";position:absolute;top:-15px;width:23px;height:25px;background:var(--npc-main);border:2px solid var(--npc-deep);clip-path:polygon(50% 0,100% 100%,0 100%)}.npc-portrait[data-character="pochi"] .npc-portrait-shape:before{left:-2px;transform:rotate(-13deg)}.npc-portrait[data-character="pochi"] .npc-portrait-shape:after{right:-2px;transform:rotate(13deg)}
+  .npc-portrait[data-character="nubi"]{--npc-main:#f7f8ff;--npc-deep:#8ca6d8;--npc-light:#d9ecff}.npc-portrait[data-character="nubi"] .npc-portrait-shape{width:70px;height:39px;margin-top:11px;border-radius:28px;background:linear-gradient(180deg,#fff 0 48%,#dce8ff 100%);border:2px solid #a7bde5;box-shadow:inset 0 -5px 0 #c7d8f4,0 5px 12px #617cad33}.npc-portrait[data-character="nubi"] .npc-portrait-shape:before,.npc-portrait[data-character="nubi"] .npc-portrait-shape:after{content:"";position:absolute;bottom:16px;border-radius:50%;background:inherit;border:inherit;border-bottom:0}.npc-portrait[data-character="nubi"] .npc-portrait-shape:before{left:9px;width:31px;height:31px}.npc-portrait[data-character="nubi"] .npc-portrait-shape:after{right:8px;width:39px;height:39px}.npc-portrait[data-character="nubi"] .npc-portrait-face{top:59%;width:25px}.npc-portrait[data-character="nubi"] .npc-portrait-mark{right:8px;top:7px;color:#e6b7db}
+  .npc-portrait[data-character="ruru"]{--npc-main:#c58c61;--npc-deep:#704a3d;--npc-light:#f6d8b5}.npc-portrait[data-character="ruru"] .npc-portrait-shape{width:57px;height:57px;border-radius:43% 43% 47% 47%}.npc-portrait[data-character="ruru"] .npc-portrait-shape:before,.npc-portrait[data-character="ruru"] .npc-portrait-shape:after{content:"";position:absolute;top:-11px;width:22px;height:25px;background:#9a684d;border:2px solid var(--npc-deep);clip-path:polygon(50% 0,100% 100%,0 100%)}.npc-portrait[data-character="ruru"] .npc-portrait-shape:before{left:0}.npc-portrait[data-character="ruru"] .npc-portrait-shape:after{right:0}.npc-portrait[data-character="ruru"] .npc-portrait-face{width:35px;height:12px;background:linear-gradient(90deg,#493b39 0 38%,#f3e4d3 39% 61%,#493b39 62%);border-radius:50%}
+  .npc-portrait[data-character="yuki"]{--npc-main:#f0eaff;--npc-deep:#8b79c4;--npc-light:#d9d4ff}.npc-portrait[data-character="yuki"] .npc-portrait-shape{width:54px;height:53px;border-radius:46% 46% 48% 48%}.npc-portrait[data-character="yuki"] .npc-portrait-shape:before,.npc-portrait[data-character="yuki"] .npc-portrait-shape:after{content:"";position:absolute;top:-27px;width:17px;height:42px;border-radius:90% 90% 25% 25%;background:#eee9ff;border:2px solid var(--npc-deep)}.npc-portrait[data-character="yuki"] .npc-portrait-shape:before{left:2px;transform:rotate(-12deg)}.npc-portrait[data-character="yuki"] .npc-portrait-shape:after{right:2px;transform:rotate(12deg)}
+  .npc-portrait[data-character="tavi"]{--npc-main:#9c78c9;--npc-deep:#614783;--npc-light:#eadbff}.npc-portrait[data-character="tavi"] .npc-portrait-shape{width:58px;height:64px;border-radius:7px 12px 10px 7px;background:linear-gradient(90deg,#fff1c8 0 12%,#bda1e7 13% 100%);transform:rotate(-5deg)}.npc-portrait[data-character="tavi"] .npc-portrait-face{top:58%}
+  .npc-portrait[data-character="kiko"]{--npc-main:#d9ad73;--npc-deep:#967047;--npc-light:#fff0c9}.npc-portrait[data-character="kiko"] .npc-portrait-shape{width:59px;height:53px;margin-top:10px;border-radius:10px 10px 24px 24px;background:repeating-linear-gradient(90deg,#d9ad73 0 7px,#edca91 7px 11px);border-top:7px solid #a97949}.npc-portrait[data-character="kiko"] .npc-portrait-face{top:59%}
+  .npc-portrait[data-character="sora"]{--npc-main:#7dc7df;--npc-deep:#397f9f;--npc-light:#d5f6ff}.npc-portrait[data-character="sora"] .npc-portrait-shape{width:52px;height:52px;border-radius:5px;transform:rotate(45deg);background:linear-gradient(135deg,#a8e7f4 0 50%,#6bb5d5 51%)}.npc-portrait[data-character="sora"] .npc-portrait-face{top:54%}
+  .npc-portrait[data-character="pippa"]{--npc-main:#f0a4b9;--npc-deep:#a65b78;--npc-light:#ffe0e9}.npc-portrait[data-character="pippa"] .npc-portrait-shape{width:50px;height:62px;border-radius:18px 18px 18px 18px;clip-path:polygon(0 0,100% 0,69% 38%,69% 62%,100% 100%,0 100%,31% 62%,31% 38%)}.npc-portrait[data-character="pippa"] .npc-portrait-face{top:51%}
+  .npc-portrait[data-character="remy"]{--npc-main:#8db7a8;--npc-deep:#47786d;--npc-light:#dff8eb}.npc-portrait[data-character="remy"] .npc-portrait-shape{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#d9e7c4 0 12%,#739b8f 13% 19%,#b8d2bf 20% 100%)}.npc-portrait[data-character="remy"] .npc-portrait-mark{right:7px;top:7px}
+  .npc-portrait[data-character="olli"]{--npc-main:#91c77e;--npc-deep:#4c895b;--npc-light:#e2f8d7}.npc-portrait[data-character="olli"] .npc-portrait-shape{width:46px;height:43px;margin-top:19px;border-radius:8px 8px 18px 18px;background:linear-gradient(90deg,#c98c70 0 100%);border-top:5px solid #e7b58d}.npc-portrait[data-character="olli"] .npc-portrait-shape:before,.npc-portrait[data-character="olli"] .npc-portrait-shape:after{content:"";position:absolute;top:-32px;width:30px;height:23px;background:#70b86d;border-radius:100% 0 100% 0}.npc-portrait[data-character="olli"] .npc-portrait-shape:before{left:-13px;transform:rotate(12deg)}.npc-portrait[data-character="olli"] .npc-portrait-shape:after{right:-13px;transform:rotate(78deg)}
+  .npc-portrait[data-character="aki"]{--npc-main:#f1c45f;--npc-deep:#a56c2e;--npc-light:#fff0b8}.npc-portrait[data-character="aki"] .npc-portrait-shape{width:58px;height:58px;border-radius:17px;background:linear-gradient(135deg,#ffe58c,#e9a94d)}.npc-portrait[data-character="aki"] .npc-portrait-shape:before{content:"";position:absolute;inset:10px;border:4px solid #fff4c7;border-radius:50%}.npc-portrait[data-character="aki"] .npc-portrait-face{display:none}
+  .npc-portrait--small{width:48px;height:48px;margin:0;border-radius:14px}.npc-portrait--small .npc-portrait-shape{transform:scale(.57)}.npc-portrait--small .npc-portrait-mark{right:3px;top:2px;font-size:12px}
+  @media(prefers-reduced-motion:no-preference){.npc-portrait:not(.npc-portrait--small){animation:npcPortraitFloat 4.5s ease-in-out infinite}.npc-portrait[data-character="bibi"] .npc-portrait-shape,.npc-portrait[data-character="nubi"] .npc-portrait-shape{animation:npcPortraitBreathe 3.2s ease-in-out infinite}@keyframes npcPortraitFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes npcPortraitBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}}
+  @media(max-width:420px){.npc-portrait:not(.npc-portrait--small){width:92px;height:92px}}
 
   .npc-day-name {
     margin: 6px 0;
@@ -367,9 +407,8 @@ try {
     const profile = document.createElement("div");
     profile.className = "npc-day-profile";
 
-    const avatar = document.createElement("div");
-    avatar.className = "npc-day-avatar";
-    avatar.textContent = npc.emoji;
+    const avatar = window.createTambayanNPCPortrait(npc.id);
+    avatar.classList.add("npc-day-avatar");
 
     const name = document.createElement("h4");
     name.className = "npc-day-name";
