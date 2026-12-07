@@ -115,6 +115,34 @@
       #view-community #${PANEL_ID} .lf-stamp.earned{border-style:solid;border-color:#d6ae70;background:#fff0c8;color:#664b29}
       #view-community #${PANEL_ID} .lf-stamp.earned b{filter:none;opacity:1}
       #view-community #${PANEL_ID} .lf-foot{margin:12px 0 0;color:#806d8c;font-size:10px;line-height:1.5}
+
+      /* Festival cards are intentionally light in every site theme, so their
+         text must stay dark even when the surrounding app theme is dark. */
+      #view-community #${PANEL_ID} .lf-shell,
+      #view-community #${PANEL_ID} .lf-shell :is(h2,h3,h4,p,strong,small,label,span,div){
+        color:#352348!important;
+        -webkit-text-fill-color:#352348!important;
+        text-shadow:none!important;
+        opacity:1!important;
+      }
+      #view-community #${PANEL_ID} .lf-shell .lf-kicker{color:#76518c!important;-webkit-text-fill-color:#76518c!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-hero h2{color:#422a58!important;-webkit-text-fill-color:#422a58!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-hero p,
+      #view-community #${PANEL_ID} .lf-shell .lf-card>p,
+      #view-community #${PANEL_ID} .lf-shell .lf-event p,
+      #view-community #${PANEL_ID} .lf-shell .lf-foot{color:#66516f!important;-webkit-text-fill-color:#66516f!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-event strong,
+      #view-community #${PANEL_ID} .lf-shell .lf-card h3,
+      #view-community #${PANEL_ID} .lf-shell .lf-passport-head h3{color:#49315c!important;-webkit-text-fill-color:#49315c!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-result{color:#49315c!important;-webkit-text-fill-color:#49315c!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-result strong{color:#704b85!important;-webkit-text-fill-color:#704b85!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-stamp{color:#66516f!important;-webkit-text-fill-color:#66516f!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-stamp.earned{color:#664b29!important;-webkit-text-fill-color:#664b29!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-btn{background:#62477a!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-btn.secondary{background:#fff!important;color:#49315c!important;-webkit-text-fill-color:#49315c!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-btn:disabled{opacity:.58!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-input{background:#fff!important;color:#392747!important;-webkit-text-fill-color:#392747!important}
+      #view-community #${PANEL_ID} .lf-shell .lf-input::placeholder{color:#877991!important;-webkit-text-fill-color:#877991!important;opacity:1!important}
       @media(max-width:640px){#view-community #${PANEL_ID} .lf-grid{grid-template-columns:1fr}#view-community #${PANEL_ID} .lf-shell{padding:10px;border-radius:18px}#view-community #${PANEL_ID} .lf-card{padding:14px}#view-community #${PANEL_ID} .lf-stamps{gap:5px}#view-community #${PANEL_ID} .lf-stamp{font-size:8px;min-height:62px}}
       @media(prefers-reduced-motion:reduce){#view-community #${PANEL_ID} *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
     `;
