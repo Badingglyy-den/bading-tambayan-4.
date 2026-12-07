@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const root = document.getElementById("gatheringGrounds");
+  const root = document.getElementById("communityGarden");
   if (!root) return;
 
   const $ = id => document.getElementById(id);
