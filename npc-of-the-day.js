@@ -1000,18 +1000,67 @@ try {
       updateFriendship();
       return Math.max(0, Number(getStoryMemory().affinity) || 0);
     }
+    function getCastFriendships() {
+      const progress = window.tambayanProgress?.getNPCWorkshop?.() || {};
+      const notes = Array.isArray(progress.notes) ? progress.notes : [];
+      const links = new Map();
+      notes.filter(item => item && item.kind === "npc-story-memory").forEach(memory => {
+        (Array.isArray(memory.castConnections) ? memory.castConnections : []).forEach(link => {
+          if (!link || !link.npcId) return;
+          const key = [memory.npcId, link.npcId].sort().join("|");
+          const prior = links.get(key);
+          if (!prior || (Number(link.bond)||0) > prior.bond) links.set(key, {
+            a:memory.npcId,b:link.npcId,bond:Number(link.bond)||0,
+            lastMoment:link.lastMoment||"",lastDay:link.lastDay||"",
+            sharedMoments:Array.isArray(link.sharedMoments)?link.sharedMoments:[]
+          });
+        });
+      });
+      return Array.from(links.values()).sort((a,b)=>b.bond-a.bond);
+    }
+    function showCastFriendships() {
+      const links = getCastFriendships();
+      castPanelIntro("Friendships across the Lounge", links.length
+        ? "The residents are building friendships with one another, not just with you. Their shared moments leave little traces in the Lounge."
+        : "The residents haven't made a shared memory together yet. Join a group moment and you'll start seeing their friendships grow.", "happy");
+      links.slice(0,12).forEach(link => {
+        const a=NPCS.find(item=>item.id===link.a), b=NPCS.find(item=>item.id===link.b);
+        if (!a || !b) return;
+        const entry=document.createElement("div");entry.className="npc-cast-memory";
+        const heading=document.createElement("strong");heading.textContent=a.name+" & "+b.name;
+        const copy=document.createElement("p");copy.textContent=(link.lastMoment ? "Last shared: "+link.lastMoment+". " : "")+"They've shared "+link.sharedMoments.length+" group "+(link.sharedMoments.length===1?"moment":"moments")+".";
+        const meta=document.createElement("small");meta.textContent="Friendship level "+link.bond+" · "+(link.lastDay||"A growing friendship");
+        entry.append(heading,copy,meta);choices.appendChild(entry);
+      });
+      addCastBackButton();
+    }
     function recordGroupMemoryForCast(group, title, detail) {
       const progress = window.tambayanProgress?.getNPCWorkshop?.() || {};
       const notes = Array.isArray(progress.notes) ? progress.notes.slice() : [];
       const day = castTodayKey();
-      group.names.forEach(name => {
-        const resident = NPCS.find(item => item.name === name);
-        if (!resident) return;
+      const participants = group.names.map(name => NPCS.find(item => item.name === name)).filter(Boolean);
+      participants.forEach(resident => {
         let memory = notes.find(item => item && item.kind === "npc-story-memory" && item.npcId === resident.id);
         if (!memory) {
           memory = {kind:"npc-story-memory",npcId:resident.id,title:resident.name,affinity:0,chapter:1,lastDay:"",choices:[]};
           notes.unshift(memory);
         }
+        const connections = Array.isArray(memory.castConnections) ? memory.castConnections.slice() : [];
+        participants.filter(other => other.id !== resident.id).forEach(other => {
+          let link = connections.find(item => item && item.npcId === other.id);
+          if (!link) { link={npcId:other.id,bond:0,lastMoment:"",lastDay:"",sharedMoments:[]}; connections.push(link); }
+          const stamp = day + ":" + title;
+          const earned = Array.isArray(link.bondedMoments) ? link.bondedMoments : [];
+          if (!earned.includes(stamp)) {
+            link.bond = Math.max(0,Number(link.bond)||0)+1;
+            link.bondedMoments = earned.concat(stamp).slice(-40);
+          }
+          const moments = Array.isArray(link.sharedMoments) ? link.sharedMoments.slice() : [];
+          if (!moments.some(item => item && item.day === day && item.title === title)) moments.unshift({title,day});
+          link.sharedMoments = moments.slice(0,12);
+          link.lastMoment = title; link.lastDay = day;
+        });
+        memory.castConnections = connections.slice(0,40);
         const stamp = day + ":group:" + title;
         const earned = Array.isArray(memory.bondedMoments) ? memory.bondedMoments : [];
         if (!earned.includes(stamp)) {
@@ -1019,9 +1068,7 @@ try {
           memory.affinity = Math.max(0,Number(memory.affinity)||0)+1;
         }
         const entries = Array.isArray(memory.castMemories) ? memory.castMemories.slice() : [];
-        if (!entries.some(item => item && item.kind === "group-moment" && item.day === day && item.title === title)) {
-          entries.unshift({kind:"group-moment",title,detail,day});
-        }
+        if (!entries.some(item => item && item.kind === "group-moment" && item.day === day && item.title === title)) entries.unshift({kind:"group-moment",title,detail,day});
         memory.castMemories = entries.slice(0,24);
       });
       progress.notes = notes.slice(0,50);
@@ -1128,10 +1175,16 @@ try {
         {names:["Remy","Olli","Pochi"],title:"A very patient afternoon",text:"Remy is asking the garden thoughtful questions, Olli is tending the seedlings, and Pochi is supervising from the coziest seat."}
       ];
       const group=groups[(Number(castTodayKey().replace(/-/g,""))+npc.id.length)%groups.length];
-      castPanelIntro(group.title,group.text,"happy");
+      const groupIds=group.names.map(name=>NPCS.find(item=>item.name===name)?.id).filter(Boolean);
+      const prior=getCastFriendships().find(link=>groupIds.includes(link.a)&&groupIds.includes(link.b)&&link.lastMoment===group.title);
+      castPanelIntro(group.title,prior
+        ? group.text+" They've shared this kind of afternoon before, and the group is already falling into its familiar rhythm."
+        : group.text,"happy");
       const names=document.createElement("p");names.className="npc-cast-panel-copy";names.textContent=group.names.join(" · ")+" are spending time together today.";
       choices.appendChild(names);
-      const response=document.createElement("p");response.className="npc-cast-panel-copy";response.textContent=npc.name+" turns to you: “You can join us. There's room.”";
+      const response=document.createElement("p");response.className="npc-cast-panel-copy";response.textContent=prior
+        ? npc.name+" smiles: “We did this together before. Everyone remembers their little part. Come join us again.”"
+        : npc.name+" turns to you: “You can join us. There's room.”";
       choices.appendChild(response);
       const join=document.createElement("button");join.type="button";join.className="small-btn npc-day-choice";join.textContent="💜 Join the group";
       join.addEventListener("click",()=>{
@@ -1162,6 +1215,10 @@ try {
       {
         label: "👥 Group moment",
         run: showGroupMoment
+      },
+      {
+        label: "🤝 Cast friendships",
+        run: showCastFriendships
       },
       {
         label: "📖 Story",
