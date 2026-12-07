@@ -831,22 +831,63 @@ ca25ById("ca25ChessNext").onclick=()=>{ca25.chessPuzzle++;ca25ChessRender();};
 function ca25OrganizeArcade(){
  const grid=document.querySelector(".game-grid");if(!grid)return;
  const tiers=[
-  {name:"01 · STARTER",desc:"Learn the controls and warm up",games:["Guess the Number","Would You Rather","Truth or Dare-ish","Coin of Fate","Rock, Paper, Scissors","Color Reaction Test"]},
-  {name:"02 · WARM-UP",desc:"Build speed, recall, and word skills",games:["Memory Match","Word Scramble","Emoji Decoder","Higher or Lower","Quick Math"]},
-  {name:"03 · INTERMEDIATE",desc:"Use clues, focus, and careful reasoning",games:["Color Memory","Riddle Room","Odd One Out","Spot the Difference","Sudoku"]},
-  {name:"04 · ADVANCED",desc:"Multi-step deduction and pattern solving",games:["Pattern Panic","Emoji Detective","Code Breaker","Minesweeper","Nonogram"]},
-  {name:"05 · EXPERT",desc:"Plan several moves ahead",games:["Word Ladder","Tower of Hanoi","Logic Grid Mystery","Chess Tactics"]}
+  {name:"01 · STARTER",desc:"Learn the controls and warm up",games:[
+   "Guess the Number","Would You Rather","Truth or Dare-ish","Coin of Fate","Rock, Paper, Scissors","Color Reaction Test"
+  ]},
+  {name:"02 · WARM-UP",desc:"Build speed, recall, and word skills",games:[
+   "Memory Match","Math Quest","Word Lab","Emoji Cipher","Higher or Lower: Number Hunt"
+  ]},
+  {name:"03 · INTERMEDIATE",desc:"Use clues, focus, and careful reasoning",games:[
+   "Color Memory","Riddle Room: Case Files","Odd One Out: Think Sideways","Spot the Difference","Sudoku"
+  ]},
+  {name:"04 · ADVANCED",desc:"Multi-step deduction and pattern solving",games:[
+   "Pattern Panic: Sequence Lab","Emoji Detective · Casebook","Code Breaker: Crack the Vault","Minesweeper","Nonogram"
+  ]},
+  {name:"05 · EXPERT",desc:"Plan several moves ahead",games:[
+   "Word Ladder","Tower of Hanoi","Logic Grid Mystery","Chess Tactics","Arcade Championships"
+  ]}
  ];
  const cards=[...grid.querySelectorAll(":scope > article.game-card")];
- const byTitle=new Map(cards.map(card=>[card.querySelector("h3")?.textContent.trim(),card]));
+ const byTitle=new Map(cards.map(card=>[
+  card.querySelector("h3")?.childNodes[0]?.textContent.trim() || card.querySelector("h3")?.textContent.trim(),
+  card
+ ]));
  const frag=document.createDocumentFragment();
+ const assigned=new Set();
  tiers.forEach((tier,index)=>{
-  const heading=document.createElement("div");heading.className="ca25-tier-heading";heading.dataset.tier=String(index+1);heading.innerHTML="<div><span>"+tier.name+"</span><small>"+tier.desc+"</small></div>";frag.appendChild(heading);
-  tier.games.forEach(title=>{const card=byTitle.get(title);if(card){card.dataset.difficulty=String(index+1);const tag=document.createElement("span");tag.className="ca25-difficulty-tag";tag.textContent=tier.name.split(" · ")[1];const h=card.querySelector("h3");if(h&&!h.querySelector(".ca25-difficulty-tag"))h.appendChild(tag);frag.appendChild(card);}});
+  const heading=document.createElement("div");
+  heading.className="ca25-tier-heading";
+  heading.dataset.tier=String(index+1);
+  heading.innerHTML="<div><span>"+tier.name+"</span><small>"+tier.desc+"</small></div>";
+  frag.appendChild(heading);
+  tier.games.forEach(title=>{
+   const card=byTitle.get(title);
+   if(!card)return;
+   assigned.add(card);
+   card.dataset.difficulty=String(index+1);
+   const tag=document.createElement("span");
+   tag.className="ca25-difficulty-tag";
+   tag.textContent=tier.name.split(" · ")[1];
+   const h=card.querySelector("h3");
+   if(h&&!h.querySelector(".ca25-difficulty-tag"))h.appendChild(tag);
+   frag.appendChild(card);
+  });
  });
- cards.forEach(card=>{if(!card.dataset.difficulty)frag.appendChild(card);});
+ cards.forEach(card=>{
+  if(assigned.has(card))return;
+  card.dataset.difficulty="5";
+  const h=card.querySelector("h3");
+  if(h&&!h.querySelector(".ca25-difficulty-tag")){
+   const tag=document.createElement("span");
+   tag.className="ca25-difficulty-tag";
+   tag.textContent="EXPERT";
+   h.appendChild(tag);
+  }
+  frag.appendChild(card);
+ });
  grid.replaceChildren(frag);
 }
+
 function ca25AddFilters(){
  const grid=document.querySelector(".game-grid");
  if(!grid||grid.parentElement.querySelector(".ca25-toolbar"))return;
