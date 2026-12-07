@@ -82,18 +82,35 @@
     const streakHint = $("dailyStreakHint");
     if (streakCount) streakCount.textContent = streak + (streak === 1 ? " day streak" : " days streak");
     if (streakHint) {
-      streakHint.textContent = count === 5
-        ? "Today's dispatch is complete. See you tomorrow!"
-        : "Finish all five challenges to complete today's dispatch.";
+      streakHint.textContent = count > 0
+        ? "You showed up today. One adventure is enough to keep your streak moving. 💜"
+        : "Complete just one challenge today. Missed days won't erase your streak.";
     }
     const mystery = $("dailyMysteryText");
     if (mystery) mystery.textContent = count === 5
       ? "You did it! All five little adventures are complete. Come back tomorrow for a fresh dispatch."
-      : "Five little adventures are waiting. Explore each one and collect your stars.";
+      : count > 0
+        ? "Your streak is safe for today. There are still more little adventures if you feel like exploring."
+        : "Five little adventures are waiting. Complete any one to count today toward your flexible streak.";
     const tomorrowTitle = $("dailyTomorrowTitle");
     const tomorrowDescription = $("dailyTomorrowDescription");
     if (tomorrowTitle) tomorrowTitle.textContent = "A fresh dispatch is on its way";
     if (tomorrowDescription) tomorrowDescription.textContent = "Your five daily challenges refresh tomorrow.";
+  }
+
+  // Count one active day after any single daily adventure is completed.
+  // Gaps never reset this streak, so players can return at their own pace.
+  function recordFlexibleStreakDay() {
+    if (lastCompletedDate === date) return;
+    streak += 1;
+    lastCompletedDate = date;
+    const milestones = { 3: 15, 7: 35, 14: 75, 30: 150 };
+    const bonus = milestones[streak];
+    if (bonus && !claimedMilestones.includes(streak)) {
+      if (window.tambayanApplyLoungeReward("stars", bonus, streak + "-day adventure streak! 🎉")) {
+        claimedMilestones.push(streak);
+      }
+    }
   }
 
   function completeChallenge(id) {
@@ -103,17 +120,7 @@
     if (!window.tambayanApplyLoungeReward("stars", challenge.reward, "Daily Dispatch: " + challenge.title + "!")) return;
 
     completed.add(id);
-    if (completed.size === 5) {
-      streak = lastCompletedDate === addDays(date, -1) ? streak + 1 : 1;
-      lastCompletedDate = date;
-      const milestones = { 3: 15, 7: 35, 14: 75, 30: 150 };
-      const bonus = milestones[streak];
-      if (bonus && !claimedMilestones.includes(streak)) {
-        if (window.tambayanApplyLoungeReward("stars", bonus, streak + "-day Daily Dispatch streak! 🎉")) {
-          claimedMilestones.push(streak);
-        }
-      }
-    }
+    if (completed.size === 1) recordFlexibleStreakDay();
     persist();
     render();
   }
@@ -153,6 +160,8 @@
     streak=Number(saved.streak)||0;
     lastCompletedDate=saved.lastCompletedDate||"";
     claimedMilestones=Array.isArray(saved.claimedMilestones)?saved.claimedMilestones:[];
+    // Preserve and count today's already-completed adventure after this update.
+    if (completed.size > 0) recordFlexibleStreakDay();
     render();
   }
   window.addEventListener("tambayan:account-progress-ready",restoreDailyAccountProgress);
