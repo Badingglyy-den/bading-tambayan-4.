@@ -1151,6 +1151,74 @@ try {
       }
       addCastBackButton();
     }
+    function showUnexpectedEncounter() {
+      const today=castTodayKey();
+      const roster=NPCS.filter(person=>person.id!==npc.id);
+      const seed=Number(today.replace(/-/g,""))+npc.id.split("").reduce((sum,ch)=>sum+ch.charCodeAt(0),0);
+      const other=roster[seed%roster.length], third=roster[(seed*7+3)%roster.length];
+      const pair=[npc,other].sort((a,b)=>a.id.localeCompare(b.id)), encounterId=pair.map(person=>person.id).join("-");
+      const memory=getStoryMemory(), completed=memory.livingEncounterDay===today&&memory.livingEncounterId===encounterId;
+      const scenes=[
+        {title:"The borrowed umbrella",mood:"thoughtful",intro:other.name+" has borrowed "+npc.name+"'s little umbrella. A sudden shower has caught them both outside the reading nook, and neither wants to admit they forgot to check the weather.",choices:[
+          {label:"Offer to walk back together",kind:"teamwork",reply:"You share the umbrella and make the long way back feel like a tiny adventure.",mood:"happy"},
+          {label:"Help them turn it into a game",kind:"playful",reply:"The two turn every puddle into a stepping-stone challenge. Even the umbrella gets a name.",mood:"playful"},
+          {label:"Find a dry place and listen",kind:"kindness",reply:"You find a sheltered corner. The conversation becomes quieter, and a little more honest.",mood:"heart"}]},
+        {title:"The almost-finished surprise",mood:"curious",intro:npc.name+" and "+other.name+" are preparing a surprise for "+third.name+", but they disagree about whether it should be silly, beautiful, or wonderfully practical.",choices:[
+          {label:"Combine all three ideas",kind:"creative",reply:"The surprise becomes a curious mix of handmade decorations, a ridiculous reveal, and one thoughtful little gift.",mood:"happy"},
+          {label:"Let each resident add one detail",kind:"teamwork",reply:"Nobody has to give up their idea. The surprise feels unmistakably like all of them.",mood:"heart"},
+          {label:"Ask the guest of honor what they love",kind:"thoughtful",reply:"They pause, then decide the best surprise is one that makes the other person feel seen.",mood:"thoughtful"}]},
+        {title:"A note with two handwriting styles",mood:"curious",intro:other.name+" found a note tucked between the Lounge books. The first half is written in "+npc.name+"'s handwriting. The second half seems to answer it.",choices:[
+          {label:"Read it together",kind:"curiosity",reply:"The note turns out to be an old idea they both forgot they had started. They decide to finish it together.",mood:"curious"},
+          {label:"Keep the note as a keepsake",kind:"kindness",reply:"They fold it carefully and agree that unfinished plans can still be worth remembering.",mood:"heart"},
+          {label:"Write the next line together",kind:"creative",reply:"A fresh line appears beneath the old ones. The note is no longer a mystery; it is the beginning of something new.",mood:"happy"}]}
+      ];
+      const scene=scenes[seed%scenes.length];
+      castPanelIntro("An unexpected resident encounter",completed
+        ? "Today's encounter with "+other.name+" has already become a memory. "+npc.name+" still smiles when they think about it."
+        : scene.intro,scene.mood);
+      const cast=document.createElement("p");cast.className="npc-cast-panel-copy";
+      const participants=[npc,other,...(third.id!==npc.id&&third.id!==other.id?[third]:[])];
+      cast.textContent=participants.map(person=>person.name).join(" · ")+" are part of this little story.";
+      choices.appendChild(cast);
+      if(!completed) {
+        const prompt=document.createElement("p");prompt.className="npc-cast-panel-copy";prompt.textContent="How would you help the moment unfold?";choices.appendChild(prompt);
+        scene.choices.forEach(option=>{
+          const button=document.createElement("button");button.type="button";button.className="small-btn npc-day-choice";button.textContent=option.label;
+          button.addEventListener("click",()=>{
+            const latest=getStoryMemory();if(latest.livingEncounterDay===today&&latest.livingEncounterId===encounterId)return;
+            const progress=window.tambayanProgress?.getNPCWorkshop?.()||{},notes=Array.isArray(progress.notes)?progress.notes.slice():[];
+            const stamp=today+":encounter:"+encounterId;
+            participants.forEach(person=>{
+              let saved=notes.find(item=>item&&item.kind==="npc-story-memory"&&item.npcId===person.id);
+              if(!saved){saved={kind:"npc-story-memory",npcId:person.id,title:person.name,affinity:0,chapter:1,lastDay:"",choices:[]};notes.unshift(saved);}
+              saved.castMemories=[{kind:"unexpected-encounter",title:scene.title,detail:option.reply,day:today,with:participants.filter(p=>p.id!==person.id).map(p=>p.name),choice:option.kind},...(Array.isArray(saved.castMemories)?saved.castMemories:[])].slice(0,24);
+              saved.livingEncounterDay=today;saved.livingEncounterId=encounterId;
+              const earned=Array.isArray(saved.bondedMoments)?saved.bondedMoments:[];
+              if(!earned.includes(stamp)){saved.bondedMoments=earned.concat(stamp).slice(-60);saved.affinity=Math.max(0,Number(saved.affinity)||0)+1;}
+              const links=Array.isArray(saved.castConnections)?saved.castConnections.slice():[];
+              participants.filter(p=>p.id!==person.id).forEach(partner=>{
+                let link=links.find(item=>item&&item.npcId===partner.id);
+                if(!link){link={npcId:partner.id,bond:0,lastMoment:"",lastDay:"",sharedMoments:[],bondedMoments:[]};links.push(link);}
+                const pairStamp=stamp+":"+option.kind, pairEarned=Array.isArray(link.bondedMoments)?link.bondedMoments:[];
+                if(!pairEarned.includes(pairStamp)){link.bond=Math.max(0,Number(link.bond)||0)+1;link.bondedMoments=pairEarned.concat(pairStamp).slice(-40);}
+                const moments=Array.isArray(link.sharedMoments)?link.sharedMoments.slice():[];
+                if(!moments.some(item=>item&&item.day===today&&item.title===scene.title))moments.unshift({title:scene.title,day:today,choice:option.kind});
+                link.sharedMoments=moments.slice(0,12);link.lastMoment=scene.title;link.lastDay=today;
+              });
+              saved.castConnections=links.slice(0,40);
+            });
+            progress.notes=notes.slice(0,50);window.tambayanProgress?.setNPCWorkshop?.(progress);
+            dialogue.textContent=option.reply+" "+npc.name+" and "+other.name+" exchange a look; this is now one of their shared stories.\n\nTheir friendship grew, and the moment was added to the residents' memory albums.";
+            setReaction(option.mood);updateFriendship();button.disabled=true;button.textContent="This moment is saved ✓";
+            Array.from(choices.querySelectorAll("button")).forEach(item=>{if(item!==button&&item.textContent!=="← Back to resident menu")item.disabled=true;});
+          });
+          choices.appendChild(button);
+        });
+      } else {
+        const saved=document.createElement("p");saved.className="npc-cast-panel-copy";saved.textContent="Come back tomorrow for another resident encounter. Your choice is already saved in the cast's shared memories.";choices.appendChild(saved);
+      }
+      addCastBackButton();
+    }
     function showMemoryAlbum() {
       const memories=Array.isArray(getStoryMemory().castMemories)?getStoryMemory().castMemories:[];
       castPanelIntro("Your moments with "+npc.name, memories.length
@@ -1207,6 +1275,10 @@ try {
       {
         label: "✨ Surprise encounter",
         run: showSurpriseEncounter
+      },
+      {
+        label: "🌟 Unexpected encounters",
+        run: showUnexpectedEncounter
       },
       {
         label: "📚 Memory album",
