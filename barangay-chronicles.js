@@ -64,11 +64,27 @@ root.innerHTML=`
     <g fill="#477f50" stroke="#6d4c34" stroke-width="8"><path d="M45 420Q-15 335 30 285Q80 320 62 390Q100 320 132 305Q150 370 80 425Z"/><path d="M1120 430Q1080 340 1125 280Q1170 330 1150 405Q1195 330 1230 320Q1240 390 1165 435Z"/></g>
     <g stroke="#74513b" stroke-width="10"><path d="M68 420L88 515M1150 425L1135 520"/></g>
     <g fill="#ffdb91"><path d="M380 190l-35-40 40 20 28-43 4 53z"/><path d="M790 180l-30-35 38 17 24-42 7 50z"/></g>
+    <g class="bc-market-stall" filter="url(#bcShadow)">
+     <path d="M352 397H486V474H352Z" fill="#b77b4b" stroke="#714b34" stroke-width="7"/>
+     <path d="M340 398L356 345H480L498 398Z" fill="#fff0c8" stroke="#714b34" stroke-width="7"/>
+     <path d="M348 390L359 350H382L377 398H354Z" fill="#d95f4c"/><path d="M382 350H408L409 398H377Z" fill="#f2c65c"/><path d="M408 350H434L440 398H409Z" fill="#5d9a69"/><path d="M434 350H470L488 398H440Z" fill="#d95f4c"/>
+     <path d="M366 415H470V465H366Z" fill="#f5d9a7" stroke="#714b34" stroke-width="4"/>
+     <g><circle cx="385" cy="435" r="12" fill="#e46c4d"/><circle cx="413" cy="435" r="12" fill="#83ad55"/><circle cx="442" cy="435" r="12" fill="#f1c34f"/><path d="M381 423l4-8 5 8M409 423l4-8 5 8M438 423l4-8 5 8" stroke="#557b48" stroke-width="4" fill="none"/></g>
+     <text x="419" y="486" text-anchor="middle" font-size="13" font-weight="900" fill="#fff4d5">PALENGKE</text>
+    </g>
     <path d="M0 505Q250 470 500 510T1000 500T1200 500V620H0Z" fill="url(#bcRoad)"/>
     <path d="M0 520Q250 485 500 525T1000 515T1200 515" fill="none" stroke="#f2dfbf" stroke-width="12"/>
     <path d="M0 586Q250 551 500 591T1000 581T1200 581" fill="none" stroke="#f2dfbf" stroke-width="12"/>
     <g stroke="#3e3a38" stroke-width="4" fill="none"><path d="M0 92Q330 165 650 95T1200 100"/><path d="M0 120Q330 193 650 123T1200 128"/></g>
     <g fill="#fff0c8" stroke="#9b593d" stroke-width="3"><path d="M420 105l28 0 0 28-28 0z"/><path d="M470 114l28 0 0 28-28 0z"/><path d="M520 120l28 0 0 28-28 0z"/></g>
+    <g class="bc-jeepney-art" transform="translate(790 455)" filter="url(#bcShadow)">
+     <circle cx="34" cy="78" r="20" fill="#292e32" stroke="#f4dfb8" stroke-width="7"/><circle cx="158" cy="78" r="20" fill="#292e32" stroke="#f4dfb8" stroke-width="7"/>
+     <path d="M10 32Q12 18 34 18H143Q165 18 177 43L190 75H0L10 32Z" fill="#e7b94e" stroke="#694b34" stroke-width="7"/>
+     <path d="M34 25H143L157 52H24Z" fill="#8bc8d0" stroke="#694b34" stroke-width="5"/>
+     <path d="M0 58H184V76H0Z" fill="#d94e43" stroke="#694b34" stroke-width="5"/>
+     <path d="M49 25V51M82 25V51M116 25V51" stroke="#fff1c8" stroke-width="4"/>
+     <text x="91" y="70" text-anchor="middle" font-size="11" font-weight="900" fill="#fff7df">MABUHAY</text>
+    </g>
     <g class="bc-moving-trike" transform="translate(510 455)" filter="url(#bcShadow)">
      <circle cx="28" cy="62" r="26" fill="#292e32" stroke="#e7d5b4" stroke-width="8"/><circle cx="28" cy="62" r="8" fill="#b6a58e"/>
      <circle cx="152" cy="62" r="26" fill="#292e32" stroke="#e7d5b4" stroke-width="8"/><circle cx="152" cy="62" r="8" fill="#b6a58e"/>
