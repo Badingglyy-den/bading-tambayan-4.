@@ -4049,3 +4049,17 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
   line-height:1.65;text-align:center;overflow-wrap:anywhere;
 }
 @media(max-width:420px){.riddle-case-prompt{padding:14px 11px;min-height:80px}}
+
+/* Code Breaker: Crack the Vault */
+.code-vault-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.code-vault-toolbar label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}
+.code-vault-toolbar select{max-width:100%;min-height:42px;padding:8px 12px;border-radius:10px}
+.code-history{margin:14px 0;padding:13px;border:1px solid var(--border-color,rgba(128,128,128,.25));border-radius:14px;background:rgba(128,128,128,.07)}
+.code-history>strong{display:block;margin-bottom:8px}
+.code-history-list{display:grid;gap:7px;max-height:190px;overflow-y:auto}
+.code-history-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;padding:8px 10px;border-radius:9px;background:rgba(128,128,128,.09);font-variant-numeric:tabular-nums}
+.code-history-guess{font-weight:800;letter-spacing:.12em}
+.code-history-clue{font-size:.9em;opacity:.85}
+.code-history-empty{font-size:.9em;opacity:.7}
+#codeInput{font-variant-numeric:tabular-nums;letter-spacing:.12em}
+@media(max-width:480px){.code-vault-toolbar{align-items:stretch;flex-direction:column}.code-vault-toolbar label{align-items:stretch;flex-direction:column}.code-vault-toolbar select{width:100%}.code-history-row{align-items:flex-start;flex-direction:column}}
