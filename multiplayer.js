@@ -2622,7 +2622,7 @@ async function ensureTambayanProgressBridge() {
   await new Promise((resolve, reject) => {
     const retry = document.createElement("script");
     retry.src = new URL(
-      "script.js?v=20261207-progress-bridge-recovery2",
+      "script.js?v=20261207-progress-bridge-recovery3",
       document.baseURI
     ).href;
     retry.async = true;
