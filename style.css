@@ -4173,3 +4173,7 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .color-reaction-tile.color-reaction-wrong{filter:grayscale(.65);outline:3px solid #e65d68;transform:translateX(3px)}
 .color-reaction-tile.color-reaction-correct{outline:4px solid #48d5a0;transform:scale(.96)}
 @media(max-width:420px){.chromatic-toolbar{align-items:stretch}.chromatic-toolbar label{width:100%;align-items:flex-start;flex-direction:column}.chromatic-toolbar select{width:100%}.color-reaction-board{grid-template-columns:repeat(2,minmax(0,1fr))}.color-reaction-tile{min-height:68px}}
+
+
+/* XP + Stars economy: boutique level progression */
+.shop-level-track{margin:14px 0 16px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#ffffff0d,#ffffff05)}.shop-level-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--text)}.shop-level-head strong{font-weight:900;letter-spacing:.8px;color:var(--accent)}.shop-level-head span,.shop-level-track small{font-size:10px;color:var(--muted)}.shop-level-bar{height:8px;margin:9px 0 7px;border-radius:20px;overflow:hidden;background:#0002}.shop-level-bar i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .35s ease}.shop-level-track small{display:block;line-height:1.45}.shop-item button:disabled{opacity:.68;cursor:not-allowed}.shop-category{display:block;min-height:18px}
