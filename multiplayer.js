@@ -2641,52 +2641,88 @@ async function ensureTambayanProgressBridge() {
 async function syncPlayerProgress() {
   if (!client || !currentUser) return;
 
-  const progressBridge = await ensureTambayanProgressBridge();
+  let lastError = null;
+  let progressBridge = null;
+  let cloudRow = null;
 
-  // Switch the game to this user's private local save before reading cloud data.
-  progressBridge.useAccount(currentUser.id);
+  // Retry transient installed-PWA startup/network races. Never mark the
+  // account ready, or queue a default-state save, until cloud data is read.
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      progressBridge = await withStartupTimeout(
+        ensureTambayanProgressBridge(),
+        "Progress module loading",
+        15000
+      );
 
-  const { data: cloudRow, error } = await client
-    .from("player_progress")
-    .select("progress,updated_at")
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
+      if (
+        !progressBridge ||
+        typeof progressBridge.useAccount !== "function" ||
+        typeof progressBridge.applyCloudProgress !== "function" ||
+        typeof progressBridge.getState !== "function"
+      ) {
+        throw new Error("The progress module loaded incompletely. Please reopen the app and try again.");
+      }
 
-  if (error) throw error;
+      progressBridge.useAccount(currentUser.id);
 
-  // Legacy profile-photo migration can involve Storage upload + profile update.
-  // Do not make the app's initial progress-ready state wait on that optional work.
-  if (cloudRow?.progress) {
-    Promise.resolve()
-      .then(() => restoreMainProfilePhotoFromCloudProgress(cloudRow.progress))
-      .catch(photoError => console.warn("[BT PROFILE] Background photo migration failed:", photoError));
+      const result = await withStartupTimeout(
+        client
+          .from("player_progress")
+          .select("progress,updated_at")
+          .eq("user_id", currentUser.id)
+          .maybeSingle(),
+        "Cloud progress download",
+        15000
+      );
+
+      if (result.error) throw result.error;
+      cloudRow = result.data;
+
+      if (
+        !cloudRow ||
+        !cloudRow.progress ||
+        typeof cloudRow.progress !== "object" ||
+        Array.isArray(cloudRow.progress)
+      ) {
+        throw new Error("Your cloud progress record could not be read. No default progress was uploaded.");
+      }
+
+      // Only a valid cloud record may replace the temporary account view.
+      progressBridge.applyCloudProgress(cloudRow.progress);
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+      console.error("[BT PROGRESS] Cloud restore attempt " + attempt + " failed:", error);
+      if (attempt < 2) {
+        await new Promise(resolve => window.setTimeout(resolve, 700));
+      }
+    }
   }
 
-  let mergedProgress = window.tambayanProgress.getState();
-
-  if (
-    cloudRow?.progress &&
-    typeof cloudRow.progress === "object" &&
-    !Array.isArray(cloudRow.progress)
-  ) {
-    mergedProgress = window.tambayanProgress.applyCloudProgress(cloudRow.progress);
+  if (lastError) {
+    progressSyncReady = false;
+    if (progressBridge) progressBridge.accountProgressReady = false;
+    throw lastError;
   }
 
-  // Mark the account save ready after the cloud read/merge. A write on every
-  // launch added another network round-trip to startup; sync the merged result
-  // in the background instead, without delaying the restored app.
+  // Legacy profile-photo migration is optional and must not delay restoration.
+  Promise.resolve()
+    .then(() => restoreMainProfilePhotoFromCloudProgress(cloudRow.progress))
+    .catch(photoError => console.warn("[BT PROFILE] Background photo migration failed:", photoError));
+
   window.removeEventListener("tambayan:progress-saved", handleProgressSaved);
   window.addEventListener("tambayan:progress-saved", handleProgressSaved);
   progressSyncReady = true;
-  window.tambayanProgress.accountProgressReady = true;
+  progressBridge.accountProgressReady = true;
   window.dispatchEvent(new CustomEvent("tambayan:account-progress-ready"));
 
   window.setTimeout(() => {
-    // Read the latest state at write time so an interaction during startup
-    // can never be overwritten by the earlier startup snapshot.
-    queuePlayerProgressSave(window.tambayanProgress.getState()).catch(saveError => {
+    // Save only after a valid cloud restore. Read the latest state at write time.
+    queuePlayerProgressSave(progressBridge.getState()).catch(saveError => {
       console.error("Background startup progress sync failed:", saveError);
-      status("Your progress is saved on this device, but cloud sync is still catching up. 💜", true);
+      status("Your progress is restored on this device, but cloud saving is still catching up. 💜", true);
     });
   }, 900);
 }
