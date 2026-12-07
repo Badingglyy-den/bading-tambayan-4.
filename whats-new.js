@@ -7,8 +7,9 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-barangay-resident-screens1";
+const UPDATE_ID="2026-12-07-barangay-explore-destinations1";
 const notes=[
+{icon:"🧭",title:"Explore Barangay Chronicles one destination at a time",text:"Start with Explore Barangay, then enter the basketball court for its own game modes, team settings, and free-throw challenge, or visit the tricycle terminal for route choices, dispatch settings, and a pre-trip checklist. Each place now has its own screen and activities."},
 {icon:"🏘️",title:"Every Barangay Chronicles resident has a place of their own",text:"Tap Aling Nena, Kuya Jun, or Tita Baby to enter a dedicated illustrated screen. Explore their own activities, stories, and little adventures, then return to the neighborhood hub whenever you like."},
 {icon:"🇵🇭",title:"Barangay Chronicles brings Pinoy neighborhood life to the Lounge",text:"Explore an illustrated Filipino neighborhood with a sari-sari store, carinderia, basketball court, tricycle and tambayan sa kanto. Visit each spot and choose playful Taglish conversations with familiar neighborhood characters. This is the first district, with more streets, residents and events planned."},
 {icon:"🏮",title:"Community Garden becomes The Gathering Grounds",text:"Choose a shared project — Lantern Village, the Community Clubhouse, or the Mysterious Station — and contribute once a day with supplies, ideas, or encouragement. Everyone’s contributions build the same community progress and unlock visible project milestones. Your previous Garden, personal keepsakes, Daily Poll, and Mood Garden are preserved in a tucked-away archive."},
