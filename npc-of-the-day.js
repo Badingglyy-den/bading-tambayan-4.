@@ -645,38 +645,9 @@ try {
   function start() {
     setupNPC();
 
-    const enterButton = document.getElementById("loungeCastEnterBtn");
-    const backButton = document.getElementById("loungeCastBackBtn");
-    const castHeading = document.getElementById("loungeCast");
-    const castExperience = document.getElementById("loungeCastExperience");
-
-    if (enterButton && castHeading && castExperience && !enterButton.dataset.castBound) {
-      enterButton.dataset.castBound = "true";
-      enterButton.addEventListener("click", () => {
-        const loungeHeading = document.getElementById("hangout");
-        const loungeLayout = document.querySelector(".hangout-layout");
-        if (loungeHeading) loungeHeading.hidden = true;
-        if (loungeLayout) loungeLayout.hidden = true;
-        castHeading.hidden = false;
-        castExperience.hidden = false;
-        // The Cast lives after the Lounge in document flow, so scroll to the
-        // actual destination instead of the top of the whole website.
-        requestAnimationFrame(() => castHeading.scrollIntoView({ behavior: "smooth", block: "start" }));
-      });
-    }
-
-    if (backButton && castHeading && castExperience && !backButton.dataset.castBound) {
-      backButton.dataset.castBound = "true";
-      backButton.addEventListener("click", () => {
-        castHeading.hidden = true;
-        castExperience.hidden = true;
-        const lounge = document.getElementById("hangout");
-        const loungeLayout = document.querySelector(".hangout-layout");
-        if (lounge) lounge.hidden = false;
-        if (loungeLayout) loungeLayout.hidden = false;
-        if (lounge) lounge.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
+    // Lounge Cast navigation is handled by layout.js as a first-class
+    // destination in the "Your Lounge, Your Pace" hub. This module only
+    // renders the daily resident and story experience.
 
     // Retry briefly in case the Lounge layout loads after this script.
     let attempts = 0;
