@@ -307,7 +307,7 @@
 
   .npc-day-choices {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -424,7 +424,86 @@ try {
   dialogue.textContent = lines[index];
 }
 
+    function getStoryMemory() {
+      try {
+        const progress = window.tambayanProgress?.getNPCWorkshop?.() || {};
+        const notes = Array.isArray(progress.notes) ? progress.notes : [];
+        return notes.find(item => item && item.kind === "npc-story-memory" && item.npcId === npc.id) || {
+          kind: "npc-story-memory", npcId: npc.id, title: npc.name, affinity: 0, chapter: 1, lastDay: "", choices: []
+        };
+      } catch (_) { return { kind: "npc-story-memory", npcId: npc.id, title: npc.name, affinity: 0, chapter: 1, lastDay: "", choices: [] }; }
+    }
+    function saveStoryMemory(memory) {
+      try {
+        const progress = window.tambayanProgress?.getNPCWorkshop?.() || {};
+        const notes = Array.isArray(progress.notes) ? progress.notes.slice() : [];
+        const index = notes.findIndex(item => item && item.kind === "npc-story-memory" && item.npcId === npc.id);
+        if (index >= 0) notes[index] = memory; else notes.unshift(memory);
+        progress.notes = notes.slice(0, 50);
+        window.tambayanProgress?.setNPCWorkshop?.(progress);
+      } catch (error) { console.warn("NPC story progress could not be saved:", error); }
+    }
+    function showStory() {
+      const memory = getStoryMemory();
+      const scenes = {
+        lumi: "A tiny star has fallen into the Lounge's wishing fountain. Lumi wants to retrieve it, but worries it may belong to someone who needs it more.",
+        bibi: "Bibi has started a ridiculous investigation: someone keeps replacing the Lounge snacks with vegetables. The suspect left a suspiciously tiny footprint.",
+        momo: "A sealed envelope appeared on the empty stage. It is addressed to Momo, but the handwriting looks exactly like their own.",
+        pochi: "Pochi found a warm, empty blanket fort with a note inside: 'Reserved for someone who needs a quiet place.'",
+        nubi: "A little cloud over the Lounge refuses to rain. Nubi thinks it is carrying a secret it cannot say out loud.",
+        ruru: "A shiny key has appeared in Ruru's collection. Neither of you knows what it opens, but it feels oddly familiar.",
+        yuki: "Yuki found a moon-shaped paper boat drifting through the garden pond, carrying a wish with no name attached.",
+        tavi: "A book in the Lounge library has one page that keeps rewriting itself. Tavi wants to solve the pattern.",
+        kiko: "Someone has rearranged every object in the Lounge into a message. Kiko is determined to decode it without moving anything.",
+        sora: "A strange idea sketch has appeared on Sora's worktable. The final piece is missing, and the drawing seems to point somewhere.",
+        pippa: "The Lounge clock has stopped, but only for one minute every hour. Pippa suspects someone is hiding a message in the pauses.",
+        remy: "Remy discovered three clues that contradict each other. One is true, one is misleading, and one was planted as a joke.",
+        olli: "A mysterious seed has sprouted overnight in the Community Garden. Olli wants to find out what kind of care it needs.",
+        aki: "A challenge card appeared with no instructions—only a symbol and the words: 'Make the impossible practical.'"
+      };
+      const scene = scenes[npc.id] || ("Something unusual has happened in the Lounge, and " + npc.name + " could use a trusted companion.");
+      const alreadyChoseToday = memory.lastDay === todayKey;
+      dialogue.textContent = "📖 " + scene + (alreadyChoseToday ? "\n\nYou already made today's choice together. Your bond: " + memory.affinity + " trust points." : "\n\nWhat will you do?");
+      choices.replaceChildren();
+      if (alreadyChoseToday) {
+        const close = document.createElement("button");
+        close.type = "button"; close.className = "small-btn npc-day-choice"; close.textContent = "Back to chatting";
+        close.addEventListener("click", () => { dialogue.textContent = npc.greeting; });
+        choices.appendChild(close); return;
+      }
+      const options = [
+        { label: "🤝 Help investigate", reply: "You stay beside " + npc.name + " and work through the clues together. The two of you notice a detail neither would have spotted alone.", value: 2 },
+        { label: "💭 Ask what they feel", reply: npc.name + " pauses, then shares what was really bothering them. The mystery feels a little less heavy now.", value: 1 },
+        { label: "😼 Try something unexpected", reply: "Your unusual idea catches " + npc.name + " off guard. It does not solve everything, but it reveals a surprising new lead.", value: 1 }
+      ];
+      options.forEach(option => {
+        const choice = document.createElement("button");
+        choice.type = "button"; choice.className = "small-btn npc-day-choice"; choice.textContent = option.label;
+        choice.addEventListener("click", () => {
+          const latest = getStoryMemory();
+          if (latest.lastDay === todayKey) { dialogue.textContent = "Today's story choice is already saved. " + npc.name + " remembers what you decided. 💜"; return; }
+          latest.affinity = Math.max(0, Number(latest.affinity) || 0) + option.value;
+          latest.lastDay = todayKey;
+          latest.chapter = Math.max(1, Number(latest.chapter) || 1) + 1;
+          latest.choices = Array.isArray(latest.choices) ? latest.choices.slice(-19) : [];
+          latest.choices.push({ day: todayKey, choice: option.label, chapter: latest.chapter });
+          saveStoryMemory(latest);
+          dialogue.textContent = option.reply + "\n\n💜 " + npc.name + " trusts you a little more. Bond: " + latest.affinity + " · Story chapter: " + latest.chapter + (latest.affinity >= 6 ? "\n\n✨ A deeper secret is beginning to unfold between you." : "");
+          choices.replaceChildren();
+          const back = document.createElement("button");
+          back.type = "button"; back.className = "small-btn npc-day-choice"; back.textContent = "Continue chatting";
+          back.addEventListener("click", () => { dialogue.textContent = npc.goodbye; });
+          choices.appendChild(back);
+        });
+        choices.appendChild(choice);
+      });
+    }
+
     const actions = [
+      {
+        label: "📖 Story",
+        run: showStory
+      },
       {
         label: "💬 Talk",
         run: () => showRandom(npc.talk)
