@@ -6,27 +6,91 @@ root.dataset.ready="true";
 root.innerHTML=`
 <div class="bc-shell">
  <header class="bc-hero">
-  <div class="bc-kicker">A little neighborhood. A whole lot of personality.</div>
-  <h2>Barangay Chronicles 🇵🇭</h2>
-  <p>Welcome sa barangay! May sari-sari store, may kainan, may court, at siyempre… maraming ganap. Ikot-ikot ka muna. Baka may chika.</p>
+  <div class="bc-hero-top"><span class="bc-kicker">ISANG MUNTING BARANGAY · MARAMING KUWENTO</span><span class="bc-weather">☀️  3:24 PM <i>•</i> 32°C</span></div>
+  <h2>Barangay Chronicles <span>🇵🇭</span></h2>
+  <p>Welcome sa barangay! May tindahan, may kainan, may court, at siyempre… maraming ganap. Ikot-ikot ka muna. Baka may chika.</p>
+  <div class="bc-hero-tags"><span>🏘️ Neighborhood life</span><span>💬 Kwentuhang Pinoy</span><span>🎉 Everyday adventures</span></div>
  </header>
  <div class="bc-scene-wrap">
-  <div class="bc-scene" role="group" aria-label="Illustrated Filipino neighborhood with a sari-sari store, carinderia, basketball court and tricycle">
-   <div class="bc-sky"></div><div class="bc-sun"></div><div class="bc-cloud"></div><div class="bc-hills"></div><div class="bc-ground"></div><div class="bc-road"></div><div class="bc-wire"></div>
-   <button class="bc-store" type="button" data-place="store" aria-label="Visit the sari-sari store"><span class="bc-store-window"></span></button>
-   <button class="bc-carinderia" type="button" data-place="kainan" aria-label="Visit Aling Nena's carinderia"></button>
-   <button class="bc-court" type="button" data-place="court" aria-label="Visit the barangay basketball court"></button>
-   <span class="bc-tree one" aria-hidden="true">🌴</span><span class="bc-tree two" aria-hidden="true">🌳</span><span class="bc-basket" aria-hidden="true">🏀</span><span class="bc-trike" aria-hidden="true">🛺</span>
-   <button class="bc-hotspot store" type="button" data-place="store">🛒 Sari-sari store</button>
-   <button class="bc-hotspot kainan" type="button" data-place="kainan">🍛 Carinderia</button>
-   <button class="bc-hotspot court" type="button" data-place="court">🏀 Court</button>
-   <button class="bc-hotspot kanto" type="button" data-place="kanto">🛺 Tambayan sa kanto</button>
+  <div class="bc-scene" role="group" aria-label="Illustrated Filipino neighborhood with sari-sari store, carinderia, basketball court, tricycle and colorful houses">
+   <svg class="bc-landscape" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A sunny Filipino barangay street with colorful homes, sari-sari store, carinderia, basketball court and a tricycle">
+    <defs>
+     <linearGradient id="bcSky" x2="0" y2="1"><stop stop-color="#76c5e2"/><stop offset="1" stop-color="#d8f1df"/></linearGradient>
+     <linearGradient id="bcRoad" x2="0" y2="1"><stop stop-color="#c5b49c"/><stop offset="1" stop-color="#8e806f"/></linearGradient>
+     <linearGradient id="bcStore" x2="0" y2="1"><stop stop-color="#ffe19a"/><stop offset="1" stop-color="#e9a94f"/></linearGradient>
+     <linearGradient id="bcHouse" x2="0" y2="1"><stop stop-color="#f7c6a1"/><stop offset="1" stop-color="#df8e78"/></linearGradient>
+     <filter id="bcShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="7" flood-color="#355044" flood-opacity=".25"/></filter>
+     <pattern id="bcTiles" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 0H22V22" fill="none" stroke="#9c6a46" stroke-opacity=".25" stroke-width="2"/></pattern>
+    </defs>
+    <rect width="1200" height="620" fill="url(#bcSky)"/>
+    <circle cx="1000" cy="105" r="55" fill="#ffe79c"/><circle cx="1000" cy="105" r="78" fill="#ffe79c" opacity=".2"/>
+    <g fill="#fff" opacity=".78"><path d="M120 125c-35 0-35-39 0-39 12-35 66-29 70 2 35-4 43 38 7 38z"/><path d="M720 78c-24 0-25-28 0-28 10-26 47-22 51 2 25-3 31 26 5 26z"/></g>
+    <path d="M0 250Q180 160 350 240T720 220T1200 225V390H0Z" fill="#86b77a"/>
+    <path d="M0 300Q190 220 380 300T760 275T1200 285V425H0Z" fill="#6ca66d"/>
+    <g opacity=".95">
+     <path d="M0 287L0 183 90 145 178 183V315H0Z" fill="#f2c28b" stroke="#85513b" stroke-width="8"/><path d="M-8 188L90 127 188 188" fill="none" stroke="#a64d3b" stroke-width="19"/><rect x="24" y="220" width="43" height="56" fill="#8bc4c2" stroke="#fff0d4" stroke-width="7"/><rect x="106" y="220" width="43" height="56" fill="#8bc4c2" stroke="#fff0d4" stroke-width="7"/>
+     <path d="M1000 290V175L1090 137 1180 175V305H1000Z" fill="#f0d49a" stroke="#88553b" stroke-width="8"/><path d="M990 180L1090 120 1190 180" fill="none" stroke="#b75b45" stroke-width="20"/><rect x="1024" y="218" width="42" height="58" fill="#8fc4c2" stroke="#fff0d4" stroke-width="7"/><rect x="1105" y="218" width="42" height="58" fill="#8fc4c2" stroke="#fff0d4" stroke-width="7"/>
+    </g>
+    <path d="M0 345Q300 300 600 350T1200 335V620H0Z" fill="#9bc878"/>
+    <path d="M0 480Q300 430 610 475T1200 455V620H0Z" fill="#83b96f"/>
+    <g filter="url(#bcShadow)">
+     <path d="M95 355V215L220 155 350 215V390H95Z" fill="url(#bcStore)" stroke="#75452f" stroke-width="10"/>
+     <path d="M78 220L220 140 365 220" fill="none" stroke="#a74638" stroke-width="24" stroke-linejoin="round"/>
+     <path d="M110 245H336V285H110Z" fill="#f7e5b5" stroke="#75452f" stroke-width="6"/>
+     <text x="223" y="272" font-size="24" font-weight="900" text-anchor="middle" fill="#6c3928" letter-spacing="2">SARI-SARI</text>
+     <rect x="124" y="303" width="195" height="72" rx="5" fill="#7db8b0" stroke="#75452f" stroke-width="7"/>
+     <path d="M144 306V374M173 306V374M202 306V374M231 306V374M260 306V374M289 306V374" stroke="#fff0cf" stroke-width="7"/>
+     <g><rect x="135" y="319" width="22" height="28" rx="4" fill="#f26e58"/><rect x="165" y="314" width="22" height="34" rx="4" fill="#f6d15c"/><rect x="195" y="322" width="22" height="26" rx="4" fill="#8c79c5"/><rect x="225" y="316" width="22" height="32" rx="4" fill="#e77f9c"/><rect x="255" y="320" width="22" height="28" rx="4" fill="#68a8a0"/></g>
+     <rect x="175" y="375" width="85" height="95" fill="#7d4934" stroke="#603b2d" stroke-width="7"/><circle cx="245" cy="420" r="5" fill="#f6d27a"/>
+    </g>
+    <g filter="url(#bcShadow)">
+     <path d="M850 345V230L965 180 1080 230V385H850Z" fill="#f4d9b4" stroke="#80533a" stroke-width="9"/>
+     <path d="M832 234L965 165 1097 234" fill="none" stroke="#b65b44" stroke-width="23"/>
+     <path d="M875 255H1055V292H875Z" fill="#d9684c" stroke="#80533a" stroke-width="5"/>
+     <text x="965" y="281" font-size="19" text-anchor="middle" font-weight="900" fill="#fff4dc">KAINAN NI NENA</text>
+     <rect x="880" y="310" width="150" height="66" fill="#fff0d4" stroke="#80533a" stroke-width="6"/>
+     <path d="M900 310V376M930 310V376M960 310V376M990 310V376" stroke="#c58a5b" stroke-width="3"/>
+     <g font-size="31"><text x="896" y="357">🍲</text><text x="943" y="357">🍚</text><text x="988" y="357">🥘</text></g>
+    </g>
+    <g filter="url(#bcShadow)">
+     <path d="M440 345L600 310 760 345 760 445 440 445Z" fill="#d68a58" stroke="#f8e6c8" stroke-width="8"/>
+     <path d="M600 318V439M455 393H745" stroke="#f8e6c8" stroke-width="5" fill="none"/>
+     <circle cx="600" cy="390" r="40" fill="none" stroke="#f8e6c8" stroke-width="5"/>
+     <path d="M600 305V280H630V305" fill="none" stroke="#754b38" stroke-width="7"/>
+     <rect x="625" y="258" width="9" height="34" fill="#754b38"/><path d="M630 260L660 270" stroke="#754b38" stroke-width="6"/>
+     <text x="600" y="430" fill="#fff5df" font-size="19" font-weight="900" text-anchor="middle">BARANGAY COURT</text>
+    </g>
+    <g fill="#477f50" stroke="#6d4c34" stroke-width="8"><path d="M45 420Q-15 335 30 285Q80 320 62 390Q100 320 132 305Q150 370 80 425Z"/><path d="M1120 430Q1080 340 1125 280Q1170 330 1150 405Q1195 330 1230 320Q1240 390 1165 435Z"/></g>
+    <g stroke="#74513b" stroke-width="10"><path d="M68 420L88 515M1150 425L1135 520"/></g>
+    <g fill="#ffdb91"><path d="M380 190l-35-40 40 20 28-43 4 53z"/><path d="M790 180l-30-35 38 17 24-42 7 50z"/></g>
+    <path d="M0 505Q250 470 500 510T1000 500T1200 500V620H0Z" fill="url(#bcRoad)"/>
+    <path d="M0 520Q250 485 500 525T1000 515T1200 515" fill="none" stroke="#f2dfbf" stroke-width="12"/>
+    <path d="M0 586Q250 551 500 591T1000 581T1200 581" fill="none" stroke="#f2dfbf" stroke-width="12"/>
+    <g stroke="#3e3a38" stroke-width="4" fill="none"><path d="M0 92Q330 165 650 95T1200 100"/><path d="M0 120Q330 193 650 123T1200 128"/></g>
+    <g fill="#fff0c8" stroke="#9b593d" stroke-width="3"><path d="M420 105l28 0 0 28-28 0z"/><path d="M470 114l28 0 0 28-28 0z"/><path d="M520 120l28 0 0 28-28 0z"/></g>
+    <g transform="translate(510 455)" filter="url(#bcShadow)">
+     <circle cx="28" cy="62" r="26" fill="#292e32" stroke="#e7d5b4" stroke-width="8"/><circle cx="28" cy="62" r="8" fill="#b6a58e"/>
+     <circle cx="152" cy="62" r="26" fill="#292e32" stroke="#e7d5b4" stroke-width="8"/><circle cx="152" cy="62" r="8" fill="#b6a58e"/>
+     <path d="M24 40L38 0H127L151 43Z" fill="#e8bd52" stroke="#684c34" stroke-width="7"/>
+     <path d="M48 5H118L132 36H38Z" fill="#8bc8ce" stroke="#684c34" stroke-width="5"/>
+     <path d="M0 42H165L180 60H-5Z" fill="#d74e43" stroke="#684c34" stroke-width="6"/>
+     <path d="M65 5V36M105 5V36" stroke="#f7edce" stroke-width="5"/>
+     <text x="88" y="57" font-size="13" font-weight="900" fill="#fff3d5" text-anchor="middle">BAYANIHAN</text>
+    </g>
+    <g fill="#f4c8a1" stroke="#6f4c3a" stroke-width="4"><circle cx="390" cy="455" r="17"/><path d="M375 475L365 515H412L406 475Z" fill="#4e87a0"/><circle cx="790" cy="450" r="16"/><path d="M775 470L766 510H810L806 470Z" fill="#d46e5e"/></g>
+    <g fill="#f5d56e"><circle cx="390" cy="455" r="6"/><circle cx="790" cy="450" r="6"/></g>
+    <g opacity=".55" fill="#fff"><circle cx="350" cy="550" r="3"/><circle cx="850" cy="570" r="4"/><circle cx="730" cy="520" r="2"/></g>
+   </svg>
+   <div class="bc-scene-caption"><span>📍 Barangay Mabuhay</span><span>Tap a place to explore</span></div>
+   <button class="bc-hotspot store" type="button" data-place="store">🛒 Sari-sari store <b>↗</b></button>
+   <button class="bc-hotspot kainan" type="button" data-place="kainan">🍛 Carinderia <b>↗</b></button>
+   <button class="bc-hotspot court" type="button" data-place="court">🏀 Barangay court <b>↗</b></button>
+   <button class="bc-hotspot kanto" type="button" data-place="kanto">🛺 Tambayan sa kanto <b>↗</b></button>
   </div>
  </div>
  <div class="bc-lower">
-  <section class="bc-card" aria-live="polite">
-   <div class="bc-kicker">May ganap sa barangay</div>
-   <h3 id="bc-title">Tambay muna tayo!</h3>
+  <section class="bc-card bc-talk" aria-live="polite">
+   <div class="bc-card-heading"><span class="bc-round-icon">💬</span><div><div class="bc-kicker">MAY GANAP SA BARANGAY</div><h3 id="bc-title">Tambay muna tayo!</h3></div><span class="bc-live">● LIVE</span></div>
    <div class="bc-dialogue"><div class="bc-speaker" id="bc-speaker">Aling Nena</div><div id="bc-line">O, bagong mukha! Dito ka lang. Bawal ang nahihiya sa tindahan ko. Joke lang. Ano'ng hanap mo?</div></div>
    <div class="bc-choices" id="bc-choices">
     <button class="bc-choice" type="button" data-reply="hello">Makikichika lang po.</button>
@@ -34,12 +98,12 @@ root.innerHTML=`
     <button class="bc-choice" type="button" data-reply="sukli">May panukli po kayo sa isang libo?</button>
    </div>
   </section>
-  <aside class="bc-card">
-   <div class="bc-kicker">Mga kapitbahay</div><h3>Mga kilala sa lugar</h3>
-   <div class="bc-resident"><span class="bc-face">👩🏻‍🦱</span><div><strong>Aling Nena</strong><small>Tindera. Updated sa lahat.</small></div></div>
-   <div class="bc-resident"><span class="bc-face">🧔🏽</span><div><strong>Kuya Jun</strong><small>Tricycle driver, walking barangay news.</small></div></div>
-   <div class="bc-resident"><span class="bc-face">👵🏼</span><div><strong>Tita Baby</strong><small>May tanong lang daw. Marami pala.</small></div></div>
-   <p class="bc-notice">First stop pa lang 'to. The neighborhood will grow through new streets, characters, events and stories.</p>
+  <aside class="bc-card bc-residents-card">
+   <div class="bc-card-heading"><span class="bc-round-icon">🏘️</span><div><div class="bc-kicker">MGA KAPITBAHAY</div><h3>Mga kilala sa lugar</h3></div></div>
+   <div class="bc-resident"><span class="bc-face bc-nena">👩🏻‍🦱</span><div><strong>Aling Nena</strong><small>Tindera. Updated sa lahat.</small></div><span class="bc-status">Nasa tindahan</span></div>
+   <div class="bc-resident"><span class="bc-face bc-jun">🧔🏽</span><div><strong>Kuya Jun</strong><small>Tricycle driver, walking barangay news.</small></div><span class="bc-status">Tambay</span></div>
+   <div class="bc-resident"><span class="bc-face bc-baby">👵🏼</span><div><strong>Tita Baby</strong><small>May tanong lang daw. Marami pala.</small></div><span class="bc-status">Nagmamasid</span></div>
+   <p class="bc-notice">Dito, kahit simpleng araw may kuwento. Babalik ka pa, ha?</p>
   </aside>
  </div>
 </div>`;
@@ -52,5 +116,5 @@ kanto:{title:"Tambayan sa Kanto",speaker:"Kuya Jun",line:"Bossing! Sakay? O tamb
 };
 function show(place){const s=scenes[place];if(!s)return;title.textContent=s.title;speaker.textContent=s.speaker;line.textContent=s.line;choices.replaceChildren(...s.options.map(([id,label,reply])=>{const b=document.createElement("button");b.className="bc-choice";b.type="button";b.textContent=label;b.addEventListener("click",()=>{line.textContent=reply;choices.replaceChildren();const back=document.createElement("button");back.type="button";back.className="bc-choice";back.textContent="← Iba namang puntahan";back.addEventListener("click",()=>show(place));choices.append(back);});return b;}));}
 root.addEventListener("click",event=>{const target=event.target.closest("[data-place]");if(target&&root.contains(target))show(target.dataset.place);});
-root.querySelectorAll("[data-place]").forEach(()=>{});
+
 })();
