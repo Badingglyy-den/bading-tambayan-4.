@@ -455,7 +455,7 @@
     addStyles();
 
     const castStyle = document.createElement("style");
-    castStyle.textContent = ".npc-cast-directory{display:grid;gap:12px;margin:0 0 16px;padding:14px;border:1px solid rgba(190,155,225,.35);border-radius:18px;background:linear-gradient(145deg,rgba(169,132,211,.12),rgba(255,255,255,.035))}.npc-cast-directory-heading h3{margin:0;font-size:1.05rem}.npc-cast-directory-heading p{margin:4px 0 0;font-size:.82rem;opacity:.72;line-height:1.45}.npc-cast-resident-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.npc-cast-resident{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:76px;padding:9px;border:1px solid rgba(190,155,225,.25);border-radius:14px;background:rgba(255,255,255,.48);color:inherit;text-align:left;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease}.npc-cast-resident:active{transform:scale(.98)}.npc-cast-resident.is-selected{border:2px solid var(--accent,#9b76cf);background:rgba(155,118,207,.16);box-shadow:0 0 0 2px rgba(155,118,207,.1)}.npc-cast-resident-portrait{flex:0 0 48px;width:48px;height:48px}.npc-cast-resident-identity{display:grid;gap:3px;min-width:0}.npc-cast-resident-identity strong{font-size:.88rem}.npc-cast-resident-identity small{font-size:.68rem;line-height:1.25;opacity:.72;overflow-wrap:anywhere}.npc-cast-today-mark{position:absolute;right:6px;top:5px;padding:2px 5px;border-radius:20px;background:rgba(155,118,207,.17);font-size:.52rem;font-weight:900;letter-spacing:.06em}.npc-cast-resident.is-today .npc-cast-resident-identity{padding-top:5px}.npc-cast-panel-title{grid-column:1/-1;margin:4px 0;text-align:center;font-weight:900;color:var(--accent,#9b76cf)}.npc-cast-panel-copy{grid-column:1/-1;margin:4px 0;padding:10px 12px;border:1px solid rgba(190,155,225,.25);border-radius:12px;background:rgba(145,110,190,.08);font-size:.9rem;line-height:1.55;text-align:center}.npc-cast-memory{grid-column:1/-1;display:grid;gap:5px;padding:11px 12px;border:1px solid rgba(190,155,225,.28);border-radius:13px;background:rgba(145,110,190,.08);text-align:left}.npc-cast-memory p{margin:0;font-size:.86rem;line-height:1.5}.npc-cast-memory small{opacity:.65;font-size:.72rem;text-transform:capitalize}";
+    castStyle.textContent = ".npc-cast-directory{display:grid;gap:12px;margin:0 0 16px;padding:14px;border:1px solid rgba(190,155,225,.35);border-radius:18px;background:linear-gradient(145deg,rgba(169,132,211,.12),rgba(255,255,255,.035))}.npc-cast-directory-heading h3{margin:0;font-size:1.05rem}.npc-cast-directory-heading p{margin:4px 0 0;font-size:.82rem;opacity:.72;line-height:1.45}.npc-cast-resident-section{overflow:hidden;border:1px solid rgba(190,155,225,.25);border-radius:15px;background:rgba(255,255,255,.24)}.npc-cast-resident-section+.npc-cast-resident-section{margin-top:8px}.npc-cast-resident-section>summary{display:flex;align-items:center;gap:9px;min-height:62px;padding:10px 12px;list-style:none;cursor:pointer}.npc-cast-resident-section>summary::-webkit-details-marker{display:none}.npc-cast-section-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:rgba(155,118,207,.13);font-size:1.15rem}.npc-cast-section-text{display:grid;gap:2px;min-width:0;flex:1}.npc-cast-section-text strong{font-size:.86rem}.npc-cast-section-text small{font-size:.68rem;opacity:.7;line-height:1.25}.npc-cast-section-count{font-size:.64rem;opacity:.65;white-space:nowrap}.npc-cast-section-chevron{font-size:1.1rem;transition:transform .18s ease}.npc-cast-resident-section[open]>summary .npc-cast-section-chevron{transform:rotate(180deg)}.npc-cast-resident-section .npc-cast-resident-grid{padding:0 10px 10px}.npc-cast-resident-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.npc-cast-resident{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:76px;padding:9px;border:1px solid rgba(190,155,225,.25);border-radius:14px;background:rgba(255,255,255,.48);color:inherit;text-align:left;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease}.npc-cast-resident:active{transform:scale(.98)}.npc-cast-resident.is-selected{border:2px solid var(--accent,#9b76cf);background:rgba(155,118,207,.16);box-shadow:0 0 0 2px rgba(155,118,207,.1)}.npc-cast-resident-portrait{flex:0 0 48px;width:48px;height:48px}.npc-cast-resident-identity{display:grid;gap:3px;min-width:0}.npc-cast-resident-identity strong{font-size:.88rem}.npc-cast-resident-identity small{font-size:.68rem;line-height:1.25;opacity:.72;overflow-wrap:anywhere}.npc-cast-today-mark{position:absolute;right:6px;top:5px;padding:2px 5px;border-radius:20px;background:rgba(155,118,207,.17);font-size:.52rem;font-weight:900;letter-spacing:.06em}.npc-cast-resident.is-today .npc-cast-resident-identity{padding-top:5px}.npc-cast-panel-title{grid-column:1/-1;margin:4px 0;text-align:center;font-weight:900;color:var(--accent,#9b76cf)}.npc-cast-panel-copy{grid-column:1/-1;margin:4px 0;padding:10px 12px;border:1px solid rgba(190,155,225,.25);border-radius:12px;background:rgba(145,110,190,.08);font-size:.9rem;line-height:1.55;text-align:center}.npc-cast-memory{grid-column:1/-1;display:grid;gap:5px;padding:11px 12px;border:1px solid rgba(190,155,225,.28);border-radius:13px;background:rgba(145,110,190,.08);text-align:left}.npc-cast-memory p{margin:0;font-size:.86rem;line-height:1.5}.npc-cast-memory small{opacity:.65;font-size:.72rem;text-transform:capitalize}";
     document.head.appendChild(castStyle);
 
     const dailyResident = NPCS[getManilaDay()];
@@ -470,44 +470,77 @@
     const directoryTitle = document.createElement("h3");
     directoryTitle.textContent = "Meet the residents";
     const directoryCopy = document.createElement("p");
-    directoryCopy.textContent = "Choose anyone in the Lounge to visit their own character page.";
+    directoryCopy.textContent = "Browse the Lounge in little corners. Open a section to meet its residents.";
     directoryHeading.append(directoryTitle, directoryCopy);
-    const residentGrid = document.createElement("div");
-    residentGrid.className = "npc-cast-resident-grid";
-    NPCS.forEach(resident => {
-      const selected = resident.id === npc.id;
-      const residentButton = document.createElement("button");
-      residentButton.type = "button";
-      residentButton.className = "npc-cast-resident" + (selected ? " is-selected" : "") + (resident.id === dailyResident.id ? " is-today" : "");
-      residentButton.setAttribute("aria-pressed", selected ? "true" : "false");
-      residentButton.setAttribute("aria-label", "Meet " + resident.name + (resident.id === dailyResident.id ? ", today's featured resident" : ""));
-      const portrait = window.createTambayanNPCPortrait(resident.id, "npc-cast-resident-portrait");
-      const identity = document.createElement("span");
-      identity.className = "npc-cast-resident-identity";
-      const residentName = document.createElement("strong");
-      residentName.textContent = resident.name;
-      const residentTitle = document.createElement("small");
-      residentTitle.textContent = resident.title;
-      identity.append(residentName, residentTitle);
-      residentButton.append(portrait, identity);
-      if (resident.id === dailyResident.id) {
-        const todayMark = document.createElement("span");
-        todayMark.className = "npc-cast-today-mark";
-        todayMark.textContent = "TODAY";
-        residentButton.appendChild(todayMark);
-      }
-      residentButton.addEventListener("click", () => {
-        if (card.dataset.selectedNpcId === resident.id) return;
-        card.dataset.selectedNpcId = resident.id;
-        card.dataset.npcReady = "false";
-        card.replaceChildren();
-        setupNPC();
+    const residentSections = [
+      {id:"soft-hearts",title:"Cozy hearts",description:"Gentle souls and comforting company",icon:"☁️",residents:["lumi","nubi","yuki","pochi"]},
+      {id:"playful-corner",title:"Playful corner",description:"Big personalities, silly moments, and challenges",icon:"🎈",residents:["bibi","momo","aki","pippa"]},
+      {id:"curious-corner",title:"Curious minds",description:"Clues, questions, and little discoveries",icon:"🔎",residents:["ruru","tavi","remy"]},
+      {id:"makers-garden",title:"Makers & growers",description:"Ideas, plans, and patient progress",icon:"🌱",residents:["kiko","sora","olli"]}
+    ];
+    residentSections.forEach(group => {
+      const section = document.createElement("details");
+      section.className = "npc-cast-resident-section";
+      section.open = group.residents.includes(npc.id);
+      const summary = document.createElement("summary");
+      const sectionIcon = document.createElement("span");
+      sectionIcon.className = "npc-cast-section-icon";
+      sectionIcon.textContent = group.icon;
+      const sectionText = document.createElement("span");
+      sectionText.className = "npc-cast-section-text";
+      const sectionTitle = document.createElement("strong");
+      sectionTitle.textContent = group.title;
+      const sectionDescription = document.createElement("small");
+      sectionDescription.textContent = group.description;
+      sectionText.append(sectionTitle, sectionDescription);
+      const count = document.createElement("span");
+      count.className = "npc-cast-section-count";
+      count.textContent = group.residents.length + " residents";
+      const chevron = document.createElement("span");
+      chevron.className = "npc-cast-section-chevron";
+      chevron.textContent = "⌄";
+      summary.append(sectionIcon, sectionText, count, chevron);
+      const residentGrid = document.createElement("div");
+      residentGrid.className = "npc-cast-resident-grid";
+      group.residents.forEach(residentId => {
+        const resident = NPCS.find(item => item.id === residentId);
+        if (!resident) return;
+        const selected = resident.id === npc.id;
+        const residentButton = document.createElement("button");
+        residentButton.type = "button";
+        residentButton.className = "npc-cast-resident" + (selected ? " is-selected" : "") + (resident.id === dailyResident.id ? " is-today" : "");
+        residentButton.setAttribute("aria-pressed", selected ? "true" : "false");
+        residentButton.setAttribute("aria-label", "Meet " + resident.name + (resident.id === dailyResident.id ? ", today's featured resident" : ""));
+        const portrait = window.createTambayanNPCPortrait(resident.id, "npc-cast-resident-portrait");
+        const identity = document.createElement("span");
+        identity.className = "npc-cast-resident-identity";
+        const residentName = document.createElement("strong");
+        residentName.textContent = resident.name;
+        const residentTitle = document.createElement("small");
+        residentTitle.textContent = resident.title;
+        identity.append(residentName, residentTitle);
+        residentButton.append(portrait, identity);
+        if (resident.id === dailyResident.id) {
+          const todayMark = document.createElement("span");
+          todayMark.className = "npc-cast-today-mark";
+          todayMark.textContent = "TODAY";
+          residentButton.appendChild(todayMark);
+        }
+        residentButton.addEventListener("click", () => {
+          if (card.dataset.selectedNpcId === resident.id) return;
+          card.dataset.selectedNpcId = resident.id;
+          card.dataset.npcReady = "false";
+          card.replaceChildren();
+          setupNPC();
+        });
+        residentGrid.appendChild(residentButton);
       });
-      residentGrid.appendChild(residentButton);
+      section.append(summary, residentGrid);
+      directory.appendChild(section);
     });
-    directory.append(directoryHeading, residentGrid);
+    directory.prepend(directoryHeading);
 
-const todayKey = new Intl.DateTimeFormat("en-CA", {
+    const todayKey = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Manila"
 }).format(new Date());
 
