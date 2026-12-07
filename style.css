@@ -3927,3 +3927,17 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .ca25-game-count{display:flex;align-items:center;justify-content:center;min-height:43px;padding:8px 12px;border-radius:11px;background:rgba(139,107,214,.12);color:var(--text,#252238);font-size:.75rem;font-weight:800;white-space:nowrap;}
 .game-grid>.game-card[hidden],.game-grid>.ca25-tier-heading[hidden]{display:none!important;}
 @media(max-width:620px){.ca25-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding:11px;}.ca25-search-label{grid-column:1/-1;}.ca25-game-count{grid-column:1/-1;justify-content:flex-start;min-height:34px;}}
+
+
+/* Detective Files — evidence-board casebook */
+.detective-casebook{min-width:0;}
+.detective-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:9px 0;padding:8px 10px;border-radius:10px;background:rgba(139,107,214,.12);color:var(--text,#28243a);font-size:.68rem;font-weight:900;letter-spacing:.07em;}
+.detective-casebook>h4{margin:12px 0 5px;color:var(--text,#28243a);font-size:.92rem;letter-spacing:.055em;}
+.detective-board{margin:10px 0;padding:11px 12px;border:1px solid var(--line,rgba(120,110,150,.25));border-radius:12px;background:var(--surface,rgba(255,255,255,.055));}
+.detective-board h5{margin:0 0 7px;color:var(--muted,#827b91);font-size:.68rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;}
+.detective-board ol,.detective-board ul{margin:0;padding-left:21px;display:grid;gap:6px;color:var(--text,#28243a);font-size:.78rem;line-height:1.45;}
+.detective-prompt{margin:13px 0 8px;color:var(--text,#28243a);font-weight:800;line-height:1.45;}
+.detective-casebook .choice-row{display:grid;grid-template-columns:1fr;gap:7px;}
+.detective-casebook .choice-btn{text-align:left;white-space:normal;line-height:1.35;min-height:42px;}
+.detective-casebook #detectiveNext:disabled{opacity:.48;cursor:not-allowed;}
+@media(max-width:480px){.detective-meta{font-size:.62rem}.detective-board{padding:9px}.detective-board ol,.detective-board ul{font-size:.74rem}}
