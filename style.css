@@ -3941,3 +3941,28 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .detective-casebook .choice-btn{text-align:left;white-space:normal;line-height:1.35;min-height:42px;}
 .detective-casebook #detectiveNext:disabled{opacity:.48;cursor:not-allowed;}
 @media(max-width:480px){.detective-meta{font-size:.62rem}.detective-board{padding:9px}.detective-board ol,.detective-board ul{font-size:.74rem}}
+
+
+/* Color Memory answer field — give the full color sequence room to fit */
+.color-memory-game .inline-form{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:stretch;
+  gap:8px;
+  width:100%;
+}
+.color-memory-game .inline-form input{
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  font-size:14px;
+  padding:12px 13px;
+}
+.color-memory-game .inline-form .small-btn{
+  min-width:76px;
+}
+@media(max-width:380px){
+  .color-memory-game .inline-form{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  .color-memory-game .inline-form input{font-size:13px;padding:11px 9px}
+  .color-memory-game .inline-form .small-btn{min-width:66px;padding-left:10px;padding-right:10px}
+}
