@@ -659,7 +659,9 @@ try {
         if (loungeLayout) loungeLayout.hidden = true;
         castHeading.hidden = false;
         castExperience.hidden = false;
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        // The Cast lives after the Lounge in document flow, so scroll to the
+        // actual destination instead of the top of the whole website.
+        requestAnimationFrame(() => castHeading.scrollIntoView({ behavior: "smooth", block: "start" }));
       });
     }
 
@@ -669,6 +671,9 @@ try {
         castHeading.hidden = true;
         castExperience.hidden = true;
         const lounge = document.getElementById("hangout");
+        const loungeLayout = document.querySelector(".hangout-layout");
+        if (lounge) lounge.hidden = false;
+        if (loungeLayout) loungeLayout.hidden = false;
         if (lounge) lounge.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
