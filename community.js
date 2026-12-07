@@ -1230,7 +1230,7 @@
   const pollVoteIndex = comment => Number(String(comment.content).split(":")[1]);
   function persistSavedPosts() { try { localStorage.setItem(SAVED_POSTS_KEY, JSON.stringify(savedPostIds)); } catch (_) {} }
   function postMatchesFilter(post, meta) {
-    if (activeCommunityFilter === "anonymous") return !!meta.anonymous;
+    if (activeCommunityFilter === "anonymous") return !!meta.anonymous && meta.kind !== "goodvibes";
     if (activeCommunityFilter === "polls") return meta.kind === "poll" || meta.kind === "question";
     if (activeCommunityFilter === "activities") return meta.kind === "activity";
     if (activeCommunityFilter === "memes") return meta.kind === "meme";
