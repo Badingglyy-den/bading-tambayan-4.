@@ -49,9 +49,6 @@ try {
   state = defaultState();
 }
 let toastTimer = null;
-let reactionTimer = null;
-let reactionStart = 0;
-let reactionMode = "idle";
 let memoryCards = [];
 let memoryOpen = [];
 let memoryMatches = 0;
@@ -2395,7 +2392,7 @@ $("mathCheck").onclick=()=>{
  if(Number(value)===mathAnswer){chaosMathRound++;$("mathResult").textContent="Correct! Round "+chaosMathRound+" cleared.";played();newMathQuestion();}
  else $("mathResult").textContent="Not quite. Check the operation and try again.";
 };
-var higherAttempts=0;
+higherAttempts=0;
 function newHigherNumber(){
  higherAnswer=Math.floor(Math.random()*100)+1;higherFinished=false;higherAttempts=0;
  $("higherInput").min="1";$("higherInput").max="100";$("higherInput").placeholder="1–100 · 7 tries";$("higherInput").value="";
