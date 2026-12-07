@@ -27,7 +27,10 @@
   const style = document.createElement("style");
   style.id = "my-space-styles";
   style.textContent = `
-    #view-space .my-space-root{--ms-accent:#8c70b8;display:grid;gap:18px;margin:8px 0 28px;color:var(--text,#fff)}
+    #view-space .my-space-root{--ms-accent:#8c70b8;display:grid;gap:18px;width:100%;max-width:none;margin:8px 0 28px;color:var(--text,#fff)}
+    #view-space .ms-room-card{width:100%;max-width:none}
+    #view-space .ms-scene-wrap{width:100%;padding:clamp(10px,1.6vw,18px)}
+    #view-space .ms-scene{width:100%;min-height:0;height:auto;aspect-ratio:16/9;max-height:680px}
     #view-space .ms-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
     #view-space .ms-kicker{margin:0 0 5px;color:var(--ms-accent);font-size:10px;font-weight:900;letter-spacing:.18em}
     #view-space .ms-intro h2{margin:0;font-size:clamp(25px,4vw,36px);letter-spacing:-.04em}
@@ -112,7 +115,7 @@
     #view-space .ms-visitor-note{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--ms-accent),transparent 90%);font-size:10px;color:var(--muted)}
     @keyframes ms-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
     @keyframes ms-twinkle{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
-    @media(max-width:700px){#view-space .ms-controls{grid-template-columns:1fr;padding:10px}#view-space .ms-lower{grid-template-columns:1fr}#view-space .ms-scene{min-height:360px}#view-space .ms-bed{width:43%;left:4%}#view-space .ms-shelf{left:4%;width:25%}#view-space .ms-desk{right:5%;width:27%}#view-space .ms-companion{left:48%;transform:scale(.9);transform-origin:bottom center}#view-space .ms-collection-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:700px){#view-space .ms-controls{grid-template-columns:1fr;padding:10px}#view-space .ms-lower{grid-template-columns:1fr}#view-space .ms-scene{aspect-ratio:4/3;min-height:300px;max-height:460px}#view-space .ms-bed{width:43%;left:4%}#view-space .ms-shelf{left:4%;width:25%}#view-space .ms-desk{right:5%;width:27%}#view-space .ms-companion{left:48%;transform:scale(.9);transform-origin:bottom center}#view-space .ms-collection-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(prefers-reduced-motion:reduce){#view-space .ms-companion,#view-space .ms-sparkle{animation:none}}
   `;
   document.head.appendChild(style);
