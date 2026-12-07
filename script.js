@@ -1073,6 +1073,7 @@ function renderProfileStudioOptions() {
     themeSelect.value=selectedTheme||("style:"+(profileStudioDraft?.identityStyle||"twilight"));
   }
   renderProfileStudioPreview();
+  renderProfileStudioCatalogs();
 }
 function renderProfileStudioPreview() {
   const root=$("profileStudioPreview");if(!root)return;
@@ -1093,6 +1094,18 @@ function renderProfileStudioPreview() {
   $("profileStudioFrameName").textContent=frame?frame.name:"No frame selected";
   $("profileStudioThemeName").textContent=theme?theme.name:(identityStylesForStudio[profileStudioDraft?.identityStyle]||"Original card");
   root.dataset.aura=aura?.id||"";
+}
+function renderProfileStudioCatalogs(){
+  const identityRoot=$("studioIdentityGallery");
+  const themeRoot=$("studioThemeGallery");
+  const frameRoot=$("studioFrameGallery");
+  const draft=profileStudioDraft||getProfileStudioDraft();
+  const identityStyles=[["twilight","Twilight Velvet","🌌"],["rose","Rose Garden","🌹"],["ocean","Moonlit Ocean","🌊"],["meadow","Dreamy Meadow","🌿"],["royal","Royal Prestige","👑"],["cyber","Cyber Neon","💠"],["celestial","Celestial Dream","🌙"],["academia","Dark Academia","📜"],["kawaii","Kawaii Pop","🎀"],["holographic","Y2K Holographic","🪩"],["tropical","Tropical Escape","🌴"],["zen","Zen Minimalist","🍃"]];
+  if(identityRoot) identityRoot.innerHTML=identityStyles.map(([id,name,icon])=>'<button type="button" class="studio-look-option'+(!draft.cardTheme&&draft.identityStyle===id?' is-selected':'')+'" data-studio-preview-style="'+id+'" aria-pressed="'+(!draft.cardTheme&&draft.identityStyle===id)+'"><span class="studio-theme-sample" data-profile-style="'+id+'"><i></i><b>'+icon+' '+name+'</b><small>YOUR PROFILE</small></span><strong>'+name+'</strong><small>Tap to preview</small></button>').join("");
+  const themes=shopItems.filter(item=>item.category==="Card Themes");
+  if(themeRoot) themeRoot.innerHTML=themes.map(item=>'<button type="button" class="studio-look-option'+(draft.cardTheme===item.id?' is-selected':'')+'" data-studio-preview-theme="'+escapeHTML(item.id)+'" aria-pressed="'+(draft.cardTheme===item.id)+'"><span class="studio-theme-sample" data-card-theme="'+escapeHTML(item.id)+'"><i></i><b>'+escapeHTML(item.icon+" "+item.name)+'</b><small>YOUR TAMBAYAN PROFILE</small></span><strong>'+escapeHTML(item.name)+'</strong><small>'+(item.free?'FREE · Included':state.ownedItems.includes(item.id)?'OWNED · Ready to equip':'PREVIEW · '+item.cost+' ⭐')+'</small></button>').join("");
+  const frames=shopItems.filter(item=>item.category==="Frames");
+  if(frameRoot) frameRoot.innerHTML=frames.map(item=>'<button type="button" class="studio-frame-option'+(draft.frame===item.id?' is-selected':'')+'" data-studio-preview-frame="'+escapeHTML(item.id)+'" aria-pressed="'+(draft.frame===item.id)+'"><span class="studio-frame-swatch" data-frame="'+escapeHTML(item.id)+'">'+escapeHTML(state.profile.avatar||"💜")+'</span><strong>'+escapeHTML(item.name)+'</strong><small>'+(item.free?'FREE · Included':state.ownedItems.includes(item.id)?'OWNED · Ready to equip':'PREVIEW · '+item.cost+' ⭐')+'</small></button>').join("");
 }
 function initProfileStudio(){profileStudioDraft=getProfileStudioDraft();if($("profileStyle"))$("profileStyle").value=profileStudioDraft.identityStyle;renderProfileStudioOptions();}
 [["studioFrameSelect","frame"],["studioAccessorySelect","avatar"],["studioAuraSelect","aura"],["studioBadgeSelect","badge"]].forEach(([id,key])=>$(id)?.addEventListener("change",()=>{if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();profileStudioDraft[key]=$(id).value;renderProfileStudioPreview();}));
@@ -1138,6 +1151,25 @@ $("studioThemeSelect")?.addEventListener("change",async()=>{
   renderProfileStudioOptions();
   await syncAppliedStudioLook();
   toast(selectedItem.name+" applied to your main profile! 💜");
+});
+$("profileStudioPreview")?.parentElement?.addEventListener("click",event=>{
+  const styleButton=event.target.closest("[data-studio-preview-style]");
+  const themeButton=event.target.closest("[data-studio-preview-theme]");
+  const frameButton=event.target.closest("[data-studio-preview-frame]");
+  if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();
+  if(styleButton){
+    profileStudioDraft.identityStyle=styleButton.dataset.studioPreviewStyle;
+    profileStudioDraft.cardTheme="";
+    if($("studioThemeSelect"))$("studioThemeSelect").value="style:"+profileStudioDraft.identityStyle;
+  }else if(themeButton){
+    profileStudioDraft.cardTheme=themeButton.dataset.studioPreviewTheme;
+    if($("studioThemeSelect"))$("studioThemeSelect").value=profileStudioDraft.cardTheme;
+  }else if(frameButton){
+    profileStudioDraft.frame=frameButton.dataset.studioPreviewFrame;
+    if($("studioFrameSelect"))$("studioFrameSelect").value=profileStudioDraft.frame;
+  }else return;
+  renderProfileStudioPreview();
+  renderProfileStudioCatalogs();
 });
 $("studioResetLook")?.addEventListener("click",initProfileStudio);
 ["profileName","profileBio"].forEach(id=>$(id)?.addEventListener("input",renderProfileStudioPreview));
