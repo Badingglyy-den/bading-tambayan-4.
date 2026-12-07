@@ -505,12 +505,29 @@ function ca25OrganizeArcade(){
  const byTitle=new Map(cards.map(card=>[card.querySelector("h3")?.textContent.trim(),card]));
  const frag=document.createDocumentFragment();
  tiers.forEach((tier,index)=>{
-  const heading=document.createElement("div");heading.className="ca25-tier-heading";heading.innerHTML="<div><span>"+tier.name+"</span><small>"+tier.desc+"</small></div>";frag.appendChild(heading);
+  const heading=document.createElement("div");heading.className="ca25-tier-heading";heading.dataset.tier=String(index+1);heading.innerHTML="<div><span>"+tier.name+"</span><small>"+tier.desc+"</small></div>";frag.appendChild(heading);
   tier.games.forEach(title=>{const card=byTitle.get(title);if(card){card.dataset.difficulty=String(index+1);const tag=document.createElement("span");tag.className="ca25-difficulty-tag";tag.textContent=tier.name.split(" · ")[1];const h=card.querySelector("h3");if(h&&!h.querySelector(".ca25-difficulty-tag"))h.appendChild(tag);frag.appendChild(card);}});
  });
  cards.forEach(card=>{if(!card.dataset.difficulty)frag.appendChild(card);});
  grid.replaceChildren(frag);
 }
-ca25RenderSudoku();ca25MineNew();ca25NonoRender();ca25LadderRender();ca25HanoiReset();ca25LogicRender();ca25ChessRender();ca25OrganizeArcade();
+function ca25AddFilters(){
+ const grid=document.querySelector(".game-grid");
+ if(!grid||grid.parentElement.querySelector(".ca25-toolbar"))return;
+ const toolbar=document.createElement("div");
+ toolbar.className="ca25-toolbar";
+ toolbar.innerHTML='<label class="ca25-search-label"><span>Find a game</span><input type="search" id="ca25GameSearch" placeholder="Search puzzles, memory, words…" autocomplete="off"></label><label class="ca25-filter-label"><span>Difficulty</span><select id="ca25GameDifficulty"><option value="all">All levels</option><option value="1">Starter</option><option value="2">Warm-up</option><option value="3">Intermediate</option><option value="4">Advanced</option><option value="5">Expert</option></select></label><output class="ca25-game-count" id="ca25GameCount" aria-live="polite">Showing 25 games</output>';
+ grid.parentElement.insertBefore(toolbar,grid);
+ const search=toolbar.querySelector("#ca25GameSearch"),select=toolbar.querySelector("#ca25GameDifficulty"),count=toolbar.querySelector("#ca25GameCount");
+ const headings=[...grid.querySelectorAll(":scope > .ca25-tier-heading")],cards=[...grid.querySelectorAll(":scope > article.game-card")];
+ function apply(){
+  const query=search.value.trim().toLowerCase(),tier=select.value;let visible=0;
+  cards.forEach(card=>{const matchesText=!query||card.textContent.toLowerCase().includes(query),matchesTier=tier==="all"||card.dataset.difficulty===tier;card.hidden=!(matchesText&&matchesTier);if(!card.hidden)visible++;});
+  headings.forEach(heading=>{heading.hidden=!cards.some(card=>card.dataset.difficulty===heading.dataset.tier&&!card.hidden);});
+  count.textContent="Showing "+visible+" of "+cards.length+" games";
+ }
+ search.addEventListener("input",apply);select.addEventListener("change",apply);apply();
+}
+ca25RenderSudoku();ca25MineNew();ca25NonoRender();ca25LadderRender();ca25HanoiReset();ca25LogicRender();ca25ChessRender();ca25OrganizeArcade();ca25AddFilters();
 
 })();
