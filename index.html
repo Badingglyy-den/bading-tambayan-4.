@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="meme-system.css?v=3">
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
 <link rel="stylesheet" href="sound-engine.css?v=1">
-  <link rel="stylesheet" href="homepage-redesign.css?v=20261207-profile-showcase1">
+  <link rel="stylesheet" href="homepage-redesign.css?v=20261207-profile-mood-quote1">
   <link rel="stylesheet" href="community-garden.css?v=1">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
@@ -1043,6 +1043,10 @@ body .verse-map-panel .map-location:hover{
           <p id="profileHeroGreeting" class="profile-hero-greeting">A little universe for your big feelings, random thoughts, and iconic moments.</p>
           <div id="profileHeroEquipped" class="profile-hero-equipped" aria-label="Equipped profile items"></div>
         </div>
+      </div>
+      <div class="profile-personal-note" aria-label="Profile mood and quote">
+        <span id="profileHeroMood" class="profile-hero-mood" hidden></span>
+        <p id="profileHeroQuote" class="profile-hero-quote" hidden></p>
       </div>
       <section class="profile-featured-showcase" aria-label="Featured collectibles and achievements">
         <div class="profile-featured-heading"><span>✦ MY SHOWCASE</span><small>MY FAVORITE FINDS</small></div>
@@ -2529,6 +2533,24 @@ body .verse-map-panel .map-location:hover{
   <textarea id="profileBio" maxlength="180" rows="3" placeholder="A little about you, your interests, or your current era..."></textarea>
   <p class="equipment-help">Up to 180 characters. This appears on your homepage profile card.</p>
 
+  <section class="profile-personal-editor" aria-labelledby="profilePersonalTitle">
+    <p class="eyebrow">A LITTLE EXTRA PERSONALITY</p>
+    <h3 id="profilePersonalTitle">Mood & personal quote</h3>
+    <label for="profileMood">Your current mood</label>
+    <select id="profileMood" class="profile-style-select">
+      <option value="">No status</option>
+      <option value="Just vibing ✨">Just vibing ✨</option>
+      <option value="On an adventure 🌍">On an adventure 🌍</option>
+      <option value="In my cozy era ☁️">In my cozy era ☁️</option>
+      <option value="Making little memories 🌷">Making little memories 🌷</option>
+      <option value="Taking it slow 🌙">Taking it slow 🌙</option>
+      <option value="Here for the good energy 💜">Here for the good energy 💜</option>
+    </select>
+    <label for="profileQuote">A line that feels like you</label>
+    <input id="profileQuote" type="text" maxlength="100" placeholder="e.g. Collecting moments, not things...">
+    <p class="equipment-help">Optional. Your quote can be up to 100 characters. Leave either field blank to hide it.</p>
+  </section>
+
   <section class="profile-appearance-editor" aria-labelledby="profileAppearanceTitle">
     <p class="eyebrow">MAKE IT YOURS</p>
     <h3 id="profileAppearanceTitle">Identity appearance</h3>
@@ -2760,7 +2782,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261207-profile-showcase1"></script>
+  <script defer src="script.js?v=20261207-profile-mood-quote1"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
