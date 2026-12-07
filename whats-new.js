@@ -7,12 +7,13 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-word-lab-upgrade";
+const UPDATE_ID="2026-12-07-emoji-cipher-upgrade";
 const notes=[
 {icon:"🕵️",title:"Emoji Detective has become a three-case Casebook",text:"Investigate the Missing Moonstone, the Last Train Ticket, and the Vanishing Recipe. Compare evidence, check suspect statements, reconstruct timelines, and make three deductions in each case to earn XP."},
 {icon:"🧠",title:"Color Memory now gets harder as you improve",text:"Remember longer sequences as the rounds progress. The preview speeds up through Warm-up, Focused, Advanced, Expert, and Master tiers. Your personal-best record is preserved."},
 {icon:"⏱️",title:"Memory Under Pressure is now in the Arcade",text:"The Number Blink challenge has evolved into a progressive timed memory game. Memorize longer numbers, race the answer timer, and build a personal-best level. Your existing Dopamine District records remain preserved."},
 {icon:"🔤",title:"Word Scramble has grown into Word Lab",text:"Try 25 words across Easy, Medium, and Hard tiers, with category labels and optional clues. Build a solving streak, choose your difficulty, and keep your progress in the wider Arcade rewards system."},
+{icon:"🧩",title:"Emoji Decoder becomes Emoji Cipher",text:"Solve 24 picture puzzles across Easy, Medium, and Hard. Choose a difficulty, reveal optional clues, and build a decoding streak. Correct answers continue to use the existing Arcade reward system."},
 {icon:"🎮",title:"Chaos Arcade is easier to explore",text:"Find a game by name or filter the collection by Starter, Warm-up, Intermediate, Advanced, or Expert difficulty. The new search and level filters make the 25-game arcade easier to navigate on phones and desktops."},
 {icon:"🎪",title:"The Little Festival has arrived",text:"Visit the Fortune Booth for playful fortunes, open Mystery Gifts, spin the Festival Wheel, create a festival photo card, and collect stamps in your Festival Passport. Pop-up activities bring fresh surprises to the Lounge."},
 {icon:"🕯️",title:"Enter The Secret Society",text:"Investigate connected mysteries, examine evidence, compare persons of interest, and make your accusation only after studying the clues. Your discoveries unfold across three investigations."},
