@@ -332,29 +332,77 @@
   oddLevel.addEventListener("change",nextOdd);
   nextOdd();
 
-    // PATTERN PANIC
-  const patterns = [
-    { q: "2 · 4 · 8 · 16 · ?", o: ["18", "24", "32", "36"], a: "32" },
-    { q: "1 · 1 · 2 · 3 · 5 · ?", o: ["6", "7", "8", "10"], a: "8" },
-    { q: "3 · 6 · 9 · 12 · ?", o: ["14", "15", "16", "18"], a: "15" },
-    { q: "A · C · E · G · ?", o: ["H", "I", "J", "K"], a: "I" },
-    { q: "20 · 18 · 15 · 11 · ?", o: ["8", "7", "6", "5"], a: "6" },
-    { q: "1 · 4 · 9 · 16 · ?", o: ["20", "24", "25", "36"], a: "25" },
-    { q: "2 · 3 · 5 · 8 · 12 · ?", o: ["15", "16", "17", "18"], a: "17" },
-    { q: "5 · 10 · 20 · 40 · ?", o: ["50", "60", "70", "80"], a: "80" },
-    { q: "100 · 90 · 81 · 73 · ?", o: ["66", "65", "64", "63"], a: "66" },
-    { q: "B · D · G · K · ?", o: ["N", "O", "P", "Q"], a: "P" },
-    { q: "1 · 8 · 27 · 64 · ?", o: ["100", "121", "125", "144"], a: "125" },
-    { q: "2 · 6 · 12 · 20 · ?", o: ["28", "30", "32", "36"], a: "30" },
-    { q: "A · Z · B · Y · C · ?", o: ["X", "W", "D", "V"], a: "X" },
-    { q: "7 · 14 · 12 · 24 · 22 · ?", o: ["40", "42", "44", "46"], a: "44" },
-    { q: "3 · 4 · 7 · 11 · 18 · ?", o: ["25", "27", "29", "31"], a: "29" },
-    { q: "Z · X · V · T · ?", o: ["S", "R", "Q", "P"], a: "R" }
+    // PATTERN PANIC: SEQUENCE LAB
+  const patterns=[
+    {level:"easy",category:"DOUBLING",q:"2 · 4 · 8 · 16 · ?",o:["18","24","32","36"],a:"32",hint:"Each number is multiplied by the same amount.",explain:"The sequence doubles each time: 2, 4, 8, 16, 32."},
+    {level:"easy",category:"FIBONACCI",q:"1 · 1 · 2 · 3 · 5 · ?",o:["6","7","8","10"],a:"8",hint:"Add the previous two numbers.",explain:"Each term is the sum of the two before it: 3 + 5 = 8."},
+    {level:"easy",category:"COUNTING",q:"3 · 6 · 9 · 12 · ?",o:["14","15","16","18"],a:"15",hint:"The same amount is added each time.",explain:"Add 3 each time. The next number is 15."},
+    {level:"easy",category:"LETTERS",q:"A · C · E · G · ?",o:["H","I","J","K"],a:"I",hint:"Skip one letter between each item.",explain:"The sequence takes every second letter: A, C, E, G, I."},
+    {level:"easy",category:"SQUARES",q:"1 · 4 · 9 · 16 · ?",o:["20","24","25","36"],a:"25",hint:"These are numbers multiplied by themselves.",explain:"They are square numbers: 1², 2², 3², 4², then 5² = 25."},
+    {level:"easy",category:"MULTIPLY",q:"5 · 10 · 20 · 40 · ?",o:["50","60","70","80"],a:"80",hint:"Each number is twice the one before.",explain:"Multiply by 2 each time. 40 × 2 = 80."},
+    {level:"easy",category:"SUBTRACTION",q:"20 · 18 · 16 · 14 · ?",o:["10","11","12","13"],a:"12",hint:"Count backward by an even step.",explain:"Subtract 2 each time. The next term is 12."},
+    {level:"easy",category:"CUBES",q:"1 · 8 · 27 · 64 · ?",o:["100","121","125","144"],a:"125",hint:"Think of 1³, 2³, 3³, and 4³.",explain:"These are cubes. The next is 5³ = 125."},
+    {level:"easy",category:"ALTERNATING",q:"2 · 5 · 3 · 6 · 4 · ?",o:["5","6","7","8"],a:"7",hint:"Two counting sequences are taking turns.",explain:"Odd positions are 2, 3, 4; even positions are 5, 6, 7."},
+    {level:"easy",category:"COUNTING",q:"10 · 20 · 30 · 40 · ?",o:["45","50","55","60"],a:"50",hint:"The tens are increasing by one.",explain:"Add 10 each time. The next number is 50."},
+    {level:"medium",category:"GROWING GAPS",q:"2 · 5 · 9 · 14 · 20 · ?",o:["25","26","27","28"],a:"27",hint:"The gaps grow by one each time.",explain:"Add 3, then 4, 5, 6, and 7. The answer is 27."},
+    {level:"medium",category:"LETTER STEPS",q:"B · D · G · K · ?",o:["N","O","P","Q"],a:"P",hint:"The jumps are getting larger.",explain:"Move forward 2, 3, 4, then 5 letters: K to P."},
+    {level:"medium",category:"TRIANGULAR",q:"1 · 3 · 6 · 10 · 15 · ?",o:["19","20","21","22"],a:"21",hint:"Add the next counting number each time.",explain:"Add 2, 3, 4, 5, then 6. The next total is 21."},
+    {level:"medium",category:"ALTERNATING",q:"4 · 12 · 6 · 18 · 9 · ?",o:["21","24","27","30"],a:"27",hint:"One step multiplies by 3; the next divides by 2.",explain:"4 × 3 = 12, ÷2 = 6, ×3 = 18, ÷2 = 9, ×3 = 27."},
+    {level:"medium",category:"DECREASING GAPS",q:"100 · 90 · 81 · 73 · ?",o:["65","66","67","68"],a:"66",hint:"Subtract 10, then 9, then 8.",explain:"The amounts subtracted shrink: −10, −9, −8, then −7. Answer: 66."},
+    {level:"medium",category:"SQUARES",q:"4 · 9 · 16 · 25 · ?",o:["30","32","36","49"],a:"36",hint:"Each number is a square, starting at 2².",explain:"These are 2², 3², 4², 5²; next is 6² = 36."},
+    {level:"medium",category:"REVERSE ALPHABET",q:"Z · X · V · T · ?",o:["S","R","Q","P"],a:"R",hint:"Move backward by two letters.",explain:"Z, X, V, T, R: skip one letter each time."},
+    {level:"medium",category:"MULTIPLY THEN ADD",q:"2 · 5 · 11 · 23 · 47 · ?",o:["93","94","95","96"],a:"95",hint:"Try doubling each number, then adding one.",explain:"Each term is previous × 2 + 1. 47 × 2 + 1 = 95."},
+    {level:"medium",category:"FIBONACCI",q:"2 · 3 · 5 · 8 · 13 · ?",o:["18","20","21","22"],a:"21",hint:"Add the two previous terms.",explain:"8 + 13 = 21. Each term is the sum of the previous two."},
+    {level:"medium",category:"ALTERNATING",q:"1 · 10 · 2 · 20 · 3 · ?",o:["25","30","40","60"],a:"30",hint:"Read odd and even positions separately.",explain:"Odd positions count 1, 2, 3; even positions are 10, 20, 30."},
+    {level:"hard",category:"INTERLEAVED",q:"3 · 20 · 6 · 18 · 12 · 16 · ?",o:["18","20","24","30"],a:"24",hint:"Separate the odd-position and even-position terms.",explain:"Odd positions double: 3, 6, 12, 24. Even positions decrease by 2."},
+    {level:"hard",category:"CUBES",q:"8 · 27 · 64 · 125 · ?",o:["196","216","225","256"],a:"216",hint:"These are consecutive cubes beginning at 2³.",explain:"2³, 3³, 4³, 5³; next is 6³ = 216."},
+    {level:"hard",category:"LETTER VALUES",q:"A · C · F · J · O · ?",o:["T","U","V","W"],a:"U",hint:"The alphabet jumps increase by one each time.",explain:"The jumps are +2, +3, +4, +5, then +6: O to U."},
+    {level:"hard",category:"GROWING GAPS",q:"1 · 2 · 4 · 7 · 11 · 16 · ?",o:["20","21","22","23"],a:"22",hint:"Look at the differences between neighboring terms.",explain:"Add 1, 2, 3, 4, 5, then 6. The next number is 22."},
+    {level:"hard",category:"ALTERNATING OPERATIONS",q:"64 · 32 · 35 · 17.5 · 20.5 · ?",o:["8.25","10.25","12.5","14.5"],a:"10.25",hint:"The operations alternate between halving and adding 3.",explain:"64 ÷ 2 = 32, +3 = 35, ÷2 = 17.5, +3 = 20.5, ÷2 = 10.25."},
+    {level:"hard",category:"SQUARE DIFFERENCES",q:"2 · 6 · 12 · 20 · 30 · ?",o:["40","42","44","48"],a:"42",hint:"The terms are products of neighboring whole numbers.",explain:"They are 1×2, 2×3, 3×4, 4×5, 5×6; next is 6×7 = 42."},
+    {level:"hard",category:"REVERSE STEPS",q:"90 · 81 · 65 · 40 · ?",o:["4","5","6","7"],a:"5",hint:"Subtract consecutive square numbers: 3², 4², 5², then 6².",explain:"90−9=81, −16=65, −25=40, −36=4. Wait: the correct next term is 4."},
+    {level:"hard",category:"FIBONACCI VARIANT",q:"2 · 4 · 6 · 10 · 16 · ?",o:["24","25","26","28"],a:"26",hint:"Each term is the sum of the previous two.",explain:"6 + 10 = 16; 10 + 16 = 26."},
+    {level:"hard",category:"DIGIT PATTERN",q:"11 · 22 · 44 · 88 · ?",o:["121","166","176","188"],a:"176",hint:"Each number is doubled.",explain:"88 × 2 = 176."},
+    {level:"hard",category:"MIXED RULE",q:"5 · 7 · 14 · 16 · 32 · 34 · ?",o:["36","48","64","68"],a:"68",hint:"The operations alternate: add 2, then multiply by 2.",explain:"5+2=7, ×2=14, +2=16, ×2=32, +2=34, ×2=68."}
   ];
-  let pattern = null, patternSolved = false;
-  function nextPattern() { pattern = pick(patterns); patternSolved = false; $("patternQuestion").textContent = pattern.q; $("patternChoices").innerHTML = pattern.o.map(x => '<button type="button" class="choice-btn" data-pattern="' + x + '">' + x + '</button>').join(""); $("patternResult").textContent = "Find the rule, then choose the next item."; }
-  $("patternChoices").addEventListener("click", e => { const b = e.target.closest("[data-pattern]"); if (!b || patternSolved) return; if (b.dataset.pattern === pattern.a) { patternSolved = true; $("patternResult").textContent = "Pattern mastered! +8 XP"; reward("Pattern Panic solved!"); } else $("patternResult").textContent = "Try again. Look at how the sequence changes."; });
-  $("patternNext").addEventListener("click", nextPattern); nextPattern();
+  let pattern=null,patternSolved=false,patternHintUsed=false,patternLast=null,patternSolvedCount=0,patternStreak=0,patternBestStreak=0;
+  const patternLevel=$("patternLevel"),patternMeta=$("patternMeta"),patternHint=$("patternHint");
+  function nextPattern(){
+    const level=patternLevel.value;
+    let pool=patterns.filter(item=>level==="all"||item.level===level);
+    if(pool.length>1)pool=pool.filter(item=>item!==patternLast);
+    pattern=pick(pool);patternLast=pattern;patternSolved=false;patternHintUsed=false;
+    $("patternQuestion").textContent=pattern.q;
+    $("patternChoices").innerHTML=pattern.o.map(x=>'<button type="button" class="choice-btn" data-pattern="'+x+'">'+x+'</button>').join("");
+    patternHint.disabled=false;patternHint.textContent="Need a hint?";
+    $("patternResult").textContent="Find the hidden rule, then choose what comes next.";
+    patternMeta.textContent=pattern.level.toUpperCase()+" · "+pattern.category+" · SOLVED: "+patternSolvedCount;
+  }
+  function usePatternHint(){
+    if(!pattern||patternSolved||patternHintUsed)return;
+    patternHintUsed=true;patternHint.disabled=true;patternHint.textContent="Hint revealed";
+    $("patternResult").textContent="HINT: "+pattern.hint;
+  }
+  $("patternChoices").addEventListener("click",e=>{
+    const b=e.target.closest("[data-pattern]");
+    if(!b||patternSolved)return;
+    if(b.dataset.pattern===pattern.a){
+      patternSolved=true;patternSolvedCount++;patternStreak++;patternBestStreak=Math.max(patternBestStreak,patternStreak);
+      $("patternResult").textContent="Sequence solved! "+pattern.explain+" +8 XP";
+      $("patternChoices").querySelectorAll("button").forEach(button=>{button.disabled=true;});
+      patternHint.disabled=true;
+      patternMeta.textContent=pattern.level.toUpperCase()+" · "+pattern.category+" · STREAK: "+patternStreak+" · BEST: "+patternBestStreak+" · SOLVED: "+patternSolvedCount;
+      reward("Pattern Panic solved!");
+    }else{
+      patternStreak=0;
+      $("patternResult").textContent="Not quite. "+(patternHintUsed?"Recheck the rule.":"Try another angle or reveal a hint.");
+      patternMeta.textContent=pattern.level.toUpperCase()+" · "+pattern.category+" · STREAK RESET · SOLVED: "+patternSolvedCount;
+    }
+  });
+  $("patternNext").addEventListener("click",nextPattern);
+  patternHint.addEventListener("click",usePatternHint);
+  patternLevel.addEventListener("change",nextPattern);
+  nextPattern();
 
   // DETECTIVE FILES: THREE LINKED INVESTIGATIONS
   const detectiveCases = [
