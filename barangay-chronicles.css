@@ -120,3 +120,10 @@
  #btBarangayChronicles .bc-landscape .bc-moving-trike,
  #btBarangayChronicles .bc-landscape .bc-walking-neighbors{animation:none!important}
 }
+
+/* Resident cards are conversation invitations, not static labels. */
+#btBarangayChronicles .bc-resident{width:100%;font:inherit;text-align:left;color:inherit;background:linear-gradient(100deg,#fffaf0,#fffefa);border:0;border-top:1px solid #f0e5d5;cursor:pointer;transition:background .18s,transform .18s}
+#btBarangayChronicles .bc-resident:hover,#btBarangayChronicles .bc-resident:focus-visible{background:#fff0d9;transform:translateX(3px);outline:2px solid #e6c18e;outline-offset:-2px}
+#btBarangayChronicles .bc-resident-copy{display:block;min-width:0;flex:1}
+#btBarangayChronicles .bc-resident .bc-status{color:#8a4b2e;background:#f8e9d2}
+#btBarangayChronicles .bc-resident:focus-visible{border-radius:12px}
