@@ -6649,3 +6649,221 @@ html.welcome-open #btDmLauncher{display:none!important}
   #profileDialog .profile-studio-footer{font-size:7px}
   #profileDialog .profile-preview-studio>.equipment-help{font-size:9px}
 }
+
+
+/* AVATAR STUDIO — full-dialog contrast pass.
+   Keep the editor chrome readable independently of the selected profile theme. */
+#profileDialog{
+  color:#f7efff!important;
+  color-scheme:dark;
+}
+#profileDialog > .eyebrow,
+#profileDialog .eyebrow{
+  color:#e5c9ff!important;
+  opacity:1!important;
+  font-weight:900!important;
+  text-shadow:0 1px 2px #10091c!important;
+}
+#profileDialog h2{
+  background-image:linear-gradient(90deg,#fff,#ead2ff,#fff)!important;
+  -webkit-text-fill-color:transparent!important;
+  text-shadow:none!important;
+}
+#profileDialog h3,
+#profileDialog h4,
+#profileDialog .profile-personal-editor h3,
+#profileDialog .equipment-studio h3{
+  color:#fff4ff!important;
+  opacity:1!important;
+  font-weight:850!important;
+  text-shadow:0 1px 2px #10091c!important;
+}
+#profileDialog p,
+#profileDialog small,
+#profileDialog span,
+#profileDialog .equipment-help,
+#profileDialog .form-note{
+  opacity:1!important;
+}
+#profileDialog p,
+#profileDialog .equipment-help,
+#profileDialog .profile-photo-uploader p,
+#profileDialog .profile-personal-editor p,
+#profileDialog .equipment-studio p{
+  color:#e8ddf5!important;
+}
+#profileDialog label,
+#profileDialog .profile-studio-controls label{
+  color:#f1dcff!important;
+  font-weight:850!important;
+  text-shadow:0 1px 2px #10091c!important;
+}
+#profileDialog .avatar-studio-fold,
+#profileDialog .studio-catalog-fold{
+  background:linear-gradient(145deg,#30213f,#241a34)!important;
+  border-color:#765b91!important;
+  box-shadow:inset 0 1px 0 #ffffff12,0 5px 15px #09051133!important;
+}
+#profileDialog .avatar-studio-fold>summary,
+#profileDialog .studio-catalog-fold>summary{
+  color:#fff3ff!important;
+  font-weight:900!important;
+  text-shadow:0 1px 2px #10091c!important;
+}
+#profileDialog .avatar-studio-fold>summary span,
+#profileDialog .studio-catalog-fold>summary span{
+  color:#d9c5ed!important;
+  opacity:1!important;
+  font-weight:750!important;
+}
+#profileDialog .avatar-studio-fold>summary:after,
+#profileDialog .studio-catalog-fold>summary:after{
+  color:#e2c1ff!important;
+}
+#profileDialog input:not([type="file"]),
+#profileDialog textarea,
+#profileDialog select{
+  color:#fffaff!important;
+  -webkit-text-fill-color:#fffaff!important;
+  background-color:#191226!important;
+  border-color:#9b7bb7!important;
+  caret-color:#f3d8ff!important;
+}
+#profileDialog input::placeholder,
+#profileDialog textarea::placeholder{
+  color:#c4b2d4!important;
+  -webkit-text-fill-color:#c4b2d4!important;
+  opacity:1!important;
+}
+#profileDialog select option,
+#profileDialog select optgroup{
+  color:#30213e!important;
+  background:#fffaff!important;
+  -webkit-text-fill-color:#30213e!important;
+}
+#profileDialog button,
+#profileDialog .profile-photo-pick{
+  font-weight:850!important;
+  text-shadow:none!important;
+}
+#profileDialog button:not(.avatar-choice):not(.studio-look-option):not(.studio-frame-option):not(#saveProfile){
+  color:#fff7ff!important;
+}
+#profileDialog .soft-btn,
+#profileDialog .profile-photo-pick,
+#profileDialog .profile-studio-actions .soft-btn{
+  color:#fffaff!important;
+  background:linear-gradient(135deg,#684887,#49315f)!important;
+  border:1px solid #b99bd4!important;
+  box-shadow:0 4px 12px #0b061333!important;
+}
+#profileDialog #saveProfile{
+  color:#281735!important;
+  -webkit-text-fill-color:#281735!important;
+  background:linear-gradient(135deg,#f0d7ff,#c89be9)!important;
+  border:1px solid #f5e5ff!important;
+  font-weight:950!important;
+  text-shadow:none!important;
+}
+#profileDialog .modal-close button{
+  color:#fff!important;
+  background:#49345f!important;
+  border:1px solid #a88bc2!important;
+}
+#profileDialog .avatar-category{
+  color:#f1d7ff!important;
+  font-weight:900!important;
+  text-shadow:0 1px 2px #10091c!important;
+}
+#profileDialog .avatar-choice{
+  color:#fff!important;
+  background:#49345f!important;
+  border:1px solid #9c7bb8!important;
+}
+#profileDialog .avatar-choice[aria-pressed="true"],
+#profileDialog .avatar-choice.is-selected{
+  color:#281735!important;
+  background:#e8caff!important;
+  border-color:#fff!important;
+}
+#profileDialog .profile-preview-studio{
+  color:#f7efff!important;
+  background:radial-gradient(ellipse at 8% 0%,#64467d 0,transparent 48%),linear-gradient(145deg,#30213f,#21182f 65%,#28213d)!important;
+  border-color:#8d70a9!important;
+}
+#profileDialog .profile-preview-studio h3,
+#profileDialog .profile-preview-studio .eyebrow{
+  color:#fff1ff!important;
+}
+#profileDialog .profile-preview-studio>.equipment-help{
+  color:#e8dcf5!important;
+}
+#profileDialog .profile-preview-live{
+  color:#291638!important;
+  background:#e8ceff!important;
+  font-weight:950!important;
+}
+#profileDialog .studio-look-option,
+#profileDialog .studio-frame-option{
+  color:#34233f!important;
+  background:#fffaff!important;
+  border-color:#cbb8dc!important;
+}
+#profileDialog .studio-look-option>strong,
+#profileDialog .studio-frame-option>strong{
+  color:#30203d!important;
+  font-weight:900!important;
+}
+#profileDialog .studio-look-option>small,
+#profileDialog .studio-frame-option>small{
+  color:#594765!important;
+  font-weight:700!important;
+}
+#profileDialog .studio-look-option.is-selected,
+#profileDialog .studio-frame-option.is-selected{
+  color:#261433!important;
+  background:#f0e1ff!important;
+  border-color:#a36bc9!important;
+}
+#profileDialog .profile-studio-controls select{
+  color:#30203d!important;
+  -webkit-text-fill-color:#30203d!important;
+  background:#fffaff!important;
+  border-color:#b69acb!important;
+}
+#profileDialog .profile-studio-controls select option{
+  color:#30203d!important;
+  background:#fffaff!important;
+}
+#profileDialog .profile-studio-actions>span{
+  color:#e5d7f2!important;
+  font-weight:750!important;
+}
+#profileDialog .profile-photo-uploader,
+#profileDialog .profile-personal-editor,
+#profileDialog .equipment-studio,
+#profileDialog .profile-featured-editor{
+  color:#f2e8fb!important;
+}
+#profileDialog .profile-photo-status,
+#profileDialog #profilePhotoStatus{
+  color:#e5d8f2!important;
+}
+#profileDialog #profileFeaturedControls,
+#profileDialog #equipmentOptions,
+#profileDialog #equippedShowcase{
+  color:#f6edff!important;
+}
+#profileDialog #profileFeaturedControls button,
+#profileDialog #equipmentOptions button,
+#profileDialog #equippedShowcase button{
+  color:#fffaff!important;
+}
+#profileDialog :focus-visible{
+  outline:3px solid #f0d1ff!important;
+  outline-offset:3px!important;
+}
+@media(max-width:520px){
+  #profileDialog .avatar-studio-fold>summary span,
+  #profileDialog .studio-catalog-fold>summary span{color:#e0cbed!important}
+}
