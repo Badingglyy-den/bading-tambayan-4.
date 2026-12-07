@@ -531,6 +531,7 @@ function visit(id) {
 function render() {
   $("starCount").textContent = state.stars;
   $("shopStars").textContent = state.stars;
+  const starsValue = $("starsValue"); if (starsValue) starsValue.textContent = state.stars;
   const profileName = state.profile.name || "Sis";
   const headerName = $("accountOpen")?.querySelector(".account-chip-name");
   if (headerName) {
@@ -588,9 +589,6 @@ function render() {
     }
   }
   renderProfileFeaturedShowcase();
-  const heroLevel = $("profileHeroLevel"); if (heroLevel) heroLevel.textContent = level();
-  const heroStars = $("profileHeroStars"); if (heroStars) heroStars.textContent = state.stars;
-  const heroBadges = $("profileHeroBadges"); if (heroBadges) heroBadges.textContent = state.badges.length;
   const equipped = state.equippedItems || {};
   const titleItem = shopItems.find(item => item.id === equipped.title);
   const profileTitle = $("equippedProfileTitle");
