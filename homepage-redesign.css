@@ -6869,6 +6869,22 @@ html.welcome-open #btDmLauncher{display:none!important}
 }
 
 
+
+
+/* LOOK LAB — complete identity appearance preview palette */
+#profileDialog .profile-studio-preview[data-profile-style="twilight"]{background:radial-gradient(ellipse at 12% 0%,#9470c766,transparent 46%),linear-gradient(135deg,#211a32,#49345f 56%,#211b38)!important;border-color:#b58cda!important;color:#fff8ff!important}
+#profileDialog .profile-studio-preview[data-profile-style="rose"]{background:radial-gradient(circle at 90% 8%,#ffd3e955 0 30px,transparent 31px),linear-gradient(135deg,#49283c,#b56a88 56%,#4d2944)!important;border-color:#ffc1da!important;color:#fff8fb!important}
+#profileDialog .profile-studio-preview[data-profile-style="ocean"]{background:radial-gradient(ellipse at 90% 0%,#8de4ed55,transparent 45%),linear-gradient(135deg,#183744,#3d8290 56%,#1d3d55)!important;border-color:#9de8e9!important;color:#f2fdff!important}
+#profileDialog .profile-studio-preview[data-profile-style="meadow"]{background:radial-gradient(ellipse at 10% 0%,#b9e6a955,transparent 46%),linear-gradient(135deg,#293d35,#6b956f 56%,#314d3d)!important;border-color:#b9e6a9!important;color:#f7fff7!important}
+#profileDialog .profile-studio-preview[data-profile-style="royal"]{background:radial-gradient(ellipse at 50% 0%,#d7b66a55,transparent 48%),linear-gradient(135deg,#17151d,#30251f 56%,#17151d)!important;border-color:#c7a45c!important;color:#fff5dc!important}
+#profileDialog .profile-studio-preview[data-profile-style="cyber"]{background:radial-gradient(ellipse at 8% 0%,#00f0ff55,transparent 42%),radial-gradient(ellipse at 95% 100%,#d64cff55,transparent 45%),linear-gradient(135deg,#101326,#171c3c 58%,#101326)!important;border-color:#65e7f2!important;color:#effcff!important}
+#profileDialog .profile-studio-preview[data-profile-style="celestial"]{background:radial-gradient(ellipse at 85% 5%,#c7a7ff55,transparent 42%),radial-gradient(ellipse at 15% 100%,#648de744,transparent 48%),linear-gradient(145deg,#171a39,#29234b 60%,#17172f)!important;border-color:#a99be8!important;color:#f8f5ff!important}
+#profileDialog .profile-studio-preview[data-profile-style="academia"]{background:radial-gradient(ellipse at 100% 0%,#a96d4544,transparent 45%),linear-gradient(145deg,#211c1a,#3b2b28 58%,#211c1a)!important;border-color:#b68a63!important;color:#fff2df!important}
+#profileDialog .profile-studio-preview[data-profile-style="kawaii"]{background:radial-gradient(ellipse at 8% 0%,#fff3ff88,transparent 44%),radial-gradient(ellipse at 100% 100%,#a8e8e077,transparent 45%),linear-gradient(145deg,#f5cce0,#e8d4f5 55%,#c9e9e2)!important;border-color:#d98fb8!important;color:#56374f!important}
+#profileDialog .profile-studio-preview[data-profile-style="holographic"]{background:linear-gradient(120deg,#d9f4f1 0%,#eadcf8 25%,#f8dce8 50%,#dce7fa 75%,#d8f1ec 100%)!important;border-color:#9b8dbb!important;color:#3b3550!important}
+#profileDialog .profile-studio-preview[data-profile-style="tropical"]{background:radial-gradient(ellipse at 0% 0%,#ffd16c55,transparent 42%),radial-gradient(ellipse at 100% 100%,#58d3b566,transparent 48%),linear-gradient(145deg,#174b4b,#23665e 58%,#19464c)!important;border-color:#8bd3b8!important;color:#f2fff8!important}
+#profileDialog .profile-studio-preview[data-profile-style="zen"]{background:radial-gradient(ellipse at 100% 0%,#c2c9a655,transparent 46%),linear-gradient(145deg,#e9e4d5,#d9dfcd 58%,#eee9dc)!important;border-color:#9ba58a!important;color:#344238!important}
+
 /* FULL PROFILE PREVIEW STUDIO — explicit free Original theme */
 #profileDialog .profile-studio-preview[data-card-theme="card_original"]{
   background:
