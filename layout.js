@@ -516,27 +516,45 @@
     }
     if (publicPanel) publicPanel.hidden = true;
 
+    // The two garden destinations must remain separate. The legacy Garden was
+    // archived inside Gathering Grounds in the HTML; lift it back into the Lounge
+    // as its own panel so its Daily Poll, Mood Garden and keepsakes remain reachable.
+    const gatheringPanel = loungeLayout.querySelector("#communityGarden");
+    const gardenPanel = loungeLayout.querySelector("#communityGardenArchive");
+    const legacyArchive = gardenPanel?.closest(".gg-legacy-archive");
+    if (gatheringPanel && gardenPanel && legacyArchive) {
+      legacyArchive.remove();
+      gatheringPanel.insertAdjacentElement("afterend", gardenPanel);
+    }
+
     const destinations = [
       {
         id: "games",
         label: "Game Corner",
         icon: "🎡",
-        description: "Daily spins and mystery rewards",
-        panel: loungeLayout.querySelectorAll(".lounge-section")[0]
+        description: "Group games and shared challenges",
+        panel: loungeLayout.querySelector("#gameCornerSocial")?.closest(".lounge-section")
+      },
+      {
+        id: "gathering",
+        label: "The Gathering Grounds",
+        icon: "🏮",
+        description: "Build shared community projects together",
+        panel: gatheringPanel
       },
       {
         id: "garden",
         label: "Community Garden",
         icon: "🌷",
-        description: "Polls and shared moods",
-        panel: loungeLayout.querySelectorAll(".lounge-section")[1]
+        description: "Your original Daily Poll, Mood Garden and keepsakes",
+        panel: gardenPanel
       },
       {
         id: "discover",
         label: "Discovery Corner",
         icon: "🔎",
         description: "Secret hunts and little discoveries",
-        panel: loungeLayout.querySelectorAll(".lounge-section")[2]
+        panel: loungeLayout.querySelector(".lounge-discovery-corner")
       },
       {
         id: "cast",
@@ -550,7 +568,7 @@
         label: "Community Spaces",
         icon: "💌",
         description: "Leave a little kindness",
-        panel: loungeLayout.querySelectorAll(".lounge-section")[3]
+        panel: loungeLayout.querySelector(".shared-spaces-intro")
       },
       {
         id: "public",
