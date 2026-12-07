@@ -1391,39 +1391,6 @@ document.addEventListener("click", event => {
   updateAvatarSelection(button.dataset.avatar);
 }, true);
 
-// Collectible equipment is account-specific and only allows owned items.
-document.addEventListener("change", event => {
-  const select = event.target.closest("[data-equip-slot]");
-  if (!select) return;
-
-  const slot = select.dataset.equipSlot;
-  const categories = {
-    title: "Titles", avatar: "Avatars", frame: "Frames",
-    aura: "Auras", badge: "Badges", cardTheme: "Card Themes"
-  };
-  if (!Object.prototype.hasOwnProperty.call(categories, slot)) return;
-
-  const itemId = select.value;
-  const item = itemId
-    ? shopItems.find(entry =>
-        entry.id === itemId &&
-        entry.category === categories[slot] &&
-        (state.ownedItems.includes(entry.id) || entry.free)
-      )
-    : null;
-
-  if (itemId && !item) {
-    select.value = state.equippedItems?.[slot] || "";
-    toast("That collectible is not in this account's collection.");
-    return;
-  }
-
-  state.equippedItems = { ...(state.equippedItems || {}), [slot]: itemId };
-  save();
-  toast(item ? item.name + " equipped! ✨" : "Equipment updated.");
-});
-
-
 // The old Daily Message button was retired. Daily encouragement now lives in Daily Dispatch.
 
 document.querySelectorAll(".world-card").forEach(a => {
@@ -2387,24 +2354,33 @@ $("diaryList").onclick = e => {
    The shared Kindness Wall is managed by kindness.js, so script.js must not
    attach a competing local-only handler to its button. */
 
+// One equipment handler for every slot. Keep this on the equipment panel so
+// rerendering the options cannot trigger a second competing document handler.
 $("equipmentOptions").onchange = e => {
   const select = e.target.closest("[data-equip-slot]");
   if (!select) return;
   const slot = select.dataset.equipSlot;
+  const categories = { title:"Titles", avatar:"Avatars", frame:"Frames", aura:"Auras", badge:"Badges", cardTheme:"Card Themes" };
+  const expectedCategory = categories[slot];
+  if (!expectedCategory) return;
   const itemId = select.value;
-  if (itemId && !state.ownedItems.includes(itemId) && !shopItems.find(entry => entry.id === itemId && entry.free)) return;
-  const item = itemId ? shopItems.find(entry => entry.id === itemId) : null;
-  const expectedCategory = { title:"Titles", avatar:"Avatars", frame:"Frames", aura:"Auras", badge:"Badges", cardTheme:"Card Themes" }[slot];
-  if (itemId && (!item || item.category !== expectedCategory)) {
-    toast("That collectible cannot be equipped in this slot.");
-    renderEquipmentOptions();
+  const item = itemId ? shopItems.find(entry =>
+    entry.id === itemId &&
+    entry.category === expectedCategory &&
+    (state.ownedItems.includes(entry.id) || entry.free === true)
+  ) : null;
+  if (itemId && !item) {
+    select.value = state.equippedItems?.[slot] || "";
+    toast("You need to own this accessory before equipping it.");
     return;
   }
-  state.equippedItems = state.equippedItems || {};
+  state.equippedItems = { ...(state.equippedItems || {}) };
   if (itemId) state.equippedItems[slot] = itemId;
   else delete state.equippedItems[slot];
   save();
-  toast(itemId ? "Treasure equipped! ✨" : "Equipment updated.");
+  renderEquipmentOptions();
+  void syncAppliedStudioLook();
+  toast(item ? item.name + " equipped! ✨" : "Equipment updated.");
 };
 
 $("shopFilters").onclick = e => {
