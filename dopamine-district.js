@@ -36,22 +36,67 @@
     if (event.target.closest("[data-dop-back]")) showHub();
   });
 
-  // Number blink.
-  let memoryAnswer = "";
-  $("#dopMemoryStart").addEventListener("click", () => {
-    memoryAnswer = String(Math.floor(100+Math.random()*900));
-    setText("#dopMemoryNumber",memoryAnswer);
-    $("#dopMemoryInput").value="";
-    setText("#dopMemoryStatus","Memorize it…");
-    setTimeout(() => { if ($("#dopMemoryNumber")) { setText("#dopMemoryNumber","•••"); setText("#dopMemoryStatus","Now enter the number you saw."); } },1700);
+  // Memory Under Pressure: progressively longer number recall with a shrinking answer timer.
+  let memoryAnswer="",memoryLevel=1,memoryDeadline=0,memoryTimer=null,memoryRunId=0;
+  const memoryStart=$("#dopMemoryStart"),memoryCheck=$("#dopMemoryCheck"),memoryInput=$("#dopMemoryInput"),memoryDisplay=$("#dopMemoryNumber");
+  function memoryChallenge(level){
+    return {digits:Math.min(3+level-1,9),preview:Math.max(620,1650-(level-1)*110),answerSeconds:Math.max(3,9-Math.floor((level-1)/2))};
+  }
+  function memoryStatus(){
+    const best=Number(saved.memoryPressureBest||0);
+    const cfg=memoryChallenge(memoryLevel);
+    setText("#dopMemoryStatus","Level "+memoryLevel+" · "+cfg.digits+" digits · "+cfg.answerSeconds+"s to answer · Best: "+best);
+  }
+  function stopMemoryTimer(){
+    if(memoryTimer){clearInterval(memoryTimer);memoryTimer=null;}
+  }
+  function finishMemoryRound(message){
+    stopMemoryTimer();memoryRunId++;memoryDeadline=0;memoryAnswer="";
+    memoryInput.disabled=true;memoryCheck.disabled=true;memoryStart.disabled=false;
+    setText("#dopMemoryStatus",message+" · Best level: "+Number(saved.memoryPressureBest||0)+". Press Start for another attempt.");
+  }
+  memoryStart.addEventListener("click",()=>{
+    stopMemoryTimer();
+    const runId=++memoryRunId,cfg=memoryChallenge(memoryLevel);
+    memoryAnswer=Array.from({length:cfg.digits},(_,i)=>i===0?String(1+Math.floor(Math.random()*9)):String(Math.floor(Math.random()*10))).join("");
+    memoryInput.value="";memoryInput.maxLength=cfg.digits;memoryInput.disabled=true;memoryCheck.disabled=true;memoryStart.disabled=true;
+    memoryDisplay.textContent=memoryAnswer;
+    setText("#dopMemoryStatus","Memorize "+cfg.digits+" digits · Level "+memoryLevel);
+    setTimeout(()=>{
+      if(runId!==memoryRunId)return;
+      memoryDisplay.textContent="•••••••••".slice(0,cfg.digits);
+      memoryInput.disabled=false;memoryCheck.disabled=false;memoryInput.focus();
+      memoryDeadline=Date.now()+cfg.answerSeconds*1000;
+      const updateClock=()=>{
+        if(runId!==memoryRunId)return;
+        const left=Math.max(0,Math.ceil((memoryDeadline-Date.now())/1000));
+        setText("#dopMemoryStatus","Level "+memoryLevel+" · "+cfg.digits+" digits · "+left+"s left · Best: "+Number(saved.memoryPressureBest||0));
+        if(left<=0)finishMemoryRound("Time's up! The number was "+memoryAnswer);
+      };
+      updateClock();memoryTimer=setInterval(updateClock,200);
+    },cfg.preview);
   });
-  $("#dopMemoryCheck").addEventListener("click", () => {
-    if (!memoryAnswer) { setText("#dopMemoryStatus","Show a number first."); return; }
-    const ok=$("#dopMemoryInput").value.trim()===memoryAnswer;
-    setText("#dopMemoryStatus",ok?"You got it! ✨":"Not quite. Try another round.");
-    if(ok){saved.memoryWins=(saved.memoryWins||0)+1;write();}
-    memoryAnswer="";
-  });
+  function checkMemoryAnswer(){
+    if(!memoryAnswer||memoryInput.disabled)return;
+    if(Date.now()>=memoryDeadline){finishMemoryRound("Time's up! The number was "+memoryAnswer);return;}
+    if(memoryInput.value.trim()!==memoryAnswer){
+      const answer=memoryAnswer;
+      memoryLevel=1;
+      finishMemoryRound("Not quite — the number was "+answer);
+      return;
+    }
+    stopMemoryTimer();memoryRunId++;memoryAnswer="";memoryDeadline=0;
+    saved.memoryWins=(Number(saved.memoryWins)||0)+1;
+    memoryLevel++;
+    saved.memoryPressureBest=Math.max(Number(saved.memoryPressureBest||0),memoryLevel-1);
+    write();
+    memoryInput.value="";memoryInput.disabled=true;memoryCheck.disabled=true;memoryStart.disabled=false;
+    memoryDisplay.textContent="✓";
+    setText("#dopMemoryStatus","Correct! Level "+(memoryLevel-1)+" cleared. Next: "+memoryChallenge(memoryLevel).digits+" digits with "+memoryChallenge(memoryLevel).answerSeconds+" seconds.");
+  }
+  memoryCheck.addEventListener("click",checkMemoryAnswer);
+  memoryInput.addEventListener("keydown",e=>{if(e.key==="Enter")checkMemoryAnswer();});
+  memoryStatus();
 
   // Sensory room preferences.
   const moods={
