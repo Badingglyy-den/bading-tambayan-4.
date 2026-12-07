@@ -1108,7 +1108,27 @@ function renderProfileStudioCatalogs(){
   if(frameRoot) frameRoot.innerHTML=frames.map(item=>'<button type="button" class="studio-frame-option'+(draft.frame===item.id?' is-selected':'')+'" data-studio-preview-frame="'+escapeHTML(item.id)+'" aria-pressed="'+(draft.frame===item.id)+'"><span class="studio-frame-swatch" data-frame="'+escapeHTML(item.id)+'">'+escapeHTML(state.profile.avatar||"💜")+'</span><strong>'+escapeHTML(item.name)+'</strong><small>'+(item.free?'FREE · Included':state.ownedItems.includes(item.id)?'OWNED · Ready to equip':'PREVIEW · '+item.cost+' ⭐')+'</small></button>').join("");
 }
 function initProfileStudio(){profileStudioDraft=getProfileStudioDraft();if($("profileStyle"))$("profileStyle").value=profileStudioDraft.identityStyle;renderProfileStudioOptions();}
-[["studioFrameSelect","frame"],["studioAccessorySelect","avatar"],["studioAuraSelect","aura"],["studioBadgeSelect","badge"]].forEach(([id,key])=>$(id)?.addEventListener("change",()=>{if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();profileStudioDraft[key]=$(id).value;renderProfileStudioPreview();}));
+[["studioFrameSelect","frame"],["studioAuraSelect","aura"],["studioBadgeSelect","badge"]].forEach(([id,key])=>$(id)?.addEventListener("change",()=>{if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();profileStudioDraft[key]=$(id).value;renderProfileStudioPreview();}));
+$("studioAccessorySelect")?.addEventListener("change",async()=>{
+  if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();
+  const itemId=$("studioAccessorySelect").value;
+  const item=itemId?shopItems.find(entry=>entry.id===itemId&&entry.category==="Avatars"):null;
+  if(itemId&&(!item||(!item.free&&!state.ownedItems.includes(item.id)))){
+    $("studioAccessorySelect").value=state.equippedItems?.avatar||"";
+    profileStudioDraft.avatar=state.equippedItems?.avatar||"";
+    renderProfileStudioPreview();
+    toast("Preview only — unlock this avatar accessory first to apply it.");
+    return;
+  }
+  profileStudioDraft.avatar=itemId;
+  state.equippedItems={...(state.equippedItems||{})};
+  if(itemId)state.equippedItems.avatar=itemId;
+  else delete state.equippedItems.avatar;
+  save();
+  renderProfileStudioOptions();
+  await syncAppliedStudioLook();
+  toast(item?item.name+" applied to your main profile! ✨":"Avatar accessory removed.");
+});
 async function syncAppliedStudioLook(){
   if(typeof window.tambayanSyncMainProfileCard!=="function")return;
   try{
