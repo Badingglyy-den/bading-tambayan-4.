@@ -2269,23 +2269,112 @@ $("guessBtn").onclick=()=>{
  else if(tries>=7){$("guessResult").textContent="Out of tries! The number was "+target+". Start a fresh round.";input.dataset.target="";input.dataset.attempts="";}
  else $("guessResult").textContent=(n<target?"Higher":"Lower")+" · "+(7-tries)+" tries left.";
 };
-function setupMemory(){
- const icons=["🌙","💜","🐸","⭐","🦋","🍓","🪩","🌷","🧿","🍀"];
- memoryCards=[...icons,...icons].sort(()=>Math.random()-.5);memoryOpen=[];memoryMatches=0;
- $("memoryBoard").innerHTML=memoryCards.map((_,i)=>'<button class="memory-card" data-card="'+i+'">?</button>').join("");
- $("memoryResult").textContent="Find all 10 pairs · 20 cards.";
-}
-$("memoryBoard").onclick=e=>{
- const b=e.target.closest("[data-card]");if(!b||b.disabled||memoryOpen.length===2)return;
- const i=Number(b.dataset.card);b.textContent=memoryCards[i];b.disabled=true;memoryOpen.push({i,b});
- if(memoryOpen.length!==2)return;
- if(memoryCards[memoryOpen[0].i]===memoryCards[memoryOpen[1].i]){
-  memoryOpen.forEach(x=>x.b.classList.add("matched"));memoryMatches++;memoryOpen=[];
-  if(memoryMatches===10){$("memoryResult").textContent="All 10 pairs found! Memory master! 🧠";played();}
-  else $("memoryResult").textContent=memoryMatches+" / 10 pairs found.";
- }else setTimeout(()=>{memoryOpen.forEach(x=>{x.b.textContent="?";x.b.disabled=false;});memoryOpen=[];},650);
+const memoryModes = {
+ easy: { label: "COZY", pairs: 6, columns: 3 },
+ classic: { label: "CLASSIC", pairs: 8, columns: 4 },
+ expert: { label: "EXPERT", pairs: 10, columns: 5 }
 };
-$("memoryReset").onclick=setupMemory;
+const memoryIconPool = ["🌙","💜","🐸","⭐","🦋","🍓","🪩","🌷","🧿","🍀","🪻","🍄","🦊","🌈","🍒","🐝"];
+let memoryMode = "classic";
+let memoryMoves = 0;
+let memoryStartedAt = 0;
+let memoryClock = null;
+let memoryLocked = false;
+let memoryMismatchTimer = null;
+let memoryBestByMode = { easy: null, classic: null, expert: null };
+function memoryFormatTime(seconds) {
+ const mins = Math.floor(seconds / 60);
+ return mins + ":" + String(seconds % 60).padStart(2, "0");
+}
+function memoryUpdateStats() {
+ const elapsed = memoryStartedAt ? Math.floor((Date.now() - memoryStartedAt) / 1000) : 0;
+ $("memoryMoves").textContent = String(memoryMoves);
+ $("memoryTime").textContent = memoryFormatTime(elapsed);
+ $("memoryBest").textContent = memoryBestByMode[memoryMode] == null ? "—" : memoryBestByMode[memoryMode] + " moves";
+ $("memoryMeta").textContent = memoryModes[memoryMode].label + " · " + memoryMatches + " / " + memoryModes[memoryMode].pairs + " PAIRS";
+}
+function memoryStartClock() {
+ if (memoryClock || memoryStartedAt) return;
+ memoryStartedAt = Date.now();
+ memoryClock = window.setInterval(memoryUpdateStats, 1000);
+ memoryUpdateStats();
+}
+function setupMemory() {
+ if (memoryMismatchTimer) window.clearTimeout(memoryMismatchTimer);
+ if (memoryClock) window.clearInterval(memoryClock);
+ memoryMismatchTimer = null;
+ memoryClock = null;
+ memoryLocked = false;
+ memoryMode = $("memoryMode").value;
+ const mode = memoryModes[memoryMode];
+ const icons = memoryIconPool.slice(0, mode.pairs);
+ memoryCards = [...icons, ...icons].sort(() => Math.random() - 0.5);
+ memoryOpen = [];
+ memoryMatches = 0;
+ memoryMoves = 0;
+ memoryStartedAt = 0;
+ const board = $("memoryBoard");
+ board.style.gridTemplateColumns = "repeat(" + mode.columns + ", minmax(0, 1fr))";
+ board.dataset.mode = memoryMode;
+ board.innerHTML = memoryCards.map((_, i) =>
+  '<button class="memory-card" type="button" data-card="' + i + '" aria-label="Card ' + (i + 1) + ', face down">?</button>'
+ ).join("");
+ $("memoryResult").textContent = "Flip two cards and find a matching pair.";
+ memoryUpdateStats();
+}
+$("memoryBoard").onclick = e => {
+ const b = e.target.closest("[data-card]");
+ if (!b || b.disabled || memoryLocked || memoryOpen.length === 2) return;
+ const i = Number(b.dataset.card);
+ if (!Number.isInteger(i) || i < 0 || i >= memoryCards.length) return;
+ memoryStartClock();
+ b.textContent = memoryCards[i];
+ b.setAttribute("aria-label", "Card " + (i + 1) + ", " + memoryCards[i]);
+ b.disabled = true;
+ memoryOpen.push({ i, b });
+ if (memoryOpen.length !== 2) return;
+ memoryMoves++;
+ memoryUpdateStats();
+ const [first, second] = memoryOpen;
+ if (memoryCards[first.i] === memoryCards[second.i]) {
+  [first, second].forEach(card => {
+   card.b.classList.add("matched");
+   card.b.setAttribute("aria-label", "Matched pair, " + memoryCards[card.i]);
+  });
+  memoryMatches++;
+  memoryOpen = [];
+  memoryUpdateStats();
+  if (memoryMatches === memoryModes[memoryMode].pairs) {
+   if (memoryClock) window.clearInterval(memoryClock);
+   memoryClock = null;
+   const elapsed = Math.floor((Date.now() - memoryStartedAt) / 1000);
+   if (memoryBestByMode[memoryMode] == null || memoryMoves < memoryBestByMode[memoryMode]) {
+    memoryBestByMode[memoryMode] = memoryMoves;
+   }
+   memoryUpdateStats();
+   $("memoryResult").textContent = "Board cleared in " + memoryMoves + " moves and " + memoryFormatTime(elapsed) + "! Memory master! 🧠";
+   played();
+  } else {
+   $("memoryResult").textContent = memoryMatches + " / " + memoryModes[memoryMode].pairs + " pairs found. Keep going!";
+  }
+ } else {
+  memoryLocked = true;
+  $("memoryResult").textContent = "Not a match — take another look.";
+  memoryMismatchTimer = window.setTimeout(() => {
+   [first, second].forEach(card => {
+    card.b.textContent = "?";
+    card.b.disabled = false;
+    card.b.setAttribute("aria-label", "Card " + (card.i + 1) + ", face down");
+   });
+   memoryOpen = [];
+   memoryLocked = false;
+   memoryMismatchTimer = null;
+   $("memoryResult").textContent = memoryMatches + " / " + memoryModes[memoryMode].pairs + " pairs found. Try again!";
+  }, 700);
+ }
+};
+$("memoryMode").onchange = setupMemory;
+$("memoryReset").onclick = setupMemory;
 var chaosMathRound=0;
 function newMathQuestion(){
  const hard=chaosMathRound>=3, op=random(hard?["+","-","×","÷"]:["+","-","×"]);
