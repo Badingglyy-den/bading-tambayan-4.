@@ -7,8 +7,9 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-game-corner-prize-counter1";
+const UPDATE_ID="2026-12-07-my-space-first-room1";
 const notes=[
+{icon:"🏡",title:"Your first My Space room is open",text:"Enter your own cozy illustrated room, change its atmosphere, rearrange the starter furniture, and interact with your little companion. Your room choices save to your Tambayan account and stay separate from the website-wide theme."},
 {icon:"🎁",title:"A Prize Counter has opened in the Game Corner",text:"Save the tickets you earn from booth games and exchange them for four one-time keepsakes: Golden Ticket Pin, Arcade Star Badge, Detective Lens Charm, and Bullseye Ribbon. Your ticket balance and collection are saved with your account."},
 {icon:"🎟️",title:"The Game Corner now has six playable booths",text:"Visit the Lucky Spin Booth, Quick Play reaction arcade, Mystery Challenge, precision Skill Games, and a fresh Daily Arcade word scramble. The existing Tambayan Game Show stays available as its own booth. Earn daily XP through the normal Tambayan reward system and collect Game Corner tickets as you play."},
 {icon:"👥",title:"Meet all 14 Lounge Cast residents",text:"The Lounge Cast now opens with a visible directory of all 14 residents, each with their own portrait, name, and character title. Tap any resident to open their personal conversations, activities, friendship progress, stories, and memory album. Today’s featured resident is marked separately."},
