@@ -1044,6 +1044,10 @@ body .verse-map-panel .map-location:hover{
           <div id="profileHeroEquipped" class="profile-hero-equipped" aria-label="Equipped profile items"></div>
         </div>
       </div>
+      <section class="profile-featured-showcase" aria-label="Featured collectibles and achievements">
+        <div class="profile-featured-heading"><span>✦ MY SHOWCASE</span><small>MY FAVORITE FINDS</small></div>
+        <div id="profileFeaturedShowcase" class="profile-featured-items"><span class="profile-featured-empty">Your favorite treasures will appear here.</span></div>
+      </section>
       <div class="profile-hero-bio"><span class="profile-hero-bio-label">A LITTLE ABOUT ME</span><p id="profileHeroBio">Your introduction will live here. Tell the tambayan a little about yourself.</p></div>
       <div class="profile-hero-bottom">
         <div class="profile-hero-stats"><span><b id="profileHeroLevel">1</b><small>LEVEL</small></span><span><b id="profileHeroStars">0</b><small>STARS</small></span><span><b id="profileHeroBadges">0</b><small>BADGES</small></span></div>
@@ -2590,7 +2594,13 @@ body .verse-map-panel .map-location:hover{
     <button type="button" class="avatar-choice" data-avatar="🫧">🫧</button>
   </div>
 </div>
-<section class="equipment-studio">
+<section class="profile-featured-editor" aria-labelledby="featuredShowcaseTitle">
+    <p class="eyebrow">SHOW OFF YOUR FAVORITES</p>
+    <h3 id="featuredShowcaseTitle">Featured showcase</h3>
+    <p class="equipment-help">Pin up to 3 things you have earned or own. Only your unlocked achievements, earned badges, and owned collectibles can be featured.</p>
+    <div id="profileFeaturedControls" class="profile-featured-controls"></div>
+  </section>
+  <section class="equipment-studio">
   <p class="eyebrow">YOUR UNLOCKED TREASURES</p>
   <h3>Equip your collectibles</h3>
   <p class="equipment-help">Only items you own appear here. Equipping and changing looks is always free.</p>
