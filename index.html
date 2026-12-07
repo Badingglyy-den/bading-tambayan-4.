@@ -1535,8 +1535,12 @@ body .verse-map-panel .map-location:hover{
           <p class="game-result" id="riddleResult" aria-live="polite">Case opened. Read carefully and enter your answer.</p>
         </article>
         <article class="game-card expansion-game">
-          <div class="game-emoji">🔐</div><h3>Code Breaker</h3><p>Crack the secret 4- or 5-digit code. Every digit is different.</p>
-          <div class="inline-form"><input id="codeInput" type="number" inputmode="numeric" placeholder="4 digits"><button class="small-btn" id="codeCheck">Crack</button></div><p class="game-result" id="codeResult">You have 6 attempts. Clues will guide you.</p><button class="tiny-link" id="codeNew">New code ↻</button>
+          <div class="game-emoji">🔐</div><h3>Code Breaker: Crack the Vault</h3><p>Deduce the secret code. Every digit is unique. Exact means right digit and position; misplaced means the digit belongs elsewhere.</p>
+          <div class="code-vault-toolbar"><label for="codeMode">Vault difficulty <select id="codeMode"><option value="starter">Starter · 3 digits</option><option value="standard" selected>Standard · 4 digits</option><option value="expert">Expert · 5 digits</option><option value="vault">Vault · 6 digits</option></select></label><span id="codeMeta" class="word-lab-meta">STANDARD · 4 DIGITS · 7 ATTEMPTS</span></div>
+          <div class="inline-form"><input id="codeInput" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Enter unique digits"><button class="small-btn" id="codeCheck" type="button">Crack</button></div>
+          <div class="code-history"><strong>Attempt history</strong><div id="codeHistory" class="code-history-list" aria-live="polite"><span class="code-history-empty">Your attempts will appear here.</span></div></div>
+          <div class="word-lab-actions"><button class="tiny-link" id="codeNew" type="button">New vault ↻</button></div>
+          <p class="game-result" id="codeResult" aria-live="polite">Choose a difficulty and crack the code.</p>
         </article>
         <article class="game-card expansion-game spot-difference-card">
           <div class="game-emoji">🔎</div><h3>Spot the Difference</h3><p>Compare two illustrated scenes. Tap all five changed details in either picture.</p>
@@ -2729,7 +2733,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="npc-workshop.js?v=20261130-account-refresh1"></script>
   <script defer src="daily-tambayan.js?v=20261130-account-refresh1"></script>
   <script defer src="attic.js?v=9"></script>
-  <script defer src="arcade-expansion.js?v=20261207-riddle-casefiles1"></script>
+  <script defer src="arcade-expansion.js?v=20261207-crack-the-vault1"></script>
   <script defer src="lab-workshop.js?v=20261130-account-refresh1"></script>
 
 <script defer src="seasons.js?v=1"></script>
