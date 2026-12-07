@@ -342,7 +342,7 @@
   function spawnBubble(){const b=document.createElement("button");b.type="button";b.className="dop-bubble";b.textContent=["🫧","💜","✨","🩵"][Math.floor(Math.random()*4)];b.setAttribute("aria-label","Pop bubble");b.style.left=(5+Math.random()*78)+"%";b.style.top=(8+Math.random()*65)+"%";b.addEventListener("click",()=>{if(!b.isConnected)return;b.remove();bubbleScore++;setText("#dopBubbleStatus","Pops: "+bubbleScore+" · "+Math.max(0,Math.ceil((bubbleEnd-Date.now())/1000))+"s left");});bubbleArena.appendChild(b);}
   $("#dopBubbleStart").addEventListener("click",()=>{clearInterval(bubbleTick);bubbleScore=0;bubbleEnd=Date.now()+20000;bubbleArena.innerHTML="";$("#dopBubbleStart").disabled=true;const pace=$("#dopBubblePace").value;spawnBubble();bubbleTick=setInterval(()=>{if(Date.now()>=bubbleEnd){bubbleFinish();return;}spawnBubble();},pace==="calm"?1100:550);setTimeout(bubbleFinish,20000);setText("#dopBubbleStatus","Pops: 0 · 20s left");});
 
-  // Color Memory: flash each color briefly, then leave the display completely blank for typed recall.
+  // Color Memory: progressive sequence length and faster previews as levels rise.
   const patternColors=[
     {name:"RED",hex:"#ef5350"},
     {name:"BLUE",hex:"#4285f4"},
@@ -351,6 +351,17 @@
   ];
   let pattern=[],patternBest=Number(saved.patternBest||0),patternBusy=false,patternRound=0,patternRunId=0;
   const patternDisplay=$("#dopPatternDisplay"),patternAnswer=$("#dopPatternAnswer"),patternSubmit=$("#dopPatternSubmit");
+  function patternDifficulty(level){
+    if(level<=3)return {name:"WARM-UP",flash:760,gap:260};
+    if(level<=6)return {name:"FOCUSED",flash:640,gap:220};
+    if(level<=9)return {name:"ADVANCED",flash:520,gap:180};
+    if(level<=12)return {name:"EXPERT",flash:410,gap:150};
+    return {name:"MASTER",flash:320,gap:120};
+  }
+  function patternProgressText(level){
+    const difficulty=patternDifficulty(level);
+    return "Level "+level+" · "+difficulty.name+" · "+difficulty.flash+"ms preview · Best: "+patternBest;
+  }
   function clearPatternDisplay(){
     patternDisplay.textContent="";
     patternDisplay.style.backgroundColor="transparent";
@@ -359,15 +370,16 @@
   }
   function showPatternSequence(){
     const runId=++patternRunId;
+    const difficulty=patternDifficulty(pattern.length);
     patternBusy=true;patternAnswer.disabled=true;patternSubmit.disabled=true;patternAnswer.value="";
     clearPatternDisplay();
-    setText("#dopPatternStatus","Watch carefully · "+pattern.length+" color"+(pattern.length===1?"":"s")+" incoming");
+    setText("#dopPatternStatus","Watch carefully · "+pattern.length+" colors · "+difficulty.name+" · "+difficulty.flash+"ms each");
     let n=0;
     const showNext=()=>{
       if(runId!==patternRunId)return;
       if(n>=pattern.length){
         clearPatternDisplay();
-        setText("#dopPatternStatus","Your turn — type the colors in the exact order.");
+        setText("#dopPatternStatus","Your turn · Level "+pattern.length+" · "+difficulty.name+" · Type the colors in exact order. Best: "+patternBest);
         patternBusy=false;patternAnswer.disabled=false;patternSubmit.disabled=false;patternAnswer.focus();
         return;
       }
@@ -379,10 +391,10 @@
       setTimeout(()=>{
         if(runId!==patternRunId)return;
         clearPatternDisplay();
-        setTimeout(showNext,220);
-      },650);
+        setTimeout(showNext,difficulty.gap);
+      },difficulty.flash);
     };
-    setTimeout(showNext,350);
+    setTimeout(showNext,300);
   }
   function checkPatternAnswer(){
     if(patternBusy||!pattern.length||patternAnswer.disabled)return;
@@ -392,21 +404,23 @@
       patternRunId++;
       clearPatternDisplay();
       patternAnswer.value="";patternAnswer.disabled=true;patternSubmit.disabled=true;
-      pattern=[];setText("#dopPatternStatus","Not quite. The sequence was: "+expected.join(" → ")+". Press Start to try again.");
+      pattern=[];patternRound=0;
+      setText("#dopPatternStatus","Not quite. The sequence was: "+expected.join(" → ")+". Your best remains "+patternBest+". Press Start to try again.");
       return;
     }
-    patternRound=pattern.length;patternBest=Math.max(patternBest,patternRound);saved.patternBest=patternBest;write();
-    setText("#dopPatternStatus","Level "+patternRound+" cleared · Best: "+patternBest);
+    patternRound=pattern.length;
+    patternBest=Math.max(patternBest,patternRound);saved.patternBest=patternBest;write();
+    setText("#dopPatternStatus","Level "+patternRound+" cleared! "+patternDifficulty(patternRound).name+" complete · Best: "+patternBest);
     pattern.push(Math.floor(Math.random()*patternColors.length));
     patternAnswer.value="";patternAnswer.disabled=true;patternSubmit.disabled=true;
     const runId=++patternRunId;
-    setTimeout(()=>{if(runId===patternRunId)showPatternSequence();},650);
+    setTimeout(()=>{if(runId===patternRunId)showPatternSequence();},600);
   }
   $("#dopPatternStart").addEventListener("click",()=>{
     patternRunId++;
     pattern=[Math.floor(Math.random()*patternColors.length)];patternRound=0;
     clearPatternDisplay();
-    setText("#dopPatternStatus","Level 1 · Best: "+patternBest);
+    setText("#dopPatternStatus",patternProgressText(1)+" · Get ready!");
     showPatternSequence();
   });
   patternSubmit.addEventListener("click",checkPatternAnswer);
