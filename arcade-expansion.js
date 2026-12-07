@@ -360,7 +360,7 @@
     {level:"hard",category:"GROWING GAPS",q:"1 · 2 · 4 · 7 · 11 · 16 · ?",o:["20","21","22","23"],a:"22",hint:"Look at the differences between neighboring terms.",explain:"Add 1, 2, 3, 4, 5, then 6. The next number is 22."},
     {level:"hard",category:"ALTERNATING OPERATIONS",q:"64 · 32 · 35 · 17.5 · 20.5 · ?",o:["8.25","10.25","12.5","14.5"],a:"10.25",hint:"The operations alternate between halving and adding 3.",explain:"64 ÷ 2 = 32, +3 = 35, ÷2 = 17.5, +3 = 20.5, ÷2 = 10.25."},
     {level:"hard",category:"SQUARE DIFFERENCES",q:"2 · 6 · 12 · 20 · 30 · ?",o:["40","42","44","48"],a:"42",hint:"The terms are products of neighboring whole numbers.",explain:"They are 1×2, 2×3, 3×4, 4×5, 5×6; next is 6×7 = 42."},
-    {level:"hard",category:"REVERSE STEPS",q:"90 · 81 · 65 · 40 · ?",o:["4","5","6","7"],a:"5",hint:"Subtract consecutive square numbers: 3², 4², 5², then 6².",explain:"90−9=81, −16=65, −25=40, −36=4. Wait: the correct next term is 4."},
+    {level:"hard",category:"REVERSE STEPS",q:"90 · 81 · 65 · 40 · ?",o:["4","5","6","7"],a:"4",hint:"Subtract consecutive square numbers: 3², 4², 5², then 6².",explain:"90−9=81, −16=65, −25=40, −36=4."},
     {level:"hard",category:"FIBONACCI VARIANT",q:"2 · 4 · 6 · 10 · 16 · ?",o:["24","25","26","28"],a:"26",hint:"Each term is the sum of the previous two.",explain:"6 + 10 = 16; 10 + 16 = 26."},
     {level:"hard",category:"DIGIT PATTERN",q:"11 · 22 · 44 · 88 · ?",o:["121","166","176","188"],a:"176",hint:"Each number is doubled.",explain:"88 × 2 = 176."},
     {level:"hard",category:"MIXED RULE",q:"5 · 7 · 14 · 16 · 32 · 34 · ?",o:["36","48","64","68"],a:"68",hint:"The operations alternate: add 2, then multiply by 2.",explain:"5+2=7, ×2=14, +2=16, ×2=32, +2=34, ×2=68."}
