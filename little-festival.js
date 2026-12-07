@@ -227,13 +227,17 @@
     }
 
     addStyles();
-    const tile = document.createElement("button");
+    let tile = grid.querySelector('[data-lounge-open="garden"]');
+    if (!tile) {
+      tile = document.createElement("button");
+      grid.appendChild(tile);
+    }
+    tile.removeAttribute("data-lounge-open");
     tile.id = TILE_ID;
     tile.type = "button";
     tile.className = "lounge-hub-tile";
     tile.setAttribute("aria-controls", PANEL_ID);
     tile.innerHTML = '<span class="lounge-hub-icon" aria-hidden="true">🎪</span><span class="lounge-hub-copy"><strong>The Little Festival</strong><small>Lanterns, fortunes, surprises, and shared moments</small></span><span class="lounge-hub-arrow" aria-hidden="true">↗</span>';
-    grid.appendChild(tile);
 
     const panel = buildPanel(loungeLayout);
     tile.addEventListener("click", event => {
