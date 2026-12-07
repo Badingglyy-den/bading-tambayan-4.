@@ -30,7 +30,7 @@
     "A little thing I can teach someone…",
     "A recent moment when I surprised myself…"
   ];
-  const $=(root,selector)=>root.querySelector(selector);
+  const $=(selector,root)=>root.querySelector(selector);
   const esc=value=>String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   async function copy(value,button){
     const old=button.textContent;
