@@ -1377,65 +1377,7 @@ $("reactionBoard").addEventListener("click",event=>{
 });
 updateReactionStats();
 
-function setupMemory() {
-  const icons = [
-    "🌙", "💜", "🐸", "⭐",
-    "🦋", "🍓", "🪩", "🌷"
-  ];
-
-  memoryCards = [...icons, ...icons].sort(() => Math.random() - 0.5);
-  memoryOpen = [];
-  memoryMatches = 0;
-
-  $("memoryBoard").innerHTML = memoryCards.map((_, i) => `
-    <button class="memory-card" data-card="${i}">?</button>
-  `).join("");
-
-  $("memoryResult").textContent = "Find the pairs!";
-}
-
-$("memoryBoard").onclick = e => {
-  const b = e.target.closest("[data-card]");
-
-  if (!b || b.disabled || memoryOpen.length === 2) return;
-
-  const i = Number(b.dataset.card);
-
-  b.textContent = memoryCards[i];
-  b.disabled = true;
-
-  memoryOpen.push({ i, b });
-
-  if (memoryOpen.length === 2) {
-    if (
-      memoryCards[memoryOpen[0].i] ===
-      memoryCards[memoryOpen[1].i]
-    ) {
-      memoryOpen.forEach(x => x.b.classList.add("matched"));
-      memoryMatches++;
-      memoryOpen = [];
-
-      if (memoryMatches === 8) {
-        $("memoryResult").textContent =
-          "All pairs found! Memory queen!";
-
-        played();
-      }
-    } else {
-      setTimeout(() => {
-        memoryOpen.forEach(x => {
-          x.b.textContent = "?";
-          x.b.disabled = false;
-        });
-
-        memoryOpen = [];
-      }, 700);
-    }
-  }
-};
-
-$("memoryReset").onclick = setupMemory;
-setupMemory();
+/* Legacy Memory Match initializer removed. The single configured implementation lives below. */
 
 const wyr = [
   [
