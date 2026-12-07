@@ -340,20 +340,9 @@
   }
 
   function setupNPC() {
-    const cards = Array.from(
-      document.querySelectorAll(".tool-card")
-    );
-
-    const card = cards.find(item => {
-  const heading = item.querySelector("h3");
-  return heading &&
-    heading.textContent.trim().toLowerCase() === "npc of the day";
-});
-
+    const card = document.getElementById("loungeCastHost");
     if (!card || card.dataset.npcReady === "true") return;
-
     card.dataset.npcReady = "true";
-
     addStyles();
 
     const npc = NPCS[getManilaDay()];
@@ -372,14 +361,6 @@ try {
 } catch (error) {
   console.warn("NPC visit tracking unavailable:", error);
 }
-    const oldButton = card.querySelector("button");
-    const oldDescription = card.querySelector("p");
-
-    if (oldDescription) {
-      oldDescription.textContent =
-        "Meet a new resident, investigate a mystery, and uncover a different ending.";
-    }
-
     const container = document.createElement("div");
     container.className = "npc-day-card";
 
@@ -658,11 +639,7 @@ try {
 
     container.append(profile, dialogue, choices, note);
 
-    if (oldButton) {
-      oldButton.replaceWith(container);
-    } else {
-      card.appendChild(container);
-    }
+    card.appendChild(container);
   }
 
   function start() {
@@ -677,7 +654,7 @@ try {
       attempts += 1;
 
       if (
-        document.querySelector('.tool-card[data-npc-ready="true"]') ||
+        document.querySelector('#loungeCastHost[data-npc-ready="true"]') ||
         attempts > 30
       ) {
         observer.disconnect();
