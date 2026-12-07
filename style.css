@@ -4038,3 +4038,14 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 /* Emoji Cipher — make emoji clues legible without crowding small screens */
 .emoji-cipher-clue{font-size:clamp(1.65rem,7vw,2.5rem);line-height:1.55;letter-spacing:.02em;min-height:84px}
 @media(max-width:420px){.emoji-cipher-clue{padding:12px 7px;min-height:72px}}
+
+/* Riddle Room Case Files — readable clue panel on every theme */
+.riddle-case-prompt{
+  margin:14px 0;padding:18px 16px;min-height:88px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:15px;background:rgba(139,107,214,.12);
+  border:1px solid rgba(139,107,214,.24);
+  font-size:clamp(1rem,3.8vw,1.2rem);font-weight:750;
+  line-height:1.65;text-align:center;overflow-wrap:anywhere;
+}
+@media(max-width:420px){.riddle-case-prompt{padding:14px 11px;min-height:80px}}
