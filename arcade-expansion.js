@@ -260,30 +260,79 @@
   // Prepare the first puzzle without consuming its timer before the player opens it.
   nextDifference(false);
 
-  // ODD ONE OUT
-  const oddSets = [
-    { q: "Which one is not a planet?", options: ["Mars", "Venus", "Moon", "Jupiter"], a: "Moon" },
-    { q: "Which one is not a primary color of light?", options: ["Red", "Green", "Blue", "Yellow"], a: "Yellow" },
-    { q: "Which one is not a mammal?", options: ["Dolphin", "Bat", "Penguin", "Whale"], a: "Penguin" },
-    { q: "Which one is not a musical instrument?", options: ["Violin", "Flute", "Cello", "Canvas"], a: "Canvas" },
-    { q: "Which one is not a shape?", options: ["Triangle", "Circle", "Square", "Velvet"], a: "Velvet" },
-    { q: "Which one is not a season?", options: ["Spring", "Summer", "Autumn", "Midnight"], a: "Midnight" },
-    { q: "Which one is not a web browser?", options: ["Firefox", "Chrome", "Safari", "Bluetooth"], a: "Bluetooth" },
-    { q: "Which one is not a state of matter?", options: ["Solid", "Liquid", "Gas", "Shadow"], a: "Shadow" },
-    { q: "Which one is not a programming language?", options: ["Python", "Ruby", "Java", "Quartz"], a: "Quartz" },
-    { q: "Which one is not a sense?", options: ["Sight", "Hearing", "Balance", "Magnetism"], a: "Magnetism" },
-    { q: "Which one is not a chess piece?", options: ["Bishop", "Knight", "Rook", "Joker"], a: "Joker" },
-    { q: "Which one is not a renewable energy source?", options: ["Wind", "Solar", "Hydro", "Coal"], a: "Coal" },
-    { q: "Which one is not an ocean?", options: ["Atlantic", "Indian", "Arctic", "Mediterranean"], a: "Mediterranean" },
-    { q: "Which one is not a bird?", options: ["Ostrich", "Penguin", "Bat", "Eagle"], a: "Bat" },
-    { q: "Which one is not a type of weather?", options: ["Rain", "Snow", "Fog", "Granite"], a: "Granite" }
+  // ODD ONE OUT: THINK SIDEWAYS
+  const oddSets=[
+    {level:"easy",category:"SPACE",q:"Which one is not a planet in our solar system?",options:["Mars","Venus","Moon","Jupiter"],a:"Moon",hint:"One of these naturally orbits a planet.",explain:"The Moon is Earth's natural satellite, not a planet."},
+    {level:"easy",category:"ANIMALS",q:"Which one is not a mammal?",options:["Dolphin","Bat","Penguin","Whale"],a:"Penguin",hint:"Look for the animal that lays eggs and has feathers.",explain:"Penguins are birds. The others are mammals."},
+    {level:"easy",category:"MUSIC",q:"Which one is not a musical instrument?",options:["Violin","Flute","Cello","Canvas"],a:"Canvas",hint:"One belongs in an art studio.",explain:"Canvas is a surface for painting, not an instrument."},
+    {level:"easy",category:"TIME",q:"Which one is not a season?",options:["Spring","Summer","Autumn","Midnight"],a:"Midnight",hint:"One is a time of day.",explain:"Midnight is a time, while the others are seasons."},
+    {level:"easy",category:"TECH",q:"Which one is not a web browser?",options:["Firefox","Chrome","Safari","Bluetooth"],a:"Bluetooth",hint:"One is a wireless connection technology.",explain:"Bluetooth connects devices; it is not a browser."},
+    {level:"easy",category:"SHAPES",q:"Which one is not a two-dimensional shape?",options:["Triangle","Circle","Square","Velvet"],a:"Velvet",hint:"One is a fabric.",explain:"Velvet is a type of fabric, not a geometric shape."},
+    {level:"easy",category:"WEATHER",q:"Which one is not a weather condition?",options:["Rain","Snow","Fog","Granite"],a:"Granite",hint:"One is a kind of rock.",explain:"Granite is an igneous rock; the others are weather conditions."},
+    {level:"easy",category:"SENSES",q:"Which one is not one of the traditional five senses?",options:["Sight","Hearing","Taste","Magnetism"],a:"Magnetism",hint:"One is a physical force or property.",explain:"Magnetism is not one of the traditional five human senses."},
+    {level:"easy",category:"CHESS",q:"Which one is not a standard chess piece?",options:["Bishop","Knight","Rook","Joker"],a:"Joker",hint:"One belongs more naturally in a deck of cards.",explain:"Joker is a playing-card character, not a chess piece."},
+    {level:"easy",category:"ENERGY",q:"Which one is not a renewable energy source?",options:["Wind","Solar","Hydro","Coal"],a:"Coal",hint:"One is a fossil fuel.",explain:"Coal is a finite fossil fuel; wind, solar, and hydro are renewable sources."},
+    {level:"medium",category:"GEOGRAPHY",q:"Which one is not an ocean?",options:["Atlantic","Indian","Arctic","Mediterranean"],a:"Mediterranean",hint:"It is a sea connected to the Atlantic.",explain:"The Mediterranean is a sea, not one of the world's five oceans."},
+    {level:"medium",category:"BIOLOGY",q:"Which one is not a bird?",options:["Ostrich","Penguin","Bat","Eagle"],a:"Bat",hint:"One is a mammal capable of powered flight.",explain:"Bats are mammals; ostriches, penguins, and eagles are birds."},
+    {level:"medium",category:"SCIENCE",q:"Which one is not a state of matter commonly taught in basic science?",options:["Solid","Liquid","Gas","Shadow"],a:"Shadow",hint:"One is the absence or blocking of light.",explain:"A shadow is an area where light is blocked, not a state of matter."},
+    {level:"medium",category:"LANGUAGE",q:"Which one is not a programming language?",options:["Python","Ruby","Java","Quartz"],a:"Quartz",hint:"One is a mineral.",explain:"Quartz is a mineral; Python, Ruby, and Java are programming languages."},
+    {level:"medium",category:"MATH",q:"Which one is not a prime number?",options:["13","17","21","23"],a:"21",hint:"One can be divided evenly by 3 and 7.",explain:"21 = 3 × 7, so it is composite. The others are prime."},
+    {level:"medium",category:"ART",q:"Which one is not a primary color in traditional subtractive painting?",options:["Red","Yellow","Blue","Green"],a:"Green",hint:"The traditional set is often taught as red, yellow, and blue.",explain:"In the traditional RYB painting model, green is made by mixing blue and yellow."},
+    {level:"medium",category:"FOOD",q:"Which one is not a legume?",options:["Lentil","Chickpea","Peanut","Almond"],a:"Almond",hint:"One is botanically a tree nut.",explain:"Almonds are tree nuts; lentils, chickpeas, and peanuts are legumes."},
+    {level:"medium",category:"GEOMETRY",q:"Which one does not have four sides?",options:["Rectangle","Rhombus","Trapezoid","Pentagon"],a:"Pentagon",hint:"The prefix penta means five.",explain:"A pentagon has five sides; the others are quadrilaterals."},
+    {level:"medium",category:"ANATOMY",q:"Which one is not part of the human digestive system?",options:["Esophagus","Stomach","Pancreas","Trachea"],a:"Trachea",hint:"One carries air toward the lungs.",explain:"The trachea is part of the respiratory system."},
+    {level:"medium",category:"ASTRONOMY",q:"Which one is not a moon of Jupiter?",options:["Europa","Ganymede","Titan","Io"],a:"Titan",hint:"One is a famous moon of Saturn.",explain:"Titan orbits Saturn; Europa, Ganymede, and Io orbit Jupiter."},
+    {level:"hard",category:"LOGIC",q:"Which number breaks the pattern: 2, 3, 5, 7, 9, 11?",options:["3","7","9","11"],a:"9",hint:"Check which number has factors other than 1 and itself.",explain:"9 is not prime because 3 × 3 = 9. The others are prime."},
+    {level:"hard",category:"WORDPLAY",q:"Which word does not belong by spelling pattern?",options:["Knee","Knot","Know","Kite"],a:"Kite",hint:"Three begin with a silent K.",explain:"The K is silent in knee, knot, and know, but pronounced in kite."},
+    {level:"hard",category:"GEOGRAPHY",q:"Which country does not share a land border with Germany?",options:["Poland","Austria","Belgium","Spain"],a:"Spain",hint:"One is on the Iberian Peninsula.",explain:"Spain does not border Germany; Poland, Austria, and Belgium do."},
+    {level:"hard",category:"SCIENCE",q:"Which one is not a noble gas?",options:["Neon","Argon","Krypton","Chlorine"],a:"Chlorine",hint:"One is a highly reactive halogen.",explain:"Chlorine is a halogen. Neon, argon, and krypton are noble gases."},
+    {level:"hard",category:"MATH",q:"Which fraction is not equal to one half?",options:["3/6","4/8","5/10","6/10"],a:"6/10",hint:"Reduce each fraction to its simplest form.",explain:"6/10 reduces to 3/5, while the others reduce to 1/2."},
+    {level:"hard",category:"LANGUAGE",q:"Which one is not an anagram of the word LISTEN?",options:["Silent","Enlist","Tinsel","Little"],a:"Little",hint:"An anagram must use exactly the same letters.",explain:"Little has different letters; silent, enlist, and tinsel rearrange LISTEN."},
+    {level:"hard",category:"ASTRONOMY",q:"Which one is not a terrestrial planet?",options:["Mercury","Venus","Earth","Neptune"],a:"Neptune",hint:"One is an ice giant.",explain:"Neptune is an ice giant. Mercury, Venus, and Earth are terrestrial planets."},
+    {level:"hard",category:"MUSIC",q:"Which one is not a woodwind instrument?",options:["Oboe","Clarinet","Bassoon","Trombone"],a:"Trombone",hint:"One is played with a slide and belongs to the brass family.",explain:"The trombone is a brass instrument; the others are woodwinds."},
+    {level:"hard",category:"BIOLOGY",q:"Which one is not a vertebrate?",options:["Frog","Shark","Octopus","Eagle"],a:"Octopus",hint:"One has no backbone and is a mollusk.",explain:"An octopus is an invertebrate mollusk. Frogs, sharks, and eagles are vertebrates."},
+    {level:"hard",category:"LOGIC",q:"Which item breaks the sequence: 1, 4, 9, 16, 24, 36?",options:["4","9","24","36"],a:"24",hint:"These should be consecutive perfect squares.",explain:"The sequence should contain 25 (5²), not 24."}
   ];
-  let odd = null, oddSolved = false;
-  function nextOdd() { odd = pick(oddSets); oddSolved = false; $("oddQuestion").textContent = odd.q; $("oddChoices").innerHTML = odd.options.map(x => '<button type="button" class="choice-btn" data-odd="' + x + '">' + x + '</button>').join(""); $("oddResult").textContent = "Choose the one that doesn't belong."; }
-  $("oddChoices").addEventListener("click", e => { const b = e.target.closest("[data-odd]"); if (!b || oddSolved) return; if (b.dataset.odd === odd.a) { oddSolved = true; $("oddResult").textContent = "Exactly! You spotted the outsider. +8 XP"; reward("Odd One Out solved!"); } else $("oddResult").textContent = "Not quite. Think about the category."; });
-  $("oddNext").addEventListener("click", nextOdd); nextOdd();
+  let odd=null,oddSolved=false,oddHintUsed=false,oddLast=null,oddSolvedCount=0,oddStreak=0,oddBestStreak=0;
+  const oddLevel=$("oddLevel"),oddMeta=$("oddMeta"),oddHint=$("oddHint");
+  function nextOdd(){
+    const level=oddLevel.value;
+    let pool=oddSets.filter(item=>level==="all"||item.level===level);
+    if(pool.length>1)pool=pool.filter(item=>item!==oddLast);
+    odd=pick(pool);oddLast=odd;oddSolved=false;oddHintUsed=false;
+    $("oddQuestion").textContent=odd.q;
+    $("oddChoices").innerHTML=odd.options.map(x=>'<button type="button" class="choice-btn" data-odd="'+x+'">'+x+'</button>').join("");
+    oddHint.disabled=false;oddHint.textContent="Need a clue?";
+    $("oddResult").textContent="Select the outsider. Look for the rule shared by the other three.";
+    oddMeta.textContent=odd.level.toUpperCase()+" · "+odd.category+" · SOLVED: "+oddSolvedCount;
+  }
+  function useOddHint(){
+    if(!odd||oddSolved||oddHintUsed)return;
+    oddHintUsed=true;oddHint.disabled=true;oddHint.textContent="Clue revealed";
+    $("oddResult").textContent="CLUE: "+odd.hint;
+  }
+  $("oddChoices").addEventListener("click",e=>{
+    const b=e.target.closest("[data-odd]");
+    if(!b||oddSolved)return;
+    if(b.dataset.odd===odd.a){
+      oddSolved=true;oddSolvedCount++;oddStreak++;oddBestStreak=Math.max(oddBestStreak,oddStreak);
+      $("oddResult").textContent="Correct! "+odd.explain+" +8 XP";
+      $("oddChoices").querySelectorAll("button").forEach(button=>{button.disabled=true;});
+      oddHint.disabled=true;
+      oddMeta.textContent=odd.level.toUpperCase()+" · "+odd.category+" · STREAK: "+oddStreak+" · BEST: "+oddBestStreak+" · SOLVED: "+oddSolvedCount;
+      reward("Odd One Out solved!");
+    }else{
+      oddStreak=0;
+      $("oddResult").textContent="Not that one. "+(oddHintUsed?"Reconsider the clue.":"Try again, or reveal a clue.");
+      oddMeta.textContent=odd.level.toUpperCase()+" · "+odd.category+" · STREAK RESET · SOLVED: "+oddSolvedCount;
+    }
+  });
+  $("oddNext").addEventListener("click",nextOdd);
+  oddHint.addEventListener("click",useOddHint);
+  oddLevel.addEventListener("change",nextOdd);
+  nextOdd();
 
-  // PATTERN PANIC
+    // PATTERN PANIC
   const patterns = [
     { q: "2 · 4 · 8 · 16 · ?", o: ["18", "24", "32", "36"], a: "32" },
     { q: "1 · 1 · 2 · 3 · 5 · ?", o: ["6", "7", "8", "10"], a: "8" },
