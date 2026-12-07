@@ -74,3 +74,36 @@
 #btFriendsDialog .bt-public-profile-card[data-card-theme="card_rose"] *{color:#402638!important}
 #btFriendsDialog .bt-public-profile-card[data-profile-style="rose"] a,
 #btFriendsDialog .bt-public-profile-card[data-card-theme="card_rose"] a{color:#5a2944!important}
+
+
+/* FRIENDS & PROFILES — full-dialog contrast correction */
+#btFriendsDialog.bt-friends-dialog{color:#f8efff!important;color-scheme:dark;background:radial-gradient(ellipse at 8% 0%,#62447a 0,transparent 45%),linear-gradient(145deg,#30213f,#21182f 70%,#29213d)!important;border-color:#8e70aa!important}
+#btFriendsDialog .bt-friends-heading h2{color:#fff5ff!important;font-weight:850!important;text-shadow:0 1px 3px #100817!important}
+#btFriendsDialog .bt-friends-heading p{color:#eadcf5!important;font-weight:650!important}
+#btFriendsDialog .bt-friends-kicker{color:#e7caff!important;font-weight:950!important}
+#btFriendsDialog #btFriendsWorkspace,#btFriendsDialog #btFriendsProfileView{color:#f6edff!important}
+#btFriendsDialog .bt-friends-tabs{background:#1c1429!important;border-color:#806398!important}
+#btFriendsDialog .bt-friends-tabs button{color:#e6d7f2!important;background:transparent!important;font-weight:850!important}
+#btFriendsDialog .bt-friends-tabs button.is-active{color:#2b1b38!important;background:#f0ddff!important;box-shadow:0 3px 12px #09051066!important}
+#btFriendsDialog .bt-friends-toolbar input{color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;background:#191226!important;border-color:#9b7bb7!important;caret-color:#f3d8ff!important}
+#btFriendsDialog .bt-friends-toolbar input::placeholder{color:#c8b5d8!important;-webkit-text-fill-color:#c8b5d8!important;opacity:1!important}
+#btFriendsDialog .bt-friends-toolbar button,#btFriendsDialog .bt-friend-member-actions button,#btFriendsDialog .bt-public-profile-actions button,#btFriendsDialog #btFriendsBack{color:#fff7ff!important;background:linear-gradient(135deg,#684887,#49315f)!important;border:1px solid #b99bd4!important;font-weight:850!important}
+#btFriendsDialog .bt-friend-member-actions .bt-friend-primary-btn,#btFriendsDialog .bt-public-profile-actions .bt-friend-primary-btn,#btFriendsDialog #btFriendsSavePrivacy{color:#291735!important;-webkit-text-fill-color:#291735!important;background:linear-gradient(135deg,#f0d7ff,#c89be9)!important;border:1px solid #f5e5ff!important;font-weight:950!important}
+#btFriendsDialog .bt-friend-member-actions .bt-friend-muted-btn,#btFriendsDialog .bt-public-profile-actions .bt-friend-muted-btn{color:#fff7ff!important;background:#443052!important;border-color:#9879b2!important}
+#btFriendsDialog #btFriendsStatus,#btFriendsDialog .bt-friends-empty,#btFriendsDialog .bt-friends-loading{color:#e9ddf5!important;opacity:1!important}
+#btFriendsDialog #btFriendsStatus.is-error{color:#ffb8cc!important}
+#btFriendsDialog .bt-friend-member{color:#352440!important;background:#fffaff!important;border-color:#cbb8dc!important}
+#btFriendsDialog .bt-friend-member-copy strong{color:#30203d!important;font-weight:900!important}
+#btFriendsDialog .bt-friend-member-copy small{color:#594765!important;font-weight:700!important}
+#btFriendsDialog .bt-friend-state{color:#55336b!important;font-weight:900!important}
+#btFriendsDialog .bt-friends-privacy{color:#f6edff!important;background:#ffffff10!important;border-color:#806398!important}
+#btFriendsDialog .bt-friends-privacy summary{color:#fff1ff!important;font-weight:900!important}
+#btFriendsDialog .bt-friends-privacy-grid label{color:#f0e3fa!important;font-weight:850!important}
+#btFriendsDialog .bt-friends-privacy-grid select{color:#30203d!important;-webkit-text-fill-color:#30203d!important;background:#fffaff!important;border-color:#b69acb!important}
+#btFriendsDialog .bt-friends-privacy-grid select option{color:#30203d!important;background:#fffaff!important}
+#btFriendsDialog .bt-public-profile-card,#btFriendsDialog .bt-public-profile-card *{color:inherit}
+#btFriendsDialog .bt-public-profile-card{border-color:#bca3d0!important}
+#btFriendsDialog .bt-public-profile-restricted{color:inherit!important}
+#btFriendsDialog :focus-visible{outline:3px solid #f0d1ff!important;outline-offset:3px!important}
+#btFriendsDialog .modal-close button{color:#fff!important;background:#49345f!important;border:1px solid #a88bc2!important}
+@media(max-width:560px){#btFriendsDialog .bt-friends-heading p,#btFriendsDialog #btFriendsStatus,#btFriendsDialog .bt-friends-empty,#btFriendsDialog .bt-friends-loading{font-size:12px!important}#btFriendsDialog .bt-friends-tabs button{font-size:11px!important}}
