@@ -4034,3 +4034,7 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
  .word-lab-letters{letter-spacing:0;min-height:60px}
  .word-lab-actions{gap:6px}
 }
+
+/* Emoji Cipher — make emoji clues legible without crowding small screens */
+.emoji-cipher-clue{font-size:clamp(1.65rem,7vw,2.5rem);line-height:1.55;letter-spacing:.02em;min-height:84px}
+@media(max-width:420px){.emoji-cipher-clue{padding:12px 7px;min-height:72px}}
