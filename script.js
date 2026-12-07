@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 
 const defaultState = () => ({
   version: 42,
-  profile: { name: "Sis", avatar: "💜", profileStyle: "twilight" },
+  profile: { name: "Sis", avatar: "💜", profileStyle: "twilight", featuredShowcase: [] },
   xp: 0,
   stars: 20,
   gamesPlayed: 0,
@@ -583,6 +583,7 @@ function render() {
       hint.textContent = "Your titles and badges will appear here"; heroEquipped.appendChild(hint);
     }
   }
+  renderProfileFeaturedShowcase();
   const heroLevel = $("profileHeroLevel"); if (heroLevel) heroLevel.textContent = level();
   const heroStars = $("profileHeroStars"); if (heroStars) heroStars.textContent = state.stars;
   const heroBadges = $("profileHeroBadges"); if (heroBadges) heroBadges.textContent = state.badges.length;
@@ -889,6 +890,72 @@ function renderAvatarDisplay(element, avatarOverride, photoOverride) {
   }
 }
 
+
+function getProfileShowcaseOptions() {
+  const options = [];
+  const achievementNames = {
+    first:"First steps", arcade:"Arcade rookie", comfort:"Comfort seeker", lab:"Lab rat",
+    library:"Mystery hunter", confession:"Open book", community:"Community spirit",
+    five:"Five entries", ten:"Ten games", explorer:"World explorer"
+  };
+  const badgeNames = {
+    first_world:["🌍","First World"], forbidden:["🗝️","Forbidden Secret"], first_entry:["📖","First Entry"],
+    first_favorite:["💜","First Favorite"], shopper:["🛍️","First Purchase"],
+    collector_celestial:["🌙","Celestial Collector"], collector_chaos:["🪩","Chaos Collector"],
+    collector_soft:["🧸","Soft Hours Collector"], collector_starlit:["☄️","Starlit Collector"],
+    collector_nightsky:["🦉","Night Sky Collector"], collector_cosmos:["🌌","Grand Cosmos Collector"]
+  };
+  (state.ownedItems || []).forEach(id => {
+    const item = shopItems.find(entry => entry.id === id);
+    if (item) options.push({ id:"item:"+id, icon:item.icon, name:item.name, detail:item.rarity+" collectible" });
+  });
+  (state.badges || []).forEach(id => {
+    const info = badgeNames[id] || ["🏅", String(id).replaceAll("_"," ")];
+    options.push({ id:"badge:"+id, icon:info[0], name:info[1], detail:"Earned badge" });
+  });
+  (state.achievements || []).forEach(id => {
+    if (achievementNames[id]) options.push({ id:"achievement:"+id, icon:"🏆", name:achievementNames[id], detail:"Unlocked achievement" });
+  });
+  return options;
+}
+
+function renderProfileFeaturedControls() {
+  const root = $("profileFeaturedControls");
+  if (!root) return;
+  const options = getProfileShowcaseOptions();
+  const selected = Array.isArray(state.profile?.featuredShowcase) ? state.profile.featuredShowcase.slice(0,3) : [];
+  root.innerHTML = [0,1,2].map(slot => {
+    const value = selected[slot] || "";
+    return '<label class="profile-featured-slot"><span>Featured spot '+(slot+1)+'</span><select data-featured-slot="'+slot+'"><option value="">Nothing pinned</option>'+
+      options.map(item => '<option value="'+escapeHTML(item.id)+'" '+(value===item.id?'selected':'')+'>'+escapeHTML(item.icon+' '+item.name+' · '+item.detail)+'</option>').join('')+
+      '</select></label>';
+  }).join('');
+}
+
+function renderProfileFeaturedShowcase() {
+  const root = $("profileFeaturedShowcase");
+  if (!root) return;
+  const options = getProfileShowcaseOptions();
+  const pinned = Array.isArray(state.profile?.featuredShowcase) ? state.profile.featuredShowcase.slice(0,3) : [];
+  const items = pinned.map(id => options.find(item => item.id === id)).filter(Boolean);
+  root.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement("span");
+    empty.className = "profile-featured-empty";
+    empty.textContent = "Your favorite treasures will appear here.";
+    root.appendChild(empty);
+    return;
+  }
+  items.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "profile-featured-card";
+    const icon = document.createElement("span"); icon.className = "profile-featured-icon"; icon.textContent = item.icon;
+    const name = document.createElement("strong"); name.textContent = item.name;
+    const detail = document.createElement("small"); detail.textContent = item.detail;
+    card.append(icon,name,detail); root.appendChild(card);
+  });
+}
+
 function renderEquipmentOptions() {
   const slots = {
     title: ["Titles", "Choose a title"],
@@ -977,6 +1044,7 @@ function openProfileEditor() {
   profileDraftPhoto = state.profile.photo || "";
   $("profileName").value = state.profile.name || "";
   $("profileBio").value = state.profile.bio || "";
+  renderProfileFeaturedControls();
   const profileStyleInput = $("profileStyle");
   if (profileStyleInput) profileStyleInput.value = ["twilight","rose","ocean","meadow"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
   updateAvatarSelection(profileDraftAvatar);
@@ -998,6 +1066,7 @@ $("saveProfile").onclick = async () => {
   state.profile.bio = $("profileBio").value.trim().slice(0, 180);
   const selectedProfileStyle = $("profileStyle")?.value || "twilight";
   state.profile.profileStyle = ["twilight","rose","ocean","meadow"].includes(selectedProfileStyle) ? selectedProfileStyle : "twilight";
+  state.profile.featuredShowcase = [0,1,2].map(slot => document.querySelector('[data-featured-slot="'+slot+'"]')?.value || "").filter((id,index,all) => id && all.indexOf(id)===index).slice(0,3);
   save();
   try {
     if (typeof window.tambayanSyncPublicProfile === "function") {
