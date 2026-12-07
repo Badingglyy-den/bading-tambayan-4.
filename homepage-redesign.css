@@ -6452,3 +6452,19 @@ html.welcome-open #btDmLauncher{display:none!important}
 #profileDialog .profile-studio-actions>span{font-size:10px;color:#6c5a75}
 @media(max-width:520px){#profileDialog .profile-preview-studio{padding:12px}#profileDialog .profile-studio-controls{grid-template-columns:1fr}#profileDialog .profile-studio-preview{padding:13px}#profileDialog .profile-studio-identity strong{font-size:19px}#profileDialog .profile-studio-avatar-wrap,#profileDialog .profile-studio-avatar{width:62px;height:62px;flex-basis:62px}#profileDialog .profile-studio-avatar{font-size:30px}#profileDialog .profile-studio-footer{font-size:8px}}
 @media(prefers-reduced-motion:no-preference){#profileDialog .profile-studio-preview{animation:profileStudioRise .35s ease-out}@keyframes profileStudioRise{from{opacity:.7;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+
+
+/* Profile preview typography: restore strong, readable contrast across every theme. */
+#profileDialog .profile-studio-preview{font-weight:600}
+#profileDialog .profile-studio-identity small{opacity:1;color:inherit;font-weight:850;text-shadow:0 1px 1px #0002}
+#profileDialog .profile-studio-identity strong{color:inherit;font-weight:800;text-shadow:0 1px 2px #0002}
+#profileDialog .profile-studio-identity>span{opacity:1;color:inherit;font-weight:700}
+#profileDialog .profile-studio-bio{opacity:1;color:inherit;font-weight:650;background:#ffffff30;text-shadow:0 1px 1px #0001}
+#profileDialog .profile-studio-footer{opacity:1;color:inherit;font-weight:800;text-shadow:0 1px 1px #0002}
+#profileDialog .profile-studio-badges span{color:inherit;font-weight:800;text-shadow:0 1px 1px #0002}
+#profileDialog .profile-studio-preview[data-card-theme="card_holographic"] .profile-studio-identity,
+#profileDialog .profile-studio-preview[data-card-theme="card_fairy"] .profile-studio-identity,
+#profileDialog .profile-studio-preview[data-card-theme="card_sakura"] .profile-studio-identity{color:#30243d}
+#profileDialog .profile-studio-preview[data-card-theme="card_holographic"] .profile-studio-bio,
+#profileDialog .profile-studio-preview[data-card-theme="card_fairy"] .profile-studio-bio,
+#profileDialog .profile-studio-preview[data-card-theme="card_sakura"] .profile-studio-bio{border-left-color:#594366}
