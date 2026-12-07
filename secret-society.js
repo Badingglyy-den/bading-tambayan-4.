@@ -171,12 +171,17 @@
     if (document.getElementById(TILE_ID) || document.getElementById(PANEL_ID)) { mounted=true; return true; }
     addStyles();
 
-    const tile = document.createElement("button");
+    let tile = grid.querySelector('[data-lounge-open="discover"]');
+    if (!tile) {
+      tile = document.createElement("button");
+      grid.appendChild(tile);
+    }
+    tile.removeAttribute("data-lounge-open");
     tile.id = TILE_ID;
     tile.type = "button";
     tile.className = "lounge-hub-tile";
+    tile.setAttribute("aria-controls", PANEL_ID);
     tile.innerHTML = '<span class="lounge-hub-icon" aria-hidden="true">🕯️</span><span class="lounge-hub-copy"><strong>The Secret Society</strong><small>Investigate cases, uncover evidence, find the truth</small></span><span class="lounge-hub-arrow" aria-hidden="true">↗</span>';
-    grid.appendChild(tile);
 
     const panel = document.createElement("section");
     panel.id = PANEL_ID;
@@ -201,7 +206,7 @@
       window.scrollTo({top:0,behavior:"instant"});
     });
 
-    view.querySelector(".lounge-back-button")?.addEventListener("click", () => { panel.hidden = true; });
+    view.querySelector(".lounge-back-button")?.addEventListener("click", () => { panel.hidden = true; window.__btShowLoungeHub?.(true); });
 
     panel.addEventListener("click", event => {
       const caseButton = event.target.closest("[data-case]");
