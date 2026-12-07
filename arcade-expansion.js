@@ -612,34 +612,61 @@ const ca25 = {
 };
 const ca25ById=id=>document.getElementById(id);
 const ca25Reward=(label,amount=12)=>reward(label,amount);
-const ca25SudokuSolution=[
- [1,2,3,4,5,6],[4,5,6,1,2,3],[2,3,4,5,6,1],
- [5,6,1,2,3,4],[3,4,5,6,1,2],[6,1,2,3,4,5]
-];
-const ca25SudokuMasks=[
- [1,4,8,11,14,17,20,23,27,30],
- [0,2,5,7,9,12,14,16,18,21,23,25,28,31,33,35],
- [0,1,4,5,7,8,10,12,13,15,17,18,20,22,23,25,27,28,30,31,33,34,35,2]
-];
+function ca25Shuffle(list){
+ const out=[...list];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+ return out;
+}
+let ca25SudokuSolution=[];
+let ca25SudokuMask=[];
+function ca25BuildSudoku(){
+ const digits=ca25Shuffle([1,2,3,4,5,6]);
+ const bandOrder=ca25Shuffle([0,1,2]);
+ const rowOrder=bandOrder.flatMap(b=>ca25Shuffle([0,1]).map(r=>b*2+r));
+ const stackOrder=ca25Shuffle([0,1]);
+ const colOrder=stackOrder.flatMap(stack=>ca25Shuffle([0,1,2]).map(c=>stack*3+c));
+ ca25SudokuSolution=rowOrder.map(r=>colOrder.map(c=>{
+  const base=(r*3+Math.floor(r/2)+c)%6;
+  return digits[base];
+ }));
+ const blanks=[10,14,18,22,26,30][Math.min(5,ca25.sudokuLevel)];
+ ca25SudokuMask=ca25Shuffle(Array.from({length:36},(_,i)=>i)).slice(0,blanks).sort((a,b)=>a-b);
+}
 function ca25RenderSudoku(){
- const mask=ca25SudokuMasks[Math.min(2,Math.floor(ca25.sudokuLevel/2))];
- ca25ById("ca25SudokuMeta").textContent="MINI SUDOKU · LEVEL "+(ca25.sudokuLevel+1)+" · 6 × 6";
+ ca25BuildSudoku();
+ ca25ById("ca25SudokuMeta").textContent="SUDOKU · LEVEL "+(ca25.sudokuLevel+1)+" · "+ca25SudokuMask.length+" EMPTY · 6 × 6";
  ca25ById("ca25SudokuBoard").innerHTML=ca25SudokuSolution.flat().map((v,i)=>{
-  const blank=mask.includes(i);
-  return blank?'<input class="ca25-sudoku-cell" type="number" min="1" max="6" inputmode="numeric" data-sudoku="'+i+'" aria-label="Row '+(Math.floor(i/6)+1)+' column '+(i%6+1)+'">':'<span class="ca25-sudoku-cell fixed">'+v+'</span>';
+  const blank=ca25SudokuMask.includes(i);
+  return blank?'<input class="ca25-sudoku-cell" type="number" min="1" max="6" step="1" inputmode="numeric" data-sudoku="'+i+'" aria-label="Row '+(Math.floor(i/6)+1)+' column '+(i%6+1)+'" autocomplete="off">':'<span class="ca25-sudoku-cell fixed" aria-label="Given '+v+'">'+v+'</span>';
  }).join("");
- ca25ById("ca25SudokuResult").textContent="Fill "+mask.length+" empty cells. Digits 1–6; each 2×3 box must also contain every digit.";
+ ca25ById("ca25SudokuResult").textContent="Fill every empty cell. Each row, column, and 2 × 3 box must contain digits 1–6 exactly once.";
 }
 ca25ById("ca25SudokuCheck").onclick=()=>{
- const mask=ca25SudokuMasks[Math.min(2,Math.floor(ca25.sudokuLevel/2))];
- const inputs=[...document.querySelectorAll("[data-sudoku]")];
- let filled=true,correct=true;
- inputs.forEach(el=>{const i=Number(el.dataset.sudoku),v=Number(el.value);if(!el.value)filled=false;if(v!==ca25SudokuSolution[Math.floor(i/6)][i%6]){correct=false;el.classList.toggle("wrong",!!el.value);}});
- if(!filled){ca25ById("ca25SudokuResult").textContent="A few cells are still empty.";return;}
- if(correct){ca25.sudokuLevel++;ca25Reward("Sudoku puzzle solved!",16);ca25ById("ca25SudokuResult").textContent="Perfect grid! The next puzzle has fewer clues. ✓";ca25RenderSudoku();}
- else ca25ById("ca25SudokuResult").textContent="Not quite. Check the highlighted cells and remember the 2×3 boxes.";
+ const inputs=[...ca25ById("ca25SudokuBoard").querySelectorAll("[data-sudoku]")];
+ let filled=true,correct=true,invalid=false;
+ inputs.forEach(el=>{
+  const raw=el.value.trim(),v=Number(raw),i=Number(el.dataset.sudoku);
+  const valid=raw!==""&&Number.isInteger(v)&&v>=1&&v<=6;
+  if(!valid)filled=false;
+  const wrong=valid&&v!==ca25SudokuSolution[Math.floor(i/6)][i%6];
+  el.classList.toggle("wrong",wrong||(!valid&&raw!==""));
+  if(wrong||(!valid&&raw!=="")){correct=false;if(!Number.isInteger(v)||v<1||v>6)invalid=true;}
+ });
+ if(!filled){ca25ById("ca25SudokuResult").textContent="Complete every empty cell with a whole number from 1 to 6.";return;}
+ if(correct){
+  ca25.sudokuLevel++;
+  ca25Reward("Sudoku puzzle solved!",16);
+  ca25ById("ca25SudokuResult").textContent="Perfect grid! A fresh randomized puzzle is ready. +16 XP";
+  ca25RenderSudoku();
+ }else{
+  ca25ById("ca25SudokuResult").textContent=invalid?"Use only whole numbers from 1 to 6.":"Not quite. Highlighted cells don't match the solution. Check the row, column, and 2 × 3 box.";
+ }
 };
-ca25ById("ca25SudokuNext").onclick=()=>{ca25.sudokuLevel++;ca25RenderSudoku();};
+ca25ById("ca25SudokuNext").onclick=()=>{
+ ca25RenderSudoku();
+ ca25ById("ca25SudokuResult").textContent="New randomized puzzle loaded. Take your time!";
+};
+ca25RenderSudoku();
 
 function ca25MineNew(){
  const size=6+Math.min(2,Math.floor(ca25.mineLevel/2)),count=5+Math.min(8,ca25.mineLevel*2),total=size*size;
