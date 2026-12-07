@@ -50,3 +50,18 @@
 #btFriendsDialog :where(.bt-friends-privacy-grid select){color:#382843}
 #btFriendsDialog .bt-public-profile-card,
 #btFriendsDialog .bt-public-profile-card *{color:inherit}
+
+
+/* FINAL OVERRIDE: enforce readable foreground throughout the entire Friends dialog */
+#btFriendsDialog,
+#btFriendsDialog *{color:#382843!important}
+#btFriendsDialog .bt-public-profile-card,
+#btFriendsDialog .bt-public-profile-card *{color:inherit!important}
+#btFriendsDialog .bt-friend-member-actions .bt-friend-primary-btn,
+#btFriendsDialog .bt-public-profile-actions .bt-friend-primary-btn,
+#btFriendsDialog #btFriendsSavePrivacy{color:#fff!important}
+#btFriendsDialog #btFriendsStatus.is-error{color:#92284b!important}
+#btFriendsDialog .bt-friends-toolbar input,
+#btFriendsDialog .bt-friends-privacy-grid select{color:#382843!important}
+#btFriendsDialog .bt-friends-toolbar input::placeholder{color:#71617b!important;opacity:1}
+#btFriendsDialog::backdrop{color:inherit}
