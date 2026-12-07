@@ -7,8 +7,9 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-sequence-lab";
+const UPDATE_ID="2026-12-07-number-hunt";
 const notes=[
+{icon:"🎯",title:"Higher or Lower becomes Number Hunt",text:"Choose Chill, Classic, Expert, or Genius ranges from 1–50 up to 1–500. Use warmer/colder clues, review your guess history, avoid repeats, and build a streak while keeping the original 8 XP reward."},
 {icon:"🕵️",title:"Emoji Detective has become a three-case Casebook",text:"Investigate the Missing Moonstone, the Last Train Ticket, and the Vanishing Recipe. Compare evidence, check suspect statements, reconstruct timelines, and make three deductions in each case to earn XP."},
 {icon:"🧠",title:"Color Memory now gets harder as you improve",text:"Remember longer sequences as the rounds progress. The preview speeds up through Warm-up, Focused, Advanced, Expert, and Master tiers. Your personal-best record is preserved."},
 {icon:"⏱️",title:"Memory Under Pressure is now in the Arcade",text:"The Number Blink challenge has evolved into a progressive timed memory game. Memorize longer numbers, race the answer timer, and build a personal-best level. Your existing Dopamine District records remain preserved."},
