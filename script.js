@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 
 const defaultState = () => ({
   version: 42,
-  profile: { name: "Sis", avatar: "💜", profileStyle: "twilight", featuredShowcase: [] },
+  profile: { name: "Sis", avatar: "💜", profileStyle: "twilight", featuredShowcase: [], mood: "", quote: "" },
   xp: 0,
   stars: 20,
   gamesPlayed: 0,
@@ -543,6 +543,10 @@ function render() {
   const heroCard = document.querySelector("#home .profile-hero");
   if (heroCard) heroCard.dataset.profileStyle = ["twilight","rose","ocean","meadow"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
   const heroBio = $("profileHeroBio"); if (heroBio) heroBio.textContent = (state.profile.bio || "").trim() || "Your introduction will live here. Tell the tambayan a little about yourself.";
+  const heroMood = $("profileHeroMood");
+  if (heroMood) { const mood = (state.profile.mood || "").trim(); heroMood.textContent = mood; heroMood.hidden = !mood; }
+  const heroQuote = $("profileHeroQuote");
+  if (heroQuote) { const quote = (state.profile.quote || "").trim(); heroQuote.textContent = quote ? "“" + quote + "”" : ""; heroQuote.hidden = !quote; }
   const heroAvatar = $("profileHeroAvatar");
   if (heroAvatar) {
     heroAvatar.dataset.frame = (state.equippedItems || {}).frame || "";
@@ -1044,6 +1048,8 @@ function openProfileEditor() {
   profileDraftPhoto = state.profile.photo || "";
   $("profileName").value = state.profile.name || "";
   $("profileBio").value = state.profile.bio || "";
+  if ($("profileMood")) $("profileMood").value = state.profile.mood || "";
+  if ($("profileQuote")) $("profileQuote").value = state.profile.quote || "";
   renderProfileFeaturedControls();
   const profileStyleInput = $("profileStyle");
   if (profileStyleInput) profileStyleInput.value = ["twilight","rose","ocean","meadow"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
@@ -1064,6 +1070,8 @@ $("saveProfile").onclick = async () => {
   state.profile.avatar = profileDraftAvatar || state.profile.avatar || "💜";
   state.profile.photo = profileDraftPhoto !== null ? profileDraftPhoto : (state.profile.photo || "");
   state.profile.bio = $("profileBio").value.trim().slice(0, 180);
+  state.profile.mood = ($("profileMood")?.value || "").trim().slice(0, 40);
+  state.profile.quote = ($("profileQuote")?.value || "").trim().slice(0, 100);
   const selectedProfileStyle = $("profileStyle")?.value || "twilight";
   state.profile.profileStyle = ["twilight","rose","ocean","meadow"].includes(selectedProfileStyle) ? selectedProfileStyle : "twilight";
   state.profile.featuredShowcase = [0,1,2].map(slot => document.querySelector('[data-featured-slot="'+slot+'"]')?.value || "").filter((id,index,all) => id && all.indexOf(id)===index).slice(0,3);
