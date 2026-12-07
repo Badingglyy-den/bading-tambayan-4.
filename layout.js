@@ -536,6 +536,13 @@
         panel: gatheringPanel
       },
       {
+        id: "barangay",
+        label: "Barangay Chronicles",
+        icon: "🇵🇭",
+        description: "Explore a lively Filipino neighborhood",
+        panel: loungeLayout.querySelector("#btBarangayChronicles")
+      },
+      {
         id: "discover",
         label: "Discovery Corner",
         icon: "🔎",
