@@ -25,6 +25,18 @@
     "#view-community .gcb-ticketbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);font-size:12px;font-weight:850}",
     "#view-community .gcb-ticketbar span:last-child{color:#9b70d2}",
     "#view-community .gcb-booths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}",
+    "#view-community .gcb-booth[data-booth=\u0027prizes\u0027]{background:linear-gradient(145deg,#fff0c9,var(--panel) 72%);border-color:#d9b15e}",
+    "#view-community .gcb-prize-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}",
+    "#view-community .gcb-prize{display:flex;flex-direction:column;gap:8px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}",
+    "#view-community .gcb-prize .gcb-prize-art{display:grid;place-items:center;min-height:64px;border-radius:11px;background:linear-gradient(135deg,#fff0cc,#f5e4ff);font-size:31px}",
+    "#view-community .gcb-prize strong{font-size:12px;color:var(--text)}",
+    "#view-community .gcb-prize p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}",
+    "#view-community .gcb-prize .gcb-price{color:#94652b;font-size:11px;font-weight:950}",
+    "#view-community .gcb-prize .gcb-btn{width:100%;margin-top:auto}",
+    "#view-community .gcb-collection{margin-top:17px;padding:14px;border:1px dashed var(--line);border-radius:14px}",
+    "#view-community .gcb-collection h5{margin:0 0 9px;font-size:13px;color:var(--text)}",
+    "#view-community .gcb-owned-list{display:flex;flex-wrap:wrap;gap:7px}",
+    "#view-community .gcb-owned{padding:7px 9px;border-radius:20px;background:var(--panel2);color:var(--text);font-size:10px;font-weight:800}",
     "#view-community .gcb-booth{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:145px;padding:15px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--text);text-align:left;cursor:pointer;overflow:hidden;transition:transform .18s,border-color .18s}",
     "#view-community .gcb-booth:not([data-booth=\u0027show\u0027]){color:#2a2034}",
     "#view-community .gcb-booth:not([data-booth=\u0027show\u0027]) small,#view-community .gcb-booth:not([data-booth=\u0027show\u0027]) em{color:#62556f}",
@@ -85,7 +97,9 @@
     '<button class="gcb-booth" type="button" data-booth="skill"><span class="gcb-icon">🎯</span><strong>Skill Games</strong><small>Stop the moving marker inside the sweet spot.</small><em>TIMING & PRECISION</em></button>',
     '<button class="gcb-booth" type="button" data-booth="daily"><span class="gcb-icon">🧩</span><strong>Daily Arcade Challenge</strong><small>A fresh scrambled word every day. Beat your own record.</small><em>DAILY FEATURE</em></button>',
     '<button class="gcb-booth" type="button" data-booth="show"><span class="gcb-icon">🎬</span><strong>The Tambayan Game Show</strong><small>Keep the existing Studio 42 party show, auctions and vaults.</small><em>GROUP PARTY MODE</em></button>',
+    '<button class="gcb-booth" type="button" data-booth="prizes"><span class="gcb-icon">🎁</span><strong>Prize Counter</strong><small>Trade your tickets for limited Game Corner keepsakes.</small><em>REDEEM YOUR TICKETS</em></button>',
     '</div>',
+    '<section class="gcb-view" id="gcb-prizes" hidden><div class="gcb-viewhead"><button class="gcb-back" type="button">← Booths</button><h4>🎁 Prize Counter</h4></div><p class="gcb-copy">Your tickets are yours to spend. Pick up a little keepsake from the Game Corner collection. Each item can only be redeemed once.</p><div class="gcb-ticketbar"><span>YOUR SPENDABLE TICKETS</span><span id="gcbPrizeBalance">0 ✦</span></div><div class="gcb-prize-grid" id="gcbPrizeGrid"></div><div class="gcb-collection"><h5>🏆 Your Game Corner collection</h5><div class="gcb-owned-list" id="gcbOwnedList"></div><p class="gcb-status" id="gcbCollectionStatus" aria-live="polite">Your keepsakes will appear here after you redeem them.</p></div></section>',
     '<section class="gcb-view" id="gcb-spin" hidden><div class="gcb-viewhead"><button class="gcb-back" type="button">← Booths</button><h4>🎡 Lucky Spin Booth</h4></div><p class="gcb-copy">Give the wheel one spin today. The prize is random, but every result adds a little something to your visit.</p><div class="gcb-wheel-wrap"><div class="gcb-wheel" id="gcbWheel" aria-label="Prize wheel">✦</div></div><div class="gcb-card"><strong id="gcbSpinResult">The wheel is waiting for you.</strong><p>Daily prize · XP goes through your usual Tambayan milestone system.</p></div><div class="gcb-actions"><button class="gcb-btn primary" id="gcbSpin" type="button">Spin the wheel</button></div><p class="gcb-status" id="gcbSpinStatus" aria-live="polite"></p></section>',
     '<section class="gcb-view" id="gcb-reaction" hidden><div class="gcb-viewhead"><button class="gcb-back" type="button">← Booths</button><h4>⚡ Quick Play Arcade</h4></div><p class="gcb-copy">Press start, wait for the green signal, then tap the pad. Jumping the gun counts as a false start.</p><div class="gcb-reaction-pad" id="gcbReactionPad"><div><strong id="gcbReactionText">Ready?</strong><span id="gcbReactionSub">Start when you are focused.</span></div></div><div class="gcb-actions"><button class="gcb-btn primary" id="gcbReactionStart" type="button">Start round</button><button class="gcb-btn" id="gcbReactionTap" type="button" disabled>Tap when green</button></div><p class="gcb-status" id="gcbReactionStatus" aria-live="polite"></p></section>',
     '<section class="gcb-view" id="gcb-mystery" hidden><div class="gcb-viewhead"><button class="gcb-back" type="button">← Booths</button><h4>🕵️ Mystery Challenge</h4></div><p class="gcb-copy">A short deduction file. Pick the only conclusion that fits all the clues.</p><div class="gcb-card"><strong id="gcbMysteryTitle">Case file loading…</strong><p id="gcbMysteryClues"></p></div><div class="gcb-options" id="gcbMysteryOptions"></div><p class="gcb-status" id="gcbMysteryStatus" aria-live="polite"></p></section>',
@@ -96,13 +110,14 @@
 
   const $ = id => root.querySelector("#" + id);
   const dateKey = () => { const parts = new Intl.DateTimeFormat("en", { timeZone: "Asia/Manila", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()); const part = type => parts.find(item => item.type === type).value; return part("year") + "-" + part("month") + "-" + part("day"); };
-  const defaultSave = () => ({ version: 1, date: dateKey(), tickets: 0, completed: {}, bestReaction: null, bestSkill: null, dailyWord: "" });
+  const defaultSave = () => ({ version: 1, date: dateKey(), tickets: 0, completed: {}, bestReaction: null, bestSkill: null, dailyWord: "", ownedPrizes: [] });
   let save = defaultSave();
   try {
     const stored = window.tambayanProgress && window.tambayanProgress.getGameSave("game-corner-booths");
     if (stored && typeof stored === "object") save = Object.assign(defaultSave(), stored);
   } catch (_) {}
   if (!save.completed || typeof save.completed !== "object") save.completed = {};
+  if (!Array.isArray(save.ownedPrizes)) save.ownedPrizes = [];
   if (save.date !== dateKey()) {
     save.date = dateKey();
     save.completed = {};
@@ -115,6 +130,7 @@
     } catch (_) {}
     $("gcbTickets").textContent = String(save.tickets || 0) + " ✦";
     updateBoothStates();
+    renderPrizeCounter();
   }
   function completed(id) { return save.completed[id] === dateKey(); }
   function reward(id, xp, tickets, reason) {
@@ -142,6 +158,49 @@
       } else if (tag) tag.remove();
     });
   }
+  const prizeCatalog = [
+    { id: "golden-ticket", icon: "🎟️", name: "Golden Ticket Pin", description: "A tiny golden keepsake from your first lucky visit.", price: 25 },
+    { id: "arcade-star", icon: "🌟", name: "Arcade Star Badge", description: "A bright reminder of your quick-play victories.", price: 40 },
+    { id: "mystery-lens", icon: "🔎", name: "Detective Lens Charm", description: "For the residents who always notice the little details.", price: 55 },
+    { id: "bullseye-ribbon", icon: "🎯", name: "Bullseye Ribbon", description: "A little ribbon for steady hands and good timing.", price: 70 }
+  ];
+  function renderPrizeCounter() {
+    const balance = $("gcbPrizeBalance");
+    const grid = $("gcbPrizeGrid");
+    const owned = $("gcbOwnedList");
+    if (!balance || !grid || !owned) return;
+    balance.textContent = String(save.tickets || 0) + " ✦";
+    grid.replaceChildren();
+    prizeCatalog.forEach(item => {
+      const has = save.ownedPrizes.includes(item.id);
+      const card = document.createElement("article");
+      card.className = "gcb-prize";
+      const art = document.createElement("div"); art.className = "gcb-prize-art"; art.textContent = item.icon;
+      const name = document.createElement("strong"); name.textContent = item.name;
+      const desc = document.createElement("p"); desc.textContent = item.description;
+      const price = document.createElement("span"); price.className = "gcb-price"; price.textContent = item.price + " tickets";
+      const button = document.createElement("button"); button.type = "button"; button.className = "gcb-btn" + (has ? "" : " primary");
+      button.textContent = has ? "✓ Collected" : "Redeem keepsake";
+      button.disabled = has || Number(save.tickets || 0) < item.price;
+      button.addEventListener("click", () => {
+        if (has || Number(save.tickets || 0) < item.price) return;
+        save.tickets = Math.max(0, Number(save.tickets) - item.price);
+        save.ownedPrizes.push(item.id);
+        persist();
+        $("gcbCollectionStatus").textContent = item.name + " has been added to your Game Corner collection. ✨";
+      });
+      card.append(art, name, desc, price, button);
+      grid.appendChild(card);
+    });
+    owned.replaceChildren();
+    const ownedItems = prizeCatalog.filter(item => save.ownedPrizes.includes(item.id));
+    if (!ownedItems.length) {
+      const empty = document.createElement("span"); empty.className = "gcb-owned"; empty.textContent = "No keepsakes yet — play a booth to earn tickets!"; owned.appendChild(empty);
+    } else {
+      ownedItems.forEach(item => { const chip = document.createElement("span"); chip.className = "gcb-owned"; chip.textContent = item.icon + " " + item.name; owned.appendChild(chip); });
+    }
+  }
+
   function openView(id) {
     $("gcbBooths").hidden = true;
     $("gcbTickets").parentElement.hidden = true;
