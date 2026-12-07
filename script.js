@@ -1053,7 +1053,7 @@ let profileStudioDraft = null;
 const identityStylesForStudio={twilight:"Twilight velvet",rose:"Rose garden",ocean:"Moonlit ocean",meadow:"Dreamy meadow",royal:"Royal prestige",cyber:"Cyber neon",celestial:"Celestial dream",academia:"Dark academia",kawaii:"Kawaii pop",holographic:"Y2K holographic",tropical:"Tropical escape",zen:"Zen minimalist"};
 function getProfileStudioDraft() {
   const equipped = state.equippedItems || {};
-  return {frame:equipped.frame||"",cardTheme:equipped.cardTheme||"",identityStyle:["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(state.profile.profileStyle)?state.profile.profileStyle:"twilight",avatar:equipped.avatar||"",aura:equipped.aura||"",badge:equipped.badge||""};
+  return {frame:equipped.frame||"",cardTheme:equipped.cardTheme||"card_original",identityStyle:["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(state.profile.profileStyle)?state.profile.profileStyle:"twilight",avatar:equipped.avatar||"",aura:equipped.aura||"",badge:equipped.badge||""};
 }
 function renderProfileStudioOptions() {
   const identityStyles=[["twilight","Twilight velvet"],["rose","Rose garden"],["ocean","Moonlit ocean"],["meadow","Dreamy meadow"],["royal","Royal prestige"],["cyber","Cyber neon"],["celestial","Celestial dream"],["academia","Dark academia"],["kawaii","Kawaii pop"],["holographic","Y2K holographic"],["tropical","Tropical escape"],["zen","Zen minimalist"]];
