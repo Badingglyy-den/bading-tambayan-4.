@@ -50,7 +50,8 @@ returns trigger
 language plpgsql
 as $$
 begin
-  if new.requester_id is distinct from old.requester_id
+  if new.id is distinct from old.id
+     or new.requester_id is distinct from old.requester_id
      or new.addressee_id is distinct from old.addressee_id
      or new.created_at is distinct from old.created_at
      or old.status <> 'pending'
