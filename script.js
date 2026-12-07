@@ -564,7 +564,7 @@ function render() {
   if (welcomeNameEl) welcomeNameEl.textContent = profileName;
   const heroName = $("profileHeroName"); if (heroName) heroName.textContent = profileName;
   const heroCard = document.querySelector("#home .profile-hero");
-  if (heroCard) heroCard.dataset.profileStyle = ["twilight","rose","ocean","meadow"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
+  if (heroCard) heroCard.dataset.profileStyle = ["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
   const heroBio = $("profileHeroBio"); if (heroBio) heroBio.textContent = (state.profile.bio || "").trim() || "Your introduction will live here. Tell the tambayan a little about yourself.";
   const heroMood = $("profileHeroMood");
   if (heroMood) { const mood = (state.profile.mood || "").trim(); heroMood.textContent = mood; heroMood.hidden = !mood; }
@@ -1122,7 +1122,7 @@ function openProfileEditor() {
   if ($("profileQuote")) $("profileQuote").value = state.profile.quote || "";
   renderProfileFeaturedControls();
   const profileStyleInput = $("profileStyle");
-  if (profileStyleInput) profileStyleInput.value = ["twilight","rose","ocean","meadow"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
+  if (profileStyleInput) profileStyleInput.value = ["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
   updateAvatarSelection(profileDraftAvatar);
   const photoStatus = $("profilePhotoStatus");
   if (photoStatus) photoStatus.textContent = state.profile.photo ? "A profile photo is saved to your account." : "No profile photo uploaded yet.";
@@ -1143,7 +1143,7 @@ $("saveProfile").onclick = async () => {
   state.profile.mood = ($("profileMood")?.value || "").trim().slice(0, 40);
   state.profile.quote = ($("profileQuote")?.value || "").trim().slice(0, 100);
   const selectedProfileStyle = $("profileStyle")?.value || "twilight";
-  state.profile.profileStyle = ["twilight","rose","ocean","meadow"].includes(selectedProfileStyle) ? selectedProfileStyle : "twilight";
+  state.profile.profileStyle = ["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(selectedProfileStyle) ? selectedProfileStyle : "twilight";
   state.profile.featuredShowcase = [0,1,2].map(slot => document.querySelector('[data-featured-slot="'+slot+'"]')?.value || "").filter((id,index,all) => id && all.indexOf(id)===index).slice(0,3);
   save();
   try {
