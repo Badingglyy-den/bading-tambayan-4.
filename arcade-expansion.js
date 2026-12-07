@@ -905,6 +905,19 @@ function ca25AddFilters(){
  }
  search.addEventListener("input",apply);select.addEventListener("change",apply);apply();
 }
-ca25RenderSudoku();ca25MineNew();ca25NonoRender();ca25LadderRender();ca25HanoiReset();ca25LogicRender();ca25ChessRender();ca25OrganizeArcade();ca25AddFilters();
+// Initialize each game independently so one broken board cannot disable the rest.
+function ca25SafeInit(label, init){
+ try{init();}
+ catch(error){console.error("[Chaos Arcade] "+label+" failed to initialize:",error);}
+}
+ca25SafeInit("Sudoku",ca25RenderSudoku);
+ca25SafeInit("Minesweeper",ca25MineNew);
+ca25SafeInit("Nonogram",ca25NonoRender);
+ca25SafeInit("Word Ladder",ca25LadderRender);
+ca25SafeInit("Tower of Hanoi",ca25HanoiReset);
+ca25SafeInit("Logic Grid Mystery",ca25LogicRender);
+ca25SafeInit("Chess Tactics",ca25ChessRender);
+ca25SafeInit("game organization",ca25OrganizeArcade);
+ca25SafeInit("game filters",ca25AddFilters);
 
 })();
