@@ -88,7 +88,7 @@
   document.head.appendChild(style);
 
   root.innerHTML = [
-    '<div class="gcb-intro"><strong>🎟️ The Little Game Corner</strong><p>Six little booths, six different ways to play. Pick one, take your turn, and collect a few tickets along the way.</p></div>',
+    '<div class="gcb-intro"><strong>🎟️ The Little Game Corner</strong><p>Six ways to play, plus a prize counter. Pick a booth, take your turn, and collect tickets for little keepsakes.</p></div>',
     '<div class="gcb-ticketbar"><span>YOUR GAME CORNER TICKETS</span><span id="gcbTickets">0 ✦</span></div>',
     '<div class="gcb-booths" id="gcbBooths" aria-label="Game Corner booths">',
     '<button class="gcb-booth" type="button" data-booth="spin"><span class="gcb-icon">🎡</span><strong>Lucky Spin Booth</strong><small>One daily spin. See what the wheel has for you.</small><em>CHANCE & PRIZES</em></button>',
