@@ -222,7 +222,8 @@
   function refreshNotes() {
     if (!notesShelf) return;
     notesShelf.replaceChildren();
-    const summary=$("summary",{},"Your NPC notebook · "+data.notes.length+" saved notes");
+    const visibleNotes = data.notes.filter(note => note && note.kind !== "npc-story-memory");
+    const summary=$("summary",{},"Your NPC notebook · "+visibleNotes.length+" saved notes");
     notesShelf.append(summary);
     if (!visibleNotes.length) {
       notesShelf.append($("p",{className:"npc-progress-note"},"Writing drafts, reflections, research notes, and idea plans will appear here."));
