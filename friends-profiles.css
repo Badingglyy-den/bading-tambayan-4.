@@ -177,3 +177,24 @@
 #btFriendsDialog .bt-public-profile-chips span,
 #btFriendsDialog .bt-public-profile-featured span{color:inherit!important;-webkit-text-fill-color:currentColor!important}
 @media(max-width:560px){#btFriendsDialog .bt-public-profile-identity small{font-size:9px!important}#btFriendsDialog .bt-public-profile-bio{font-size:13px!important}}
+
+/* HARD OVERRIDE: member names must never render white */
+#btFriendsDialog .bt-friend-member .bt-friend-member-copy strong,
+#btFriendsDialog .bt-friend-member .bt-friend-member-copy strong *,
+#btFriendsDialog .bt-public-profile-card .bt-public-profile-identity h2{
+  color:#281a35!important;
+  -webkit-text-fill-color:#281a35!important;
+  opacity:1!important;
+}
+/* Keep the public-profile name legible even on dark premium card themes */
+#btFriendsDialog .bt-public-profile-card .bt-public-profile-identity h2{
+  display:inline-block!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  padding:7px 12px!important;
+  border:1px solid #ead8f1!important;
+  border-radius:10px!important;
+  background:#fff4fb!important;
+  text-shadow:none!important;
+  overflow-wrap:anywhere!important;
+}
