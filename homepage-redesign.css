@@ -6246,3 +6246,33 @@ html.welcome-open #btDmLauncher{display:none!important}
   border-color: #c5a4e8 !important;
   color-scheme: dark;
 }
+
+
+/* Independent profile-card looks. These never read or modify the site theme. */
+#home .profile-hero[data-profile-style="twilight"] {
+  background: radial-gradient(ellipse at 8% 0%, #a87bd522, transparent 44%), linear-gradient(145deg,#211a32,#302442 58%,#282039) !important;
+  --profile-card-panel:#302442; --profile-card-border:#80699b; --profile-card-text:#fff8ff; --profile-card-muted:#e0d3ed; --profile-card-accent:#e2b8ff;
+}
+#home .profile-hero[data-profile-style="rose"] {
+  background: radial-gradient(ellipse at 8% 0%,#ffd2e455,transparent 48%),linear-gradient(145deg,#49283c,#67394f 58%,#38243a) !important;
+  --profile-card-panel:#583047; --profile-card-border:#c889a8; --profile-card-text:#fff8fb; --profile-card-muted:#f4dce8; --profile-card-accent:#ffc1da;
+}
+#home .profile-hero[data-profile-style="ocean"] {
+  background: radial-gradient(ellipse at 8% 0%,#8de3ed38,transparent 48%),linear-gradient(145deg,#183744,#24505b 58%,#1d3448) !important;
+  --profile-card-panel:#244653; --profile-card-border:#72bdc8; --profile-card-text:#f2fdff; --profile-card-muted:#d1edf0; --profile-card-accent:#9de8e9;
+}
+#home .profile-hero[data-profile-style="meadow"] {
+  background: radial-gradient(ellipse at 8% 0%,#c5edb83b,transparent 48%),linear-gradient(145deg,#293d35,#3c5847 58%,#283b39) !important;
+  --profile-card-panel:#344d40; --profile-card-border:#8ebc9a; --profile-card-text:#f7fff7; --profile-card-muted:#dceede; --profile-card-accent:#b9e6a9;
+}
+#home .profile-hero { border-color:var(--profile-card-border) !important; color:var(--profile-card-text) !important; }
+#home .profile-hero .profile-hero-bio { background:var(--profile-card-panel) !important; border-left-color:var(--profile-card-accent) !important; }
+#home .profile-hero .profile-hero-chip { background:#ffffff12 !important; border-color:color-mix(in srgb,var(--profile-card-border) 65%,transparent) !important; color:var(--profile-card-text) !important; }
+#home .profile-hero .profile-hero-avatar { background:color-mix(in srgb,var(--profile-card-panel) 85%,#ffffff 15%) !important; border-color:var(--profile-card-border) !important; }
+#home .profile-hero .profile-hero-avatar[data-frame]:not([data-frame=""]) { outline-color:var(--profile-card-accent) !important; }
+#profileDialog .profile-appearance-editor { display:grid;gap:8px;margin:15px 0;padding:14px;border:1px solid #b99acb66;border-radius:14px;background:#ffffff08; }
+#profileDialog .profile-appearance-editor h3 { margin:0;color:#fff8ff;font-size:16px; }
+#profileDialog .profile-appearance-editor .eyebrow { margin:0;color:#e0d3ed; }
+#profileDialog .profile-style-select { width:100%;min-height:44px;padding:10px 12px;border:1px solid #c5a4e8;border-radius:11px;background:#302442;color:#fff8ff;font:inherit; }
+#profileDialog .profile-appearance-editor label { color:#fff8ff; }
+@media(max-width:520px){#profileDialog .profile-appearance-editor{padding:12px}}
