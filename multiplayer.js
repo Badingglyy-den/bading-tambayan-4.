@@ -9231,35 +9231,24 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   async function loadDmDirectory(skipRoomRefresh = false) {
     if (!client || !currentUser) return;
     try {
-      // Refresh joined chatrooms whenever the inbox opens. This keeps the
-      // unified inbox accurate even if Online Tambayan has not been visited
-      // yet on this device (notably after installing on iOS).
+      // Keep the unified inbox current with joined group rooms, but never
+      // populate its private-contact list from the global main-account directory.
       if (!skipRoomRefresh) {
         try { await refreshRoomList(); }
         catch (roomError) { console.warn("Could not refresh chatrooms for the inbox:", roomError); }
       }
-      // Homepage DM directory is based exclusively on Main Universe Profiles.
-      const {data: mainProfiles, error: mainError} = await client.from("profiles")
-        .select("user_id,display_name,avatar,photo_url").neq("user_id",currentUser.id);
-      if (mainError) throw mainError;
-      window.__btDmDirectory = (mainProfiles || [])
-        .map(x => ({
-          user_id:x.user_id, display_name:x.display_name||"Tambay",
-          avatar:x.avatar||"💜", photo_url:x.photo_url||""
-        }))
-        .sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name))).slice(0,300);
+      await loadDmConversations();
       renderDmDirectory();
     } catch(error) {
-      $("btDmList").innerHTML='<p style="padding:10px;color:#ffc1d0">Could not load members: '+dmEscape(error.message)+'</p>';
+      const list = $("btDmList");
+      if (list) list.innerHTML='<p style="padding:10px;color:#ffc1d0">Could not load conversations: '+dmEscape(error.message)+'</p>';
     }
   }
 
   async function renderDmDirectory() {
     const list=$("btDmList"); if(!list) return;
     const query=String($("btDmSearch")?.value||"").trim().toLowerCase();
-    const contacts=window.__btDmDirectory||[];
     const existing=[...dmConversations.entries()].map(([id,item])=>({id,...item}));
-    const matching=contacts.filter(x=>(x.display_name||"Tambay").toLowerCase().includes(query));
     const inbox=existing
       .filter(x=>(x.profile.display_name||"Tambay").toLowerCase().includes(query))
       .sort((a,b)=>{
@@ -9300,15 +9289,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         </button>`;
       }).join("");
     }
-    html+='<div style="padding:10px 8px 4px;color:#c6b5d7;font-size:12px;font-weight:800">MEMBERS</div>';
-    html+=matching.map(x=>`
-      <button class="bt-dm-contact" type="button" data-dm-user="${dmEscape(x.user_id)}">
-        <span class="bt-dm-avatar">${x.photo_url?'<img src="'+dmEscape(x.photo_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':dmEscape(x.avatar||"💜")}</span><span><strong>${dmEscape(x.display_name||"Tambay")}</strong><small>Start a private chat</small></span>
-      </button>`).join("");
-    if(!html) html='<p style="padding:10px;color:#c6b5d7">No members found yet.</p>';
+    if(!html) html='<p style="padding:18px 12px;color:#c6b5d7;text-align:center">No conversations yet. When you message someone, they will appear here.</p>';
     list.innerHTML=html;
-    // Delegate from the persistent list container so row actions survive
-    // every inbox re-render and do not depend on handlers on replaced buttons.
+    // Only existing one-to-one conversations and joined group rooms appear here.
+    // Starting a new DM remains available from a member's main profile.
     list.onclick = async event => {
       const target = event.target instanceof Element ? event.target : event.target?.parentElement;
       const row = target?.closest("button.bt-dm-contact");
@@ -9322,11 +9306,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
           const messages = $("btDmMessages");
           if (messages) messages.textContent = error?.message || "Could not open this conversation.";
         }
-        return;
-      }
-      if (row.dataset.dmUser) {
-        event.preventDefault();
-        await startDirectConversation(String(row.dataset.dmUser));
         return;
       }
       if (row.dataset.dmRoom) {
