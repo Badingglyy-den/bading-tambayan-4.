@@ -328,9 +328,41 @@
     submitContribution();
   });
 
+  async function waitForClient(maxAttempts = 120) {
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      const supabase = client();
+      if (supabase && supabase.auth && typeof supabase.auth.getSession === "function" &&
+          typeof supabase.from === "function" && typeof supabase.channel === "function") {
+        try {
+          const { data, error } = await supabase.auth.getSession();
+          if (!error && data?.session?.user?.id) return supabase;
+        } catch (error) {
+          console.warn("Waiting for Gathering Grounds account:", error);
+        }
+      }
+      await new Promise(resolve => window.setTimeout(resolve, 250));
+    }
+    return null;
+  }
+
   async function start() {
     try {
+      const supabase = await waitForClient();
+      if (!supabase) throw new Error("The community connection is still starting. Please refresh and try again.");
       await loadData();
+      const liveChannel = supabase
+        .channel("gathering-grounds-community-live")
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "gathering_contributions"
+        }, () => {
+          loadData().catch(error => console.warn("Gathering Grounds live refresh:", error));
+        })
+        .subscribe();
+      window.addEventListener("beforeunload", () => {
+        supabase.removeChannel(liveChannel);
+      }, { once: true });
     } catch (error) {
       console.error("Gathering Grounds load failed:", error);
       $("ggConnectionState").textContent = "Connection unavailable";
@@ -340,22 +372,6 @@
   }
 
   start();
-  const liveClient = client();
-  if (liveClient && typeof liveClient.channel === "function") {
-    const liveChannel = liveClient
-      .channel("gathering-grounds-community-live")
-      .on("postgres_changes", {
-        event: "INSERT",
-        schema: "public",
-        table: "gathering_contributions"
-      }, () => {
-        loadData().catch(error => console.warn("Gathering Grounds live refresh:", error));
-      })
-      .subscribe();
-    window.addEventListener("beforeunload", () => {
-      liveClient.removeChannel(liveChannel);
-    }, { once: true });
-  }
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) loadData().catch(error => console.warn("Gathering Grounds refresh:", error));
   });
