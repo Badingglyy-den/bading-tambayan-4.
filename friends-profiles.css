@@ -153,3 +153,27 @@
 #btFriendsDialog .bt-friend-member-copy strong{color:#24152f!important;-webkit-text-fill-color:#24152f!important;font-size:15px!important;font-weight:950!important;line-height:1.2!important;letter-spacing:.01em!important}
 #btFriendsDialog .bt-friend-member-copy small{color:#3f2b4d!important;-webkit-text-fill-color:#3f2b4d!important;font-size:12px!important;font-weight:850!important;line-height:1.35!important;opacity:1!important}
 @media(max-width:560px){#btFriendsDialog .bt-friend-member-copy strong{font-size:14px!important}#btFriendsDialog .bt-friend-member-copy small{font-size:11px!important}}
+
+
+/* PUBLIC PROFILE VIEW — readable identity, name and bio across every card theme */
+#btFriendsDialog .bt-public-profile-card{color:#35253f!important}
+#btFriendsDialog .bt-public-profile-card *{color:inherit!important;-webkit-text-fill-color:currentColor!important}
+#btFriendsDialog .bt-public-profile-card[data-profile-style="royal"],
+#btFriendsDialog .bt-public-profile-card[data-profile-style="cyber"],
+#btFriendsDialog .bt-public-profile-card[data-profile-style="celestial"],
+#btFriendsDialog .bt-public-profile-card[data-profile-style="academia"]{color:#fff4df!important}
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_royal"],
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_rose"],
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_celestial"],
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_academia"],
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_emerald"],
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_noir"],
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_sunlit"]{color:#fff5e8!important}
+#btFriendsDialog .bt-public-profile-identity small{color:inherit!important;-webkit-text-fill-color:currentColor!important;font-size:10px!important;font-weight:950!important;letter-spacing:.16em!important;text-shadow:0 1px 2px #0002}
+#btFriendsDialog .bt-public-profile-identity h2{color:inherit!important;-webkit-text-fill-color:currentColor!important;font-size:clamp(24px,5vw,30px)!important;font-weight:800!important;text-shadow:0 1px 2px #0002}
+#btFriendsDialog .bt-public-profile-bio{color:inherit!important;-webkit-text-fill-color:currentColor!important;font-size:14px!important;font-weight:650!important;line-height:1.7!important;background:#ffffff2b!important;border-left-width:4px!important;text-shadow:0 1px 1px #0001}
+#btFriendsDialog .bt-public-profile-mood,
+#btFriendsDialog .bt-public-profile-quote,
+#btFriendsDialog .bt-public-profile-chips span,
+#btFriendsDialog .bt-public-profile-featured span{color:inherit!important;-webkit-text-fill-color:currentColor!important}
+@media(max-width:560px){#btFriendsDialog .bt-public-profile-identity small{font-size:9px!important}#btFriendsDialog .bt-public-profile-bio{font-size:13px!important}}
