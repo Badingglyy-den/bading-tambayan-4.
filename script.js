@@ -1437,47 +1437,74 @@ scrambleLevel.onchange=()=>{scrambleLastWord="";newScramble();};
 $("scrambleInput").addEventListener("keydown",event=>{if(event.key==="Enter")checkScramble();});
 
 const emojiPuzzles = [
-  { clue: "🌧️ + 🐱 + 🐶", answer: "raining cats and dogs" },
-  { clue: "🧊 + ☕", answer: "iced coffee" },
-  { clue: "⭐ + 🐟", answer: "starfish" },
-  { clue: "🌞 + 🌻", answer: "sunflower" },
-  { clue: "🍯 + 🌙", answer: "honeymoon" },
-  { clue: "🔥 + 🪰", answer: "firefly" }
+  {level:"easy",category:"EVERYDAY",clue:"A drink made by pouring coffee over ice.",visual:"🧊 + ☕",answers:["iced coffee"]},
+  {level:"easy",category:"NATURE",clue:"A colorful arc that appears in the sky after rain.",visual:"🌧️ + 🌈",answers:["rainbow"]},
+  {level:"easy",category:"NATURE",clue:"A flower that follows the sun and has a bright yellow face.",visual:"☀️ + 🌻",answers:["sunflower"]},
+  {level:"easy",category:"ANIMALS",clue:"A small insect that glows at night.",visual:"🔥 + 🪰",answers:["firefly"]},
+  {level:"easy",category:"FOOD",clue:"A tropical fruit with a spiky crown.",visual:"🍍",answers:["pineapple"]},
+  {level:"easy",category:"SPACE",clue:"The natural object that lights up the night sky.",visual:"🌙",answers:["moon"]},
+  {level:"easy",category:"EVERYDAY",clue:"A sweet frozen treat on a stick.",visual:"🍦 + 🥶",answers:["ice cream"]},
+  {level:"easy",category:"ANIMALS",clue:"A sea creature shaped like the sky's twinkling lights.",visual:"⭐ + 🐟",answers:["starfish"]},
+  {level:"medium",category:"EXPRESSIONS",clue:"A phrase for very heavy rain.",visual:"🌧️ + 🐱 + 🐶",answers:["raining cats and dogs"]},
+  {level:"medium",category:"CELEBRATION",clue:"A celebration held for someone's birth each year.",visual:"🎂 + 🎉",answers:["birthday party"]},
+  {level:"medium",category:"TRAVEL",clue:"A bag you carry on your back while traveling.",visual:"🎒 + 🧳",answers:["travel bag","backpack"]},
+  {level:"medium",category:"EXPRESSIONS",clue:"When someone reveals a secret too early.",visual:"🐈 + 👜",answers:["let the cat out of the bag","cat out of the bag"]},
+  {level:"medium",category:"FOOD",clue:"A sweet snack made with fruit and a baked base.",visual:"🍎 + 🥧",answers:["apple pie"]},
+  {level:"medium",category:"WEATHER",clue:"A storm with strong rotating winds.",visual:"🌪️ + ⛈️",answers:["thunderstorm","storm"]},
+  {level:"medium",category:"EXPRESSIONS",clue:"A phrase meaning that something is extremely easy.",visual:"🧩 + 🧸",answers:["piece of cake"]},
+  {level:"medium",category:"MUSIC",clue:"A performance where people sing along to recorded music.",visual:"🎤 + 📺",answers:["karaoke"]},
+  {level:"hard",category:"EXPRESSIONS",clue:"A phrase meaning two people think in the same way.",visual:"🧠 + 🧠 + ➡️",answers:["great minds think alike","minds think alike"]},
+  {level:"hard",category:"EXPRESSIONS",clue:"A phrase for a situation that has both good and bad sides.",visual:"☁️ + 🥈",answers:["every cloud has a silver lining","silver lining"]},
+  {level:"hard",category:"EXPRESSIONS",clue:"A phrase meaning to reveal a hidden truth.",visual:"💡 + 🧺",answers:["shed light","bring to light"]},
+  {level:"hard",category:"SCIENCE",clue:"The process by which a caterpillar changes into a butterfly.",visual:"🐛 + 🦋",answers:["metamorphosis"]},
+  {level:"hard",category:"SPACE",clue:"A group of stars forming a recognizable pattern.",visual:"✨ + 🔗 + 🌌",answers:["constellation"]},
+  {level:"hard",category:"EXPRESSIONS",clue:"A phrase meaning to be very happy.",visual:"🌙 + 7️⃣",answers:["over the moon"]},
+  {level:"hard",category:"EXPRESSIONS",clue:"A phrase meaning to face a difficult task bravely.",visual:"🐂 + 🪄 + 🏬",answers:["take the bull by the horns","bull by the horns"]},
+  {level:"hard",category:"VOCABULARY",clue:"A happy accident that leads to a valuable discovery.",visual:"🍀 + 🔎 + 🎁",answers:["serendipity"]}
 ];
-
-let emojiAnswer = "";
-
-function newEmojiPuzzle() {
-  const puzzle = random(emojiPuzzles);
-  emojiAnswer = puzzle.answer;
-  $("emojiClue").textContent = puzzle.clue;
-  $("emojiInput").value = "";
-  $("emojiResult").textContent = "What phrase do these emojis make?";
+let emojiPuzzle=null,emojiLastKey="",emojiSolved=0,emojiStreak=0,emojiHintUsed=false,emojiFinished=false;
+const emojiLevel=$("emojiLevel"),emojiHint=$("emojiHint"),emojiMeta=$("emojiMeta");
+const normalizeEmojiAnswer=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function newEmojiPuzzle(){
+  const level=emojiLevel?.value||"all";
+  let pool=emojiPuzzles.filter(item=>level==="all"||item.level===level);
+  if(pool.length>1)pool=pool.filter(item=>item!==emojiPuzzle);
+  emojiPuzzle=random(pool);emojiLastKey=emojiPuzzle.visual;
+  emojiFinished=false;emojiHintUsed=false;
+  $("emojiClue").textContent=emojiPuzzle.visual;
+  $("emojiInput").value="";$("emojiInput").disabled=false;
+  $("emojiCheck").disabled=false;$("emojiCheck").textContent="Decode";
+  $("emojiNew").textContent="Skip / Next ↻";emojiHint.disabled=false;emojiHint.textContent="Need a clue?";
+  emojiMeta.textContent=emojiPuzzle.level.toUpperCase()+" · "+emojiPuzzle.category+" · "+emojiSolved+" SOLVED";
+  $("emojiResult").textContent="Decode the picture clue. Spaces and punctuation won't matter.";
 }
-
-$("emojiCheck").onclick = () => {
-  const guess = $("emojiInput").value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z]/g, "");
-
-  const answer = emojiAnswer.replace(/[^a-z]/g, "");
-
-  if (!guess) {
-    $("emojiResult").textContent = "Enter your guess first!";
-    return;
-  }
-
-  if (guess === answer) {
-    $("emojiResult").textContent = "Decoded! You're an emoji expert. 🧩";
+function useEmojiHint(){
+  if(!emojiPuzzle||emojiFinished||emojiHintUsed)return;
+  emojiHintUsed=true;emojiHint.disabled=true;emojiHint.textContent="Clue revealed";
+  $("emojiResult").textContent=emojiPuzzle.clue+" (Hint used — no penalty.)";
+}
+function checkEmojiPuzzle(){
+  if(emojiFinished)return;
+  const guess=normalizeEmojiAnswer($("emojiInput").value);
+  if(!guess){$("emojiResult").textContent="Enter your answer first!";return;}
+  const correct=emojiPuzzle.answers.some(answer=>normalizeEmojiAnswer(answer)===guess);
+  if(correct){
+    emojiFinished=true;emojiSolved++;emojiStreak++;
+    $("emojiResult").textContent="Decoded! "+(emojiHintUsed?"Good use of the clue.":"Solved without a clue!")+" 🧩✨";
+    $("emojiInput").disabled=true;$("emojiCheck").disabled=true;emojiHint.disabled=true;$("emojiNew").textContent="Next puzzle ↻";
+    emojiMeta.textContent=emojiPuzzle.level.toUpperCase()+" · "+emojiPuzzle.category+" · Streak: "+emojiStreak+" · Solved: "+emojiSolved;
     played();
-    newEmojiPuzzle();
-  } else {
-    $("emojiResult").textContent = "Nope, decode those emojis again!";
+  }else{
+    emojiStreak=0;
+    $("emojiResult").textContent="Not quite. Look at how the pictures combine and try again!";
+    emojiMeta.textContent=emojiPuzzle.level.toUpperCase()+" · "+emojiPuzzle.category+" · Streak reset · Solved: "+emojiSolved;
   }
-};
-
-$("emojiNew").onclick = newEmojiPuzzle;
+}
+$("emojiCheck").onclick=checkEmojiPuzzle;
+$("emojiNew").onclick=newEmojiPuzzle;
+emojiHint.onclick=useEmojiHint;
+emojiLevel.onchange=newEmojiPuzzle;
+$("emojiInput").addEventListener("keydown",event=>{if(event.key==="Enter")checkEmojiPuzzle();});
 
 let higherAnswer = 0;
 let higherFinished = false;
