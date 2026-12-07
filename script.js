@@ -778,13 +778,13 @@ function renderShop() {
     const requiredLevel = i.minLevel || 1;
     const levelLocked = currentLevel < requiredLevel;
     return `
-      <article class="shop-item shop-item-${i.rarity.toLowerCase()}">
+      <article class="shop-item shop-item-${i.rarity.toLowerCase()} ${levelLocked ? "shop-item-locked" : ""} ${owned ? "shop-item-owned" : ""}">
         <div class="shop-item-top"><span>${i.icon}</span><small class="shop-rarity">${i.rarity}</small></div>
         <h4>${i.name}</h4>
         <p>${i.desc}</p>
-        <small class="shop-category">${i.category}${requiredLevel > 1 ? " · Level " + requiredLevel : ""}</small>
+        <div class="shop-item-meta"><small class="shop-category">${i.category}</small><small class="shop-level-requirement">${levelLocked ? "🔒 Unlocks at Level " + requiredLevel : requiredLevel > 1 ? "✦ Level " + requiredLevel + " treasure" : "✦ Available from Level 1"}</small></div>
         <button class="small-btn" data-buy="${i.id}" ${owned || state.stars < i.cost || levelLocked ? "disabled" : ""}>
-          ${owned ? "✓ Collected" : levelLocked ? "🔒 Level " + requiredLevel : `⭐ ${i.cost} · Unlock`}
+          ${owned ? "✓ Collected" : levelLocked ? "🔒 Reach Level " + requiredLevel : state.stars < i.cost ? "⭐ Need " + (i.cost - state.stars) + " more" : `⭐ ${i.cost} · Unlock`}
         </button>
       </article>
     `;
@@ -813,7 +813,8 @@ function renderShop() {
     const badgeInfo = {
       first_world:["🌍","First World"], forbidden:["🗝️","Forbidden Secret"], first_entry:["📖","First Entry"],
       first_favorite:["💜","First Favorite"], shopper:["🛍️","First Purchase"],
-      collector_celestial:["🌙","Celestial Collector"], collector_chaos:["🪩","Chaos Collector"], collector_soft:["🧸","Soft Hours Collector"]
+      collector_celestial:["🌙","Celestial Collector"], collector_chaos:["🪩","Chaos Collector"], collector_soft:["🧸","Soft Hours Collector"],
+      collector_starlit:["☄️","Starlit Collector"], collector_nightsky:["🦉","Night Sky Collector"], collector_cosmos:["🌌","Grand Cosmos Collector"]
     };
     const earned = state.badges.map(id => ({id,info:badgeInfo[id] || ["🏅",id.replaceAll("_"," ")]}));
     badgeRoot.innerHTML = earned.length ? earned.map(({info}) => `<article class="earned-badge"><span>${info[0]}</span><b>${escapeHTML(info[1])}</b><small>UNLOCKED</small></article>`).join("") : '<p class="empty-state">Your earned badges will appear here as you explore.</p>';
@@ -833,7 +834,8 @@ function renderShop() {
           <div class="shop-set-head"><span>${set.icon}</span><strong>${set.name}</strong><b>${count}/${set.items.length}</b></div>
           <p>${set.reward}</p><small>${names}</small>
           <div class="shop-set-track"><i style="width:${count / set.items.length * 100}%"></i></div>
-          <em>${complete ? (state.completedCollections.includes(set.id) ? "✦ REWARD CLAIMED" : "✦ SET COMPLETE · REWARD READY") : "Collect all three to complete this set"}</em>${complete && !state.completedCollections.includes(set.id) ? `<button class="small-btn collection-claim" type="button" data-claim-set="${set.id}">Claim ⭐ ${set.rewardStars} + badge</button>` : ""}
+          <div class="shop-set-reward-preview"><span>Completion reward</span><strong>⭐ ${set.rewardStars}${set.rewardXP ? " · ✨ " + set.rewardXP + " XP" : ""} · 🏅 Collector badge</strong></div>
+          <em>${complete ? (state.completedCollections.includes(set.id) ? "✦ REWARD CLAIMED" : "✦ SET COMPLETE · REWARD READY") : "Collect all three to complete this set"}</em>${complete && !state.completedCollections.includes(set.id) ? `<button class="small-btn collection-claim" type="button" data-claim-set="${set.id}">Claim collection rewards</button>` : ""}
         </article>
       `;
     }).join("");
