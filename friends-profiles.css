@@ -65,3 +65,12 @@
 #btFriendsDialog .bt-friends-privacy-grid select{color:#382843!important}
 #btFriendsDialog .bt-friends-toolbar input::placeholder{color:#71617b!important;opacity:1}
 #btFriendsDialog::backdrop{color:inherit}
+
+
+/* Light rose profile cards must keep dark, readable text inside the Friends viewer. */
+#btFriendsDialog .bt-public-profile-card[data-profile-style="rose"],
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_rose"]{color:#402638!important}
+#btFriendsDialog .bt-public-profile-card[data-profile-style="rose"] *,
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_rose"] *{color:#402638!important}
+#btFriendsDialog .bt-public-profile-card[data-profile-style="rose"] a,
+#btFriendsDialog .bt-public-profile-card[data-card-theme="card_rose"] a{color:#5a2944!important}
