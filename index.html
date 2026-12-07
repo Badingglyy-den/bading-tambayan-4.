@@ -395,6 +395,20 @@
       #btDmWindow #btDmInput {height:42px!important;min-height:42px!important;font-size:16px!important}
       #btDmWindow #btDmForm button {height:42px!important;min-height:42px!important;flex-basis:62px!important;width:62px!important;min-width:62px!important}
     }
+
+  .lounge-cast-heading{margin-top:34px}
+  .lounge-cast-shell{margin:0 0 34px;padding:clamp(16px,3vw,28px);border:1px solid rgba(173,135,220,.32);border-radius:24px;background:linear-gradient(145deg,rgba(154,119,205,.13),rgba(255,255,255,.035))}
+  .lounge-cast-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .lounge-cast-intro h3{margin:5px 0;font-size:clamp(1.2rem,3vw,1.65rem)}
+  .lounge-cast-intro p{max-width:620px;margin:0;opacity:.78;line-height:1.55}
+  .lounge-cast-kicker{font-size:.7rem;font-weight:900;letter-spacing:.13em;color:var(--accent,#a77bd6)}
+  .lounge-cast-emblem{display:grid;place-items:center;flex:0 0 62px;width:62px;height:62px;border-radius:20px;background:rgba(170,130,220,.16);font-size:32px}
+  .lounge-cast-host{min-width:0}
+  .lounge-cast-loading{padding:16px;border-radius:14px;background:rgba(130,100,170,.09)}
+  .lounge-cast-shell .npc-day-card{width:100%;max-width:none}
+  .lounge-cast-shell .npc-day-choices{display:flex;flex-wrap:wrap;gap:9px}
+  .lounge-cast-shell .npc-day-choices button{flex:1 1 130px}
+  @media(max-width:520px){.lounge-cast-intro{align-items:flex-start}.lounge-cast-emblem{flex-basis:48px;width:48px;height:48px;font-size:25px}.lounge-cast-shell{padding:14px}}
 </style>
 
   <style id="tambayanverse-map-desktop-fix">
@@ -1274,6 +1288,7 @@ body .verse-map-panel .map-location:hover{
       <a class="world-card library" href="#mystery"><span class="world-icon">🔮</span><span class="world-kicker">WORLD 04</span><h3>The Mystery Library</h3><p>Fortunes, secrets, and strange little truths.</p><b>Enter world ↗</b></a>
       <a class="world-card diary" href="#diary"><span class="world-icon">📔</span><span class="world-kicker">WORLD 05</span><h3>The Confession Room</h3><p>Letters, journal entries, and memory keeping.</p><b>Enter world ↗</b></a>
       <a class="world-card community" href="#hangout"><span class="world-icon">🌟</span><span class="world-kicker">WORLD 06</span><h3>Tambayan Lounge</h3><p>Games, daily activities, discoveries, and community spaces.</p><b>Enter world ↗</b></a>
+      <a class="world-card lounge-cast-card" href="#loungeCast"><span class="world-icon">🎭</span><span class="world-kicker">SPECIAL DESTINATION</span><h3>Lounge Cast: Stories & Secrets</h3><p>Meet the residents, investigate mysteries, build friendships, and uncover hidden stories.</p><b>Meet the cast ↗</b></a>
       <a class="world-card rage" href="#rageRoom"><span class="world-icon">🔥</span><span class="world-kicker">WORLD 07</span><h3>The Rage Room</h3><p>Smash virtual plates, pin the doll, punch it out, and release the pressure.</p><b>Enter world ↗</b></a>
       <a class="world-card cosmic" href="#cosmicFrontier"><span class="world-icon">🚀</span><span class="world-kicker">WORLD 08</span><h3>The Cosmic Frontier</h3><p>Explore distant planets, discover alien life and begin your cosmic missions.</p><b>Launch expedition ↗</b></a>
       <a class="world-card dopamine" href="#dopamineDistrict"><span class="world-icon">🪩</span><span class="world-kicker">WORLD 09</span><h3>Dopamine District</h3><p>Quick games, sensory resets, little hunts, and a room to make your own.</p><b>Explore World 09 ↗</b></a>
@@ -2186,6 +2201,23 @@ body .verse-map-panel .map-location:hover{
       </div>
     </section>
 
+    <section class="section-heading lounge-cast-heading" id="loungeCast">
+      <div>
+        <p class="eyebrow">A SPECIAL DESTINATION · STORIES & SECRETS</p>
+        <h2>🎭 The Lounge Cast</h2>
+        <p class="section-note">A world of familiar faces, curious clues, unexpected endings, and friendships that grow with every visit.</p>
+      </div>
+    </section>
+    <section class="lounge-cast-shell panel" aria-label="Lounge Cast story experience">
+      <div class="lounge-cast-intro">
+        <div><span class="lounge-cast-kicker">YOUR NEXT LITTLE MYSTERY</span><h3>Every resident has a story.</h3><p>The Lounge Cast now has its own home, separate from the Tambayan Lounge sections. You can visit it even if other Lounge areas are hidden.</p></div>
+        <span class="lounge-cast-emblem" aria-hidden="true">✦</span>
+      </div>
+      <div id="loungeCastHost" class="lounge-cast-host" aria-live="polite">
+        <p class="lounge-cast-loading">Preparing today's encounter…</p>
+      </div>
+    </section>
+
  
     <section id="rageRoom" aria-labelledby="rageRoomTitle">
       <div class="rage-shell">
@@ -2825,7 +2857,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="secret-society.js?v=20261207-casefiles2"></script>
   <script defer src="creative-clubhouse.js?v=20261207-clubhouse2"></script>
   <script defer src="secret-hunt-extras.js?v=20261128-clueladder1"></script>
- <script defer src="npc-of-the-day.js?v=20261207-playable-episode2"></script>
+ <script defer src="npc-of-the-day.js?v=20261207-independent-cast1"></script>
   <script defer src="npc-workshop.js?v=20261207-notebook-fix1"></script>
   <script defer src="daily-tambayan.js?v=20261207-flexible-streak1"></script>
   <script defer src="attic.js?v=9"></script>
