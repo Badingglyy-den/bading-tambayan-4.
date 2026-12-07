@@ -68,7 +68,10 @@
       .npc-resident-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
       .npc-resident { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; padding:10px; border:1px solid var(--line); border-radius:13px; background:var(--panel); color:var(--text); text-align:left; cursor:pointer; font:inherit; }
       .npc-resident[aria-pressed="true"] { border-color:var(--accent); background:var(--panel2); box-shadow:inset 0 0 0 1px var(--accent); }
-      .npc-resident span:first-child { font-size:1.25rem; }
+      .npc-resident .npc-portrait { width:58px; height:58px; margin:0 0 5px; border-radius:17px; }
+      .npc-resident .npc-portrait-shape { transform:scale(.58); }
+      .npc-resident .npc-portrait-mark { right:4px; top:3px; font-size:12px; }
+      .npc-resident strong { letter-spacing:.01em; }
       .npc-resident strong { font-size:.82rem; }
       .npc-resident small { color:var(--muted); font-size:.7rem; line-height:1.3; }
       .npc-tool { margin-top:12px; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--panel); }
@@ -248,7 +251,7 @@
     const heading=$("div");heading.append($("h4",{},"Meet the Residents"),$("p",{},"Choose a companion and use their little workbench."));
     head.append(heading,$("span",{className:"npc-progress-note"},"14 residents · your tools save to your account"));
     const grid=$("div",{className:"npc-resident-grid"});
-    residents.forEach(r=>{const b=$("button",{type:"button",className:"npc-resident","aria-pressed":"false"});b.append($("span",{},r[3]),$("strong",{},r[0].charAt(0).toUpperCase()+r[0].slice(1)),$("small",{},r[1]));b.addEventListener("click",()=>{selected=r[0];grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.id===selected)));renderTool(tool,selected);});b.dataset.id=r[0];grid.append(b);});
+    residents.forEach(r=>{const b=$("button",{type:"button",className:"npc-resident","aria-pressed":"false"});const portrait=window.createTambayanNPCPortrait?window.createTambayanNPCPortrait(r[0],"npc-portrait--small"):$("span",{},r[3]);b.append(portrait,$("strong",{},r[0].charAt(0).toUpperCase()+r[0].slice(1)),$("small",{},r[1]));b.addEventListener("click",()=>{selected=r[0];grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.id===selected)));renderTool(tool,selected);});b.dataset.id=r[0];grid.append(b);});
     const tool=$("div",{className:"npc-tool", "aria-live":"polite"});
     activeToolHost=tool;
     notesShelf=$("details",{className:"npc-notebook"});
