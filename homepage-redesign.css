@@ -6181,3 +6181,68 @@ html.welcome-open #btDmLauncher{display:none!important}
     font-size: 38px !important;
   }
 }
+
+
+
+/* TAMBAYAN IDENTITY — independent visual system.
+   This card and its avatar preview must not inherit the active website theme. */
+#home .profile-hero {
+  --profile-card-bg: #211a32;
+  --profile-card-panel: #302442;
+  --profile-card-border: #80699b;
+  --profile-card-text: #fff8ff;
+  --profile-card-muted: #e0d3ed;
+  --profile-card-accent: #e2b8ff;
+  background: radial-gradient(ellipse at 8% 0%, #a87bd522, transparent 44%),
+              linear-gradient(145deg, #211a32, #302442 58%, #282039) !important;
+  border: 1px solid var(--profile-card-border) !important;
+  color: var(--profile-card-text) !important;
+  color-scheme: dark;
+}
+#home .profile-hero :is(h1,h2,h3,h4,strong,b) {
+  color: var(--profile-card-text) !important;
+  -webkit-text-fill-color: var(--profile-card-text) !important;
+}
+#home .profile-hero :is(p,span,small,.eyebrow) {
+  color: var(--profile-card-muted) !important;
+  -webkit-text-fill-color: var(--profile-card-muted) !important;
+}
+#home .profile-hero .profile-hero-avatar {
+  color: var(--profile-card-text) !important;
+  background: linear-gradient(145deg, #49345f, #302442) !important;
+  border: 1px solid #c5a4e8 !important;
+}
+#home .profile-hero .profile-hero-avatar .profile-photo-image {
+  background: #302442 !important;
+}
+#home .profile-hero .profile-hero-chip {
+  color: var(--profile-card-text) !important;
+  -webkit-text-fill-color: var(--profile-card-text) !important;
+  background: #ffffff12 !important;
+  border-color: #c7a4e855 !important;
+}
+#home .profile-hero .profile-hero-bio {
+  background: var(--profile-card-panel) !important;
+  border-left-color: var(--profile-card-accent) !important;
+}
+#home .profile-hero .profile-hero-bio-label,
+#home .profile-hero .profile-hero-stats small {
+  color: var(--profile-card-muted) !important;
+  -webkit-text-fill-color: var(--profile-card-muted) !important;
+}
+#home .profile-hero .profile-hero-stats b {
+  color: var(--profile-card-text) !important;
+  -webkit-text-fill-color: var(--profile-card-text) !important;
+}
+#home .profile-hero .profile-edit-btn {
+  color: #261a35 !important;
+  -webkit-text-fill-color: #261a35 !important;
+  background: linear-gradient(135deg, #f0d9ff, #c99bea) !important;
+  border-color: #f0d9ff !important;
+}
+#profileDialog #avatarPreview {
+  color: #fff8ff !important;
+  background: linear-gradient(145deg, #49345f, #302442) !important;
+  border-color: #c5a4e8 !important;
+  color-scheme: dark;
+}
