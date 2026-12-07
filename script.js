@@ -1354,58 +1354,87 @@ $("mathCheck").onclick = () => {
 $("mathNew").onclick = newMathQuestion;
 
 const scrambleWords = [
-  "RAINBOW",
-  "TAMBAYAN",
-  "BUTTERFLY",
-  "MIDNIGHT",
-  "PINEAPPLE",
-  "GALAXY",
-  "KARAOKE",
-  "SUNSHINE"
+  {word:"RAINBOW",level:"easy",category:"NATURE",clue:"A colorful arc that can appear after rain."},
+  {word:"GALAXY",level:"easy",category:"SPACE",clue:"A huge collection of stars, gas, and dust."},
+  {word:"SUNSHINE",level:"easy",category:"NATURE",clue:"Bright light and warmth from the Sun."},
+  {word:"KARAOKE",level:"easy",category:"MUSIC",clue:"Sing along to music with the lyrics on screen."},
+  {word:"BUTTERFLY",level:"easy",category:"ANIMALS",clue:"An insect with large, often colorful wings."},
+  {word:"PINEAPPLE",level:"easy",category:"FOOD",clue:"A tropical fruit with a spiky crown."},
+  {word:"MIDNIGHT",level:"easy",category:"TIME",clue:"The middle of the night; 12:00 AM."},
+  {word:"TAMBAYAN",level:"easy",category:"COMMUNITY",clue:"A cozy place where friends hang out."},
+  {word:"COMPASS",level:"medium",category:"TRAVEL",clue:"A tool that points toward magnetic north."},
+  {word:"WHISPER",level:"medium",category:"SOUND",clue:"To speak very softly."},
+  {word:"JOURNEY",level:"medium",category:"TRAVEL",clue:"A trip from one place to another."},
+  {word:"PUZZLING",level:"medium",category:"MYSTERY",clue:"Confusing or difficult to understand."},
+  {word:"FIREWORK",level:"medium",category:"CELEBRATION",clue:"A bright explosive display in the sky."},
+  {word:"NOTEBOOK",level:"medium",category:"OBJECTS",clue:"A book of blank or lined pages for writing."},
+  {word:"DAYDREAM",level:"medium",category:"IMAGINATION",clue:"A pleasant series of thoughts while awake."},
+  {word:"TREASURE",level:"medium",category:"ADVENTURE",clue:"Valuable things that might be hidden or buried."},
+  {word:"LABYRINTH",level:"hard",category:"ADVENTURE",clue:"A complicated maze of paths."},
+  {word:"ECLIPSE",level:"hard",category:"SPACE",clue:"When one celestial body blocks the light of another."},
+  {word:"QUICKSAND",level:"hard",category:"NATURE",clue:"Loose wet sand that can swallow objects."},
+  {word:"BLUEPRINT",level:"hard",category:"DESIGN",clue:"A detailed technical plan or drawing."},
+  {word:"WHIRLWIND",level:"hard",category:"WEATHER",clue:"A rapidly rotating column of air."},
+  {word:"KALEIDOSCOPE",level:"hard",category:"OBJECTS",clue:"A tube that creates changing colorful patterns."},
+  {word:"CONSTELLATION",level:"hard",category:"SPACE",clue:"A recognized pattern of stars in the night sky."},
+  {word:"SERENDIPITY",level:"hard",category:"VOCABULARY",clue:"Finding something wonderful by happy accident."},
+  {word:"METAMORPHOSIS",level:"hard",category:"SCIENCE",clue:"A major change in form during an animal's life."}
 ];
-
-let scrambleAnswer = "";
-
+let scrambleAnswer = "",scramblePuzzle=null,scrambleLastWord="",scrambleSolved=0,scrambleStreak=0,scrambleHintUsed=false,scrambleFinished=false;
+const scrambleLevel=$("#scrambleLevel"),scrambleHint=$("#scrambleHint"),scrambleMeta=$("#scrambleMeta");
 function shuffleWord(word) {
-  let shuffled = word.split("");
-
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  const letters=word.split("");
+  let result=word;
+  for(let attempt=0;attempt<12&&result===word;attempt++){
+    for(let i=letters.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[letters[i],letters[j]]=[letters[j],letters[i]];}
+    result=letters.join("");
   }
-
-  if (shuffled.join("") === word) {
-    shuffled.reverse();
-  }
-
-  return shuffled.join(" ");
+  if(result===word)result=word.slice(1)+word[0];
+  return result.split("").join(" · ");
 }
-
 function newScramble() {
-  scrambleAnswer = random(scrambleWords);
-  $("scrambleWord").textContent = shuffleWord(scrambleAnswer);
-  $("scrambleInput").value = "";
-  $("scrambleResult").textContent = "Unscramble the word!";
+  const level=scrambleLevel?.value||"all";
+  let pool=scrambleWords.filter(item=>level==="all"||item.level===level);
+  if(pool.length>1)pool=pool.filter(item=>item.word!==scrambleLastWord);
+  scramblePuzzle=random(pool);scrambleAnswer=scramblePuzzle.word;scrambleLastWord=scrambleAnswer;
+  scrambleFinished=false;scrambleHintUsed=false;
+  $("#scrambleWord").textContent=shuffleWord(scrambleAnswer);
+  $("#scrambleInput").value="";$("#scrambleInput").disabled=false;
+  $("#scrambleCheck").disabled=false;$("#scrambleCheck").textContent="Guess";
+  $("#scrambleNew").textContent="Skip / New ↻";scrambleHint.disabled=false;
+  scrambleMeta.textContent=scramblePuzzle.level.toUpperCase()+" · "+scramblePuzzle.category+" · "+scrambleAnswer.length+" LETTERS";
+  scrambleHint.textContent="Need a hint?";
+  $("#scrambleResult").textContent="Unscramble the letters. Hints are optional.";
 }
-
-$("scrambleCheck").onclick = () => {
-  const guess = $("scrambleInput").value.trim().toUpperCase();
-
-  if (!guess) {
-    $("scrambleResult").textContent = "Type your answer first!";
-    return;
-  }
-
-  if (guess === scrambleAnswer) {
-    $("scrambleResult").textContent = "You got it! Word wizard! 🔤";
+function useScrambleHint(){
+  if(!scramblePuzzle||scrambleSolved||scrambleHintUsed)return;
+  scrambleHintUsed=true;scrambleHint.disabled=true;
+  scrambleHint.textContent="Hint used";
+  $("#scrambleResult").textContent=scramblePuzzle.clue+" First letter: "+scrambleAnswer[0]+".";
+}
+function checkScramble(){
+  if(scrambleFinished)return;
+  const guess=$("#scrambleInput").value.trim().toUpperCase().replace(/[^A-Z]/g,"");
+  if(!guess){$("#scrambleResult").textContent="Type your answer first!";return;}
+  if(guess===scrambleAnswer){
+    scrambleFinished=true;scrambleSolved++;
+    scrambleStreak++;
+    $("#scrambleResult").textContent="Correct! "+(scrambleHintUsed?"Solved with a hint.":"Solved without a hint!")+" ✨";
+    $("#scrambleCheck").disabled=true;$("#scrambleInput").disabled=true;scrambleHint.disabled=true;
+    $("#scrambleNew").textContent="Next word ↻";
+    $("#scrambleMeta").textContent=scramblePuzzle.level.toUpperCase()+" · "+scramblePuzzle.category+" · Streak: "+scrambleStreak+" · Solved: "+scrambleSolved;
     played();
-    newScramble();
-  } else {
-    $("scrambleResult").textContent = "Not that one. Keep trying!";
+  }else{
+    scrambleStreak=0;
+    $("#scrambleResult").textContent="Not quite. Check the letters and try again!";
+    $("#scrambleMeta").textContent=scramblePuzzle.level.toUpperCase()+" · "+scramblePuzzle.category+" · Streak reset · Solved: "+scrambleSolved;
   }
-};
-
-$("scrambleNew").onclick = newScramble;
+}
+scrambleCheck.onclick=checkScramble;
+scrambleNew.onclick=newScramble;
+scrambleHint.onclick=useScrambleHint;
+scrambleLevel.onchange=()=>{scrambleLastWord="";newScramble();};
+$("#scrambleInput").addEventListener("keydown",event=>{if(event.key==="Enter")checkScramble();});
 
 const emojiPuzzles = [
   { clue: "🌧️ + 🐱 + 🐶", answer: "raining cats and dogs" },
