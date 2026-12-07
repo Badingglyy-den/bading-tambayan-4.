@@ -289,6 +289,18 @@ window.tambayanProgress = {
   getState() {
     return JSON.parse(JSON.stringify(state));
   },
+  getStars() {
+    return Math.max(0, Number(state.stars) || 0);
+  },
+  spendStars(amount, reason = "My Space purchase") {
+    const cost = Number(amount);
+    if (!this.accountProgressReady || !Number.isSafeInteger(cost) || cost <= 0 || (Number(state.stars) || 0) < cost) return false;
+    state.stars -= cost;
+    save();
+    render();
+    toast(String(reason || "My Space purchase") + " · -" + cost + " ⭐");
+    return true;
+  },
 
   getDailyDispatch() {
     return JSON.parse(JSON.stringify(state.dailyDispatch || {}));
