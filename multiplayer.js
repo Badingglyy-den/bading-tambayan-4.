@@ -2908,6 +2908,19 @@ if (accountEmailDisplay) {
         if (seedMainProfileError) throw seedMainProfileError;
       }
 
+      if (typeof window.tambayanSyncMainProfileCard === "function" && !currentUser.is_anonymous) {
+        try {
+          const mainState=savedProgress || window.tambayanProgress?.getState?.() || {};
+          const mp=mainState.profile || {};
+          await window.tambayanSyncMainProfileCard({
+            name:resolvedMainName, avatar:mainProfile?.avatar || localAvatar,
+            bio:mp.bio || "", mood:mp.mood || "", quote:mp.quote || "",
+            profileStyle:mp.profileStyle || "twilight", equippedItems:mainState.equippedItems || {},
+            featuredShowcase:Array.isArray(mp.featuredShowcase)?mp.featuredShowcase:[]
+          });
+        } catch (profileCardError) { console.warn("Main profile card sync deferred:",profileCardError); }
+      }
+
       // Joined members use their Public Tambayan identity in chat.
       // chat_profiles remains a fallback for accounts that have not joined.
       const { data: communityProfile, error: communityProfileError } = await client
@@ -3135,6 +3148,25 @@ if (accountEmailDisplay) {
     }, { onConflict: "user_id" });
     if (error) throw error;
     return true;
+  };
+
+  // Publishes only safe Main Profile fields. Full player_progress remains private.
+  window.tambayanSyncMainProfileCard = async function (details = {}) {
+    if (!client || !currentUser || currentUser.is_anonymous) return false;
+    const { data: existing, error: readError } = await client.from("main_profile_cards")
+      .select("profile_visibility").eq("user_id", currentUser.id).maybeSingle();
+    if (readError) throw readError;
+    const styles = ["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"];
+    const equipped = details.equippedItems && typeof details.equippedItems === "object" && !Array.isArray(details.equippedItems) ? details.equippedItems : {};
+    const featured = Array.isArray(details.featuredShowcase) ? details.featuredShowcase.slice(0,3) : [];
+    const { error } = await client.from("main_profile_cards").upsert({
+      user_id:currentUser.id, bio:String(details.bio || "").slice(0,180),
+      mood:String(details.mood || "").slice(0,40), quote:String(details.quote || "").slice(0,100),
+      profile_style:styles.includes(details.profileStyle) ? details.profileStyle : "twilight",
+      equipped_items:equipped, featured_showcase:featured,
+      profile_visibility:existing?.profile_visibility || "public", updated_at:new Date().toISOString()
+    },{onConflict:"user_id"});
+    if(error)throw error;return true;
   };
 
   function withRoomLoadTimeout(request, label, timeoutMs = 12000) {
