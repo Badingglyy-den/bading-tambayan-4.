@@ -29,7 +29,7 @@
   <title>Tambayan Universe</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://lieisalrqexbqvgjwekv.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261207-math-quest1">
+  <link rel="stylesheet" href="style.css?v=20261207-memory-match1">
   <link rel="stylesheet" href="sticker-system.css?v=8">
   <link rel="stylesheet" href="meme-system.css?v=3">
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
@@ -1474,9 +1474,13 @@ body .verse-map-panel .map-location:hover{
           <div class="game-emoji">🎨</div><h3>Color Reaction Test</h3><p>Ten levels. One new color unlocks at every level.</p>
           <button class="small-btn" id="reactionBtn">Open Color Test</button>
         </article>
-        <article class="game-card">
-          <div class="game-emoji">🧠</div><h3>Memory Match</h3><p>Find all matching pairs.</p>
-          <div id="memoryBoard" class="memory-board"></div><p class="game-result" id="memoryResult">Find the pairs!</p><button class="tiny-link" id="memoryReset">Shuffle cards ↻</button>
+        <article class="game-card memory-match-game">
+          <div class="game-emoji">🧠</div><h3>Memory Match</h3><p>Train your recall with three board sizes. Match every pair using as few moves as you can.</p>
+          <div class="word-lab-toolbar"><label for="memoryMode">Board <select id="memoryMode"><option value="easy">Cozy · 12 cards</option><option value="classic" selected>Classic · 16 cards</option><option value="expert">Expert · 20 cards</option></select></label><span id="memoryMeta" class="word-lab-meta">CLASSIC · 0 / 8 PAIRS</span></div>
+          <div class="memory-match-stats"><span>Moves <strong id="memoryMoves">0</strong></span><span>Time <strong id="memoryTime">0:00</strong></span><span>Best <strong id="memoryBest">—</strong></span></div>
+          <div id="memoryBoard" class="memory-board" aria-label="Memory matching cards"></div>
+          <p class="game-result" id="memoryResult" aria-live="polite">Flip two cards and find a matching pair.</p>
+          <button class="tiny-link" id="memoryReset" type="button">Shuffle cards ↻</button>
         </article>
         <article class="game-card">
           <div class="game-emoji">💭</div><h3>Would You Rather</h3><p id="wyrQuestion">Would you rather read minds or see the future?</p>
@@ -2715,7 +2719,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261207-math-quest1"></script>
+  <script defer src="script.js?v=20261207-memory-match1"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
@@ -2756,7 +2760,7 @@ body .verse-map-panel .map-location:hover{
 <script defer src="mystery-library-expansion.js?v=20261130-account-save1"></script>
 <script defer src="advanced-game-operations.js?v=20261130-account-save1"></script>
 <script defer src="diary-keepsakes.js?v=2"></script>
-<script defer src="whats-new.js?v=20261207-sequence-lab1"></script>
+<script defer src="whats-new.js?v=20261207-memory-match1"></script>
 
 <!-- Light-theme-only background-aware contrast repair. Dark themes remain untouched. -->
 <script defer src="background-aware-contrast.js?v=20261130-light-only1"></script>
