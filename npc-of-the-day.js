@@ -1104,6 +1104,22 @@ try {
         run: showHangout
       },
       {
+        label: "🌤 Daily life",
+        run: showDailyLife
+      },
+      {
+        label: "✨ Surprise encounter",
+        run: showSurpriseEncounter
+      },
+      {
+        label: "📚 Memory album",
+        run: showMemoryAlbum
+      },
+      {
+        label: "👥 Group moment",
+        run: showGroupMoment
+      },
+      {
         label: "📖 Story",
         run: showStory
       },
