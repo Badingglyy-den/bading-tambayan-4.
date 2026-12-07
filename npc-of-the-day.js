@@ -645,6 +645,30 @@ try {
   function start() {
     setupNPC();
 
+    const enterButton = document.getElementById("loungeCastEnterBtn");
+    const backButton = document.getElementById("loungeCastBackBtn");
+    const castHeading = document.getElementById("loungeCast");
+    const castExperience = document.getElementById("loungeCastExperience");
+
+    if (enterButton && castHeading && castExperience && !enterButton.dataset.castBound) {
+      enterButton.dataset.castBound = "true";
+      enterButton.addEventListener("click", () => {
+        castHeading.hidden = false;
+        castExperience.hidden = false;
+        requestAnimationFrame(() => castHeading.scrollIntoView({ behavior: "smooth", block: "start" }));
+      });
+    }
+
+    if (backButton && castHeading && castExperience && !backButton.dataset.castBound) {
+      backButton.dataset.castBound = "true";
+      backButton.addEventListener("click", () => {
+        castHeading.hidden = true;
+        castExperience.hidden = true;
+        const lounge = document.getElementById("hangout");
+        if (lounge) lounge.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
     // Retry briefly in case the Lounge layout loads after this script.
     let attempts = 0;
 
