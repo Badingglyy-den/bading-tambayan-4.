@@ -2648,6 +2648,7 @@ body .verse-map-panel .map-location:hover{
     <span>Pick a look that feels like you!</span>
   </div>
 
+  <details class="avatar-studio-fold avatar-studio-photo"><summary>📷 Profile photo <span>Upload or remove your photo</span></summary>
   <section class="profile-photo-uploader">
     <p class="eyebrow">YOUR OWN PROFILE PHOTO</p>
     <label class="profile-photo-pick" for="profilePhotoInput">📷 Choose a photo from your gallery</label>
@@ -2655,6 +2656,7 @@ body .verse-map-panel .map-location:hover{
     <button id="removeProfilePhoto" class="soft-btn profile-photo-remove" type="button">Use my emoji instead</button>
     <p id="profilePhotoStatus" class="equipment-help">Your photo is resized before saving and syncs with your account.</p>
   </section>
+  </details>
 
   <label for="profileName">Nickname</label>
   <input id="profileName" maxlength="24" placeholder="Your nickname">
@@ -2662,6 +2664,7 @@ body .verse-map-panel .map-location:hover{
   <textarea id="profileBio" maxlength="180" rows="3" placeholder="A little about you, your interests, or your current era..."></textarea>
   <p class="equipment-help">Up to 180 characters. This appears on your homepage profile card.</p>
 
+  <details class="avatar-studio-fold"><summary>💭 Mood &amp; personal quote <span>Optional profile details</span></summary>
   <section class="profile-personal-editor" aria-labelledby="profilePersonalTitle">
     <p class="eyebrow">A LITTLE EXTRA PERSONALITY</p>
     <h3 id="profilePersonalTitle">Mood & personal quote</h3>
@@ -2679,10 +2682,10 @@ body .verse-map-panel .map-location:hover{
     <input id="profileQuote" type="text" maxlength="100" placeholder="e.g. Collecting moments, not things...">
     <p class="equipment-help">Optional. Your quote can be up to 100 characters. Leave either field blank to hide it.</p>
   </section>
+  </details>
 
 
-
-  
+  <details class="avatar-studio-fold avatar-studio-avatar-fold"><summary>🌈 Choose your avatar <span>Browse 4 collections</span></summary>
 <label>Choose your avatar</label>
 
 <div class="avatar-gallery">
@@ -2734,12 +2737,15 @@ body .verse-map-panel .map-location:hover{
     <button type="button" class="avatar-choice" data-avatar="🫧">🫧</button>
   </div>
 </div>
+  </details>
+<details class="avatar-studio-fold"><summary>🏆 Featured showcase <span>Pin up to 3 favorites</span></summary>
 <section class="profile-featured-editor" aria-labelledby="featuredShowcaseTitle">
     <p class="eyebrow">SHOW OFF YOUR FAVORITES</p>
     <h3 id="featuredShowcaseTitle">Featured showcase</h3>
     <p class="equipment-help">Pin up to 3 things you have earned or own. Only your unlocked achievements, earned badges, and owned collectibles can be featured.</p>
     <div id="profileFeaturedControls" class="profile-featured-controls"></div>
   </section>
+  </details>
   <section class="profile-preview-studio" aria-labelledby="profilePreviewStudioTitle">
     <div class="profile-preview-studio-heading"><div><p class="eyebrow">THE LOOK LAB</p><h3 id="profilePreviewStudioTitle">Full Profile Preview Studio</h3></div><span class="profile-preview-live">✦ LIVE PREVIEW</span></div>
     <p class="equipment-help">Choose an identity appearance or a Card Theme to apply it to your main profile instantly. Unowned premium themes remain preview-only until you exchange for them.</p>
@@ -2751,6 +2757,7 @@ body .verse-map-panel .map-location:hover{
     <div class="profile-studio-controls"><label>🖼️ Profile frame<select id="studioFrameSelect"></select></label><label>🎨 Card theme<select id="studioThemeSelect"></select></label><label>🪄 Avatar accessory<select id="studioAccessorySelect"></select></label><label>✨ Aura<select id="studioAuraSelect"></select></label><label>🏅 Badge<select id="studioBadgeSelect"></select></label></div>
     <div class="profile-studio-actions"><button type="button" class="soft-btn" id="studioResetLook">↺ Use my equipped look</button><span>Owned and free looks apply instantly · no Stars spent</span></div>
   </section>
+  <details class="avatar-studio-fold"><summary>✨ Unlocked treasures <span>Equip collectibles &amp; view your showcase</span></summary>
   <section class="equipment-studio">
   <p class="eyebrow">YOUR UNLOCKED TREASURES</p>
   <h3>Equip your collectibles</h3>
@@ -2759,6 +2766,7 @@ body .verse-map-panel .map-location:hover{
   <p class="eyebrow">YOUR SHOWCASE</p>
   <div id="equippedShowcase" class="equipped-showcase"></div>
 </section>
+  </details>
 <input type="hidden" id="profileStyle" value="twilight"><input type="hidden" id="profileAvatar" value="💜">
   <button class="primary-btn full-btn" id="saveProfile" type="button">Save profile</button>
   </dialog>
