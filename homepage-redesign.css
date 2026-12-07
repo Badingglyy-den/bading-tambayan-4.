@@ -6309,3 +6309,9 @@ html.welcome-open #btDmLauncher{display:none!important}
 #profileDialog .profile-personal-editor input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #c5a4e8;border-radius:11px;background:#302442;color:#fff8ff;font:inherit;box-sizing:border-box}
 #profileDialog .profile-personal-editor input::placeholder{color:#c9b8d9}
 @media(max-width:520px){#profileDialog .profile-personal-editor{padding:12px}#home .profile-hero-quote{font-size:11px}}
+
+
+/* Five-part progress dashboard: level, XP, stars, discoveries, and badges. */
+@media (min-width: 701px) {
+  #home > .stats-grid { grid-template-columns: .85fr 1.45fr 1fr 1fr 1fr; }
+}
