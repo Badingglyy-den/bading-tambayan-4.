@@ -4177,3 +4177,91 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 
 /* XP + Stars economy: boutique level progression */
 .shop-level-track{margin:14px 0 16px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#ffffff0d,#ffffff05)}.shop-level-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--text)}.shop-level-head strong{font-weight:900;letter-spacing:.8px;color:var(--accent)}.shop-level-head span,.shop-level-track small{font-size:10px;color:var(--muted)}.shop-level-bar{height:8px;margin:9px 0 7px;border-radius:20px;overflow:hidden;background:#0002}.shop-level-bar i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .35s ease}.shop-level-track small{display:block;line-height:1.45}.shop-item button:disabled{opacity:.68;cursor:not-allowed}.shop-category{display:block;min-height:18px}
+
+
+/* AVATAR FRAME STUDIO — full decorative frames on emoji and photo avatars.
+   Frames are visual-only cosmetics; equipped item IDs and saved progress stay unchanged. */
+#headerAvatar,
+#avatarPreview,
+#profileHeroAvatar {
+  position: relative;
+  isolation: isolate;
+  overflow: visible !important;
+}
+#headerAvatar { z-index: 2; }
+#profile-avatar-btn,
+.profile-avatar-btn { overflow: visible !important; }
+#headerAvatar .profile-photo-image,
+#avatarPreview .profile-photo-image,
+#profileHeroAvatar .profile-photo-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+#headerAvatar::before,
+#avatarPreview::before,
+#profileHeroAvatar::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .22s ease, filter .22s ease;
+}
+#headerAvatar[data-frame]:not([data-frame=""])::before,
+#avatarPreview[data-frame]:not([data-frame=""])::before,
+#profileHeroAvatar[data-frame]:not([data-frame=""])::before { opacity: 1; }
+
+/* Cloud Nine — layered icy-blue pearl trim and a soft cloud glow. */
+#headerAvatar[data-frame="frame_cloud"]::before,
+#avatarPreview[data-frame="frame_cloud"]::before,
+#profileHeroAvatar[data-frame="frame_cloud"]::before {
+  inset: -6px;
+  border: 4px double #c7efff;
+  box-shadow: 0 0 0 2px rgba(115,203,245,.55), 0 0 16px rgba(137,220,255,.72), inset 0 0 0 2px rgba(255,255,255,.85);
+}
+
+/* Galaxy — a shifting jewel-toned ring with a deep violet halo. */
+#headerAvatar[data-frame="frame_galaxy"]::before,
+#avatarPreview[data-frame="frame_galaxy"]::before,
+#profileHeroAvatar[data-frame="frame_galaxy"]::before {
+  inset: -8px;
+  border: 5px solid transparent;
+  background: linear-gradient(transparent,transparent) padding-box,
+    conic-gradient(from 15deg,#f8d5ff,#8b6bff,#54d7e8,#f4a8dc,#ffe49a,#8b6bff,#f8d5ff) border-box;
+  box-shadow: 0 0 0 2px rgba(137,93,222,.38), 0 0 20px rgba(168,105,255,.78);
+  animation: btGalaxyFrameTurn 9s linear infinite;
+}
+
+/* Stardust — tiny gold star points around a warm champagne rim. */
+#headerAvatar[data-frame="frame_stardust"]::before,
+#avatarPreview[data-frame="frame_stardust"]::before,
+#profileHeroAvatar[data-frame="frame_stardust"]::before {
+  inset: -7px;
+  border: 4px dotted #ffe49a;
+  box-shadow: 0 0 0 2px rgba(206,153,64,.48), 0 0 15px rgba(255,210,111,.65), inset 0 0 0 1px rgba(255,255,255,.8);
+}
+
+/* Roseglass — a pink crystal ring with a soft rosy glass shine. */
+#headerAvatar[data-frame="frame_roseglass"]::before,
+#avatarPreview[data-frame="frame_roseglass"]::before,
+#profileHeroAvatar[data-frame="frame_roseglass"]::before {
+  inset: -8px;
+  border: 5px solid transparent;
+  background: linear-gradient(transparent,transparent) padding-box,
+    conic-gradient(from 30deg,#fff0f5,#f18eb8,#ffd7e8,#b66baf,#ffe7f0,#e68fb5,#fff0f5) border-box;
+  box-shadow: 0 0 0 2px rgba(211,111,163,.36), 0 0 19px rgba(239,139,190,.65), inset 0 0 0 1px rgba(255,255,255,.8);
+}
+
+@keyframes btGalaxyFrameTurn { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) {
+  #headerAvatar[data-frame="frame_galaxy"]::before,
+  #avatarPreview[data-frame="frame_galaxy"]::before,
+  #profileHeroAvatar[data-frame="frame_galaxy"]::before { animation: none; }
+}
