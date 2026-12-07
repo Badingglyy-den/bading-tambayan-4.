@@ -10,8 +10,9 @@ root.innerHTML=`
   <h2>Barangay Chronicles <span>🇵🇭</span></h2>
   <p>Welcome sa barangay! May tindahan, may kainan, may court, at siyempre… maraming ganap. Ikot-ikot ka muna. Baka may chika.</p>
   <div class="bc-hero-tags"><span>🏘️ Neighborhood life</span><span>💬 Kwentuhang Pinoy</span><span>🎉 Everyday adventures</span></div>
+  <button class="bc-explore-entry" type="button" data-explore>🧭 Explore Barangay <span>Enter the neighborhood ↗</span></button>
  </header>
- <div class="bc-scene-wrap">
+ <div class="bc-scene-wrap" hidden>
   <div class="bc-scene" role="group" aria-label="Illustrated Filipino neighborhood with sari-sari store, carinderia, basketball court, tricycle and colorful houses">
    <svg class="bc-landscape" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A sunny Filipino barangay street with colorful homes, sari-sari store, carinderia, basketball court and a tricycle">
     <defs>
@@ -81,14 +82,14 @@ root.innerHTML=`
     <g fill="#f5d56e"><circle cx="390" cy="455" r="6"/><circle cx="790" cy="450" r="6"/></g>
     <g opacity=".55" fill="#fff"><circle cx="350" cy="550" r="3"/><circle cx="850" cy="570" r="4"/><circle cx="730" cy="520" r="2"/></g>
    </svg>
-   <div class="bc-scene-caption"><span>📍 Barangay Mabuhay</span><span>Tap a place to explore</span></div>
+   <div class="bc-scene-caption"><span>📍 Barangay Mabuhay</span><span>Choose a destination to enter</span></div>
    <button class="bc-hotspot store" type="button" data-place="store">🛒 Sari-sari store <b>↗</b></button>
    <button class="bc-hotspot kainan" type="button" data-place="kainan">🍛 Carinderia <b>↗</b></button>
    <button class="bc-hotspot court" type="button" data-place="court">🏀 Barangay court <b>↗</b></button>
-   <button class="bc-hotspot kanto" type="button" data-place="kanto">🛺 Tambayan sa kanto <b>↗</b></button>
+   <button class="bc-hotspot kanto" type="button" data-place="kanto">🛺 Tricycle terminal <b>↗</b></button>
   </div>
  </div>
- <div class="bc-lower">
+ <div class="bc-lower" hidden>
   <section class="bc-card bc-talk" aria-live="polite">
    <div class="bc-card-heading"><span class="bc-round-icon">💬</span><div><div class="bc-kicker">MAY GANAP SA BARANGAY</div><h3 id="bc-title">Tambay muna tayo!</h3></div><span class="bc-live">● LIVE</span></div>
    <div class="bc-dialogue"><div class="bc-speaker" id="bc-speaker">Aling Nena</div><div id="bc-line">O, bagong mukha! Dito ka lang. Bawal ang nahihiya sa tindahan ko. Joke lang. Ano'ng hanap mo?</div></div>
@@ -149,7 +150,42 @@ function openResidentScreen(id){
  });
  screen.querySelector("[data-screen-back]")?.focus({preventScroll:true});
 }
+const locationScreens={
+court:{title:"Barangay Basketball Court",eyebrow:"COURT SIDE · GAME DAY",subtitle:"Sapatos ready? Pili ng laro, ayusin ang teams, at subukan ang tira mo.",icon:"🏀",theme:"court",sections:[
+{title:"Choose your game",desc:"Anong klaseng laro ang trip mo?",items:[["shootout","🎯","Free-throw shootout","Practice your accuracy."],["horse","🐴","H-O-R-S-E","Take turns matching tricky shots."],["pickup","👟","Pickup game","Set up a friendly barangay match."]]},
+{title:"Court settings",desc:"I-set ang laro bago magsimula.",items:[["three","3️⃣","3 vs 3","Quick half-court game."],["five","5️⃣","5 vs 5","Full-team barangay match."],["casual","🤝","Casual mode","No pressure, puro saya."]]}
+],action:"Start court activity",result:"Ready na ang court! Nagtipon ang players at nagsimula ang warm-up. May tubig sa gilid—hydrate muna bago yabang."},
+terminal:{title:"Tricycle Terminal",eyebrow:"BIYAHE CENTRAL · TERMINAL",subtitle:"Pumili ng ruta, tingnan ang pila, at siguraduhing road-ready ang tricycle bago bumiyahe.",icon:"🛺",theme:"terminal",sections:[
+{title:"Choose your route",desc:"Saan ang biyahe natin?",items:[["palengke","🧺","Palengke","Maikli pero maraming tawiran."],["paaralan","🏫","Paaralan","Busy tuwing uwian."],[" bayan","🏘️","Town proper","Main road, minsan traffic."]]},
+{title:"Dispatch settings",desc:"Ayusin ang biyahe bago umalis.",items:[["regular","🛺","Regular queue","Sundan ang pila ng pasahero."],["special","📍","Special trip","Diretso sa napiling destination."],["shared","👥","Shared ride","Pagsamahin ang magkakalapit ang ruta."]]}
+],action:"Dispatch tricycle",result:"Naka-line up na ang biyahe! Sabi ni Kuya Jun: 'Check side mirror, signal, at pasensya. Lalo na pasensya.'"}
+};
+function openLocationScreen(id){
+ const data=locationScreens[id];if(!data)return;
+ const shell=root.querySelector(".bc-shell");if(shell)shell.hidden=true;
+ root.querySelector(".bc-resident-screen")?.remove();
+ root.querySelector(".bc-location-screen")?.remove();
+ const screen=document.createElement("section");screen.className="bc-location-screen bc-location-"+data.theme;
+ screen.setAttribute("aria-label",data.title);
+ screen.innerHTML=`<button class="bc-screen-back" type="button" data-location-back>← Back to Barangay map</button>
+ <header class="bc-location-hero"><div><span class="bc-kicker">${data.eyebrow}</span><h2>${data.title}</h2><p>${data.subtitle}</p></div><span class="bc-location-icon">${data.icon}</span></header>
+ <div class="bc-location-art"><div class="bc-location-sun"></div><div class="bc-location-ground"></div><div class="bc-location-feature">${data.icon}</div><span class="bc-location-deco one">${id==="court"?"🏀":"🪖"}</span><span class="bc-location-deco two">${id==="court"?"🏆":"🗺️"}</span></div>
+ <div class="bc-location-content">${data.sections.map((section,index)=>`<section class="bc-location-section"><div class="bc-screen-heading"><div><span class="bc-kicker">STEP ${index+1}</span><h3>${section.title}</h3><p>${section.desc}</p></div></div><div class="bc-location-options">${section.items.map(([key,icon,name,desc])=>`<button type="button" class="bc-location-option" data-location-choice="${key}" data-group="${index}"><span>${icon}</span><strong>${name}</strong><small>${desc}</small></button>`).join("")}</div></section>`).join("")}
+ <section class="bc-location-section bc-location-extra"><h3>${id==="court"?"🏀 Court challenge":"🛺 Pre-trip checklist"}</h3>${id==="court"?`<p>Tap Shoot to take a free throw. Try to beat your own score!</p><div class="bc-shoot-row"><strong>Score: <span data-score>0</span> / 3</strong><button type="button" class="bc-shoot-button" data-shoot>🏀 Shoot!</button><button type="button" class="bc-reset-button" data-reset>Reset</button></div>`:`<p>Check each item before dispatch.</p><div class="bc-checklist"><label><input type="checkbox"> Tires and brakes</label><label><input type="checkbox"> Headlight and signal lights</label><label><input type="checkbox"> Side mirror</label><label><input type="checkbox"> Helmet ready</label></div>`}</section>
+ <div class="bc-location-result" aria-live="polite"><strong>${data.action}</strong><p>${data.result}</p></div>
+ <button class="bc-location-start" type="button" data-location-start>${data.action} ↗</button></div>`;
+ root.append(screen);
+ const selected=new Map();
+ screen.addEventListener("click",event=>{
+  if(event.target.closest("[data-location-back]")){screen.remove();if(shell)shell.hidden=false;return;}
+  const choice=event.target.closest("[data-location-choice]");
+  if(choice){const group=choice.dataset.group;screen.querySelectorAll('[data-group="'+group+'"]').forEach(b=>b.classList.toggle("is-selected",b===choice));selected.set(group,choice.querySelector("strong").textContent);return;}
+  if(event.target.closest("[data-shoot]")){const score=screen.querySelector("[data-score]");let n=Number(score.textContent);if(n<3){score.textContent=String(n+(Math.random()>.38?1:0));if(n===2)screen.querySelector("[data-shoot]").disabled=true;}return;}
+  if(event.target.closest("[data-reset]")){screen.querySelector("[data-score]").textContent="0";screen.querySelector("[data-shoot]").disabled=false;return;}
+  if(event.target.closest("[data-location-start]")){const result=screen.querySelector(".bc-location-result");const picks=Array.from(selected.values());result.innerHTML="";const strong=document.createElement("strong");strong.textContent="✨ "+data.action+" — ready!";const p=document.createElement("p");p.textContent=(picks.length?"Your setup: "+picks.join(" · ")+". ":"")+data.result;result.append(strong,p);}
+ });
+}
 function show(place){const s=scenes[place];if(!s)return;title.textContent=s.title;speaker.textContent=s.speaker;line.textContent=s.line;choices.replaceChildren(...s.options.map(([id,label,reply])=>{const b=document.createElement("button");b.className="bc-choice";b.type="button";b.textContent=label;b.addEventListener("click",()=>{line.textContent=reply;choices.replaceChildren();const back=document.createElement("button");back.type="button";back.className="bc-choice";back.textContent="← Iba namang puntahan";back.addEventListener("click",()=>show(place));choices.append(back);});return b;}));}
-root.addEventListener("click",event=>{const resident=event.target.closest("[data-resident]");if(resident&&root.contains(resident)){openResidentScreen(resident.dataset.resident);return;}const target=event.target.closest("[data-place]");if(target&&root.contains(target))show(target.dataset.place);});
+root.addEventListener("click",event=>{const explore=event.target.closest("[data-explore]");if(explore){const scene=root.querySelector(".bc-scene-wrap"),lower=root.querySelector(".bc-lower");if(scene)scene.hidden=false;if(lower)lower.hidden=false;explore.hidden=true;scene?.scrollIntoView({behavior:"smooth",block:"start"});return;}const resident=event.target.closest("[data-resident]");if(resident&&root.contains(resident)){openResidentScreen(resident.dataset.resident);return;}const target=event.target.closest("[data-place]");if(target&&root.contains(target)){if(target.dataset.place==="court")openLocationScreen("court");else if(target.dataset.place==="kanto")openLocationScreen("terminal");else show(target.dataset.place);}});
 
 })();
