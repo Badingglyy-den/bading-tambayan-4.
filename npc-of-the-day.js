@@ -192,6 +192,7 @@
       goodbye: "Go finish one tiny challenge. I'll be cheering."
     }
   ];
+  const HEART_TALKS = {"lumi":[["A wish you keep quiet","I wish every visitor could see themselves the way the stars see them: already full of light.","I still think that wish is worth keeping. Some wishes take their time.","shy",0],["Your favorite little moment","When the sky turns lavender and someone stays a little longer to watch it with me.","I saved a tiny sparkle from that evening. It reminds me of you.","happy",0],["A secret hope","I want to be brave enough to say hello first, without rehearsing it.","You make practicing feel less scary.","heart",3]],"bibi":[["The real snack ranking","Crunchy snacks win. Unless there's cake. Cake is not a snack; it's a major event.","I have reconsidered. Cake is now its own food group.","playful",0],["A ridiculous confession","I once blamed a missing biscuit on a suspicious-looking spoon. The spoon was innocent.","The spoon and I have settled our differences.","embarrassed",0],["Who gets your trust?","Someone who shares their snacks and doesn't ask me to explain the crumbs.","Fine. You're officially on the snack committee.","happy",3]],"momo":[["Your biggest stage fright","A quiet room after I announce a grand entrance. The silence is devastating.","I may have prepared a backup monologue. And a backup for that.","dramatic",0],["What makes a perfect scene?","A little mystery, a heartfelt pause, and someone who stays for the final act.","You stayed. I shall remember this curtain call.","heart",0],["What do you hide backstage?","A box of old notes from people who laughed at my performances. I kept every one.","Perhaps one day I'll show you the whole collection.","shy",3]],"pochi":[["Your ideal afternoon","A warm patch of sunlight, a soft blanket, and absolutely no urgent plans.","You understand the art of doing less. Excellent.","sleepy",0],["A tiny thing that matters","When someone sits beside me without asking me to be more energetic.","That kind of quiet company is rare. Thank you.","heart",0],["Your secret talent","I can identify the comfiest seat in any room in under five seconds.","I have already picked one out for you.","playful",3]],"nubi":[["What do you do on cloudy days?","I make little cloud shapes that remind people they can begin again tomorrow.","I made one for you. It looks a little like a heart.","happy",0],["What makes you feel brave?","When someone tells the truth about having a hard day. That takes courage.","You don't have to pretend to be sunny with me.","heart",0],["A wish for this place","That nobody here feels they must earn their place by being cheerful all the time.","I'll keep that wish floating above the Lounge.","thoughtful",3]],"ruru":[["Your most treasured find","A tiny paper ticket with a note on the back. I never learned who wrote it.","I keep it safe because unfinished stories are still stories.","thoughtful",0],["Why collect forgotten things?","They remind me that something can be overlooked and still be important.","I suppose that includes people, too.","heart",0],["Your best hiding spot","I could tell you. But then it wouldn't be a very good hiding spot, would it?","All right, one clue: look where the light lands at sunset.","playful",3]],"yuki":[["What do you wish for at night?","That people speak to themselves as gently as they speak to someone they love.","I hope you remember that when the night gets quiet.","heart",0],["Your favorite moon phase","The thin crescent. It reminds me that being unfinished is still being beautiful.","You don't have to be whole all at once.","thoughtful",0],["A thought you rarely share","Sometimes I worry that being gentle makes me easy to overlook.","Thank you for noticing the quiet parts of me.","shy",3]],"tavi":[["How do you handle a difficult subject?","I turn it into one question I can answer, then another. Small pages, not mountains.","You can borrow my question cards whenever you need them.","curious",0],["What makes you proud?","When someone stops saying 'I'm bad at this' and starts asking 'what part can I learn?'","That shift is bigger than any perfect score.","happy",0],["Your hidden competitive side","I keep a private leaderboard of how many confusing things I've made understandable.","You're now my favorite study partner.","playful",3]],"kiko":[["What do you never throw away?","A useful little note, especially if someone took time to write it for me.","I filed yours somewhere safe. Naturally.","heart",0],["How do you reset a messy day?","Clear one surface. Put one thing back. Decide what can wait.","A small clear space can be a kind beginning.","thoughtful",0],["Your organizing secret","I have a box labelled 'things that don't need a box'. It's very full.","Please don't tell the others. I have a reputation.","embarrassed",3]],"sora":[["Where do your ideas come from?","Usually from noticing something ordinary and asking what else it could become.","You just gave me three new ideas by asking that.","curious",0],["What scares you about creating?","That I'll keep polishing the plan and never let the first version exist.","Maybe we can make something imperfect together.","shy",0],["Your biggest dream for the Lounge","A place where every half-formed idea has room to take shape.","I think you belong in that kind of place, too.","happy",3]],"pippa":[["What do you do when time feels short?","I choose one thing that matters and give it a clear beginning and end.","You don't need to race every clock. Some things can wait.","thoughtful",0],["Do you ever take breaks?","Absolutely. A timer that never rests is a very poor timekeeper.","I saved a little pause in the schedule for us.","playful",0],["What are you quietly proud of?","Learning that being dependable doesn't mean saying yes to everything.","You can count on me to remind you of that.","heart",3]],"remy":[["What question are you chasing?","Why do people remember tiny kindnesses for years, even when they forget big events?","I suspect the answer is hidden in the details.","curious",0],["How do you know when research is enough?","When the evidence answers the question and I can explain what remains uncertain.","A good answer leaves room for better questions.","thoughtful",0],["Your most personal discovery","That listening carefully can teach you more than collecting facts.","You asked, then waited. That's a rare skill.","heart",3]],"olli":[["What helps a goal grow?","A small action repeated with care, and enough patience for roots to form.","Your little steps count, even when nobody sees them.","thoughtful",0],["What happens when a plant grows slowly?","I check the soil before blaming the seed. Growth has its own timing.","I hope you give yourself that same kindness.","heart",0],["What are you growing here?","A garden where people can begin again without feeling behind.","There's room for your hopes in it, too.","happy",3]],"aki":[["What makes a challenge worth trying?","When you learn something useful, even if you don't win the first round.","A good attempt gives you something to build on.","playful",0],["Do you ever get nervous?","Of course. I just give the nerves a tiny job and start anyway.","We can be nervous and brave at the same time.","happy",0],["Your secret soft spot","I act like every contest is serious, but I keep every kind note people give me.","This one is going in the special pocket.","embarrassed",3]]};
    window.tambayanNPCs = NPCS.map(npc => ({ id: npc.id, name: npc.name, emoji: npc.emoji, title: npc.title, personality: npc.personality }));
   window.createTambayanNPCPortrait = function(id, className) {
     const character = NPCS.find(item => item.id === id);
@@ -302,6 +303,28 @@
   .npc-hangout-status.is-complete{border:1px solid rgba(170,130,220,.4);animation:npcHangoutPop .35s ease}
   .npc-hangout-option{width:100%;text-align:left}
   @keyframes npcHangoutPop{0%{transform:scale(.98);opacity:.65}100%{transform:scale(1);opacity:1}}
+  .npc-day-avatar>svg{transition:filter .25s ease,transform .25s ease}
+  .npc-day-avatar[data-mood="happy"]>svg{filter:drop-shadow(0 0 9px #f4c86b);animation:npcMoodHappy .55s ease}
+  .npc-day-avatar[data-mood="heart"]>svg{filter:drop-shadow(0 0 10px #ef9bc7);animation:npcMoodHeart .8s ease}
+  .npc-day-avatar[data-mood="shy"]>svg{filter:saturate(.88) drop-shadow(0 0 7px #d9a9e8);animation:npcMoodShy .65s ease}
+  .npc-day-avatar[data-mood="playful"]>svg{animation:npcMoodPlay .5s ease}
+  .npc-day-avatar[data-mood="embarrassed"]>svg{filter:drop-shadow(0 0 8px #f2a2b6);animation:npcMoodShy .65s ease}
+  .npc-day-avatar[data-mood="dramatic"]>svg{filter:drop-shadow(0 0 9px #a997ed);animation:npcMoodDrama .65s ease}
+  .npc-day-avatar[data-mood="sleepy"]>svg{filter:saturate(.78);animation:npcMoodSleep 1.1s ease}
+  .npc-day-avatar[data-mood="thoughtful"]>svg{filter:drop-shadow(0 0 7px #9abde8);animation:npcMoodThink .75s ease}
+  .npc-day-avatar[data-mood="curious"]>svg{animation:npcMoodCurious .55s ease}
+  .npc-day-dialogue[data-mood="heart"]{border-color:rgba(239,155,199,.6);background:linear-gradient(135deg,rgba(239,155,199,.14),rgba(160,120,210,.1))}
+  .npc-day-dialogue[data-mood="happy"]{border-color:rgba(244,200,107,.55)}
+  .npc-day-dialogue[data-mood="thoughtful"]{border-color:rgba(145,180,230,.55)}
+  @keyframes npcMoodHappy{0%,100%{transform:translateY(0)}35%{transform:translateY(-7px) rotate(4deg)}70%{transform:translateY(-2px) rotate(-3deg)}}
+  @keyframes npcMoodHeart{0%,100%{transform:scale(1)}45%{transform:scale(1.09)}}
+  @keyframes npcMoodShy{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px) rotate(-3deg)}65%{transform:translateX(3px) rotate(3deg)}}
+  @keyframes npcMoodPlay{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg) translateY(-3px)}65%{transform:rotate(7deg)}}
+  @keyframes npcMoodDrama{0%,100%{transform:scale(1)}45%{transform:scale(1.1) rotate(-4deg)}}
+  @keyframes npcMoodSleep{0%,100%{transform:translateY(0)}50%{transform:translateY(3px) scale(.97)}}
+  @keyframes npcMoodThink{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+  @keyframes npcMoodCurious{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(3deg)}}
+  @media(prefers-reduced-motion:reduce){.npc-day-avatar>svg{animation:none!important}}
   .npc-day-card {
     margin-top: 14px;
   }
@@ -549,19 +572,81 @@ try {
     note.className = "npc-day-note";
     note.textContent = "A new visitor and a new mystery rotate daily · progress is saved to your account.";
 
+    function setReaction(mood) {
+      const allowed = ["happy","shy","heart","playful","embarrassed","dramatic","sleepy","thoughtful","curious"];
+      const nextMood = allowed.includes(mood) ? mood : "curious";
+      avatar.dataset.mood = nextMood;
+      dialogue.dataset.mood = nextMood;
+      avatar.setAttribute("aria-label", npc.name + " looks " + nextMood);
+    }
+
     function showRandom(lines) {
-  const rareLines = RARE_DIALOGUE[npc.id] || [];
-  const isRare = Math.random() < 0.12;
+      const rareLines = RARE_DIALOGUE[npc.id] || [];
+      const isRare = Math.random() < 0.12;
+      if (isRare && rareLines.length > 0) {
+        const index = Math.floor(Math.random() * rareLines.length);
+        dialogue.textContent = "🌟 Rare moment! " + rareLines[index];
+        setReaction("happy");
+        return;
+      }
+      const index = Math.floor(Math.random() * lines.length);
+      dialogue.textContent = lines[index];
+      const moods = {lumi:"shy",bibi:"playful",momo:"dramatic",pochi:"sleepy",nubi:"happy",ruru:"curious",yuki:"thoughtful",tavi:"curious",kiko:"thoughtful",sora:"happy",pippa:"thoughtful",remy:"curious",olli:"happy",aki:"playful"};
+      setReaction(moods[npc.id]);
+    }
 
-  if (isRare && rareLines.length > 0) {
-    const index = Math.floor(Math.random() * rareLines.length);
-    dialogue.textContent = `🌟 Rare moment! ${rareLines[index]}`;
-    return;
-  }
-
-  const index = Math.floor(Math.random() * lines.length);
-  dialogue.textContent = lines[index];
-}
+    function showHeartTalk() {
+      const topics = HEART_TALKS[npc.id] || [];
+      const memory = getStoryMemory();
+      const bond = Math.max(0, Number(memory.affinity) || 0);
+      const seen = Array.isArray(memory.topicsSeen) ? memory.topicsSeen : [];
+      dialogue.textContent = bond >= 6
+        ? npc.name + " leans a little closer. “You can ask me something I don't tell everyone.”"
+        : bond >= 3
+          ? npc.name + " seems more comfortable with you now. “What would you like to know?”"
+          : npc.name + " tilts their head. “There's more to me than my usual little stories. Ask away.”";
+      setReaction(bond >= 6 ? "heart" : bond >= 3 ? "happy" : "curious");
+      choices.replaceChildren();
+      topics.forEach((topic,index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "small-btn npc-day-choice";
+        const unlocked = bond >= topic[4];
+        button.disabled = !unlocked;
+        button.textContent = unlocked ? topic[0] + (seen.includes(index) ? " ↻" : "") : "🔒 " + topic[0] + " · " + topic[4] + " bond";
+        button.addEventListener("click", () => {
+          if (!unlocked) return;
+          const latest = getStoryMemory();
+          const previous = Array.isArray(latest.topicsSeen) ? latest.topicsSeen : [];
+          const repeated = previous.includes(index);
+          latest.topicsSeen = Array.from(new Set(previous.concat(index)));
+          latest.conversationCount = (Number(latest.conversationCount) || 0) + 1;
+          latest.lastConversation = topic[0];
+          saveStoryMemory(latest);
+          dialogue.textContent = topic[1 + (repeated ? 1 : 0)];
+          setReaction(topic[3]);
+          choices.replaceChildren();
+          const again = document.createElement("button");
+          again.type = "button";
+          again.className = "small-btn npc-day-choice";
+          again.textContent = "💬 Ask something else";
+          again.addEventListener("click", showHeartTalk);
+          const back = document.createElement("button");
+          back.type = "button";
+          back.className = "small-btn npc-day-choice";
+          back.textContent = "← Back to " + npc.name;
+          back.addEventListener("click", () => { dialogue.textContent = npc.greeting; setReaction("happy"); renderActions(); });
+          choices.append(again, back);
+        });
+        choices.appendChild(button);
+      });
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "small-btn npc-day-choice";
+      back.textContent = "← Back to resident menu";
+      back.addEventListener("click", renderActions);
+      choices.appendChild(back);
+    }
 
     function showHangout() {
       const activities = {
@@ -815,6 +900,10 @@ try {
         run: showStory
       },
       {
+        label: "💜 Get to know them",
+        run: showHeartTalk
+      },
+      {
         label: "💬 Talk",
         run: () => showRandom(npc.talk)
       },
@@ -826,6 +915,7 @@ try {
         label: "👋 Goodbye",
         run: () => {
           dialogue.textContent = npc.goodbye;
+          setReaction("shy");
         }
       }
     ];
