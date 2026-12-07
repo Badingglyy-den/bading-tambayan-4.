@@ -729,6 +729,29 @@
 
   document.head.appendChild(redesignStyle);
 
+  const communityHighlightsStyle = document.createElement("style");
+  communityHighlightsStyle.textContent = String.raw`
+    #publicCommunity .community-highlights{margin:0 0 22px;padding:18px;border:1px solid rgba(208,180,244,.2);border-radius:20px;background:linear-gradient(145deg,#282039,#211a31);box-shadow:0 12px 28px #09051224}
+    #publicCommunity .community-highlights-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px}
+    #publicCommunity .community-highlights-heading h3{margin:3px 0 0;color:#fff;font-size:clamp(18px,2.5vw,23px)}
+    #publicCommunity .community-highlights-heading>span{color:#bfa8d9;font-size:9px;font-weight:850;letter-spacing:.08em}
+    #publicCommunity .community-highlight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+    #publicCommunity .community-highlight-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:184px;padding:15px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff08}
+    #publicCommunity .community-highlight-icon{display:grid;place-items:center;width:36px;height:36px;margin-bottom:10px;border-radius:12px;background:#ffffff12;font-size:19px}
+    #publicCommunity .community-highlight-label{margin:0 0 7px;color:#cdb8e8;font-size:9px;font-weight:900;letter-spacing:.09em}
+    #publicCommunity .community-highlight-card>strong{display:block;color:#fff;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+    #publicCommunity .community-highlight-card>p:not(.community-highlight-label){margin:6px 0 0;color:#cbbfda;font-size:11px;line-height:1.5}
+    #publicCommunity .community-highlight-card button{margin:auto 0 0;padding:9px 11px;border:1px solid #d3b4ff55;border-radius:11px;background:#c6a5ff18;color:#f5eaff;font-size:10px;font-weight:850}
+    #publicCommunity .community-highlight-card button:disabled{opacity:.45;cursor:not-allowed}
+    #publicCommunity .community-highlight-topic{background:linear-gradient(145deg,#453253,#2d243d)}
+    #publicCommunity .community-highlight-spotlight{background:linear-gradient(145deg,#283d48,#202d3a)}
+    #publicCommunity .community-highlight-meme{background:linear-gradient(145deg,#473044,#302239)}
+    #publicCommunity .community-post.bt-community-spotlight{outline:2px solid #d6b4ff;outline-offset:4px;animation:btCommunitySpotlight 1.8s ease}
+    @keyframes btCommunitySpotlight{0%,100%{box-shadow:0 0 0 0 #d6b4ff00}35%{box-shadow:0 0 0 8px #d6b4ff35}}
+    @media(max-width:700px){#publicCommunity .community-highlights{padding:14px;margin-bottom:17px}#publicCommunity .community-highlight-grid{grid-template-columns:1fr;gap:9px}#publicCommunity .community-highlight-card{min-height:0;padding:13px}#publicCommunity .community-highlight-card button{margin-top:12px}#publicCommunity .community-highlights-heading>span{font-size:8px}}
+  `;
+  document.head.appendChild(communityHighlightsStyle);
+
   const section = document.createElement("section");
   section.id = "publicCommunity";
   section.dataset.communityActiveView = "feed";
@@ -826,6 +849,15 @@
           <button id="communityRefresh" class="secondary" type="button">↻ Refresh</button>
         </div>
 
+        <section class="community-highlights" id="communityHighlights" aria-label="Community highlights">
+          <div class="community-highlights-heading"><div><p class="eyebrow">A LITTLE SOMETHING FOR THE BARKADA</p><h3>Community Highlights</h3></div><span>✦ UPDATED WITH THE FEED</span></div>
+          <div class="community-highlight-grid">
+            <article class="community-highlight-card community-highlight-topic"><span class="community-highlight-icon">🇵🇭</span><p class="community-highlight-label">TODAY'S USAPANG TAMBAY</p><strong id="communityHighlightPrompt"></strong><button type="button" data-community-highlight="prompt">Join the usapan ↗</button></article>
+            <article class="community-highlight-card community-highlight-spotlight"><span class="community-highlight-icon">🌟</span><p class="community-highlight-label">TAMBAYAN SPOTLIGHT</p><strong id="communityHighlightSpotlight">The latest community moments will show up here.</strong><button type="button" data-community-highlight="spotlight" disabled>See featured post ↗</button></article>
+            <article class="community-highlight-card community-highlight-meme"><span class="community-highlight-icon">😂</span><p class="community-highlight-label">MEME TAMBAYAN</p><strong>May kalokohan ka bang gustong i-share?</strong><p>Funny posts, relatable moments, and Pinoy humor live here.</p><button type="button" data-community-highlight="memes">Tambay sa memes ↗</button></article>
+          </div>
+        </section>
+
         <div id="communityComposer" hidden>
           <div class="community-prompt"><strong>☀️ Today's tambay prompt</strong><p id="communityDailyPrompt" class="community-muted"></p><button class="secondary" id="communityUsePrompt" type="button">Use this prompt</button></div>
           <div class="community-compose-tools">
@@ -834,6 +866,7 @@
               <option value="general">💬 General post</option>
               <option value="question">❔ Question / discussion</option>
               <option value="activity">🎯 Community activity</option>
+              <option value="meme">😂 Meme / funny post</option>
               <option value="poll">📊 Poll</option>
             </select>
             <label><input id="communityAnonymous" type="checkbox"> Post anonymously</label>
@@ -860,6 +893,7 @@
           <button class="secondary" type="button" data-community-filter="anonymous" aria-pressed="false">🕶️ Anonymous Corner</button>
           <button class="secondary" type="button" data-community-filter="polls" aria-pressed="false">📊 Polls & Questions</button>
           <button class="secondary" type="button" data-community-filter="activities" aria-pressed="false">🎯 Activities</button>
+          <button class="secondary" type="button" data-community-filter="memes" aria-pressed="false">😂 Meme Tambayan</button>
           <button class="secondary" type="button" data-community-filter="saved" aria-pressed="false">🔖 Saved</button>
         </nav>
         <p id="communityFeedStatus" class="community-status" role="status" aria-live="polite" hidden></p>
@@ -1080,13 +1114,13 @@
   const readSavedPosts = () => { try { return JSON.parse(localStorage.getItem(SAVED_POSTS_KEY) || "[]"); } catch (_) { return []; } };
   let savedPostIds = readSavedPosts();
   const dailyPrompts = [
-    "What's one tiny thing that made you smile today?",
-    "If you could teleport anywhere for one hour, where would you go?",
-    "What's a comfort show, song, or food you always return to?",
-    "Share one small win you want the tambayan to celebrate.",
-    "What's something you wish more people understood?",
-    "What would your perfect slow day look like?",
-    "Drop a recommendation: something everyone should try once."
+    "Anong ulam ang kaya mong kainin kahit ilang araw sunod-sunod?",
+    "What's the most Pinoy thing you did this week?",
+    "Anong childhood merienda ang namimiss mo?",
+    "Anong linyahan ng nanay mo ang hindi mo makakalimutan?",
+    "Jeepney, tricycle, o MRT — anong pinaka-memorable mong commute moment?",
+    "Anong OPM song ang automatic karaoke mode ka?",
+    "Anong simpleng bagay ang instant good vibes sa'yo?"
   ];
   const dailyPrompt = dailyPrompts[Math.floor(Date.now()/86400000)%dailyPrompts.length];
 
@@ -1138,6 +1172,7 @@
     if (activeCommunityFilter === "anonymous") return !!meta.anonymous;
     if (activeCommunityFilter === "polls") return meta.kind === "poll" || meta.kind === "question";
     if (activeCommunityFilter === "activities") return meta.kind === "activity";
+    if (activeCommunityFilter === "memes") return meta.kind === "meme";
     if (activeCommunityFilter === "saved") return savedPostIds.includes(String(post.id));
     return true;
   }
@@ -1469,7 +1504,31 @@
     return urls;
   }
 
+  function renderCommunityHighlights() {
+    const prompt = $("communityHighlightPrompt");
+    if (prompt) prompt.textContent = dailyPrompt;
+    const featured = allCommunityPosts.find(post => {
+      const decoded = decodePost(post.content);
+      return !decoded.meta?.anonymous && String(decoded.body || "").trim();
+    });
+    const title = $("communityHighlightSpotlight");
+    const button = $("communityHighlights")?.querySelector('[data-community-highlight="spotlight"]');
+    if (!title || !button) return;
+    if (!featured) {
+      title.textContent = "The latest community moments will show up here.";
+      button.disabled = true;
+      button.removeAttribute("data-post-id");
+      return;
+    }
+    const decoded = decodePost(featured.content);
+    const excerpt = String(decoded.body || "").replace(/\\s+/g, " ").trim();
+    title.textContent = excerpt.length > 118 ? excerpt.slice(0, 115) + "…" : excerpt;
+    button.disabled = false;
+    button.dataset.postId = String(featured.id);
+  }
+
   function renderCommunityFeed() {
+    renderCommunityHighlights();
     const posts=allCommunityPosts.filter(post=>postMatchesFilter(post,decodePost(post.content).meta));
     if(!posts.length){
       const empty=activeCommunityFilter==="saved"?"You haven't saved any posts yet.":"Nothing here yet. Be the first to start this corner.";
@@ -1485,7 +1544,7 @@
       const myVote=myCommunityVotes.find(item=>item.post_id===post.id&&isPollVote(item));
       const author=meta.anonymous?"Anonymous":(post.author_name||"Tambayan member");
       const avatar=meta.anonymous?"🕶️":(post.author_avatar||"💜");
-      const kindLabels={question:"QUESTION / DISCUSSION",activity:"COMMUNITY ACTIVITY",poll:"COMMUNITY POLL",prompt:"DAILY PROMPT",general:"COMMUNITY POST"};
+      const kindLabels={question:"QUESTION / DISCUSSION",activity:"COMMUNITY ACTIVITY",meme:"😂 MEME TAMBAYAN",poll:"COMMUNITY POLL",prompt:"DAILY PROMPT",general:"COMMUNITY POST"};
       const deleteButton=myCommunityPostIds.has(String(post.id))?'<button class="secondary" data-delete-post="'+post.id+'" type="button">Delete</button>':"";
       const saved=savedPostIds.includes(String(post.id));
       const renderComment=(comment,isReply=false)=>{
@@ -1675,6 +1734,33 @@
     activeCommunityFilter=button.dataset.communityFilter;
     $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
     renderCommunityFeed();
+  });
+  $("communityHighlights").addEventListener("click", event => {
+    const button = event.target.closest("[data-community-highlight]");
+    if (!button) return;
+    const action = button.dataset.communityHighlight;
+    if (action === "prompt") {
+      $("communityPostKind").value = "prompt";
+      $("communityPostText").value = dailyPrompt + "\\n\\n";
+      $("communityPostText").focus();
+      $("communityComposer").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (action === "memes") {
+      activeCommunityFilter = "memes";
+      $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item => item.setAttribute("aria-pressed", String(item.dataset.communityFilter === "memes")));
+      renderCommunityFeed();
+      $("communityFeed").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (action === "spotlight" && button.dataset.postId) {
+      const target = $("communityFeed").querySelector('[data-post-id="' + CSS.escape(button.dataset.postId) + '"]');
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.classList.add("bt-community-spotlight");
+        setTimeout(() => target.classList.remove("bt-community-spotlight"), 2200);
+      }
+    }
   });
   const communityPhotoInput = $("communityPhotoInput");
   const communityPhotoPreview = $("communityPhotoPreview");
