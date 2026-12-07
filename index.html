@@ -2680,26 +2680,7 @@ body .verse-map-panel .map-location:hover{
     <p class="equipment-help">Optional. Your quote can be up to 100 characters. Leave either field blank to hide it.</p>
   </section>
 
-  <section class="profile-appearance-editor" aria-labelledby="profileAppearanceTitle">
-    <p class="eyebrow">MAKE IT YOURS</p>
-    <h3 id="profileAppearanceTitle">Identity appearance</h3>
-    <p class="equipment-help">Choose a look for your profile card. This is separate from the website theme.</p>
-    <label for="profileStyle">Profile background</label>
-    <select id="profileStyle" class="profile-style-select">
-      <option value="twilight">Twilight velvet</option>
-      <option value="rose">Rose garden</option>
-      <option value="ocean">Moonlit ocean</option>
-      <option value="meadow">Dreamy meadow</option>
-      <option value="royal">Royal prestige</option>
-      <option value="cyber">Cyber neon</option>
-      <option value="celestial">Celestial dream</option>
-      <option value="academia">Dark academia</option>
-      <option value="kawaii">Kawaii pop</option>
-      <option value="holographic">Y2K holographic</option>
-      <option value="tropical">Tropical escape</option>
-      <option value="zen">Zen minimalist</option>
-    </select>
-  </section>
+
 
   
 <label>Choose your avatar</label>
@@ -2778,7 +2759,7 @@ body .verse-map-panel .map-location:hover{
   <p class="eyebrow">YOUR SHOWCASE</p>
   <div id="equippedShowcase" class="equipped-showcase"></div>
 </section>
-<input type="hidden" id="profileAvatar" value="💜">
+<input type="hidden" id="profileStyle" value="twilight"><input type="hidden" id="profileAvatar" value="💜">
   <button class="primary-btn full-btn" id="saveProfile" type="button">Save profile</button>
   </dialog>
   <dialog id="btFriendsDialog" class="modal bt-friends-dialog" aria-labelledby="btFriendsTitle"><form method="dialog" class="modal-close"><button aria-label="Close">✕</button></form><div class="bt-friends-heading"><p class="bt-friends-kicker">YOUR MAIN ACCOUNT CIRCLE</p><h2 id="btFriendsTitle">Friends &amp; Profiles</h2><p>Meet members through their main Tambayanverse identities.</p></div><div id="btFriendsWorkspace"><div class="bt-friends-tabs"><button type="button" data-bt-friends-tab="discover" class="is-active" aria-pressed="true">Find members</button><button type="button" data-bt-friends-tab="requests" aria-pressed="false">Requests</button><button type="button" data-bt-friends-tab="friends" aria-pressed="false">My friends</button></div><div class="bt-friends-toolbar"><input id="btFriendsSearch" type="search" placeholder="Search main profile names…"><button id="btFriendsRefresh" type="button">↻ Refresh</button></div><p id="btFriendsStatus" role="status" aria-live="polite">Loading your account circle…</p><div id="btFriendsList"></div><details class="bt-friends-privacy"><summary>Profile privacy &amp; friend requests</summary><div class="bt-friends-privacy-grid"><label>Show me in Find Members<select id="btFriendsDiscoverable"><option value="yes">Yes, show my account</option><option value="no">Hide me from search</option></select></label><label>Who can view my full profile<select id="btFriendsVisibility"><option value="public">Everyone signed in</option><option value="friends">Friends only</option><option value="private">Only me</option></select></label><label>Receive friend requests<select id="btFriendsAllowRequests"><option value="yes">Allow requests</option><option value="no">Turn off requests</option></select></label></div><button id="btFriendsSavePrivacy" type="button">Save privacy settings</button></details></div><section id="btFriendsProfileView" hidden><button id="btFriendsBack" type="button" class="soft-btn">← Back to members</button><div id="btFriendsProfileBody"></div></section></dialog>
@@ -2931,7 +2912,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261208-avatar-studio-free-card-theme1"></script>
+  <script defer src="script.js?v=20261208-unified-card-theme-picker1"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
