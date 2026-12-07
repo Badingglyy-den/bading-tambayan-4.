@@ -1555,8 +1555,12 @@ body .verse-map-panel .map-location:hover{
           <p class="game-result" id="oddResult" aria-live="polite">Select the outsider. Look for the rule shared by the other three.</p>
         </article>
         <article class="game-card expansion-game">
-          <div class="game-emoji">🧠</div><h3>Pattern Panic</h3><p id="patternQuestion">2 · 4 · 8 · 16 · ?</p>
-          <div class="choice-row" id="patternChoices"></div><p class="game-result" id="patternResult">What comes next?</p><button class="tiny-link" id="patternNext">New pattern ↻</button>
+          <div class="game-emoji">🧠</div><h3>Pattern Panic: Sequence Lab</h3><p>Crack 30 number and letter sequences. Some follow simple steps; others hide alternating rules and multi-stage patterns.</p>
+          <div class="word-lab-toolbar"><label for="patternLevel">Difficulty <select id="patternLevel"><option value="all">Mixed sequences</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label><span id="patternMeta" class="word-lab-meta">EASY · DOUBLING · SOLVED: 0</span></div>
+          <p id="patternQuestion" class="pattern-sequence-prompt">2 · 4 · 8 · 16 · ?</p>
+          <div class="choice-row" id="patternChoices"></div>
+          <div class="word-lab-actions"><button class="tiny-link" id="patternHint" type="button">Need a hint?</button><button class="tiny-link" id="patternNext" type="button">New sequence ↻</button></div>
+          <p class="game-result" id="patternResult" aria-live="polite">Find the hidden rule, then choose what comes next.</p>
         </article>
         <article class="game-card expansion-game detective-casebook">
           <div class="game-emoji">🕵️</div><h3>Emoji Detective · Casebook</h3>
@@ -2737,7 +2741,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="npc-workshop.js?v=20261130-account-refresh1"></script>
   <script defer src="daily-tambayan.js?v=20261130-account-refresh1"></script>
   <script defer src="attic.js?v=9"></script>
-  <script defer src="arcade-expansion.js?v=20261207-think-sideways1"></script>
+  <script defer src="arcade-expansion.js?v=20261207-sequence-lab1"></script>
   <script defer src="lab-workshop.js?v=20261130-account-refresh1"></script>
 
 <script defer src="seasons.js?v=1"></script>
