@@ -454,6 +454,10 @@
     card.dataset.npcReady = "true";
     addStyles();
 
+    const castStyle = document.createElement("style");
+    castStyle.textContent = ".npc-cast-panel-title{grid-column:1/-1;margin:4px 0;text-align:center;font-weight:900;color:var(--accent,#9b76cf)}.npc-cast-panel-copy{grid-column:1/-1;margin:4px 0;padding:10px 12px;border:1px solid rgba(190,155,225,.25);border-radius:12px;background:rgba(145,110,190,.08);font-size:.9rem;line-height:1.55;text-align:center}.npc-cast-memory{grid-column:1/-1;display:grid;gap:5px;padding:11px 12px;border:1px solid rgba(190,155,225,.28);border-radius:13px;background:rgba(145,110,190,.08);text-align:left}.npc-cast-memory p{margin:0;font-size:.86rem;line-height:1.5}.npc-cast-memory small{opacity:.65;font-size:.72rem;text-transform:capitalize}";
+    document.head.appendChild(castStyle);
+
     const npc = NPCS[getManilaDay()];
 
 const todayKey = new Intl.DateTimeFormat("en-CA", {
@@ -888,6 +892,128 @@ try {
         });
         clueGrid.appendChild(button);
       });
+    }
+
+
+    function castTodayKey() {
+      return new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Manila"}).format(new Date());
+    }
+    function recordCastMemory(kind, title, detail) {
+      const latest = getStoryMemory();
+      const entries = Array.isArray(latest.castMemories) ? latest.castMemories.slice() : [];
+      entries.unshift({kind, title, detail, day:castTodayKey()});
+      latest.castMemories = entries.slice(0, 24);
+      saveStoryMemory(latest);
+    }
+    function castPanelIntro(title, copy, mood) {
+      dialogue.textContent = copy;
+      setReaction(mood || "curious");
+      choices.replaceChildren();
+      const heading = document.createElement("p");
+      heading.className = "npc-cast-panel-title";
+      heading.textContent = title;
+      choices.appendChild(heading);
+    }
+    function addCastBackButton() {
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "small-btn npc-day-choice";
+      back.textContent = "← Back to resident menu";
+      back.addEventListener("click", renderActions);
+      choices.appendChild(back);
+    }
+    function showDailyLife() {
+      const hour = Number(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Manila",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
+      const scenes = [
+        {range:[5,10],title:"A gentle morning",mood:"happy",text:npc.id==="bibi"?"Bibi is inspecting the breakfast table and has already declared the crumbs suspicious.":npc.id==="pochi"?"Pochi has found the warmest patch of morning light and is guarding it with great seriousness.":npc.id==="nubi"?"Nubi is arranging tiny cloud shapes to make the morning feel softer.":npc.name+" is easing into the morning, taking care of a small favorite ritual."},
+        {range:[10,16],title:"A busy little afternoon",mood:"playful",text:npc.id==="ruru"?"Ruru is checking the shelves for something that wasn't there yesterday.":npc.id==="tavi"?"Tavi has opened a book and is turning a difficult idea into tiny questions.":npc.id==="sora"?"Sora is sketching an idea for the Lounge on a kite-shaped note.":npc.name+" is busy with a small project and seems happy to have company."},
+        {range:[16,20],title:"The golden-hour pause",mood:"thoughtful",text:npc.id==="lumi"?"Lumi is watching the light change and collecting the brightest little moments.":npc.id==="olli"?"Olli is checking the garden and giving a little plant the time it needs.":npc.id==="momo"?"Momo is rehearsing a dramatic sunset entrance. The timing is apparently essential.":npc.name+" has paused for a quiet moment as the Lounge settles into evening."},
+        {range:[20,24],title:"A cozy evening",mood:"sleepy",text:npc.id==="yuki"?"Yuki is making a tiny moon wish for everyone who visits tonight.":npc.id==="pochi"?"Pochi is already halfway through a nap. This is apparently the evening plan.":npc.id==="momo"?"Momo is setting the stage for a very small, very emotional night performance.":npc.name+" has settled into a cozy corner and is enjoying the quieter hours."},
+        {range:[0,5],title:"A quiet late-night moment",mood:"shy",text:npc.id==="lumi"?"Lumi is counting the stars and saving one little sparkle for a visitor.":npc.id==="nubi"?"Nubi is floating quietly above the Lounge, keeping watch over the sleepy room.":npc.name+" is still awake, enjoying the peaceful hush before morning."}
+      ];
+      const scene = scenes.find(item => hour >= item.range[0] && hour < item.range[1]) || scenes[0];
+      castPanelIntro(scene.title, scene.text, scene.mood);
+      const detail = document.createElement("p");
+      detail.className = "npc-cast-panel-copy";
+      detail.textContent = "A little snapshot from " + npc.name + "'s day. Come back at another time and the Lounge may feel different.";
+      choices.appendChild(detail);
+      const memory = getStoryMemory();
+      const last = memory.lastDailyLifeDay === castTodayKey();
+      const btn = document.createElement("button");
+      btn.type="button"; btn.className="small-btn npc-day-choice";
+      btn.textContent = last ? "You checked in on today's moment ✓" : "Spend a quiet moment together";
+      btn.disabled = last;
+      btn.addEventListener("click", () => {
+        const latest=getStoryMemory(); if(latest.lastDailyLifeDay===castTodayKey())return;
+        latest.lastDailyLifeDay=castTodayKey(); latest.dailyLifeVisits=(Number(latest.dailyLifeVisits)||0)+1;
+        latest.castMemories=[{kind:"daily-life",title:scene.title,detail:scene.text,day:castTodayKey()},...(latest.castMemories||[])].slice(0,24);
+        saveStoryMemory(latest);
+        dialogue.textContent=npc.name+" seems glad you stayed for a little while. Nothing else needed to happen.";
+        setReaction("heart"); btn.textContent="A moment saved to your memory album ✓"; btn.disabled=true;
+      });
+      choices.append(btn); addCastBackButton();
+    }
+    function showSurpriseEncounter() {
+      const memory=getStoryMemory(), today=castTodayKey();
+      castPanelIntro("A little unexpected moment", memory.lastSurpriseDay===today
+        ? npc.name+" has already shared today's surprise with you. There may be another little moment tomorrow."
+        : npc.name+" looks like they were just about to tell you something. “Oh! You're here. I found something and thought of you.”","curious");
+      if(memory.lastSurpriseDay!==today) {
+        const events = [
+          ["A tiny keepsake","A small keepsake has turned up in "+npc.name+"'s things. They want you to have it.","heart"],
+          ["A curious rumor","Someone in the Lounge left a mysterious note. "+npc.name+" has a theory, but wants to hear yours first.","playful"],
+          ["An unexpected invitation",npc.name+" has saved you a seat for a quiet little activity. “No pressure. I just thought it might be nice.”","happy"]
+        ];
+        const event=events[(Number(today.replace(/-/g,""))+npc.id.length)%events.length];
+        dialogue.textContent=event[1]; setReaction(event[2]);
+        const accept=document.createElement("button"); accept.type="button";accept.className="small-btn npc-day-choice";accept.textContent="✨ Share the moment";
+        accept.addEventListener("click",()=>{
+          const latest=getStoryMemory();if(latest.lastSurpriseDay===today)return;
+          latest.lastSurpriseDay=today;latest.surpriseCount=(Number(latest.surpriseCount)||0)+1;
+          latest.castMemories=[{kind:"surprise",title:event[0],detail:event[1],day:today},...(latest.castMemories||[])].slice(0,24);
+          saveStoryMemory(latest);dialogue.textContent="“I'm glad you were here for that,” "+npc.name+" says. The little moment is tucked into your memory album.";
+          setReaction("heart");accept.disabled=true;accept.textContent="Surprise saved ✓";
+        });
+        choices.append(accept);
+      }
+      addCastBackButton();
+    }
+    function showMemoryAlbum() {
+      const memories=Array.isArray(getStoryMemory().castMemories)?getStoryMemory().castMemories:[];
+      castPanelIntro("Your moments with "+npc.name, memories.length
+        ? "Little moments you've shared are gathered here. New memories appear as your friendship grows."
+        : "Your album is waiting for its first little moment. Spend time together, share a surprise, or have a conversation to begin filling it.","thoughtful");
+      if(!memories.length){addCastBackButton();return;}
+      memories.slice(0,8).forEach(item=>{
+        const entry=document.createElement("div");entry.className="npc-cast-memory";
+        const heading=document.createElement("strong");heading.textContent=item.title||"A little memory";
+        const copy=document.createElement("p");copy.textContent=item.detail||"A moment you shared.";
+        const meta=document.createElement("small");meta.textContent=(item.day||"")+(item.kind?" · "+item.kind.replace(/-/g," "):"");
+        entry.append(heading,copy,meta);choices.appendChild(entry);
+      });
+      addCastBackButton();
+    }
+    function showGroupMoment() {
+      const groups = [
+        {names:["Nubi","Bibi","Pochi"],title:"The snack-and-cloud committee",text:"Bibi insists the Lounge needs an official snack forecast. Nubi predicts a 100% chance of kindness, while Pochi votes for a blanket-covered picnic."},
+        {names:["Lumi","Yuki","Momo"],title:"A little night-sky gathering",text:"Lumi is arranging tiny lights, Yuki is choosing a wish for the group, and Momo is practicing the grandest possible introduction."},
+        {names:["Ruru","Kiko","Tavi"],title:"The mystery of the missing bookmark",text:"Ruru found a clue, Kiko made a neat evidence list, and Tavi has turned the whole thing into a three-question puzzle."},
+        {names:["Sora","Pippa","Aki"],title:"The tiny idea festival",text:"Sora has a plan, Pippa has given it a ten-minute time slot, and Aki has already turned it into a friendly challenge."},
+        {names:["Remy","Olli","Pochi"],title:"A very patient afternoon",text:"Remy is asking the garden thoughtful questions, Olli is tending the seedlings, and Pochi is supervising from the coziest seat."}
+      ];
+      const group=groups[(Number(castTodayKey().replace(/-/g,""))+npc.id.length)%groups.length];
+      castPanelIntro(group.title,group.text,"happy");
+      const names=document.createElement("p");names.className="npc-cast-panel-copy";names.textContent=group.names.join(" · ")+" are spending time together today.";
+      choices.appendChild(names);
+      const response=document.createElement("p");response.className="npc-cast-panel-copy";response.textContent=npc.name+" turns to you: “You can join us. There's room.”";
+      choices.appendChild(response);
+      const join=document.createElement("button");join.type="button";join.className="small-btn npc-day-choice";join.textContent="💜 Join the group";
+      join.addEventListener("click",()=>{
+        recordCastMemory("group-moment",group.title,group.text);
+        dialogue.textContent="You spend a little time with the group. "+npc.name+" makes sure you feel included.";
+        setReaction("heart");join.disabled=true;join.textContent="Group moment saved ✓";
+      });
+      choices.append(join);addCastBackButton();
     }
 
     const actions = [
