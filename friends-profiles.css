@@ -146,3 +146,10 @@
 #btFriendsDialog .bt-public-profile-card[data-card-theme="card_rose"] *{color:#402638!important}
 #btFriendsDialog .bt-friends-privacy{color:#f8efff!important}
 #btFriendsDialog .bt-friends-privacy-grid select option{color:#30203d!important;background:#fffaff!important}
+
+
+/* MEMBER IDENTITY LABEL — stronger size and contrast for name + account type */
+#btFriendsDialog .bt-friend-member-copy{gap:5px!important}
+#btFriendsDialog .bt-friend-member-copy strong{color:#24152f!important;-webkit-text-fill-color:#24152f!important;font-size:15px!important;font-weight:950!important;line-height:1.2!important;letter-spacing:.01em!important}
+#btFriendsDialog .bt-friend-member-copy small{color:#3f2b4d!important;-webkit-text-fill-color:#3f2b4d!important;font-size:12px!important;font-weight:850!important;line-height:1.35!important;opacity:1!important}
+@media(max-width:560px){#btFriendsDialog .bt-friend-member-copy strong{font-size:14px!important}#btFriendsDialog .bt-friend-member-copy small{font-size:11px!important}}
