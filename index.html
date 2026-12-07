@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="community-garden.css?v=1">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
+  <link rel="stylesheet" href="secret-encounters.css?v=20261207-encounters1">
 
   <style id="bt-dm-static-layout">
     /* DM layout is kept in the document stylesheet so it applies even if a
@@ -1372,6 +1373,18 @@ body .verse-map-panel .map-location:hover{
 </section>
 
       
+      <section id="secretEncounters" aria-labelledby="seTitle">
+        <div class="se-heading">
+          <div><p class="se-eyebrow">A LITTLE SOMETHING BETWEEN THE WORLDS</p><h2 id="seTitle">Secret Encounters</h2></div>
+          <div class="se-progress-wrap"><span id="seProgress">0 / 3 encounters found</span><div class="se-progress-track" aria-hidden="true"></div></div>
+        </div>
+        <p class="se-intro">Not every discovery waits behind a world button. Follow three unusual clues, meet familiar residents in unexpected places, and decide how each little story should unfold. Every encounter unlocks the next one.</p>
+        <div class="se-trail" id="seTrail" aria-live="polite"></div>
+        <section class="se-detail" id="seDetail" hidden aria-label="Active secret encounter"></section>
+        <p id="seStatus" role="status" aria-live="polite">Three small mysteries are waiting. The first clue is in the Chaos Arcade.</p>
+        <div class="se-journal" id="seJournal" aria-label="Your encounter journal"><p>Your encounter journal is empty. The first clue is waiting in the Chaos Arcade.</p></div>
+      </section>
+
       <section class="hidden-entrance" id="hidden-rooms">
   <div class="hidden-entrance-inner">
     <div class="hidden-entrance-mark">✧</div>
@@ -2848,6 +2861,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="community-garden.js?v=1"></script>
 <script defer src="layout.js?v=20261207-lounge-cast-destination2"></script>
   <script defer src="my-space.js?v=20261207-space-shop3"></script>
+  <script defer src="secret-encounters.js?v=20261207-encounters1"></script>
   <script defer src="dopamine-district.js?v=20261207-memory-under-pressure2"></script>
   <script defer src="game-corner-social.js?v=20261129-gamecontent1"></script>
   <script defer src="game-show.js?v=20261207-studio42-1"></script>
