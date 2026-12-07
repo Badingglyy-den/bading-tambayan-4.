@@ -7,8 +7,9 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-chromatic-rush";
+const UPDATE_ID="2026-12-07-sudoku-lab";
 const notes=[
+{icon:"🔢",title:"Sudoku now generates fresh puzzles",text:"Every board uses a randomized valid 6×6 solution, with six progressive difficulty steps and a changing set of empty cells. Check your entries, clear each board, and keep the original 16 XP completion reward."},
 {icon:"🎨",title:"Color Reaction becomes Chromatic Rush",text:"Master 30 rounds across ten color levels. Choose Classic, timed Sprint, or Precision with only three mistakes allowed. Sprint wrong taps cost three seconds; the original completion reward remains in place."},
 {icon:"🔎",title:"Spot the Difference becomes a 24-stage expedition",text:"Explore six illustrated scenes across Warm-up, Focused, Expert, and Master difficulty. Reveal up to two optional detail clues per stage; each clue reduces the stage XP reward. Original stage rewards remain unchanged when you solve without hints."},
 {icon:"🧠",title:"Memory Match becomes a three-level recall challenge",text:"Choose Cozy, Classic, or Expert boards with 12, 16, or 20 cards. Track your moves and time, see your best move count for each difficulty during the current session, and keep the original completion reward."},
