@@ -761,6 +761,26 @@ const shopSets = [
 
 let shopFilter = "All";
 
+function claimShopItem(itemId) {
+  const item = shopItems.find(entry => entry.id === itemId);
+  if (!item || state.ownedItems.includes(item.id)) return false;
+  if (state.stars < item.cost || level() < (item.minLevel || 1)) return false;
+
+  state.stars -= item.cost;
+  state.ownedItems.push(item.id);
+  if (!item.free) addBadge("shopper");
+
+  try {
+    save();
+    toast(item.free ? `${item.name} added to your free frames! ✨` : `${item.name} unlocked! ✨`);
+  } catch (error) {
+    console.error("Tambayan shop save failed:", error);
+    try { render(); } catch (renderError) { console.error("Tambayan shop refresh failed:", renderError); }
+    toast("The frame was selected, but your progress could not be saved. Please check storage and try again.");
+  }
+  return true;
+}
+
 function renderShop() {
   const visibleItems = shopItems.filter(i => shopFilter === "All" || i.rarity === shopFilter);
   const currentLevel = level();
@@ -787,12 +807,19 @@ function renderShop() {
         <h4>${i.name}</h4>
         <p>${i.desc}</p>
         <div class="shop-item-meta"><small class="shop-category">${i.category}</small><small class="shop-level-requirement">${i.free ? "✦ Free for everyone" : levelLocked ? "🔒 Unlocks at Level " + requiredLevel : requiredLevel > 1 ? "✦ Level " + requiredLevel + " treasure" : "✦ Available from Level 1"}</small></div>
-        <button class="small-btn" data-buy="${i.id}" ${owned || state.stars < i.cost || levelLocked ? "disabled" : ""}>
+        <button type="button" class="small-btn" data-buy="${i.id}" ${owned || state.stars < i.cost || levelLocked ? "disabled" : ""}>
           ${owned ? "✓ Collected" : i.free ? "＋ Claim free frame" : levelLocked ? "🔒 Reach Level " + requiredLevel : state.stars < i.cost ? "⭐ Need " + (i.cost - state.stars) + " more" : `⭐ ${i.cost} · Unlock`}
         </button>
       </article>
     `;
   }).join("");
+
+  $("shopGrid").querySelectorAll("[data-buy]").forEach(button => {
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      claimShopItem(button.dataset.buy);
+    });
+  });
 
   document.querySelectorAll("[data-shop-filter]").forEach(button => {
     button.classList.toggle("active", button.dataset.shopFilter === shopFilter);
@@ -2132,30 +2159,7 @@ $("shopFilters").onclick = e => {
   renderShop();
 };
 
-$("shopGrid").onclick = e => {
-  const b = e.target.closest("[data-buy]");
-
-  if (!b) return;
-
-  const item = shopItems.find(x => x.id === b.dataset.buy);
-
-  if (
-    !item ||
-    state.ownedItems.includes(item.id) ||
-    state.stars < item.cost ||
-    level() < (item.minLevel || 1)
-  ) {
-    return;
-  }
-
-  state.stars -= item.cost;
-  state.ownedItems.push(item.id);
-
-  if (!item.free) addBadge("shopper");
-
-  save();
-  toast(item.free ? `${item.name} added to your free frames! ✨` : `${item.name} unlocked! ✨`);
-};
+// Shop claim buttons receive direct handlers when each card is rendered above.
 
 $("collectionSets").addEventListener("click", e => {
   const button = e.target.closest("[data-claim-set]");
