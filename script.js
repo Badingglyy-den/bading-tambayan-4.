@@ -1048,6 +1048,45 @@ function renderProfileFeaturedShowcase() {
   });
 }
 
+let profileStudioDraft = null;
+function getProfileStudioDraft() {
+  const equipped = state.equippedItems || {};
+  return {frame:equipped.frame||"",cardTheme:equipped.cardTheme||"",avatar:equipped.avatar||"",aura:equipped.aura||"",badge:equipped.badge||""};
+}
+function renderProfileStudioOptions() {
+  [["studioFrameSelect","Frames","frame"],["studioThemeSelect","Card Themes","cardTheme"],["studioAccessorySelect","Avatars","avatar"],["studioAuraSelect","Auras","aura"],["studioBadgeSelect","Badges","badge"]].forEach(([id,category,key]) => {
+    const select=$(id); if(!select)return;
+    const items=shopItems.filter(item=>item.category===category);
+    select.innerHTML='<option value="">'+(key==="frame"?"No frame":key==="cardTheme"?"Original card":"None")+'</option>'+items.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.icon+" "+item.name+(state.ownedItems.includes(item.id)?" · Owned":" · Preview only"))+'</option>').join("");
+    select.value=profileStudioDraft?.[key]||"";
+  });
+  renderProfileStudioPreview();
+}
+function renderProfileStudioPreview() {
+  const root=$("profileStudioPreview");if(!root)return;
+  const draft=profileStudioDraft||getProfileStudioDraft();
+  const itemFor=id=>shopItems.find(item=>item.id===id);
+  const frame=itemFor(draft.frame),theme=itemFor(draft.cardTheme),accessory=itemFor(draft.avatar),aura=itemFor(draft.aura),badge=itemFor(draft.badge);
+  root.dataset.cardTheme=draft.cardTheme||"";
+  root.dataset.profileStyle=$("profileStyle")?.value||state.profile.profileStyle||"twilight";
+  const avatar=$("profileStudioAvatar");avatar.dataset.frame=draft.frame||"";avatar.dataset.aura=draft.aura||"";
+  renderAvatarDisplay(avatar,profileDraftAvatar||state.profile.avatar||"💜",profileDraftPhoto!==null?profileDraftPhoto:(state.profile.photo||""));
+  const accessoryEl=$("profileStudioAccessory");accessoryEl.textContent=accessory?.icon||"";accessoryEl.hidden=!accessory;
+  $("profileStudioName").textContent=($("profileName")?.value||state.profile.name||"Sis").trim()||"Sis";
+  $("profileStudioTitle").textContent=itemFor((state.equippedItems||{}).title)?.name||"";
+  $("profileStudioBio").textContent=($("profileBio")?.value||state.profile.bio||"").trim()||"Your little corner of the universe.";
+  const badges=$("profileStudioBadges");badges.replaceChildren();
+  if(badge){const chip=document.createElement("span");chip.textContent=badge.icon;chip.title=badge.name;badges.appendChild(chip);}
+  (state.badges||[]).slice(0,2).forEach(id=>{const chip=document.createElement("span");chip.textContent="🏅";chip.title=String(id).replaceAll("_"," ");badges.appendChild(chip);});
+  $("profileStudioFrameName").textContent=frame?frame.name:"No frame selected";
+  $("profileStudioThemeName").textContent=theme?theme.name:"Original card";
+  root.dataset.aura=aura?.id||"";
+}
+function initProfileStudio(){profileStudioDraft=getProfileStudioDraft();renderProfileStudioOptions();}
+[["studioFrameSelect","frame"],["studioThemeSelect","cardTheme"],["studioAccessorySelect","avatar"],["studioAuraSelect","aura"],["studioBadgeSelect","badge"]].forEach(([id,key])=>$(id)?.addEventListener("change",()=>{if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();profileStudioDraft[key]=$(id).value;renderProfileStudioPreview();}));
+$("studioResetLook")?.addEventListener("click",initProfileStudio);
+["profileName","profileBio","profileStyle"].forEach(id=>$(id)?.addEventListener("input",renderProfileStudioPreview));
+
 function renderEquipmentOptions() {
   const slots = {
     title: ["Titles", "Choose a title"],
@@ -1146,6 +1185,7 @@ function openProfileEditor() {
   const photoStatus = $("profilePhotoStatus");
   if (photoStatus) photoStatus.textContent = state.profile.photo ? "A profile photo is saved to your account." : "No profile photo uploaded yet.";
   renderEquipmentOptions();
+  initProfileStudio();
   $("profileDialog").showModal();
 }
 $("profileOpen").onclick = openProfileEditor;
@@ -1207,6 +1247,7 @@ $("profilePhotoInput").addEventListener("change", event => {
       ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
       profileDraftPhoto = canvas.toDataURL("image/jpeg", 0.76);
       renderAvatarDisplay($("avatarPreview"), profileDraftAvatar || state.profile.avatar, profileDraftPhoto);
+      renderProfileStudioPreview();
       const status = $("profilePhotoStatus");
       if (status) status.textContent = "Photo ready! Tap Save profile to keep it.";
       toast("Profile photo ready! Save your profile to keep it. 📸");
@@ -1221,6 +1262,7 @@ $("profilePhotoInput").addEventListener("change", event => {
 $("removeProfilePhoto").onclick = () => {
   profileDraftPhoto = "";
   renderAvatarDisplay($("avatarPreview"), profileDraftAvatar || state.profile.avatar, "");
+  renderProfileStudioPreview();
   $("profilePhotoStatus").textContent = "Photo removed. Your selected emoji will be used.";
   $("profilePhotoInput").value = "";
 };
@@ -1230,6 +1272,7 @@ function updateAvatarSelection(avatar) {
   $("profileAvatar").value = avatar;
   profileDraftAvatar = avatar;
   renderAvatarDisplay($("avatarPreview"), avatar, profileDraftPhoto !== null ? profileDraftPhoto : state.profile.photo);
+  renderProfileStudioPreview();
 
   document.querySelectorAll(".avatar-choice").forEach(button => {
     button.classList.toggle(
