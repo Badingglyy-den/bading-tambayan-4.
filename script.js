@@ -1506,46 +1506,108 @@ emojiHint.onclick=useEmojiHint;
 emojiLevel.onchange=newEmojiPuzzle;
 $("emojiInput").addEventListener("keydown",event=>{if(event.key==="Enter")checkEmojiPuzzle();});
 
+// HIGHER OR LOWER: NUMBER HUNT
+const higherModes = {
+  chill: { min: 1, max: 50, tries: 8, label: "CHILL" },
+  classic: { min: 1, max: 100, tries: 7, label: "CLASSIC" },
+  expert: { min: 1, max: 250, tries: 8, label: "EXPERT" },
+  genius: { min: 1, max: 500, tries: 9, label: "GENIUS" }
+};
 let higherAnswer = 0;
 let higherFinished = false;
+let higherAttempts = 0;
+let higherMode = "classic";
+let higherHistory = [];
+let higherStreak = 0;
+let higherBestStreak = 0;
+const higherInput = $("higherInput");
+const higherModeSelect = $("higherMode");
+const higherMeta = $("higherMeta");
+const higherHistoryView = $("higherHistory");
 
-function newHigherNumber() {
-  higherAnswer = Math.floor(Math.random() * 20) + 1;
-  higherFinished = false;
-  $("higherInput").value = "";
-  $("higherResult").textContent = "I'm thinking of a number from 1 to 20...";
+function renderHigherHistory() {
+  if (!higherHistory.length) {
+    higherHistoryView.innerHTML = '<span class="higher-history-empty">Your guesses will appear here.</span>';
+    return;
+  }
+  higherHistoryView.innerHTML = higherHistory.map((item, index) =>
+    '<div class="higher-history-row"><span>Guess ' + (index + 1) + '</span><strong>' +
+    item.value + '</strong><span>' + item.clue + '</span></div>'
+  ).join("");
 }
 
-$("higherCheck").onclick = () => {
-  if (higherFinished) {
-    $("higherResult").textContent = "Start a new round to play again.";
+function newHigherNumber() {
+  const config = higherModes[higherMode] || higherModes.classic;
+  higherAnswer = Math.floor(Math.random() * (config.max - config.min + 1)) + config.min;
+  higherFinished = false;
+  higherAttempts = 0;
+  higherHistory = [];
+  higherInput.min = String(config.min);
+  higherInput.max = String(config.max);
+  higherInput.placeholder = config.min + "–" + config.max + " · " + config.tries + " tries";
+  higherInput.value = "";
+  higherInput.disabled = false;
+  $("higherCheck").disabled = false;
+  $("higherResult").textContent = "A secret number is locked between " + config.min + " and " + config.max + ". Find it before your guesses run out.";
+  higherMeta.textContent = config.label + " · " + config.tries + " GUESSES · STREAK " + higherStreak + " · BEST " + higherBestStreak;
+  renderHigherHistory();
+}
+
+function checkHigherNumber() {
+  if (higherFinished) return;
+  const config = higherModes[higherMode] || higherModes.classic;
+  const raw = higherInput.value.trim();
+  const value = Number(raw);
+  if (!raw || !Number.isInteger(value) || value < config.min || value > config.max) {
+    $("higherResult").textContent = "Enter a whole number from " + config.min + " to " + config.max + ".";
     return;
   }
-
-  const value = Number($("higherInput").value);
-
-  if (
-    $("higherInput").value.trim() === "" ||
-    !Number.isInteger(value) ||
-    value < 1 ||
-    value > 20
-  ) {
-    $("higherResult").textContent = "Enter a whole number from 1 to 20.";
+  if (higherHistory.some(item => item.value === value)) {
+    $("higherResult").textContent = "You already tried " + value + ". Choose a different number.";
     return;
   }
-
+  higherAttempts++;
+  let clue = "";
   if (value === higherAnswer) {
     higherFinished = true;
-    $("higherResult").textContent = `Correct! It was ${higherAnswer}! 🎉`;
+    higherStreak++;
+    higherBestStreak = Math.max(higherBestStreak, higherStreak);
+    clue = "FOUND IT!";
+    $("higherResult").textContent = "Number found! It was " + higherAnswer + ". Brilliant deduction! 🎉 +8 XP";
+    higherInput.disabled = true;
+    $("higherCheck").disabled = true;
     played();
-  } else if (value < higherAnswer) {
-    $("higherResult").textContent = "Higher! Guess again.";
   } else {
-    $("higherResult").textContent = "Lower! Guess again.";
+    const distance = Math.abs(value - higherAnswer);
+    const temperature = distance <= 5 ? "Very hot" : distance <= 12 ? "Warm" : distance <= 25 ? "Cool" : "Cold";
+    clue = (value < higherAnswer ? "Higher ↑" : "Lower ↓") + " · " + temperature;
+    higherHistory.push({ value, clue });
+    if (higherAttempts >= config.tries) {
+      higherFinished = true;
+      higherStreak = 0;
+      $("higherResult").textContent = "Out of guesses! The hidden number was " + higherAnswer + ". Start a fresh hunt and try again.";
+      higherInput.disabled = true;
+      $("higherCheck").disabled = true;
+    } else {
+      $("higherResult").textContent = clue + " · " + (config.tries - higherAttempts) + " guesses left.";
+    }
   }
-};
+  if (value === higherAnswer) higherHistory.push({ value, clue });
+  higherMeta.textContent = config.label + " · " + higherAttempts + "/" + config.tries + " GUESSES · STREAK " + higherStreak + " · BEST " + higherBestStreak;
+  renderHigherHistory();
+  higherInput.value = "";
+}
 
+$("higherCheck").onclick = checkHigherNumber;
 $("higherNew").onclick = newHigherNumber;
+higherModeSelect.addEventListener("change", () => {
+  higherMode = higherModeSelect.value;
+  newHigherNumber();
+});
+higherInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") checkHigherNumber();
+});
+newHigherNumber();
 
 const colorSets = [
   ["red", "yellow", "blue"],
