@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
 <link rel="stylesheet" href="sound-engine.css?v=1">
   <link rel="stylesheet" href="homepage-redesign.css?v=20261207-profile-stats-cleanup1">
-  <link rel="stylesheet" href="community-garden.css?v=1">
+  <link rel="stylesheet" href="community-garden.css?v=1">\n  <link rel="stylesheet" href="gathering-grounds.css?v=20261207-grounds1">
   <link rel="stylesheet" href="cosmic-frontier.css?v=4">
   <link rel="stylesheet" href="dopamine-district.css?v=8">
   <link rel="stylesheet" href="secret-encounters.css?v=20261207-encounters1">
@@ -2111,7 +2111,67 @@ body .verse-map-panel .map-location:hover{
         </div>
       </div>
 
-      <section class="lounge-section lounge-community-garden" id="communityGarden">
+      <section class="lounge-section gathering-grounds-shell" id="communityGarden">
+        <div class="gg-hero">
+          <div class="gg-hero-copy">
+            <p class="gg-eyebrow">02 · THE GATHERING GROUNDS</p>
+            <h3>Little by little, we build something together.</h3>
+            <p>This is our shared corner of the Tambayanverse. Choose a community project, leave a contribution, and watch the place grow as everyone joins in — even when we're not online at the same time.</p>
+          </div>
+          <div class="gg-town-illustration" aria-hidden="true">
+            <span class="gg-town-hill"></span><span class="gg-town-house"></span><span class="gg-town-lantern"></span>
+          </div>
+        </div>
+        <div class="gg-shared-note">
+          <span aria-hidden="true">🌍</span>
+          <span><strong>One shared build.</strong> Contributions are saved to the community, not just this device.</span>
+          <span id="ggConnectionState" class="gg-connection-state">Connecting…</span>
+        </div>
+        <div class="gg-project-heading">
+          <div><h4>Choose what we build next</h4><p>Every project has its own milestones and community activity.</p></div>
+          <button class="gg-refresh" id="ggRefresh" type="button">↻ Refresh progress</button>
+        </div>
+        <div class="gg-project-grid" id="ggProjectGrid" aria-live="polite">
+          <article class="gg-project-card"><div class="gg-project-body"><h4>Preparing the shared projects…</h4></div></article>
+        </div>
+        <section class="gg-detail-panel" id="ggDetailPanel" hidden aria-labelledby="ggDetailName">
+          <div class="gg-detail-top">
+            <div class="gg-detail-title-wrap">
+              <span class="gg-detail-icon" id="ggDetailIcon">🏮</span>
+              <div><h4 id="ggDetailName">Lantern Village</h4><p id="ggDetailStage">The first lights</p></div>
+            </div>
+            <button class="gg-close-detail" id="ggCloseDetail" type="button">Close ✕</button>
+          </div>
+          <div class="gg-detail-layout">
+            <div class="gg-detail-scene gg-scene-lantern gg-amber" id="ggDetailScene" aria-hidden="true">
+              <span class="gg-detail-scene-icon">🏮</span><span class="gg-detail-scene-caption">The first lights</span>
+            </div>
+            <div class="gg-detail-copy">
+              <p id="ggDetailDescription">A shared community project.</p>
+              <div class="gg-project-progress-label"><span id="ggDetailCount">0 of 50 community contributions</span><span>✦</span></div>
+              <div class="gg-progress-track" role="progressbar" aria-label="Selected project progress" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><span class="gg-progress-fill" id="ggDetailFill" style="width:0%"></span></div>
+              <form class="gg-contribution-form" id="ggContributionForm">
+                <label for="ggContributionType">How would you like to help?</label>
+                <select id="ggContributionType" required>
+                  <option value="materials">🧱 Bring supplies — help build or decorate</option>
+                  <option value="ideas">💡 Share an idea — add a little inspiration</option>
+                  <option value="kindness">💜 Spread kindness — cheer everyone on</option>
+                </select>
+                <label for="ggContributionNote">Add a short note (optional)</label>
+                <textarea id="ggContributionNote" maxlength="240" rows="2" placeholder="A small idea, a kind message, or what you'd like to add…"></textarea>
+                <button id="ggContributeButton" type="submit">Add my contribution</button>
+                <p class="gg-status" id="ggStatus" role="status" aria-live="polite">Every small contribution moves the whole project forward.</p>
+              </form>
+            </div>
+          </div>
+          <h5 class="gg-activity-heading">Recent community activity</h5>
+          <div class="gg-activity-list" id="ggActivityList"></div>
+        </section>
+        <details class="gg-legacy-archive">
+          <summary>Open the previous Garden &amp; saved keepsakes</summary>
+          <div class="gg-legacy-archive-body">
+            <p class="gg-legacy-intro">Your earlier Garden is kept here as an archive. Its personal keepsakes remain on this device, and the existing Daily Poll and Mood Garden still use their original community service.</p>
+                  <section class="lounge-section lounge-community-garden" id="communityGardenArchive">
         <div class="garden-heading">
           <p class="eyebrow">02 · COMMUNITY GARDEN</p>
           <h3>Grow Together</h3>
@@ -2177,6 +2237,9 @@ body .verse-map-panel .map-location:hover{
             <div id="gardenLocalRoom" class="garden-local-room"></div>
           </div>
         </div>
+      </section>
+          </div>
+        </details>
       </section>
 
       <div class="lounge-section lounge-discovery-corner">
@@ -2858,7 +2921,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="kindness.js?v=3"></script>
   <!-- Separate-screen navigation -->
   <script defer src="lounge.js?v=20261126-6"></script>
-  <script defer src="community-garden.js?v=1"></script>
+  <script defer src="community-garden.js?v=1"></script>\n  <script defer src="gathering-grounds.js?v=20261207-grounds1"></script>
 <script defer src="layout.js?v=20261207-lounge-cast-destination2"></script>
   <script defer src="my-space.js?v=20261207-space-shop3"></script>
   <script defer src="secret-encounters.js?v=20261207-encounters1"></script>
