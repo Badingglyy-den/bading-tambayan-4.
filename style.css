@@ -3994,3 +3994,28 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
   .game-card .inline-form input{padding:11px 9px;font-size:13px}
   .game-card .inline-form button{min-width:64px;padding-left:9px;padding-right:9px}
 }
+
+/* Memory Under Pressure — responsive number display and timed answer controls */
+.dop-memory-pressure-card{min-width:0}
+.dop-memory-pressure-card .dop-pressure-number{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:88px;box-sizing:border-box;
+  margin:12px 0;padding:18px 12px;border-radius:16px;
+  font-size:clamp(1.8rem,7vw,2.8rem);font-weight:900;
+  letter-spacing:.16em;overflow-wrap:anywhere;
+}
+.dop-memory-pressure-card .dop-pressure-controls{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:stretch;gap:8px;width:100%;min-width:0;
+}
+.dop-memory-pressure-card .dop-pressure-controls input{
+  width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+  font-size:1rem;letter-spacing:.12em;
+}
+.dop-memory-pressure-card .dop-pressure-controls button{min-width:78px;white-space:nowrap}
+.dop-memory-pressure-card button:disabled,
+.dop-memory-pressure-card input:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:380px){
+  .dop-memory-pressure-card .dop-pressure-controls{gap:6px}
+  .dop-memory-pressure-card .dop-pressure-controls button{min-width:68px;padding-left:9px;padding-right:9px}
+}
