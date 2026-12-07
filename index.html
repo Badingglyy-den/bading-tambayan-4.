@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
 <link rel="stylesheet" href="sound-engine.css?v=1">
   <link rel="stylesheet" href="homepage-redesign.css?v=20261208-square-profile-frame1">
+  <link rel="stylesheet" href="friends-profiles.css?v=20261208-main-friends1">
   <link rel="stylesheet" href="community-garden.css?v=1">
   <link rel="stylesheet" href="gathering-grounds.css?v=20261207-grounds3">
   <link rel="stylesheet" href="barangay-chronicles.css?v=20261207-font-contrast1">
@@ -1090,6 +1091,7 @@ body .verse-map-panel .map-location:hover{
       <div class="profile-hero-bio"><span class="profile-hero-bio-label">A LITTLE ABOUT ME</span><p id="profileHeroBio">Your introduction will live here. Tell the tambayan a little about yourself.</p></div>
       <div class="profile-hero-bottom">
         <button class="soft-btn profile-edit-btn" id="profileHeroEdit" type="button">Edit my profile ✎</button>
+        <button class="soft-btn bt-friends-open" id="btFriendsOpen" type="button">♧ Friends &amp; Profiles</button>
       </div>
     </section>
 
@@ -2779,7 +2781,8 @@ body .verse-map-panel .map-location:hover{
 <input type="hidden" id="profileAvatar" value="💜">
   <button class="primary-btn full-btn" id="saveProfile" type="button">Save profile</button>
   </dialog>
-  <dialog id="settingsDialog" class="modal"><form method="dialog" class="modal-close"><button aria-label="Close">✕</button></form><p class="eyebrow">TAKE CARE OF YOUR DATA</p><h2>Backup & settings</h2><p>Export a JSON backup before clearing browser data or moving devices. When signed in, imported progress also syncs to your account.</p><div class="settings-actions"><button class="primary-btn" id="exportBtn" type="button">⬇ Export backup</button><label class="soft-btn file-label">⬆ Import backup<input type="file" id="importFile" accept=".json,application/json" hidden></label><button class="soft-btn" id="resetBtn" type="button">Reset all progress</button></div><p class="form-note" id="backupStatus" role="status" aria-live="polite"></p><p class="form-note">Your progress is saved on this device and synced to your account when signed in. Importing or resetting replaces the current account progress too. Export a backup first.</p></dialog>
+  <dialog id="btFriendsDialog" class="modal bt-friends-dialog" aria-labelledby="btFriendsTitle"><form method="dialog" class="modal-close"><button aria-label="Close">✕</button></form><div class="bt-friends-heading"><p class="bt-friends-kicker">YOUR MAIN ACCOUNT CIRCLE</p><h2 id="btFriendsTitle">Friends &amp; Profiles</h2><p>Meet members through their main Tambayanverse identities.</p></div><div id="btFriendsWorkspace"><div class="bt-friends-tabs"><button type="button" data-bt-friends-tab="discover" class="is-active" aria-pressed="true">Find members</button><button type="button" data-bt-friends-tab="requests" aria-pressed="false">Requests</button><button type="button" data-bt-friends-tab="friends" aria-pressed="false">My friends</button></div><div class="bt-friends-toolbar"><input id="btFriendsSearch" type="search" placeholder="Search main profile names…"><button id="btFriendsRefresh" type="button">↻ Refresh</button></div><p id="btFriendsStatus" role="status" aria-live="polite">Loading your account circle…</p><div id="btFriendsList"></div><details class="bt-friends-privacy"><summary>Profile privacy &amp; friend requests</summary><div class="bt-friends-privacy-grid"><label>Show me in Find Members<select id="btFriendsDiscoverable"><option value="yes">Yes, show my account</option><option value="no">Hide me from search</option></select></label><label>Who can view my full profile<select id="btFriendsVisibility"><option value="public">Everyone signed in</option><option value="friends">Friends only</option><option value="private">Only me</option></select></label><label>Receive friend requests<select id="btFriendsAllowRequests"><option value="yes">Allow requests</option><option value="no">Turn off requests</option></select></label></div><button id="btFriendsSavePrivacy" type="button">Save privacy settings</button></details></div><section id="btFriendsProfileView" hidden><button id="btFriendsBack" type="button" class="soft-btn">← Back to members</button><div id="btFriendsProfileBody"></div></section></dialog>
+<dialog id="settingsDialog" class="modal"><form method="dialog" class="modal-close"><button aria-label="Close">✕</button></form><p class="eyebrow">TAKE CARE OF YOUR DATA</p><h2>Backup & settings</h2><p>Export a JSON backup before clearing browser data or moving devices. When signed in, imported progress also syncs to your account.</p><div class="settings-actions"><button class="primary-btn" id="exportBtn" type="button">⬇ Export backup</button><label class="soft-btn file-label">⬆ Import backup<input type="file" id="importFile" accept=".json,application/json" hidden></label><button class="soft-btn" id="resetBtn" type="button">Reset all progress</button></div><p class="form-note" id="backupStatus" role="status" aria-live="polite"></p><p class="form-note">Your progress is saved on this device and synced to your account when signed in. Importing or resetting replaces the current account progress too. Export a backup first.</p></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <section id="dreamscapeOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="dreamTitle">
@@ -2936,6 +2939,7 @@ body .verse-map-panel .map-location:hover{
   <!-- Load Supabase before app modules so Public Tambayan and auth share one ready client. -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="multiplayer.js?v=20261207-cloud-restore-diagnostic1"></script>
+  <script defer src="friends-profiles.js?v=20261208-main-friends1"></script>
   <script defer src="sticker-system.js?v=10"></script>
   <script defer src="meme-system.js?v=3"></script>
   <script defer src="owner-members.js?v=20261206-owner-auth-preview-fix1"></script>
