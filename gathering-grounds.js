@@ -102,7 +102,7 @@
     const count = countFor(project.key);
     const stage = stageFor(project, count);
     const percent = Math.min(100, Math.round(count / project.goal * 100));
-    const card = node("article", "gg-project-card gg-" + project.accent);
+    const card = node("article", "gg-project-card gg-" + project.accent + " gg-stage-" + stage);
     card.dataset.project = project.key;
 
     const scene = node("div", "gg-project-scene gg-scene-" + project.art);
@@ -110,6 +110,7 @@
     scene.appendChild(node("span", "gg-scene-sky", "✦  ·  ✧"));
     scene.appendChild(node("span", "gg-scene-symbol", project.icon));
     scene.appendChild(node("span", "gg-scene-ground", " "));
+    scene.appendChild(node("span", "gg-stage-sparkles", stage === 0 ? "" : stage === 1 ? "✧" : stage === 2 ? "✧  ✦" : "✧  ✦  ✧"));
     card.appendChild(scene);
 
     const body = node("div", "gg-project-body");
@@ -193,9 +194,10 @@
     $("ggDetailCount").textContent = count + " of " + project.goal + " community contributions";
     $("ggDetailFill").style.width = percent + "%";
     $("ggDetailFill").parentElement.setAttribute("aria-valuenow", String(Math.min(count, project.goal)));
-    $("ggDetailScene").className = "gg-detail-scene gg-scene-" + project.art + " gg-" + project.accent;
+    $("ggDetailScene").className = "gg-detail-scene gg-scene-" + project.art + " gg-" + project.accent + " gg-stage-" + stage;
     $("ggDetailScene").replaceChildren(node("span", "gg-detail-scene-icon", project.icon),
-      node("span", "gg-detail-scene-caption", project.stages[stage]));
+      node("span", "gg-detail-scene-caption", project.stages[stage]),
+      node("span", "gg-stage-sparkles", stage === 0 ? "" : stage === 1 ? "✧" : stage === 2 ? "✧  ✦" : "✧  ✦  ✧"));
     const already = hasContributedToday(project.key);
     const submit = $("ggContributeButton");
     submit.disabled = already || busy;
@@ -288,7 +290,12 @@
       setStatus("We couldn't save that contribution. Please try again in a moment.", true);
     } finally {
       busy = false;
-      if (root.querySelector(".gg-detail-panel:not([hidden])")) renderDetail();
+      if (root.querySelector(".gg-detail-panel:not([hidden])")) {
+        const message = $("ggStatus").textContent;
+        const isError = $("ggStatus").classList.contains("is-error");
+        renderDetail();
+        setStatus(message, isError);
+      }
     }
   }
 
