@@ -7,8 +7,9 @@ const content=root.querySelector("#whatsNewContent");
 const dot=root.querySelector("#whatsNewDot");
 const STORAGE_KEY="bt_whats_new_seen_v1";
 // Change this ID and add a note whenever a new release is published.
-const UPDATE_ID="2026-12-07-number-hunt";
+const UPDATE_ID="2026-12-07-math-quest";
 const notes=[
+{icon:"🧮",title:"Quick Math becomes Math Quest",text:"Choose Warm-up, Focused, or Expert challenges, from basic arithmetic to multi-step equations. Reveal optional hints, track solved problems and streaks, and keep the original 8 XP reward for each correct answer."},
 {icon:"🎯",title:"Higher or Lower becomes Number Hunt",text:"Choose Chill, Classic, Expert, or Genius ranges from 1–50 up to 1–500. Use warmer/colder clues, review your guess history, avoid repeats, and build a streak while keeping the original 8 XP reward."},
 {icon:"🕵️",title:"Emoji Detective has become a three-case Casebook",text:"Investigate the Missing Moonstone, the Last Train Ticket, and the Vanishing Recipe. Compare evidence, check suspect statements, reconstruct timelines, and make three deductions in each case to earn XP."},
 {icon:"🧠",title:"Color Memory now gets harder as you improve",text:"Remember longer sequences as the rounds progress. The preview speeds up through Warm-up, Focused, Advanced, Expert, and Master tiers. Your personal-best record is preserved."},
