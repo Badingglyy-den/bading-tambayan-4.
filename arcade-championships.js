@@ -78,6 +78,7 @@
   function finish(message) {
     if (!active) return;
     active = false;
+    $("champTier").disabled = false;
     stopTimer();
     saved.attempts += 1;
     saved.totalCorrect += correctCount;
@@ -161,7 +162,6 @@
   $("champTier").addEventListener("change",()=>{if(!active)$("champFeedback").textContent="Tier selected. Start when you're ready.";});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&active){stopTimer();finish("Round ended because the game was left.");}});
   window.addEventListener("tambayan:account-progress-ready",load);
-  $("champStart").addEventListener("click",()=>{if(!active)$("champTier").disabled=false;});
   const style=document.createElement("style");
   style.textContent=`
     #arcadeChampionship{grid-column:1/-1;position:relative;overflow:hidden;border:1px solid rgba(208,177,255,.42);background:radial-gradient(ellipse at 85% 0%,rgba(255,202,120,.2),transparent 42%),linear-gradient(145deg,#292044,#171326);color:#fff;padding:clamp(17px,3vw,25px);border-radius:22px;box-shadow:0 15px 36px #09051455}
