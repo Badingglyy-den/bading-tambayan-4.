@@ -653,9 +653,13 @@ try {
     if (enterButton && castHeading && castExperience && !enterButton.dataset.castBound) {
       enterButton.dataset.castBound = "true";
       enterButton.addEventListener("click", () => {
+        const loungeHeading = document.getElementById("hangout");
+        const loungeLayout = document.querySelector(".hangout-layout");
+        if (loungeHeading) loungeHeading.hidden = true;
+        if (loungeLayout) loungeLayout.hidden = true;
         castHeading.hidden = false;
         castExperience.hidden = false;
-        requestAnimationFrame(() => castHeading.scrollIntoView({ behavior: "smooth", block: "start" }));
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
 
