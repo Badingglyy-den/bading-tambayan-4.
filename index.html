@@ -29,7 +29,7 @@
   <title>Tambayan Universe</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://lieisalrqexbqvgjwekv.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261207-arcade-answer-fields1">
+  <link rel="stylesheet" href="style.css?v=20261207-number-hunt1">
   <link rel="stylesheet" href="sticker-system.css?v=8">
   <link rel="stylesheet" href="meme-system.css?v=3">
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
@@ -1515,10 +1515,13 @@ body .verse-map-panel .map-location:hover{
           <div class="word-lab-actions"><button class="tiny-link" id="emojiHint" type="button">Need a clue?</button><button class="tiny-link" id="emojiNew" type="button">Skip / Next ↻</button></div>
           <p class="game-result" id="emojiResult" aria-live="polite">Decode the picture clue. Spaces and punctuation won't matter.</p>
         </article>
-        <article class="game-card">
-          <div class="game-emoji">🔢</div><h3>Higher or Lower</h3><p>Guess the secret number from 1 to 100. You have seven guesses.</p>
-          <div class="inline-form"><input id="higherInput" type="number" min="1" max="100" placeholder="1–100 · 7 tries"><button class="small-btn" id="higherCheck">Guess</button></div>
-          <p class="game-result" id="higherResult">I'm thinking of a number...</p><button class="tiny-link" id="higherNew">Start over ↻</button>
+        <article class="game-card expansion-game higher-number-hunt">
+          <div class="game-emoji">🎯</div><h3>Higher or Lower: Number Hunt</h3><p>Read the warmer/colder clues, avoid repeating guesses, and find the hidden number before your attempts run out.</p>
+          <div class="word-lab-toolbar"><label for="higherMode">Difficulty <select id="higherMode"><option value="chill">Chill · 1–50</option><option value="classic" selected>Classic · 1–100</option><option value="expert">Expert · 1–250</option><option value="genius">Genius · 1–500</option></select></label><span id="higherMeta" class="word-lab-meta">CLASSIC · 7 GUESSES · STREAK 0</span></div>
+          <div class="inline-form"><input id="higherInput" type="number" min="1" max="100" inputmode="numeric" placeholder="Your number"><button class="small-btn" id="higherCheck" type="button">Guess</button></div>
+          <div class="higher-history" id="higherHistory" aria-live="polite"><span class="higher-history-empty">Your guesses will appear here.</span></div>
+          <p class="game-result" id="higherResult" aria-live="polite">A secret number is waiting...</p>
+          <button class="tiny-link" id="higherNew" type="button">New number ↻</button>
         </article>
         <article class="game-card color-memory-game">
           <div class="game-emoji">🎨</div><h3>Color Memory</h3><p>Memorize the sequence, then type it back.</p>
@@ -2710,7 +2713,7 @@ body .verse-map-panel .map-location:hover{
 </section>
 
   <!-- Existing Bading Tambayan features -->
-  <script defer src="script.js?v=20261207-emoji-cipher1"></script>
+  <script defer src="script.js?v=20261207-number-hunt1"></script>
   <script defer src="sound-engine.js?v=20261128-ui-foley2"></script>
   <!-- Supabase library required by online multiplayer -->
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
