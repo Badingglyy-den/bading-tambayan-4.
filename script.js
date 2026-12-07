@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 
 const defaultState = () => ({
   version: 42,
-  profile: { name: "Sis", avatar: "💜" },
+  profile: { name: "Sis", avatar: "💜", profileStyle: "twilight" },
   xp: 0,
   stars: 20,
   gamesPlayed: 0,
@@ -540,6 +540,8 @@ function render() {
   const welcomeNameEl = $("welcomeName");
   if (welcomeNameEl) welcomeNameEl.textContent = profileName;
   const heroName = $("profileHeroName"); if (heroName) heroName.textContent = profileName;
+  const heroCard = document.querySelector("#home .profile-hero");
+  if (heroCard) heroCard.dataset.profileStyle = ["twilight","rose","ocean","meadow"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
   const heroBio = $("profileHeroBio"); if (heroBio) heroBio.textContent = (state.profile.bio || "").trim() || "Your introduction will live here. Tell the tambayan a little about yourself.";
   const heroAvatar = $("profileHeroAvatar");
   if (heroAvatar) {
@@ -975,6 +977,8 @@ function openProfileEditor() {
   profileDraftPhoto = state.profile.photo || "";
   $("profileName").value = state.profile.name || "";
   $("profileBio").value = state.profile.bio || "";
+  const profileStyleInput = $("profileStyle");
+  if (profileStyleInput) profileStyleInput.value = ["twilight","rose","ocean","meadow"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
   updateAvatarSelection(profileDraftAvatar);
   const photoStatus = $("profilePhotoStatus");
   if (photoStatus) photoStatus.textContent = state.profile.photo ? "A profile photo is saved to your account." : "No profile photo uploaded yet.";
@@ -992,6 +996,8 @@ $("saveProfile").onclick = async () => {
   state.profile.avatar = profileDraftAvatar || state.profile.avatar || "💜";
   state.profile.photo = profileDraftPhoto !== null ? profileDraftPhoto : (state.profile.photo || "");
   state.profile.bio = $("profileBio").value.trim().slice(0, 180);
+  const selectedProfileStyle = $("profileStyle")?.value || "twilight";
+  state.profile.profileStyle = ["twilight","rose","ocean","meadow"].includes(selectedProfileStyle) ? selectedProfileStyle : "twilight";
   save();
   try {
     if (typeof window.tambayanSyncPublicProfile === "function") {
