@@ -422,12 +422,26 @@
     if (homeWorldHeading.nextElementSibling !== homeWorldGrid) {
       homeWorldHeading.after(homeWorldGrid);
     }
+
+    // Recover cards left inside the old "more worlds" disclosure by an earlier
+    // declutter script. Restoring only the grid wrapper is not enough: cards
+    // moved outside it remain hidden when that legacy disclosure is closed.
+    // Move the existing nodes back in document order so their listeners,
+    // destinations, and saved state remain intact.
+    const destinationCards = Array.from(main.querySelectorAll(".world-card"));
+    destinationCards.forEach(card => homeWorldGrid.appendChild(card));
+    main.querySelectorAll(".home-worlds-more, .home-world-grid-extra").forEach(wrapper => {
+      wrapper.remove();
+    });
+
     homeWorldHeading.hidden = false;
     homeWorldGrid.hidden = false;
     homeWorldGrid.style.setProperty("display", "grid", "important");
+    homeWorldGrid.style.setProperty("content-visibility", "visible", "important");
     homeWorldGrid.querySelectorAll(".world-card").forEach(card => {
       card.hidden = false;
       card.style.setProperty("display", "flex", "important");
+      card.style.setProperty("content-visibility", "visible", "important");
     });
   }
 
