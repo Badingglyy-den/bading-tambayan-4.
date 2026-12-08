@@ -1123,6 +1123,27 @@ function renderProfileStudioCatalogs(){
 }
 function initProfileStudio(){profileStudioDraft=getProfileStudioDraft();if($("profileStyle"))$("profileStyle").value=profileStudioDraft.identityStyle;renderProfileStudioOptions();}
 [["studioFrameSelect","frame"],["studioAuraSelect","aura"],["studioBadgeSelect","badge"]].forEach(([id,key])=>$(id)?.addEventListener("change",()=>{if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();profileStudioDraft[key]=$(id).value;renderProfileStudioPreview();}));
+
+$("studioDecorationSelect")?.addEventListener("change",async()=>{
+  if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();
+  const itemId=$("studioDecorationSelect").value;
+  const item=itemId?shopItems.find(entry=>entry.id===itemId&&entry.category==="Avatars"):null;
+  if(itemId&&(!item||(!item.free&&!state.ownedItems.includes(item.id)))){
+    $("studioDecorationSelect").value=state.equippedItems?.avatar||"";
+    profileStudioDraft.avatar=state.equippedItems?.avatar||"";
+    renderProfileStudioPreview();
+    toast("Preview only — unlock this avatar decoration first to apply it.");
+    return;
+  }
+  profileStudioDraft.avatar=itemId;
+  state.equippedItems={...(state.equippedItems||{})};
+  if(itemId)state.equippedItems.avatar=itemId;
+  else delete state.equippedItems.avatar;
+  save();
+  renderProfileStudioOptions();
+  await syncAppliedStudioLook();
+  toast(item?item.name+" decoration applied! ✨":"Avatar decoration removed.");
+});
 $("studioAccessorySelect")?.addEventListener("change",async()=>{
   if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();
   const itemId=$("studioAccessorySelect").value;
