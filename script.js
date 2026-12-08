@@ -564,8 +564,10 @@ function render() {
   if (welcomeNameEl) welcomeNameEl.textContent = profileName;
   const heroName = $("profileHeroName"); if (heroName) heroName.textContent = profileName;
   const heroCard = document.querySelector("#home .profile-hero");
-  if (heroCard) heroCard.dataset.profileStyle = ["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
-  heroCard.dataset.cardTheme = (state.equippedItems || {}).cardTheme || "";
+  if (heroCard) {
+    heroCard.dataset.profileStyle = ["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(state.profile.profileStyle) ? state.profile.profileStyle : "twilight";
+    heroCard.dataset.cardTheme = (state.equippedItems || {}).cardTheme || "";
+  }
   const heroBio = $("profileHeroBio"); if (heroBio) heroBio.textContent = (state.profile.bio || "").trim() || "Your introduction will live here. Tell the tambayan a little about yourself.";
   const heroMood = $("profileHeroMood");
   if (heroMood) { const mood = (state.profile.mood || "").trim(); heroMood.textContent = mood; heroMood.hidden = !mood; }
