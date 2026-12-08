@@ -2519,14 +2519,8 @@ window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
   }
 
   function loadSupabase() {
-    return new Promise((resolve, reject) => {
-      if (window.supabase?.createClient) return resolve();
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("Could not load Supabase."));
-      document.head.appendChild(script);
-    });
+    if (typeof window.btLoadSupabase === "function") return window.btLoadSupabase();
+    return Promise.reject(new Error("The account service loader is unavailable."));
   }
 
   // Authentication buttons can be reached by the startup recovery screen even
