@@ -93,6 +93,7 @@ async function view(p){
   else if(r?.status==="pending"){actions.append(btn("Accept request","bt-friend-primary-btn",()=>accept(r)),btn("Decline","bt-friend-muted-btn",()=>remove(r)));}
   else if(p.allow_friend_requests!==false)actions.append(btn("＋ Add friend","bt-friend-primary-btn",()=>send(p)));
   else actions.append(el("span","bt-friend-state","Friend requests are closed"));
+  actions.append(btn("💬 Message","bt-friend-primary-btn",async()=>{if(typeof window.btOpenDmWithUser!=="function"){say("Private messaging is still loading. Please try again in a moment.",true);return;}dlg.close();try{await window.btOpenDmWithUser(p.user_id);}catch(e){window.alert(e?.message||"Could not open this private conversation. Please try again.");}}));
   root.append(actions);
  }catch(e){root.replaceChildren(el("p","bt-friends-empty","Couldn't load this profile: "+(e.message||"Please try again.")));}
 }
