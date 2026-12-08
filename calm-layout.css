@@ -71,3 +71,46 @@
   #home .home-profile-fold summary > b,
   #home .home-worlds-more summary > b { transition: none; }
 }
+
+
+/* Chaos Arcade: four approachable starter games, with the full collection on demand. */
+#games .arcade-more-fold {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 2px 0 4px;
+  border: 1px solid var(--line, rgba(255,255,255,.16));
+  border-radius: 17px;
+  background: rgba(255,255,255,.035);
+  overflow: hidden;
+}
+#games .arcade-more-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 12px 15px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#games .arcade-more-fold > summary::-webkit-details-marker { display: none; }
+#games .arcade-more-copy { display: grid; flex: 1; min-width: 0; gap: 4px; }
+#games .arcade-more-copy strong { color: var(--text, #fff); font-size: 13px; font-weight: 900; }
+#games .arcade-more-copy small { color: var(--muted, #b9aecb); font-size: 11px; line-height: 1.45; }
+#games .arcade-more-mark {
+  display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px;
+  border: 1px solid var(--line, #ffffff24); border-radius: 11px;
+  color: var(--accent, #c6a5ff); font-size: 20px; transition: transform .2s ease;
+}
+#games .arcade-more-fold[open] .arcade-more-mark { transform: rotate(45deg); }
+#games .arcade-more-content { padding: 0 12px 13px; }
+#games .arcade-more-grid { margin: 0; min-width: 0; }
+#games .arcade-more-grid > .game-card { min-width: 0; }
+@media (max-width: 700px) {
+  #games .arcade-more-fold { border-radius: 14px; }
+  #games .arcade-more-fold > summary { min-height: 60px; padding: 10px 12px; }
+  #games .arcade-more-content { padding: 0 8px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #games .arcade-more-mark { transition: none; }
+}
