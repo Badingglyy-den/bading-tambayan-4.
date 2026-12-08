@@ -79,6 +79,15 @@ scan();
 });
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});else schedule();
-new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
+const composerObserver = new MutationObserver(records => {
+  const selectors = "#onlineMessageForm, #btDmWindow, .online-tools-menu, .bt-dm-tools-menu";
+  const containsComposer = node => node?.nodeType === 1 && (node.matches(selectors) || !!node.querySelector(selectors));
+  for (const record of records) {
+    const target = record.target;
+    if (target?.nodeType === 1 && target.closest(selectors)) { schedule(); return; }
+    if ([...record.addedNodes, ...record.removedNodes].some(containsComposer)) { schedule(); return; }
+  }
+});
+composerObserver.observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener("load",schedule,{once:true});
 })();
