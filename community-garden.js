@@ -15,7 +15,8 @@
     acts: ["🌱", "Little Acts, Big Blooms"],
     notes: ["💌", "Garden Notes"],
     fireflies: ["✨", "Firefly Moments"],
-    greenhouse: ["🏡", "The Seasonal Greenhouse"]
+    greenhouse: ["🏡", "The Seasonal Greenhouse"],
+    patch: ["🪴", "My Little Patch"]
   };
 
   const read = () => {
@@ -113,7 +114,30 @@
       ).join("") + '</div><p class="garden-save-status" role="status">Your greenhouse choice is saved on this device.</p>';
   }
 
-  const renderers = { wishes: renderWishes, acts: renderActs, notes: renderNotes, fireflies: renderFireflies, greenhouse: renderGreenhouse };
+  function renderPatch() {
+    const patch = data.patch && typeof data.patch === "object" ? data.patch : null;
+    const cropNames = { moonflower: "Moonflower", sunberry: "Sunberry", stardaisy: "Stardaisy" };
+    const cropIcons = { moonflower: "🌙", sunberry: "🍓", stardaisy: "🌼" };
+    const harvests = Number(data.patchHarvests || 0);
+    let content = '<p class="garden-room-eyebrow">A SMALL PATCH THAT IS YOURS</p><h3>🪴 My Little Patch</h3>' +
+      '<p class="garden-room-description">Choose a seed, give it a little water each day, and harvest when it is ready. Your patch is saved privately on this device.</p>';
+    if (!patch || !patch.crop) {
+      content += '<div class="garden-patch-scene"><span>🪴</span><b>A fresh patch is waiting</b><small>' + harvests + ' little harvest' + (harvests === 1 ? '' : 's') + ' so far</small></div>' +
+        '<form data-garden-form="plant"><label for="gardenSeedChoice">Choose your seed</label><select id="gardenSeedChoice"><option value="moonflower">🌙 Moonflower</option><option value="sunberry">🍓 Sunberry</option><option value="stardaisy">🌼 Stardaisy</option></select><div class="garden-form-footer"><small>Every garden starts somewhere.</small><button class="small-btn" type="submit">Plant my seed 🌱</button></div></form>';
+    } else {
+      const ready = Number(patch.waterDays || 0) >= 3;
+      const wateredToday = patch.lastWatered === today();
+      content += '<div class="garden-patch-scene is-growing"><span>' + (ready ? '🌸' : cropIcons[patch.crop]) + '</span><b>' + (ready ? cropNames[patch.crop] + ' is ready!' : cropNames[patch.crop] + ' is growing') + '</b><small>' + (ready ? 'Your little plant is ready for harvest.' : (patch.waterDays || 0) + ' of 3 watering days · Come back tomorrow for the next watering') + '</small></div>' +
+        '<div class="garden-progress"><span>Growing progress · ' + Math.min(3, Number(patch.waterDays || 0)) + ' / 3</span><span class="garden-progress-track"><i style="width:' + (Math.min(3, Number(patch.waterDays || 0)) / 3 * 100) + '%"></i></span></div>' +
+        (ready ? '<button class="small-btn garden-patch-action" type="button" data-garden-patch-action="harvest">Harvest my ' + cropNames[patch.crop] + ' ✨</button>' :
+          '<button class="small-btn garden-patch-action" type="button" data-garden-patch-action="water" ' + (wateredToday ? 'disabled' : '') + '>' + (wateredToday ? 'Watered for today ✓' : 'Water my plant 💧') + '</button>') +
+        '<p class="garden-small-print">One watering per day keeps this little plant growing at a gentle pace.</p>';
+    }
+    content += '<p class="garden-save-status" role="status">Your patch is personal to this device. Shared community builds are in The Gathering Grounds.</p>';
+    localRoom.innerHTML = content;
+  }
+
+  const renderers = { wishes: renderWishes, acts: renderActs, notes: renderNotes, fireflies: renderFireflies, greenhouse: renderGreenhouse, patch: renderPatch };
 
   function openRoom(name) {
     const info = titles[name];
@@ -158,6 +182,14 @@
     const value = field.value.trim();
     if (!value) { field.focus(); return; }
     const type = form.dataset.gardenForm;
+    if (type === "plant") {
+      const crop = $("gardenSeedChoice")?.value;
+      if (!["moonflower", "sunberry", "stardaisy"].includes(crop)) return;
+      data.patch = { crop, waterDays: 0, lastWatered: null, plantedAt: today() };
+      write();
+      renderPatch();
+      return;
+    }
     const key = type === "wish" ? "wishes" : type === "note" ? "notes" : "fireflies";
     if (!Array.isArray(data[key])) data[key] = [];
     data[key].unshift({ text: value, date: today() });
@@ -182,6 +214,19 @@
     }
     const season = event.target.closest("[data-garden-season]");
     if (season) { data.season = season.dataset.gardenSeason; write(); renderGreenhouse(); }
+    const patchAction = event.target.closest("[data-garden-patch-action]");
+    if (patchAction && data.patch) {
+      if (patchAction.dataset.gardenPatchAction === "water") {
+        if (data.patch.lastWatered === today() || Number(data.patch.waterDays || 0) >= 3) return;
+        data.patch.waterDays = Number(data.patch.waterDays || 0) + 1;
+        data.patch.lastWatered = today();
+        write(); renderPatch();
+      } else if (patchAction.dataset.gardenPatchAction === "harvest" && Number(data.patch.waterDays || 0) >= 3) {
+        data.patchHarvests = Number(data.patchHarvests || 0) + 1;
+        data.patch = null;
+        write(); renderPatch();
+      }
+    }
   });
 
   $("gardenPathsToggle").setAttribute("aria-expanded", "false");
