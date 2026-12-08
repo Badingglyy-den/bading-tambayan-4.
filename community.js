@@ -2310,6 +2310,198 @@
   // The old public-profile emoji picker and large join panel stay tucked away.
   // Existing memberships remain valid; signed-in members retain posting access.
 
+
+  // Member profiles feel like a small personal corner of the community.
+  // Presentation-only: keep the existing profile data, post query and DM action intact.
+  const profileCornerStyle = document.createElement("style");
+  profileCornerStyle.textContent = String.raw`
+    #publicCommunity .community-profile-dialog{
+      width:min(680px,calc(100vw - 24px));
+      max-width:680px;
+      max-height:min(88dvh,860px);
+      border:1px solid rgba(218,190,255,.52);
+      border-radius:26px;
+      background:linear-gradient(155deg,#211a32 0%,#181526 100%);
+      box-shadow:0 28px 90px rgba(4,2,12,.72),0 0 0 1px rgba(255,255,255,.035) inset;
+      scrollbar-width:thin;
+      scrollbar-color:#9f7bc5 #211a32;
+    }
+    #publicCommunity .community-profile-dialog::backdrop{
+      background:rgba(7,4,16,.78);
+      backdrop-filter:blur(9px);
+    }
+    #publicCommunity .community-profile-cover{
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      padding:28px 26px 23px;
+      min-height:190px;
+      background:
+        radial-gradient(ellipse at 15% 115%,rgba(255,190,204,.22),transparent 42%),
+        radial-gradient(ellipse at 83% 8%,rgba(205,170,255,.32),transparent 40%),
+        linear-gradient(132deg,#403052 0%,#29223e 54%,#263848 100%);
+    }
+    #publicCommunity .community-profile-cover:before{
+      content:"";
+      position:absolute;
+      z-index:-1;
+      inset:0;
+      opacity:.52;
+      pointer-events:none;
+      background-image:
+        radial-gradient(circle at 12% 23%,#fff 0 1px,transparent 1.8px),
+        radial-gradient(circle at 29% 68%,#f6d9ff 0 1px,transparent 2px),
+        radial-gradient(circle at 57% 17%,#fff 0 1px,transparent 2px),
+        radial-gradient(circle at 76% 55%,#fff 0 1px,transparent 2px),
+        radial-gradient(circle at 92% 31%,#f5d5ff 0 1px,transparent 2px);
+      background-size:113px 91px,151px 123px,173px 137px,127px 109px,191px 149px;
+      animation:community-profile-stars 16s linear infinite;
+    }
+    #publicCommunity .community-profile-cover:after{
+      content:"";
+      position:absolute;
+      z-index:-1;
+      width:116px;height:116px;
+      right:8%;top:12px;
+      border-radius:50%;
+      background:radial-gradient(circle at 38% 35%,#fff8 0 2%,#e7d4ff 4%,#bda3e9 48%,#9d83c7 70%,transparent 72%);
+      opacity:.24;
+      filter:blur(.2px);
+      box-shadow:0 0 48px #d4b3ff55;
+      pointer-events:none;
+    }
+    #publicCommunity .community-profile-close{
+      position:relative;
+      z-index:2;
+      float:right;
+      margin:0 0 12px 12px;
+      border:1px solid #ffffff38;
+      border-radius:999px;
+      padding:8px 12px;
+      background:#171226aa;
+      color:#fff;
+      backdrop-filter:blur(8px);
+    }
+    #publicCommunity .community-profile-head,
+    #publicCommunity .community-profile-actions{position:relative;z-index:1}
+    #publicCommunity .community-profile-head{gap:18px;padding-top:30px}
+    #publicCommunity .community-profile-avatar{
+      position:relative;
+      width:94px;height:94px;flex:0 0 94px;
+      border:3px solid #f2ddff;
+      background:linear-gradient(145deg,#a88acb,#59466f);
+      box-shadow:0 0 0 6px rgba(228,196,255,.12),0 12px 30px #09051288,0 0 30px #d5b2ff55;
+      font-size:42px;
+    }
+    #publicCommunity .community-profile-avatar:after{
+      content:"";
+      position:absolute;inset:-9px;
+      border:1px solid rgba(238,213,255,.38);
+      border-radius:50%;
+      pointer-events:none;
+    }
+    #publicCommunity .community-profile-meta h3{
+      color:#fff8ff;
+      font-family:Georgia,serif;
+      font-size:clamp(22px,4vw,30px);
+      letter-spacing:.01em;
+      text-shadow:0 2px 15px #10091d99;
+    }
+    #publicCommunity .community-profile-meta h3:before{
+      content:"A LITTLE CORNER OF THE TAMBAYAN";
+      display:block;
+      margin-bottom:7px;
+      color:#e6c9ff;
+      font-family:inherit;
+      font-size:9px;
+      font-weight:800;
+      letter-spacing:.2em;
+    }
+    #publicCommunity #communityProfileJoined{
+      color:#e0d2ef;
+      font-size:11px;
+    }
+    #publicCommunity .community-profile-actions{margin-top:20px}
+    #publicCommunity .community-profile-actions button{
+      min-height:42px;
+      padding:10px 17px;
+      border:1px solid #f1d9ff66;
+      border-radius:13px;
+      background:linear-gradient(115deg,#e2c4ff,#bd9be9 55%,#e9b9d0);
+      color:#241632;
+      box-shadow:0 7px 18px #10091d66;
+    }
+    #publicCommunity .community-profile-body{padding:22px 26px 28px}
+    #publicCommunity .community-profile-body h4{
+      display:flex;
+      align-items:center;
+      gap:9px;
+      margin:0 0 15px;
+      color:#f4eaff;
+      font-family:Georgia,serif;
+      font-size:19px;
+    }
+    #publicCommunity .community-profile-body h4:before{
+      content:"✦";
+      color:#d9b5ff;
+      font-family:Arial,sans-serif;
+      font-size:15px;
+    }
+    #publicCommunity .community-profile-post{
+      position:relative;
+      padding:17px 18px;
+      margin:0 0 12px;
+      overflow:hidden;
+      border:1px solid rgba(213,185,244,.2);
+      border-radius:17px;
+      background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+      box-shadow:0 8px 22px rgba(5,3,14,.16),inset 0 1px rgba(255,255,255,.035);
+    }
+    #publicCommunity .community-profile-post .community-muted{
+      color:#c6addd;
+      font-size:10px;
+      letter-spacing:.04em;
+    }
+    #publicCommunity .community-profile-post .community-post-content{
+      margin:8px 0 0;
+      color:#f5effb;
+      font-size:13px;
+      line-height:1.75;
+      overflow-wrap:anywhere;
+    }
+    #publicCommunity .community-profile-post .community-post-images{margin-top:13px}
+    #publicCommunity .community-profile-post .community-post-images img{
+      border:1px solid #ffffff20;
+      border-radius:13px;
+    }
+    #publicCommunity #communityProfilePosts>.community-empty{
+      border:1px dashed #c7a5eb55;
+      background:rgba(198,165,255,.055);
+    }
+    @keyframes community-profile-stars{
+      from{transform:translate3d(0,0,0)}
+      to{transform:translate3d(-22px,12px,0)}
+    }
+    @media(max-width:520px){
+      #publicCommunity .community-profile-dialog{
+        width:calc(100vw - 18px);
+        max-height:90dvh;
+        border-radius:21px;
+      }
+      #publicCommunity .community-profile-cover{padding:20px 17px 18px;min-height:172px}
+      #publicCommunity .community-profile-head{gap:13px;padding-top:27px}
+      #publicCommunity .community-profile-avatar{width:76px;height:76px;flex-basis:76px;font-size:34px}
+      #publicCommunity .community-profile-meta h3{font-size:22px}
+      #publicCommunity .community-profile-meta h3:before{font-size:8px;letter-spacing:.14em}
+      #publicCommunity .community-profile-body{padding:18px 16px 22px}
+      #publicCommunity .community-profile-post{padding:14px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #publicCommunity .community-profile-cover:before{animation:none}
+    }
+  `;
+  document.head.appendChild(profileCornerStyle);
+
   client.auth.onAuthStateChange((_event, session) => {
     if (session?.user) {
       currentUser = session.user;
