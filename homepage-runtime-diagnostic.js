@@ -7,7 +7,7 @@
   panel.id = "btHomeRuntimeDiagnostic";
   panel.setAttribute("aria-label", "Homepage performance diagnostic");
   Object.assign(panel.style, {
-    position: "fixed", top: "8px", left: "8px", right: "8px", zIndex: "2147483647",
+    position: "fixed", top: "8px", left: "8px", right: "8px", zIndex: "2147483647", pointerEvents: "none",
     maxHeight: "48vh", overflow: "hidden", padding: "10px", boxSizing: "border-box",
     border: "1px solid #c8a7ed", borderRadius: "12px",
     background: "rgba(20, 13, 34, .98)", color: "#fff",
@@ -17,7 +17,7 @@
   heading.textContent = "BT PERFORMANCE DIAGNOSTIC";
   heading.style.cssText = "font-weight:900;margin-bottom:6px;color:#e3c8ff";
   const actions = document.createElement("div");
-  actions.style.cssText = "display:flex;gap:8px;margin-bottom:6px";
+  actions.style.cssText = "display:flex;gap:8px;margin-bottom:6px;pointer-events:auto";
   const refresh = document.createElement("button");
   refresh.type = "button"; refresh.textContent = "Refresh";
   const copy = document.createElement("button");
@@ -111,7 +111,6 @@
     try { await navigator.clipboard.writeText(report()); status.textContent = "Copied!"; }
     catch (_) { status.textContent = "Copy blocked; screenshot this panel."; }
   });
-  panel.addEventListener("click", e => e.stopPropagation());
   render();
   window.setInterval(render, 3000);
 })();
