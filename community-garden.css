@@ -88,3 +88,47 @@
 @media(prefers-reduced-motion:reduce) {
   #view-community .garden-spot,#view-community .garden-path-button { transition:none; }
 }
+
+
+/* A more welcoming, storybook garden entrance and a tiny tending patch. */
+#view-community #communityGardenArchive .garden-heading h3{
+  font-family:Georgia,serif;font-size:clamp(27px,4vw,38px);font-weight:600;letter-spacing:-.025em;
+  color:var(--text);text-shadow:0 2px 18px #b8d8a633
+}
+#view-community #communityGardenArchive .garden-landscape{
+  min-height:205px;overflow:hidden;border:1px solid #ffffff9c;
+  background:
+    radial-gradient(circle at 17% 22%,#fff8d7 0 2px,transparent 3px),
+    radial-gradient(circle at 78% 19%,#fff5ce 0 2px,transparent 3px),
+    radial-gradient(ellipse at 80% 15%,#fff2bdc9 0 8%,transparent 28%),
+    linear-gradient(180deg,#8fb9c4 0%,#c7d9c2 48%,#e5d4a8 100%);
+  box-shadow:0 16px 36px #1d38201c,inset 0 1px #ffffffb5
+}
+#view-community #communityGardenArchive .garden-landscape:after{
+  content:"";position:absolute;left:-4%;right:-4%;bottom:-40px;height:105px;border-radius:50% 50% 0 0;
+  background:linear-gradient(180deg,#9bb77b,#547b5b);box-shadow:0 -12px 26px #f6e6b866
+}
+#view-community #communityGardenArchive .garden-landscape-copy,
+#view-community #communityGardenArchive .garden-landscape-sky,
+#view-community #communityGardenArchive .garden-landscape-ground{position:relative;z-index:2}
+#view-community #communityGardenArchive .garden-landscape-ground{filter:drop-shadow(0 3px 3px #344b2c44);animation:gardenBreeze 5s ease-in-out infinite alternate}
+#view-community #communityGardenArchive .garden-landscape-sky span:nth-child(2){animation:gardenButterfly 7s ease-in-out infinite}
+#view-community #communityGardenArchive .garden-spot,
+#view-community #communityGardenArchive .garden-path-button{box-shadow:0 8px 22px #1b2c2010}
+.garden-patch-scene{
+  display:grid;place-items:center;gap:8px;min-height:150px;margin:12px 0 16px;padding:20px;
+  border:1px solid #a8c49b88;border-radius:17px;text-align:center;
+  background:radial-gradient(ellipse at 50% 100%,#91b57d 0 24%,transparent 25%),linear-gradient(160deg,#d9ead5,#f4e8ca);
+  color:#294331
+}
+.garden-patch-scene>span{font-size:46px;filter:drop-shadow(0 5px 5px #29433122);animation:gardenBreeze 3.5s ease-in-out infinite alternate}
+.garden-patch-scene>b{font-family:Georgia,serif;font-size:18px}
+.garden-patch-scene>small{font-size:11px;color:#49624b}
+.garden-patch-action{width:100%;min-height:44px}
+@keyframes gardenBreeze{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-5px) rotate(2deg)}}
+@keyframes gardenButterfly{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,-7px)}}
+@media(prefers-reduced-motion:reduce){
+  #view-community #communityGardenArchive .garden-landscape-ground,
+  #view-community #communityGardenArchive .garden-landscape-sky span:nth-child(2),
+  .garden-patch-scene>span{animation:none!important}
+}
