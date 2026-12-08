@@ -10267,7 +10267,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       $("btDmVoiceStatus").hidden=false;
     } catch(error) {
       dmVoiceStream?.getTracks().forEach(t=>t.stop()); dmVoiceStream=null; dmVoiceRecorder=null;
-      $("btDmVoiceStatus").hidden=true; button.textContent="🎙️ Voice"; button.title="Record voice message";
+      $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
       chatAlert(error.message||"Microphone access was unavailable.");
     }
   }
@@ -11555,12 +11555,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       font-weight:800 !important;
       white-space:nowrap !important;
     }
-    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
-    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineEmojiToggle {
       display:none !important;
     }
-    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu #onlineEmojiToggle,
-    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu #onlineVoiceRecordButton {
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-tools-menu #onlineEmojiToggle {
       display:inline-flex !important;
       width:100% !important;
       min-width:0 !important;
@@ -11612,7 +11610,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu > input[type=file] {display:none!important}
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
-    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .online-photo-button,
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .bt-meme-open,
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .bt-sticker-open {display:none!important}
@@ -11623,8 +11620,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       border-radius:12px!important;background:rgba(169,139,255,.16)!important;color:#fff!important;
       font-size:12px!important;font-weight:800!important;white-space:nowrap!important;
     }
-    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu #onlineEmojiToggle,
-    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu #onlineVoiceRecordButton {
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu #onlineEmojiToggle {
       display:inline-flex!important;width:100%!important;min-width:0!important;max-width:none!important;
       height:auto!important;min-height:42px!important;flex:0 0 auto!important;padding:8px 10px!important;
     }
