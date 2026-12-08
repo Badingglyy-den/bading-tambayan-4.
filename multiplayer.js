@@ -2697,6 +2697,28 @@ async function syncPlayerProgress() {
       lastStage = "applying the saved cloud progress to the account";
       // Only a valid cloud record may replace the temporary account view.
       progressBridge.applyCloudProgress(cloudRow.progress);
+
+      // Restore the published Main Profile cosmetics into the hero view too.
+      // This prevents one account's stale device-local equippedItems from
+      // hiding cosmetics that are already saved on its main profile card.
+      try {
+        const cardResult = await withStartupTimeout(
+          client.from("main_profile_cards").select("equipped_items")
+            .eq("user_id", currentUser.id).maybeSingle(),
+          "Main profile appearance download",
+          10000
+        );
+        if (!cardResult.error && cardResult.data?.equipped_items &&
+            typeof cardResult.data.equipped_items === "object" &&
+            !Array.isArray(cardResult.data.equipped_items)) {
+          progressBridge.applyCloudProgress({equippedItems:cardResult.data.equipped_items});
+        } else if (cardResult.error) {
+          console.warn("[BT PROFILE] Main profile appearance could not be restored:", cardResult.error);
+        }
+      } catch (appearanceError) {
+        console.warn("[BT PROFILE] Main profile appearance restore deferred:", appearanceError);
+      }
+
       lastError = null;
       break;
     } catch (error) {
@@ -2910,19 +2932,9 @@ if (accountEmailDisplay) {
         if (seedMainProfileError) throw seedMainProfileError;
       }
 
-      if (typeof window.tambayanSyncMainProfileCard === "function" && !currentUser.is_anonymous) {
-        try {
-          const mainState=savedProgress || window.tambayanProgress?.getState?.() || {};
-          const mp=mainState.profile || {};
-          await window.tambayanSyncMainProfileCard({
-            name:resolvedMainName, avatar:mainProfile?.avatar || localAvatar,
-            bio:mp.bio || "", mood:mp.mood || "", quote:mp.quote || "",
-            profileStyle:mp.profileStyle || "twilight", equippedItems:mainState.equippedItems || {},
-            featuredShowcase:Array.isArray(mp.featuredShowcase)?mp.featuredShowcase:[]
-          });
-        } catch (profileCardError) { console.warn("Main profile card sync deferred:",profileCardError); }
-      }
-
+      // Do not push device-local cosmetics to the public card during login.
+      // The public card is the source of truth for equipped appearance; Avatar
+      // Studio writes it only after an explicit user change.
       // Joined members use their Public Tambayan identity in chat.
       // chat_profiles remains a fallback for accounts that have not joined.
       const { data: communityProfile, error: communityProfileError } = await client
