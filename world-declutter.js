@@ -71,6 +71,48 @@
       if (fold) rageGrid.after(fold);
       rageGrid.dataset.worldFolded = "1";
     }
+
+    // Home: keep the identity and a small set of destinations immediately
+    // visible. Move secondary profile details and additional worlds into
+    // native disclosures; moving nodes preserves IDs and existing handlers.
+    const profileHero = document.querySelector("#home .profile-hero");
+    if (profileHero && !profileHero.dataset.calmFolded) {
+      const profileTop = profileHero.querySelector(".profile-hero-top");
+      const profileExtras = [
+        profileHero.querySelector(".profile-personal-note"),
+        profileHero.querySelector(".profile-featured-showcase"),
+        profileHero.querySelector(".profile-hero-bio")
+      ].filter(Boolean);
+      if (profileTop && profileExtras.length) {
+        const fold = document.createElement("details");
+        fold.className = "home-profile-fold";
+        const summary = document.createElement("summary");
+        summary.innerHTML = '<span><strong>More about your profile</strong><small>Your mood, favorite finds, and introduction</small></span><b aria-hidden="true">＋</b>';
+        const content = document.createElement("div");
+        content.className = "home-profile-fold-content";
+        fold.append(summary, content);
+        profileTop.after(fold);
+        profileExtras.forEach(node => content.append(node));
+        profileHero.dataset.calmFolded = "1";
+      }
+    }
+
+    const homeWorldGrid = document.querySelector("#home .world-grid");
+    if (homeWorldGrid && homeWorldGrid.children.length > 4 && !homeWorldGrid.dataset.calmFolded) {
+      const more = document.createElement("details");
+      more.className = "home-worlds-more";
+      const summary = document.createElement("summary");
+      summary.innerHTML = '<span><strong>Explore more worlds</strong><small>More places to visit, whenever you feel like exploring</small></span><b aria-hidden="true">＋</b>';
+      const content = document.createElement("div");
+      content.className = "home-worlds-more-content";
+      const extraGrid = document.createElement("div");
+      extraGrid.className = "world-grid home-world-grid-extra";
+      content.append(extraGrid);
+      more.append(summary, content);
+      homeWorldGrid.after(more);
+      while (homeWorldGrid.children.length > 4) extraGrid.append(homeWorldGrid.children[4]);
+      homeWorldGrid.dataset.calmFolded = "1";
+    }
   };
 
   if (document.readyState === "loading") {
