@@ -576,13 +576,6 @@ function render() {
     heroAvatar.dataset.frame = (state.equippedItems || {}).frame || "";
     heroAvatar.dataset.aura = (state.equippedItems || {}).aura || "";
     heroAvatar.dataset.decoration = (state.equippedItems || {}).avatar || "";
-    const avatarDecoration = shopItems.find(item => item.id === (state.equippedItems || {}).avatar && item.category === "Avatars");
-    const decorationBadge = document.getElementById("profileHeroDecoration");
-    if (decorationBadge) {
-      decorationBadge.textContent = avatarDecoration?.icon || "";
-      decorationBadge.dataset.decoration = avatarDecoration?.id || "";
-      decorationBadge.hidden = !avatarDecoration;
-    }
     const wearableAccessory = shopItems.find(item => item.id === (state.equippedItems || {}).accessory && item.category === "Avatar Accessories");
     const accessoryBadge = document.getElementById("profileHeroAccessory");
     if (accessoryBadge) { accessoryBadge.textContent = wearableAccessory?.icon || ""; accessoryBadge.dataset.accessory = wearableAccessory?.id || ""; accessoryBadge.hidden = !wearableAccessory; }
