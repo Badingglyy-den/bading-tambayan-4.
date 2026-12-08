@@ -8441,6 +8441,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #btDmMessages .bt-dm-message-avatar{position:relative;display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;box-sizing:border-box;border:2px solid #d8bfff;border-radius:50%;background:#59436d;color:#fff;font-size:15px;overflow:visible;isolation:isolate}
     #btDmMessages .bt-dm-message-avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;overflow:hidden}
     #btDmMessages .bt-dm-message-accessory{position:absolute;right:-5px;bottom:-4px;z-index:3;display:grid;place-items:center;width:14px;height:14px;border:1px solid #21182f;border-radius:50%;background:linear-gradient(145deg,#fff4ff,#d9b8ff);color:#30203e;font:10px/1 sans-serif;box-shadow:0 1px 4px #0009;pointer-events:none}
+    #btDmMessages .bt-dm-message-decoration{position:absolute;left:50%;top:-11px;z-index:4;display:grid;place-items:center;min-width:16px;height:16px;transform:translateX(-50%);font:14px/1 sans-serif;filter:drop-shadow(0 1px 2px #0009);pointer-events:none}
     #btDmMessages .bt-dm-message-avatar[data-frame="frame_classic"]{border-color:#e6e0f1;box-shadow:0 0 0 1px #8d7aa8}
     #btDmMessages .bt-dm-message-avatar[data-frame="frame_lavender"]{border-color:#d8bfff;box-shadow:0 0 0 1px #9165c8,0 0 7px #c69aff99}
     #btDmMessages .bt-dm-message-avatar[data-frame="frame_pearl"]{border-color:#fff7e8;box-shadow:0 0 0 1px #cbbda8}
@@ -9175,6 +9176,13 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     accessory_celestial_crown:{icon:"👑",name:"Celestial Crown"},
     accessory_ethereal_prism_halo:{icon:"🔮",name:"Ethereal Prism Halo"}
   };
+  const dmDecorationItems = {
+    avatar_aurora:{icon:"🦋",name:"Aurora Butterfly"},
+    avatar_moonhalo:{icon:"🌙",name:"Moon Halo"},
+    avatar_crown:{icon:"👑",name:"Golden Crown"},
+    avatar_comet:{icon:"☄️",name:"Comet Companion"},
+    avatar_sunbeam:{icon:"🌞",name:"Pocket Sunbeam"}
+  };
 
   async function getMainProfiles(userIds) {
     const ids = [...new Set((userIds || []).filter(Boolean))];
@@ -9194,6 +9202,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const items = equipped && typeof equipped === "object" && !Array.isArray(equipped) ? equipped : {};
       const frameId = dmFrameLabels[items.frame] ? items.frame : "";
       const accessory = dmAccessoryItems[items.accessory] || null;
+      const decoration = dmDecorationItems[items.avatar] || null;
       result.set(row.user_id, {
         user_id: row.user_id,
         display_name: row.display_name || "Tambay",
@@ -9203,7 +9212,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         frame_name: frameId ? dmFrameLabels[frameId] : "",
         accessory_id: accessory ? items.accessory : "",
         accessory_icon: accessory?.icon || "",
-        accessory_name: accessory?.name || ""
+        accessory_name: accessory?.name || "",
+        decoration_id: decoration ? items.avatar : "",
+        decoration_icon: decoration?.icon || "",
+        decoration_name: decoration?.name || ""
       });
     }
     return result;
@@ -9929,6 +9941,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       senderAvatar.appendChild(senderImage);
     } else {
       senderAvatar.textContent = senderProfile.avatar || "💜";
+    }
+    if (senderProfile.decoration_icon) {
+      const senderDecoration = document.createElement("span");
+      senderDecoration.className = "bt-dm-message-decoration";
+      senderDecoration.textContent = senderProfile.decoration_icon;
+      senderDecoration.title = senderProfile.decoration_name || "Avatar decoration";
+      senderDecoration.setAttribute("aria-hidden", "true");
+      senderAvatar.appendChild(senderDecoration);
     }
     if (senderProfile.accessory_icon) {
       const senderAccessory = document.createElement("span");
