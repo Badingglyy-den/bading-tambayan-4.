@@ -830,6 +830,9 @@
     }
   `;
   document.head.appendChild(communityHighlightsStyle);
+  const campfireStyle=document.createElement("style");
+  campfireStyle.textContent="#publicCommunity .community-campfire{position:relative;isolation:isolate;overflow:hidden;margin:0 0 18px;padding:clamp(16px,3vw,28px);border:1px solid #e8b77b77;border-radius:24px;background:radial-gradient(ellipse at 50% 90%,#ef8b3933,transparent 40%),linear-gradient(160deg,#1c2635,#202637 55%,#352535);box-shadow:0 18px 42px #08081255,inset 0 1px #fff2;color:#fff4e7}#publicCommunity .community-campfire[hidden]{display:none!important}#publicCommunity .campfire-kicker{margin:0 0 7px;color:#f2bd83;font-size:10px;font-weight:900;letter-spacing:.2em}#publicCommunity .campfire-heading h3{margin:0;color:#fff1d8;font-family:Georgia,serif;font-size:clamp(27px,5vw,42px)}#publicCommunity .campfire-heading p{max-width:560px;color:#dfd2c6;font-size:13px;line-height:1.65}#publicCommunity .campfire-scene{position:relative;height:clamp(180px,28vw,250px);margin:14px -4px 8px;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#e5a575,#9a6c68 45%,#333449);box-shadow:inset 0 -45px 55px #151b2caa}#publicCommunity .campfire-hill{position:absolute;bottom:22%;width:70%;height:55%;border-radius:50% 50% 0 0;background:linear-gradient(145deg,#66505a,#303449)}#publicCommunity .campfire-hill.one{left:-14%;transform:rotate(7deg)}#publicCommunity .campfire-hill.two{right:-18%;height:65%;background:linear-gradient(145deg,#87605c,#3b3b50);transform:rotate(-9deg)}#publicCommunity .campfire-stars{position:absolute;inset:0;background-image:radial-gradient(#ffe4bd 1px,transparent 2px),radial-gradient(#fff1d8 1px,transparent 2px);background-size:83px 69px,127px 91px;opacity:.6;animation:campfire-sparkle 5s ease-in-out infinite alternate}#publicCommunity .campfire-ground{position:absolute;bottom:0;left:0;right:0;height:32%;background:linear-gradient(#3d3540,#171e2c);clip-path:polygon(0 25%,18% 8%,38% 28%,58% 10%,78% 24%,100% 6%,100% 100%,0 100%)}#publicCommunity .campfire-log{position:absolute;z-index:3;left:50%;bottom:17%;width:104px;height:13px;border-radius:99px;background:linear-gradient(#80523a,#3b2828);transform:translateX(-50%) rotate(13deg)}#publicCommunity .campfire-log.two{transform:translateX(-50%) rotate(-13deg);background:linear-gradient(#9b6743,#4b302b)}#publicCommunity .campfire-flame-wrap{position:absolute;z-index:4;left:50%;bottom:21%;width:88px;height:105px;transform:translateX(-50%);filter:drop-shadow(0 0 18px #ff8c37aa)}#publicCommunity .campfire-flame{position:absolute;bottom:0;left:50%;width:54px;height:84px;border-radius:55% 45% 48% 52%/70% 68% 32% 30%;background:linear-gradient(#fff2b2,#ffc15d 35%,#f16b32 78%,#a93331);transform:translateX(-50%) rotate(4deg);transform-origin:50% 100%;animation:campfire-dance 1.15s ease-in-out infinite alternate}#publicCommunity .campfire-flame:before{content:\"\";position:absolute;left:11px;bottom:0;width:31px;height:54px;border-radius:55% 45% 48% 52%;background:linear-gradient(#fff9d4,#ffd36d 55%,#ff8b3d)}#publicCommunity .campfire-embers{position:absolute;z-index:5;left:50%;bottom:37%;width:130px;height:120px;transform:translateX(-50%);background:radial-gradient(circle at 20% 75%,#ffd58b 1px,transparent 3px),radial-gradient(circle at 72% 62%,#ffb76b 1px,transparent 3px),radial-gradient(circle at 46% 22%,#fff0bd 1px,transparent 3px);animation:campfire-embers 3s linear infinite}#publicCommunity .campfire-person{position:absolute;z-index:2;bottom:15%;width:42px;height:80px;animation:campfire-sway 3.8s ease-in-out infinite;transform-origin:50% 100%}#publicCommunity .campfire-person:before{content:\"\";position:absolute;top:0;left:10px;width:24px;height:27px;border-radius:48% 52% 46% 50%;background:linear-gradient(145deg,#f8d3ae,#b77d67)}#publicCommunity .campfire-person:after{content:\"\";position:absolute;top:25px;left:4px;width:36px;height:49px;border-radius:17px 17px 8px 8px;background:linear-gradient(110deg,#6c9a91,#315b5a)}#publicCommunity .campfire-person.p1{left:18%;animation-delay:-.8s;transform:scale(.9)}#publicCommunity .campfire-person.p2{left:32%;bottom:12%;animation-delay:-1.7s;transform:scale(1.06)}#publicCommunity .campfire-person.p3{right:30%;bottom:12%;animation-delay:-2.4s;transform:scale(1.02)}#publicCommunity .campfire-person.p4{right:15%;animation-delay:-.4s;transform:scale(.86)}#publicCommunity .campfire-person.p2:after{background:linear-gradient(110deg,#b88c9e,#75516f)}#publicCommunity .campfire-person.p3:after{background:linear-gradient(110deg,#d6a16d,#8d594b)}#publicCommunity .campfire-person.p4:after{background:linear-gradient(110deg,#8b9ab5,#46536e)}#publicCommunity .campfire-support-line{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#publicCommunity .campfire-support-line span{padding:7px 10px;border:1px solid #f2c58b40;border-radius:99px;background:#1a172455;color:#f5d7b3;font-size:10px}#publicCommunity .campfire-invite{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:13px 15px;border:1px solid #f4c58a45;border-radius:15px;background:#17192588}#publicCommunity .campfire-invite strong{color:#ffe6c6;font-size:13px}#publicCommunity .campfire-invite small{display:block;margin-top:4px;color:#cbbcb5;font-size:10px}#publicCommunity .campfire-invite button{background:linear-gradient(135deg,#f5c27f,#e99757);color:#39251e}#publicCommunity .campfire-safety{margin:12px 0 0;color:#c8b9b5;font-size:10px;line-height:1.6}#publicCommunity .campfire-post{border-color:#c58a5b!important;background:linear-gradient(145deg,#3a302f,#282b38 70%,#242c38)!important}#publicCommunity .campfire-post .community-kind{background:#e9a86b22;color:#ffd5a0}#publicCommunity .campfire-post-type{display:inline-block;margin:0 0 8px;padding:5px 9px;border:1px solid #efbd8155;border-radius:99px;color:#ffd6aa;font-size:10px}#publicCommunity .campfire-quick-reactions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#publicCommunity .campfire-quick-reactions button{padding:7px 10px;border:1px solid #efbd8144;border-radius:99px;background:#efbd8114;color:#ffe4c4;font-size:10px}#publicCommunity .campfire-quick-reactions button.selected{background:#efbd8140;border-color:#ffd19a}@keyframes campfire-dance{from{transform:translateX(-50%) scale(.94) rotate(-4deg)}to{transform:translateX(-50%) scale(1.06) rotate(5deg)}}@keyframes campfire-embers{0%{opacity:.2;transform:translate(-50%,10px)}50%{opacity:.9}100%{opacity:0;transform:translate(-50%,-38px)}}@keyframes campfire-sway{0%,100%{margin-bottom:0}50%{margin-bottom:3px}}@keyframes campfire-sparkle{from{opacity:.3}to{opacity:.7}}@media(prefers-reduced-motion:reduce){#publicCommunity .campfire-flame,#publicCommunity .campfire-embers,#publicCommunity .campfire-person,#publicCommunity .campfire-stars{animation:none!important}}@media(max-width:520px){#publicCommunity .community-campfire{padding:14px;border-radius:18px}#publicCommunity .campfire-scene{height:190px}#publicCommunity .campfire-person{transform:scale(.72)}#publicCommunity .campfire-support-line span{font-size:9px}}";
+  document.head.appendChild(campfireStyle);
 
   const section = document.createElement("section");
   section.id = "publicCommunity";
@@ -837,6 +840,7 @@
   section.innerHTML = `
     <nav class="community-main-nav" aria-label="Public Tambayan navigation">
       <button type="button" data-community-view="feed" aria-current="page"><span aria-hidden="true">⌂</span> Feed</button>
+      <button type="button" data-community-view="campfire"><span aria-hidden="true">🔥</span> Campfire</button>
       <button type="button" data-community-view="members"><span aria-hidden="true">♧</span> Members</button>
       <button type="button" data-community-view="chatroom"><span aria-hidden="true">☏</span> Chatroom</button>
       <button type="button" data-community-view="room-inbox"><span aria-hidden="true">▤</span> Room Inbox <span class="community-nav-count" id="communityRoomUnread" hidden>0</span></button>
@@ -928,6 +932,15 @@
           <button id="communityRefresh" class="secondary" type="button">↻ Refresh</button>
         </div>
 
+        <section id="communityCampfireScene" class="community-campfire" hidden aria-label="Campfire gathering">
+          <div class="campfire-heading"><p class="campfire-kicker">A SOFTER PLACE TO LAND</p><h3>Come sit by the fire.</h3><p>Some days are heavy. Some thoughts are hard to say out loud. You can let it out here, ask for a little perspective, or simply sit with people who understand.</p></div>
+          <div class="campfire-scene" aria-hidden="true"><div class="campfire-stars"></div><div class="campfire-hill one"></div><div class="campfire-hill two"></div><div class="campfire-ground"></div><span class="campfire-person p1"></span><span class="campfire-person p2"></span><span class="campfire-person p3"></span><span class="campfire-person p4"></span><span class="campfire-log"></span><span class="campfire-log two"></span><span class="campfire-flame-wrap"><i class="campfire-flame"></i></span><span class="campfire-embers"></span></div>
+          <div class="campfire-support-line"><span>♡ No judgment</span><span>☾ Share at your own pace</span><span>✦ Listening comes first</span></div>
+          <div class="campfire-invite"><div><strong>Whatever you're carrying, you don't have to phrase it perfectly.</strong><small>Choose what kind of support you need, then share only what feels comfortable.</small></div><button type="button" data-campfire-compose>Share by the fire ↗</button></div>
+          <label class="community-field-label" for="campfireSupportType">What would help you most right now?</label>
+          <select id="campfireSupportType"><option value="listen">I just need someone to listen</option><option value="vent">I need to let it out</option><option value="advice">I'd appreciate advice</option><option value="win">I want to share a small win</option></select>
+          <p class="campfire-safety">A gentle reminder: this is a shared public space. Avoid sharing addresses, contact details, or anything you wouldn't want strangers to know. Be kind, don't pressure anyone to explain more, and respect each other's boundaries.</p>
+        </section>
         <section class="community-highlights" id="communityHighlights" aria-label="Community highlights">
           <div class="community-highlights-heading"><div><p class="eyebrow">A LITTLE SOMETHING FOR THE BARKADA</p><h3>Community Highlights</h3></div><span>✦ UPDATED WITH THE FEED</span></div>
           <div class="community-highlight-grid">
@@ -959,6 +972,7 @@
             <label for="communityPostKind">Post type</label>
             <select id="communityPostKind">
               <option value="general">💬 General post</option>
+              <option value="campfire">🔥 Campfire / Open up</option>
               <option value="question">❔ Question / discussion</option>
               <option value="activity">🎯 Community activity</option>
               <option value="meme">😂 Meme / funny post</option>
@@ -985,6 +999,7 @@
 
         <nav class="community-tabs" aria-label="Community feed filters">
           <button class="secondary" type="button" data-community-filter="all" aria-pressed="true">All posts</button>
+          <button class="secondary" type="button" data-community-filter="campfire" aria-pressed="false">🔥 Campfire stories</button>
           <button class="secondary" type="button" data-community-filter="anonymous" aria-pressed="false">🕶️ Anonymous Corner</button>
           <button class="secondary" type="button" data-community-filter="polls" aria-pressed="false">📊 Polls & Questions</button>
           <button class="secondary" type="button" data-community-filter="activities" aria-pressed="false">🎯 Activities</button>
@@ -1265,6 +1280,7 @@
   const pollVoteIndex = comment => Number(String(comment.content).split(":")[1]);
   function persistSavedPosts() { try { localStorage.setItem(SAVED_POSTS_KEY, JSON.stringify(savedPostIds)); } catch (_) {} }
   function postMatchesFilter(post, meta) {
+    if (activeCommunityFilter === "campfire") return meta.kind === "campfire";
     if (activeCommunityFilter === "anonymous") return !!meta.anonymous && meta.kind !== "goodvibes";
     if (activeCommunityFilter === "polls") return meta.kind === "poll" || meta.kind === "question";
     if (activeCommunityFilter === "activities") return meta.kind === "activity";
@@ -1439,8 +1455,15 @@
   function setCommunityView(view) {
     if (view === "room-inbox") { openRoomInboxScreen(); return; }
     if (!roomInboxScreen.hidden) closeRoomInboxScreen(false);
-    const target = ["feed","members","chatroom","profile","private-inbox"].includes(view) ? view : null;
+    const target = view === "campfire" ? "feed" : (["feed","members","chatroom","profile","private-inbox"].includes(view) ? view : null);
     $("publicCommunity").dataset.communityActiveView = view;
+    if(view==="campfire"){
+      activeCommunityFilter="campfire";
+      $("communityPostKind").value="campfire";
+      $("communityPostText").placeholder="Take your time. What’s been weighing on you?";
+      $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item.dataset.communityFilter==="campfire")));
+      renderCommunityFeed();
+    }
     document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
       panel.hidden = panel.dataset.communityPanel !== target;
     });
@@ -1466,10 +1489,23 @@
       // This tab is an informational landing panel only. The single live
       // chatroom interface belongs to the dedicated page / Room Inbox layer.
       $("communityChatroomPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if (view === "campfire") {
+      $("communityCampfireScene").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (view === "feed") {
       $("publicCommunity").scrollIntoView({behavior:"smooth",block:"start"});
     }
   }
+
+  $("communityCampfireScene").addEventListener("click",event=>{
+    const button=event.target.closest("[data-campfire-compose]");
+    if(!button)return;
+    if(!currentUser||!membership){status("Join Public Tambayan to share by the fire.",true);setCommunityView("profile");return;}
+    $("communityPostKind").value="campfire";
+    $("communityPostText").placeholder="Take your time. What’s been weighing on you?";
+    $("communityComposer").hidden=false;
+    $("communityComposer").scrollIntoView({behavior:"smooth",block:"center"});
+    $("communityPostText").focus();
+  });
 
   $("publicCommunity").querySelector(".community-main-nav").addEventListener("click", event => {
     const button = event.target.closest("[data-community-view]");
@@ -1665,6 +1701,10 @@
 
   function renderCommunityFeed() {
     renderCommunityHighlights();
+    const inCampfire=activeCommunityFilter==="campfire";
+    $("communityCampfireScene").hidden=!inCampfire;
+    $("communityHighlights").hidden=inCampfire;
+    if(inCampfire)$("btGoodVibesJar").hidden=true;
     const posts=allCommunityPosts.filter(post=>postMatchesFilter(post,decodePost(post.content).meta));
     if(!posts.length){
       const empty=activeCommunityFilter==="saved"?"You haven't saved any posts yet.":"Nothing here yet. Be the first to start this corner.";
@@ -1680,7 +1720,8 @@
       const myVote=myCommunityVotes.find(item=>item.post_id===post.id&&isPollVote(item));
       const author=meta.anonymous?"Anonymous":(post.author_name||"Tambayan member");
       const avatar=meta.anonymous?"🕶️":(post.author_avatar||"💜");
-      const kindLabels={question:"QUESTION / DISCUSSION",activity:"COMMUNITY ACTIVITY",meme:"😂 MEME TAMBAYAN",poll:"COMMUNITY POLL",event:"📅 TAMBAYAN EVENT",prompt:"DAILY PROMPT",general:"COMMUNITY POST"};
+      const kindLabels={campfire:"🔥 CAMPFIRE",question:"QUESTION / DISCUSSION",activity:"COMMUNITY ACTIVITY",meme:"😂 MEME TAMBAYAN",poll:"COMMUNITY POLL",event:"📅 TAMBAYAN EVENT",prompt:"DAILY PROMPT",general:"COMMUNITY POST"};
+      const campfireTypeLabels={listen:"NEED SOMEONE TO LISTEN",vent:"LET ME LET IT OUT",advice:"OPEN TO ADVICE",win:"SHARING A SMALL WIN"};
       const deleteButton=myCommunityPostIds.has(String(post.id))?'<button class="secondary" data-delete-post="'+post.id+'" type="button">Delete</button>':"";
       const saved=savedPostIds.includes(String(post.id));
       const renderComment=(comment,isReply=false)=>{
@@ -1861,14 +1902,18 @@
     $("communityPostText").focus();
   });
   $("communityPostKind").addEventListener("change",()=>{
-    $("communityPollBuilder").hidden=$("communityPostKind").value!=="poll";
-    if($("communityPostKind").value==="poll")$("communityPostText").placeholder="Add a little context (optional)...";
+    const kind=$("communityPostKind").value;
+    $("communityPollBuilder").hidden=kind!=="poll";
+    if(kind==="poll")$("communityPostText").placeholder="Add a little context (optional)...";
+    else if(kind==="campfire")$("communityPostText").placeholder="Take your time. What’s been weighing on you?";
     else $("communityPostText").placeholder="What's on your mind, sis?";
   });
   $("publicCommunity").querySelector(".community-tabs").addEventListener("click",event=>{
     const button=event.target.closest("[data-community-filter]");if(!button)return;
     activeCommunityFilter=button.dataset.communityFilter;
     $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+    if(activeCommunityFilter==="campfire"){$("communityPostKind").value="campfire";$("communityPostText").placeholder="Take your time. What’s been weighing on you?";}
+    else if($("communityPostKind").value==="campfire")$("communityPostKind").value="general";
     renderCommunityFeed();
   });
   $("communityHighlights").addEventListener("click", event => {
@@ -1949,6 +1994,7 @@
     const kind=$("communityPostKind").value;
     let body=$("communityPostText").value.trim();
     let meta={kind,anonymous:$("communityAnonymous").checked};
+    if(kind==="campfire")meta.supportType=$("campfireSupportType").value||"listen";
     if(kind==="poll"){
       const question=$("communityPollQuestion").value.trim();
       const options=[...$("communityPollBuilder").querySelectorAll(".community-poll-choice")].map(input=>input.value.trim()).filter(Boolean);
