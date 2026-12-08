@@ -1,11 +1,21 @@
 
-(() => {
+(async () => {
   "use strict";
 
   const SUPABASE_URL = "https://lieisalrqexbqvgjwekv.supabase.co";
   const SUPABASE_KEY = "sb_publishable_sDPQI0S05ykOaMye6_CrzA_zMOskR0P";
 
-  if (!window.supabase || document.getElementById("publicCommunity")) return;
+  if (document.getElementById("publicCommunity")) return;
+  if (!window.supabase?.createClient) {
+    try {
+      if (typeof window.btLoadSupabase !== "function") throw new Error("Account service loader unavailable.");
+      await window.btLoadSupabase();
+    } catch (error) {
+      console.warn("[BT COMMUNITY] Supabase is not ready; community features will retry on next app load.", error);
+      return;
+    }
+  }
+  if (!window.supabase?.createClient) return;
 
   // Share the main app's Supabase client so auth/session state is consistent.
   // Create exactly one Supabase client for the whole app. If Community loads
