@@ -3596,8 +3596,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
 
       // Move, never clone: all existing click/change handlers stay attached.
       roomComposer.querySelectorAll(
-        ".online-photo-button,#onlineEmojiToggle,#onlineVoiceRecordButton," +
-        ".bt-meme-open,.bt-sticker-open,input[type='file']"
+        ".online-photo-button,#onlineEmojiToggle,.bt-meme-open,.bt-sticker-open,input[type='file']"
       ).forEach(control => {
         if (!roomMenu.contains(control)) roomMenu.appendChild(control);
       });
@@ -3613,16 +3612,22 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       labelTool('label[for="onlinePhotoInput"]', "🖼️  Gallery", "Choose a photo from gallery");
       labelTool('label[for="onlineCameraInput"]', "📷  Camera", "Take a photo");
       labelTool("#onlineEmojiToggle", "😊  Emoji", "Open emoji picker");
-      labelTool("#onlineVoiceRecordButton", "🎙️  Voice message", "Record a voice message");
+      const roomVoice = roomComposer.querySelector("#onlineVoiceRecordButton");
+      if (roomVoice) {
+        roomVoice.textContent = "🎙️ Voice";
+        roomVoice.title = "Record a voice message";
+        roomVoice.setAttribute("aria-label", "Start voice recording");
+      }
       labelTool(".bt-meme-open", "😂  Memes", "Open memes");
       labelTool(".bt-sticker-open", "✨  Stickers", "Open stickers");
 
       const roomSend = roomComposer.querySelector('button[type="submit"]');
       if (roomSend && roomSend.parentElement !== roomActions) roomActions.appendChild(roomSend);
+      if (roomVoice && roomVoice.parentElement !== roomActions) roomActions.insertBefore(roomVoice, roomSend || null);
       if (roomToggle.parentElement !== roomActions) roomActions.insertBefore(roomToggle, roomMenu);
-      if (roomMenu.parentElement !== roomActions) roomActions.insertBefore(roomMenu, roomSend || null);
+      if (roomMenu.parentElement !== roomActions) roomActions.insertBefore(roomMenu, roomVoice || roomSend || null);
 
-      // The visible action row has exactly two controls: Tools and Send.
+      // Voice stays visible beside Tools; other utilities remain inside the menu.
       roomMenu.hidden = true;
       roomMenu.setAttribute("hidden", "");
       roomToggle.setAttribute("aria-expanded", "false");
@@ -7271,9 +7276,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       cameraLabel.title = "Take a photo with your camera";
       cameraLabel.setAttribute("aria-label", "Take a photo with your camera");
     }
-    [photoLabel, cameraLabel, emojiButton, micButton].forEach(control => {
+    [photoLabel, cameraLabel, emojiButton].forEach(control => {
       if (control) menu.appendChild(control);
     });
+    if (micButton) tools.appendChild(micButton);
     // Sticker and Meme controls may be injected by their own modules after this
     // composer initializes, so collect them now and whenever the composer changes.
     const moveExtraToolsIntoMenu = () => {
@@ -9039,7 +9045,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         "border-radius":"15px","background":"#21182f","box-shadow":"0 12px 34px #08040dcc",
         "z-index":"10070"
       });
-      [photoLabel, voiceButton, memeButton, stickerButton].forEach(node => forceStyle(node, toolButtonStyle));
+      [photoLabel, memeButton, stickerButton].forEach(node => forceStyle(node, toolButtonStyle));
       if (photoInput) photoInput.hidden = true;
 
       const shortcutStyle = {
@@ -9053,6 +9059,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       };
       forceStyle(cameraLabel, shortcutStyle);
       forceStyle(emojiButton, shortcutStyle);
+      forceStyle(voiceButton, shortcutStyle);
       forceStyle(dmToolsToggle, {
         "display":"inline-flex","align-items":"center","justify-content":"center",
         "height":"44px","min-height":"44px","max-height":"44px","padding":"0 12px",
@@ -9066,9 +9073,10 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         photoLabel.setAttribute("aria-label", "Choose a photo from gallery");
       }
       if (voiceButton) {
-        voiceButton.classList.add("bt-dm-tool-button");
-        if (voiceButton.textContent !== "🎙️ Voice") voiceButton.textContent = "🎙️ Voice";
-        voiceButton.setAttribute("aria-label", "Record voice message");
+        voiceButton.classList.remove("bt-dm-tool-button");
+        if (voiceButton.textContent !== "🎙️ Voice" && voiceButton.textContent !== "⏹ Stop") voiceButton.textContent = "🎙️ Voice";
+        voiceButton.setAttribute("aria-label", voiceButton.textContent.includes("Stop") ? "Stop voice recording" : "Record voice message");
+        voiceButton.title = voiceButton.textContent.includes("Stop") ? "Stop recording" : "Record voice message";
       }
       if (memeButton) {
         memeButton.classList.add("bt-dm-tool-button");
@@ -9081,11 +9089,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         stickerButton.setAttribute("aria-label", "Open sticker collection");
       }
 
-      // The camera and emoji controls must never be swallowed by the menu.
+      // Camera, Emoji and Voice remain direct composer controls, never inside Tools.
       if (dmToolsBar && cameraLabel && cameraLabel.parentElement !== dmToolsBar) dmToolsBar.appendChild(cameraLabel);
       if (dmToolsBar && emojiButton && emojiButton.parentElement !== dmToolsBar) dmToolsBar.appendChild(emojiButton);
+      if (dmToolsBar && voiceButton && voiceButton.parentElement !== dmToolsBar) dmToolsBar.appendChild(voiceButton);
+      if (dmToolsBar && voiceStatus && voiceStatus.parentElement !== dmToolsBar) dmToolsBar.appendChild(voiceStatus);
+      if (voiceStatus) voiceStatus.hidden = !(dmVoiceRecorder && dmVoiceRecorder.state === "recording");
 
-      const ordered = [photoLabel, photoInput, voiceButton, memeButton, stickerButton, voiceStatus].filter(Boolean);
+      const ordered = [photoLabel, photoInput, memeButton, stickerButton].filter(Boolean);
       const current = Array.from(dmToolsMenu.children);
       if (ordered.some((node, index) => current[index] !== node) || current.length !== ordered.length) {
         ordered.forEach(node => dmToolsMenu.appendChild(node));
