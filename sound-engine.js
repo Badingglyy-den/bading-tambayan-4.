@@ -366,7 +366,8 @@
     if (el) el.textContent = message;
   }
 
-  // TEMP DIAGNOSTIC: disable global pointerdown audio unlock while tracing the homepage tap-freeze.
+  // Unlock audio from the first trusted pointer gesture, as before.
+  document.addEventListener("pointerdown", () => { unlock(); }, { capture: true });
   document.addEventListener("click", event => {
     const target = event.target.closest("button, a, [role='button'], input[type='checkbox'], input[type='radio']");
     if (!target) return;
