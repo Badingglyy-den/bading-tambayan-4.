@@ -73,13 +73,9 @@
 }
 
 
-/* Homepage world disclosure: avoid forcing the phone to paint every hidden
-   destination at once when the native "Explore more worlds" section opens.
-   Cards keep their normal layout and become fully rendered as they approach view. */
-#home .home-world-grid-extra > .world-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 210px;
-}
+/* Keep revealed world cards in the normal paint/layout flow on mobile.
+   Avoid content-visibility skipping on these small, interactive destination cards,
+   which can cause inconsistent repainting while scrolling on some Android browsers. */
 
 /* Chaos Arcade: four approachable starter games, with the full collection on demand. */
 #games .arcade-more-fold {
