@@ -687,16 +687,11 @@
   }
 
   function start() {
+    // layout.js runs earlier in the deferred script queue and assembles the
+    // Lounge panels before this file executes. Enhance the finished targets
+    // once; a document-wide observer repeatedly rescanned the whole app for
+    // unrelated DOM changes and added avoidable main-thread work.
     enhance();
-
-    const observer = new MutationObserver(() => {
-      enhance();
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
   }
 
   if (document.readyState === "loading") {
