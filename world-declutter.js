@@ -139,10 +139,15 @@
     const homeView = document.querySelector("#view-home");
     const homeGrid = homeView?.querySelector(".world-grid") || homeRoot?.querySelector(".world-grid");
     const homeHeading = homeView?.querySelector("#worlds") || homeRoot?.querySelector("#worlds");
-    if (homeRoot && homeGrid) {
-      const allWorldCards = Array.from(homeRoot.querySelectorAll(".world-card"));
+
+    // IMPORTANT: layout.js moves #worlds and .world-grid OUT of #home and
+    // into #view-home. Querying #home for the cards therefore returns an
+    // empty array, so the old recovery silently did nothing. Search the
+    // complete Home view, which also finds cards inside legacy closed folds.
+    if (homeView && homeGrid) {
+      const allWorldCards = Array.from(homeView.querySelectorAll(".world-card"));
       allWorldCards.forEach(card => homeGrid.appendChild(card));
-      homeRoot.querySelectorAll(".home-worlds-more, .home-world-grid-extra").forEach(wrapper => wrapper.remove());
+      homeView.querySelectorAll(".home-worlds-more, .home-world-grid-extra").forEach(wrapper => wrapper.remove());
       if (homeHeading) homeHeading.hidden = false;
       homeGrid.hidden = false;
       homeGrid.style.setProperty("display", "grid", "important");
