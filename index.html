@@ -3112,7 +3112,7 @@ body .verse-map-panel .map-location:hover{
       const onlineRoom = document.getElementById("onlineRoom");
       if (onlineRoom) {
         onlineRoom.classList.remove("bt-room-maximized");
-        onlineRoom.style.setProperty("display", "none", "important");
+        onlineRoom.style.display = "none";
       }
       document.getElementById("onlineTambayan")?.classList.remove("bt-room-open");
 
