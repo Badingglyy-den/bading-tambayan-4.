@@ -11,6 +11,8 @@
   var dmChannel = null;
   var dmActiveConversation = null;
   var dmActivePeer = null;
+  var dmSelfMainProfile = null;
+  var dmSelfMainProfilePromise = null;
   var dmHeads = new Map();
   var dmClosedHeads = new Set();
   var dmOpenVersion = 0;
@@ -8305,7 +8307,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #btDmHeads::-webkit-scrollbar { display: none !important; }
     #btDmHeads .bt-dm-headitem { position:relative;width:54px;height:54px;flex:0 0 54px;pointer-events:auto; }
     #btDmHeads .bt-dm-head-close {
-      position:absolute;left:1px;top:1px;z-index:5;display:grid;place-items:center;
+      position:absolute;right:-3px;top:-3px;left:auto;z-index:8;display:grid;place-items:center;
       width:20px;height:20px;min-width:20px;min-height:20px;padding:0;box-sizing:border-box;
       border:2px solid #21182f;border-radius:50%;background:#f3d5ff;color:#241532;
       font:900 15px/1 sans-serif;box-shadow:0 3px 10px #0008;cursor:pointer;touch-action:manipulation;
@@ -8432,6 +8434,29 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   `;
 
+  dmStyle.textContent += `
+    /* DM sender avatars show Main Profile frames and accessories in every message. */
+    #btDmMessages .bt-dm-sender{display:flex;align-items:center;gap:7px;min-height:30px;margin:0 0 7px;white-space:nowrap}
+    #btDmMessages .bt-dm-sender-name{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:800;line-height:1.2;opacity:.92}
+    #btDmMessages .bt-dm-message-avatar{position:relative;display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;box-sizing:border-box;border:2px solid #d8bfff;border-radius:50%;background:#59436d;color:#fff;font-size:15px;overflow:visible;isolation:isolate}
+    #btDmMessages .bt-dm-message-avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;overflow:hidden}
+    #btDmMessages .bt-dm-message-accessory{position:absolute;right:-5px;bottom:-4px;z-index:3;display:grid;place-items:center;width:14px;height:14px;border:1px solid #21182f;border-radius:50%;background:linear-gradient(145deg,#fff4ff,#d9b8ff);color:#30203e;font:10px/1 sans-serif;box-shadow:0 1px 4px #0009;pointer-events:none}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_classic"]{border-color:#e6e0f1;box-shadow:0 0 0 1px #8d7aa8}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_lavender"]{border-color:#d8bfff;box-shadow:0 0 0 1px #9165c8,0 0 7px #c69aff99}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_pearl"]{border-color:#fff7e8;box-shadow:0 0 0 1px #cbbda8}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_cloud"]{border-color:#b9e5ff;box-shadow:0 0 0 1px #6b9fc5,0 0 7px #a8ddff99}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_galaxy"]{border-color:#d6a8ff;box-shadow:0 0 0 1px #7042a7,0 0 8px #a56affaa}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_stardust"]{border-color:#ffe6a1;box-shadow:0 0 0 1px #b78a35}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_roseglass"]{border-color:#ffc0d8;box-shadow:0 0 0 1px #b85d88,0 0 7px #ff9fc599}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_royalcrest"]{border-color:#f5d27a;box-shadow:0 0 0 1px #9a6b1e,0 0 7px #f3ca6d99}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_moonlace"]{border-color:#c9e4ff;box-shadow:0 0 0 1px #6e8dad}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_bloomcrown"]{border-color:#ffb5cf;box-shadow:0 0 0 1px #b75e80}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_prism"]{border-color:#a8f5ef;box-shadow:0 0 0 1px #5b9fbb,0 0 8px #83e8e099}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_starlattice"]{border-color:#ffe9ad;box-shadow:0 0 0 1px #a98946}
+    #btDmMessages .bt-dm-message-avatar[data-frame="frame_obsidian"]{border-color:#e1e1ee;box-shadow:0 0 0 1px #55515f}
+    #btDmHeads .bt-dm-head-close{right:-3px!important;top:-3px!important;left:auto!important;z-index:8!important}
+    @media(max-width:420px){#btDmMessages .bt-dm-sender{gap:6px;margin-bottom:6px}#btDmMessages .bt-dm-message-avatar{width:26px;height:26px;flex-basis:26px}}
+  `;
   document.head.appendChild(dmStyle);
 
   // Keep the private conversation inside the actually visible mobile viewport.
@@ -9182,6 +9207,29 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     return result;
   }
 
+  async function getDmSelfMainProfile() {
+    if (dmSelfMainProfile) return dmSelfMainProfile;
+    if (!dmSelfMainProfilePromise) {
+      dmSelfMainProfilePromise = getMainProfiles([currentUser.id])
+        .then(map => {
+          dmSelfMainProfile = map.get(currentUser.id) || {
+            display_name: profile?.display_name || "You",
+            avatar: profile?.avatar || "💜"
+          };
+          return dmSelfMainProfile;
+        })
+        .catch(error => {
+          console.warn("[BT DM] Could not load your main profile cosmetics for message display:", error);
+          return {
+            display_name: profile?.display_name || "You",
+            avatar: profile?.avatar || "💜"
+          };
+        })
+        .finally(() => { dmSelfMainProfilePromise = null; });
+    }
+    return dmSelfMainProfilePromise;
+  }
+
   function loadDmConversations() {
     if (!client || !currentUser) return Promise.resolve();
     if (dmConversationsLoadPromise) return dmConversationsLoadPromise;
@@ -9838,6 +9886,37 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const mine=message.sender_id===currentUser.id;
     item.className="bt-dm-bubble bt-message-enter"+(mine?" mine":"");
     item.dataset.dmMessage=String(message.id); item.dataset.createdAt=message.created_at||"";
+    // DM message cosmetics always come from the sender's Main Tambayanverse Profile.
+    const senderProfile = mine
+      ? await getDmSelfMainProfile()
+      : (dmActivePeer?.profile || {display_name:"Tambay",avatar:"💜"});
+    const senderBar = document.createElement("div");
+    senderBar.className = "bt-dm-sender";
+    const senderAvatar = document.createElement("span");
+    senderAvatar.className = "bt-dm-message-avatar";
+    senderAvatar.dataset.frame = senderProfile.frame_id || "";
+    if (senderProfile.photo_url) {
+      const senderImage = document.createElement("img");
+      senderImage.src = senderProfile.photo_url;
+      senderImage.alt = "";
+      senderImage.loading = "lazy";
+      senderAvatar.appendChild(senderImage);
+    } else {
+      senderAvatar.textContent = senderProfile.avatar || "💜";
+    }
+    if (senderProfile.accessory_icon) {
+      const senderAccessory = document.createElement("span");
+      senderAccessory.className = "bt-dm-message-accessory";
+      senderAccessory.textContent = senderProfile.accessory_icon;
+      senderAccessory.title = senderProfile.accessory_name || "Avatar accessory";
+      senderAccessory.setAttribute("aria-hidden", "true");
+      senderAvatar.appendChild(senderAccessory);
+    }
+    const senderName = document.createElement("strong");
+    senderName.className = "bt-dm-sender-name";
+    senderName.textContent = mine ? "You" : (senderProfile.display_name || "Tambay");
+    senderBar.append(senderAvatar, senderName);
+    item.appendChild(senderBar);
     const raw=String(message.content||"");
     if(raw.startsWith("[[MEME]]")) {
       const meme = window.BTMemeCatalog?.find(item => item.id === raw.slice(8));
