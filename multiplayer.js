@@ -9074,7 +9074,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       }
       if (voiceButton) {
         voiceButton.classList.remove("bt-dm-tool-button");
-        if (voiceButton.textContent !== "🎙️ Voice" && voiceButton.textContent !== "⏹ Stop") voiceButton.textContent = "🎙️ Voice";
+        if (voiceButton.textContent !== "⏹ Stop") voiceButton.textContent = "🎙️";
         voiceButton.setAttribute("aria-label", voiceButton.textContent.includes("Stop") ? "Stop voice recording" : "Record voice message");
         voiceButton.title = voiceButton.textContent.includes("Stop") ? "Stop recording" : "Record voice message";
       }
@@ -10254,7 +10254,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         const recordedMime=dmVoiceRecorder?.mimeType||dmVoiceChunks[0]?.type||"audio/webm";
         const blob=new Blob(dmVoiceChunks,{type:recordedMime});
         dmVoiceStream?.getTracks().forEach(t=>t.stop()); dmVoiceStream=null; dmVoiceRecorder=null; dmVoiceChunks=[];
-        $("btDmVoiceStatus").hidden=true; button.textContent="🎙️ Voice"; button.title="Record voice message";
+        $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
         if(!blob.size) { chatAlert("No audio was recorded. Please try again."); return; }
         if(blob.size>10*1024*1024) { chatAlert("Voice message must be 10MB or smaller."); return; }
         dmVoicePreviewBlob=blob;
@@ -11759,6 +11759,35 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       body #onlineMessages .online-message {max-width:90%!important}
     }
   `;
+
+  // Keep voice recording as a direct mic-only shortcut in the public chatroom,
+  // including the dedicated room conversation layer and maximized layout.
+  const voiceShortcutFinalStyle = document.createElement("style");
+  voiceShortcutFinalStyle.textContent = `
+    #onlineTambayan #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;
+      height:42px!important;min-height:42px!important;max-height:42px!important;
+      margin:0!important;padding:0!important;box-sizing:border-box!important;
+      border:1px solid #9477b1!important;border-radius:11px!important;
+      background:#49365f!important;color:#fff!important;font-size:19px!important;
+      line-height:1!important;white-space:nowrap!important;
+    }
+    #onlineTambayan #onlineMessageForm #onlineVoiceRecordButton {
+      font-size:0!important;
+    }
+    #onlineTambayan #onlineMessageForm #onlineVoiceRecordButton::before {
+      content:"🎙️";font-size:19px!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
+    #onlineRoom.bt-room-maximized #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+      display:inline-flex!important;
+    }
+  `;
+  document.head.appendChild(voiceShortcutFinalStyle);
+
   document.head.appendChild(dmToolbarFinalStyle);
 
   // Re-apply the compact sizing to older messages and to messages inserted by
