@@ -141,3 +141,34 @@
 .gg-enter-link:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .gg-enter-link span{font-size:15px}
 @media(max-width:620px){.gg-enter-link{width:100%}}
+
+/* Enchanted Gathering Grounds — atmospheric illustration pass */
+.gathering-grounds-shell .gg-hero{isolation:isolate;background:radial-gradient(ellipse at 82% 18%,#fff3c6b8 0 7%,transparent 24%),radial-gradient(ellipse at 8% 100%,#9cbf9caa 0 18%,transparent 42%),linear-gradient(128deg,#f9e5ce 0%,#f0d6c8 39%,#c9ddd0 72%,#b8d2d0 100%);border-color:#fff1d077;box-shadow:0 18px 42px #100b201f,inset 0 1px #ffffffb8}
+.gathering-grounds-shell .gg-hero:before{content:"✦   ·       ✧       ·    ✦";position:absolute;z-index:0;right:27%;top:15px;color:#fff9dfb8;font-size:15px;letter-spacing:12px;text-shadow:0 0 14px #fff2bd;pointer-events:none;animation:ggSkyTwinkle 5s ease-in-out infinite alternate}
+.gathering-grounds-shell .gg-town-illustration{min-height:166px;border:1px solid #ffffff75;background:radial-gradient(ellipse at 22% 23%,#fff8d8 0 3%,transparent 4%),radial-gradient(ellipse at 78% 28%,#fff5d9 0 2%,transparent 3%),linear-gradient(180deg,#7899a8 0%,#c8b5b0 48%,#f0cda9 72%,#8fae86 73%,#527b68 100%);box-shadow:inset 0 0 30px #243c4c33,0 12px 24px #4b55422b}
+.gathering-grounds-shell .gg-town-illustration:before{width:104px;height:104px;right:15%;top:7px;background:radial-gradient(circle at 35% 35%,#fffde0,#f6d99a 62%,#f1bd82);box-shadow:0 0 26px 9px #ffe8a777,0 0 65px 22px #fff1c344}
+.gathering-grounds-shell .gg-town-illustration:after{content:"";position:absolute;z-index:4;right:12%;bottom:65px;width:5px;height:5px;border-radius:50%;background:#fff4b8;box-shadow:-72px -30px 0 1px #fff2b8,-118px 14px 0 #fff7d0,34px -39px 0 1px #fff0a8;filter:drop-shadow(0 0 7px #fff2a6);animation:ggFireflyDrift 4.5s ease-in-out infinite alternate}
+.gathering-grounds-shell .gg-town-hill{height:112px;bottom:-54px;background:linear-gradient(170deg,#8eae82,#557c69 78%);box-shadow:0 -9px 22px #e6d9aa35}
+.gathering-grounds-shell .gg-town-house{bottom:31px;left:24%;transform:scale(1.04);box-shadow:inset 0 10px #e5b78e,0 9px 13px #283b343d}
+.gathering-grounds-shell .gg-town-lantern{right:18%;bottom:48px;box-shadow:0 0 13px 5px #fff0a0aa,0 0 30px 12px #ffdf8a66;animation:ggLanternSway 3.2s ease-in-out infinite}
+.gathering-grounds-shell .gg-project-card{position:relative;border-color:color-mix(in srgb,var(--line) 72%,#c9a9e8);box-shadow:0 14px 30px #17102618,inset 0 1px #ffffff12}
+.gathering-grounds-shell .gg-project-card:after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#ffffff8a,transparent);pointer-events:none}
+.gathering-grounds-shell .gg-project-card:hover{transform:translateY(-4px);box-shadow:0 20px 38px #17102624}
+.gathering-grounds-shell .gg-project-scene{height:148px;box-shadow:inset 0 -28px 35px #1b17301c}
+.gathering-grounds-shell .gg-scene-lantern{background:radial-gradient(circle at 18% 28%,#ffe9ad88 0 2px,transparent 3px),radial-gradient(circle at 78% 22%,#fff2c988 0 2px,transparent 3px),radial-gradient(ellipse at 50% 95%,#e6b77d 0 14%,transparent 46%),linear-gradient(155deg,#313d5d 0%,#80647c 48%,#d59b78 76%,#6d8d72 100%)}
+.gathering-grounds-shell .gg-scene-clubhouse{background:radial-gradient(circle at 20% 22%,#fff7d9 0 2px,transparent 3px),radial-gradient(ellipse at 50% 100%,#f0d5a6 0 15%,transparent 48%),linear-gradient(155deg,#8cb8b0 0%,#d5d8b7 54%,#e8cba6 72%,#688e77 100%)}
+.gathering-grounds-shell .gg-scene-station{background:radial-gradient(circle at 80% 20%,#f6e7c9 0 3px,transparent 4px),radial-gradient(ellipse at 50% 100%,#bd9db6 0 10%,transparent 48%),linear-gradient(155deg,#222d52 0%,#596188 43%,#a17d9b 73%,#6c718b 100%)}
+.gathering-grounds-shell .gg-scene-symbol{font-size:53px;animation:ggLandmarkFloat 4.2s ease-in-out infinite}
+.gathering-grounds-shell .gg-scene-sky{animation:ggSkyTwinkle 4.8s ease-in-out infinite alternate;text-shadow:0 0 10px #fff5ce}
+.gathering-grounds-shell .gg-scene-ground{height:73px;background:linear-gradient(180deg,#83a47c,#52765f);box-shadow:0 -7px 18px #fff1c52b}
+.gathering-grounds-shell .gg-project-body{padding:16px}
+.gathering-grounds-shell .gg-detail-panel{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));box-shadow:0 18px 38px #08051418,inset 0 1px #ffffff10}
+.gathering-grounds-shell .gg-detail-scene{min-height:205px;box-shadow:inset 0 0 34px #17132935}
+.gathering-grounds-shell .gg-detail-scene-icon{animation:ggLandmarkFloat 4.2s ease-in-out infinite}
+.gathering-grounds-shell .gg-progress-fill{background:linear-gradient(90deg,#8f73c8,#d9a4ae 54%,#f0cb83);box-shadow:0 0 12px #cba9e966}
+@keyframes ggSkyTwinkle{from{opacity:.55}to{opacity:1}}
+@keyframes ggFireflyDrift{from{transform:translate3d(0,3px,0)}to{transform:translate3d(-9px,-8px,0)}}
+@keyframes ggLanternSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes ggLandmarkFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media(max-width:620px){.gathering-grounds-shell .gg-town-illustration{min-height:126px}.gathering-grounds-shell .gg-project-scene{height:100%;min-height:154px}.gathering-grounds-shell .gg-project-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.gathering-grounds-shell .gg-hero:before,.gathering-grounds-shell .gg-town-illustration:after,.gathering-grounds-shell .gg-town-lantern,.gathering-grounds-shell .gg-scene-symbol,.gathering-grounds-shell .gg-scene-sky,.gathering-grounds-shell .gg-detail-scene-icon{animation:none!important}.gathering-grounds-shell .gg-project-card{transition:none!important}}
