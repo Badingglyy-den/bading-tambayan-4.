@@ -130,22 +130,9 @@
       }
     }
 
-    const homeWorldGrid = document.querySelector("#home .world-grid");
-    if (homeWorldGrid && homeWorldGrid.children.length > 4 && !homeWorldGrid.dataset.calmFolded) {
-      const more = document.createElement("details");
-      more.className = "home-worlds-more";
-      const summary = document.createElement("summary");
-      summary.innerHTML = '<span><strong>Explore more worlds</strong><small>More places to visit, whenever you feel like exploring</small></span><b aria-hidden="true">＋</b>';
-      const content = document.createElement("div");
-      content.className = "home-worlds-more-content";
-      const extraGrid = document.createElement("div");
-      extraGrid.className = "world-grid home-world-grid-extra";
-      content.append(extraGrid);
-      more.append(summary, content);
-      homeWorldGrid.after(more);
-      while (homeWorldGrid.children.length > 4) extraGrid.append(homeWorldGrid.children[4]);
-      homeWorldGrid.dataset.calmFolded = "1";
-    }
+    // Keep all destination cards in their original grid. The extra-grid
+    // disclosure caused repeated layout/repaint issues on mobile devices.
+
   };
 
   if (document.readyState === "loading") {
