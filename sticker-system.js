@@ -229,9 +229,13 @@ const dmWindow=document.getElementById("btDmWindow");
 const dmTools=dmWindow?.querySelector(".bt-dm-tools-menu");
 if(dmTools)ensureButton(dmTools,"dm",dmWindow);
 }
+let scanFrame=0;
 function scheduleScan(){
+if(scanFrame)return;
+scanFrame=requestAnimationFrame(()=>{
+scanFrame=0;
 scan();
-requestAnimationFrame(scan);
+});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",scheduleScan,{once:true});else scheduleScan();
 new MutationObserver(scheduleScan).observe(document.documentElement,{childList:true,subtree:true});
