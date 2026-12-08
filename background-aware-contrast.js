@@ -162,6 +162,9 @@
       const opacity=parseFloat(getComputedStyle(el).opacity);
       if (Number.isFinite(opacity) && opacity < 0.9) setImportant(el,"opacity","1");
     }
+    // Remember our own inline write so the observer does not schedule a
+    // redundant second pass for the style mutation it just created.
+    if (ownStyleSnapshot) ownStyleSnapshot.set(el, el.getAttribute("style"));
   }
   let queued=false;
   let processing=false;
