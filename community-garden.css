@@ -18,7 +18,7 @@
 #view-community .garden-landscape-copy strong { font-family:Georgia,serif; font-size:clamp(25px,4vw,35px); line-height:1.08; font-weight:600; }
 #view-community .garden-landscape-copy > span:last-child { font-size:12px; opacity:.8; }
 #view-community .garden-landscape-ground { position:absolute; right:16px; bottom:10px; left:16px; display:flex; justify-content:space-around; align-items:end; font-size:clamp(22px,4vw,31px); opacity:.88; pointer-events:none; }
-#view-community .garden-feature-spots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin:16px 0 24px; }
+#view-community .garden-feature-spots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin:16px 0 24px; }
 #view-community .garden-spot { display:flex; align-items:center; gap:13px; min-width:0; padding:17px; border:1px solid var(--line); border-radius:17px; background:var(--panel); color:var(--text); text-align:left; cursor:pointer; transition:transform .18s ease,border-color .18s ease; }
 #view-community .garden-spot:hover,#view-community .garden-path-button:hover { transform:translateY(-2px); border-color:var(--accent); }
 #view-community .garden-spot-icon { display:grid; place-items:center; flex:0 0 43px; width:43px; height:43px; border-radius:14px; background:color-mix(in srgb,var(--accent) 14%,transparent); font-size:23px; }
