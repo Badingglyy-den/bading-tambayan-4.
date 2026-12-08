@@ -171,33 +171,43 @@
   let fullScanPending=false;
   const pendingRoots=new Set();
   const ownStyleSnapshot=new WeakMap();
-  let workQueue=[];
-  let workIndex=0;
+  // Walk the document incrementally. querySelectorAll("*") creates a full
+  // page-sized array in one task; on mobile that allocation can still freeze
+  // scrolling even when the later style work is batched.
+  let workWalkers=[];
+  let workWalkerIndex=0;
 
   function enqueueRoot(root) {
     if (!(root instanceof Element)) return;
     pendingRoots.add(root);
   }
 
-  function buildWorkQueue() {
+  function buildWorkWalkers() {
     if (!document.body) return;
+    workWalkers=[];
+    workWalkerIndex=0;
+
     if (fullScanPending) {
-      workQueue=Array.from(document.body.querySelectorAll("*"));
-      workIndex=0;
+      workWalkers.push({
+        walker: document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT),
+        root: null,
+        includeRoot: false
+      });
       fullScanPending=false;
       pendingRoots.clear();
       return;
     }
+
     const roots=Array.from(pendingRoots);
     pendingRoots.clear();
     const seen=new Set();
-    workQueue=[];
-    workIndex=0;
     roots.forEach(root => {
-      if (!root.isConnected) return;
-      if (!seen.has(root)) { seen.add(root); workQueue.push(root); }
-      root.querySelectorAll("*").forEach(el => {
-        if (!seen.has(el)) { seen.add(el); workQueue.push(el); }
+      if (!root.isConnected || seen.has(root)) return;
+      seen.add(root);
+      workWalkers.push({
+        walker: document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT),
+        root,
+        includeRoot: true
       });
     });
   }
@@ -218,10 +228,12 @@
         restoreOriginalStyles();
         pendingRoots.clear();
         fullScanPending=false;
+        workWalkers=[];
+        workWalkerIndex=0;
         return;
       }
-      buildWorkQueue();
-      if (workQueue.length) {
+      buildWorkWalkers();
+      if (workWalkers.length) {
         processing=true;
         processBatch();
       }
@@ -231,29 +243,42 @@
   function processBatch() {
     if (!isLightTheme()) {
       restoreOriginalStyles();
-      workQueue=[];
-      workIndex=0;
+      workWalkers=[];
+      workWalkerIndex=0;
       processing=false;
       pendingRoots.clear();
       fullScanPending=false;
       return;
     }
 
-    // Keep each frame short on mobile: the original whole-page scan could
-    // synchronously calculate styles for thousands of nodes in one task.
-    const end=Math.min(workIndex+80,workQueue.length);
-    for (;workIndex<end;workIndex++) {
-      const element=workQueue[workIndex];
-      if (element?.isConnected) updateOne(element);
+    // A small bounded amount of DOM traversal and style work per frame keeps
+    // touch scrolling responsive while large world sections are being built.
+    let processed=0;
+    while (processed<40 && workWalkerIndex<workWalkers.length) {
+      const entry=workWalkers[workWalkerIndex];
+      let element=null;
+      if (entry.includeRoot) {
+        entry.includeRoot=false;
+        element=entry.root;
+      } else {
+        element=entry.walker.nextNode();
+      }
+
+      if (!element) {
+        workWalkerIndex++;
+        continue;
+      }
+      if (element.isConnected) updateOne(element);
+      processed++;
     }
 
-    if (workIndex<workQueue.length) {
+    if (workWalkerIndex<workWalkers.length) {
       requestAnimationFrame(processBatch);
       return;
     }
 
-    workQueue=[];
-    workIndex=0;
+    workWalkers=[];
+    workWalkerIndex=0;
     processing=false;
     if (fullScanPending || pendingRoots.size) schedule();
   }
