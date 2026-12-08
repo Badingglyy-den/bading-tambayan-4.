@@ -70,7 +70,14 @@ backdrop.querySelector(".bt-meme-close").onclick=close;backdrop.addEventListener
 }
 function ensure(container,mode,root){if(!container)return;let b=root?.querySelector(".bt-meme-open")||container.querySelector(".bt-meme-open");if(!b){b=document.createElement("button");b.type="button";b.className="bt-meme-open";b.textContent="😂 Meme";b.title="Open Meme Library";b.setAttribute("aria-label","Open Meme Library");b.addEventListener("click",()=>open(mode));}if(b.parentElement!==container)container.appendChild(b);}
 function scan(){const form=document.getElementById("onlineMessageForm");if(form){const menu=form.querySelector(".online-tools-menu");if(menu)ensure(menu,"room",form);}const dm=document.getElementById("btDmWindow"),tools=dm?.querySelector(".bt-dm-tools-menu");if(tools)ensure(tools,"dm",dm);}
-function schedule(){scan();requestAnimationFrame(scan);}
+let scanFrame=0;
+function schedule(){
+if(scanFrame)return;
+scanFrame=requestAnimationFrame(()=>{
+scanFrame=0;
+scan();
+});
+}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});else schedule();
 new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener("load",schedule,{once:true});
