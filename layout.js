@@ -519,14 +519,15 @@
     // Gathering Grounds replaces the old Community Garden as the active Lounge destination.
     // Keep the legacy Garden archived inside Gathering Grounds so existing content remains preserved.
     const gatheringPanel = loungeLayout.querySelector("#communityGarden");
-    // Give the original Community Garden its own Lounge entrance again.
-    // Move the existing section intact so its listeners and saved keepsakes survive.
-    const legacyGardenArchive = gatheringPanel?.querySelector(".gg-legacy-archive");
-    const gardenPanel = legacyGardenArchive?.querySelector("#communityGardenArchive");
+    // Resolve the Garden by its stable document ID, not by a nested lookup:
+    // other modules may re-parent the archive before the Lounge hub initializes.
+    const gardenPanel = document.getElementById("communityGardenArchive");
+    const legacyGardenArchive = gardenPanel?.closest(".gg-legacy-archive");
     if (gardenPanel) {
       gardenPanel.classList.add("lounge-community-garden");
-      legacyGardenArchive.remove();
-      loungeLayout.appendChild(gardenPanel);
+      if (legacyGardenArchive) legacyGardenArchive.remove();
+      if (gardenPanel.parentElement !== loungeLayout) loungeLayout.appendChild(gardenPanel);
+      gardenPanel.hidden = true;
     }
 
     const destinations = [
