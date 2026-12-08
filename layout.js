@@ -428,8 +428,13 @@
     // moved outside it remain hidden when that legacy disclosure is closed.
     // Move the existing nodes back in document order so their listeners,
     // destinations, and saved state remain intact.
+    // Only reparent cards that are actually outside the grid. Moving cards
+    // that are already in place creates needless DOM mutations and can wake
+    // page-wide observers during startup on mobile devices.
     const destinationCards = Array.from(main.querySelectorAll(".world-card"));
-    destinationCards.forEach(card => homeWorldGrid.appendChild(card));
+    destinationCards.forEach(card => {
+      if (card.parentElement !== homeWorldGrid) homeWorldGrid.appendChild(card);
+    });
     main.querySelectorAll(".home-worlds-more, .home-world-grid-extra").forEach(wrapper => {
       wrapper.remove();
     });
