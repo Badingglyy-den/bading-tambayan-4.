@@ -913,7 +913,7 @@ function renderShop() {
     return `
       <article class="shop-item shop-item-${i.rarity.toLowerCase()} ${levelLocked ? "shop-item-locked" : ""} ${owned ? "shop-item-owned" : ""}">
         <div class="shop-item-top"><span>${i.icon}</span><small class="shop-rarity">${i.free ? "FREE" : i.rarity}</small></div>
-        ${i.category === "Frames" ? `<div class="shop-frame-preview" data-frame="${i.id}" aria-label="${i.name} preview"><span>💜</span></div>` : i.category === "Card Themes" ? `<div class="shop-card-theme-preview" data-card-theme="${i.id}" aria-label="${i.name} preview"><span>${i.icon}</span><b>${i.name}</b><small>YOUR TAMBAYAN IDENTITY</small></div>` : ""}
+        ${i.category === "Frames" ? `<div class="shop-frame-preview" data-frame="${i.id}" aria-label="${i.name} preview"><span>💜</span></div>` : i.category === "Card Themes" ? `<div class="shop-card-theme-preview" data-card-theme="${i.id}" aria-label="${i.name} preview"><span>${i.icon}</span><b>${i.name}</b><small>YOUR TAMBAYAN IDENTITY</small></div>` : i.category === "Avatar Accessories" ? `<div class="shop-avatar-accessory-preview" aria-label="${i.name} preview"><span>${i.icon}</span><small>PROFILE ACCESSORY PREVIEW</small></div>` : ""}
         <h4>${i.name}</h4>
         <p>${i.desc}</p>
         <div class="shop-item-meta"><small class="shop-category">${i.category}</small><small class="shop-level-requirement">${i.free ? "✦ Free for everyone" : levelLocked ? "🔒 Unlocks at Level " + requiredLevel : requiredLevel > 1 ? "✦ Level " + requiredLevel + " treasure" : "✦ Available from Level 1"}</small></div>
