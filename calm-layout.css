@@ -1,0 +1,73 @@
+/* Calm home layout: progressive disclosure without removing features. */
+#home .home-profile-fold,
+#home .home-worlds-more {
+  margin: 14px 0 18px;
+  border: 1px solid var(--line, rgba(255,255,255,.14));
+  border-radius: 16px;
+  background: rgba(255,255,255,.025);
+  overflow: hidden;
+}
+#home .home-profile-fold > summary,
+#home .home-worlds-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 12px 15px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#home .home-profile-fold > summary::-webkit-details-marker,
+#home .home-worlds-more > summary::-webkit-details-marker { display: none; }
+#home .home-profile-fold > summary > span,
+#home .home-worlds-more > summary > span {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+#home .home-profile-fold summary strong,
+#home .home-worlds-more summary strong {
+  color: var(--text, #fff);
+  font-size: 13px;
+  font-weight: 800;
+}
+#home .home-profile-fold summary small,
+#home .home-worlds-more summary small {
+  color: var(--muted, #b9aecb);
+  font-size: 11px;
+  line-height: 1.45;
+}
+#home .home-profile-fold summary > b,
+#home .home-worlds-more summary > b {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line, #ffffff20);
+  border-radius: 10px;
+  color: var(--accent, #c6a5ff);
+  font-size: 19px;
+  transition: transform .2s ease;
+}
+#home .home-profile-fold[open] summary > b,
+#home .home-worlds-more[open] summary > b { transform: rotate(45deg); }
+#home .home-profile-fold-content { display: grid; gap: 14px; padding: 0 13px 14px; }
+#home .home-profile-fold-content > * { margin: 0; }
+#home .home-worlds-more-content { padding: 0 12px 14px; }
+#home .home-world-grid-extra { margin-top: 0; }
+#home .home-world-grid-extra .world-card { min-height: 175px; }
+@media (max-width: 700px) {
+  #home .home-profile-fold,
+  #home .home-worlds-more { margin: 11px 0 15px; border-radius: 14px; }
+  #home .home-profile-fold > summary,
+  #home .home-worlds-more > summary { min-height: 58px; padding: 10px 12px; }
+  #home .home-profile-fold-content { gap: 10px; padding: 0 9px 10px; }
+  #home .home-worlds-more-content { padding: 0 8px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home .home-profile-fold summary > b,
+  #home .home-worlds-more summary > b { transition: none; }
+}
