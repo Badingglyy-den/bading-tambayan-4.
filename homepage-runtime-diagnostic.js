@@ -59,6 +59,22 @@
     ].join(" | ");
   }
 
+  function detailed(el) {
+    if (!el) return "missing";
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    return "tag=" + el.tagName.toLowerCase() + " id=" + (el.id || "—") +
+      " class=" + (typeof el.className === "string" ? el.className : "—") +
+      " inline=" + (el.getAttribute("style") || "—") +
+      " display=" + cs.display + " position=" + cs.position +
+      " height=" + cs.height + " min=" + cs.minHeight + " max=" + cs.maxHeight +
+      " flex=" + cs.flex + " gridRow=" + cs.gridRow + " gridColumn=" + cs.gridColumn +
+      " transform=" + cs.transform + " opacity=" + cs.opacity +
+      " overflow=" + cs.overflow + " contentVisibility=" + cs.contentVisibility +
+      " offset=" + el.offsetWidth + "x" + el.offsetHeight +
+      " client=" + el.clientWidth + "x" + el.clientHeight +
+      " rect=" + [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)].join(",");
+  }
+
   function render() {
     const root = document.querySelector("#home");
     const view = document.querySelector("#view-home");
@@ -88,7 +104,10 @@
       return (i+1) + ". " + (card.querySelector("h3")?.textContent || "unnamed").trim().slice(0, 35) +
         " | parent=" + (card.parentElement?.className || card.parentElement?.id || "—") +
         " | hidden=" + card.hidden + " display=" + cs.display + " vis=" + cs.visibility +
-        " rect=" + Math.round(r.x)+","+Math.round(r.y)+","+Math.round(r.width)+","+Math.round(r.height);
+        " rect=" + Math.round(r.x)+","+Math.round(r.y)+","+Math.round(r.width)+","+Math.round(r.height) +
+        " | h=" + cs.height + " min=" + cs.minHeight + " max=" + cs.maxHeight +
+        " | offset=" + card.offsetWidth + "x" + card.offsetHeight +
+        " | transform=" + cs.transform + " gridRow=" + cs.gridRow + " gridColumn=" + cs.gridColumn;
     });
     output.textContent = [
       "time: " + new Date().toISOString(),
@@ -96,6 +115,10 @@
       "clicks: " + clickCount + " | last: " + lastClick,
       "cards: document=" + cards.length + " | in grid=" + gridCards.length,
       "grid: " + describe(grid),
+      "GRID DETAIL: " + detailed(grid),
+      "GRID ROWS: " + (grid ? getComputedStyle(grid).gridTemplateRows : "missing"),
+      "ANCESTORS:",
+      ...(()=>{const a=[];let n=grid;while(n&&a.length<8){a.push(detailed(n));if(n.id==="view-home")break;n=n.parentElement;}return a;})(),
       "heading: " + describe(document.querySelector("#worlds")),
       "home root: " + describe(root),
       "home view: " + describe(view),
