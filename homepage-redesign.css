@@ -6956,3 +6956,38 @@ html.welcome-open #btDmLauncher{display:none!important}
 }
 .shop-avatar-accessory-preview[data-accessory="accessory_lavender_clips"] span::before{left:3px;transform:rotate(-24deg)}
 .shop-avatar-accessory-preview[data-accessory="accessory_lavender_clips"] span::after{right:3px;transform:rotate(24deg)}
+
+
+/* Lock the main profile avatar to its square frame at every viewport size.
+   Keep photo pixels clipped inside the frame; decorative outlines stay outside. */
+#home .profile-hero-top{min-width:0}
+#home .profile-hero-avatar-wrap{
+  flex:0 0 96px!important;width:96px!important;height:96px!important;
+  min-width:96px!important;min-height:96px!important;
+  max-width:96px!important;max-height:96px!important;box-sizing:border-box!important;
+}
+#home .profile-hero-avatar{
+  position:relative!important;display:grid!important;place-items:center!important;
+  width:96px!important;height:96px!important;
+  min-width:96px!important;min-height:96px!important;
+  max-width:96px!important;max-height:96px!important;
+  aspect-ratio:1/1!important;box-sizing:border-box!important;
+  overflow:hidden!important;border-radius:21px!important;
+}
+#home .profile-hero-avatar .profile-photo-image{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:cover!important;object-position:center!important;border-radius:inherit!important;
+}
+@media(max-width:600px){
+  #home .profile-hero-avatar-wrap{
+    flex:0 0 78px!important;width:78px!important;height:78px!important;
+    min-width:78px!important;min-height:78px!important;
+    max-width:78px!important;max-height:78px!important;
+  }
+  #home .profile-hero-avatar{
+    width:78px!important;height:78px!important;min-width:78px!important;min-height:78px!important;
+    max-width:78px!important;max-height:78px!important;border-radius:18px!important;
+  }
+}
