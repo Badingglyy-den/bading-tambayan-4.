@@ -709,7 +709,7 @@
    ========================================== */
 
 /* WORLD INTRODUCTION */
-#home > .section-heading#worlds {
+#view-home > .section-heading#worlds {
   position: relative;
   display: flex;
   align-items: end;
@@ -720,7 +720,7 @@
   border-bottom: 1px solid rgba(233,200,141,.28);
 }
 
-#home > .section-heading#worlds::after {
+#view-home > .section-heading#worlds::after {
   content: "";
   position: absolute;
   bottom: -1px;
@@ -730,7 +730,7 @@
   background: var(--bt-gold);
 }
 
-#home > .section-heading#worlds .eyebrow {
+#view-home > .section-heading#worlds .eyebrow {
   margin: 0 0 9px;
   color: var(--bt-violet);
   font-size: 9px;
@@ -738,7 +738,7 @@
   letter-spacing: .25em;
 }
 
-#home > .section-heading#worlds h2 {
+#view-home > .section-heading#worlds h2 {
   margin: 0;
   color: var(--bt-cream);
   font-family: Georgia, "Times New Roman", serif;
@@ -747,7 +747,7 @@
   letter-spacing: -.045em;
 }
 
-#home > .section-heading#worlds .section-note {
+#view-home > .section-heading#worlds .section-note {
   max-width: 190px;
   color: rgba(251,244,233,.58);
   font-family: Georgia, "Times New Roman", serif;
@@ -784,18 +784,18 @@
 
 /* SMALL SCREEN COMPOSITION */
 @media (max-width: 700px) {
-  #home > .section-heading#worlds {
+  #view-home > .section-heading#worlds {
     align-items: flex-start;
     margin-top: 42px;
     padding-bottom: 13px;
   }
 
-  #home > .section-heading#worlds .section-note {
+  #view-home > .section-heading#worlds .section-note {
     max-width: 115px;
     font-size: 11px;
   }
 
-  #home > .section-heading#worlds h2 {
+  #view-home > .section-heading#worlds h2 {
     font-size: 30px;
   }
 
@@ -813,7 +813,7 @@
    PHASE 4 — TAMBAYANVERSE TRAVELER STATUS
    ========================================== */
 
-#home > .stats-grid {
+#view-home > .stats-grid {
   display: grid;
   grid-template-columns: .8fr 1.4fr 1fr 1fr;
   gap: 0;
@@ -825,7 +825,7 @@
   box-shadow: 0 12px 35px rgba(0,0,0,.16);
 }
 
-#home > .stats-grid .stat {
+#view-home > .stats-grid .stat {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -841,11 +841,11 @@
   box-shadow: none;
 }
 
-#home > .stats-grid .stat:last-child {
+#view-home > .stats-grid .stat:last-child {
   border-right: 0;
 }
 
-#home > .stats-grid .stat::before {
+#view-home > .stats-grid .stat::before {
   content: "";
   position: absolute;
   top: 0;
@@ -856,7 +856,7 @@
   opacity: .75;
 }
 
-#home > .stats-grid .stat::after {
+#view-home > .stats-grid .stat::after {
   content: "";
   position: absolute;
   right: -22px;
@@ -868,14 +868,14 @@
   pointer-events: none;
 }
 
-#home > .stats-grid .stat > span {
+#view-home > .stats-grid .stat > span {
   color: #d7bd91;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: .19em;
 }
 
-#home > .stats-grid .stat > strong {
+#view-home > .stats-grid .stat > strong {
   margin: 9px 0 3px;
   color: #fff5e8;
   font-family: Georgia, "Times New Roman", serif;
@@ -884,53 +884,53 @@
   line-height: 1;
 }
 
-#home > .stats-grid .stat > small {
+#view-home > .stats-grid .stat > small {
   color: rgba(251,244,233,.58);
   font-size: 10px;
   line-height: 1.5;
 }
 
-#home > .stats-grid .stat .progress {
+#view-home > .stats-grid .stat .progress {
   height: 4px;
   margin: 10px 0 7px;
   border-radius: 0;
   background: rgba(255,255,255,.12);
 }
 
-#home > .stats-grid .stat .progress i {
+#view-home > .stats-grid .stat .progress i {
   border-radius: 0;
   background: linear-gradient(90deg, #a98acb, #e9c88d);
   box-shadow: 0 0 9px rgba(233,200,141,.3);
 }
 
 /* XP gets a little extra breathing room */
-#home > .stats-grid .stat:nth-child(2) > strong {
+#view-home > .stats-grid .stat:nth-child(2) > strong {
   font-size: 25px;
 }
 
 /* MOBILE STATUS STRIP */
 @media (max-width: 700px) {
-  #home > .stats-grid {
+  #view-home > .stats-grid {
     grid-template-columns: 1fr 1fr;
     margin: 18px 0 34px;
   }
 
-  #home > .stats-grid .stat {
+  #view-home > .stats-grid .stat {
     min-height: 100px;
     padding: 16px;
     border-right: 1px solid rgba(233,200,141,.16);
     border-bottom: 1px solid rgba(233,200,141,.16);
   }
 
-  #home > .stats-grid .stat:nth-child(2n) {
+  #view-home > .stats-grid .stat:nth-child(2n) {
     border-right: 0;
   }
 
-  #home > .stats-grid .stat:nth-last-child(-n+2) {
+  #view-home > .stats-grid .stat:nth-last-child(-n+2) {
     border-bottom: 0;
   }
 
-  #home > .stats-grid .stat > strong {
+  #view-home > .stats-grid .stat > strong {
     font-size: 25px;
   }
 }
@@ -944,11 +944,11 @@
   color: var(--bt-cream);
 }
 
-#home > .hero,
-#home > .stats-grid,
-#home > .section-heading,
-#home > .world-grid,
-#home > #verse-map {
+#view-home > .hero,
+#view-home > .stats-grid,
+#view-home > .section-heading,
+#view-home > .world-grid,
+#view-home > #verse-map {
   position: relative;
   z-index: 1;
 }
@@ -973,12 +973,12 @@
 
 
 /* Give the homepage welcome panel room below the site header */
-#home > .hero {
+#view-home > .hero {
   margin-top: clamp(28px, 4.5vh, 54px);
 }
 
 @media (max-width: 700px) {
-  #home > .hero {
+  #view-home > .hero {
     margin-top: 28px;
   }
 }
@@ -989,11 +989,11 @@
   padding-bottom: 65px;
 }
 
-#home > .hero {
+#view-home > .hero {
   margin-bottom: 0;
 }
 
-#home > .section-heading:not(#worlds) {
+#view-home > .section-heading:not(#worlds) {
   margin-top: 52px;
 }
 
@@ -1038,7 +1038,7 @@
     padding-bottom: 42px;
   }
 
-  #home > .section-heading:not(#worlds) {
+  #view-home > .section-heading:not(#worlds) {
     margin-top: 38px;
   }
 
@@ -1067,7 +1067,7 @@
    ========================================== */
 
 /* Improve heading contrast */
-#home > .section-heading#worlds .eyebrow {
+#view-home > .section-heading#worlds .eyebrow {
   color: var(--bt-gold);
 }
 
@@ -1099,12 +1099,12 @@
 
 /* Very narrow screens */
 @media (max-width: 360px) {
-  #home > .section-heading#worlds {
+  #view-home > .section-heading#worlds {
     flex-direction: column;
     gap: 7px;
   }
 
-  #home > .section-heading#worlds .section-note {
+  #view-home > .section-heading#worlds .section-note {
     max-width: none;
     text-align: left;
   }
@@ -5923,24 +5923,24 @@ html.welcome-open,html.welcome-open body{overflow:hidden}
     min-height: 48px;
     font-size: 13px;
   }
-  #home > .stats-grid {
+  #view-home > .stats-grid {
     gap: 8px;
     overflow: visible;
     border: 0;
     background: transparent;
     box-shadow: none;
   }
-  #home > .stats-grid .stat {
+  #view-home > .stats-grid .stat {
     min-height: 116px;
     padding: 15px 14px;
     border: 1px solid rgba(233,200,141,.22);
     border-radius: 14px;
   }
-  #home > .stats-grid .stat > strong {
+  #view-home > .stats-grid .stat > strong {
     font-size: 25px;
     letter-spacing: .04em;
   }
-  #home > .stats-grid .stat:nth-child(2) > strong {
+  #view-home > .stats-grid .stat:nth-child(2) > strong {
     font-size: 23px;
   }
 }
@@ -6313,7 +6313,7 @@ html.welcome-open #btDmLauncher{display:none!important}
 
 /* Five-part progress dashboard: level, XP, stars, discoveries, and badges. */
 @media (min-width: 701px) {
-  #home > .stats-grid { grid-template-columns: .85fr 1.45fr 1fr 1fr 1fr; }
+  #view-home > .stats-grid { grid-template-columns: .85fr 1.45fr 1fr 1fr 1fr; }
 }
 
 
