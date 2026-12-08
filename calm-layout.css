@@ -73,6 +73,14 @@
 }
 
 
+/* Homepage world disclosure: avoid forcing the phone to paint every hidden
+   destination at once when the native "Explore more worlds" section opens.
+   Cards keep their normal layout and become fully rendered as they approach view. */
+#home .home-world-grid-extra > .world-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 210px;
+}
+
 /* Chaos Arcade: four approachable starter games, with the full collection on demand. */
 #games .arcade-more-fold {
   grid-column: 1 / -1;
