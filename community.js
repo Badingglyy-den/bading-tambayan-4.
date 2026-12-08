@@ -1461,6 +1461,7 @@
       activeCommunityFilter="campfire";
       $("communityPostKind").value="campfire";
       $("communityPostText").placeholder="Take your time. What’s been weighing on you?";
+      $("communityPostButton").textContent="Share by the fire 🔥";
       $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item.dataset.communityFilter==="campfire")));
       renderCommunityFeed();
     }
@@ -1502,6 +1503,7 @@
     if(!currentUser||!membership){status("Join Public Tambayan to share by the fire.",true);setCommunityView("profile");return;}
     $("communityPostKind").value="campfire";
     $("communityPostText").placeholder="Take your time. What’s been weighing on you?";
+    $("communityPostButton").textContent="Share by the fire 🔥";
     $("communityComposer").hidden=false;
     $("communityComposer").scrollIntoView({behavior:"smooth",block:"center"});
     $("communityPostText").focus();
@@ -1747,7 +1749,10 @@
       const authorMarkup = meta.anonymous || !post.user_id
         ? communityAvatarMarkup(avatar)+'<span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+'</small></span>'
         : '<button type="button" class="community-author-open community-post-author-open" data-open-community-member="'+escapeText(post.user_id)+'">'+communityAvatarMarkup(avatar)+'<span><b>'+escapeText(author)+'</b><small>'+escapeText(formatDate(post.created_at))+' · View profile</small></span></button>';
-      return '<article class="community-post" data-post-id="'+post.id+'"><div class="community-author">'+authorMarkup+'</div><span class="community-kind">'+escapeText(kindLabels[meta.kind]||"COMMUNITY POST")+'</span><div class="community-post-content">'+escapeText(body)+'</div>'+renderPostImages(meta.images)+pollMarkup+'<div class="community-actions"><button class="secondary" data-react-picker="'+post.id+'" type="button" aria-expanded="false">'+(myReaction?escapeText(myReaction.reaction)+" React":"❤️ React")+'</button><span class="community-muted">'+reactionCounts+'</span><button class="secondary community-save" data-save-post="'+post.id+'" type="button" aria-pressed="'+saved+'">'+(saved?"🔖 Saved":"🔖 Save")+'</button>'+deleteButton+'</div><div class="community-reaction-picker" data-reaction-picker="'+post.id+'" hidden>'+REACTIONS.map(emoji=>'<button type="button" data-react-post="'+post.id+'" data-reaction="'+emoji+'" class="'+(myReaction?.reaction===emoji?"selected":"")+'" aria-label="React with '+emoji+'" aria-pressed="'+(myReaction?.reaction===emoji)+'">'+emoji+'</button>').join("")+'</div><div class="community-comments">'+(commentsMarkup||'<p class="community-muted">No comments yet.</p>')+'</div>'+(membership?'<form class="community-comment-form" data-comment-form="'+post.id+'"><input maxlength="500" name="comment" placeholder="Write a comment..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Comment anonymously</label><button type="submit">Comment</button></form>':"")+'</article>';
+      const campfirePost=meta.kind==="campfire";
+      const campfireQuick=campfirePost?'<div class="campfire-quick-reactions"><button type="button" data-react-post="'+post.id+'" data-reaction="🫶" class="'+(myReaction?.reaction==="🫶"?"selected":"")+'">🫶 I’m here</button><button type="button" data-react-post="'+post.id+'" data-reaction="💜" class="'+(myReaction?.reaction==="💜"?"selected":"")+'">💜 Sending warmth</button><button type="button" data-react-post="'+post.id+'" data-reaction="🤍" class="'+(myReaction?.reaction==="🤍"?"selected":"")+'">🤍 Listening</button></div>':"";
+      const campfireType=campfirePost?'<span class="campfire-post-type">'+escapeText(campfireTypeLabels[meta.supportType]||"SHARED BY THE FIRE")+'</span>':"";
+      return '<article class="community-post'+(campfirePost?' campfire-post':'')+'" data-post-id="'+post.id+'"><div class="community-author">'+authorMarkup+'</div><span class="community-kind">'+escapeText(kindLabels[meta.kind]||"COMMUNITY POST")+'</span>'+campfireType+'<div class="community-post-content">'+escapeText(body)+'</div>'+renderPostImages(meta.images)+pollMarkup+campfireQuick+'<div class="community-actions"><button class="secondary" data-react-picker="'+post.id+'" type="button" aria-expanded="false">'+(myReaction?escapeText(myReaction.reaction)+" React":"❤️ React")+'</button><span class="community-muted">'+reactionCounts+'</span><button class="secondary community-save" data-save-post="'+post.id+'" type="button" aria-pressed="'+saved+'">'+(saved?"🔖 Saved":"🔖 Save")+'</button>'+deleteButton+'</div><div class="community-reaction-picker" data-reaction-picker="'+post.id+'" hidden>'+REACTIONS.map(emoji=>'<button type="button" data-react-post="'+post.id+'" data-reaction="'+emoji+'" class="'+(myReaction?.reaction===emoji?"selected":"")+'" aria-label="React with '+emoji+'" aria-pressed="'+(myReaction?.reaction===emoji)+'">'+emoji+'</button>').join("")+'</div><div class="community-comments">'+(commentsMarkup||'<p class="community-muted">No comments yet.</p>')+'</div>'+(membership?'<form class="community-comment-form" data-comment-form="'+post.id+'"><input maxlength="500" name="comment" placeholder="Write a comment..." required><label><input type="checkbox" name="anonymous" style="width:auto"> Comment anonymously</label><button type="submit">Comment</button></form>':"")+'</article>';
     }).join("");
   }
 
@@ -1905,14 +1910,14 @@
     const kind=$("communityPostKind").value;
     $("communityPollBuilder").hidden=kind!=="poll";
     if(kind==="poll")$("communityPostText").placeholder="Add a little context (optional)...";
-    else if(kind==="campfire")$("communityPostText").placeholder="Take your time. What’s been weighing on you?";
+    else if(kind==="campfire"){$("communityPostText").placeholder="Take your time. What’s been weighing on you?";$("communityPostButton").textContent="Share by the fire 🔥";}
     else $("communityPostText").placeholder="What's on your mind, sis?";
   });
   $("publicCommunity").querySelector(".community-tabs").addEventListener("click",event=>{
     const button=event.target.closest("[data-community-filter]");if(!button)return;
     activeCommunityFilter=button.dataset.communityFilter;
     $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
-    if(activeCommunityFilter==="campfire"){$("communityPostKind").value="campfire";$("communityPostText").placeholder="Take your time. What’s been weighing on you?";}
+    if(activeCommunityFilter==="campfire"){$("communityPostKind").value="campfire";$("communityPostText").placeholder="Take your time. What’s been weighing on you?";$("communityPostButton").textContent="Share by the fire 🔥";}
     else if($("communityPostKind").value==="campfire")$("communityPostKind").value="general";
     renderCommunityFeed();
   });
@@ -2025,7 +2030,7 @@
       if (communityPhotoInput) communityPhotoInput.value = "";
       if (communityPhotoPreview) communityPhotoPreview.replaceChildren();
       $("communityPollBuilder").querySelectorAll("input").forEach(input=>input.value="");
-      $("communityAnonymous").checked=false;$("communityPostKind").value="general";$("communityPollBuilder").hidden=true;
+      $("communityAnonymous").checked=false;$("communityPostKind").value="general";$("communityPollBuilder").hidden=true;$("communityPostButton").textContent="Share with the community ✦";
       status("Your post is live! ✨");activeCommunityFilter="all";
       $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item.dataset.communityFilter==="all")));
       await refreshAll();
