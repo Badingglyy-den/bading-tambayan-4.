@@ -6972,7 +6972,7 @@ html.welcome-open #btDmLauncher{display:none!important}
   min-width:96px!important;min-height:96px!important;
   max-width:96px!important;max-height:96px!important;
   aspect-ratio:1/1!important;box-sizing:border-box!important;
-  overflow:hidden!important;border-radius:21px!important;
+  overflow:visible!important;border-radius:21px!important;
 }
 #home .profile-hero-avatar .profile-photo-image{
   position:absolute!important;inset:0!important;display:block!important;
@@ -6988,13 +6988,6 @@ html.welcome-open #btDmLauncher{display:none!important}
   }
   #home .profile-hero-avatar{
     width:78px!important;height:78px!important;min-width:78px!important;min-height:78px!important;
-    max-width:78px!important;max-height:78px!important;border-radius:18px!important;
+    max-width:78px!important;max-height:78px!important;border-radius:18px!important;overflow:visible!important;
   }
 }
-
-
-/* Main profile avatar decoration — separate from wearable accessories. */
-#home .profile-hero-avatar-wrap{position:relative;overflow:visible}
-#home .profile-hero-decoration{position:absolute;z-index:5;top:-10px;right:-9px;display:grid;place-items:center;width:27px;height:27px;min-width:27px;padding:1px;border:1px solid rgba(255,255,255,.9);border-radius:50%;background:linear-gradient(145deg,#fff9e8,#ffd9a5);box-shadow:0 3px 12px rgba(95,61,28,.28);font-size:17px;line-height:1}
-#home .profile-hero-decoration[hidden]{display:none!important}
-#home .profile-hero-accessory{top:auto;right:-9px;bottom:-8px}
