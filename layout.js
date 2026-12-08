@@ -736,6 +736,8 @@
       hub.hidden = false;
       back.hidden = true;
       destinations.forEach(item => { item.panel.hidden = true; });
+      const gardenPanel = document.getElementById("communityGardenArchive");
+      if (gardenPanel) gardenPanel.hidden = true;
       loungeView.dataset.loungeOpen = "hub";
       if (updateUrl) history.pushState({ view: "community", lounge: "hub" }, "", "#community");
     }
@@ -760,6 +762,20 @@
         return;
       }
       const item = destinations.find(destination => destination.id === id);
+      if (!item && id === "garden") {
+        const gardenPanel = document.getElementById("communityGardenArchive");
+        if (!gardenPanel) return;
+        if (gardenPanel.parentElement !== loungeLayout) loungeLayout.appendChild(gardenPanel);
+        gardenPanel.dataset.loungePanel = "garden";
+        gardenPanel.hidden = false;
+        if (welcome) welcome.hidden = true;
+        hub.hidden = true;
+        destinations.forEach(destination => { destination.panel.hidden = true; });
+        back.hidden = false;
+        loungeView.dataset.loungeOpen = "garden";
+        if (updateUrl) history.pushState({ view: "community", lounge: "garden" }, "", "#community/garden");
+        return;
+      }
       if (!item) return;
       if (welcome) welcome.hidden = true;
       hub.hidden = true;
@@ -781,6 +797,35 @@
     });
 
     showLoungeHub();
+  }
+
+  // Reconcile the Garden entrance if the hub was created before its panel was moved.
+  const communityLounge = views.community;
+  const communityLoungeLayout = communityLounge?.querySelector(".hangout-layout");
+  const communityGardenPanel = document.getElementById("communityGardenArchive");
+  if (communityLounge && communityLoungeLayout && communityGardenPanel) {
+    communityGardenPanel.classList.add("lounge-community-garden");
+    const oldGardenArchive = communityGardenPanel.closest(".gg-legacy-archive");
+    if (oldGardenArchive) oldGardenArchive.remove();
+    if (communityGardenPanel.parentElement !== communityLoungeLayout) {
+      communityLoungeLayout.appendChild(communityGardenPanel);
+    }
+    communityGardenPanel.dataset.loungePanel = "garden";
+    communityGardenPanel.hidden = true;
+    const gardenGrid = communityLounge.querySelector(".lounge-hub-grid");
+    if (gardenGrid && !gardenGrid.querySelector('[data-lounge-open="garden"]')) {
+      const gardenTile = document.createElement("button");
+      gardenTile.type = "button";
+      gardenTile.className = "lounge-hub-tile";
+      gardenTile.dataset.loungeOpen = "garden";
+      gardenTile.setAttribute("aria-controls", "communityGardenArchive");
+      gardenTile.innerHTML = `
+        <span class="lounge-hub-icon" aria-hidden="true">🌱</span>
+        <span class="lounge-hub-copy"><strong>Community Garden</strong><small>Plant, tend, and keep little moments growing</small></span>
+        <span class="lounge-hub-arrow" aria-hidden="true">↗</span>
+      `;
+      gardenGrid.appendChild(gardenTile);
+    }
   }
 
   const chatroomPageStyle = document.createElement("style");
