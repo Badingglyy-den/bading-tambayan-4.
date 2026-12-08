@@ -972,6 +972,25 @@ body .verse-map-panel .map-location:hover{
 #btDmMessages .bt-dm-unread-divider::before,#btDmMessages .bt-dm-unread-divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(177,132,220,.65))}
 #btDmMessages .bt-dm-unread-divider::after{transform:scaleX(-1)}
 </style>
+
+<style id="bt-map-mobile-performance-guard">
+/* Keep the map destination responsive on lower-memory mobile browsers. */
+@media (max-width:600px) {
+  #view-map .verse-map-panel .map-sky { contain: layout paint; }
+  #view-map .verse-map-panel .map-star { animation: none !important; }
+  /* These map-adjacent discoveries are below the map; defer their rendering
+     until they approach the viewport instead of painting the whole view at once. */
+  #view-map #secretEncounters,
+  #view-map #hidden-rooms,
+  #view-map #forgotten-attic {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 760px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #view-map .verse-map-panel .map-star { animation:none !important; }
+}
+</style>
 </head>
 <body>
 <div id="btStartupSplash" class="bt-startup-splash" aria-hidden="true">
