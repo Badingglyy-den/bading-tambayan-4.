@@ -516,20 +516,20 @@
     }
     if (publicPanel) publicPanel.hidden = true;
 
-    // Gathering Grounds replaces the old Community Garden as the active Lounge destination.
-    // Keep the legacy Garden archived inside Gathering Grounds so existing content remains preserved.
-    const gatheringPanel = loungeLayout.querySelector("#communityGarden");
-    // Resolve the Garden by its stable document ID, not by a nested lookup:
-    // other modules may re-parent the archive before the Lounge hub initializes.
-    const gardenPanel = document.getElementById("communityGardenArchive");
-    const legacyGardenArchive = gardenPanel?.closest(".gg-legacy-archive");
+    // Mount the legacy Community Garden panel as a first-class Lounge destination.
+    // It is nested inside an old <details> archive in the source markup, so detach
+    // the panel itself before removing the archive wrapper.
+    let gardenPanel = document.getElementById("communityGardenArchive");
     if (gardenPanel) {
       gardenPanel.classList.add("lounge-community-garden");
-      if (legacyGardenArchive) legacyGardenArchive.remove();
-      if (gardenPanel.parentElement !== loungeLayout) loungeLayout.appendChild(gardenPanel);
+      gardenPanel.remove();
+      const archive = document.querySelector(".gg-legacy-archive");
+      if (archive) archive.remove();
+      loungeLayout.appendChild(gardenPanel);
       gardenPanel.hidden = true;
     }
 
+    const gatheringPanel = loungeLayout.querySelector("#communityGarden");
     const destinations = [
       {
         id: "games",
@@ -550,7 +550,7 @@
         label: "Community Garden",
         icon: "🌱",
         description: "Plant, tend, and keep little moments growing",
-        panel: gardenPanel
+        panel: gardenPanel || loungeLayout.querySelector("#communityGardenArchive")
       },
       {
         id: "discover",
@@ -736,8 +736,8 @@
       hub.hidden = false;
       back.hidden = true;
       destinations.forEach(item => { item.panel.hidden = true; });
-      const gardenPanel = document.getElementById("communityGardenArchive");
-      if (gardenPanel) gardenPanel.hidden = true;
+      const currentGardenPanel = document.getElementById("communityGardenArchive");
+      if (currentGardenPanel) currentGardenPanel.hidden = true;
       loungeView.dataset.loungeOpen = "hub";
       if (updateUrl) history.pushState({ view: "community", lounge: "hub" }, "", "#community");
     }
