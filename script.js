@@ -578,7 +578,7 @@ function render() {
     heroAvatar.dataset.decoration = (state.equippedItems || {}).avatar || "";
     const wearableAccessory = shopItems.find(item => item.id === (state.equippedItems || {}).accessory && item.category === "Avatar Accessories");
     const accessoryBadge = document.getElementById("profileHeroAccessory");
-    if (accessoryBadge) { accessoryBadge.textContent = wearableAccessory?.icon || ""; accessoryBadge.hidden = !wearableAccessory; }
+    if (accessoryBadge) { accessoryBadge.textContent = wearableAccessory?.icon || ""; accessoryBadge.dataset.accessory = wearableAccessory?.id || ""; accessoryBadge.hidden = !wearableAccessory; }
     renderAvatarDisplay(heroAvatar);
   }
   const heroEquipped = $("profileHeroEquipped");
@@ -913,7 +913,7 @@ function renderShop() {
     return `
       <article class="shop-item shop-item-${i.rarity.toLowerCase()} ${levelLocked ? "shop-item-locked" : ""} ${owned ? "shop-item-owned" : ""}">
         <div class="shop-item-top"><span>${i.icon}</span><small class="shop-rarity">${i.free ? "FREE" : i.rarity}</small></div>
-        ${i.category === "Frames" ? `<div class="shop-frame-preview" data-frame="${i.id}" aria-label="${i.name} preview"><span>💜</span></div>` : i.category === "Card Themes" ? `<div class="shop-card-theme-preview" data-card-theme="${i.id}" aria-label="${i.name} preview"><span>${i.icon}</span><b>${i.name}</b><small>YOUR TAMBAYAN IDENTITY</small></div>` : i.category === "Avatar Accessories" ? `<div class="shop-avatar-accessory-preview" aria-label="${i.name} preview"><span>${i.icon}</span><small>PROFILE ACCESSORY PREVIEW</small></div>` : ""}
+        ${i.category === "Frames" ? `<div class="shop-frame-preview" data-frame="${i.id}" aria-label="${i.name} preview"><span>💜</span></div>` : i.category === "Card Themes" ? `<div class="shop-card-theme-preview" data-card-theme="${i.id}" aria-label="${i.name} preview"><span>${i.icon}</span><b>${i.name}</b><small>YOUR TAMBAYAN IDENTITY</small></div>` : i.category === "Avatar Accessories" ? `<div class="shop-avatar-accessory-preview" data-accessory="${i.id}" aria-label="${i.name} preview"><span data-accessory="${i.id}">${i.icon}</span><small>PROFILE ACCESSORY PREVIEW</small></div>` : ""}
         <h4>${i.name}</h4>
         <p>${i.desc}</p>
         <div class="shop-item-meta"><small class="shop-category">${i.category}</small><small class="shop-level-requirement">${i.free ? "✦ Free for everyone" : levelLocked ? "🔒 Unlocks at Level " + requiredLevel : requiredLevel > 1 ? "✦ Level " + requiredLevel + " treasure" : "✦ Available from Level 1"}</small></div>
@@ -1098,7 +1098,7 @@ function renderProfileStudioPreview() {
   root.dataset.profileStyle=profileStudioDraft?.identityStyle||$("profileStyle")?.value||state.profile.profileStyle||"twilight";
   const avatar=$("profileStudioAvatar");avatar.dataset.frame=draft.frame||"";avatar.dataset.aura=draft.aura||"";
   renderAvatarDisplay(avatar,profileDraftAvatar||state.profile.avatar||"💜",profileDraftPhoto!==null?profileDraftPhoto:(state.profile.photo||""));
-  const decorationEl=$("profileStudioAccessory");decorationEl.textContent=decoration?.icon||"";decorationEl.hidden=!decoration;const wearableEl=$("profileStudioWearableAccessory");if(wearableEl){wearableEl.textContent=accessory?.icon||"";wearableEl.hidden=!accessory;}
+  const decorationEl=$("profileStudioAccessory");decorationEl.textContent=decoration?.icon||"";decorationEl.hidden=!decoration;const wearableEl=$("profileStudioWearableAccessory");if(wearableEl){wearableEl.textContent=accessory?.icon||"";wearableEl.dataset.accessory=accessory?.id||"";wearableEl.hidden=!accessory;}
   $("profileStudioName").textContent=($("profileName")?.value||state.profile.name||"Sis").trim()||"Sis";
   $("profileStudioTitle").textContent=itemFor((state.equippedItems||{}).title)?.name||"";
   $("profileStudioBio").textContent=($("profileBio")?.value||state.profile.bio||"").trim()||"Your little corner of the universe.";
