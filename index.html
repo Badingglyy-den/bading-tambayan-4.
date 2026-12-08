@@ -17,6 +17,44 @@
     } catch (e) {}
   })();
 </script>
+  <script>
+  // Load Supabase outside the document's deferred-script queue. A slow CDN
+  // must not block the rest of the app shell or leave Home unresponsive.
+  window.btLoadSupabase = function () {
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      return Promise.resolve();
+    }
+    if (window.__btSupabaseLoadPromise) return window.__btSupabaseLoadPromise;
+    window.__btSupabaseLoadPromise = new Promise((resolve, reject) => {
+      let script = document.getElementById("btSupabaseSdk");
+      const finish = () => {
+        if (window.supabase && typeof window.supabase.createClient === "function") resolve();
+        else reject(new Error("Supabase loaded without its client API."));
+      };
+      const fail = () => {
+        window.__btSupabaseLoadPromise = null;
+        reject(new Error("Could not load Supabase. Check your connection and try again."));
+      };
+      if (!script) {
+        script = document.createElement("script");
+        script.id = "btSupabaseSdk";
+        script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        script.async = true;
+        script.onload = finish;
+        script.onerror = fail;
+        document.head.appendChild(script);
+      } else {
+        script.addEventListener("load", finish, { once: true });
+        script.addEventListener("error", fail, { once: true });
+        if (window.supabase?.createClient) finish();
+      }
+      window.setTimeout(() => {
+        if (!window.supabase?.createClient) fail();
+      }, 12000);
+    });
+    return window.__btSupabaseLoadPromise;
+  };
+  </script>
   <meta name="theme-color" content="#17112f">
   <meta name="description" content="Your little corner of the universe. A cozy, playful community for friends.">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -2939,8 +2977,7 @@ body .verse-map-panel .map-location:hover{
   <!-- Supabase is loaded asynchronously by multiplayer.js so its CDN cannot block the app startup queue. -->
   <!-- Online multiplayer module -->
   <!-- Load Supabase before app modules so Public Tambayan and auth share one ready client. -->
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="multiplayer.js?v=20261208-voice-mic-only3"></script>
+  <script defer src="multiplayer.js?v=20261208-async-sdk-startup1"></script>
   <script defer src="friends-profiles.js?v=20261208-view-profile-message1"></script>
   <script defer src="sticker-system.js?v=10"></script>
   <script defer src="meme-system.js?v=3"></script>
@@ -2948,7 +2985,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="rage-room.js?v=2"></script>
   <script defer src="cosmic-frontier.js?v=20261130-account-save1"></script>
   <!-- Public Community module -->
-  <script defer src="community.js?v=20261208-profile-corner1"></script>
+  <script defer src="community.js?v=20261208-async-sdk-startup1"></script>
   <script defer src="tambayan-events.js?v=20261207-events1"></script>
   <script defer src="kindness.js?v=3"></script>
   <!-- Separate-screen navigation -->
