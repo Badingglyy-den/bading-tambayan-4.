@@ -408,6 +408,8 @@
     }
   });
 
+  const homeView = views.home;
+
   // Explicitly anchor the homepage destination heading and grid in Home.
   // These two source nodes are critical navigation; if another initializer
   // moved either while the app shell was being assembled, restore their order
@@ -431,7 +433,6 @@
 
   // Keep the homepage focused on the daily experience. Seasonal reference
   // panels remain available, but are grouped behind one calm disclosure.
-  const homeView = views.home;
   if (homeView && !homeView.querySelector(".home-discovery-drawer")) {
     const secondaryIds = ["seasonal-calendar", "observatory", "mystery-mailbox"];
     const secondarySections = secondaryIds.map(id => homeView.querySelector("#" + id)).filter(Boolean);
