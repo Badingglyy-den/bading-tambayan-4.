@@ -72,6 +72,39 @@
       rageGrid.dataset.worldFolded = "1";
     }
 
+    // Chaos Arcade: show a small starter set first, with the remaining games
+    // grouped behind one clear control. Existing article nodes are moved intact.
+    const arcadeGrid = document.querySelector("#games .game-grid");
+    if (arcadeGrid && !arcadeGrid.dataset.calmFolded) {
+      const gameCards = Array.from(arcadeGrid.children).filter(node => node.matches(".game-card"));
+      if (gameCards.length > 4) {
+        const fold = document.createElement("details");
+        fold.className = "arcade-more-fold";
+        const summary = document.createElement("summary");
+        const copy = document.createElement("span");
+        copy.className = "arcade-more-copy";
+        const strong = document.createElement("strong");
+        strong.textContent = "Explore more games";
+        const small = document.createElement("small");
+        small.textContent = gameCards.length - 4 + " more games, puzzles, and championship challenges";
+        copy.append(strong, small);
+        const mark = document.createElement("span");
+        mark.className = "arcade-more-mark";
+        mark.setAttribute("aria-hidden", "true");
+        mark.textContent = "+";
+        summary.append(copy, mark);
+        const content = document.createElement("div");
+        content.className = "arcade-more-content";
+        const extraGrid = document.createElement("div");
+        extraGrid.className = "game-grid arcade-more-grid";
+        content.append(extraGrid);
+        fold.append(summary, content);
+        arcadeGrid.append(fold);
+        gameCards.slice(4).forEach(card => extraGrid.append(card));
+      }
+      arcadeGrid.dataset.calmFolded = "1";
+    }
+
     // Home: keep the identity and a small set of destinations immediately
     // visible. Move secondary profile details and additional worlds into
     // native disclosures; moving nodes preserves IDs and existing handlers.
