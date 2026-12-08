@@ -7905,59 +7905,52 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   `;
   document.head.appendChild(trueFullscreenStyle);
   
-  // iPhone-sized touch screens: keep the DM title and all header controls
-  // on separate, predictable rows so minimize/maximize/close remain tappable.
+  // Keep the DM identity (avatar + name) and conversation controls aligned
+  // in one compact header row on phones, including iPhone-sized screens.
   const dmHeaderTouchFitStyle = document.createElement("style");
   dmHeaderTouchFitStyle.textContent = `
+    #btDmWindow .bt-dm-head { min-width:0 !important; }
+    #btDmWindow #btDmTitle {
+      display:flex !important; align-items:center !important; gap:7px !important;
+      flex:1 1 auto !important; width:auto !important; min-width:0 !important;
+      overflow:hidden !important; text-overflow:ellipsis !important;
+      white-space:nowrap !important; line-height:1.25 !important;
+    }
+    #btDmWindow #btDmTitle .bt-dm-title-avatar {
+      display:inline-flex !important; align-items:center !important; justify-content:center !important;
+      flex:0 0 30px !important; width:30px !important; height:30px !important;
+      overflow:hidden !important; border-radius:50% !important; line-height:1 !important;
+    }
+    #btDmWindow #btDmTitle .bt-dm-title-avatar img {
+      display:block !important; width:30px !important; height:30px !important;
+      max-width:30px !important; border-radius:50% !important; object-fit:cover !important;
+    }
     @media (max-width: 600px), (pointer: coarse) and (max-device-width: 900px) {
       #btDmWindow .bt-dm-head {
-        display:flex !important;
-        flex-wrap:wrap !important;
-        align-items:center !important;
-        justify-content:flex-start !important;
-        gap:8px 6px !important;
-        min-width:0 !important;
-        padding:10px 12px !important;
+        display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important;
+        align-items:center !important; justify-content:space-between !important;
+        gap:6px !important; min-width:0 !important; padding:9px 10px !important;
       }
       #btDmWindow #btDmTitle {
-        display:block !important;
-        flex:1 1 100% !important;
-        width:100% !important;
-        min-width:0 !important;
-        overflow:hidden !important;
-        text-overflow:ellipsis !important;
-        white-space:nowrap !important;
-        line-height:1.3 !important;
+        flex:1 1 auto !important; width:auto !important; min-width:0 !important;
+        max-width:none !important; font-size:14px !important;
       }
       #btDmWindow .bt-dm-head-actions {
-        display:flex !important;
-        flex:1 1 100% !important;
-        width:100% !important;
-        min-width:0 !important;
-        align-items:center !important;
-        justify-content:flex-end !important;
-        flex-wrap:nowrap !important;
-        gap:7px !important;
+        display:flex !important; flex:0 0 auto !important; width:auto !important;
+        min-width:0 !important; align-items:center !important; justify-content:flex-end !important;
+        flex-wrap:nowrap !important; gap:4px !important; margin:0 !important;
       }
       #btDmWindow .bt-dm-head-actions button {
-        display:inline-flex !important;
-        flex:0 0 40px !important;
-        width:40px !important;
-        min-width:40px !important;
-        height:40px !important;
-        min-height:40px !important;
-        max-width:40px !important;
-        padding:0 !important;
-        margin:0 !important;
-        align-items:center !important;
-        justify-content:center !important;
-        line-height:1 !important;
-        font-size:18px !important;
-        touch-action:manipulation !important;
-        pointer-events:auto !important;
-        position:relative !important;
-        z-index:8 !important;
+        display:inline-flex !important; flex:0 0 32px !important;
+        width:32px !important; min-width:32px !important; max-width:32px !important;
+        height:34px !important; min-height:34px !important; max-height:34px !important;
+        padding:0 !important; margin:0 !important; align-items:center !important;
+        justify-content:center !important; line-height:1 !important; font-size:16px !important;
+        touch-action:manipulation !important; pointer-events:auto !important;
+        position:relative !important; z-index:8 !important;
       }
+      #btDmWindow .bt-dm-head-actions #btDmThemeToggle { font-size:14px !important; }
+      #btDmWindow .bt-dm-head-actions #btDmClose { font-size:21px !important; }
     }
   `;
   document.head.appendChild(dmHeaderTouchFitStyle);
