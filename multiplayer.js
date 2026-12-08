@@ -8470,6 +8470,36 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #btDmHeads .bt-dm-head-close{right:-3px!important;top:-3px!important;left:auto!important;z-index:8!important}
     /* Keep the DM avatar unobstructed: no dismiss X over its frame or accessory. */
     #btDmHeads .bt-dm-headitem:not([data-dm-room-head]) .bt-dm-head-close{display:none!important}
+    /* Let wearable cosmetics sit OUTSIDE the avatar circle instead of being
+       clipped over the profile photo. The photo itself keeps its circular crop. */
+    #btDmHeads .bt-dm-headbubble{
+      overflow:visible!important;
+    }
+    #btDmHeads .bt-dm-headbubble > img{
+      overflow:hidden!important;
+      clip-path:circle(50% at 50% 50%)!important;
+    }
+    #btDmHeads .bt-dm-headbubble .bt-dm-head-accessory{
+      position:absolute!important;
+      left:auto!important;
+      top:auto!important;
+      right:-9px!important;
+      bottom:-6px!important;
+      z-index:7!important;
+      display:grid!important;
+      place-items:center!important;
+      width:23px!important;
+      height:23px!important;
+      padding:0!important;
+      border:0!important;
+      border-radius:50%!important;
+      background:transparent!important;
+      color:inherit!important;
+      font:18px/1 sans-serif!important;
+      box-shadow:none!important;
+      filter:drop-shadow(0 2px 3px #20132f99);
+      pointer-events:none!important;
+    }
     @media(max-width:420px){#btDmMessages .bt-dm-sender{gap:6px;margin-bottom:6px}#btDmMessages .bt-dm-message-avatar{width:26px;height:26px;flex-basis:26px}}
   `;
   document.head.appendChild(dmStyle);
