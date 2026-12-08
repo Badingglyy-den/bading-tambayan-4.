@@ -408,6 +408,27 @@
     }
   });
 
+  // Explicitly anchor the homepage destination heading and grid in Home.
+  // These two source nodes are critical navigation; if another initializer
+  // moved either while the app shell was being assembled, restore their order
+  // before the Home view is shown. Never clone cards or recreate their state.
+  const homeWorldHeading = main.querySelector("#worlds");
+  const homeWorldGrid = main.querySelector(".world-grid");
+  if (homeView && homeWorldHeading && homeWorldGrid) {
+    if (homeWorldHeading.parentElement !== homeView) homeView.appendChild(homeWorldHeading);
+    if (homeWorldGrid.parentElement !== homeView) homeView.appendChild(homeWorldGrid);
+    if (homeWorldHeading.nextElementSibling !== homeWorldGrid) {
+      homeWorldHeading.after(homeWorldGrid);
+    }
+    homeWorldHeading.hidden = false;
+    homeWorldGrid.hidden = false;
+    homeWorldGrid.style.setProperty("display", "grid", "important");
+    homeWorldGrid.querySelectorAll(".world-card").forEach(card => {
+      card.hidden = false;
+      card.style.setProperty("display", "flex", "important");
+    });
+  }
+
   // Keep the homepage focused on the daily experience. Seasonal reference
   // panels remain available, but are grouped behind one calm disclosure.
   const homeView = views.home;
