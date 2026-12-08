@@ -8455,6 +8455,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     #btDmMessages .bt-dm-message-avatar[data-frame="frame_starlattice"]{border-color:#ffe9ad;box-shadow:0 0 0 1px #a98946}
     #btDmMessages .bt-dm-message-avatar[data-frame="frame_obsidian"]{border-color:#e1e1ee;box-shadow:0 0 0 1px #55515f}
     #btDmHeads .bt-dm-head-close{right:-3px!important;top:-3px!important;left:auto!important;z-index:8!important}
+    /* Keep the DM avatar unobstructed: no dismiss X over its frame or accessory. */
+    #btDmHeads .bt-dm-headitem:not([data-dm-room-head]) .bt-dm-head-close{display:none!important}
     @media(max-width:420px){#btDmMessages .bt-dm-sender{gap:6px;margin-bottom:6px}#btDmMessages .bt-dm-message-avatar{width:26px;height:26px;flex-basis:26px}}
   `;
   document.head.appendChild(dmStyle);
