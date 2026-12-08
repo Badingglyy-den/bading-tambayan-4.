@@ -6922,3 +6922,37 @@ html.welcome-open #btDmLauncher{display:none!important}
 .shop-avatar-accessory-preview{display:grid;place-items:center;gap:5px;min-height:76px;margin:10px 0 12px;padding:10px;border:1px solid rgba(173,137,207,.32);border-radius:15px;background:radial-gradient(circle at 50% 20%,rgba(226,204,255,.55),transparent 65%),linear-gradient(145deg,rgba(255,247,255,.96),rgba(238,229,255,.82));color:#49345f}
 .shop-avatar-accessory-preview span{display:grid;place-items:center;min-height:42px;font-size:34px;filter:drop-shadow(0 3px 4px rgba(70,40,90,.18))}
 .shop-avatar-accessory-preview small{font-size:8px;font-weight:800;letter-spacing:.12em;color:#745d88}
+
+
+/* Lavender Crystal Clips: display two faceted crystals without a badge tile. */
+#home .profile-hero-accessory[data-accessory="accessory_lavender_clips"],
+#profileDialog .profile-studio-wearable-accessory[data-accessory="accessory_lavender_clips"]{
+  width:30px;height:22px;min-width:30px;padding:0;border:0;border-radius:0;
+  background:transparent!important;box-shadow:none!important;color:transparent;font-size:0;overflow:visible;
+}
+#home .profile-hero-accessory[data-accessory="accessory_lavender_clips"]::before,
+#home .profile-hero-accessory[data-accessory="accessory_lavender_clips"]::after,
+#profileDialog .profile-studio-wearable-accessory[data-accessory="accessory_lavender_clips"]::before,
+#profileDialog .profile-studio-wearable-accessory[data-accessory="accessory_lavender_clips"]::after{
+  content:"";position:absolute;top:2px;width:11px;height:17px;
+  clip-path:polygon(50% 0,100% 34%,79% 100%,21% 100%,0 34%);
+  background:linear-gradient(135deg,#fff0ff 0%,#d7a9ff 28%,#9660d9 62%,#f0dfff 100%);
+  filter:drop-shadow(0 1px 2px rgba(54,25,91,.42));
+}
+#home .profile-hero-accessory[data-accessory="accessory_lavender_clips"]::before,
+#profileDialog .profile-studio-wearable-accessory[data-accessory="accessory_lavender_clips"]::before{left:4px;transform:rotate(-24deg)}
+#home .profile-hero-accessory[data-accessory="accessory_lavender_clips"]::after,
+#profileDialog .profile-studio-wearable-accessory[data-accessory="accessory_lavender_clips"]::after{right:4px;transform:rotate(24deg)}
+.shop-avatar-accessory-preview[data-accessory="accessory_lavender_clips"] span{
+  position:relative;display:block;width:48px;height:38px;min-height:38px;color:transparent;
+  font-size:0;filter:none;background:transparent;
+}
+.shop-avatar-accessory-preview[data-accessory="accessory_lavender_clips"] span::before,
+.shop-avatar-accessory-preview[data-accessory="accessory_lavender_clips"] span::after{
+  content:"";position:absolute;top:3px;width:19px;height:29px;
+  clip-path:polygon(50% 0,100% 34%,79% 100%,21% 100%,0 34%);
+  background:linear-gradient(135deg,#fff0ff 0%,#d7a9ff 28%,#9660d9 62%,#f0dfff 100%);
+  filter:drop-shadow(0 2px 3px rgba(70,40,90,.28));
+}
+.shop-avatar-accessory-preview[data-accessory="accessory_lavender_clips"] span::before{left:3px;transform:rotate(-24deg)}
+.shop-avatar-accessory-preview[data-accessory="accessory_lavender_clips"] span::after{right:3px;transform:rotate(24deg)}
