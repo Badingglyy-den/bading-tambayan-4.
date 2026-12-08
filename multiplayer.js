@@ -7279,7 +7279,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     [photoLabel, cameraLabel, emojiButton].forEach(control => {
       if (control) menu.appendChild(control);
     });
-    if (micButton) tools.appendChild(micButton);
     // Sticker and Meme controls may be injected by their own modules after this
     // composer initializes, so collect them now and whenever the composer changes.
     const moveExtraToolsIntoMenu = () => {
@@ -7289,6 +7288,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     };
     moveExtraToolsIntoMenu();
     tools.append(toggle, menu);
+    if (micButton) tools.appendChild(micButton);
     if (sendButton) tools.appendChild(sendButton);
     mobileComposer.appendChild(tools);
     const closeTools = () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); };
