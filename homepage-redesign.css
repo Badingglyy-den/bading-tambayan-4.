@@ -6917,3 +6917,8 @@ html.welcome-open #btDmLauncher{display:none!important}
 #home .profile-hero-accessory[hidden],.profile-studio-wearable-accessory[hidden]{display:none!important}
 .profile-studio-avatar-wrap{position:relative}
 .profile-studio-wearable-accessory{right:-10px;top:8px;transform:translateY(0);background:linear-gradient(145deg,#fff8ff,#ead8ff);border:1px solid rgba(255,255,255,.9);box-shadow:0 3px 12px rgba(85,47,120,.25)}
+
+
+.shop-avatar-accessory-preview{display:grid;place-items:center;gap:5px;min-height:76px;margin:10px 0 12px;padding:10px;border:1px solid rgba(173,137,207,.32);border-radius:15px;background:radial-gradient(circle at 50% 20%,rgba(226,204,255,.55),transparent 65%),linear-gradient(145deg,rgba(255,247,255,.96),rgba(238,229,255,.82));color:#49345f}
+.shop-avatar-accessory-preview span{display:grid;place-items:center;min-height:42px;font-size:34px;filter:drop-shadow(0 3px 4px rgba(70,40,90,.18))}
+.shop-avatar-accessory-preview small{font-size:8px;font-weight:800;letter-spacing:.12em;color:#745d88}
