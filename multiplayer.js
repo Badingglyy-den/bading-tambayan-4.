@@ -11279,6 +11279,54 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         flex-basis:38px!important;width:38px!important;height:38px!important;font-size:23px!important;
       }
     }
+
+    /* Final header layout: identity left, controls right, in the same row. */
+    #btDmWindow:not([hidden]) .bt-dm-head {
+      display:grid!important;
+      grid-template-columns:minmax(0,1fr) auto!important;
+      align-items:center!important;
+      justify-content:initial!important;
+      column-gap:8px!important;
+      min-width:0!important;
+    }
+    #btDmWindow:not([hidden]) #btDmTitle {
+      grid-column:1!important;grid-row:1!important;
+      display:flex!important;align-items:center!important;
+      min-width:0!important;max-width:100%!important;
+      overflow:hidden!important;text-overflow:ellipsis!important;
+    }
+    #btDmWindow:not([hidden]) .bt-dm-head-actions {
+      grid-column:2!important;grid-row:1!important;
+      display:flex!important;align-items:center!important;justify-content:flex-end!important;
+      flex-wrap:nowrap!important;gap:4px!important;
+      min-width:max-content!important;width:auto!important;margin:0!important;
+    }
+    #btDmWindow:not([hidden]) .bt-dm-head-actions button {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 32px!important;width:32px!important;min-width:32px!important;
+      max-width:32px!important;height:34px!important;min-height:34px!important;
+      max-height:34px!important;margin:0!important;padding:0!important;
+      box-sizing:border-box!important;touch-action:manipulation!important;
+    }
+    @media(max-width:600px) {
+      #btDmWindow:not([hidden]) .bt-dm-head {
+        grid-template-columns:minmax(0,1fr) auto!important;
+        column-gap:5px!important;padding:8px 9px!important;
+      }
+      #btDmWindow:not([hidden]) #btDmTitle {font-size:13px!important;gap:6px!important}
+      #btDmWindow:not([hidden]) #btDmTitle .bt-dm-title-avatar {
+        flex:0 0 34px!important;width:34px!important;height:34px!important;
+        font-size:21px!important;
+      }
+      #btDmWindow:not([hidden]) .bt-dm-head-actions {gap:3px!important}
+      #btDmWindow:not([hidden]) .bt-dm-head-actions button {
+        flex-basis:29px!important;width:29px!important;min-width:29px!important;
+        max-width:29px!important;height:32px!important;min-height:32px!important;
+        max-height:32px!important;font-size:15px!important;
+      }
+      #btDmWindow:not([hidden]) .bt-dm-head-actions #btDmThemeToggle {font-size:13px!important}
+      #btDmWindow:not([hidden]) .bt-dm-head-actions #btDmClose {font-size:20px!important}
+    }
   `;
   document.head.appendChild(dmFinalLayoutStyle);
 
