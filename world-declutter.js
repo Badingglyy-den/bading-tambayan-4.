@@ -130,8 +130,29 @@
       }
     }
 
-    // Keep all destination cards in their original grid. The extra-grid
-    // disclosure caused repeated layout/repaint issues on mobile devices.
+    // Final homepage integrity pass. layout.js creates the Home view before
+    // this script's DOMContentLoaded callback runs. Older cached declutter builds
+    // could still have moved world cards into a closed disclosure after layout.js
+    // performed its recovery. Restore the original card nodes here, after every
+    // declutter operation, preserving order, handlers, and saved state.
+    const homeRoot = document.querySelector("#home");
+    const homeView = document.querySelector("#view-home");
+    const homeGrid = homeView?.querySelector(".world-grid") || homeRoot?.querySelector(".world-grid");
+    const homeHeading = homeView?.querySelector("#worlds") || homeRoot?.querySelector("#worlds");
+    if (homeRoot && homeGrid) {
+      const allWorldCards = Array.from(homeRoot.querySelectorAll(".world-card"));
+      allWorldCards.forEach(card => homeGrid.appendChild(card));
+      homeRoot.querySelectorAll(".home-worlds-more, .home-world-grid-extra").forEach(wrapper => wrapper.remove());
+      if (homeHeading) homeHeading.hidden = false;
+      homeGrid.hidden = false;
+      homeGrid.style.setProperty("display", "grid", "important");
+      homeGrid.style.setProperty("content-visibility", "visible", "important");
+      allWorldCards.forEach(card => {
+        card.hidden = false;
+        card.style.setProperty("display", "flex", "important");
+        card.style.setProperty("content-visibility", "visible", "important");
+      });
+    }
 
   };
 
