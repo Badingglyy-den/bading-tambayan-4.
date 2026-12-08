@@ -8355,6 +8355,33 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       object-fit: cover !important;
       object-position: center center !important;
     }
+    /* Main-profile collectibles on private-message chatheads. */
+    #btDmHeads .bt-dm-headbubble[data-frame]:not([data-frame=""]) {
+      border-width: 3px !important;
+      outline: 2px solid #d8bfff !important;
+      outline-offset: 1px !important;
+    }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_classic"] { border-color:#e6e0f1 !important; box-shadow:0 0 0 2px #8d7aa8,0 5px 18px #0008 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_lavender"] { border-color:#d8bfff !important; box-shadow:0 0 0 2px #9165c8,0 0 13px #c69aff99 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_pearl"] { border-color:#fff7e8 !important; box-shadow:0 0 0 2px #cbbda8,0 0 10px #fff2 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_cloud"] { border-color:#b9e5ff !important; box-shadow:0 0 0 2px #6b9fc5,0 0 13px #a8ddff99 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_galaxy"] { border-color:#d6a8ff !important; box-shadow:0 0 0 2px #7042a7,0 0 15px #a56affaa !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_stardust"] { border-color:#ffe6a1 !important; box-shadow:0 0 0 2px #b78a35,0 0 13px #ffe08b99 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_roseglass"] { border-color:#ffc0d8 !important; box-shadow:0 0 0 2px #b85d88,0 0 13px #ff9fc599 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_royalcrest"] { border-color:#f5d27a !important; box-shadow:0 0 0 2px #9a6b1e,0 0 13px #f3ca6d99 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_moonlace"] { border-color:#c9e4ff !important; box-shadow:0 0 0 2px #6e8dad,0 0 13px #9acaff99 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_bloomcrown"] { border-color:#ffb5cf !important; box-shadow:0 0 0 2px #b75e80,0 0 13px #ff9dbf99 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_prism"] { border-color:#a8f5ef !important; box-shadow:0 0 0 2px #5b9fbb,0 0 14px #83e8e099 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_starlattice"] { border-color:#ffe9ad !important; box-shadow:0 0 0 2px #a98946,0 0 14px #ffdf8f99 !important; }
+    #btDmHeads .bt-dm-headbubble[data-frame="frame_obsidian"] { border-color:#e1e1ee !important; box-shadow:0 0 0 2px #55515f,0 0 12px #c7c4d899 !important; }
+    #btDmHeads .bt-dm-head-accessory {
+      position:absolute;left:0;bottom:0;z-index:4;
+      display:grid;place-items:center;width:19px;height:19px;
+      border:1.5px solid #21182f;border-radius:50%;
+      background:linear-gradient(145deg,#fff4ff,#d9b8ff);
+      color:#30203e;font:12px/1 sans-serif;
+      box-shadow:0 2px 7px #0009;pointer-events:none;
+    }
     #btDmHeads .bt-dm-headbubble > small {
       z-index: 2 !important;
       right: 1px !important;
@@ -9102,19 +9129,56 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
 
   // Main Universe identity resolver for the homepage DM system only.
   // Public Tambayan continues using getSocialProfiles() in chatroom code.
+  const dmFrameLabels = {
+    frame_classic:"Classic Circle Frame",frame_lavender:"Lavender Glow Frame",frame_pearl:"Soft Pearl Frame",
+    frame_cloud:"Cloud Nine Frame",frame_galaxy:"Galaxy Frame",frame_stardust:"Stardust Frame",
+    frame_roseglass:"Roseglass Frame",frame_royalcrest:"Royal Crest Frame",frame_moonlace:"Moonlace Frame",
+    frame_bloomcrown:"Bloom Crown Frame",frame_prism:"Prism Heirloom Frame",
+    frame_starlattice:"Starlattice Frame",frame_obsidian:"Obsidian Luxe Frame"
+  };
+  const dmAccessoryItems = {
+    accessory_lavender_clips:{icon:"💎",name:"Lavender Crystal Clips"},
+    accessory_pearl_pins:{icon:"🤍",name:"Pearl Hair Pins"},
+    accessory_floating_butterflies:{icon:"🦋",name:"Floating Butterflies"},
+    accessory_sakura_bloom:{icon:"🌸",name:"Sakura Bloom"},
+    accessory_moonlit_ornament:{icon:"🌙",name:"Moonlit Ornament"},
+    accessory_starlight_sprinkles:{icon:"✨",name:"Starlight Sprinkles"},
+    accessory_crystal_tiara:{icon:"👑",name:"Crystal Tiara"},
+    accessory_fairy_ear_wings:{icon:"🧚",name:"Fairy Ear Wings"},
+    accessory_celestial_crown:{icon:"👑",name:"Celestial Crown"},
+    accessory_ethereal_prism_halo:{icon:"🔮",name:"Ethereal Prism Halo"}
+  };
+
   async function getMainProfiles(userIds) {
     const ids = [...new Set((userIds || []).filter(Boolean))];
     if (!ids.length) return new Map();
-    const { data, error } = await client.from("profiles")
-      .select("user_id,display_name,avatar,photo_url").in("user_id", ids);
-    if (error) throw error;
+    const [profileResult, cardResult] = await Promise.all([
+      client.from("profiles").select("user_id,display_name,avatar,photo_url").in("user_id", ids),
+      client.from("main_profile_cards").select("user_id,equipped_items").in("user_id", ids)
+    ]);
+    if (profileResult.error) throw profileResult.error;
+    // Cosmetic card data is optional. Keep conversations available if its
+    // read policy or network request is unavailable on a particular account.
+    if (cardResult.error) console.warn("[BT DM] Main profile collectibles could not be loaded:", cardResult.error);
+    const cards = new Map((cardResult.data || []).map(row => [row.user_id, row]));
     const result = new Map();
-    for (const row of data || []) result.set(row.user_id, {
-      user_id: row.user_id,
-      display_name: row.display_name || "Tambay",
-      avatar: row.avatar || "💜",
-      photo_url: row.photo_url || ""
-    });
+    for (const row of profileResult.data || []) {
+      const equipped = cards.get(row.user_id)?.equipped_items;
+      const items = equipped && typeof equipped === "object" && !Array.isArray(equipped) ? equipped : {};
+      const frameId = dmFrameLabels[items.frame] ? items.frame : "";
+      const accessory = dmAccessoryItems[items.accessory] || null;
+      result.set(row.user_id, {
+        user_id: row.user_id,
+        display_name: row.display_name || "Tambay",
+        avatar: row.avatar || "💜",
+        photo_url: row.photo_url || "",
+        frame_id: frameId,
+        frame_name: frameId ? dmFrameLabels[frameId] : "",
+        accessory_id: accessory ? items.accessory : "",
+        accessory_icon: accessory?.icon || "",
+        accessory_name: accessory?.name || ""
+      });
+    }
     return result;
   }
 
@@ -9623,7 +9687,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if(peer) {
       dmActiveConversation=conversationId;
       dmActivePeer=peer;
-      $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(peer.profile.photo_url?'<img src="'+dmEscape(peer.profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(peer.profile.avatar||"💜"))+'</span> '+dmEscape(peer.profile.display_name||"Tambay");
+      $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(profile.photo_url?'<img src="'+dmEscape(profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(profile.avatar||"💜"))+'</span> '+dmEscape(peer.profile.display_name||"Tambay");
     }
     if(!peer) {
       try { await loadDmConversations(); } catch(error) {
@@ -10505,11 +10569,17 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       item.className="bt-dm-headitem";
       const button=document.createElement("button");
       button.type="button"; button.className="bt-dm-headbubble";
-      button.title=peer.profile.display_name||"Private chat";
-      button.setAttribute("aria-label","Open chat with "+(peer.profile.display_name||"member"));
-      if (peer.profile.photo_url) {
+      const profile = peer.profile || {};
+      const displayName = profile.display_name || "Private chat";
+      const frameLabel = profile.frame_name || "";
+      const accessoryLabel = profile.accessory_name || "";
+      button.title = [displayName, frameLabel, accessoryLabel].filter(Boolean).join(" · ");
+      button.dataset.frame = profile.frame_id || "";
+      button.setAttribute("aria-label","Open chat with "+(profile.display_name||"member")+
+        (frameLabel ? ", wearing "+frameLabel : "")+(accessoryLabel ? ", wearing "+accessoryLabel : ""));
+      if (profile.photo_url) {
         const image = document.createElement("img");
-        image.src = peer.profile.photo_url;
+        image.src = profile.photo_url;
         image.alt = "";
         image.loading = "eager";
         image.decoding = "async";
@@ -10520,7 +10590,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
           if (!button.querySelector("img")) {
             const fallback = document.createElement("span");
             fallback.className = "bt-dm-head-avatar-fallback";
-            fallback.textContent = peer.profile.avatar || "💜";
+            fallback.textContent = profile.avatar || "💜";
             button.prepend(fallback);
           }
         }, { once:true });
@@ -10528,8 +10598,16 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       } else {
         const fallback = document.createElement("span");
         fallback.className = "bt-dm-head-avatar-fallback";
-        fallback.textContent = peer.profile.avatar || "💜";
+        fallback.textContent = profile.avatar || "💜";
         button.appendChild(fallback);
+      }
+      if (profile.accessory_icon) {
+        const accessory = document.createElement("span");
+        accessory.className = "bt-dm-head-accessory";
+        accessory.textContent = profile.accessory_icon;
+        accessory.title = profile.accessory_name || "Avatar accessory";
+        accessory.setAttribute("aria-hidden", "true");
+        button.appendChild(accessory);
       }
       if (dmUnreadConversations.has(id)) {
         const dot=document.createElement("small");
