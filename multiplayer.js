@@ -9687,7 +9687,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if(peer) {
       dmActiveConversation=conversationId;
       dmActivePeer=peer;
-      $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(profile.photo_url?'<img src="'+dmEscape(profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(profile.avatar||"💜"))+'</span> '+dmEscape(peer.profile.display_name||"Tambay");
+      $("btDmTitle").innerHTML='<span class="bt-dm-title-avatar">'+(peer.profile.photo_url?'<img src="'+dmEscape(peer.profile.photo_url)+'" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:50%;vertical-align:middle">':dmEscape(peer.profile.avatar||"💜"))+'</span> '+dmEscape(peer.profile.display_name||"Tambay");
     }
     if(!peer) {
       try { await loadDmConversations(); } catch(error) {
