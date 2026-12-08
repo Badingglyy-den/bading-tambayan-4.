@@ -6909,3 +6909,11 @@ html.welcome-open #btDmLauncher{display:none!important}
   --sample-edge:#b99bce;
   --sample-ink:#55445f;
 }
+
+
+/* Separate wearable avatar accessories from avatar decorations. */
+#home .profile-hero-avatar-wrap{position:relative}
+#home .profile-hero-accessory{position:absolute;z-index:4;right:-9px;top:-10px;display:grid;place-items:center;min-width:27px;height:27px;padding:2px;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:linear-gradient(145deg,#fff8ff,#ead8ff);box-shadow:0 3px 12px rgba(85,47,120,.28);font-size:17px;line-height:1}
+#home .profile-hero-accessory[hidden],.profile-studio-wearable-accessory[hidden]{display:none!important}
+.profile-studio-avatar-wrap{position:relative}
+.profile-studio-wearable-accessory{right:-10px;top:8px;transform:translateY(0);background:linear-gradient(145deg,#fff8ff,#ead8ff);border:1px solid rgba(255,255,255,.9);box-shadow:0 3px 12px rgba(85,47,120,.25)}
