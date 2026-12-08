@@ -202,44 +202,44 @@ body .section-heading .section-note{
   opacity:1!important;
 }
 /* Homepage's editorial worlds heading uses a dark hero-like backdrop. */
-body #home > .section-heading#worlds h2{
+body #view-home > .section-heading#worlds h2{
   color:var(--bt-text)!important;
 }
-body #home > .section-heading#worlds .eyebrow{
+body #view-home > .section-heading#worlds .eyebrow{
   color:var(--bt-accent)!important;
 }
 
 /* Final override for the six world section headers.
    The homepage redesign stylesheet assigns fixed colors to these headings,
    so target the actual section IDs with higher specificity. */
-body #home > section.section-heading#games h2,
-body #home > section.section-heading#comfort h2,
-body #home > section.section-heading#lab h2,
-body #home > section.section-heading#mystery h2,
-body #home > section.section-heading#diary h2,
-body #home > section.section-heading#hangout h2{
+body #view-home > section.section-heading#games h2,
+body #view-home > section.section-heading#comfort h2,
+body #view-home > section.section-heading#lab h2,
+body #view-home > section.section-heading#mystery h2,
+body #view-home > section.section-heading#diary h2,
+body #view-home > section.section-heading#hangout h2{
   color:var(--bt-text)!important;
   -webkit-text-fill-color:var(--bt-text)!important;
   opacity:1!important;
   text-shadow:none!important;
 }
-body #home > section.section-heading#games .eyebrow,
-body #home > section.section-heading#comfort .eyebrow,
-body #home > section.section-heading#lab .eyebrow,
-body #home > section.section-heading#mystery .eyebrow,
-body #home > section.section-heading#diary .eyebrow,
-body #home > section.section-heading#hangout .eyebrow{
+body #view-home > section.section-heading#games .eyebrow,
+body #view-home > section.section-heading#comfort .eyebrow,
+body #view-home > section.section-heading#lab .eyebrow,
+body #view-home > section.section-heading#mystery .eyebrow,
+body #view-home > section.section-heading#diary .eyebrow,
+body #view-home > section.section-heading#hangout .eyebrow{
   color:var(--bt-accent)!important;
   -webkit-text-fill-color:var(--bt-accent)!important;
   opacity:1!important;
   text-shadow:none!important;
 }
-body #home > section.section-heading#games .section-note,
-body #home > section.section-heading#comfort .section-note,
-body #home > section.section-heading#lab .section-note,
-body #home > section.section-heading#mystery .section-note,
-body #home > section.section-heading#diary .section-note,
-body #home > section.section-heading#hangout .section-note{
+body #view-home > section.section-heading#games .section-note,
+body #view-home > section.section-heading#comfort .section-note,
+body #view-home > section.section-heading#lab .section-note,
+body #view-home > section.section-heading#mystery .section-note,
+body #view-home > section.section-heading#diary .section-note,
+body #view-home > section.section-heading#hangout .section-note{
   color:var(--bt-muted)!important;
   -webkit-text-fill-color:var(--bt-muted)!important;
   opacity:1!important;
@@ -280,8 +280,8 @@ html body[data-theme] #home :is(
   color:var(--bt-accent)!important;
   -webkit-text-fill-color:var(--bt-accent)!important;
 }
-html body[data-theme] #home > footer.footer,
-html body[data-theme] #home > footer.footer :is(span,p,button,a){
+html body[data-theme] #view-home > footer.footer,
+html body[data-theme] #view-home > footer.footer :is(span,p,button,a){
   color:var(--bt-muted)!important;
   -webkit-text-fill-color:var(--bt-muted)!important;
 }
@@ -702,16 +702,16 @@ html body[data-theme="ocean"] #home .achievements-panel .chip {
 
 /* Ocean theme: section titles sit OUTSIDE their content panels, so style the
    adjacent headings as well as the panels themselves. */
-html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.collection-panel) h2,
-html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.theme-panel) h2,
-html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.achievements-panel) h2 {
+html body[data-theme="ocean"] #view-home > .section-heading:has(+ .panel.collection-panel) h2,
+html body[data-theme="ocean"] #view-home > .section-heading:has(+ .panel.theme-panel) h2,
+html body[data-theme="ocean"] #view-home > .section-heading:has(+ .panel.achievements-panel) h2 {
   color:#a9e5ff!important;
   -webkit-text-fill-color:#a9e5ff!important;
   text-shadow:0 0 16px rgba(91,190,235,.2)!important;
 }
-html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.collection-panel) .eyebrow,
-html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.theme-panel) .eyebrow,
-html body[data-theme="ocean"] #home > .section-heading:has(+ .panel.achievements-panel) .eyebrow {
+html body[data-theme="ocean"] #view-home > .section-heading:has(+ .panel.collection-panel) .eyebrow,
+html body[data-theme="ocean"] #view-home > .section-heading:has(+ .panel.theme-panel) .eyebrow,
+html body[data-theme="ocean"] #view-home > .section-heading:has(+ .panel.achievements-panel) .eyebrow {
   color:#70c9ef!important;
   -webkit-text-fill-color:#70c9ef!important;
 }
