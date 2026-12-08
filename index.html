@@ -1381,10 +1381,7 @@ body .verse-map-panel .map-location:hover{
       <p class="map-caption">Every little world has a story. Which one will you visit?</p>
     </section>
 
-    <section>
     <!-- Rage Room is listed as World 07 on the map above and on the homepage worlds grid. -->
-  </div>
-</section>
 
       
       <section id="secretEncounters" aria-labelledby="seTitle">
@@ -2446,7 +2443,7 @@ body .verse-map-panel .map-location:hover{
             <div class="cosmic-log-heading"><div><span class="cosmic-label">XENOBIOLOGY DATABASE</span><h4 id="cosmicArchiveTitle">Creature archive</h4></div><span id="cosmicCreatureCount">0 / 4 archived</span></div>
             <div id="cosmicCreatureArchive" class="cosmic-creature-grid"><p>No life-forms archived yet. Your first encounter is out there.</p></div>
           </section>
-          <p class="cosmic-save-note" id="cosmicSaveNote">Expedition progress saves privately on this device.</p>Expedition progress saves privately on this device.</p>
+          <p class="cosmic-save-note" id="cosmicSaveNote">Expedition progress saves privately on this device.</p>
         </section>
         <footer class="cosmic-footer">THE FRONTIER IS YOURS TO DISCOVER <span>✦</span> TAKE NOTHING BUT MEMORIES</footer>
       </div>
@@ -3078,68 +3075,98 @@ body .verse-map-panel .map-location:hover{
 
   <script>
   /* BT_HOME_INTERACTION_RECOVERY_20261208
-     Clear orphaned full-screen chat/inbox locks on a normal homepage load.
-     This does not touch account state, messages, or saved progress. */
+     Recover the actual Home destination from stale app-level overlays.
+     This is route-scoped and never changes account, message, or progress data. */
   (() => {
     const recoverHomeSurface = () => {
       const root = document.documentElement;
       const body = document.body;
-      const welcome = document.getElementById("welcomeUniverse");
-      const welcomeIsOpen = !!welcome && !welcome.hidden &&
-        getComputedStyle(welcome).display !== "none";
+      const route = String(location.hash || "#home").toLowerCase();
+      const home = document.getElementById("home");
+      const homeStyle = home ? getComputedStyle(home) : null;
+      const homeIsCurrent = (route === "" || route === "#home") &&
+        !!home && homeStyle.display !== "none" && homeStyle.visibility !== "hidden";
+      const appIsUnlocked = !root.classList.contains("auth-checking") &&
+        !root.classList.contains("auth-locked") &&
+        !root.classList.contains("bt-maintenance-active");
+      if (!homeIsCurrent || !appIsUnlocked) return;
 
+      // A full-screen room/inbox can be left mounted after navigation. On an
+      // unlocked #home route, those layers are stale UI, not active destinations.
       const chatPage = document.getElementById("btChatroomPage");
       const roomLayer = document.getElementById("btRoomConversationLayer");
       const roomInbox = document.getElementById("btRoomInboxScreen");
-      const isActuallyVisible = element => {
-        if (!element || element.hidden) return false;
-        const style = getComputedStyle(element);
-        const rect = element.getBoundingClientRect();
-        return style.display !== "none" && style.visibility !== "hidden" &&
-          rect.width > 0 && rect.height > 0;
-      };
-
-      // The URL hash can outlive a screen transition. Trust the actual visible
-      // screen, not a stale #chatroom route, before deciding whether to unlock Home.
-      if (isActuallyVisible(chatPage) || isActuallyVisible(roomLayer) ||
-          isActuallyVisible(roomInbox) || welcomeIsOpen) return;
-
-      [chatPage, roomLayer].forEach(element => {
-        if (element) element.hidden = true;
+      [chatPage, roomLayer, roomInbox].forEach(element => {
+        if (!element) return;
+        element.hidden = true;
+        element.style.removeProperty("display");
+        element.style.removeProperty("pointer-events");
       });
       if (roomInbox) {
-        roomInbox.hidden = true;
-        ["display", "pointer-events", "position", "inset", "width", "height", "z-index"]
+        ["position", "inset", "width", "height", "z-index"]
           .forEach(property => roomInbox.style.removeProperty(property));
       }
 
+      // A maximized room uses !important display rules. Remove its maximized
+      // state as well as its display override so it cannot sit over Home.
+      const onlineRoom = document.getElementById("onlineRoom");
+      if (onlineRoom) {
+        onlineRoom.classList.remove("bt-room-maximized");
+        onlineRoom.style.setProperty("display", "none", "important");
+      }
+      document.getElementById("onlineTambayan")?.classList.remove("bt-room-open");
+
+      // Close only stale full-screen DM state. Conversation records remain saved.
+      const dmWindow = document.getElementById("btDmWindow");
+      if (dmWindow?.classList.contains("bt-dm-maximized")) {
+        dmWindow.hidden = true;
+        dmWindow.classList.remove("bt-dm-maximized", "bt-dm-viewport-aware", "bt-dm-keyboard-open");
+      }
+      root.classList.remove("bt-chat-fullscreen-open", "bt-chat-keyboard-open", "welcome-open");
       body.classList.remove(
         "bt-chatroom-page-open",
         "bt-room-conversation-open",
         "bt-room-inbox-screen-open"
       );
-      root.classList.remove("welcome-open");
 
-      // A dismissed/hidden DM window must not leave the document in fullscreen
-      // mode. A visible conversation is left completely untouched.
-      const dmWindow = document.getElementById("btDmWindow");
-      if (!dmWindow || dmWindow.hidden) {
-        dmWindow?.classList.remove("bt-dm-maximized", "bt-dm-viewport-aware", "bt-dm-keyboard-open");
-        root.classList.remove("bt-chat-fullscreen-open", "bt-chat-keyboard-open");
+      const welcome = document.getElementById("welcomeUniverse");
+      if (welcome) {
+        welcome.hidden = true;
+        welcome.style.display = "none";
+        welcome.classList.remove("is-entering");
+        welcome.setAttribute("aria-hidden", "true");
       }
+      const gate = document.getElementById("authGate");
+      if (gate) {
+        gate.style.display = "none";
+        gate.setAttribute("aria-hidden", "true");
+      }
+      const dialog = document.getElementById("accountDialog");
+      if (dialog?.open) dialog.close();
 
-      // Restore page-level scrolling and hit-testing only after confirming that
-      // no full-screen destination is actually visible.
-      if (body.style.overflow === "hidden") body.style.removeProperty("overflow");
-      if (root.style.overflow === "hidden") root.style.removeProperty("overflow");
+      // Clear any leftover transient media viewers that can intercept taps.
+      const photoPreview = document.getElementById("onlinePhotoPreview");
+      if (photoPreview) photoPreview.style.display = "none";
+      const mediaAlbum = document.getElementById("btMediaAlbum");
+      if (mediaAlbum) mediaAlbum.hidden = true;
+      document.getElementById("btPhotoSendPreview")?.remove();
+
+      // The startup splash is never part of a loaded Home screen.
+      document.getElementById("btStartupSplash")?.remove();
+
+      body.style.removeProperty("overflow");
+      root.style.removeProperty("overflow");
       if (body.style.pointerEvents === "none") body.style.removeProperty("pointer-events");
       if (root.style.pointerEvents === "none") root.style.removeProperty("pointer-events");
     };
 
-    const scheduleRecovery = () => window.setTimeout(recoverHomeSurface, 900);
-    if (document.readyState === "complete") scheduleRecovery();
-    else window.addEventListener("load", scheduleRecovery, { once: true });
+    const scheduleRecovery = () => window.setTimeout(recoverHomeSurface, 1200);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", scheduleRecovery, { once: true });
+    } else {
+      scheduleRecovery();
+    }
+    window.addEventListener("load", scheduleRecovery, { once: true });
     window.addEventListener("pageshow", scheduleRecovery);
-  })();
-  </script>
+  })();  </script>
 </body>                                                       </html>
