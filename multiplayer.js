@@ -11280,6 +11280,20 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       }
     }
 
+    /* Keep the complete DM header visibly below the phone's top edge.
+       The extra breathing room is inside the window, so the message area
+       simply gets shorter instead of being covered or pushed off-screen. */
+    @media(max-width:900px), (pointer:coarse) {
+      #btDmWindow:not([hidden]) .bt-dm-head {
+        padding-top:max(26px, calc(env(safe-area-inset-top) + 18px))!important;
+        min-height:76px!important;
+      }
+      #btDmWindow.bt-dm-maximized:not([hidden]) .bt-dm-head {
+        padding-top:max(30px, calc(env(safe-area-inset-top) + 20px))!important;
+        min-height:82px!important;
+      }
+    }
+
     /* Final header layout: identity left, controls right, in the same row. */
     #btDmWindow:not([hidden]) .bt-dm-head {
       display:grid!important;
