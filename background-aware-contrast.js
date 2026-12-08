@@ -164,32 +164,39 @@
     }
   }
   let queued=false;
+  let processing=false;
   let fullScanPending=false;
   const pendingRoots=new Set();
+  const ownStyleSnapshot=new WeakMap();
+  let workQueue=[];
+  let workIndex=0;
 
-  function scanSubtree(root) {
+  function enqueueRoot(root) {
     if (!(root instanceof Element)) return;
-    updateOne(root);
-    root.querySelectorAll("*").forEach(updateOne);
+    pendingRoots.add(root);
   }
 
-  function scan() {
-    queued=false;
+  function buildWorkQueue() {
     if (!document.body) return;
-    if (!isLightTheme()) {
-      restoreOriginalStyles();
-      pendingRoots.clear();
+    if (fullScanPending) {
+      workQueue=Array.from(document.body.querySelectorAll("*"));
+      workIndex=0;
       fullScanPending=false;
+      pendingRoots.clear();
       return;
     }
-
-    if (fullScanPending) {
-      document.body.querySelectorAll("*").forEach(updateOne);
-    } else {
-      pendingRoots.forEach(scanSubtree);
-    }
+    const roots=Array.from(pendingRoots);
     pendingRoots.clear();
-    fullScanPending=false;
+    const seen=new Set();
+    workQueue=[];
+    workIndex=0;
+    roots.forEach(root => {
+      if (!root.isConnected) return;
+      if (!seen.has(root)) { seen.add(root); workQueue.push(root); }
+      root.querySelectorAll("*").forEach(el => {
+        if (!seen.has(el)) { seen.add(el); workQueue.push(el); }
+      });
+    });
   }
 
   function schedule(root=null, full=false) {
@@ -197,11 +204,55 @@
       fullScanPending=true;
       pendingRoots.clear();
     } else if (root instanceof Element && !fullScanPending) {
-      pendingRoots.add(root);
+      enqueueRoot(root);
     }
-    if (queued) return;
+    if (queued || processing) return;
     queued=true;
-    requestAnimationFrame(scan);
+    requestAnimationFrame(() => {
+      queued=false;
+      if (processing) return;
+      if (!isLightTheme()) {
+        restoreOriginalStyles();
+        pendingRoots.clear();
+        fullScanPending=false;
+        return;
+      }
+      buildWorkQueue();
+      if (workQueue.length) {
+        processing=true;
+        processBatch();
+      }
+    });
+  }
+
+  function processBatch() {
+    if (!isLightTheme()) {
+      restoreOriginalStyles();
+      workQueue=[];
+      workIndex=0;
+      processing=false;
+      pendingRoots.clear();
+      fullScanPending=false;
+      return;
+    }
+
+    // Keep each frame short on mobile: the original whole-page scan could
+    // synchronously calculate styles for thousands of nodes in one task.
+    const end=Math.min(workIndex+80,workQueue.length);
+    for (;workIndex<end;workIndex++) {
+      const element=workQueue[workIndex];
+      if (element?.isConnected) updateOne(element);
+    }
+
+    if (workIndex<workQueue.length) {
+      requestAnimationFrame(processBatch);
+      return;
+    }
+
+    workQueue=[];
+    workIndex=0;
+    processing=false;
+    if (fullScanPending || pendingRoots.size) schedule();
   }
 
   function start() {
@@ -209,8 +260,11 @@
     const observer=new MutationObserver(records => {
       records.forEach(record => {
         if (record.type === "attributes") {
-          // A theme change affects every surface; ordinary class/style changes
-          // only require recalculating the changed element and its descendants.
+          if (record.attributeName === "style" &&
+              ownStyleSnapshot.get(record.target) === record.target.getAttribute("style")) return;
+
+          // A body theme change affects every surface; normal mutations are
+          // recalculated only within the changed element's own subtree.
           if (record.target === document.body &&
               (record.attributeName === "class" || record.attributeName === "data-theme" ||
                record.attributeName === "style")) {
