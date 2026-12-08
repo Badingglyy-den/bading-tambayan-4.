@@ -164,29 +164,80 @@
     }
   }
   let queued=false;
+  let fullScanPending=false;
+  const pendingRoots=new Set();
+
+  function scanSubtree(root) {
+    if (!(root instanceof Element)) return;
+    updateOne(root);
+    root.querySelectorAll("*").forEach(updateOne);
+  }
+
   function scan() {
     queued=false;
     if (!document.body) return;
     if (!isLightTheme()) {
       restoreOriginalStyles();
+      pendingRoots.clear();
+      fullScanPending=false;
       return;
     }
-    document.body.querySelectorAll("*").forEach(updateOne);
+
+    if (fullScanPending) {
+      document.body.querySelectorAll("*").forEach(updateOne);
+    } else {
+      pendingRoots.forEach(scanSubtree);
+    }
+    pendingRoots.clear();
+    fullScanPending=false;
   }
-  function schedule() {
+
+  function schedule(root=null, full=false) {
+    if (full) {
+      fullScanPending=true;
+      pendingRoots.clear();
+    } else if (root instanceof Element && !fullScanPending) {
+      pendingRoots.add(root);
+    }
     if (queued) return;
     queued=true;
     requestAnimationFrame(scan);
   }
+
   function start() {
-    scan();
-    const observer=new MutationObserver(schedule);
+    schedule(null,true);
+    const observer=new MutationObserver(records => {
+      records.forEach(record => {
+        if (record.type === "attributes") {
+          // A theme change affects every surface; ordinary class/style changes
+          // only require recalculating the changed element and its descendants.
+          if (record.target === document.body &&
+              (record.attributeName === "class" || record.attributeName === "data-theme" ||
+               record.attributeName === "style")) {
+            schedule(null,true);
+          } else {
+            schedule(record.target);
+          }
+          return;
+        }
+
+        if (record.type === "characterData") {
+          schedule(record.target.parentElement);
+          return;
+        }
+
+        record.addedNodes.forEach(node => {
+          if (node instanceof Element) schedule(node);
+          else if (node.parentElement) schedule(node.parentElement);
+        });
+      });
+    });
     observer.observe(document.body,{
       subtree:true,childList:true,characterData:true,attributes:true,
       attributeFilter:["class","style","data-theme","hidden","open","aria-disabled","disabled"]
     });
-    window.addEventListener("resize",schedule,{passive:true});
-    window.addEventListener("pageshow",schedule);
+    window.addEventListener("resize",() => schedule(null,true),{passive:true});
+    window.addEventListener("pageshow",() => schedule(null,true));
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
