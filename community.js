@@ -1464,6 +1464,12 @@
       $("communityPostButton").textContent="Share by the fire 🔥";
       $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item.dataset.communityFilter==="campfire")));
       renderCommunityFeed();
+    } else if(view==="feed" && activeCommunityFilter==="campfire"){
+      activeCommunityFilter="all";
+      if($("communityPostKind").value==="campfire")$("communityPostKind").value="general";
+      $("communityPostButton").textContent="Share with the community ✦";
+      $("publicCommunity").querySelectorAll("[data-community-filter]").forEach(item=>item.setAttribute("aria-pressed",String(item.dataset.communityFilter==="all")));
+      renderCommunityFeed();
     }
     document.querySelectorAll("#publicCommunity [data-community-panel]").forEach(panel => {
       panel.hidden = panel.dataset.communityPanel !== target;
