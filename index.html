@@ -3082,23 +3082,31 @@ body .verse-map-panel .map-location:hover{
      This does not touch account state, messages, or saved progress. */
   (() => {
     const recoverHomeSurface = () => {
-      const hash = String(location.hash || "").toLowerCase();
-      const chatRoute = hash.startsWith("#chatroom");
-      if (chatRoute) return;
-
       const root = document.documentElement;
       const body = document.body;
       const welcome = document.getElementById("welcomeUniverse");
       const welcomeIsOpen = !!welcome && !welcome.hidden &&
         getComputedStyle(welcome).display !== "none";
 
-      // Only unwind stale locks when no full-screen destination is active.
       const chatPage = document.getElementById("btChatroomPage");
       const roomLayer = document.getElementById("btRoomConversationLayer");
       const roomInbox = document.getElementById("btRoomInboxScreen");
+      const isActuallyVisible = element => {
+        if (!element || element.hidden) return false;
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return style.display !== "none" && style.visibility !== "hidden" &&
+          rect.width > 0 && rect.height > 0;
+      };
 
-      if (chatPage) chatPage.hidden = true;
-      if (roomLayer) roomLayer.hidden = true;
+      // The URL hash can outlive a screen transition. Trust the actual visible
+      // screen, not a stale #chatroom route, before deciding whether to unlock Home.
+      if (isActuallyVisible(chatPage) || isActuallyVisible(roomLayer) ||
+          isActuallyVisible(roomInbox) || welcomeIsOpen) return;
+
+      [chatPage, roomLayer].forEach(element => {
+        if (element) element.hidden = true;
+      });
       if (roomInbox) {
         roomInbox.hidden = true;
         ["display", "pointer-events", "position", "inset", "width", "height", "z-index"]
@@ -3110,10 +3118,18 @@ body .verse-map-panel .map-location:hover{
         "bt-room-conversation-open",
         "bt-room-inbox-screen-open"
       );
-      if (!welcomeIsOpen) root.classList.remove("welcome-open");
+      root.classList.remove("welcome-open");
 
-      // Remove only accidental inline page-level locks; leave all app panels
-      // and the user's account/session untouched.
+      // A dismissed/hidden DM window must not leave the document in fullscreen
+      // mode. A visible conversation is left completely untouched.
+      const dmWindow = document.getElementById("btDmWindow");
+      if (!dmWindow || dmWindow.hidden) {
+        dmWindow?.classList.remove("bt-dm-maximized", "bt-dm-viewport-aware", "bt-dm-keyboard-open");
+        root.classList.remove("bt-chat-fullscreen-open", "bt-chat-keyboard-open");
+      }
+
+      // Restore page-level scrolling and hit-testing only after confirming that
+      // no full-screen destination is actually visible.
       if (body.style.overflow === "hidden") body.style.removeProperty("overflow");
       if (root.style.overflow === "hidden") root.style.removeProperty("overflow");
       if (body.style.pointerEvents === "none") body.style.removeProperty("pointer-events");
