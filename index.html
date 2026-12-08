@@ -928,6 +928,12 @@ body .verse-map-panel .map-location:hover{
 </script>
 
   <link rel="stylesheet" href="world-declutter.css?v=1">
+
+<style id="bt-dm-unread-divider-style">
+#btDmMessages .bt-dm-unread-divider{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:14px 0;padding:7px 10px;color:#9b69d2;font-size:12px;font-weight:800;letter-spacing:.04em;text-align:center}
+#btDmMessages .bt-dm-unread-divider::before,#btDmMessages .bt-dm-unread-divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(177,132,220,.65))}
+#btDmMessages .bt-dm-unread-divider::after{transform:scaleX(-1)}
+</style>
 </head>
 <body>
 <div id="btStartupSplash" class="bt-startup-splash" aria-hidden="true">
@@ -2931,7 +2937,7 @@ body .verse-map-panel .map-location:hover{
   <!-- Online multiplayer module -->
   <!-- Load Supabase before app modules so Public Tambayan and auth share one ready client. -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="multiplayer.js?v=20261208-dm-head-no-close1"></script>
+  <script defer src="multiplayer.js?v=20261208-dm-unread-jump1"></script>
   <script defer src="friends-profiles.js?v=20261208-view-profile-message1"></script>
   <script defer src="sticker-system.js?v=10"></script>
   <script defer src="meme-system.js?v=3"></script>
