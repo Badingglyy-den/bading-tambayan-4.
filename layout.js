@@ -1104,23 +1104,38 @@
     if (!document.querySelector(".app-view.active")) activate("home");
   }
 
-  // Remember the exact reading position for reloads in the current tab/PWA window.
+  // Restore reading position only inside secondary destinations. Home must
+  // always start at the top: restoring an old Home scroll offset after the
+  // view is activated can land users below the Worlds heading/cards.
+  const currentRoute = location.hash.replace(/^#/, "").split("/")[0];
+  const isHomeRoute = !currentRoute || currentRoute === "home" || currentRoute === "worlds";
   const scrollKey = "bt:last-scroll:" + location.pathname + location.hash;
   try { history.scrollRestoration = "manual"; } catch (_) {}
   window.addEventListener("pagehide", () => {
     try {
-      sessionStorage.setItem(
-        "bt:last-scroll:" + location.pathname + location.hash,
-        String(window.scrollY || window.pageYOffset || 0)
-      );
+      if (isHomeRoute) {
+        sessionStorage.removeItem(scrollKey);
+      } else {
+        sessionStorage.setItem(
+          scrollKey,
+          String(window.scrollY || window.pageYOffset || 0)
+        );
+      }
     } catch (_) {}
   });
   window.addEventListener("pageshow", () => {
+    if (isHomeRoute) {
+      try { sessionStorage.removeItem(scrollKey); } catch (_) {}
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      }));
+      return;
+    }
     let saved = null;
     try { saved = sessionStorage.getItem(scrollKey); } catch (_) {}
     if (saved !== null && Number.isFinite(Number(saved))) {
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        window.scrollTo(0, Number(saved));
+        window.scrollTo({ top: Number(saved), left: 0, behavior: "instant" });
       }));
     }
   });
