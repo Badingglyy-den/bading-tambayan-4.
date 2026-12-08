@@ -178,9 +178,6 @@
     const form = event.target.closest("form[data-garden-form]");
     if (!form) return;
     event.preventDefault();
-    const field = form.querySelector("textarea");
-    const value = field.value.trim();
-    if (!value) { field.focus(); return; }
     const type = form.dataset.gardenForm;
     if (type === "plant") {
       const crop = $("gardenSeedChoice")?.value;
@@ -190,6 +187,9 @@
       renderPatch();
       return;
     }
+    const field = form.querySelector("textarea");
+    const value = field?.value.trim() || "";
+    if (!value) { field?.focus(); return; }
     const key = type === "wish" ? "wishes" : type === "note" ? "notes" : "fireflies";
     if (!Array.isArray(data[key])) data[key] = [];
     data[key].unshift({ text: value, date: today() });
