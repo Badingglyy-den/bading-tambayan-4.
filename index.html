@@ -3074,4 +3074,55 @@ body .verse-map-panel .map-location:hover{
     window.setTimeout(() => activate("startup exceeded 20 seconds"), 20000);
   })();
   </script>
+
+  <script>
+  /* BT_HOME_INTERACTION_RECOVERY_20261208
+     Clear orphaned full-screen chat/inbox locks on a normal homepage load.
+     This does not touch account state, messages, or saved progress. */
+  (() => {
+    const recoverHomeSurface = () => {
+      const hash = String(location.hash || "").toLowerCase();
+      const chatRoute = hash.startsWith("#chatroom");
+      if (chatRoute) return;
+
+      const root = document.documentElement;
+      const body = document.body;
+      const welcome = document.getElementById("welcomeUniverse");
+      const welcomeIsOpen = !!welcome && !welcome.hidden &&
+        getComputedStyle(welcome).display !== "none";
+
+      // Only unwind stale locks when no full-screen destination is active.
+      const chatPage = document.getElementById("btChatroomPage");
+      const roomLayer = document.getElementById("btRoomConversationLayer");
+      const roomInbox = document.getElementById("btRoomInboxScreen");
+
+      if (chatPage) chatPage.hidden = true;
+      if (roomLayer) roomLayer.hidden = true;
+      if (roomInbox) {
+        roomInbox.hidden = true;
+        ["display", "pointer-events", "position", "inset", "width", "height", "z-index"]
+          .forEach(property => roomInbox.style.removeProperty(property));
+      }
+
+      body.classList.remove(
+        "bt-chatroom-page-open",
+        "bt-room-conversation-open",
+        "bt-room-inbox-screen-open"
+      );
+      if (!welcomeIsOpen) root.classList.remove("welcome-open");
+
+      // Remove only accidental inline page-level locks; leave all app panels
+      // and the user's account/session untouched.
+      if (body.style.overflow === "hidden") body.style.removeProperty("overflow");
+      if (root.style.overflow === "hidden") root.style.removeProperty("overflow");
+      if (body.style.pointerEvents === "none") body.style.removeProperty("pointer-events");
+      if (root.style.pointerEvents === "none") root.style.removeProperty("pointer-events");
+    };
+
+    const scheduleRecovery = () => window.setTimeout(recoverHomeSurface, 900);
+    if (document.readyState === "complete") scheduleRecovery();
+    else window.addEventListener("load", scheduleRecovery, { once: true });
+    window.addEventListener("pageshow", scheduleRecovery);
+  })();
+  </script>
 </body>                                                       </html>
