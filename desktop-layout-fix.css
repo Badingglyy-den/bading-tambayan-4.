@@ -65,11 +65,11 @@
     padding: 28px 0 64px;
   }
 
-  #home > section,
-  #home > .section-heading,
-  #home > .stats-grid,
-  #home > .world-grid,
-  #home > footer {
+  #view-home > section,
+  #view-home > .section-heading,
+  #view-home > .stats-grid,
+  #view-home > .world-grid,
+  #view-home > footer {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
