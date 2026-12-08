@@ -7904,6 +7904,64 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   `;
   document.head.appendChild(trueFullscreenStyle);
+  
+  // iPhone-sized touch screens: keep the DM title and all header controls
+  // on separate, predictable rows so minimize/maximize/close remain tappable.
+  const dmHeaderTouchFitStyle = document.createElement("style");
+  dmHeaderTouchFitStyle.textContent = `
+    @media (max-width: 600px), (pointer: coarse) and (max-device-width: 900px) {
+      #btDmWindow .bt-dm-head {
+        display:flex !important;
+        flex-wrap:wrap !important;
+        align-items:center !important;
+        justify-content:flex-start !important;
+        gap:8px 6px !important;
+        min-width:0 !important;
+        padding:10px 12px !important;
+      }
+      #btDmWindow #btDmTitle {
+        display:block !important;
+        flex:1 1 100% !important;
+        width:100% !important;
+        min-width:0 !important;
+        overflow:hidden !important;
+        text-overflow:ellipsis !important;
+        white-space:nowrap !important;
+        line-height:1.3 !important;
+      }
+      #btDmWindow .bt-dm-head-actions {
+        display:flex !important;
+        flex:1 1 100% !important;
+        width:100% !important;
+        min-width:0 !important;
+        align-items:center !important;
+        justify-content:flex-end !important;
+        flex-wrap:nowrap !important;
+        gap:7px !important;
+      }
+      #btDmWindow .bt-dm-head-actions button {
+        display:inline-flex !important;
+        flex:0 0 40px !important;
+        width:40px !important;
+        min-width:40px !important;
+        height:40px !important;
+        min-height:40px !important;
+        max-width:40px !important;
+        padding:0 !important;
+        margin:0 !important;
+        align-items:center !important;
+        justify-content:center !important;
+        line-height:1 !important;
+        font-size:18px !important;
+        touch-action:manipulation !important;
+        pointer-events:auto !important;
+        position:relative !important;
+        z-index:8 !important;
+      }
+    }
+  `;
+  document.head.appendChild(dmHeaderTouchFitStyle);
+
 
   // Messenger-style keyboard fitting for maximized DM and room views.
   // VisualViewport reports the actually visible area after the mobile keyboard opens.
