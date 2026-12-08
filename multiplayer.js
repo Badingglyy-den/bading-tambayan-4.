@@ -3614,7 +3614,7 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
       labelTool("#onlineEmojiToggle", "😊  Emoji", "Open emoji picker");
       const roomVoice = roomComposer.querySelector("#onlineVoiceRecordButton");
       if (roomVoice) {
-        roomVoice.textContent = "🎙️ Voice";
+        roomVoice.textContent = "🎙️";
         roomVoice.title = "Record a voice message";
         roomVoice.setAttribute("aria-label", "Start voice recording");
       }
@@ -3711,7 +3711,6 @@ if (!("Notification" in window) || Notification.permission !== "granted") return
         font-weight:750!important;text-align:left!important;
       }
       #onlineRoom #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
-      #onlineRoom #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
       #onlineRoom #onlineMessageForm .online-compose-actions > .online-photo-button,
       #onlineRoom #onlineMessageForm .online-compose-actions > .bt-meme-open,
       #onlineRoom #onlineMessageForm .online-compose-actions > .bt-sticker-open {display:none!important}
@@ -8814,7 +8813,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         </div>
         <label class="bt-dm-camera-shortcut" for="btDmCamera" title="Take a photo" aria-label="Take a photo">📷</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
         <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false" title="Emojis">😊</button>
-        <button type="button" id="btDmVoice" title="Record voice message" aria-label="Record voice message">🎙️ Voice</button>
+        <button type="button" id="btDmVoice" title="Record voice message" aria-label="Record voice message">🎙️</button>
         <span id="btDmVoiceStatus" hidden>Recording…</span>
       </div>
       <div id="btDmVoicePreview" class="bt-dm-voice-preview" hidden>
