@@ -9769,26 +9769,50 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     $("btDmInput").focus({preventScroll:true});
     try {
       // Fetch history and read status together instead of waiting on two network round trips.
-      const [messagesResult,readResult]=await withRoomLoadTimeout(Promise.all([
+      const [messagesResult,readResult,myReadResult]=await withRoomLoadTimeout(Promise.all([
         client.from("dm_messages").select("id,conversation_id,sender_id,content,created_at,reply_to")
           .eq("conversation_id",conversationId)
           .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(250),
         client.from("dm_participants").select("last_read_at")
-          .eq("conversation_id",conversationId).eq("user_id",resolvedPeer.peerId).limit(1)
+          .eq("conversation_id",conversationId).eq("user_id",resolvedPeer.peerId).limit(1),
+        client.from("dm_participants").select("last_read_at")
+          .eq("conversation_id",conversationId).eq("user_id",currentUser.id).limit(1)
       ]), "Private messages", 15000);
       if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
       if(messagesResult.error) throw messagesResult.error;
+      if(myReadResult.error) throw myReadResult.error;
       dmPeerLastReadAt=readResult.data?.[0]?.last_read_at||null;
+      const myLastReadAt=myReadResult.data?.[0]?.last_read_at||null;
+      const chronologicalMessages=[...(messagesResult.data||[])].reverse();
+      const firstUnread=chronologicalMessages.find(message =>
+        message.sender_id!==currentUser.id &&
+        (!myLastReadAt || Date.parse(message.created_at||"") > Date.parse(myLastReadAt))
+      );
       $("btDmMessages").innerHTML="";
-      // The query returns newest-first; reverse it so the chat renders chronologically.
+      // Render in chronological order, then position the viewport at unread messages.
       await withRoomLoadTimeout((async () => {
-        for(const message of [...(messagesResult.data||[])].reverse()) {
+        for(const message of chronologicalMessages) {
           if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
           await appendDmMessage(message);
         }
       })(), "Private message details", 15000);
       if(openVersion!==dmOpenVersion || dmActiveConversation!==conversationId) return;
-      $("btDmMessages").scrollTop=$("btDmMessages").scrollHeight;
+      const messageViewport=$("btDmMessages");
+      if(firstUnread) {
+        const unreadBubble=messageViewport.querySelector('[data-dm-message="'+CSS.escape(String(firstUnread.id))+'"]');
+        if(unreadBubble) {
+          const divider=document.createElement("div");
+          divider.className="bt-dm-unread-divider";
+          divider.setAttribute("role","separator");
+          divider.textContent="Unread messages";
+          messageViewport.insertBefore(divider,unreadBubble);
+          messageViewport.scrollTop=Math.max(0,messageViewport.scrollTop+unreadBubble.getBoundingClientRect().top-messageViewport.getBoundingClientRect().top-12);
+        } else {
+          messageViewport.scrollTop=messageViewport.scrollHeight;
+        }
+      } else {
+        messageViewport.scrollTop=messageViewport.scrollHeight;
+      }
       markDmRead(conversationId);
       startDmSeenPolling(conversationId, resolvedPeer.peerId);
       dmUnreadConversations.delete(conversationId);
