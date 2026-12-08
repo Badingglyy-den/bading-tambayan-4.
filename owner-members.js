@@ -208,9 +208,13 @@
     // Keep the owner launcher attached when that happens instead of disconnecting
     // the observer after its first successful mount.
     if (!window.__btOwnerHeaderObserver && window.MutationObserver) {
-      window.__btOwnerHeaderObserver = new MutationObserver(() => {
-        if (launch.isConnected && launch.parentElement === document.querySelector(".topbar .top-actions")) return;
-        mount();
+      window.__btOwnerHeaderObserver = new MutationObserver(records => {
+        const containsTopbar = node => node?.nodeType === 1 && (node.matches(".topbar, .top-actions") || !!node.querySelector(".topbar, .top-actions"));
+        for (const record of records) {
+          const target = record.target;
+          if (target?.nodeType === 1 && target.closest(".topbar")) { mount(); return; }
+          if ([...record.addedNodes, ...record.removedNodes].some(containsTopbar)) { mount(); return; }
+        }
       });
       window.__btOwnerHeaderObserver.observe(document.body, { childList: true, subtree: true });
     }
