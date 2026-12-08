@@ -576,6 +576,9 @@ function render() {
     heroAvatar.dataset.frame = (state.equippedItems || {}).frame || "";
     heroAvatar.dataset.aura = (state.equippedItems || {}).aura || "";
     heroAvatar.dataset.decoration = (state.equippedItems || {}).avatar || "";
+    const wearableAccessory = shopItems.find(item => item.id === (state.equippedItems || {}).accessory && item.category === "Avatar Accessories");
+    const accessoryBadge = document.getElementById("profileHeroAccessory");
+    if (accessoryBadge) { accessoryBadge.textContent = wearableAccessory?.icon || ""; accessoryBadge.hidden = !wearableAccessory; }
     renderAvatarDisplay(heroAvatar);
   }
   const heroEquipped = $("profileHeroEquipped");
@@ -774,6 +777,17 @@ const shopItems = [
   { id:"title_storykeeper", icon:"📚", name:"Storykeeper Title", desc:"For the ones who leave a little story in every world.", cost:175, rarity:"Rare", category:"Titles", minLevel:4 },
   { id:"badge_nightowl", icon:"🦉", name:"Night Owl Badge", desc:"A mark for curious minds that keep exploring.", cost:185, rarity:"Rare", category:"Badges", minLevel:4 },
   { id:"avatar_sunbeam", icon:"🌞", name:"Pocket Sunbeam", desc:"A warm burst of sunshine for your profile.", cost:245, rarity:"Epic", category:"Avatars", minLevel:5 },
+
+  { id:"accessory_lavender_clips", icon:"💎", name:"Lavender Crystal Clips", desc:"A pair of lilac crystal clips with a soft shimmer.", cost:75, rarity:"Common", category:"Avatar Accessories" },
+  { id:"accessory_pearl_pins", icon:"🤍", name:"Pearl Hair Pins", desc:"Tiny pearl pins for an elegant finishing touch.", cost:90, rarity:"Common", category:"Avatar Accessories" },
+  { id:"accessory_floating_butterflies", icon:"🦋", name:"Floating Butterflies", desc:"Pastel butterflies that bring a little magic to your look.", cost:130, rarity:"Rare", category:"Avatar Accessories" },
+  { id:"accessory_sakura_bloom", icon:"🌸", name:"Sakura Bloom", desc:"A delicate cherry-blossom ornament.", cost:145, rarity:"Rare", category:"Avatar Accessories" },
+  { id:"accessory_moonlit_ornament", icon:"🌙", name:"Moonlit Ornament", desc:"A silver crescent accent touched by moonlight.", cost:175, rarity:"Epic", category:"Avatar Accessories" },
+  { id:"accessory_starlight_sprinkles", icon:"✨", name:"Starlight Sprinkles", desc:"A constellation of tiny sparkling stars.", cost:190, rarity:"Epic", category:"Avatar Accessories" },
+  { id:"accessory_crystal_tiara", icon:"👑", name:"Crystal Tiara", desc:"A rose-gold tiara with a crystal finish.", cost:240, rarity:"Epic", category:"Avatar Accessories" },
+  { id:"accessory_fairy_ear_wings", icon:"🧚", name:"Fairy Ear Wings", desc:"Translucent fairy-wing accents for an enchanted look.", cost:280, rarity:"Epic", category:"Avatar Accessories" },
+  { id:"accessory_celestial_crown", icon:"👑", name:"Celestial Crown", desc:"A jeweled crown made for a legendary profile.", cost:380, rarity:"Legendary", category:"Avatar Accessories" },
+  { id:"accessory_ethereal_prism_halo", icon:"🔮", name:"Ethereal Prism Halo", desc:"A holographic crystal halo with an otherworldly glow.", cost:450, rarity:"Legendary", category:"Avatar Accessories" },
   { id:"frame_stardust", icon:"✨", name:"Stardust Frame", desc:"A sparkling frame earned by climbing the levels.", cost:285, rarity:"Epic", category:"Frames", minLevel:5 },
   { id:"badge_mastermind", icon:"🧠", name:"Mastermind Badge", desc:"For the patient puzzle-solvers of the Tambayanverse.", cost:295, rarity:"Epic", category:"Badges", minLevel:6 },
   { id:"aura_auroraring", icon:"🌈", name:"Aurora Ring", desc:"A soft aurora glow around your profile.", cost:430, rarity:"Legendary", category:"Auras", minLevel:7 },
@@ -1053,11 +1067,11 @@ let profileStudioDraft = null;
 const identityStylesForStudio={twilight:"Twilight velvet",rose:"Rose garden",ocean:"Moonlit ocean",meadow:"Dreamy meadow",royal:"Royal prestige",cyber:"Cyber neon",celestial:"Celestial dream",academia:"Dark academia",kawaii:"Kawaii pop",holographic:"Y2K holographic",tropical:"Tropical escape",zen:"Zen minimalist"};
 function getProfileStudioDraft() {
   const equipped = state.equippedItems || {};
-  return {frame:equipped.frame||"",cardTheme:equipped.cardTheme||"card_original",identityStyle:["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(state.profile.profileStyle)?state.profile.profileStyle:"twilight",avatar:equipped.avatar||"",aura:equipped.aura||"",badge:equipped.badge||""};
+  return {frame:equipped.frame||"",cardTheme:equipped.cardTheme||"card_original",accessory:equipped.accessory||"",identityStyle:["twilight","rose","ocean","meadow","royal","cyber","celestial","academia","kawaii","holographic","tropical","zen"].includes(state.profile.profileStyle)?state.profile.profileStyle:"twilight",avatar:equipped.avatar||"",aura:equipped.aura||"",badge:equipped.badge||""};
 }
 function renderProfileStudioOptions() {
   const identityStyles=[["twilight","Twilight velvet"],["rose","Rose garden"],["ocean","Moonlit ocean"],["meadow","Dreamy meadow"],["royal","Royal prestige"],["cyber","Cyber neon"],["celestial","Celestial dream"],["academia","Dark academia"],["kawaii","Kawaii pop"],["holographic","Y2K holographic"],["tropical","Tropical escape"],["zen","Zen minimalist"]];
-  [["studioFrameSelect","Frames","frame"],["studioAccessorySelect","Avatars","avatar"],["studioAuraSelect","Auras","aura"],["studioBadgeSelect","Badges","badge"]].forEach(([id,category,key]) => {
+  [["studioFrameSelect","Frames","frame"],["studioDecorationSelect","Avatars","avatar"],["studioAccessorySelect","Avatar Accessories","accessory"],["studioAuraSelect","Auras","aura"],["studioBadgeSelect","Badges","badge"]].forEach(([id,category,key]) => {
     const select=$(id); if(!select)return;
     const items=shopItems.filter(item=>item.category===category);
     select.innerHTML='<option value="">'+(key==="frame"?"No frame":"None")+'</option>'+items.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.icon+" "+item.name+(item.free?" · FREE":state.ownedItems.includes(item.id)?" · Owned":" · Preview only"))+'</option>').join("");
@@ -1079,12 +1093,12 @@ function renderProfileStudioPreview() {
   const root=$("profileStudioPreview");if(!root)return;
   const draft=profileStudioDraft||getProfileStudioDraft();
   const itemFor=id=>shopItems.find(item=>item.id===id);
-  const frame=itemFor(draft.frame),theme=itemFor(draft.cardTheme),accessory=itemFor(draft.avatar),aura=itemFor(draft.aura),badge=itemFor(draft.badge);
+  const frame=itemFor(draft.frame),theme=itemFor(draft.cardTheme),decoration=itemFor(draft.avatar),accessory=itemFor(draft.accessory),aura=itemFor(draft.aura),badge=itemFor(draft.badge);
   root.dataset.cardTheme=draft.cardTheme||"";
   root.dataset.profileStyle=profileStudioDraft?.identityStyle||$("profileStyle")?.value||state.profile.profileStyle||"twilight";
   const avatar=$("profileStudioAvatar");avatar.dataset.frame=draft.frame||"";avatar.dataset.aura=draft.aura||"";
   renderAvatarDisplay(avatar,profileDraftAvatar||state.profile.avatar||"💜",profileDraftPhoto!==null?profileDraftPhoto:(state.profile.photo||""));
-  const accessoryEl=$("profileStudioAccessory");accessoryEl.textContent=accessory?.icon||"";accessoryEl.hidden=!accessory;
+  const decorationEl=$("profileStudioAccessory");decorationEl.textContent=decoration?.icon||"";decorationEl.hidden=!decoration;const wearableEl=$("profileStudioWearableAccessory");if(wearableEl){wearableEl.textContent=accessory?.icon||"";wearableEl.hidden=!accessory;}
   $("profileStudioName").textContent=($("profileName")?.value||state.profile.name||"Sis").trim()||"Sis";
   $("profileStudioTitle").textContent=itemFor((state.equippedItems||{}).title)?.name||"";
   $("profileStudioBio").textContent=($("profileBio")?.value||state.profile.bio||"").trim()||"Your little corner of the universe.";
@@ -1112,18 +1126,18 @@ function initProfileStudio(){profileStudioDraft=getProfileStudioDraft();if($("pr
 $("studioAccessorySelect")?.addEventListener("change",async()=>{
   if(!profileStudioDraft)profileStudioDraft=getProfileStudioDraft();
   const itemId=$("studioAccessorySelect").value;
-  const item=itemId?shopItems.find(entry=>entry.id===itemId&&entry.category==="Avatars"):null;
+  const item=itemId?shopItems.find(entry=>entry.id===itemId&&entry.category==="Avatar Accessories"):null;
   if(itemId&&(!item||(!item.free&&!state.ownedItems.includes(item.id)))){
-    $("studioAccessorySelect").value=state.equippedItems?.avatar||"";
-    profileStudioDraft.avatar=state.equippedItems?.avatar||"";
+    $("studioAccessorySelect").value=state.equippedItems?.accessory||"";
+    profileStudioDraft.accessory=state.equippedItems?.accessory||"";
     renderProfileStudioPreview();
     toast("Preview only — unlock this avatar accessory first to apply it.");
     return;
   }
-  profileStudioDraft.avatar=itemId;
+  profileStudioDraft.accessory=itemId;
   state.equippedItems={...(state.equippedItems||{})};
-  if(itemId)state.equippedItems.avatar=itemId;
-  else delete state.equippedItems.avatar;
+  if(itemId)state.equippedItems.accessory=itemId;
+  else delete state.equippedItems.accessory;
   save();
   renderProfileStudioOptions();
   await syncAppliedStudioLook();
@@ -1198,6 +1212,7 @@ function renderEquipmentOptions() {
   const slots = {
     title: ["Titles", "Choose a title"],
     avatar: ["Avatars", "Choose an avatar decoration"],
+    accessory: ["Avatar Accessories", "Choose an avatar accessory"],
     frame: ["Frames", "Choose a frame"],
     aura: ["Auras", "Choose an aura"],
     badge: ["Badges", "Choose a badge"],
@@ -2380,7 +2395,7 @@ $("equipmentOptions").onchange = e => {
   const select = e.target.closest("[data-equip-slot]");
   if (!select) return;
   const slot = select.dataset.equipSlot;
-  const categories = { title:"Titles", avatar:"Avatars", frame:"Frames", aura:"Auras", badge:"Badges", cardTheme:"Card Themes" };
+  const categories = { title:"Titles", avatar:"Avatars", accessory:"Avatar Accessories", frame:"Frames", aura:"Auras", badge:"Badges", cardTheme:"Card Themes" };
   const expectedCategory = categories[slot];
   if (!expectedCategory) return;
   const itemId = select.value;
