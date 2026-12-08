@@ -132,3 +132,15 @@
   #view-community #communityGardenArchive .garden-landscape-sky span:nth-child(2),
   .garden-patch-scene>span{animation:none!important}
 }
+
+
+/* Always-visible Garden entrance on the Lounge welcome card. */
+#view-community .lounge-garden-entry { display:flex; align-items:center; gap:13px; width:100%; min-width:0; margin-top:18px; padding:15px 16px; border:1px solid rgba(132,174,112,.42); border-radius:17px; background:linear-gradient(115deg,rgba(61,103,69,.20),rgba(183,211,151,.13)); color:var(--text); text-align:left; cursor:pointer; box-shadow:0 8px 24px rgba(22,47,29,.12); transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; -webkit-tap-highlight-color:transparent; }
+#view-community .lounge-garden-entry:hover { transform:translateY(-2px); border-color:#9bc78b; box-shadow:0 12px 28px rgba(22,47,29,.2); }
+#view-community .lounge-garden-entry-icon { display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; border-radius:14px; background:rgba(143,185,119,.2); font-size:25px; }
+#view-community .lounge-garden-entry > span:nth-child(2) { display:grid; gap:4px; flex:1; min-width:0; }
+#view-community .lounge-garden-entry strong { color:var(--text); font-size:13px; }
+#view-community .lounge-garden-entry small { color:var(--muted); font-size:11px; line-height:1.45; }
+#view-community .lounge-garden-entry-arrow { color:#9bc78b; font-size:20px; }
+@media(max-width:600px) { #view-community .lounge-garden-entry { gap:10px; padding:13px; } #view-community .lounge-garden-entry-icon { flex-basis:40px; width:40px; height:40px; } }
+@media(prefers-reduced-motion:reduce) { #view-community .lounge-garden-entry { transition:none; } }
