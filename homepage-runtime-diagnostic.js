@@ -9,7 +9,7 @@
   panel.id = "btHomeRuntimeDiagnostic";
   panel.setAttribute("aria-label", "Homepage performance diagnostic");
   Object.assign(panel.style, {
-    position: "fixed", top: "8px", left: "8px", right: "8px", zIndex: "2147483647", pointerEvents: "auto", touchAction: "pan-y",
+    position: "fixed", top: "8px", left: "8px", right: "8px", zIndex: "2147483647", pointerEvents: "none", touchAction: "pan-y",
     maxHeight: "48vh", overflow: "auto", padding: "10px", boxSizing: "border-box",
     border: "1px solid #c8a7ed", borderRadius: "12px",
     background: "rgba(20, 13, 34, .98)", color: "#fff",
