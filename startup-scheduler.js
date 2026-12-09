@@ -31,7 +31,15 @@
   let index = 0;
   let active = false;
   let paused = false;
+  let interactionTimer = 0;
   const currentView = () => document.querySelector(".app-view.active")?.dataset.view || "home";
+  const pauseForInteraction = () => {
+    paused = true;
+    window.clearTimeout(interactionTimer);
+    interactionTimer = window.setTimeout(() => {
+      if (currentView() === "home") idle(loadNext);
+    }, 1800);
+  };
   const idle = callback => {
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(callback, { timeout: 220 });
@@ -67,9 +75,17 @@
     document.head.appendChild(script);
   }
 
+  // Optional modules may execute synchronously when inserted. Do not start
+  // another one while the user is scrolling, touching, or navigating Home.
+  document.addEventListener("scroll", pauseForInteraction, { passive: true, capture: true });
+  document.addEventListener("touchstart", pauseForInteraction, { passive: true, capture: true });
+  document.addEventListener("pointerdown", pauseForInteraction, { passive: true, capture: true });
   window.addEventListener("bt:app-view-change", event => {
-    if (event.detail?.viewId === "home" && paused) idle(loadNext);
-    else if (event.detail?.viewId && event.detail.viewId !== "home") paused = true;
+    if (event.detail?.viewId === "home" && paused) pauseForInteraction();
+    else if (event.detail?.viewId && event.detail.viewId !== "home") {
+      paused = true;
+      window.clearTimeout(interactionTimer);
+    }
   });
 
   function start() {
