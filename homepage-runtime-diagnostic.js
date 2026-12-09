@@ -37,7 +37,7 @@
   const errors = [];
   const longTasks = [];
   const longFrames = [];
-  const activity = { scroll: 0, touch: 0, pointer: 0, lastScroll: 0, lastTouch: 0, lastPointer: 0 };
+  const activity = { scroll: 0, touch: 0, pointer: 0, lastScroll: 0, lastTouch: 0, lastPointer: 0, lastPoint: null, lastTarget: "none" };
   const now = () => performance.now();
   const stamp = value => value ? Math.max(0, Math.round(now() - value)) + "ms ago" : "none";
   const addError = value => { errors.push(String(value).slice(0, 150)); if (errors.length > 3) errors.shift(); };
@@ -48,7 +48,27 @@
     try { sessionStorage.setItem("bt-home-last-scroll-diagnostic", report()); } catch (_) {}
   }, { passive: true });
   document.addEventListener("touchmove", () => { activity.touch++; activity.lastTouch = now(); }, { passive: true, capture: true });
-  document.addEventListener("pointerdown", () => { activity.pointer++; activity.lastPointer = now(); }, { passive: true, capture: true });
+  const describeHit = (x, y) => {
+    const stack = document.elementsFromPoint(x, y).slice(0, 5);
+    return stack.map(el => {
+      const c = getComputedStyle(el);
+      return el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+        (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().replace(/\\s+/g, ".").slice(0, 55) : "") +
+        "{pe:" + c.pointerEvents + ",z:" + c.zIndex + "}";
+    }).join(" > ") || "none";
+  };
+  const rememberPoint = (x, y, source) => {
+    activity.lastPoint = { x: Math.round(x), y: Math.round(y), source };
+    activity.lastTarget = describeHit(x, y);
+  };
+  document.addEventListener("pointerdown", e => {
+    activity.pointer++; activity.lastPointer = now();
+    rememberPoint(e.clientX, e.clientY, "pointerdown");
+  }, { passive: true, capture: true });
+  document.addEventListener("touchstart", e => {
+    const t = e.touches && e.touches[0];
+    if (t) rememberPoint(t.clientX, t.clientY, "touchstart");
+  }, { passive: true, capture: true });
 
   try {
     if ("PerformanceObserver" in window && PerformanceObserver.supportedEntryTypes?.includes("longtask")) {
@@ -105,6 +125,25 @@
       .filter(x => /multiplayer\\.js|homepage-runtime-diagnostic|layout\\.js|world-declutter\\.js|startup-scheduler/.test(x.src))
       .map(x => x.src.split("/").pop()).join(", ");
     const state = window.__btStartupModulesState || {};
+    const viewportHits = [
+      ["center", innerWidth / 2, innerHeight / 2],
+      ["lower", innerWidth / 2, Math.max(1, innerHeight - 90)]
+    ].map(([label, x, y]) => label + ": " + describeHit(x, y)).join(" | ");
+    const fixedLayers = Array.from(document.querySelectorAll("body *"))
+      .filter(el => {
+        const c = getComputedStyle(el);
+        if (c.position !== "fixed" && c.position !== "sticky") return false;
+        if (c.display === "none" || c.visibility === "hidden" || Number(c.opacity) < 0.05 || c.pointerEvents === "none") return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+      })
+      .slice(0, 12)
+      .map(el => {
+        const c = getComputedStyle(el), r = el.getBoundingClientRect();
+        return (el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+          (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().replace(/\\s+/g, ".").slice(0, 40) : "") +
+          "{z:" + c.zIndex + ",pe:" + c.pointerEvents + ",y:" + Math.round(r.top) + ",h:" + Math.round(r.height) + "}");
+      }).join(" | ");
     const lines = [
       "Time: " + new Date().toISOString(),
       "Page: " + document.readyState + " | " + location.hash + " | " + document.visibilityState,
@@ -117,6 +156,9 @@
       "Gate: " + styleOf(gate),
       "Scroll: " + Math.round(window.scrollY || 0) + "px | events " + activity.scroll + " | last " + stamp(activity.lastScroll),
       "Touch: " + activity.touch + " moves | last " + stamp(activity.lastTouch) + " | pointer " + activity.pointer + " | last " + stamp(activity.lastPointer),
+      "Last tap point: " + (activity.lastPoint ? activity.lastPoint.source + " " + activity.lastPoint.x + "," + activity.lastPoint.y + " => " + activity.lastTarget : "none"),
+      "Viewport hit stack: " + viewportHits,
+      "Visible fixed/sticky layers: " + (fixedLayers || "none"),
       "Long tasks: " + (longTasks.join(" ; ") || "none recorded / unsupported"),
       "Long frames: " + (longFrames.join(" ; ") || "none recorded / unsupported"),
       "Staged modules: current=" + (state.current || "none") + " loaded=" + (state.loaded?.length ?? "n/a") + " failed=" + ((state.failed || []).join(",") || "none"),
