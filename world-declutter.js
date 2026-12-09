@@ -158,6 +158,23 @@
         card.style.setProperty("display", "flex", "important");
         card.style.setProperty("content-visibility", "visible", "important");
       });
+
+      // Enforce the intended Home order after layout.js and the declutter
+      // recovery have both run: profile -> stats -> Worlds -> Daily Tambayan.
+      // Move the original nodes only; never clone/rebuild cards or progress.
+      const homeStats = homeView?.querySelector(".stats-grid");
+      const dailyHeading = homeView?.querySelector("#daily-tambayan");
+      if (homeStats && homeHeading && homeGrid) {
+        homeStats.insertAdjacentElement("afterend", homeHeading);
+        homeHeading.insertAdjacentElement("afterend", homeGrid);
+        homeRoot.dataset.btHomeWorldOrder = "stats-worlds-daily";
+      } else {
+        homeRoot.dataset.btHomeWorldOrder = "anchor-missing";
+        console.warn("Tambayan homepage order: required anchor missing", {
+          stats: !!homeStats, worldsHeading: !!homeHeading,
+          worldsGrid: !!homeGrid, dailyHeading: !!dailyHeading
+        });
+      }
     }
 
   };
