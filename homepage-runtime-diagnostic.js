@@ -78,31 +78,47 @@
     const root = document.querySelector("#home");
     const view = document.querySelector("#view-home");
     const grid = view?.querySelector(".world-grid") || root?.querySelector(".world-grid");
-    const gate = document.querySelector("#authGate");
-    const count = document.querySelectorAll(".world-card").length;
-    const inGrid = grid?.querySelectorAll(".world-card").length ?? 0;
-    const size = el => {
+    const cards = Array.from(grid?.querySelectorAll(".world-card") || []);
+    const first = cards[0], last = cards[cards.length - 1];
+    const gate = document.querySelector("#authGate, #maintenanceGate, .bt-maintenance-screen");
+    const styleOf = el => {
       if (!el) return "missing";
       const r = el.getBoundingClientRect(), c = getComputedStyle(el);
-      return c.display + "/" + c.opacity + " " + Math.round(r.width) + "x" + Math.round(r.height);
+      return [c.display, "vis=" + c.visibility, "op=" + c.opacity,
+        "pe=" + c.pointerEvents, "cv=" + c.contentVisibility,
+        "z=" + c.zIndex, "rect=" + [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)].join(",")].join(" ");
+    };
+    const topAt = el => {
+      if (!el) return "missing";
+      const r = el.getBoundingClientRect();
+      const x = Math.max(1, Math.min(innerWidth - 1, r.left + Math.min(r.width/2, innerWidth/2)));
+      const y = Math.max(1, Math.min(innerHeight - 1, r.top + Math.min(r.height/2, innerHeight/2)));
+      const top = document.elementFromPoint(x,y);
+      return (top?.tagName || "none") + "#" + (top?.id || "") + "." + (typeof top?.className === "string" ? top.className.trim().replace(/\\s+/g,".").slice(0,80) : "");
     };
     const scripts = Array.from(document.scripts)
-      .filter(x => /multiplayer\.js|homepage-runtime-diagnostic|layout\.js|world-declutter\.js/.test(x.src))
+      .filter(x => /multiplayer\\.js|homepage-runtime-diagnostic|layout\\.js|world-declutter\\.js|startup-scheduler/.test(x.src))
       .map(x => x.src.split("/").pop()).join(", ");
+    const state = window.__btStartupModulesState || {};
     const lines = [
       "Time: " + new Date().toISOString(),
       "Page: " + document.readyState + " | " + location.hash + " | " + document.visibilityState,
       "Auth: " + document.documentElement.className,
-      "Shell/view/grid: " + size(root) + " | " + size(view) + " | " + size(grid),
-      "Cards: " + count + " total / " + inGrid + " in grid",
+      "Shell: " + styleOf(root),
+      "Home view: " + styleOf(view),
+      "Grid: " + styleOf(grid),
+      "Cards: " + cards.length + " | first: " + styleOf(first) + " | last: " + styleOf(last),
+      "Hit test grid: " + topAt(grid) + " | first card: " + topAt(first),
+      "Gate: " + styleOf(gate),
       "Scroll: " + Math.round(window.scrollY || 0) + "px | events " + activity.scroll + " | last " + stamp(activity.lastScroll),
       "Touch: " + activity.touch + " moves | last " + stamp(activity.lastTouch) + " | pointer " + activity.pointer + " | last " + stamp(activity.lastPointer),
       "Long tasks: " + (longTasks.join(" ; ") || "none recorded / unsupported"),
       "Long frames: " + (longFrames.join(" ; ") || "none recorded / unsupported"),
+      "Staged modules: current=" + (state.current || "none") + " loaded=" + (state.loaded?.length ?? "n/a") + " failed=" + ((state.failed || []).join(",") || "none"),
       "Scripts: " + (scripts || "none found"),
       "Recent JS errors: " + (errors.join(" ; ") || "none captured")
     ];
-    return lines.join("\n");
+    return lines.join("\\n");
   }
   function render() { output.textContent = report(); }
   refresh.addEventListener("click", e => { e.stopPropagation(); render(); status.textContent = "Updated"; });
