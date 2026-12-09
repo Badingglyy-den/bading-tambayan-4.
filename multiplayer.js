@@ -2801,6 +2801,16 @@ if (previewRequested && currentUser && !currentUser.is_anonymous &&
     String(currentUser.email || "").toLowerCase() === previewOwnerEmail) {
   document.documentElement.classList.remove("bt-maintenance-active", "bt-maintenance-preview-requested");
   document.documentElement.classList.add("bt-maintenance-preview");
+  // Explicitly hide the maintenance DOM node as well as releasing its root
+  // class. This protects the verified owner preview from stale inline/UA state.
+  const maintenanceScreen = document.getElementById("bt-maintenance-screen");
+  if (maintenanceScreen) {
+    maintenanceScreen.hidden = true;
+    maintenanceScreen.setAttribute("aria-hidden", "true");
+    maintenanceScreen.style.setProperty("display", "none", "important");
+    maintenanceScreen.style.setProperty("visibility", "hidden", "important");
+    maintenanceScreen.style.setProperty("pointer-events", "none", "important");
+  }
   if (!document.getElementById("bt-owner-preview-banner")) {
     const previewBanner = document.createElement("div");
     previewBanner.id = "bt-owner-preview-banner";
@@ -6379,6 +6389,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (previewRequested && isPreviewOwner) {
         root.classList.remove("bt-maintenance-active", "bt-maintenance-preview-requested");
         root.classList.add("bt-maintenance-preview");
+        const maintenanceScreen = document.getElementById("bt-maintenance-screen");
+        if (maintenanceScreen) {
+          maintenanceScreen.hidden = true;
+          maintenanceScreen.setAttribute("aria-hidden", "true");
+          maintenanceScreen.style.setProperty("display", "none", "important");
+          maintenanceScreen.style.setProperty("visibility", "hidden", "important");
+          maintenanceScreen.style.setProperty("pointer-events", "none", "important");
+        }
         if (!document.getElementById("bt-owner-preview-banner")) {
           const banner = document.createElement("div");
           banner.id = "bt-owner-preview-banner";
