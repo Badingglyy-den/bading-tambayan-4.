@@ -7,8 +7,8 @@
   panel.id = "btHomeRuntimeDiagnostic";
   panel.setAttribute("aria-label", "Homepage performance diagnostic");
   Object.assign(panel.style, {
-    position: "fixed", top: "8px", left: "8px", right: "8px", zIndex: "2147483647", pointerEvents: "none",
-    maxHeight: "48vh", overflow: "hidden", padding: "10px", boxSizing: "border-box",
+    position: "fixed", top: "8px", left: "8px", right: "8px", zIndex: "2147483647", pointerEvents: "auto", touchAction: "pan-y",
+    maxHeight: "48vh", overflow: "auto", padding: "10px", boxSizing: "border-box",
     border: "1px solid #c8a7ed", borderRadius: "12px",
     background: "rgba(20, 13, 34, .98)", color: "#fff",
     font: "11px/1.4 ui-monospace, monospace", boxShadow: "0 8px 28px #0009"
@@ -25,12 +25,12 @@
   const copySaved = document.createElement("button");
   copySaved.type = "button"; copySaved.textContent = "Copy last scroll";
   for (const b of [refresh, copy, copySaved]) b.style.cssText =
-    "padding:6px 9px;border:1px solid #b99add;border-radius:8px;background:#49365f;color:white;font-weight:800";
+    "padding:8px 10px;min-height:42px;border:1px solid #b99add;border-radius:8px;background:#49365f;color:white;font-weight:800;pointer-events:auto;touch-action:manipulation;cursor:pointer";
   const status = document.createElement("span");
   status.style.cssText = "align-self:center;color:#e3c8ff";
   actions.append(refresh, copy, copySaved, status);
   const output = document.createElement("pre");
-  output.style.cssText = "margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:calc(48vh - 76px);overflow:hidden";
+  output.style.cssText = "margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:calc(48vh - 76px);overflow:auto;pointer-events:auto;-webkit-overflow-scrolling:touch";
   panel.append(heading, actions, output);
   document.body.appendChild(panel);
 
