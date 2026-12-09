@@ -1070,10 +1070,10 @@
       );
     }
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    // Switching app views can reveal a large, previously hidden DOM tree.
+    // Do not animate a long page scroll at the same time: on touch devices this
+    // competes with the first layout/paint of the destination and can look frozen.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }
   // Expose the main-view switcher for cross-section actions such as opening
   // a group chat directly from the floating Private Messages inbox.
