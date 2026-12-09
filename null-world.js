@@ -47,11 +47,15 @@
     renderStatus();
   }
 
-  window.addEventListener("tambayan:account-progress-ready", restoreAccountSave);
-  if (window.tambayanProgress?.accountProgressReady) restoreAccountSave();
   let activeObject = null;
   let moveTimer = null;
   const $ = id => ROOT.querySelector("#" + id);
+
+  // Register account restoration only after the DOM helper exists.
+  // If account progress was already ready, restoring earlier called
+  // renderStatus() while the const $ binding was still in its TDZ.
+  window.addEventListener("tambayan:account-progress-ready", restoreAccountSave);
+  if (window.tambayanProgress?.accountProgressReady) restoreAccountSave();
   function closeInspect() {
     const dialog = $("nullInspectDialog");
     if (dialog) dialog.hidden = true;
