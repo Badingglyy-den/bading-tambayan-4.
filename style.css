@@ -4295,3 +4295,27 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 #headerAvatar[data-frame="frame_classic"],#avatarPreview[data-frame="frame_classic"],#profileHeroAvatar[data-frame="frame_classic"]{outline:2px solid #a9a9b8;outline-offset:3px;border-radius:50%}
 #headerAvatar[data-frame="frame_lavender"],#avatarPreview[data-frame="frame_lavender"],#profileHeroAvatar[data-frame="frame_lavender"]{outline:3px solid #b99af4;outline-offset:3px;border-radius:50%;box-shadow:0 0 12px #a77be866}
 #headerAvatar[data-frame="frame_pearl"],#avatarPreview[data-frame="frame_pearl"],#profileHeroAvatar[data-frame="frame_pearl"]{outline:4px double #e8d9ef;outline-offset:3px;border-radius:50%;box-shadow:0 0 10px #c9b5d955}
+
+
+/* Mobile map interaction/performance guard (Dec 09):
+   Destination cards previously animated margin-top continuously, forcing
+   layout while users scroll past the map. Keep the map still on touch screens
+   and explicitly allow vertical panning over links to reduce accidental taps. */
+@media (max-width: 600px) {
+  body .verse-map-panel .map-sky,
+  body .verse-map-panel .map-destinations,
+  body .verse-map-panel .map-destinations > a.map-location {
+    touch-action: pan-y !important;
+  }
+  body .verse-map-panel .map-destinations > a.map-location {
+    animation: none !important;
+    transition: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body .verse-map-panel .map-center,
+  body .verse-map-panel .map-orbit,
+  body .verse-map-panel .map-star {
+    animation: none !important;
+  }
+}
