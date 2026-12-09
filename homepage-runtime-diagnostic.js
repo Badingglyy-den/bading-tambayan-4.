@@ -22,11 +22,13 @@
   refresh.type = "button"; refresh.textContent = "Refresh";
   const copy = document.createElement("button");
   copy.type = "button"; copy.textContent = "Copy report";
-  for (const b of [refresh, copy]) b.style.cssText =
+  const copySaved = document.createElement("button");
+  copySaved.type = "button"; copySaved.textContent = "Copy last scroll";
+  for (const b of [refresh, copy, copySaved]) b.style.cssText =
     "padding:6px 9px;border:1px solid #b99add;border-radius:8px;background:#49365f;color:white;font-weight:800";
   const status = document.createElement("span");
   status.style.cssText = "align-self:center;color:#e3c8ff";
-  actions.append(refresh, copy, status);
+  actions.append(refresh, copy, copySaved, status);
   const output = document.createElement("pre");
   output.style.cssText = "margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:calc(48vh - 76px);overflow:hidden";
   panel.append(heading, actions, output);
@@ -41,7 +43,10 @@
   const addError = value => { errors.push(String(value).slice(0, 150)); if (errors.length > 3) errors.shift(); };
   window.addEventListener("error", e => { addError("JS: " + (e.message || "unknown") + " @ " + (e.filename || "").split("/").pop() + ":" + e.lineno); });
   window.addEventListener("unhandledrejection", e => { addError("Promise: " + (e.reason?.message || e.reason || "unknown")); });
-  window.addEventListener("scroll", () => { activity.scroll++; activity.lastScroll = now(); }, { passive: true });
+  window.addEventListener("scroll", () => {
+    activity.scroll++; activity.lastScroll = now();
+    try { sessionStorage.setItem("bt-home-last-scroll-diagnostic", report()); } catch (_) {}
+  }, { passive: true });
   document.addEventListener("touchmove", () => { activity.touch++; activity.lastTouch = now(); }, { passive: true, capture: true });
   document.addEventListener("pointerdown", () => { activity.pointer++; activity.lastPointer = now(); }, { passive: true, capture: true });
 
@@ -126,6 +131,14 @@
     e.stopPropagation();
     try { await navigator.clipboard.writeText(report()); status.textContent = "Copied!"; }
     catch (_) { status.textContent = "Copy blocked; screenshot this panel."; }
+  });
+  copySaved.addEventListener("click", async e => {
+    e.stopPropagation();
+    let saved = "";
+    try { saved = sessionStorage.getItem("bt-home-last-scroll-diagnostic") || ""; } catch (_) {}
+    if (!saved) { status.textContent = "No scroll snapshot saved yet."; return; }
+    try { await navigator.clipboard.writeText(saved); status.textContent = "Last scroll copied!"; }
+    catch (_) { output.textContent = saved; status.textContent = "Snapshot shown below; copy it after reload."; }
   });
   render();
   window.setInterval(render, 3000);
