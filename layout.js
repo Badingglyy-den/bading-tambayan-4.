@@ -470,6 +470,16 @@
     });
   }
 
+  // Put the Worlds destinations immediately after the profile/stats area.
+  // The daily challenge panel is intentionally longer; leaving Worlds after it
+  // pushed the cards several screens below the initial Home view on mobile.
+  // Reuse the existing heading and grid nodes so card listeners and progress
+  // state remain untouched.
+  const homeStatsGrid = homeView?.querySelector(".stats-grid");
+  if (homeStatsGrid && homeWorldHeading && homeWorldGrid) {
+    homeStatsGrid.after(homeWorldHeading, homeWorldGrid);
+  }
+
   // Keep the homepage focused on the daily experience. Seasonal reference
   // panels remain available, but are grouped behind one calm disclosure.
   if (homeView && !homeView.querySelector(".home-discovery-drawer")) {
