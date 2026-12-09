@@ -30,6 +30,8 @@
 
   let index = 0;
   let active = false;
+  let paused = false;
+  const currentView = () => document.querySelector(".app-view.active")?.dataset.view || "home";
   const idle = callback => {
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(callback, { timeout: 220 });
@@ -39,6 +41,10 @@
   };
 
   function loadNext() {
+    // Optional world enhancements must not compete with rendering a secondary
+    // destination. Resume in the background only after the user returns Home.
+    if (currentView() !== "home") { paused = true; return; }
+    paused = false;
     if (index >= modules.length) {
       window.__btStartupModulesState.current = "";
       window.dispatchEvent(new CustomEvent("bt:startup-modules-ready"));
@@ -60,6 +66,11 @@
     };
     document.head.appendChild(script);
   }
+
+  window.addEventListener("bt:app-view-change", event => {
+    if (event.detail?.viewId === "home" && paused) idle(loadNext);
+    else if (event.detail?.viewId && event.detail.viewId !== "home") paused = true;
+  });
 
   function start() {
     if (active) return;
