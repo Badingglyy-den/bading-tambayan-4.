@@ -1,7 +1,9 @@
 (() => {
   "use strict";
   const params = new URLSearchParams(location.search);
-  // Diagnostics are opt-in only. Owner preview must not inject a full-screen\n  // high-z-index diagnostic panel over the actual app interface.\n  if (params.get("btDiag") !== "1") return;
+  // Diagnostics are opt-in only. Owner preview must not inject a full-screen
+  // high-z-index diagnostic panel over the actual app interface.
+  if (params.get("btDiag") !== "1") return;
 
   const panel = document.createElement("aside");
   panel.id = "btHomeRuntimeDiagnostic";
