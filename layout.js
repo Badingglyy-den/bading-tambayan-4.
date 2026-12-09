@@ -311,6 +311,23 @@
   }
 }
 
+/* Mobile paint budget: the Home view contains many illustrated cards and
+   long-running world modules. Avoid compositing the entire multi-screen view
+   and its decorative hover transitions on touch devices. */
+@media (max-width: 850px) {
+  .app-view { animation: none !important; transform: none !important; }
+  #view-home .world-card,
+  #view-home .world-card::before,
+  #view-home .world-card::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  #view-home .world-card:hover {
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
   `;
 
 
