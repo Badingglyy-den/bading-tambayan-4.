@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const params = new URLSearchParams(location.search);
-  if (params.get("btDiag") !== "1") return;
+  if (params.get("btDiag") !== "1" && params.get("bt-preview") !== "1") return;
 
   const panel = document.createElement("aside");
   panel.id = "btHomeRuntimeDiagnostic";
@@ -120,7 +120,7 @@
     const grid = view?.querySelector(".world-grid") || root?.querySelector(".world-grid");
     const cards = Array.from(grid?.querySelectorAll(".world-card") || []);
     const first = cards[0], last = cards[cards.length - 1];
-    const gate = document.querySelector("#authGate, #maintenanceGate, .bt-maintenance-screen");
+    const gate = document.querySelector("#bt-maintenance-screen, #authGate, #maintenanceGate, .bt-maintenance-screen");
     const styleOf = el => {
       if (!el) return "missing";
       const r = el.getBoundingClientRect(), c = getComputedStyle(el);
@@ -162,7 +162,7 @@
     const lines = [
       "Time: " + new Date().toISOString(),
       "Page: " + document.readyState + " | " + location.hash + " | " + document.visibilityState,
-      "Auth: " + document.documentElement.className,
+      "Auth: " + document.documentElement.className + " | state=" + (document.documentElement.dataset.btAuthState || "unset") + " | supabaseSDK=" + (!!window.supabase?.createClient) + " | sharedClient=" + (!!window.tambayanSupabaseClient?.auth) + " | savedSessionKey=" + (() => { try { return !!localStorage.getItem("sb-lieisalrqexbqvgjwekv-auth-token"); } catch (_) { return "storage-blocked"; } })(),
       "Shell: " + styleOf(root),
       "Home view: " + styleOf(view),
       "Grid: " + styleOf(grid),
