@@ -589,16 +589,7 @@
     {q:"64 · 32 · 16 · 8 · 4 · ?",o:["0","1","2","3"],a:"2"},
     {q:"AZ · BY · CX · DW · ?",o:["EV","EU","FV","EW"],a:"EV"}
   );
-  cases.push(
-    {story:"A sealed archive was opened without a broken lock. The access log shows one valid entry, but the room sensor recorded no door movement. A paper strip is trapped in the door frame. What should be tested first?",o:["The door may have been held slightly open while the lock engaged","The archive was entered through the roof","The sensor recorded the wrong date"],a:"The door may have been held slightly open while the lock engaged"},
-    {story:"Four people give statements about a missing key. A timestamped photo shows the hook empty at 2 PM. Dan says the key was on the hook all afternoon. Which statement is directly contradicted?",o:["Dan's","Ava's","Cara's"],a:"Dan's"},
-    {story:"A server room alarm triggered. The door log shows no entry, temperature rose, and the backup fan stopped. A maintenance ticket mentions a replacement fuse. What is the strongest first lead?",o:["Inspect the fan power circuit and replacement fuse","Interview everyone awake","Search the parking lot"],a:"Inspect the fan power circuit and replacement fuse"},
-    {story:"A painting disappeared during a power cut. Motion detection stayed active, the window sensor never changed, and dust is undisturbed. A delivery cart was logged inside. What should be checked?",o:["The cart's contents and route","The weather outside","The artist's biography"],a:"The cart's contents and route"},
-    {story:"A witness says the hallway was empty at 9:00. A camera clock is seven minutes fast. A badge log records entry at 9:04, while the camera shows 9:11. What is the corrected camera time?",o:["9:04","8:57","9:18"],a:"9:04"},
-    {story:"Three envelopes A, B, C: A says the clue is not here; B says it is in A; C says B is lying. Exactly one statement is true. Where is the clue?",o:["Envelope C","Envelope A","Envelope B"],a:"Envelope A"},
-    {story:"A laptop vanished from a locked office. The window is sealed. Access records show two unlocks; the second lasted four seconds. What is the best inference?",o:["It may have been removed during the first access","It was never in the office","The charger proves it is still there"],a:"It may have been removed during the first access"},
-    {story:"A password changed without the owner's knowledge. There is no unknown successful login, but a recovery email was opened from the owner's device. What should be checked next?",o:["The email session and recovery-link history","The keyboard","The room temperature"],a:"The email session and recovery-link history"}
-  );
+
 
 
 // CHAOS ARCADE 25 — seven new interactive puzzle types.
