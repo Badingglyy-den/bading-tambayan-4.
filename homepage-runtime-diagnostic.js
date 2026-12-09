@@ -37,16 +37,31 @@
   const errors = [];
   const longTasks = [];
   const longFrames = [];
-  const activity = { scroll: 0, touch: 0, pointer: 0, lastScroll: 0, lastTouch: 0, lastPointer: 0, lastPoint: null, lastTarget: "none" };
+  const activity = { scroll: 0, touch: 0, pointer: 0, lastScroll: 0, lastTouch: 0, lastPointer: 0, lastPoint: null, lastTarget: "none", scrollTarget: "none", scrollTop: 0 };
   const now = () => performance.now();
   const stamp = value => value ? Math.max(0, Math.round(now() - value)) + "ms ago" : "none";
   const addError = value => { errors.push(String(value).slice(0, 150)); if (errors.length > 3) errors.shift(); };
   window.addEventListener("error", e => { addError("JS: " + (e.message || "unknown") + " @ " + (e.filename || "").split("/").pop() + ":" + e.lineno); });
   window.addEventListener("unhandledrejection", e => { addError("Promise: " + (e.reason?.message || e.reason || "unknown")); });
-  window.addEventListener("scroll", () => {
+  document.addEventListener("scroll", event => {
     activity.scroll++; activity.lastScroll = now();
-    try { sessionStorage.setItem("bt-home-last-scroll-diagnostic", report()); } catch (_) {}
-  }, { passive: true });
+    const target = event.target;
+    const scrolling = target === document ? document.scrollingElement : target;
+    activity.scrollTarget = (scrolling?.id ? "#" + scrolling.id : scrolling?.tagName?.toLowerCase() || "document");
+    activity.scrollTop = Math.round(scrolling?.scrollTop || window.scrollY || 0);
+    // Persist only a tiny snapshot during scrolling. Building the full report
+    // walks the DOM and was itself creating long frames on this mobile page.
+    try {
+      sessionStorage.setItem("bt-home-last-scroll-diagnostic", JSON.stringify({
+        time: new Date().toISOString(),
+        target: activity.scrollTarget,
+        scrollTop: activity.scrollTop,
+        scrollHeight: Math.round(scrolling?.scrollHeight || document.documentElement.scrollHeight),
+        activeModule: window.__btStartupModulesState?.current || "none",
+        loadedModules: window.__btStartupModulesState?.loaded?.length ?? 0
+      }));
+    } catch (_) {}
+  }, { passive: true, capture: true });
   document.addEventListener("touchmove", () => { activity.touch++; activity.lastTouch = now(); }, { passive: true, capture: true });
   const describeHit = (x, y) => {
     const stack = document.elementsFromPoint(x, y).slice(0, 5);
@@ -129,7 +144,7 @@
       ["center", innerWidth / 2, innerHeight / 2],
       ["lower", innerWidth / 2, Math.max(1, innerHeight - 90)]
     ].map(([label, x, y]) => label + ": " + describeHit(x, y)).join(" | ");
-    const fixedLayers = Array.from(document.querySelectorAll("body *"))
+    const fixedLayers = Array.from(document.querySelectorAll("header, nav, aside, [role='dialog'], .modal, .overlay, .app-nav, .topbar, #bt-owner-preview-banner, #btHomeRuntimeDiagnostic"))
       .filter(el => {
         const c = getComputedStyle(el);
         if (c.position !== "fixed" && c.position !== "sticky") return false;
@@ -154,7 +169,7 @@
       "Cards: " + cards.length + " | first: " + styleOf(first) + " | last: " + styleOf(last),
       "Hit test grid: " + topAt(grid) + " | first card: " + topAt(first),
       "Gate: " + styleOf(gate),
-      "Scroll: " + Math.round(window.scrollY || 0) + "px | events " + activity.scroll + " | last " + stamp(activity.lastScroll),
+      "Scroll: window=" + Math.round(window.scrollY || 0) + "px | target=" + activity.scrollTarget + " top=" + activity.scrollTop + "px | events " + activity.scroll + " | last " + stamp(activity.lastScroll),
       "Touch: " + activity.touch + " moves | last " + stamp(activity.lastTouch) + " | pointer " + activity.pointer + " | last " + stamp(activity.lastPointer),
       "Last tap point: " + (activity.lastPoint ? activity.lastPoint.source + " " + activity.lastPoint.x + "," + activity.lastPoint.y + " => " + activity.lastTarget : "none"),
       "Viewport hit stack: " + viewportHits,
@@ -179,9 +194,11 @@
     let saved = "";
     try { saved = sessionStorage.getItem("bt-home-last-scroll-diagnostic") || ""; } catch (_) {}
     if (!saved) { status.textContent = "No scroll snapshot saved yet."; return; }
-    try { await navigator.clipboard.writeText(saved); status.textContent = "Last scroll copied!"; }
-    catch (_) { output.textContent = saved; status.textContent = "Snapshot shown below; copy it after reload."; }
+    let snapshot = saved;
+    try { snapshot = JSON.stringify(JSON.parse(saved), null, 2); } catch (_) {}
+    const combined = report() + "\\nLast scroll snapshot: " + snapshot;
+    try { await navigator.clipboard.writeText(combined); status.textContent = "Last scroll copied!"; }
+    catch (_) { output.textContent = combined; status.textContent = "Snapshot shown below; copy it after reload."; }
   });
   render();
-  window.setInterval(render, 3000);
 })();
