@@ -12,7 +12,7 @@
   "gathering-grounds.js?v=20261207-grounds7",
   "secret-hunt-extras.js?v=20261208-single-pass1",
   "npc-of-the-day.js?v=20261207-cast-encounters1",
-  "arcade-expansion.js?v=20261207-arcade-startup-fix1",
+  "arcade-expansion.js?v=20261209-cases-reference-fix1",
   "mystery-library-expansion.js?v=20261130-account-save1",
   "whats-new.js?v=20261208-syntax-and-latest-updates1",
   "null-world.js?v=20261130-account-save1",
