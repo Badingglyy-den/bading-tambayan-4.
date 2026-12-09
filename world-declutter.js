@@ -201,6 +201,74 @@
           worldsGrid: !!homeGrid, dailyHeading: !!dailyHeading
         });
       }
+
+      // Keep the two final destinations present even if a late-loading module
+      // replaces the grid, moves these anchors, or removes either node.
+      // The observer repairs only these static navigation cards; it does not
+      // touch player progress, account data, game state, or other world content.
+      const feedbackMarkup = '<a id="feedbackWallWorldCard" class="world-card" href="#feedbackWall"><span class="world-icon">📌</span><span class="world-kicker">COMMUNITY BOARD</span><h3>The Feedback Wall</h3><p>Pin suggestions, questions, bug reports, and feedback for our little universe.</p><b>Leave a note ↗</b></a>';
+      const dreamscapeMarkup = '<a id="dreamscapeWorldCard" class="world-card dreamscape-card" href="#dreamscapeOverlay" data-open-dreamscape><span class="world-icon">☁️</span><span class="world-kicker">WORLD 11 · THE PLACES BETWEEN SLEEP</span><h3>The Dreamscape</h3><p>Wander through impossible places, solve gentle mysteries, and gather the memories hidden inside your dreams.</p><b>Enter the Dreamscape ↗</b></a>';
+      const important = (node, property, value) => {
+        if (node.style.getPropertyValue(property) !== value ||
+            node.style.getPropertyPriority(property) !== "important") {
+          node.style.setProperty(property, value, "important");
+        }
+      };
+      const watched = new WeakSet();
+      let repairQueued = false;
+      let visibilityObserver;
+      const watchVisibility = node => {
+        if (!node || watched.has(node)) return;
+        watched.add(node);
+        visibilityObserver.observe(node, {
+          attributes: true,
+          attributeFilter: ["hidden", "style", "class"]
+        });
+      };
+      const repairDestinations = () => {
+        repairQueued = false;
+        const liveView = document.querySelector("#view-home");
+        const liveGrid = liveView?.querySelector(".world-grid") ||
+          homeRoot.querySelector(".world-grid");
+        if (!liveGrid) return;
+
+        const specs = [
+          ["feedbackWallWorldCard", feedbackMarkup],
+          ["dreamscapeWorldCard", dreamscapeMarkup]
+        ];
+        const repaired = [];
+        specs.forEach(([id, markup]) => {
+          let card = document.getElementById(id);
+          if (!card) {
+            const template = document.createElement("template");
+            template.innerHTML = markup;
+            card = template.content.firstElementChild;
+          }
+          if (!card) return;
+          if (card.parentElement !== liveGrid) liveGrid.appendChild(card);
+          card.hidden = false;
+          important(card, "display", "flex");
+          important(card, "visibility", "visible");
+          important(card, "opacity", "1");
+          important(card, "content-visibility", "visible");
+          watchVisibility(card);
+          repaired.push(card);
+        });
+        liveGrid.hidden = false;
+        important(liveGrid, "display", "grid");
+        important(liveGrid, "content-visibility", "visible");
+        watchVisibility(liveGrid);
+        homeRoot.dataset.btWorldDestinations = repaired.length === 2 ? "verified-in-grid" : "repair-incomplete";
+      };
+      const scheduleRepair = () => {
+        if (repairQueued) return;
+        repairQueued = true;
+        queueMicrotask(repairDestinations);
+      };
+      visibilityObserver = new MutationObserver(scheduleRepair);
+      const structureObserver = new MutationObserver(scheduleRepair);
+      structureObserver.observe(homeRoot, { childList: true, subtree: true });
+      repairDestinations();
     }
 
   };
