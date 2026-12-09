@@ -54,6 +54,14 @@
     });
     return window.__btSupabaseLoadPromise;
   };
+  // Start loading the auth SDK while the browser is still parsing the page.
+  // multiplayer.js reuses this exact promise, so session restoration can begin
+  // as soon as its deferred script executes instead of starting the CDN request
+  // at that later point. A failed preload remains retryable via btLoadSupabase.
+  window.__btSupabasePreloadPromise = window.btLoadSupabase().catch(error => {
+    console.warn("[BT AUTH] Early Supabase preload failed; startup will retry:", error);
+    return null;
+  });
   </script>
   <meta name="theme-color" content="#17112f">
   <meta name="description" content="Your little corner of the universe. A cozy, playful community for friends.">
