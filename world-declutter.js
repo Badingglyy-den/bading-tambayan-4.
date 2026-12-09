@@ -166,11 +166,6 @@
         "dreamscapeWorldCard",
         '<a id="dreamscapeWorldCard" class="world-card dreamscape-card" href="#dreamscapeOverlay" data-open-dreamscape><span class="world-icon">☁️</span><span class="world-kicker">WORLD 11 · THE PLACES BETWEEN SLEEP</span><h3>The Dreamscape</h3><p>Wander through impossible places, solve gentle mysteries, and gather the memories hidden inside your dreams.</p><b>Enter the Dreamscape ↗</b></a>'
       );
-      // Re-append the existing cards in document order, preserving their nodes.
-      const orderedCards = Array.from(document.querySelectorAll(".world-grid .world-card"));
-      orderedCards.forEach(card => {
-        if (card.parentElement === homeGrid) homeGrid.appendChild(card);
-      });
       [feedbackCard, dreamscapeCard].forEach(card => {
         if (!card) return;
         card.hidden = false;
