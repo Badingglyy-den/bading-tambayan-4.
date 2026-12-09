@@ -6363,13 +6363,36 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if (gate) gate.style.display = "none";
 
     if (restoredUser && !restoredUser.is_anonymous) {
-      // Preserve the signed-in state and never ask for another login just
-      // because a secondary startup step failed.
+      // Preserve a verified session even if the first startup attempt timed
+      // out. The owner-preview gate must also be released on this recovery
+      // path; otherwise the maintenance screen permanently covers the app.
       currentUser = restoredUser;
       root.classList.remove("auth-locked");
       root.dataset.btAuthState = "signed-in";
-      showWelcomeUniverse({ force: true });
-      status("Your account is still signed in. The app had a temporary startup problem; refresh when your connection is stable. Your saved progress is safe. 💜", true);
+
+      const previewRequested =
+        new URLSearchParams(window.location.search).get("bt-preview") === "1";
+      const previewOwnerEmail = "glydelarat@gmail.com";
+      const isPreviewOwner =
+        String(restoredUser.email || "").toLowerCase() === previewOwnerEmail;
+
+      if (previewRequested && isPreviewOwner) {
+        root.classList.remove("bt-maintenance-active", "bt-maintenance-preview-requested");
+        root.classList.add("bt-maintenance-preview");
+        if (!document.getElementById("bt-owner-preview-banner")) {
+          const banner = document.createElement("div");
+          banner.id = "bt-owner-preview-banner";
+          banner.innerHTML = '👑 OWNER PREVIEW · PUBLIC SITE IS STILL IN MAINTENANCE <button type="button" id="bt-owner-preview-exit">Exit preview</button>';
+          document.body.appendChild(banner);
+          document.getElementById("bt-owner-preview-exit").addEventListener("click", () => {
+            window.location.href = window.location.pathname;
+          });
+        }
+        status("Your owner session was restored. A secondary startup step needs attention, but the preview is available and your saved progress is safe. 💜", true);
+      } else {
+        showWelcomeUniverse({ force: true });
+        status("Your account is still signed in. The app had a temporary startup problem; refresh when your connection is stable. Your saved progress is safe. 💜", true);
+      }
       return;
     }
 
