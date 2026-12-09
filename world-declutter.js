@@ -144,9 +144,40 @@
     // #view-home. Search that complete container so legacy folded cards are
     // recovered even if a stale script placed them beside the current view.
     if (homeRoot && homeGrid) {
-      const allWorldCards = Array.from(homeRoot.querySelectorAll(".world-card"));
-      allWorldCards.forEach(card => {
-        if (card.parentElement !== homeGrid) homeGrid.appendChild(card);
+      // Search the whole document, not only #home: an older initializer may
+      // have moved a destination card outside <main>. Reparent the original
+      // nodes so their listeners and any attached state remain intact.
+      const allWorldCards = Array.from(document.querySelectorAll(".world-card"));
+      const ensureDestinationCard = (id, markup) => {
+        let card = document.getElementById(id);
+        if (!card) {
+          const template = document.createElement("template");
+          template.innerHTML = markup.trim();
+          card = template.content.firstElementChild;
+        }
+        if (card && card.parentElement !== homeGrid) homeGrid.appendChild(card);
+        return card;
+      };
+      const feedbackCard = ensureDestinationCard(
+        "feedbackWallWorldCard",
+        '<a id="feedbackWallWorldCard" class="world-card" href="#feedbackWall"><span class="world-icon">📌</span><span class="world-kicker">COMMUNITY BOARD</span><h3>The Feedback Wall</h3><p>Pin suggestions, questions, bug reports, and feedback for our little universe.</p><b>Leave a note ↗</b></a>'
+      );
+      const dreamscapeCard = ensureDestinationCard(
+        "dreamscapeWorldCard",
+        '<a id="dreamscapeWorldCard" class="world-card dreamscape-card" href="#dreamscapeOverlay" data-open-dreamscape><span class="world-icon">☁️</span><span class="world-kicker">WORLD 11 · THE PLACES BETWEEN SLEEP</span><h3>The Dreamscape</h3><p>Wander through impossible places, solve gentle mysteries, and gather the memories hidden inside your dreams.</p><b>Enter the Dreamscape ↗</b></a>'
+      );
+      // Re-append the existing cards in document order, preserving their nodes.
+      const orderedCards = Array.from(document.querySelectorAll(".world-grid .world-card"));
+      orderedCards.forEach(card => {
+        if (card.parentElement === homeGrid) homeGrid.appendChild(card);
+      });
+      [feedbackCard, dreamscapeCard].forEach(card => {
+        if (!card) return;
+        card.hidden = false;
+        card.style.setProperty("display", "flex", "important");
+        card.style.setProperty("visibility", "visible", "important");
+        card.style.setProperty("opacity", "1", "important");
+        card.style.setProperty("content-visibility", "visible", "important");
       });
       homeRoot.querySelectorAll(".home-worlds-more, .home-world-grid-extra").forEach(wrapper => wrapper.remove());
       if (homeHeading) homeHeading.hidden = false;
