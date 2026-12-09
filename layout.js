@@ -388,6 +388,21 @@
     }
     @media(prefers-reduced-motion:reduce) { .home-discovery-drawer-chevron { transition:none; } }
   `;
+  style.textContent += `
+    .map-discoveries-drawer { margin:18px 0 24px; border:1px solid var(--line,rgba(255,255,255,.14)); border-radius:17px; background:rgba(255,255,255,.025); overflow:hidden; }
+    .map-discoveries-drawer > summary { display:flex; align-items:center; gap:12px; min-height:68px; padding:13px 16px; cursor:pointer; list-style:none; -webkit-tap-highlight-color:transparent; }
+    .map-discoveries-drawer > summary::-webkit-details-marker { display:none; }
+    .map-discoveries-icon { display:grid; place-items:center; flex:0 0 38px; height:38px; border-radius:12px; background:rgba(167,124,232,.13); color:var(--accent,#c6a5ff); font-size:22px; }
+    .map-discoveries-drawer > summary > span:nth-child(2) { display:grid; gap:4px; min-width:0; flex:1; }
+    .map-discoveries-drawer summary strong { color:var(--text,#fff); font-size:13px; }
+    .map-discoveries-drawer summary small { color:var(--muted,#b9aecb); font-size:11px; line-height:1.45; }
+    .map-discoveries-chevron { color:var(--accent,#c6a5ff); font-size:20px; transition:transform .2s ease; }
+    .map-discoveries-drawer[open] .map-discoveries-chevron { transform:rotate(180deg); }
+    .map-discoveries-content { padding:0 12px 12px; }
+    @media(max-width:600px) { .map-discoveries-drawer > summary { min-height:62px; padding:11px 12px; } .map-discoveries-drawer summary small { font-size:10px; } .map-discoveries-content { padding:0 8px 8px; } }
+    @media(prefers-reduced-motion:reduce) { .map-discoveries-chevron { transition:none; } }
+  `;
+
   document.head.appendChild(style);
 
   const views = {};
@@ -424,6 +439,33 @@
       if (node) view.appendChild(node);
     }
   });
+
+  // Keep the Map destination lightweight on mobile: its source range also
+  // contains three substantial discovery experiences. Preserve their existing
+  // nodes/listeners/state, but place them behind one native disclosure so the
+  // first Map paint does not have to render the entire Forgotten Attic at once.
+  const mapView = views.map;
+  if (mapView && !mapView.querySelector(".map-discoveries-drawer")) {
+    const mapPanel = mapView.querySelector(".verse-map-panel");
+    const discoverySections = ["secretEncounters", "hidden-rooms", "forgotten-attic"]
+      .map(id => mapView.querySelector("#" + id))
+      .filter(Boolean);
+    if (mapPanel && discoverySections.length) {
+      const drawer = document.createElement("details");
+      drawer.className = "map-discoveries-drawer";
+      drawer.innerHTML = `
+        <summary>
+          <span class="map-discoveries-icon" aria-hidden="true">✧</span>
+          <span><strong>Beyond the Map</strong><small>Secret Encounters, hidden rooms, and the Forgotten Attic</small></span>
+          <span class="map-discoveries-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="map-discoveries-content"></div>
+      `;
+      mapPanel.insertAdjacentElement("afterend", drawer);
+      const content = drawer.querySelector(".map-discoveries-content");
+      discoverySections.forEach(section => content.appendChild(section));
+    }
+  }
 
   const homeView = views.home;
 
