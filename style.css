@@ -3893,11 +3893,12 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .ca25-mine-cell{aspect-ratio:1;min-width:0;border:1px solid rgba(120,110,150,.25);border-radius:7px;background:rgba(139,107,214,.14);font-weight:900;font-size:clamp(.7rem,3vw,1rem);color:var(--text,#252238);padding:0;}
 .ca25-mine-cell.revealed{background:rgba(130,130,150,.12);}
 .ca25-mine-cell.mine{background:#ffd8d8;}
-.ca25-nono-clues{display:flex;gap:14px;justify-content:space-between;font-size:.72rem;line-height:1.65;margin:8px 0;}
-.ca25-nono-clues>div{min-width:0;overflow-wrap:anywhere;}
-.ca25-nono-board{--nono-size:5;display:grid;grid-template-columns:repeat(var(--nono-size),minmax(0,1fr));gap:3px;max-width:310px;margin:10px auto;}
-.ca25-nono-cell{aspect-ratio:1;border:1px solid rgba(120,110,150,.35);border-radius:3px;background:rgba(139,107,214,.08);padding:0;min-width:0;}
-.ca25-nono-cell.filled{background:var(--accent,#8b6bd6);}
+.ca25-nono-clues{display:grid;grid-template-columns:1fr;gap:8px;font-size:.8rem;line-height:1.7;margin:12px auto;max-width:430px;}
+.ca25-nono-clues>div{min-width:0;overflow-wrap:anywhere;padding:8px 10px;border-radius:10px;background:rgba(139,107,214,.08);}
+.ca25-nono-clues>div b{display:block;margin-bottom:3px;font-size:.68rem;letter-spacing:.08em;color:var(--accent,#8b6bd6);}
+.ca25-nono-board{--nono-size:5;display:grid;grid-template-columns:repeat(var(--nono-size),minmax(0,1fr));gap:4px;width:100%;max-width:430px;margin:14px auto;padding:5px;border:2px solid var(--accent,#8b6bd6);border-radius:10px;background:rgba(139,107,214,.12);}
+.ca25-nono-cell{display:block;width:100%;min-width:0;min-height:30px;aspect-ratio:1;border:1px solid rgba(120,110,150,.45);border-radius:4px;background:var(--surface,rgba(255,255,255,.5));padding:0;touch-action:manipulation;}
+.ca25-nono-cell.filled{background:var(--accent,#8b6bd6);border-color:var(--accent,#8b6bd6);}
 .ca25-ladder-words{display:flex;justify-content:center;align-items:center;gap:12px;font-size:1.25rem;font-weight:900;letter-spacing:.13em;margin:12px 0;}
 .ca25-ladder-path{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0;}
 .ca25-ladder-path span{padding:5px 8px;border-radius:7px;background:rgba(139,107,214,.13);font-weight:800;letter-spacing:.08em;}
@@ -3915,7 +3916,7 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .ca25-chess-square.light{background:#f2e6ce;color:#24212a;}
 .ca25-chess-square.dark{background:#8b9b82;color:#fff;}
 .ca25-chess-options{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
-@media(max-width:480px){.ca25-nono-clues{font-size:.65rem;gap:8px}.ca25-tier-heading{align-items:flex-start;flex-direction:column;gap:3px}.ca25-sudoku-board{max-width:100%}.ca25-hanoi-rod{min-height:130px}.ca25-hanoi-stack{height:95px}}
+@media(max-width:480px){.ca25-nono-clues{font-size:.78rem;gap:7px}.ca25-nono-board{gap:3px;padding:4px}.ca25-nono-cell{min-height:28px}.ca25-tier-heading{align-items:flex-start;flex-direction:column;gap:3px}.ca25-sudoku-board{max-width:100%}.ca25-hanoi-rod{min-height:130px}.ca25-hanoi-stack{height:95px}}
 
 
 /* Chaos Arcade discovery controls */
