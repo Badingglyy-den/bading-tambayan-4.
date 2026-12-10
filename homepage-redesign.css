@@ -7079,3 +7079,77 @@ html.welcome-open #btDmLauncher{display:none!important}
 #home #dreamscapeWorldCard .world-icon {
   display: grid !important;
 }
+
+
+/* LAST-WORLD TEXT RECOVERY — reset inherited text paint on every text node.
+   Keep the two destination cards readable even if a theme/global rule applies
+   transparent text, zero-sized text, clipping, or blend effects to anchors. */
+#home #feedbackWallWorldCard,
+#home #dreamscapeWorldCard {
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+  mix-blend-mode: normal !important;
+}
+#home #feedbackWallWorldCard > .world-kicker,
+#home #dreamscapeWorldCard > .world-kicker {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  font-size: 9px !important;
+  line-height: 1.4 !important;
+  letter-spacing: .12em !important;
+  font-weight: 900 !important;
+}
+#home #feedbackWallWorldCard > h3,
+#home #dreamscapeWorldCard > h3 {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin: 7px 0 5px !important;
+  font-size: 17px !important;
+  line-height: 1.15 !important;
+  font-weight: 800 !important;
+  text-indent: 0 !important;
+  clip-path: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+#home #feedbackWallWorldCard > p,
+#home #dreamscapeWorldCard > p {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin: 0 0 11px !important;
+  min-height: 0 !important;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+  text-indent: 0 !important;
+  clip-path: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+#home #feedbackWallWorldCard > b,
+#home #dreamscapeWorldCard > b {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+  font-weight: 900 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+#home #feedbackWallWorldCard > .world-icon,
+#home #dreamscapeWorldCard > .world-icon {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  font-size: 25px !important;
+}
+#home #feedbackWallWorldCard > .world-kicker,
+#home #feedbackWallWorldCard > b { color:#76502f!important; -webkit-text-fill-color:#76502f!important; }
+#home #feedbackWallWorldCard > h3 { color:#493747!important; -webkit-text-fill-color:#493747!important; }
+#home #feedbackWallWorldCard > p { color:#604f5c!important; -webkit-text-fill-color:#604f5c!important; }
+#home #dreamscapeWorldCard > .world-kicker { color:#d8c5ff!important; -webkit-text-fill-color:#d8c5ff!important; }
+#home #dreamscapeWorldCard > h3 { color:#fff4ff!important; -webkit-text-fill-color:#fff4ff!important; }
+#home #dreamscapeWorldCard > p { color:#e0d9f5!important; -webkit-text-fill-color:#e0d9f5!important; }
+#home #dreamscapeWorldCard > b { color:#f5d6a6!important; -webkit-text-fill-color:#f5d6a6!important; }
