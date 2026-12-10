@@ -4305,24 +4305,28 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .ca25-nono-cell.marked-empty{background:#fff!important;border:2px dashed #d06b83!important;color:#c04468!important;}
 .ca25-nono-cell:disabled{cursor:default;opacity:1;}
 
-/* Nonogram board layout hardening: preserve a real square grid on mobile and desktop. */
+/* Nonogram board: fixed square grid with equal rows and columns. */
 #ca25NonoBoard.ca25-nono-board{
   display:grid!important;
   grid-template-columns:repeat(var(--nono-size,5),minmax(0,1fr))!important;
-  grid-auto-rows:1fr!important;
+  grid-template-rows:repeat(var(--nono-size,5),minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  width:min(100%,360px)!important;
+  max-width:360px!important;
+  aspect-ratio:1 / 1!important;
+  height:auto!important;
+  box-sizing:border-box!important;
   align-items:stretch!important;
   justify-items:stretch!important;
-  width:100%!important;
-  max-width:430px!important;
 }
 #ca25NonoBoard .ca25-nono-cell{
   display:block!important;
   box-sizing:border-box!important;
   width:100%!important;
-  height:auto!important;
+  height:100%!important;
   min-width:0!important;
-  min-height:clamp(32px,7vw,52px)!important;
-  aspect-ratio:1 / 1!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
   padding:0!important;
   margin:0!important;
   flex:none!important;
