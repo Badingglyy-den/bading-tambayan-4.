@@ -6991,3 +6991,91 @@ html.welcome-open #btDmLauncher{display:none!important}
     max-width:78px!important;max-height:78px!important;border-radius:18px!important;overflow:visible!important;
   }
 }
+
+/* FINAL DESTINATIONS — explicit contrast and mobile paint recovery.
+   These two cards were added after the original six-world visual system,
+   so give them their own stable surfaces and readable text in every theme. */
+#home #feedbackWallWorldCard,
+#home #dreamscapeWorldCard {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  grid-column: span 1 !important;
+  min-width: 0 !important;
+  min-height: 185px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  content-visibility: visible !important;
+  pointer-events: auto !important;
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  z-index: 1 !important;
+}
+#home #feedbackWallWorldCard {
+  color: #493747 !important;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(255,255,255,.7), transparent 34%),
+    linear-gradient(145deg, #f4e7d7, #d9c0aa) !important;
+  border: 1px solid #c8a88c !important;
+  box-shadow: 0 10px 26px rgba(45,28,38,.18) !important;
+}
+#home #feedbackWallWorldCard .world-icon {
+  color: #684b5c !important;
+  background: rgba(255,255,255,.48) !important;
+  border-color: rgba(104,75,92,.25) !important;
+}
+#home #feedbackWallWorldCard .world-kicker,
+#home #feedbackWallWorldCard b {
+  color: #76502f !important;
+  -webkit-text-fill-color: #76502f !important;
+}
+#home #feedbackWallWorldCard h3 {
+  color: #493747 !important;
+  -webkit-text-fill-color: #493747 !important;
+}
+#home #feedbackWallWorldCard p {
+  color: #604f5c !important;
+  -webkit-text-fill-color: #604f5c !important;
+}
+#home #dreamscapeWorldCard {
+  color: #f5efff !important;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(189,170,255,.24), transparent 38%),
+    linear-gradient(145deg, #26385c, #49386d) !important;
+  border: 1px solid rgba(190,174,255,.58) !important;
+  box-shadow: 0 12px 30px rgba(24,18,48,.34) !important;
+}
+#home #dreamscapeWorldCard .world-icon {
+  color: #fff !important;
+  background: rgba(210,195,255,.13) !important;
+  border-color: rgba(210,195,255,.42) !important;
+}
+#home #dreamscapeWorldCard .world-kicker {
+  color: #d8c5ff !important;
+  -webkit-text-fill-color: #d8c5ff !important;
+}
+#home #dreamscapeWorldCard h3 {
+  color: #fff4ff !important;
+  -webkit-text-fill-color: #fff4ff !important;
+}
+#home #dreamscapeWorldCard p {
+  color: #e0d9f5 !important;
+  -webkit-text-fill-color: #e0d9f5 !important;
+}
+#home #dreamscapeWorldCard b {
+  color: #f5d6a6 !important;
+  -webkit-text-fill-color: #f5d6a6 !important;
+}
+#home #feedbackWallWorldCard :is(.world-icon,.world-kicker,h3,p,b),
+#home #dreamscapeWorldCard :is(.world-icon,.world-kicker,h3,p,b) {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+#home #feedbackWallWorldCard .world-icon,
+#home #dreamscapeWorldCard .world-icon {
+  display: grid !important;
+}
