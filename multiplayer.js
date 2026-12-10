@@ -11612,7 +11612,6 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu > input[type=file] {display:none!important}
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineEmojiToggle,
-    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton,
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .online-photo-button,
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .bt-meme-open,
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > .bt-sticker-open {display:none!important}
@@ -11622,6 +11621,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       margin:0!important;padding:0 12px!important;border:1px solid rgba(213,185,255,.22)!important;
       border-radius:12px!important;background:rgba(169,139,255,.16)!important;color:#fff!important;
       font-size:12px!important;font-weight:800!important;white-space:nowrap!important;
+    }
+    #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-compose-actions > #onlineVoiceRecordButton {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 auto!important;min-width:76px!important;width:auto!important;height:42px!important;min-height:42px!important;
+      margin:0!important;padding:0 12px!important;border:1px solid #9477b1!important;
+      border-radius:11px!important;background:#49365f!important;color:#fff!important;
+      font-family:inherit!important;font-size:12px!important;font-weight:800!important;
+      line-height:1!important;white-space:nowrap!important;cursor:pointer!important;
     }
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu #onlineEmojiToggle,
     #btRoomConversationLayer #onlineTambayan.bt-room-open #onlineMessageForm .online-tools-menu #onlineVoiceRecordButton {
