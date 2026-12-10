@@ -4331,3 +4331,21 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
   margin:0!important;
   flex:none!important;
 }
+
+
+/* Nonogram: correct taps progressively reveal a colorful pixel-art picture. */
+#ca25NonoBoard .ca25-nono-cell.nono-correct-pixel,
+#ca25NonoBoard .ca25-nono-cell.revealed-pixel{
+  background:var(--nono-pixel-color,#d95791)!important;
+  border-color:rgba(92,43,111,.72)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 1px 3px rgba(58,35,83,.18)!important;
+}
+#ca25NonoBoard .ca25-nono-cell.nono-wrong-pixel{
+  background:#f8dce2!important;
+  border-color:#d66b82!important;
+  box-shadow:inset 0 0 0 2px rgba(214,107,130,.2)!important;
+}
+#ca25NonoBoard .ca25-nono-cell.revealed-empty{
+  background:rgba(255,255,255,.38)!important;
+  border-color:rgba(139,107,214,.2)!important;
+}
