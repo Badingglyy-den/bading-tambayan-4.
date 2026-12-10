@@ -134,32 +134,37 @@ function ca25NonoRender(){
  board.style.setProperty("aspect-ratio","1 / 1","important");
  board.style.setProperty("height","auto","important");
  board.innerHTML=pat.join("").split("").map((_,i)=>'<button type="button" class="ca25-nono-cell" data-nono="'+i+'" data-state="empty" aria-label="Row '+(Math.floor(i/size)+1)+', column '+(i%size+1)+', empty"></button>').join("");
- // Bind directly to each tile so every tap visibly updates it.
- board.querySelectorAll("[data-nono]").forEach(tile=>{
-  tile.addEventListener("click",()=>{
-   if(ca25.nonoSolved)return;
-   const state=tile.dataset.state||"empty";
-   const next=state==="empty"?"filled":state==="filled"?"marked":"empty";
-   tile.dataset.state=next;
-   const index=Number(tile.dataset.nono);
-   const rowIndex=Math.floor(index/size), colIndex=index%size;
-   const isPicturePixel=pat[rowIndex][colIndex]==="1";
-   tile.classList.toggle("filled",next==="filled");
-   tile.classList.toggle("marked-empty",next==="marked");
-   tile.classList.toggle("nono-correct-pixel",next==="filled"&&isPicturePixel);
-   tile.classList.toggle("nono-wrong-pixel",next==="filled"&&!isPicturePixel);
-   tile.style.removeProperty("--nono-pixel-color");
-   if(next==="filled"&&isPicturePixel){
-    const palette=["#ff8fb1","#f36f9d","#d95791","#b94caa","#9257c7","#6c68d8","#5688dc","#55a9c9","#55b99d"];
-    tile.style.setProperty("--nono-pixel-color",palette[rowIndex%palette.length]);
-   }
-   tile.textContent=next==="marked"?"×":"";
-   const row=rowIndex+1,col=colIndex+1;
-   tile.setAttribute("aria-label","Row "+row+", column "+col+", "+(next==="marked"?"marked empty":next==="filled"?(isPicturePixel?"correct picture pixel":"filled, check this pixel"):"empty"));
-   ca25ById("ca25NonoResult").textContent=next==="filled"?(isPicturePixel?"A picture pixel revealed! Keep going to uncover the image.":"That square is not part of the picture. You can change it."): "Tile updated: "+(next==="marked"?"marked empty.":"cleared.");
-  });
- });
- ca25ById("ca25NonoResult").textContent="Tap a tile: first tap fills it, second marks it empty (×), third clears it.";
+ // Use delegated input handling so taps keep working even if the board is re-rendered.
+ board.onclick=(event)=>{
+  const tile=event.target.closest("[data-nono]");
+  if(!tile||!board.contains(tile)||ca25.nonoSolved)return;
+  const state=tile.dataset.state||"empty";
+  const next=state==="empty"?"filled":state==="filled"?"marked":"empty";
+  tile.dataset.state=next;
+  const index=Number(tile.dataset.nono);
+  const rowIndex=Math.floor(index/size),colIndex=index%size;
+  const isPicturePixel=pat[rowIndex][colIndex]==="1";
+  tile.classList.toggle("filled",next==="filled");
+  tile.classList.toggle("marked-empty",next==="marked");
+  tile.classList.toggle("nono-correct-pixel",next==="filled"&&isPicturePixel);
+  tile.classList.toggle("nono-wrong-pixel",next==="filled"&&!isPicturePixel);
+  tile.style.removeProperty("--nono-pixel-color");
+  tile.style.removeProperty("background-color");
+  if(next==="filled"&&isPicturePixel){
+   const palette=["#ff8fb1","#f36f9d","#d95791","#b94caa","#9257c7","#6c68d8","#5688dc","#55a9c9","#55b99d"];
+   const pixelColor=palette[rowIndex%palette.length];
+   tile.style.setProperty("--nono-pixel-color",pixelColor);
+   tile.style.setProperty("background-color",pixelColor,"important");
+  }else if(next==="filled"){
+   tile.style.setProperty("background-color","#e7a0a0","important");
+  }else if(next==="marked"){
+   tile.style.setProperty("background-color","#fff","important");
+  }
+  tile.textContent=next==="marked"?"×":"";
+  const row=rowIndex+1,col=colIndex+1;
+  tile.setAttribute("aria-label","Row "+row+", column "+col+", "+(next==="marked"?"marked empty":next==="filled"?(isPicturePixel?"correct picture pixel":"filled, check this pixel"):"empty"));
+  ca25ById("ca25NonoResult").textContent=next==="filled"?(isPicturePixel?"✨ Picture pixel revealed! Keep going to uncover the image.":"Not part of the picture — try another square or change this one."): "Tile updated: "+(next==="marked"?"marked empty.":"cleared.");
+ };
 ca25ById("ca25NonoCheck").onclick=()=>{
  if(ca25.nonoSolved)return;
  const pat=ca25NonoPatterns[ca25.nonoPattern%ca25NonoPatterns.length],size=pat.length;
