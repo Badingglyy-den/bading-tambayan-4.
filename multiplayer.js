@@ -5128,7 +5128,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
       return;
     }
     closePhotoDraft();
-    btPhotoDraft = { file, target, cameraInputId };
+    btPhotoDraft = { file, target, cameraInputId, conversationId: target === "dm" ? String(dmActiveConversation || "") : "" };
     btPhotoDraftUrl = URL.createObjectURL(file);
     const modal = document.createElement("div");
     modal.id = "btPhotoSendPreview";
@@ -5178,17 +5178,29 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
         sendButton.disabled = true;
         sendButton.textContent = "Sending…";
         Promise.resolve(draft.target === "dm"
-          ? uploadDmMedia(draft.file, "photo")
+          ? uploadDmMedia(draft.file, "photo", draft.conversationId)
           : sendPhoto(draft.file))
           .then(() => { closePhotoDraft(); status("Photo sent!"); })
           .catch(error => {
             sendButton.disabled = false;
             sendButton.textContent = "Send photo";
-            status(error.message || "Photo couldn't be sent.", true);
+            let errorNote = modal.querySelector("[data-photo-error]");
+            if (!errorNote) {
+              errorNote = document.createElement("p");
+              errorNote.dataset.photoError = "true";
+              errorNote.setAttribute("role", "alert");
+              errorNote.style.cssText = "color:#ffb4b4;font-weight:700;margin:8px 0";
+              modal.querySelector(".bt-photo-preview-card").insertBefore(errorNote, modal.querySelector(".bt-photo-preview-actions"));
+            }
+            errorNote.textContent = error.message || "Photo couldn't be sent. Please try again.";
           });
       }
     });
-    document.body.appendChild(modal);
+    // Mount the photo draft beside the DM window at the document root.
+    // The DM window is also mounted there with a maximum z-index; keeping the
+    // preview as its later root-level sibling guarantees it paints above the
+    // conversation instead of being trapped in the body stacking context.
+    document.documentElement.appendChild(modal);
     modal.querySelector("[data-photo-send]").focus();
   }
 
@@ -10256,10 +10268,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   }
 
-  async function uploadDmMedia(file, kind) {
-    if(!file || !dmActiveConversation) return;
+  async function uploadDmMedia(file, kind, conversationIdOverride = "") {
+    if (!client || !currentUser) throw new Error("Please sign in again before sending media.");
+    if (!file) throw new Error("No media file was selected.");
+    const conversationId = String(conversationIdOverride || dmActiveConversation || "");
+    if (!conversationId) throw new Error("Open a private conversation before sending a photo.");
     if(file.size>10*1024*1024) throw new Error("Media must be 10MB or smaller.");
-    const conversationId=String(dmActiveConversation);
     const replyTo=dmReplyTo;
     const ext=(file.name.split(".").pop()|| (kind==="photo"?"jpg":"webm")).replace(/[^a-z0-9]/gi,"").toLowerCase();
     const path=conversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
