@@ -128,7 +128,11 @@ function ca25NonoRender(){
  board.style.setProperty("--nono-size",String(size));
  board.style.setProperty("display","grid","important");
  board.style.setProperty("grid-template-columns","repeat("+size+", minmax(0, 1fr))","important");
- board.style.setProperty("grid-auto-rows","1fr","important");
+ board.style.setProperty("grid-template-rows","repeat("+size+", minmax(0, 1fr))","important");
+ board.style.setProperty("grid-auto-flow","row","important");
+ board.style.setProperty("width","min(100%, 360px)","important");
+ board.style.setProperty("aspect-ratio","1 / 1","important");
+ board.style.setProperty("height","auto","important");
  board.innerHTML=pat.join("").split("").map((_,i)=>'<button type="button" class="ca25-nono-cell" data-nono="'+i+'" data-state="empty" aria-label="Row '+(Math.floor(i/size)+1)+', column '+(i%size+1)+', empty"></button>').join("");
  // Bind directly to each tile so every tap visibly updates it.
  board.querySelectorAll("[data-nono]").forEach(tile=>{
