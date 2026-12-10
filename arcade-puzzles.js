@@ -141,13 +141,22 @@ function ca25NonoRender(){
    const state=tile.dataset.state||"empty";
    const next=state==="empty"?"filled":state==="filled"?"marked":"empty";
    tile.dataset.state=next;
+   const index=Number(tile.dataset.nono);
+   const rowIndex=Math.floor(index/size), colIndex=index%size;
+   const isPicturePixel=pat[rowIndex][colIndex]==="1";
    tile.classList.toggle("filled",next==="filled");
    tile.classList.toggle("marked-empty",next==="marked");
+   tile.classList.toggle("nono-correct-pixel",next==="filled"&&isPicturePixel);
+   tile.classList.toggle("nono-wrong-pixel",next==="filled"&&!isPicturePixel);
+   tile.style.removeProperty("--nono-pixel-color");
+   if(next==="filled"&&isPicturePixel){
+    const palette=["#ff8fb1","#f36f9d","#d95791","#b94caa","#9257c7","#6c68d8","#5688dc","#55a9c9","#55b99d"];
+    tile.style.setProperty("--nono-pixel-color",palette[rowIndex%palette.length]);
+   }
    tile.textContent=next==="marked"?"×":"";
-   const row=Math.floor(Number(tile.dataset.nono)/size)+1;
-   const col=Number(tile.dataset.nono)%size+1;
-   tile.setAttribute("aria-label","Row "+row+", column "+col+", "+(next==="marked"?"marked empty":next));
-   ca25ById("ca25NonoResult").textContent=next==="filled"?"Pixel filled. Tap again to mark it empty, or tap once more to clear it.":"Tile updated: "+(next==="marked"?"marked empty.":"cleared.");
+   const row=rowIndex+1,col=colIndex+1;
+   tile.setAttribute("aria-label","Row "+row+", column "+col+", "+(next==="marked"?"marked empty":next==="filled"?(isPicturePixel?"correct picture pixel":"filled, check this pixel"):"empty"));
+   ca25ById("ca25NonoResult").textContent=next==="filled"?(isPicturePixel?"A picture pixel revealed! Keep going to uncover the image.":"That square is not part of the picture. You can change it."): "Tile updated: "+(next==="marked"?"marked empty.":"cleared.");
   });
  });
  ca25ById("ca25NonoResult").textContent="Tap a tile: first tap fills it, second marks it empty (×), third clears it.";
@@ -158,7 +167,19 @@ ca25ById("ca25NonoCheck").onclick=()=>{
  const ok=cells.length===size*size&&cells.every((b,i)=>b.classList.contains("filled")===(pat[Math.floor(i/size)][i%size]==="1"));
  if(ok){
   ca25.nonoSolved=true;
-  cells.forEach((b,i)=>{b.disabled=true;b.classList.add("revealed-pixel");});
+  cells.forEach((b,i)=>{
+   b.disabled=true;
+   const r=Math.floor(i/size),c=i%size;
+   if(pat[r][c]==="1"){
+    const palette=["#ff8fb1","#f36f9d","#d95791","#b94caa","#9257c7","#6c68d8","#5688dc","#55a9c9","#55b99d"];
+    b.classList.add("revealed-pixel","nono-correct-pixel");
+    b.style.setProperty("--nono-pixel-color",palette[r%palette.length]);
+   }else{
+    b.classList.remove("filled","marked-empty","nono-wrong-pixel");
+    b.classList.add("revealed-empty-pixel");
+    b.textContent="";
+   }
+  });
   ca25Reward("Nonogram solved!",16);
   ca25ById("ca25NonoResult").textContent="✨ Picture complete! You revealed the pixel art. Press Next puzzle when you're ready.";
   ca25ById("ca25NonoCheck").disabled=true;
