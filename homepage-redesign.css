@@ -7153,3 +7153,24 @@ html.welcome-open #btDmLauncher{display:none!important}
 #home #dreamscapeWorldCard > h3 { color:#fff4ff!important; -webkit-text-fill-color:#fff4ff!important; }
 #home #dreamscapeWorldCard > p { color:#e0d9f5!important; -webkit-text-fill-color:#e0d9f5!important; }
 #home #dreamscapeWorldCard > b { color:#f5d6a6!important; -webkit-text-fill-color:#f5d6a6!important; }
+
+
+/* FINAL CARD CONTENT PAINT FIX — keep destination text above decorative layers. */
+#home #feedbackWallWorldCard,
+#home #dreamscapeWorldCard {
+  isolation: isolate !important;
+}
+#home #feedbackWallWorldCard > *,
+#home #dreamscapeWorldCard > * {
+  position: relative !important;
+  z-index: 5 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  clip-path: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+#home #feedbackWallWorldCard > .world-icon,
+#home #dreamscapeWorldCard > .world-icon {
+  z-index: 6 !important;
+}
