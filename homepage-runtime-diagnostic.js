@@ -130,6 +130,38 @@
         "pe=" + c.pointerEvents, "cv=" + c.contentVisibility,
         "z=" + c.zIndex, "rect=" + [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)].join(",")].join(" ");
     };
+    const destinationReport = id => {
+      const card = document.getElementById(id);
+      if (!card) return id + ": MISSING";
+      const describe = el => {
+        if (!el) return "missing";
+        const s = getComputedStyle(el), r = el.getBoundingClientRect();
+        const text = String(el.innerText || el.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 90);
+        return (el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.trim().replace(/\\s+/g, ".") : "")) +
+          "{txt:" + JSON.stringify(text) + ",d:" + s.display + ",v:" + s.visibility +
+          ",o:" + s.opacity + ",color:" + s.color + ",fill:" + s.getPropertyValue("-webkit-text-fill-color") +
+          ",fs:" + s.fontSize + ",lh:" + s.lineHeight + ",w:" + Math.round(r.width) +
+          ",h:" + Math.round(r.height) + ",pos:" + s.position + ",clip:" + s.clipPath +
+          ",rects:" + el.getClientRects().length + "}";
+      };
+      const parent = card.parentElement;
+      const children = [".world-icon", ".world-kicker", "h3", "p", "b"]
+        .map(selector => describe(card.querySelector(selector))).join(" | ");
+      const c = getComputedStyle(card), r = card.getBoundingClientRect();
+      return id + ": parent=" + (parent?.id || parent?.className || parent?.tagName || "none") +
+        " | card{d:" + c.display + ",v:" + c.visibility + ",o:" + c.opacity +
+        ",cv:" + c.contentVisibility + ",color:" + c.color + ",fs:" + c.fontSize +
+        ",w:" + Math.round(r.width) + ",h:" + Math.round(r.height) +
+        ",overflow:" + c.overflow + ",clip:" + c.clipPath + ",filter:" + c.filter +
+        ",transform:" + c.transform + "} | " + children;
+    };
+    const resourceReport = () => {
+      const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]'));
+      return links.map(link => {
+        const url = new URL(link.href, location.href);
+        return url.pathname.split("/").pop() + (link.sheet ? ":loaded" : ":NOT-LOADED");
+      }).join(", ");
+    };
     const topAt = el => {
       if (!el) return "missing";
       const r = el.getBoundingClientRect();
@@ -169,6 +201,9 @@
       "Home view: " + styleOf(view),
       "Grid: " + styleOf(grid),
       "Cards: " + cards.length + " | first: " + styleOf(first) + " | last: " + styleOf(last),
+      destinationReport("feedbackWallWorldCard"),
+      destinationReport("dreamscapeWorldCard"),
+      "Stylesheets: " + resourceReport(),
       "Hit test grid: " + topAt(grid) + " | first card: " + topAt(first),
       "Gate: " + styleOf(gate),
       "Scroll: window=" + Math.round(window.scrollY || 0) + "px | target=" + activity.scrollTarget + " top=" + activity.scrollTop + "px | events " + activity.scroll + " | last " + stamp(activity.lastScroll),
