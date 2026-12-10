@@ -5355,6 +5355,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     .bt-dm-voice-preview audio{display:block;width:100%;max-width:100%;height:38px}
     .bt-dm-voice-preview>div{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
     .bt-dm-voice-preview button{border:0;border-radius:9px;padding:8px 12px;font:600 13px inherit}
+    #btDmVoice{min-width:82px;padding:8px 12px;font-size:13px;font-weight:700;gap:6px}
     #btDmVoiceDiscard{background:#51445f;color:#fff}
     #btDmVoiceSend{background:#bd8cff;color:#241532}
     .bt-dm-emoji{display:flex;gap:5px;overflow-x:auto;padding:6px 10px}
@@ -5720,6 +5721,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
   let dmVoiceChunks = [];
   let dmVoicePreviewBlob = null;
   let dmVoicePreviewUrl = null;
+  let dmVoiceStopTimer = null;
   let dmPeerLastReadAt = null;
   let dmSeenPollTimer = null;
   let dmTypingChannel = null;
@@ -5858,7 +5860,7 @@ $("onlinePhotoInput").addEventListener("change", async event => {
       <div id="btDmReplyComposer" hidden></div>
       <div class="bt-dm-tools">
         <label for="btDmPhoto" title="Send photo">📷</label><input id="btDmPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
-        <button type="button" id="btDmVoice" title="Record voice message">🎙️</button>
+        <button type="button" id="btDmVoice" title="Record voice message" aria-label="Record voice message">🎙️ Voice</button>
         <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false">😊</button>
         <span id="btDmVoiceStatus" hidden>Recording…</span>
       </div>
@@ -6736,7 +6738,8 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         const recordedMime=dmVoiceRecorder?.mimeType||dmVoiceChunks[0]?.type||"audio/webm";
         const blob=new Blob(dmVoiceChunks,{type:recordedMime});
         dmVoiceStream?.getTracks().forEach(t=>t.stop()); dmVoiceStream=null; dmVoiceRecorder=null; dmVoiceChunks=[];
-        $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
+        if(dmVoiceStopTimer) { clearTimeout(dmVoiceStopTimer); dmVoiceStopTimer=null; }
+        $("btDmVoiceStatus").hidden=true; button.textContent="🎙️ Voice"; button.title="Record voice message"; button.setAttribute("aria-label","Record voice message");
         if(!blob.size) { alert("No audio was recorded. Please try again."); return; }
         if(blob.size>10*1024*1024) { alert("Voice message must be 10MB or smaller."); return; }
         dmVoicePreviewBlob=blob;
@@ -6745,11 +6748,14 @@ $("onlinePhotoInput").addEventListener("change", async event => {
         $("btDmVoicePreview").hidden=false;
       };
       dmVoiceRecorder.start();
-      button.textContent="⏹️"; button.title="Stop recording";
+      button.textContent="⏹️ Stop"; button.title="Stop recording"; button.setAttribute("aria-label","Stop voice recording");
+      $("btDmVoiceStatus").textContent="Recording… tap Stop (2-minute limit)";
       $("btDmVoiceStatus").hidden=false;
+      dmVoiceStopTimer=setTimeout(()=>{ if(dmVoiceRecorder && dmVoiceRecorder.state!=="inactive") dmVoiceRecorder.stop(); },120000);
     } catch(error) {
       dmVoiceStream?.getTracks().forEach(t=>t.stop()); dmVoiceStream=null; dmVoiceRecorder=null;
-      $("btDmVoiceStatus").hidden=true; button.textContent="🎙️"; button.title="Record voice message";
+      if(dmVoiceStopTimer) { clearTimeout(dmVoiceStopTimer); dmVoiceStopTimer=null; }
+      $("btDmVoiceStatus").hidden=true; button.textContent="🎙️ Voice"; button.title="Record voice message"; button.setAttribute("aria-label","Record voice message");
       alert(error.message||"Microphone access was unavailable.");
     }
   }
