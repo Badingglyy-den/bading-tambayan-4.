@@ -70,7 +70,7 @@
     return stack.map(el => {
       const c = getComputedStyle(el);
       return el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
-        (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().replace(/\\s+/g, ".").slice(0, 55) : "") +
+        (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().replace(/\s+/g, ".").slice(0, 55) : "") +
         "{pe:" + c.pointerEvents + ",z:" + c.zIndex + "}";
     }).join(" > ") || "none";
   };
@@ -136,8 +136,8 @@
       const describe = el => {
         if (!el) return "missing";
         const s = getComputedStyle(el), r = el.getBoundingClientRect();
-        const text = String(el.innerText || el.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 90);
-        return (el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.trim().replace(/\\s+/g, ".") : "")) +
+        const text = String(el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 90);
+        return (el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.trim().replace(/\s+/g, ".") : "")) +
           "{txt:" + JSON.stringify(text) + ",d:" + s.display + ",v:" + s.visibility +
           ",o:" + s.opacity + ",color:" + s.color + ",fill:" + s.getPropertyValue("-webkit-text-fill-color") +
           ",fs:" + s.fontSize + ",lh:" + s.lineHeight + ",w:" + Math.round(r.width) +
@@ -168,10 +168,10 @@
       const x = Math.max(1, Math.min(innerWidth - 1, r.left + Math.min(r.width/2, innerWidth/2)));
       const y = Math.max(1, Math.min(innerHeight - 1, r.top + Math.min(r.height/2, innerHeight/2)));
       const top = document.elementFromPoint(x,y);
-      return (top?.tagName || "none") + "#" + (top?.id || "") + "." + (typeof top?.className === "string" ? top.className.trim().replace(/\\s+/g,".").slice(0,80) : "");
+      return (top?.tagName || "none") + "#" + (top?.id || "") + "." + (typeof top?.className === "string" ? top.className.trim().replace(/\s+/g,".").slice(0,80) : "");
     };
     const scripts = Array.from(document.scripts)
-      .filter(x => /multiplayer\\.js|homepage-runtime-diagnostic|layout\\.js|world-declutter\\.js|startup-scheduler/.test(x.src))
+      .filter(x => /multiplayer\.js|homepage-runtime-diagnostic|layout\.js|world-declutter\.js|startup-scheduler/.test(x.src))
       .map(x => x.src.split("/").pop()).join(", ");
     const state = window.__btStartupModulesState || {};
     const viewportHits = [
@@ -190,7 +190,7 @@
       .map(el => {
         const c = getComputedStyle(el), r = el.getBoundingClientRect();
         return (el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
-          (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().replace(/\\s+/g, ".").slice(0, 40) : "") +
+          (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().replace(/\s+/g, ".").slice(0, 40) : "") +
           "{z:" + c.zIndex + ",pe:" + c.pointerEvents + ",y:" + Math.round(r.top) + ",h:" + Math.round(r.height) + "}");
       }).join(" | ");
     const lines = [
