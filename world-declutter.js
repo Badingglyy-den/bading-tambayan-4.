@@ -267,7 +267,13 @@
       };
       visibilityObserver = new MutationObserver(scheduleRepair);
       const structureObserver = new MutationObserver(scheduleRepair);
-      structureObserver.observe(homeRoot, { childList: true, subtree: true });
+      // Watch only the structural containers that can move/replace the world grid.
+      // Observing the entire Home subtree caused every chat, profile, game, and
+      // counter update to schedule a destination-card repair, creating needless
+      // main-thread work while the user was interacting with the app.
+      structureObserver.observe(homeRoot, { childList: true });
+      if (homeView) structureObserver.observe(homeView, { childList: true });
+      structureObserver.observe(homeGrid, { childList: true });
       repairDestinations();
     }
 
