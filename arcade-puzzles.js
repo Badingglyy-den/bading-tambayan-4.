@@ -121,18 +121,35 @@ function ca25NonoRender(){
  const pat=ca25NonoPatterns[ca25.nonoPattern%ca25NonoPatterns.length],size=pat.length;
  const rows=pat.map(r=>ca25Clue(r.split("")));
  const cols=Array.from({length:size},(_,c)=>ca25Clue(pat.map(r=>r[c])));
+ const board=ca25ById("ca25NonoBoard");
+ ca25.nonoSolved=false;
  ca25ById("ca25NonoMeta").textContent="PUZZLE "+(ca25.nonoLevel+1)+" · "+size+" × "+size;
  ca25ById("ca25NonoClues").innerHTML="<div><b>ROW CLUES</b><br>"+rows.join("<br>")+"</div><div><b>COLUMN CLUES</b><br>"+cols.join(" · ")+"</div>";
- ca25ById("ca25NonoBoard").style.setProperty("--nono-size",size);
- ca25ById("ca25NonoBoard").innerHTML=pat.join("").split("").map((_,i)=>'<button class="ca25-nono-cell" data-nono="'+i+'" aria-label="Cell '+(i+1)+'"></button>').join("");
- ca25ById("ca25NonoResult").textContent="Fill the shaded squares to match both sets of clues.";
+ board.style.setProperty("--nono-size",size);
+ board.innerHTML=pat.join("").split("").map((_,i)=>'<button type="button" class="ca25-nono-cell" data-nono="'+i+'" aria-label="Row '+(Math.floor(i/size)+1)+', column '+(i%size+1)+', empty"></button>').join("");
+ ca25ById("ca25NonoResult").textContent="Tap the squares you think belong to the picture. The pixel pattern will build as you go.";
+ ca25ById("ca25NonoCheck").disabled=false;
 }
-ca25ById("ca25NonoBoard").onclick=e=>{const b=e.target.closest("[data-nono]");if(b)b.classList.toggle("filled");};
+ca25ById("ca25NonoBoard").onclick=e=>{
+ const b=e.target.closest("[data-nono]");
+ if(!b||ca25.nonoSolved)return;
+ b.classList.toggle("filled");
+ b.setAttribute("aria-label",b.classList.contains("filled")?"Filled pixel":"Empty pixel");
+};
 ca25ById("ca25NonoCheck").onclick=()=>{
- const pat=ca25NonoPatterns[ca25.nonoPattern%ca25NonoPatterns.length];
- const ok=[...document.querySelectorAll("[data-nono]")].every((b,i)=>b.classList.contains("filled")===(pat[Math.floor(i/pat.length)][i%pat.length]==="1"));
- if(ok){ca25.nonoLevel++;ca25.nonoPattern++;ca25Reward("Nonogram solved!",16);ca25ById("ca25NonoResult").textContent="Picture revealed! Next pattern awaits. ✨";ca25NonoRender();}
- else ca25ById("ca25NonoResult").textContent="Some squares don't match. Recheck the row and column clues.";
+ if(ca25.nonoSolved)return;
+ const pat=ca25NonoPatterns[ca25.nonoPattern%ca25NonoPatterns.length],size=pat.length;
+ const cells=[...ca25ById("ca25NonoBoard").querySelectorAll("[data-nono]")];
+ const ok=cells.length===size*size&&cells.every((b,i)=>b.classList.contains("filled")===(pat[Math.floor(i/size)][i%size]==="1"));
+ if(ok){
+  ca25.nonoSolved=true;
+  cells.forEach((b,i)=>{b.disabled=true;b.classList.add("revealed-pixel");});
+  ca25Reward("Nonogram solved!",16);
+  ca25ById("ca25NonoResult").textContent="✨ Picture complete! You revealed the pixel art. Press Next puzzle when you're ready.";
+  ca25ById("ca25NonoCheck").disabled=true;
+ }else{
+  ca25ById("ca25NonoResult").textContent="Not quite yet! Some filled squares don't match the picture. Recheck the row and column clues.";
+ }
 };
 ca25ById("ca25NonoNext").onclick=()=>{ca25.nonoLevel++;ca25.nonoPattern++;ca25NonoRender();};
 
