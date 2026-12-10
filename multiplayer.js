@@ -5106,6 +5106,60 @@ $("onlinePhotoInput").addEventListener("change", async event => {
     mobileComposer.appendChild(actions);
   }
 
+  // Keep the room voice recorder visible outside any overflow/tools menu.
+  // Re-assert its position after the responsive composer has rearranged controls.
+  const roomVoiceButton = document.querySelector("#onlineTambayan #onlineVoiceRecordButton");
+  const roomMessageForm = document.querySelector("#onlineTambayan #onlineMessageForm");
+  if (roomVoiceButton && roomMessageForm) {
+    roomVoiceButton.type = "button";
+    roomVoiceButton.textContent = "🎙️ Voice";
+    roomVoiceButton.title = "Record a voice message";
+    roomVoiceButton.setAttribute("aria-label", "Record a voice message");
+    roomVoiceButton.hidden = false;
+    roomVoiceButton.removeAttribute("hidden");
+    const actionBar = roomMessageForm.querySelector(".online-compose-actions");
+    if (actionBar && roomVoiceButton.parentElement !== actionBar) actionBar.appendChild(roomVoiceButton);
+    else if (!actionBar && roomVoiceButton.parentElement !== roomMessageForm) roomMessageForm.appendChild(roomVoiceButton);
+  }
+  const roomVoiceVisibilityStyle = document.createElement("style");
+  roomVoiceVisibilityStyle.textContent = `
+    #onlineTambayan #onlineVoiceRecordButton {
+      display:inline-flex !important;
+      visibility:visible !important;
+      opacity:1 !important;
+      pointer-events:auto !important;
+      align-items:center !important;
+      justify-content:center !important;
+      gap:5px !important;
+      min-width:76px !important;
+      width:auto !important;
+      height:44px !important;
+      min-height:44px !important;
+      padding:6px 10px !important;
+      flex:0 0 auto !important;
+      white-space:nowrap !important;
+      font-size:13px !important;
+      line-height:1 !important;
+      color:#fff !important;
+      background:rgba(194,158,255,.20) !important;
+      border:1px solid rgba(194,158,255,.48) !important;
+      border-radius:12px !important;
+      position:relative !important;
+      z-index:2 !important;
+    }
+    #onlineTambayan .online-compose-actions {
+      display:flex !important;
+      visibility:visible !important;
+      opacity:1 !important;
+      align-items:center !important;
+      flex-wrap:wrap !important;
+      gap:7px !important;
+      min-height:48px !important;
+      overflow:visible !important;
+    }
+  `;
+  document.head.appendChild(roomVoiceVisibilityStyle);
+
   const mobileComposerStructureStyle = document.createElement("style");
   mobileComposerStructureStyle.textContent = `
     @media (max-width:760px) {
