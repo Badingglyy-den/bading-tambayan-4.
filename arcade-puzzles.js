@@ -126,16 +126,24 @@ function ca25NonoRender(){
  ca25ById("ca25NonoMeta").textContent="PUZZLE "+(ca25.nonoLevel+1)+" · "+size+" × "+size;
  ca25ById("ca25NonoClues").innerHTML="<div><b>ROW CLUES</b><br>"+rows.join("<br>")+"</div><div><b>COLUMN CLUES</b><br>"+cols.join(" · ")+"</div>";
  board.style.setProperty("--nono-size",size);
- board.innerHTML=pat.join("").split("").map((_,i)=>'<button type="button" class="ca25-nono-cell" data-nono="'+i+'" aria-label="Row '+(Math.floor(i/size)+1)+', column '+(i%size+1)+', empty"></button>').join("");
- ca25ById("ca25NonoResult").textContent="Tap the squares you think belong to the picture. The pixel pattern will build as you go.";
- ca25ById("ca25NonoCheck").disabled=false;
-}
-ca25ById("ca25NonoBoard").onclick=e=>{
- const b=e.target.closest("[data-nono]");
- if(!b||ca25.nonoSolved)return;
- b.classList.toggle("filled");
- b.setAttribute("aria-label",b.classList.contains("filled")?"Filled pixel":"Empty pixel");
-};
+ board.innerHTML=pat.join("").split("").map((_,i)=>'<button type="button" class="ca25-nono-cell" data-nono="'+i+'" data-state="empty" aria-label="Row '+(Math.floor(i/size)+1)+', column '+(i%size+1)+', empty"></button>').join("");
+ // Bind directly to each tile so every tap visibly updates it.
+ board.querySelectorAll("[data-nono]").forEach(tile=>{
+  tile.addEventListener("click",()=>{
+   if(ca25.nonoSolved)return;
+   const state=tile.dataset.state||"empty";
+   const next=state==="empty"?"filled":state==="filled"?"marked":"empty";
+   tile.dataset.state=next;
+   tile.classList.toggle("filled",next==="filled");
+   tile.classList.toggle("marked-empty",next==="marked");
+   tile.textContent=next==="marked"?"×":"";
+   const row=Math.floor(Number(tile.dataset.nono)/size)+1;
+   const col=Number(tile.dataset.nono)%size+1;
+   tile.setAttribute("aria-label","Row "+row+", column "+col+", "+(next==="marked"?"marked empty":next));
+   ca25ById("ca25NonoResult").textContent=next==="filled"?"Pixel filled. Tap again to mark it empty, or tap once more to clear it.":"Tile updated: "+(next==="marked"?"marked empty.":"cleared.");
+  });
+ });
+ ca25ById("ca25NonoResult").textContent="Tap a tile: first tap fills it, second marks it empty (×), third clears it.";
 ca25ById("ca25NonoCheck").onclick=()=>{
  if(ca25.nonoSolved)return;
  const pat=ca25NonoPatterns[ca25.nonoPattern%ca25NonoPatterns.length],size=pat.length;
