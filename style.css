@@ -3893,11 +3893,14 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .ca25-mine-cell{aspect-ratio:1;min-width:0;border:1px solid rgba(120,110,150,.25);border-radius:7px;background:rgba(139,107,214,.14);font-weight:900;font-size:clamp(.7rem,3vw,1rem);color:var(--text,#252238);padding:0;}
 .ca25-mine-cell.revealed{background:rgba(130,130,150,.12);}
 .ca25-mine-cell.mine{background:#ffd8d8;}
-.ca25-nono-clues{display:flex;gap:14px;justify-content:space-between;font-size:.72rem;line-height:1.65;margin:8px 0;}
-.ca25-nono-clues>div{min-width:0;overflow-wrap:anywhere;}
-.ca25-nono-board{--nono-size:5;display:grid;grid-template-columns:repeat(var(--nono-size),minmax(0,1fr));gap:3px;max-width:310px;margin:10px auto;}
-.ca25-nono-cell{aspect-ratio:1;border:1px solid rgba(120,110,150,.35);border-radius:3px;background:rgba(139,107,214,.08);padding:0;min-width:0;}
-.ca25-nono-cell.filled{background:var(--accent,#8b6bd6);}
+.ca25-nono-clues{display:grid;grid-template-columns:1fr;gap:8px;font-size:.8rem;line-height:1.7;margin:12px auto;max-width:430px;}
+.ca25-nono-clues>div{min-width:0;overflow-wrap:anywhere;padding:8px 10px;border-radius:10px;background:rgba(139,107,214,.08);}
+.ca25-nono-clues>div b{display:block;margin-bottom:3px;font-size:.68rem;letter-spacing:.08em;color:var(--accent,#8b6bd6);}
+.ca25-nono-board{--nono-size:5;display:grid;grid-template-columns:repeat(var(--nono-size),minmax(0,1fr));gap:4px;width:100%;max-width:430px;margin:14px auto;padding:5px;border:2px solid var(--accent,#8b6bd6);border-radius:10px;background:rgba(139,107,214,.12);}
+.ca25-nono-cell{display:block;width:100%;min-width:0;min-height:30px;aspect-ratio:1;border:1px solid rgba(120,110,150,.45);border-radius:4px;background:var(--surface,rgba(255,255,255,.5));padding:0;touch-action:manipulation;}
+.ca25-nono-cell.filled{background:var(--accent,#8b6bd6);border-color:var(--accent,#8b6bd6);}
+.ca25-nono-cell.revealed-pixel{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);cursor:default;}
+.ca25-nono-cell:disabled{opacity:1;}
 .ca25-ladder-words{display:flex;justify-content:center;align-items:center;gap:12px;font-size:1.25rem;font-weight:900;letter-spacing:.13em;margin:12px 0;}
 .ca25-ladder-path{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0;}
 .ca25-ladder-path span{padding:5px 8px;border-radius:7px;background:rgba(139,107,214,.13);font-weight:800;letter-spacing:.08em;}
@@ -3915,7 +3918,7 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 .ca25-chess-square.light{background:#f2e6ce;color:#24212a;}
 .ca25-chess-square.dark{background:#8b9b82;color:#fff;}
 .ca25-chess-options{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
-@media(max-width:480px){.ca25-nono-clues{font-size:.65rem;gap:8px}.ca25-tier-heading{align-items:flex-start;flex-direction:column;gap:3px}.ca25-sudoku-board{max-width:100%}.ca25-hanoi-rod{min-height:130px}.ca25-hanoi-stack{height:95px}}
+@media(max-width:480px){.ca25-nono-clues{font-size:.78rem;gap:7px}.ca25-nono-board{gap:3px;padding:4px}.ca25-nono-cell{min-height:28px}.ca25-tier-heading{align-items:flex-start;flex-direction:column;gap:3px}.ca25-sudoku-board{max-width:100%}.ca25-hanoi-rod{min-height:130px}.ca25-hanoi-stack{height:95px}}
 
 
 /* Chaos Arcade discovery controls */
@@ -4295,3 +4298,77 @@ body[data-theme="matcha"] .comfort-panel .soft-btn{border:1px solid #77936d88!im
 #headerAvatar[data-frame="frame_classic"],#avatarPreview[data-frame="frame_classic"],#profileHeroAvatar[data-frame="frame_classic"]{outline:2px solid #a9a9b8;outline-offset:3px;border-radius:50%}
 #headerAvatar[data-frame="frame_lavender"],#avatarPreview[data-frame="frame_lavender"],#profileHeroAvatar[data-frame="frame_lavender"]{outline:3px solid #b99af4;outline-offset:3px;border-radius:50%;box-shadow:0 0 12px #a77be866}
 #headerAvatar[data-frame="frame_pearl"],#avatarPreview[data-frame="frame_pearl"],#profileHeroAvatar[data-frame="frame_pearl"]{outline:4px double #e8d9ef;outline-offset:3px;border-radius:50%;box-shadow:0 0 10px #c9b5d955}
+
+/* Nonogram tile states: make every tap unmistakable on light and dark themes. */
+.ca25-nono-cell{background:#eee9f7!important;border:2px solid #a99abf!important;color:#4b3568!important;font-weight:900;font-size:clamp(15px,3vw,22px);cursor:pointer;position:relative;z-index:1;touch-action:manipulation;-webkit-tap-highlight-color:rgba(139,107,214,.35);}
+.ca25-nono-cell.filled{background:#8052d6!important;border-color:#5830a8!important;color:#fff!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 0 0 1px rgba(88,48,168,.18);}
+.ca25-nono-cell.marked-empty{background:#fff!important;border:2px dashed #d06b83!important;color:#c04468!important;}
+.ca25-nono-cell:disabled{cursor:default;opacity:1;}
+
+/* Nonogram board: fixed square grid with equal rows and columns. */
+#ca25NonoBoard.ca25-nono-board{
+  display:grid!important;
+  grid-template-columns:repeat(var(--nono-size,5),minmax(0,1fr))!important;
+  grid-template-rows:repeat(var(--nono-size,5),minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  width:min(100%,360px)!important;
+  max-width:360px!important;
+  aspect-ratio:1 / 1!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+}
+#ca25NonoBoard .ca25-nono-cell{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
+  padding:0!important;
+  margin:0!important;
+  flex:none!important;
+}
+
+
+/* Nonogram: correct taps progressively reveal a colorful pixel-art picture. */
+#ca25NonoBoard .ca25-nono-cell.nono-correct-pixel,
+#ca25NonoBoard .ca25-nono-cell.revealed-pixel{
+  background:var(--nono-pixel-color,#d95791)!important;
+  border-color:rgba(92,43,111,.72)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 1px 3px rgba(58,35,83,.18)!important;
+}
+#ca25NonoBoard .ca25-nono-cell.nono-wrong-pixel{
+  background:#f8dce2!important;
+  border-color:#d66b82!important;
+  box-shadow:inset 0 0 0 2px rgba(214,107,130,.2)!important;
+}
+#ca25NonoBoard .ca25-nono-cell.revealed-empty{
+  background:rgba(255,255,255,.38)!important;
+  border-color:rgba(139,107,214,.2)!important;
+}
+
+
+/* Nonogram picture reveal: correct filled cells show their pixel-art colors immediately. */
+#ca25NonoBoard .ca25-nono-cell.filled.nono-correct-pixel,
+#ca25NonoBoard .ca25-nono-cell.revealed-pixel{
+  background:var(--nono-pixel-color,#ff8fb1)!important;
+  border-color:rgba(92,48,128,.72)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.48),0 1px 3px rgba(45,25,70,.16)!important;
+}
+#ca25NonoBoard .ca25-nono-cell.filled.nono-wrong-pixel{
+  background:#e7a0a0!important;
+  border-color:#b84d5b!important;
+  color:#702b36!important;
+}
+#ca25NonoBoard .ca25-nono-cell.marked-empty{
+  background:#fff!important;
+  color:#c04468!important;
+}
+#ca25NonoBoard .ca25-nono-cell.revealed-empty-pixel{
+  background:rgba(139,107,214,.10)!important;
+  border-color:rgba(139,107,214,.22)!important;
+  box-shadow:none!important;
+}
