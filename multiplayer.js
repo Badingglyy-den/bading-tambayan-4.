@@ -9,6 +9,10 @@
   var dmConversationsLoadPromise = null;
   var dmConversations = new Map();
   var dmChannel = null;
+  var dmRealtimeState = "CLOSED";
+  var roomRealtimeState = "CLOSED";
+  var chatRecoveryTimer = null;
+  var chatRecoveryBusy = false;
   var dmActiveConversation = null;
   var dmActivePeer = null;
   var dmSelfMainProfile = null;
@@ -3800,6 +3804,7 @@ renderRoomList();
       .on("presence", { event: "sync" }, renderMembers)
       .on("broadcast", { event: "typing" }, event => { handleTyping(event?.payload); })
       .subscribe(async state => {
+        roomRealtimeState = state;
         if (state === "SUBSCRIBED") {
                     await roomChannel.track({
             user_id: currentUser.id, display_name: profile.display_name,
@@ -4906,9 +4911,8 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
 
     attachBubbleReactionGesture(item,message,"room");
     refreshBubbleReactions(item,message,"room");
-    if (wasNearBottom) {
-      messageList.scrollTop = messageList.scrollHeight;
-    }
+    // Keep the newest message in view after every live or catch-up append.
+    messageList.scrollTop = messageList.scrollHeight;
     if (!mine && markRead) await markMessageRead(message);
   }
   
@@ -9257,7 +9261,15 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
             refreshDmMessageReactions(item.dataset.dmMessage);
           });
         }
-      }).subscribe();
+      }).subscribe(state => {
+        dmRealtimeState = state;
+        if (state === "SUBSCRIBED" && dmActiveConversation) {
+          catchUpDmMessages(dmActiveConversation).catch(error => {
+            console.warn("[BT DM] Could not catch up after reconnect:", error);
+          });
+        }
+      });
+    startChatRecoveryRefresh();
   }
 
   // Main Universe identity resolver for the homepage DM system only.
@@ -9757,6 +9769,55 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     dmTypingIdleTimer = setTimeout(() => sendDmTypingState(false), 1700);
   }
 
+  async function catchUpDmMessages(conversationId) {
+    const id = String(conversationId || "");
+    if (!client || !currentUser || !id || dmActiveConversation !== id) return;
+    const { data, error } = await client.from("dm_messages")
+      .select("id,conversation_id,sender_id,content,created_at,reply_to")
+      .eq("conversation_id", id)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    if (dmActiveConversation !== id) return;
+    let incoming = false;
+    for (const message of (data || []).reverse()) {
+      if (dmActiveConversation !== id) return;
+      if (!document.querySelector('#btDmMessages [data-dm-message="' + CSS.escape(String(message.id)) + '"]')) {
+        if (message.sender_id !== currentUser.id) incoming = true;
+        await appendDmMessage(message);
+      }
+    }
+    if (incoming && dmActiveConversation === id) await markDmRead(id);
+  }
+
+  // Realtime is the primary delivery path. Poll only the open conversation
+  // while its channel is disconnected, so recovery stays quick without
+  // adding routine database traffic when realtime is healthy.
+  function startChatRecoveryRefresh() {
+    if (chatRecoveryTimer) return;
+    chatRecoveryTimer = window.setInterval(async () => {
+      if (document.hidden || chatRecoveryBusy) return;
+      const recoveries = [];
+      if (currentRoom && roomChannel && roomRealtimeState !== "SUBSCRIBED") {
+        recoveries.push(catchUpRoomMessages());
+      }
+      if (dmActiveConversation && dmChannel && dmRealtimeState !== "SUBSCRIBED") {
+        recoveries.push(catchUpDmMessages(dmActiveConversation));
+      }
+      if (!recoveries.length) return;
+      chatRecoveryBusy = true;
+      try {
+        const results = await Promise.allSettled(recoveries);
+        results.forEach(result => {
+          if (result.status === "rejected") console.warn("[BT CHAT] Recovery refresh failed:", result.reason);
+        });
+      } finally {
+        chatRecoveryBusy = false;
+      }
+    }, 3000);
+  }
+
   function refreshDmSeenLabels() {
     const box = $("btDmMessages");
     if (!box) return;
@@ -10157,7 +10218,12 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     item.style.setProperty("touch-action","pan-y");
     item.style.setProperty("-webkit-touch-callout","none");
     attachBubbleReactionGesture(item,message,"dm");
+    // Scroll after insertion and again next frame so the latest bubble stays
+    // visible even when its content changes the message height.
     box.scrollTop=box.scrollHeight;
+    requestAnimationFrame(() => {
+      if (box.isConnected && message.conversation_id === dmActiveConversation) box.scrollTop = box.scrollHeight;
+    });
     refreshDmMessageReactions(message.id);
   }
 
