@@ -5188,7 +5188,11 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
           });
       }
     });
-    document.body.appendChild(modal);
+    // Mount the photo draft beside the DM window at the document root.
+    // The DM window is also mounted there with a maximum z-index; keeping the
+    // preview as its later root-level sibling guarantees it paints above the
+    // conversation instead of being trapped in the body stacking context.
+    document.documentElement.appendChild(modal);
     modal.querySelector("[data-photo-send]").focus();
   }
 
