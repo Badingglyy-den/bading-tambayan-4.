@@ -125,7 +125,10 @@ function ca25NonoRender(){
  ca25.nonoSolved=false;
  ca25ById("ca25NonoMeta").textContent="PUZZLE "+(ca25.nonoLevel+1)+" · "+size+" × "+size;
  ca25ById("ca25NonoClues").innerHTML="<div><b>ROW CLUES</b><br>"+rows.join("<br>")+"</div><div><b>COLUMN CLUES</b><br>"+cols.join(" · ")+"</div>";
- board.style.setProperty("--nono-size",size);
+ board.style.setProperty("--nono-size",String(size));
+ board.style.setProperty("display","grid","important");
+ board.style.setProperty("grid-template-columns","repeat("+size+", minmax(0, 1fr))","important");
+ board.style.setProperty("grid-auto-rows","1fr","important");
  board.innerHTML=pat.join("").split("").map((_,i)=>'<button type="button" class="ca25-nono-cell" data-nono="'+i+'" data-state="empty" aria-label="Row '+(Math.floor(i/size)+1)+', column '+(i%size+1)+', empty"></button>').join("");
  // Bind directly to each tile so every tap visibly updates it.
  board.querySelectorAll("[data-nono]").forEach(tile=>{
