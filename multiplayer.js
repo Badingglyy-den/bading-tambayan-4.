@@ -8826,7 +8826,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       <div class="bt-dm-tools">
         <button type="button" id="btDmToolsToggle" aria-label="Open message tools" aria-expanded="false" aria-controls="btDmToolsMenu">＋ Tools</button>
         <div class="bt-dm-tools-menu" id="btDmToolsMenu" hidden>
-          <label for="btDmPhoto" title="Choose a photo from gallery">🖼️ Photo</label><input id="btDmPhoto" type="file" accept="image/*" hidden>
+          <label for="btDmPhoto" title="Choose a photo from gallery">🖼️ Photo</label><input id="btDmPhoto" type="file" accept="image/*" hidden><label for="btDmVideo" title="Choose a video from gallery">🎬 Video</label><input id="btDmVideo" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden>
         </div>
         <label class="bt-dm-camera-shortcut" for="btDmCamera" title="Take a photo" aria-label="Take a photo">📷</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
         <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false" title="Emojis">😊</button>
@@ -9154,6 +9154,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     });
     $("btDmPhoto").onchange = event => handleDmPhotoSelection(event, false);
     $("btDmCamera").onchange = event => handleDmPhotoSelection(event, true);
+    $("btDmVideo").onchange = handleDmVideoSelection;
     $("btDmVoice").onclick = toggleDmVoiceRecording;
     $("btDmVoiceDiscard").onclick = clearDmVoicePreview;
     $("btDmVoiceSend").onclick = sendDmVoicePreview;
@@ -10156,9 +10157,15 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       } else { const body=document.createElement("span"); body.textContent="✨ Sticker"; item.appendChild(body); }
     } else if(raw.startsWith("[[VIDEO]]")) {
       const path=raw.slice(9);
-      const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
-      if(!error && data?.signedUrl) { const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.playsInline=true; video.preload="metadata"; video.className="bt-dm-photo"; item.appendChild(video); }
-      else { const failed=document.createElement("span"); failed.textContent="🎬 Video unavailable"; item.appendChild(failed); }
+      const [{data,error},{data:downloadData,error:downloadError}]=await Promise.all([
+        client.storage.from("dm-media").createSignedUrl(path,3600),
+        client.storage.from("dm-media").createSignedUrl(path,3600,{download:true})
+      ]);
+      if(!error && data?.signedUrl) {
+        const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.playsInline=true; video.preload="metadata"; video.className="bt-dm-video"; video.style.cssText="display:block;width:min(100%,420px);max-height:58vh;object-fit:contain;border-radius:14px;background:#100b1c";
+        const download=document.createElement("a"); download.className="bt-dm-video-download"; download.href=!downloadError&&downloadData?.signedUrl?downloadData.signedUrl:data.signedUrl; download.download="tambayan-video"; download.textContent="↓ Download video"; download.style.cssText="display:inline-flex;margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(169,139,255,.16);color:inherit;text-decoration:none;font-size:12px;font-weight:700";
+        item.append(video,download);
+      } else { const failed=document.createElement("span"); failed.textContent="🎬 Video unavailable"; item.appendChild(failed); }
     } else if(raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) {
       const path=raw.slice(raw.indexOf("]]")+2);
       const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
@@ -10273,13 +10280,16 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if (!file) throw new Error("No media file was selected.");
     const conversationId = String(conversationIdOverride || dmActiveConversation || "");
     if (!conversationId) throw new Error("Open a private conversation before sending a photo.");
-    if(file.size>10*1024*1024) throw new Error("Media must be 10MB or smaller.");
+    const isVideo=kind==="video";
+    const maxBytes=isVideo?50*1024*1024:10*1024*1024;
+    if(file.size>maxBytes) throw new Error(isVideo?"Video must be 50MB or smaller.":"Media must be 10MB or smaller.");
+    if(isVideo && !/^video\\/(mp4|quicktime|webm)$/i.test(file.type||"")) throw new Error("Please choose an MP4, MOV, or WebM video.");
     const replyTo=dmReplyTo;
-    const ext=(file.name.split(".").pop()|| (kind==="photo"?"jpg":"webm")).replace(/[^a-z0-9]/gi,"").toLowerCase();
+    const ext=(file.name.split(".").pop()|| (kind==="photo"?"jpg":kind==="video"?"mp4":"webm")).replace(/[^a-z0-9]/gi,"").toLowerCase();
     const path=conversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-    const {error:uploadError}=await client.storage.from("dm-media").upload(path,file,{contentType:file.type||undefined,upsert:false});
+    const {error:uploadError}=await client.storage.from("dm-media").upload(path,file,{contentType:file.type||undefined,upsert:false,cacheControl:"3600"});
     if(uploadError) throw uploadError;
-    const content=(kind==="photo"?"[[PHOTO]]":"[[VOICE]]")+path;
+    const content=(kind==="photo"?"[[PHOTO]]":isVideo?"[[VIDEO]]":"[[VOICE]]")+path;
     const {data,error}=await client.from("dm_messages").insert({conversation_id:conversationId,sender_id:currentUser.id,content,reply_to:replyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
     if(error) { await client.storage.from("dm-media").remove([path]); throw error; }
     if (dmActiveConversation === conversationId) {
@@ -10294,6 +10304,41 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const file = event.target.files?.[0];
     event.target.value = "";
     if (file) openPhotoDraft(file, "dm", fromCamera ? "btDmCamera" : null);
+  }
+
+  function handleDmVideoSelection(event) {
+    const file=event.target.files?.[0]; event.target.value="";
+    if(file) openDmVideoDraft(file);
+  }
+  let dmVideoDraftFile=null, dmVideoDraftUrl=null;
+  function closeDmVideoDraft() {
+    const modal=document.getElementById("btDmVideoSendPreview"); if(modal) modal.remove();
+    if(dmVideoDraftUrl) URL.revokeObjectURL(dmVideoDraftUrl);
+    dmVideoDraftUrl=null; dmVideoDraftFile=null;
+  }
+  function openDmVideoDraft(file) {
+    const type=String(file.type||"");
+    if(!/^video\\/(mp4|quicktime|webm)$/i.test(type)) { chatAlert("Please choose an MP4, MOV, or WebM video."); return; }
+    if(file.size>50*1024*1024) { chatAlert("Video must be 50MB or smaller."); return; }
+    if(!dmActiveConversation) { chatAlert("Open a private conversation before choosing a video."); return; }
+    closeDmVideoDraft(); dmVideoDraftFile=file; dmVideoDraftUrl=URL.createObjectURL(file);
+    const modal=document.createElement("div"); modal.id="btDmVideoSendPreview"; modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true"); modal.setAttribute("aria-label","Preview video before sending");
+    modal.innerHTML='<div class="bt-photo-preview-card"><div class="bt-photo-preview-heading"><strong>Preview your video 🎬</strong><button type="button" data-video-cancel aria-label="Close preview">×</button></div><video class="bt-photo-preview-image" controls playsinline preload="metadata"></video><p data-video-meta></p><p>Only members of this private conversation can access the video.</p><div class="bt-photo-preview-actions"><button type="button" data-video-cancel>Cancel</button><button type="button" data-video-send>Send video</button></div></div>';
+    const style=document.createElement("style"); style.textContent='#btDmVideoSendPreview{position:fixed;inset:0;z-index:2147483647;background:rgba(8,5,18,.9);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}#btDmVideoSendPreview .bt-photo-preview-card{width:min(100%,480px);max-height:92dvh;overflow:auto;background:#211735;color:#fff;border:1px solid rgba(194,158,255,.35);border-radius:20px;padding:16px;box-shadow:0 20px 70px #0009}#btDmVideoSendPreview .bt-photo-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}#btDmVideoSendPreview video{display:block;width:100%;max-height:60dvh;object-fit:contain;margin:12px auto;border-radius:12px;background:#100b1c}#btDmVideoSendPreview p{color:#d6c9e9;font-size:.88rem}#btDmVideoSendPreview button{border:0;border-radius:12px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer;background:#bd9aff;color:#211432}#btDmVideoSendPreview [data-video-cancel]{background:rgba(255,255,255,.12);color:#fff}#btDmVideoSendPreview .bt-photo-preview-actions{display:flex;gap:10px}#btDmVideoSendPreview .bt-photo-preview-actions button{flex:1}#btDmVideoSendPreview button:disabled{opacity:.55;cursor:wait}';
+    modal.querySelector("video").src=dmVideoDraftUrl;
+    modal.querySelector("[data-video-meta]").textContent=file.name+" · "+(file.size/1024/1024).toFixed(1)+" MB";
+    modal.appendChild(style);
+    modal.addEventListener("click",event=>{
+      if(event.target===modal||event.target.closest("[data-video-cancel]")) closeDmVideoDraft();
+      if(event.target.closest("[data-video-send]")) {
+        const button=modal.querySelector("[data-video-send]"), draft=dmVideoDraftFile, conversation=String(dmActiveConversation||"");
+        if(!draft||!conversation)return;
+        button.disabled=true; button.textContent="Uploading…";
+        uploadDmMedia(draft,"video",conversation).then(()=>{closeDmVideoDraft();showChatToast("Video sent!","success");})
+          .catch(error=>{button.disabled=false;button.textContent="Retry sending";let note=modal.querySelector("[data-video-error]");if(!note){note=document.createElement("p");note.dataset.videoError="true";note.style.cssText="color:#ffb4b4;font-weight:700";modal.querySelector(".bt-photo-preview-card").insertBefore(note,modal.querySelector(".bt-photo-preview-actions"));}note.textContent=error.message||"Video couldn't be sent. Please try again.";});
+      }
+    });
+    document.documentElement.appendChild(modal);
   }
 
   async function clearDmVoicePreview() {
