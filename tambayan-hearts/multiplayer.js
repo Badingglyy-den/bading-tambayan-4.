@@ -194,6 +194,7 @@
       pet_name: myProfile ? myProfile.pet_name : petName(),
       species: myProfile ? myProfile.species : readLocal('tambayanHeartsPetSpecies','bunny'),
       personality: myProfile ? myProfile.personality : readLocal('tambayanHeartsPersonality','curious'),
+      life_stage: readLocal('tambayanHeartsGrowthXP','0') >= 36 ? 'Adult' : readLocal('tambayanHeartsGrowthXP','0') >= 12 ? 'Teen' : 'Baby',
       seen_at: new Date().toISOString()
     };
   }
@@ -210,7 +211,7 @@
       const species = SPECIES[p.species] ? p.species : 'bunny';
       const name = String(p.pet_name || 'Little friend').replace(/[&<>"']/g,'');
       const label = SPECIES[species].name;
-      return '<article class="pet-player-card"><div class="pet-player-art">'+bodySvg(species)+'</div><strong>'+name+'</strong><small>'+label+' · '+String(p.personality || 'curious')+'</small><span class="player-state">● ONLINE</span></article>';
+      return '<article class="pet-player-card"><div class="pet-player-art">'+bodySvg(species)+'</div><strong>'+name+'</strong><small>'+label+' · '+String(p.life_stage || 'Baby')+' · '+String(p.personality || 'curious')+'</small><span class="player-state">● ONLINE</span></article>';
     }).join('');
     if (match) match.innerHTML = cards || empty;
     if (visits) visits.innerHTML = cards || empty;
