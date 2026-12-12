@@ -55,6 +55,20 @@
     '.pet-home-wave.show{opacity:1}',
     '@keyframes petHomeGuestFloat{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}',
     '@media(max-width:480px){.pet-home-room{height:330px}.pet-home-guest,.pet-home-visitor{height:155px;width:100px}.pet-home-guest{left:31%}.pet-home-visitor{left:69%}.pet-home-visitor-name{left:69%}}',
+    '.pet-plaza-launch{display:block;margin:12px auto;border:1px solid #e7d7ee;border-radius:999px;background:linear-gradient(135deg,#fff,#f4e9fb);color:#76568a;padding:11px 18px;font-weight:900;box-shadow:0 5px 16px #76568a18}',
+    '.pet-plaza-overlay{position:fixed;inset:0;z-index:100000;background:#24182dcc;display:none;align-items:center;justify-content:center;padding:14px}',
+    '.pet-plaza-overlay.open{display:flex}',
+    '.pet-plaza-dialog{width:min(760px,100%);max-height:92dvh;overflow:auto;background:#fffaff;border:1px solid #eadcf0;border-radius:22px;padding:16px;color:#5e4b68;box-shadow:0 22px 70px #170d2555}',
+    '.pet-plaza-head{display:flex;justify-content:space-between;align-items:center;gap:12px}',
+    '.pet-plaza-head h3{margin:0;font-size:20px}.pet-plaza-head p{margin:4px 0;color:#8c7994;font-size:12px}',
+    '.pet-plaza-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}',
+    '.pet-plaza-player{background:linear-gradient(160deg,#fff,#f5ecfa);border:1px solid #eadcf0;border-radius:16px;padding:10px;text-align:center;min-height:132px}',
+    '.pet-plaza-player svg{width:72px;height:88px}.pet-plaza-player strong,.pet-plaza-player small{display:block}.pet-plaza-player small{color:#927e9c;font-size:10px}',
+    '.pet-plaza-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}',
+    '.pet-plaza-actions button,.pet-plaza-close{border:1px solid #e7d7ee;border-radius:999px;background:#fff;padding:9px 12px;color:#76568a;font-weight:850;font-size:12px}',
+    '.pet-plaza-feed{border-radius:14px;background:#f8f1fb;padding:11px;min-height:46px;font-size:12px;text-align:center;color:#76568a}',
+    '.pet-plaza-player.plaza-bounce svg{animation:petHomeHop .6s ease-in-out 2}',
+    '@media(max-width:480px){.pet-plaza-dialog{padding:12px;border-radius:18px}.pet-plaza-players{grid-template-columns:repeat(2,minmax(0,1fr))}}',
     '.pet-home-visit-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0;justify-content:center}',
     '.pet-home-visit-actions button{border:1px solid #eadfed;border-radius:999px;background:#fff;color:#71577e;padding:8px 11px;font-size:10px;font-weight:850}',
     '.pet-home-guest{cursor:pointer;transition:filter .2s}',
@@ -344,7 +358,16 @@
     card.append(art,name,meta,state,actions);
     return card;
   }
+  function ensurePlazaButton() {
+    if ($('petPlazaLaunch')) return;
+    const anchor=$('petVisitGrid')||$('matchGrid');
+    if(!anchor||!anchor.parentElement)return;
+    const button=document.createElement('button');button.type='button';button.id='petPlazaLaunch';button.className='pet-plaza-launch';button.textContent='🌷 Enter Shared Pet Plaza';
+    button.addEventListener('click',openPetPlaza);
+    anchor.parentElement.insertBefore(button,anchor);
+  }
   function renderOnlinePlayers() {
+    ensurePlazaButton();
     const match = $('matchGrid');
     const visits = $('petVisitGrid');
     const unique = new Map();
@@ -617,6 +640,51 @@
     if(error){console.warn('Could not cancel pet friend request:',error);notifyFriend('Could not cancel that request yet.');return}
     await loadFriendData();notifyFriend('Friend request cancelled.');
   }
+  const PLAZA_ACTIONS={
+    wave:{label:'Wave hello 👋',message:'Everyone is waving hello! 👋'},
+    dance:{label:'Dance party 💃',message:'A little plaza dance party has started! 💃'},
+    zoom:{label:'Zoomies race ⚡',message:'Zoomies! The plaza is full of happy hops! ⚡'},
+    ball:{label:'Play ball ⚽',message:'The pets are taking turns chasing the ball! ⚽'},
+    snack:{label:'Snack picnic 🥕',message:'A cozy carrot-and-snack picnic is underway! 🥕'},
+    hide:{label:'Hide-and-seek 🙈',message:'Ready or not… here comes the hide-and-seek crew! 🙈'},
+    photo:{label:'Group photo 📸',message:'Everybody pose! Plaza bestie photo time! 📸'},
+    cuddle:{label:'Friendship cuddle 💗',message:'A gentle group cuddle for all the little friends. 💗'}
+  };
+  function openPetPlaza(){
+    if(!currentUser||!myProfile){notifyFriend('Sign in and save your pet to enter the shared plaza. 💗');return}
+    let overlay=$('petPlazaOverlay');
+    if(!overlay){
+      overlay=document.createElement('div');overlay.id='petPlazaOverlay';overlay.className='pet-plaza-overlay';
+      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-players" id="petPlazaPlayers"></div><div class="pet-plaza-actions" id="petPlazaActions"></div><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite">Welcome to the plaza! Choose a group activity to get everyone joining in. 💗</div></section>';
+      document.body.appendChild(overlay);
+      $('petPlazaClose').addEventListener('click',()=>overlay.classList.remove('open'));
+      overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open')});
+      Object.entries(PLAZA_ACTIONS).forEach(([kind,item])=>{const b=document.createElement('button');b.type='button';b.textContent=item.label;b.dataset.plazaAction=kind;b.addEventListener('click',()=>sendPlazaActivity(kind));$('petPlazaActions').appendChild(b)});
+    }
+    renderPetPlaza();
+    overlay.classList.add('open');
+  }
+  function renderPetPlaza(){
+    const list=$('petPlazaPlayers');if(!list)return;list.innerHTML='';
+    const players=[presencePayload(),...onlinePlayers.filter(p=>p&&p.user_id!==currentUser.id)];
+    const unique=new Map(players.map(p=>[p.user_id,p]));
+    unique.forEach(p=>{const species=SPECIES[p.species]?p.species:'bunny',card=document.createElement('article');card.className='pet-plaza-player';card.dataset.playerId=p.user_id;const art=document.createElement('div');art.innerHTML=bodySvg(species);const name=document.createElement('strong');name.textContent=(p.pet_name||'Little friend')+(p.user_id===currentUser.id?' · You':'');const meta=document.createElement('small');meta.textContent=SPECIES[species].name+' · '+(p.life_stage||'Baby');card.append(art,name,meta);list.appendChild(card)});
+    if(!unique.size){list.textContent='No pets are here yet. Invite a friend to join!'}
+  }
+  async function sendPlazaActivity(kind){
+    const activity=PLAZA_ACTIONS[kind];if(!activity||!presenceChannel){notifyFriend('The shared plaza connection is still waking up. Try again in a moment.');return}
+    const payload={kind,actor_id:currentUser.id,actor_name:myProfile.pet_name||petName(),message:activity.message,at:Date.now()};
+    const result=await presenceChannel.send({type:'broadcast',event:'plaza-activity',payload});
+    if(result==='ok'||result?.status==='ok')handlePlazaActivity(payload);
+    else if(result?.status==='error')notifyFriend('That activity could not reach the plaza. Please try again.');
+  }
+  function handlePlazaActivity(payload){
+    if(!payload||!PLAZA_ACTIONS[payload.kind])return;
+    const feed=$('petPlazaFeed');if(feed)feed.textContent=(payload.actor_name||'A little friend')+': '+PLAZA_ACTIONS[payload.kind].message;
+    const cards=$('petPlazaPlayers');if(cards)cards.querySelectorAll('.pet-plaza-player').forEach(card=>{card.classList.remove('plaza-bounce');void card.offsetWidth;card.classList.add('plaza-bounce')});
+    const room=$('petHomeRoom');if(room){const host=$('petHomeGuest'),visitor=$('petHomeVisitor');[host,visitor].filter(Boolean).forEach(p=>{p.classList.remove('react-hop');void p.offsetWidth;p.classList.add('react-hop')})}
+  }
+
   function connectPresence() {
     if (!client || !currentUser || !myProfile || !myProfile.discoverable) {
       onlinePlayers = [];
@@ -625,6 +693,7 @@
     }
     if (presenceChannel) client.removeChannel(presenceChannel);
     presenceChannel = client.channel('tambayan-hearts-neighborhood',{config:{presence:{key:currentUser.id}}});
+    presenceChannel.on('broadcast',{event:'plaza-activity'},({payload})=>handlePlazaActivity(payload));
     presenceChannel.on('presence',{event:'sync'},() => {
       const state = presenceChannel.presenceState();
       onlinePlayers = Object.values(state).flat().filter(p => p && p.user_id);
