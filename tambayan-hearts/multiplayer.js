@@ -708,6 +708,7 @@
   };
   let plazaActivityHistory=[];
   let plazaSending=false;
+  function setPetPlazaConnection(status){const el=$('petPlazaStatus');if(!el)return;if(myProfile&&!myProfile.discoverable){el.textContent='Your pet is hidden from the public neighborhood. Turn on Discoverable to join live plaza activities.';return}if(status==='SUBSCRIBED'){el.textContent='🌐 Live plaza · group activities sync with everyone online.';return}if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){el.textContent='Connection paused · reconnecting to the neighborhood…';return}el.textContent='Connecting to the neighborhood…';}
   function openPetPlaza(){
     if(!currentUser||!myProfile){notifyFriend('Sign in and save your pet to enter the shared plaza. 💗');return}
     let overlay=$('petPlazaOverlay');
@@ -720,6 +721,7 @@
       Object.entries(PLAZA_ACTIONS).forEach(([kind,item])=>{const b=document.createElement('button');b.type='button';b.textContent=item.label;b.dataset.plazaAction=kind;b.addEventListener('click',()=>sendPlazaActivity(kind));$('petPlazaActions').appendChild(b)});
     }
     renderPetPlaza();
+    setPetPlazaConnection(presenceChannel?.state==='joined'?'SUBSCRIBED':'CONNECTING');
     overlay.classList.add('open');
   }
   function renderPetPlaza(){
@@ -734,7 +736,7 @@
       const online=document.createElement('span');online.className='pet-plaza-online';online.textContent='● Here now';
       card.append(art,name,meta,online);list.appendChild(card)
     });
-    const count=$('petPlazaStatus');if(count)count.textContent=unique.size+' little '+(unique.size===1?'friend':'friends')+' in the plaza · '+(presenceChannel?'live neighborhood':'offline preview');
+    const count=$('petPlazaStatus');if(count&&presenceChannel?.state==='joined'&&myProfile?.discoverable)count.textContent='🌐 '+unique.size+' little '+(unique.size===1?'friend':'friends')+' in the live plaza.';
     if(!unique.size){list.textContent='No pets are here yet. Invite a friend to join!'}
     renderPlazaHistory();
   }
@@ -743,7 +745,7 @@
     plazaActivityHistory.slice(0,4).forEach(item=>{const row=document.createElement('li');row.textContent=item;history.appendChild(row)});
   }
   async function sendPlazaActivity(kind){
-    const activity=PLAZA_ACTIONS[kind];if(!activity||!presenceChannel||plazaSending){notifyFriend('The shared plaza connection is still waking up. Try again in a moment.');return}
+    const activity=PLAZA_ACTIONS[kind];if(!activity||!presenceChannel||presenceChannel.state!=='joined'||plazaSending){notifyFriend('The shared plaza connection is still waking up. Try again in a moment.');return}
     plazaSending=true;const buttons=$('petPlazaActions')?.querySelectorAll('button');buttons?.forEach(b=>b.disabled=true);
     const payload={kind,actor_id:currentUser.id,actor_name:myProfile.pet_name||petName(),message:activity.message,event_id:currentUser.id+':'+Date.now(),at:Date.now()};
     try{
@@ -778,8 +780,9 @@
       renderOnlinePlayers();
     });
     presenceChannel.subscribe(async status => {
+      setPetPlazaConnection(status);
       if (status === 'SUBSCRIBED') {
-        try { await presenceChannel.track(presencePayload()); } catch (error) { console.warn('Pet presence could not start:',error); }
+        try { await presenceChannel.track(presencePayload()); } catch (error) { console.warn('Pet presence could not start:',error);setPetPlazaConnection('CHANNEL_ERROR'); }
       }
     });
   }
