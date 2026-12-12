@@ -182,9 +182,8 @@
     }
     myProfile = data;
     if ($('petSaveStatus')) $('petSaveStatus').textContent = 'Saved to your Tambayan account · your pet is ready to meet friends! 💗';
-    if (presenceChannel) {
-      try { await presenceChannel.track(presencePayload()); } catch (_) {}
-    }
+    if (myProfile && myProfile.discoverable) connectPresence();
+    else if (presenceChannel) { client.removeChannel(presenceChannel); presenceChannel = null; onlinePlayers = []; renderOnlinePlayers(); }
   }
 
   function presencePayload() {
@@ -213,6 +212,7 @@
     }).join('');
     if (match) match.innerHTML = cards || empty;
     if (visits) visits.innerHTML = cards || empty;
+    if (window.tambayanHeartsSetOnlineVisitors) window.tambayanHeartsSetOnlineVisitors(list);
   }
 
   function connectPresence() {
