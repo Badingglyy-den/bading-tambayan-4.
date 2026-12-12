@@ -72,9 +72,11 @@
     '.pet-plaza-game-hud button,.pet-plaza-game-hud span{pointer-events:auto;border:1px solid #fff9;border-radius:999px;background:#fffE;color:#684879;padding:7px 10px;font-size:10px;font-weight:900;box-shadow:0 3px 10px #526b4430}',
     '.pet-plaza-game-hud button{background:linear-gradient(135deg,#9b78b4,#795b9c);color:#fff;border:0}',
     '.pet-plaza-game-hud button:disabled{opacity:.65}',
-    '.pet-plaza-falling-star{position:absolute;top:-42px;z-index:9;width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff9;box-shadow:0 2px 14px #a77ac955;touch-action:manipulation;cursor:pointer;font-size:30px;line-height:1;animation:plazaStarFall 2.55s linear forwards;padding:0}',
-    '.pet-plaza-falling-star:active{transform:scale(1.25)}.pet-plaza-falling-star:focus-visible{outline:3px solid #946bb4;outline-offset:2px}',
-    '@keyframes plazaStarFall{0%{top:-42px;transform:rotate(-14deg) scale(.82);opacity:0}8%{opacity:1}50%{transform:rotate(12deg) scale(1)}100%{top:calc(100% - 34px);transform:rotate(30deg) scale(.82);opacity:.18}}',
+    '.pet-plaza-falling-star{position:absolute;z-index:9;width:clamp(34px,7vw,46px);height:clamp(34px,7vw,46px);display:grid;place-items:center;border:0;border-radius:50%;background:#fff9;box-shadow:0 2px 14px #a77ac955;touch-action:manipulation;cursor:pointer;font-size:clamp(23px,5vw,30px);line-height:1;padding:0;animation:plazaStarTwinkle 1.8s ease-in-out infinite;transform:translate(-50%,-50%)}',
+    '.pet-plaza-falling-star:active{transform:translate(-50%,-50%) scale(1.3)}.pet-plaza-falling-star:focus-visible{outline:3px solid #946bb4;outline-offset:2px}',
+    '@keyframes plazaStarTwinkle{0%,100%{filter:drop-shadow(0 0 3px #fff7);scale:.92}50%{filter:drop-shadow(0 0 12px #fff);scale:1.12}}',
+    '.pet-plaza-falling-star.is-caught{animation:plazaStarCaught .28s ease-out forwards;pointer-events:none}',
+    '@keyframes plazaStarCaught{to{opacity:0;scale:1.8;filter:blur(2px)}}',
     '.pet-plaza-world:before{content:"";position:absolute;left:0;right:0;top:38%;height:62%;background:radial-gradient(ellipse at 50% 60%,#e7d6a7 0 17%,transparent 18%),radial-gradient(ellipse at 15% 30%,#a9d88f 0 12%,transparent 13%),radial-gradient(ellipse at 85% 25%,#a9d88f 0 13%,transparent 14%),linear-gradient(180deg,#c8e6aa,#91c77d);z-index:0}',
     '.pet-plaza-world:after{content:"🌳　　　　 🌼　　　　 🌳";position:absolute;left:0;right:0;top:7%;text-align:center;font-size:clamp(20px,4vw,34px);letter-spacing:8px;opacity:.9;pointer-events:none}',
     '.pet-plaza-path{position:absolute;left:24%;right:24%;top:52%;height:36%;border-radius:50%;border:18px solid #f4e3bd99;transform:rotate(-8deg);pointer-events:none}',
@@ -794,16 +796,14 @@
     startPlazaRoaming();
   }
 
-  function plazaStarX(index){let h=0;const seed=(plazaGameRound?.roundId||'')+':star:'+index;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;return 6+Math.abs(h%86);}
+  function plazaStarPoint(index){let h=0;const seed=(plazaGameRound?.roundId||'')+':plaza-star:'+index;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;const x=7+Math.abs(h%87);h=(h*31+index*7919)|0;const y=47+Math.abs(h%43);return{x,y};}
   function renderPlazaFallingStars(){
     const board=$('petPlazaWorld');if(!board)return;
     const active=!!plazaGameRound&&plazaGameRound.endsAt>Date.now();
     if(!active){board.querySelectorAll('.pet-plaza-falling-star').forEach(node=>node.remove());return}
-    const elapsed=Math.max(0,Date.now()-plazaGameRound.startedAt),current=Math.floor(elapsed/760),first=Math.max(0,Math.floor((elapsed-2550)/760));
-    const wanted=new Set();
-    for(let n=first;n<=current;n++){const born=n*760;if(elapsed-born<2550){const starId=plazaGameRound.roundId+':'+n;if(!plazaGameCaughtStars.has(starId))wanted.add(String(n));}}
-    board.querySelectorAll('.pet-plaza-falling-star').forEach(node=>{if(!wanted.has(node.dataset.starIndex))node.remove()});
-    wanted.forEach(index=>{if(board.querySelector('[data-star-index="'+index+'"]'))return;const star=document.createElement('button');star.type='button';star.className='pet-plaza-falling-star';star.dataset.starIndex=index;star.textContent=['⭐','🌟','✨'][Number(index)%3];star.style.left=plazaStarX(Number(index))+'%';star.setAttribute('aria-label','Catch falling star');star.addEventListener('click',event=>catchPlazaStar(Number(index),event));board.appendChild(star)});
+    const wanted=new Set(Array.from({length:18},(_,i)=>String(i)));
+    board.querySelectorAll('.pet-plaza-falling-star').forEach(node=>{if(!wanted.has(node.dataset.starIndex)||plazaGameCaughtStars.has(plazaGameRound.roundId+':'+node.dataset.starIndex))node.remove()});
+    wanted.forEach(index=>{if(plazaGameCaughtStars.has(plazaGameRound.roundId+':'+index)||board.querySelector('[data-star-index="'+index+'"]'))return;const point=plazaStarPoint(Number(index));const star=document.createElement('button');star.type='button';star.className='pet-plaza-falling-star';star.dataset.starIndex=index;star.textContent=['⭐','🌟','✨'][Number(index)%3];star.style.left=point.x+'%';star.style.top=point.y+'%';star.setAttribute('aria-label','Collect scattered star');star.addEventListener('click',event=>catchPlazaStar(Number(index),event));board.appendChild(star)});
   }
   function renderPlazaGame(){
     const timer=$('plazaGameTimer'),total=$('plazaGameTotal'),players=$('plazaGamePlayers'),scores=$('plazaGameScores'),start=$('plazaGameStart');
@@ -833,7 +833,6 @@
   async function catchPlazaStar(index,event){
     event?.stopPropagation();
     if(!plazaGameRound||plazaGameRound.endsAt<=Date.now()||!presenceChannel||presenceChannel.state!=='joined')return;
-    const elapsed=Date.now()-plazaGameRound.startedAt,starBorn=index*760;if(elapsed<starBorn||elapsed-starBorn>=2550)return;
     const starId=plazaGameRound.roundId+':'+index;if(plazaGameCaughtStars.has(starId))return;
     const payload={round_id:plazaGameRound.roundId,star_id:starId,event_id:currentUser.id+':'+Date.now()+':'+index,user_id:currentUser.id,pet_name:myProfile?.pet_name||petName(),at:Date.now()};
     const result=await presenceChannel.send({type:'broadcast',event:'plaza-game-hit',payload});
@@ -843,7 +842,7 @@
     if(!payload||!plazaGameRound||payload.round_id!==plazaGameRound.roundId||plazaGameRound.endsAt<=Date.now()||!payload.user_id||!payload.event_id||!payload.star_id||plazaGameSeenEvents.has(payload.event_id)||plazaGameCaughtStars.has(payload.star_id))return;
     plazaGameSeenEvents.add(payload.event_id);plazaGameCaughtStars.add(payload.star_id);
     const old=plazaGameScores[payload.user_id]||{score:0,name:payload.pet_name||'Little friend'};plazaGameScores[payload.user_id]={score:old.score+1,name:payload.pet_name||old.name};
-    const board=$('petPlazaWorld');const star=board?.querySelector('[data-star-index="'+String(Number(payload.star_id.split(':').pop()))+'"]');if(star){star.textContent='💫';star.disabled=true;star.style.animation='none';star.style.transform='scale(1.5)';star.style.opacity='.15';setTimeout(()=>star.remove(),120)}
+    const board=$('petPlazaWorld');const star=board?.querySelector('[data-star-index="'+String(Number(payload.star_id.split(':').pop()))+'"]');if(star){star.classList.add('is-caught');star.disabled=true;setTimeout(()=>star.remove(),280)}
     renderPlazaGame();
   }
 
