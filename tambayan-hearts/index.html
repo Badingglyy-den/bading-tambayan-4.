@@ -598,18 +598,35 @@ function animatePip(kind,duration=1500){if(!bunnyMotion)return;bunnyMotion.class
 function pipIdleLife(){
  if(document.hidden||sleeping||!document.getElementById('view-home').classList.contains('active'))return;
  const room=document.querySelector('.home-room'),wrap=document.querySelector('.home-bunny-wrap');
+ if(!room||!wrap||!bunnyMotion)return;
  const decorNames={stars:'star lights',picture:'wall art',flowers:'the flowers',moon:'the moon lamp',books:'the story books',balloons:'the balloons'};
  const decorKeys=roomLook&&Array.isArray(roomLook.decor)?roomLook.decor:[];
+ /* Destinations cover the whole nursery: both sides, the middle, and several floor-level corners. */
  const spots=[
-  {id:'window',label:'sunny window',x:.08,top:35,action:'peeking',line:'Pip is watching the little world outside. ☀️'},
-  {id:'shelf',label:'book nook',x:.76,top:42,action:'curious',line:'Pip found the coziest little book nook. 📚'},
-  {id:'flowers',label:'flower corner',x:.12,top:75,action:'sniffing',line:'Sniff sniff… Pip is saying hello to the flowers. 🌼'},
-  {id:'rug',label:'soft rug',x:.42,top:78,action:'stretching',line:'Pip picked the soft rug for a tiny stretch. ☁️'},
-  {id:'toys',label:'toy corner',x:.73,top:76,action:'playing',line:'Pip is having a little play with the toys! 🧸'}
+  {id:'window',label:'sunny window',x:.08,y:.20,action:'peeking',line:'Pip is watching the little world outside. ☀️'},
+  {id:'shelf',label:'book nook',x:.76,y:.23,action:'curious',line:'Pip found the coziest little book nook. 📚'},
+  {id:'flowers',label:'flower corner',x:.10,y:.68,action:'sniffing',line:'Sniff sniff… Pip is saying hello to the flowers. 🌼'},
+  {id:'rug',label:'soft rug',x:.43,y:.76,action:'stretching',line:'Pip picked the soft rug for a tiny stretch. ☁️'},
+  {id:'toys',label:'toy corner',x:.75,y:.69,action:'playing',line:'Pip is having a little play with the toys! 🧸'},
+  {id:'center',label:'middle of the room',x:.43,y:.42,action:'curious',line:'Pip is toddling around to see what’s happening. 🐾'},
+  {id:'sunny-side',label:'sunny side of the room',x:.22,y:.49,action:'listening',line:'Pip pauses to listen to the little sounds at home. 💗'},
+  {id:'cozy-side',label:'cozy corner',x:.84,y:.48,action:'stretching',line:'Pip found another cozy little corner to explore. ✨'},
+  {id:'open-floor',label:'open play space',x:.57,y:.62,action:'playing',line:'Tiny paws exploring the big open floor! 🐰'}
  ];
  const spot=spots[Math.floor(Math.random()*spots.length)];
+ const maxX=Math.max(8,room.clientWidth-wrap.offsetWidth-8);
+ const maxY=Math.max(112,room.clientHeight-wrap.offsetHeight-12);
+ const nextX=8+spot.x*maxX;
+ const nextY=Math.min(maxY,Math.max(112,spot.y*maxY));
+ const currentX=wrap.offsetLeft;
+ bunnyMotion.classList.toggle('facing-left',nextX<currentX);
+ wrap.style.transition='left 2.3s cubic-bezier(.2,.7,.25,1),top 1.7s cubic-bezier(.2,.7,.25,1)';
+ wrap.style.transform='none';
+ wrap.style.left=nextX+'px';
+ wrap.style.top=nextY+'px';
  const baby=petStage()==='Baby';
- if(baby&&Math.random()<.28){
+ const babyMoment=baby&&Math.random()<.3;
+ if(babyMoment){
   const moments=[
    {kind:'stumbling',line:'Pip is practicing tiny steps… wobble, wobble! 🐾'},
    {kind:'curious',line:'Pip toddles over, then looks up for a little cuddle. 🥺'},
@@ -617,15 +634,19 @@ function pipIdleLife(){
    {kind:'stretching',line:'A tiny baby stretch! Pip is growing stronger every day. ☁️'}
   ];
   const moment=moments[Math.floor(Math.random()*moments.length)];
-  animatePip(moment.kind,2100);
   document.getElementById('homeSpeech').textContent=moment.line;
-  return;
+  setTimeout(()=>{if(!sleeping&&document.getElementById('view-home').classList.contains('active'))animatePip(moment.kind,1900)},1500);
+ }else{
+  setTimeout(()=>{if(!sleeping&&document.getElementById('view-home').classList.contains('active'))animatePip(spot.action,spot.action==='playing'?1800:2000)},1500);
+  const extra=decorKeys.length?decorNames[decorKeys[Math.floor(Math.random()*decorKeys.length)]]:null;
+  document.getElementById('homeSpeech').textContent=Math.random()<.3&&extra?'Pip is admiring '+extra+'. Such a cozy little home! ✨':spot.line;
  }
- if(room&&wrap){const max=Math.max(12,room.clientWidth-wrap.offsetWidth-10),next=10+spot.x*max,current=wrap.offsetLeft;bunnyMotion.classList.toggle('facing-left',next<current);wrap.style.transition='left 1.8s cubic-bezier(.2,.7,.25,1),top .65s ease';wrap.style.transform='none';wrap.style.left=next+'px';wrap.style.top=spot.top+'px'}
- animatePip(spot.action,spot.action==='playing'?1800:2000);
- const extra=decorKeys.length?decorNames[decorKeys[Math.floor(Math.random()*decorKeys.length)]]:null;
- document.getElementById('homeSpeech').textContent=Math.random()<.3&&extra?'Pip is admiring '+extra+'. Such a cozy little home! ✨':spot.line;
- if(typeof roomFavorites!=='undefined'){roomFavorites[spot.id]=(roomFavorites[spot.id]||0)+1;try{localStorage.setItem('tambayanHeartsRoomFavorites',JSON.stringify(roomFavorites))}catch(e){}const favorite=Object.entries(roomFavorites).sort((a,b)=>b[1]-a[1])[0],label=spots.find(x=>x.id===favorite[0]),badge=document.getElementById('roomFavorite');if(badge&&label)badge.textContent='Pip’s favorite: '+label.label+' 💗'}
+ if(typeof roomFavorites!=='undefined'){
+  roomFavorites[spot.id]=(roomFavorites[spot.id]||0)+1;
+  try{localStorage.setItem('tambayanHeartsRoomFavorites',JSON.stringify(roomFavorites))}catch(e){}
+  const favorite=Object.entries(roomFavorites).sort((a,b)=>b[1]-a[1])[0],label=spots.find(x=>x.id===favorite[0]),badge=document.getElementById('roomFavorite');
+  if(badge&&label)badge.textContent='Pip’s favorite: '+label.label+' 💗';
+ }
 }
 motionTimer=setInterval(pipIdleLife,8500);
 
