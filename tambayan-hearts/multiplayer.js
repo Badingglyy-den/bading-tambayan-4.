@@ -74,13 +74,13 @@
     '.pet-plaza-game-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}',
     '.pet-plaza-game-buttons button{min-width:0;min-height:42px;padding:8px 6px;border:0;border-radius:12px;background:linear-gradient(135deg,#a98bc2,#80629d);color:#fff;font-size:clamp(10px,1.6vw,13px);font-weight:900;line-height:1.2;white-space:normal;box-shadow:0 3px 8px #6b4b7a22}',
     '.pet-plaza-game-buttons button:disabled{opacity:.55}',
-    '.pet-plaza-orient{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:22px;background:#21152deF;color:#fff;text-align:center}',
-    '.pet-plaza-orient.show{display:flex}',
-    '.pet-plaza-orient-card{width:min(360px,100%);padding:24px 20px;border:1px solid #ffffff38;border-radius:24px;background:linear-gradient(145deg,#604776,#342541);box-shadow:0 20px 60px #0008}',
+    '.pet-plaza-orient{display:none;position:relative;z-index:15;margin:8px 0 10px;padding:12px;border:1px solid #d8c0e5;border-radius:16px;background:linear-gradient(135deg,#f3e7fb,#e9dff5);color:#56396c;text-align:center}',
+    '.pet-plaza-orient.show{display:block}',
+    '.pet-plaza-orient-card{width:100%;padding:4px 8px}',
     '.pet-plaza-orient-icon{font-size:54px;line-height:1.3;display:block;animation:plazaRotateHint 2s ease-in-out infinite}',
-    '.pet-plaza-orient h3{margin:8px 0;font-size:20px;color:#fff}',
-    '.pet-plaza-orient p{margin:0 0 16px;color:#eee1f4;font-size:13px;line-height:1.5}',
-    '.pet-plaza-orient button{border:0;border-radius:999px;padding:12px 20px;background:#f0d9ff;color:#55366d;font-weight:900}',
+    '.pet-plaza-orient h3{margin:3px 0 5px;font-size:15px;color:#56396c}',
+    '.pet-plaza-orient p{margin:0 0 9px;color:#745b83;font-size:11px;line-height:1.4}',
+    '.pet-plaza-orient button{border:0;border-radius:999px;padding:9px 16px;background:linear-gradient(135deg,#9b78b4,#795b9c);color:#fff;font-size:11px;font-weight:900}',
     '@keyframes plazaRotateHint{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}',
     '@media(orientation:landscape) and (max-height:560px){.pet-plaza-overlay{padding:5px!important;align-items:stretch!important}.pet-plaza-dialog{width:100%!important;max-width:none!important;height:100%!important;max-height:100dvh!important;overflow:auto!important;padding:9px!important;border-radius:14px!important}.pet-plaza-head{margin-bottom:5px!important}.pet-plaza-head h3{font-size:17px!important}.pet-plaza-head p{font-size:10px!important}.pet-plaza-world{height:48dvh!important;min-height:190px!important;margin:6px 0!important}.pet-plaza-game-controls{margin:6px 0!important;padding:7px 9px!important}.pet-plaza-game-buttons button{min-height:34px!important;padding:5px 4px!important}.pet-plaza-actions{gap:5px!important;margin:6px 0!important}.pet-plaza-chat{margin:6px 0 2px!important;padding:6px!important}.pet-plaza-feed,.pet-plaza-history{margin-top:5px!important}}',
     '@media(max-width:620px) and (orientation:portrait){.pet-plaza-game-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}',
@@ -800,8 +800,11 @@
   function ensurePlazaOrientationPrompt(){
     if($('petPlazaOrientPrompt'))return $('petPlazaOrientPrompt');
     const prompt=document.createElement('div');prompt.id='petPlazaOrientPrompt';prompt.className='pet-plaza-orient';
-    prompt.innerHTML='<div class="pet-plaza-orient-card"><span class="pet-plaza-orient-icon" aria-hidden="true">📱</span><h3>Turn your phone sideways!</h3><p>The Pet Plaza is best enjoyed in landscape mode. Rotate your phone for a wider shared world and room for all the controls.</p><button type="button" id="petPlazaOrientContinue">Continue to Plaza</button></div>';
-    document.body.appendChild(prompt);
+    prompt.innerHTML='<div class="pet-plaza-orient-card"><span class="pet-plaza-orient-icon" aria-hidden="true">📱</span><h3>Turn your phone sideways!</h3><p>For the best Plaza view, rotate your phone to landscape. The whole shared world and its controls will fit better.</p><button type="button" id="petPlazaOrientContinue">Rotate & enjoy the Plaza</button></div>';
+    const dialog=$('petPlazaOverlay')?.querySelector('.pet-plaza-dialog');
+    const header=dialog?.querySelector('.pet-plaza-head');
+    if(header)header.insertAdjacentElement('afterend',prompt);
+    else dialog?.prepend(prompt);
     $('petPlazaOrientContinue').addEventListener('click',async()=>{
       const target=$('petPlazaOverlay');
       try{if(target?.requestFullscreen)await target.requestFullscreen();}catch(_){}
