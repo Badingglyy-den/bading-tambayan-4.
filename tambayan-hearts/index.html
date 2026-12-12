@@ -355,6 +355,24 @@
 @media(max-width:520px){.room-time-badge{top:118px;left:10px}.room-favorite-badge{right:8px;bottom:8px;max-width:62%;font-size:8px}}
 
 .growth-card{margin-top:12px}.growth-meter{background:#f8f0f8;border:1px solid #f0e5f1;border-radius:14px;padding:11px;margin:10px 0}.growth-meter-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:10px}.growth-meter-line strong{color:#704d82}.growth-meter-line span{font-size:9px;color:#9b899f;font-weight:800}.growth-favorites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.growth-favorite{min-width:0;display:flex;align-items:center;gap:7px;padding:9px 7px;background:#fff;border:1px solid #f0e7f1;border-radius:12px}.growth-favorite>span{font-size:20px}.growth-favorite strong{display:block;font-size:9px}.growth-favorite small{display:block;font-size:8px;color:#9b899f;margin-top:3px;line-height:1.3}@media(max-width:560px){.growth-favorites{grid-template-columns:1fr}.growth-favorite{padding:8px 10px}.growth-favorite>span{width:27px;text-align:center}}
+
+/* tambayan-hearts-furniture-v1: collectible room pieces */
+.furniture-customizer{margin:0 16px 12px;padding:13px;background:#fffaff;border:1px solid #fff;border-radius:17px;box-shadow:0 5px 16px #24133312}
+.furniture-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.furniture-head h3{margin:0;font-size:13px;color:#684d76}
+.furniture-head small{font-size:9px;color:#9b899f}
+.furniture-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
+.furniture-item{min-width:0;border:1px solid #eee3f1;background:#fff;border-radius:12px;padding:8px 4px;color:#70557e;font-size:9px;font-weight:850;display:grid;gap:4px;justify-items:center}
+.furniture-item span{font-size:22px;line-height:1.2}
+.furniture-item.selected{background:#f1e6f7;border-color:#bd9bce;box-shadow:inset 0 0 0 1px #bd9bce}
+.furniture-item small{font-size:8px;color:#9b899f;font-weight:700}
+.room-furniture-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+.room-furniture-piece{position:absolute;display:grid;justify-items:center;gap:0;min-width:42px;filter:drop-shadow(0 3px 2px #6b536522);animation:furnitureArrive .35s ease-out both}
+.room-furniture-piece span{font-size:34px;line-height:1.1}
+.room-furniture-piece small{font-size:8px;font-weight:900;color:#755d7d;background:#fffC;border-radius:99px;padding:2px 5px;white-space:nowrap}
+@keyframes furnitureArrive{from{opacity:0;transform:translateY(7px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.furniture-customizer{margin-left:10px;margin-right:10px}.furniture-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.furniture-item{padding:7px 2px;font-size:8px}.furniture-item span{font-size:20px}.room-furniture-piece span{font-size:29px}}
+
 </style>
 <style>
 /* Cozy room customization */
@@ -420,7 +438,12 @@
   <button type="button" class="room-choice" data-room-decor="balloons"><span>🎈</span>Balloon Bunch</button>
  </div></div></div>
 </details>
-<div class="pet-room-stage"><div class="home-room"><div class="room-decor-layer" id="roomDecorLayer" aria-hidden="true"></div><div class="room-window"><span>☀️</span><small>sunny day</small></div><div class="room-shelf">🪴　📚　🧸</div><div class="room-time-badge" id="roomTimeBadge">☀️ Daytime</div>
+<section class="furniture-customizer" id="furnitureCollection">
+ <div class="furniture-head"><h3>🪑 Little Furniture Collection</h3><small id="furnitureCount">0 placed</small></div>
+ <small style="font-size:9px;color:#9b899f">Tap a piece to place it in the room. Tap again to put it away.</small>
+ <div class="furniture-grid" id="furnitureGrid"></div>
+</section>
+<div class="pet-room-stage"><div class="home-room"><div class="room-furniture-layer" id="roomFurnitureLayer" aria-hidden="true"></div><div class="room-decor-layer" id="roomDecorLayer" aria-hidden="true"></div><div class="room-window"><span>☀️</span><small>sunny day</small></div><div class="room-shelf">🪴　📚　🧸</div><div class="room-time-badge" id="roomTimeBadge">☀️ Daytime</div>
 <div class="room-rug" aria-hidden="true"><span>✿</span><span>☁</span><span>✿</span></div>
 <div class="room-nursery-mobile" aria-hidden="true"><i>⭐</i><i>🌙</i><i>☁️</i></div>
 <div class="room-toy-cubby" aria-hidden="true"><span>🧸</span><span>🪇</span><span>🪀</span></div>
@@ -715,6 +738,34 @@ document.querySelectorAll('[data-room-floor]').forEach(b=>b.addEventListener('cl
 document.querySelectorAll('[data-room-decor]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.roomDecor;roomLook.decor=roomLook.decor.includes(key)?roomLook.decor.filter(x=>x!==key):[...roomLook.decor,key];if(roomLook.decor.includes(key)){const growthDecorKey='decor'+key.charAt(0).toUpperCase()+key.slice(1);pipGrowth.favorites[growthDecorKey]=(pipGrowth.favorites[growthDecorKey]||0)+1;addGrowthMoment('decor');try{localStorage.setItem(growthKey,JSON.stringify(pipGrowth))}catch(e){}}applyRoomLook();notify(roomLook.decor.includes(key)?'Added a little room decoration! ✨':'Decoration tucked away.')}));
 document.getElementById('resetRoom').addEventListener('click',()=>{roomLook={...roomDefaults,decor:[]};applyRoomLook();notify('Pip’s room is back to its sunny, simple style! ☀️')});
 applyRoomLook();
+
+/* tambayan-hearts-furniture-v1: local furniture collection and room placement */
+const furnitureCatalog=[
+ {id:'armchair',name:'Berry Armchair',emoji:'🪑',left:'5%',top:'48%'},
+ {id:'bookcase',name:'Storybook Shelf',emoji:'📚',left:'76%',top:'17%'},
+ {id:'flowerTable',name:'Flower Table',emoji:'🌷',left:'7%',top:'72%'},
+ {id:'cloudPouf',name:'Cloud Pouf',emoji:'☁️',left:'76%',top:'70%'},
+ {id:'piano',name:'Tiny Piano',emoji:'🎹',left:'39%',top:'17%'},
+ {id:'teaTable',name:'Tea Table',emoji:'🫖',left:'49%',top:'72%'},
+ {id:'toyChest',name:'Toy Chest',emoji:'🧸',left:'83%',top:'48%'},
+ {id:'canopy',name:'Dream Canopy',emoji:'🌙',left:'39%',top:'7%'}
+];
+let placedFurniture=[];
+try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsFurniture')||'[]');if(Array.isArray(saved))placedFurniture=saved.filter(id=>furnitureCatalog.some(x=>x.id===id)).slice(0,5)}catch(e){}
+function renderFurniture(){
+ const grid=document.getElementById('furnitureGrid'),layer=document.getElementById('roomFurnitureLayer'),count=document.getElementById('furnitureCount');
+ if(!grid||!layer||!count)return;
+ grid.innerHTML='';layer.innerHTML='';
+ furnitureCatalog.forEach(item=>{
+  const active=placedFurniture.includes(item.id),button=document.createElement('button');button.type='button';button.className='furniture-item'+(active?' selected':'');button.setAttribute('aria-pressed',String(active));
+  const icon=document.createElement('span');icon.textContent=item.emoji;const name=document.createElement('strong');name.textContent=item.name;const hint=document.createElement('small');hint.textContent=active?'✓ In your room':'Tap to place';button.append(icon,name,hint);
+  button.addEventListener('click',()=>{if(placedFurniture.includes(item.id))placedFurniture=placedFurniture.filter(x=>x!==item.id);else if(placedFurniture.length>=5){notify('Your room is full for now. Put one piece away first. 💗');return}else placedFurniture.push(item.id);try{localStorage.setItem('tambayanHeartsFurniture',JSON.stringify(placedFurniture))}catch(e){}renderFurniture();notify(placedFurniture.includes(item.id)?item.name+' found a cozy spot!':'Furniture tucked away. ✨')});
+  grid.append(button);
+  if(active){const piece=document.createElement('div');piece.className='room-furniture-piece';piece.style.left=item.left;piece.style.top=item.top;const art=document.createElement('span');art.textContent=item.emoji;const label=document.createElement('small');label.textContent=item.name;piece.append(art,label);layer.append(piece)}
+ });
+ count.textContent=placedFurniture.length+' / 5 placed';
+}
+renderFurniture();
 renderPipMemory();
 
 
