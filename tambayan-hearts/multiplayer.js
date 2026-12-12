@@ -86,7 +86,7 @@
     '.pet-plaza-chat{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:stretch;width:100%!important;min-width:0!important;box-sizing:border-box!important}',
     '.pet-plaza-chat input#petPlazaChatInput{display:block!important;grid-column:1!important;grid-row:1!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;writing-mode:horizontal-tb!important;text-orientation:mixed!important;direction:ltr!important;white-space:nowrap!important;overflow:hidden;text-overflow:clip}',
     '.pet-plaza-chat button{grid-column:2!important;grid-row:1!important;white-space:nowrap!important;min-width:58px!important}',
-    '.pet-plaza-chat-note{grid-column:1/-1!important;grid-row:2!important}'
+    '.pet-plaza-chat-note{grid-column:1/-1!important;grid-row:2!important}',
     '.pet-plaza-chat button{border:0;border-radius:999px;padding:0 16px;background:#8c6aa2;color:white;font-weight:900}',
     '.pet-plaza-chat-note{grid-column:1/-1;min-height:14px;color:#927e9a;font-size:10px;padding-left:5px}',
     '.pet-plaza-chat-bubble{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-7px);z-index:8;max-width:160px;padding:7px 10px;border-radius:13px 13px 13px 3px;background:#fffefb;color:#5e4b68;border:1px solid #eadcf0;box-shadow:0 4px 12px #455c3833;font-size:10px;font-weight:800;line-height:1.25;white-space:normal;overflow-wrap:anywhere;animation:plazaBubbleIn .18s ease-out}',
