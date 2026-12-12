@@ -210,7 +210,6 @@
 
   let friendRequests = [];
   let petFriends = [];
-  const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   function showPetProfile(profile, own) {
     const p = profile || {};
     let overlay = $('petProfileOverlay');
@@ -295,8 +294,7 @@
         const cancel=document.createElement('button');cancel.type='button';cancel.className='decline';cancel.textContent='Cancel';cancel.addEventListener('click',()=>cancelFriendRequest(item.id));actions.append(cancel);
       } else {
         const view=document.createElement('button');view.type='button';view.textContent='View profile';view.addEventListener('click',()=>showPetProfile(profile,false));actions.append(view);
-        const visit=document.createElement('button');visit.type='button';visit.className='accept';visit.textContent=profile.allow_visitors?'Visit home':'Home private';visit.disabled=!profile.allow_visitors;
-        visit.addEventListener('click',()=>showPetProfile(profile,false));actions.append(visit);
+        const visit=document.createElement('button');visit.type='button';visit.className='accept';visit.textContent=profile.allow_visitors?'Home visit next':'Home private';visit.disabled=true;actions.append(visit);
       }
       row.append(art,copy,actions);container.appendChild(row);
     });
