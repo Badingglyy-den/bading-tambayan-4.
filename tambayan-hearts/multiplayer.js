@@ -25,6 +25,32 @@
 
   const style = document.createElement('style');
   style.textContent = [
+
+    '.pet-home-visit-overlay{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;padding:14px;background:#1d1427d9}',
+    '.pet-home-visit-overlay.open{display:flex}',
+    '.pet-home-visit-dialog{width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px;padding:15px;background:#fffaff;box-shadow:0 20px 70px #0006}',
+    '.pet-home-visit-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}',
+    '.pet-home-visit-head h3{margin:0;color:#573f66;font-size:16px}',
+    '.pet-home-visit-head p{margin:4px 0 0;color:#927e9a;font-size:9px}',
+    '.pet-home-room{height:380px;position:relative;overflow:hidden;border:1px solid #eadfea;border-radius:17px;isolation:isolate;box-shadow:inset 0 0 0 5px #ffffff66}',
+    '.pet-home-room:before{content:"";position:absolute;inset:0 0 58%;z-index:0;background:repeating-linear-gradient(90deg,transparent 0 47px,#ffffff45 48px 50px),linear-gradient(180deg,#fff8,transparent 72%);border-bottom:5px solid #fff8}',
+    '.pet-home-room:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-25px;height:95px;background:repeating-linear-gradient(90deg,#ffffff20 0 2px,transparent 2px 58px),linear-gradient(180deg,#fff0,#a9827720);border-top:5px solid #fff7}',
+    '.pet-home-window{position:absolute;z-index:1;left:8%;top:10%;width:23%;height:27%;border:7px solid #fff9;border-radius:9px;background:linear-gradient(#bde2fa,#f4faff);box-shadow:0 5px 0 #9a7e9b22,inset 0 0 0 2px #fff8;display:grid;place-items:center;font-size:25px}',
+    '.pet-home-shelf{position:absolute;z-index:2;right:8%;top:14%;font-size:24px;padding:5px 9px;border-radius:8px;background:#fff8}',
+    '.pet-home-rug{position:absolute;z-index:1;left:24%;bottom:5%;width:52%;height:22%;border-radius:50%;background:radial-gradient(ellipse,#fff9 0 40%,#dfcbe5 42% 60%,#cbb5d6 62% 70%,transparent 72%);display:grid;place-items:center;color:#a78ab0;font-size:17px}',
+    '.pet-home-furn{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:30px;filter:drop-shadow(0 3px 2px #6d526522)}',
+    '.pet-home-furn small{font-size:8px;font-weight:800;color:#765f80;background:#fff9;border-radius:99px;padding:2px 5px;white-space:nowrap}',
+    '.pet-home-decor{position:absolute;z-index:2;transform:translate(-50%,-50%);font-size:23px}',
+    '.pet-home-guest{position:absolute;z-index:4;left:50%;bottom:7%;transform:translateX(-50%);width:130px;height:190px;display:grid;place-items:center;animation:petHomeGuestFloat 2.6s ease-in-out infinite}',
+    '.pet-home-guest svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 4px #70587922)}',
+    '.pet-home-guest-name{position:absolute;z-index:5;left:50%;bottom:2%;transform:translateX(-50%);padding:5px 10px;border-radius:99px;background:#fff9;color:#634d70;font-size:10px;font-weight:900;white-space:nowrap}',
+    '.pet-home-visit-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}',
+    '.pet-home-visit-foot span{font-size:9px;color:#927e9a}',
+    '.pet-home-visit-foot button{border:0;border-radius:10px;padding:9px 14px;background:#eadcf8;color:#68487d;font-size:10px;font-weight:900}',
+    '.pet-home-wave{position:absolute;z-index:6;left:50%;bottom:49%;transform:translateX(-50%);padding:7px 11px;background:#fff;border-radius:99px;color:#815d91;font-size:10px;font-weight:900;box-shadow:0 4px 15px #76518022;opacity:0;transition:.2s}',
+    '.pet-home-wave.show{opacity:1}',
+    '@keyframes petHomeGuestFloat{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}',
+    '@media(max-width:480px){.pet-home-room{height:330px}.pet-home-guest{height:165px;width:112px}}',
     '.pet-multiplayer-card{margin:0 16px 15px;padding:15px;border:1px solid #eee3f1;border-radius:18px;background:linear-gradient(145deg,#fffaff,#f8eff9)}',
     '.pet-multiplayer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px}',
     '.pet-multiplayer-head h3{font-size:14px;margin:0;color:#513a60}',
@@ -174,6 +200,17 @@
     });
   }
 
+  let roomSaveTimer = null;
+  function scheduleRoomCloudSave(){
+    if(roomSaveTimer) clearTimeout(roomSaveTimer);
+    roomSaveTimer=setTimeout(async()=>{
+      roomSaveTimer=null;
+      if(!currentUser||!myProfile||!window.tambayanHeartsGetRoomSnapshot)return;
+      if(busy){scheduleRoomCloudSave();return}
+      await saveCloudProfile({room:window.tambayanHeartsGetRoomSnapshot()});
+    },650);
+  }
+  window.addEventListener('tambayan-hearts-room-change',scheduleRoomCloudSave);
   async function saveCloudProfile(changes) {
     if (!client || !currentUser || !myProfile || busy) return;
     busy = true;
@@ -295,10 +332,64 @@
         const cancel=document.createElement('button');cancel.type='button';cancel.className='decline';cancel.textContent='Cancel';cancel.addEventListener('click',()=>cancelFriendRequest(item.id));actions.append(cancel);
       } else {
         const view=document.createElement('button');view.type='button';view.textContent='View profile';view.addEventListener('click',()=>showPetProfile(profile,false));actions.append(view);
-        const visit=document.createElement('button');visit.type='button';visit.className='accept';visit.textContent=profile.allow_visitors?'Home visit next':'Home private';visit.disabled=true;actions.append(visit);
+        const visit=document.createElement('button');visit.type='button';visit.className='accept';visit.textContent=profile.allow_visitors?'Visit home 🏡':'Home private';visit.disabled=!profile.allow_visitors;visit.addEventListener('click',()=>visitFriendHome(profile.user_id,profile.pet_name));actions.append(visit);
       }
       row.append(art,copy,actions);container.appendChild(row);
     });
+  }
+  const visitWallColors={sky:'#d8eafa',lavender:'#d9c9ee',meadow:'#cfe8d8',starlight:'#b9b1d9'};
+  const visitFloorColors={soft:'#f4e8db',wood:'#d6a77f',cloud:'#f4edf5'};
+  const visitDecor={stars:'✨',picture:'🖼️',flowers:'🌼',moon:'🌙',books:'📚',balloons:'🎈'};
+  const visitFurniture={armchair:['🪑','Berry Armchair'],bookcase:['📚','Storybook Shelf'],flowerTable:['🌷','Flower Table'],cloudPouf:['☁️','Cloud Pouf'],piano:['🎹','Tiny Piano'],teaTable:['🫖','Tea Table'],toyChest:['🧸','Toy Chest'],canopy:['🌙','Dream Canopy']};
+  async function visitFriendHome(friendId,friendName){
+    if(!client||!currentUser||!friendId||friendId===currentUser.id)return;
+    const localFriend=friendRequests.some(r=>r.status==='accepted'&&((r.requester_id===currentUser.id&&r.recipient_id===friendId)||(r.recipient_id===currentUser.id&&r.requester_id===friendId)));
+    if(!localFriend){notifyFriend('Home visits are only for accepted friends. 💗');return}
+    let confirmed=false;
+    const direct=await client.from('tambayan_pet_friend_requests').select('id').eq('status','accepted').eq('requester_id',currentUser.id).eq('recipient_id',friendId).maybeSingle();
+    confirmed=!!direct.data&&!direct.error;
+    if(!confirmed){
+      const reverse=await client.from('tambayan_pet_friend_requests').select('id').eq('status','accepted').eq('requester_id',friendId).eq('recipient_id',currentUser.id).maybeSingle();
+      confirmed=!!reverse.data&&!reverse.error;
+    }
+    if(!confirmed){notifyFriend('That friendship is no longer active. Refresh your friends list.');await loadFriendData();return}
+    const {data:profile,error}=await client.from('tambayan_pet_profiles').select('user_id,pet_name,species,personality,outfit,accessory,room,allow_visitors').eq('user_id',friendId).maybeSingle();
+    if(error||!profile){notifyFriend('Could not open that home right now.');return}
+    if(profile.allow_visitors!==true){notifyFriend('This little home is private right now. 🌷');await loadFriendData();return}
+    openFriendHome(profile);
+  }
+  function openFriendHome(profile){
+    let overlay=$('petHomeVisitOverlay');
+    if(!overlay){
+      overlay=document.createElement('div');overlay.id='petHomeVisitOverlay';overlay.className='pet-home-visit-overlay';
+      overlay.innerHTML='<section class="pet-home-visit-dialog" role="dialog" aria-modal="true" aria-labelledby="petHomeVisitTitle"><div class="pet-home-visit-head"><div><h3 id="petHomeVisitTitle"></h3><p id="petHomeVisitSubtitle">A little peek inside a friend’s cozy home</p></div><button type="button" id="petHomeVisitClose" aria-label="Close home visit" style="border:0;background:#f1e7f3;border-radius:50%;width:34px;height:34px;color:#765c82;font-size:18px">×</button></div><div class="pet-home-room" id="petHomeRoom"><div class="pet-home-window">☀️</div><div class="pet-home-shelf">🪴　📚　🧸</div><div class="pet-home-rug">✿　☁　✿</div><div id="petHomeDecorLayer"></div><div id="petHomeFurnitureLayer"></div><div class="pet-home-guest" id="petHomeGuest"></div><div class="pet-home-guest-name" id="petHomeGuestName"></div><div class="pet-home-wave" id="petHomeWave">Hello, little friend! 💗</div></div><div class="pet-home-visit-foot"><span id="petHomeVisitDetails">You’re visiting as a friend.</span><button type="button" id="petHomeWaveButton">Wave hello 👋</button></div></section>';
+      document.body.appendChild(overlay);
+      $('petHomeVisitClose').addEventListener('click',()=>overlay.classList.remove('open'));
+      overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.classList.remove('open')});
+      $('petHomeWaveButton').addEventListener('click',()=>{const wave=$('petHomeWave');wave.classList.add('show');setTimeout(()=>wave.classList.remove('show'),1700)});
+    }
+    const room=profile.room&&typeof profile.room==='object'?profile.room:{};
+    const wall=visitWallColors[room.wall]?room.wall:'sky',floor=visitFloorColors[room.floor]?room.floor:'soft';
+    $('petHomeRoom').style.background='linear-gradient('+visitWallColors[wall]+' 0 42%,'+visitFloorColors[floor]+' 42% 100%)';
+    $('petHomeVisitTitle').textContent=(profile.pet_name||'Little friend')+'’s home 🏡';
+    $('petHomeVisitSubtitle').textContent='A cozy little home, shared with permission.';
+    $('petHomeVisitDetails').textContent='You’re visiting '+(profile.pet_name||'your friend')+' · '+(profile.personality||'curious')+' pet';
+    const species=SPECIES[profile.species]?profile.species:'bunny';
+    $('petHomeGuest').innerHTML=bodySvg(species);
+    $('petHomeGuestName').textContent=profile.pet_name||'Little friend';
+    const decorLayer=$('petHomeDecorLayer');decorLayer.innerHTML='';
+    (Array.isArray(room.decor)?room.decor:[]).filter(key=>visitDecor[key]).forEach((key,index)=>{
+      const item=document.createElement('span');item.className='pet-home-decor';item.textContent=visitDecor[key];
+      const spots=[{left:43,top:20},{left:72,top:17},{left:10,top:65},{left:83,top:48},{left:61,top:67},{left:28,top:18}][index];
+      item.style.left=spots.left+'%';item.style.top=spots.top+'%';decorLayer.appendChild(item);
+    });
+    const furnitureLayer=$('petHomeFurnitureLayer');furnitureLayer.innerHTML='';
+    (Array.isArray(room.furniture)?room.furniture:[]).filter(item=>item&&visitFurniture[item.id]).slice(0,5).forEach(item=>{
+      const data=visitFurniture[item.id],piece=document.createElement('span');piece.className='pet-home-furn';piece.textContent=data[0];
+      piece.style.left=Math.max(3,Math.min(95,Number(item.left)||0))+'%';piece.style.top=Math.max(5,Math.min(88,Number(item.top)||0))+'%';
+      const label=document.createElement('small');label.textContent=data[1];piece.appendChild(label);furnitureLayer.appendChild(piece);
+    });
+    overlay.classList.add('open');
   }
   async function loadFriendData() {
     if(!client||!currentUser){friendRequests=[];petFriends=[];renderFriendData();return}
