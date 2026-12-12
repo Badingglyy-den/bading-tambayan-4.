@@ -201,7 +201,7 @@
       pet_name: myProfile ? myProfile.pet_name : petName(),
       species: myProfile ? myProfile.species : readLocal('tambayanHeartsPetSpecies','bunny'),
       personality: myProfile ? myProfile.personality : readLocal('tambayanHeartsPersonality','curious'),
-      life_stage: readLocal('tambayanHeartsGrowthXP','0') >= 36 ? 'Adult' : readLocal('tambayanHeartsGrowthXP','0') >= 12 ? 'Teen' : 'Baby',
+      life_stage: (Number(readLocal('tambayanHeartsGrowthXP','0'))||0) >= 120 ? 'Adult' : (Number(readLocal('tambayanHeartsGrowthXP','0'))||0) >= 48 ? 'Teen' : 'Baby',
       allow_visitors: myProfile ? !!myProfile.allow_visitors : true,
       allow_friend_requests: myProfile ? myProfile.allow_friend_requests !== false : true,
       seen_at: new Date().toISOString()
@@ -338,7 +338,7 @@
   }
   function notifyFriend(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
   async function respondFriendRequest(id,status){
-    const {error}=await client.from('tambayan_pet_friend_requests').update({status,updated_at:new Date().toISOString()}).eq('id',id).eq('recipient_id',currentUser.id);
+    const {error}=await client.from('tambayan_pet_friend_requests').update({status}).eq('id',id).eq('recipient_id',currentUser.id);
     if(error){console.warn('Pet friend response failed:',error);notifyFriend('Could not update that request yet.');return}
     await loadFriendData();notifyFriend(status==='accepted'?'You are little friends now! 💗':'Request declined.');
   }
@@ -462,7 +462,7 @@
     renderOnlinePlayers();
     hookNameSave();
     const profileBtn = $('profileBtn');
-    if (profileBtn) profileBtn.addEventListener('click', () => showPetProfile(myProfile || {pet_name:petName(),species:readLocal('tambayanHeartsPetSpecies','bunny'),personality:readLocal('tambayanHeartsPersonality','curious'),life_stage:'Baby'}, true));
+    if (profileBtn) profileBtn.addEventListener('click', () => showPetProfile(myProfile || {pet_name:petName(),species:readLocal('tambayanHeartsPetSpecies','bunny'),personality:readLocal('tambayanHeartsPersonality','curious'),life_stage:(Number(readLocal('tambayanHeartsGrowthXP','0'))||0)>=120?'Adult':(Number(readLocal('tambayanHeartsGrowthXP','0'))||0)>=48?'Teen':'Baby'}, true));
     document.addEventListener('click', event => { if (event.target.closest('[data-view=\"friends\"]')) loadFriendData(); });
     initSupabase();
   }
