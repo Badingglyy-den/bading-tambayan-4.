@@ -10059,8 +10059,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if(raw.startsWith("[[PHOTO]]")) return "📷 Photo";
     if(raw.startsWith("[[VIDEO]]")) return "🎬 Video";
     if(raw.startsWith("[[VOICE]]")) return "🎙️ Voice message";
-    if(raw.startsWith("[[VIDEO]]")) return "🎬 Video";
-    if(raw.startsWith("[[STICKER]]")) return "✨ Sticker";
+    if(raw.startsWith("[[STICKER]]") return "✨ Sticker";
     if(raw.startsWith("[[MEME]]")) return "😂 Meme";
     return raw.trim().replace(/\s+/g," ").slice(0,110) || "Message";
   }
