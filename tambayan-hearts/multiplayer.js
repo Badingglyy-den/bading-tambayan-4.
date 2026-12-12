@@ -225,7 +225,8 @@
     const species = SPECIES[p.species] ? p.species : 'bunny';
     $('petProfileArt').innerHTML = bodySvg(species);
     $('petProfileTitle').textContent = (p.pet_name || 'Little friend') + (own ? ' · Your pet' : '');
-    $('petProfileMeta').textContent = SPECIES[species].name+' · '+(p.life_stage || 'Baby')+' · '+(p.personality || 'curious');
+    const stage = own ? ((Number(readLocal('tambayanHeartsGrowthXP','0'))||0)>=120?'Adult':(Number(readLocal('tambayanHeartsGrowthXP','0'))||0)>=48?'Teen':'Baby') : (p.life_stage || 'Baby');
+    $('petProfileMeta').textContent = SPECIES[species].name+' · '+stage+' · '+(p.personality || 'curious');
     $('petProfileDetail').textContent = own
       ? 'This is your pet’s public-facing profile. Your email and private account information are never shown.'
       : 'A little companion from the Tambayan Hearts neighborhood. Say hello gently and let the friendship grow at its own pace.';
