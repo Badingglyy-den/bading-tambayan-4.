@@ -143,7 +143,7 @@
     const card = document.createElement('section');
     card.className = 'pet-multiplayer-card';
     card.id = 'petMultiplayerCard';
-    card.innerHTML = '<div class="pet-multiplayer-head"><div><h3>🐾 Choose your own little companion</h3><p>Every player gets their own full-body pet. Pick the friend you want to bring into Tambayan Hearts.</p></div><span class="pet-online-status offline" id="petOnlineStatus">Connecting…</span></div><div class="pet-select-grid" id="petSelectGrid"></div><label class="pet-discovery-setting"><input type="checkbox" id="petDiscoverable" checked> Show my pet in the public neighborhood</label><p class="pet-online-line" id="petSaveStatus">Your pet choice is saved on this device until your Tambayan account connects.</p><p class="pet-cloud-note">Online pet profiles are tied to your signed-in Tambayan account. Your email and private account details are never shown to other players.</p>';
+    card.innerHTML = '<div class="pet-multiplayer-head"><div><h3>🐾 Choose your own little companion</h3><p>Every player gets their own full-body pet. Pick the friend you want to bring into Tambayan Hearts.</p></div><span class="pet-online-status offline" id="petOnlineStatus">Connecting…</span></div><div class="pet-select-grid" id="petSelectGrid"></div><div class="pet-privacy-controls"><label><input type="checkbox" id="petDiscoverable" checked> Show my pet in the public neighborhood</label><label><input type="checkbox" id="petAllowFriendRequests" checked> Allow friend requests</label><label><input type="checkbox" id="petAllowVisitors" checked> Allow accepted friends to visit my home</label></div><p class="pet-online-line" id="petSaveStatus">Your pet choice is saved on this device until your Tambayan account connects.</p><p class="pet-cloud-note">Your email and private account details are never shown to other players. You can change these privacy settings anytime.</p>';
     intro.insertAdjacentElement('afterend', card);
     const grid = $('petSelectGrid');
     Object.keys(SPECIES).forEach(species => {
@@ -160,10 +160,17 @@
       });
       grid.appendChild(btn);
     });
-    const discoverable = $('petDiscoverable');
-    if (discoverable) discoverable.addEventListener('change', () => {
-      if (myProfile) saveCloudProfile({discoverable:discoverable.checked});
-      else if ($('petSaveStatus')) $('petSaveStatus').textContent = 'This setting will sync when your Tambayan account is connected.';
+    const privacyFields = [
+      ['petDiscoverable','discoverable'],
+      ['petAllowFriendRequests','allow_friend_requests'],
+      ['petAllowVisitors','allow_visitors']
+    ];
+    privacyFields.forEach(([elementId,field]) => {
+      const input = $(elementId);
+      if (input) input.addEventListener('change', () => {
+        if (myProfile) saveCloudProfile({[field]:input.checked});
+        else if ($('petSaveStatus')) $('petSaveStatus').textContent = 'This setting will sync when your Tambayan account is connected.';
+      });
     });
   }
 
@@ -195,29 +202,151 @@
       species: myProfile ? myProfile.species : readLocal('tambayanHeartsPetSpecies','bunny'),
       personality: myProfile ? myProfile.personality : readLocal('tambayanHeartsPersonality','curious'),
       life_stage: readLocal('tambayanHeartsGrowthXP','0') >= 36 ? 'Adult' : readLocal('tambayanHeartsGrowthXP','0') >= 12 ? 'Teen' : 'Baby',
+      allow_visitors: myProfile ? !!myProfile.allow_visitors : true,
+      allow_friend_requests: myProfile ? myProfile.allow_friend_requests !== false : true,
       seen_at: new Date().toISOString()
     };
   }
 
+  let friendRequests = [];
+  let petFriends = [];
+  const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  function showPetProfile(profile, own) {
+    const p = profile || {};
+    let overlay = $('petProfileOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'petProfileOverlay';
+      overlay.className = 'pet-profile-overlay';
+      overlay.innerHTML = '<section class="pet-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="petProfileTitle"><div class="pet-profile-top"><div class="pet-profile-art" id="petProfileArt"></div><div><h3 id="petProfileTitle"></h3><div id="petProfileMeta" class="pet-meta"></div></div></div><div class="pet-profile-detail" id="petProfileDetail"></div><p id="petProfilePrivacy"></p><div class="modal-actions"><button type="button" class="soft-btn" id="petProfileClose">Close</button></div></section>';
+      document.body.appendChild(overlay);
+      $('petProfileClose').addEventListener('click',()=>overlay.classList.remove('open'));
+      overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.classList.remove('open')});
+    }
+    const species = SPECIES[p.species] ? p.species : 'bunny';
+    $('petProfileArt').innerHTML = bodySvg(species);
+    $('petProfileTitle').textContent = (p.pet_name || 'Little friend') + (own ? ' · Your pet' : '');
+    $('petProfileMeta').textContent = SPECIES[species].name+' · '+(p.life_stage || 'Baby')+' · '+(p.personality || 'curious');
+    $('petProfileDetail').textContent = own
+      ? 'This is your pet’s public-facing profile. Your email and private account information are never shown.'
+      : 'A little companion from the Tambayan Hearts neighborhood. Say hello gently and let the friendship grow at its own pace.';
+    $('petProfilePrivacy').textContent = own
+      ? 'Privacy: '+(p.discoverable?'Visible in the neighborhood':'Hidden from discovery')+' · '+(p.allow_friend_requests===false?'Friend requests off':'Friend requests on')+' · '+(p.allow_visitors?'Visitors allowed':'Home visits off')
+      : (p.allow_visitors?'This pet allows home visits from accepted friends.':'This pet’s home is private.');
+    overlay.classList.add('open');
+  }
+  function buildOnlineCard(p) {
+    const species = SPECIES[p.species] ? p.species : 'bunny';
+    const card = document.createElement('article');
+    card.className = 'pet-player-card';
+    const art = document.createElement('div'); art.className='pet-player-art'; art.innerHTML=bodySvg(species);
+    const name = document.createElement('strong'); name.textContent=p.pet_name || 'Little friend';
+    const meta = document.createElement('small'); meta.textContent=SPECIES[species].name+' · '+(p.life_stage||'Baby')+' · '+(p.personality||'curious');
+    const state = document.createElement('span'); state.className='player-state'; state.textContent='● ONLINE';
+    const actions = document.createElement('div'); actions.className='pet-card-actions';
+    const view = document.createElement('button'); view.type='button'; view.textContent='View profile'; view.addEventListener('click',()=>showPetProfile(p,false));
+    const relationship = friendRequests.find(r=>(r.requester_id===currentUser?.id&&r.recipient_id===p.user_id)||(r.recipient_id===currentUser?.id&&r.requester_id===p.user_id));
+    const isFriend = petFriends.some(f=>f.user_id===p.user_id);
+    const add = document.createElement('button'); add.type='button'; add.className='primary';
+    if(isFriend){add.textContent='Friends ✓';add.disabled=true}
+    else if(relationship?.status==='pending' && relationship.requester_id===currentUser?.id){add.textContent='Request sent';add.disabled=true}
+    else if(relationship?.status==='pending'){add.textContent='Respond';add.addEventListener('click',()=>{document.querySelector('[data-view="friends"]')?.click();})}
+    else {add.textContent='Add friend';add.disabled=!currentUser || p.allow_friend_requests===false;add.addEventListener('click',()=>sendFriendRequest(p.user_id,p.pet_name));}
+    actions.append(view,add);
+    card.append(art,name,meta,state,actions);
+    return card;
+  }
   function renderOnlinePlayers() {
     const match = $('matchGrid');
-    const visits = document.querySelector('#view-visits .visit-grid');
+    const visits = $('petVisitGrid');
     const unique = new Map();
     onlinePlayers.forEach(p => { if (p.user_id && p.user_id !== (currentUser && currentUser.id)) unique.set(p.user_id,p); });
     const list = Array.from(unique.values());
     if ($('onlineCount')) $('onlineCount').textContent = list.length+' online';
-    const empty = '<div class="pet-empty-online">🌷 No other pets are online right now. Leave Tambayan Hearts open and your friends will appear here when they join.</div>';
-    const cards = list.map(p => {
-      const species = SPECIES[p.species] ? p.species : 'bunny';
-      const name = String(p.pet_name || 'Little friend').replace(/[&<>"']/g,'');
-      const label = SPECIES[species].name;
-      return '<article class="pet-player-card"><div class="pet-player-art">'+bodySvg(species)+'</div><strong>'+name+'</strong><small>'+label+' · '+String(p.life_stage || 'Baby')+' · '+String(p.personality || 'curious')+'</small><span class="player-state">● ONLINE</span></article>';
-    }).join('');
-    if (match) match.innerHTML = cards || empty;
-    if (visits) visits.innerHTML = cards || empty;
+    [match,visits].forEach(container => {
+      if (!container) return;
+      container.innerHTML='';
+      if (!list.length) {
+        const empty=document.createElement('div');empty.className='pet-empty-online';empty.textContent='🌷 No other pets are online right now. Leave Tambayan Hearts open and your friends will appear here when they join.';
+        container.appendChild(empty);return;
+      }
+      list.forEach(p=>container.appendChild(buildOnlineCard(p)));
+    });
     if (window.tambayanHeartsSetOnlineVisitors) window.tambayanHeartsSetOnlineVisitors(list);
   }
-
+  function renderFriendRows(containerId, rows, mode) {
+    const container=$(containerId);if(!container)return;container.innerHTML='';
+    if(!rows.length){const empty=document.createElement('div');empty.className='pet-empty-online';empty.textContent=mode==='incoming'?'No new requests right now. 🌷':mode==='friends'?'Your little circle is just beginning. 💗':'No pending sent requests.';container.appendChild(empty);return;}
+    rows.forEach(item=>{
+      const profile=item.profile||{},species=SPECIES[profile.species]?profile.species:'bunny';
+      const row=document.createElement('article');row.className='friend-row';
+      const art=document.createElement('div');art.className='friend-art';art.innerHTML=bodySvg(species);
+      const copy=document.createElement('div');copy.className='friend-copy';
+      const title=document.createElement('strong');title.textContent=profile.pet_name||'Little friend';
+      const meta=document.createElement('small');meta.textContent=SPECIES[species].name+' · '+(profile.personality||'curious')+(mode==='friends'?' · Friends':'');
+      copy.append(title,meta);
+      const actions=document.createElement('div');actions.className='friend-actions';
+      if(mode==='incoming'){
+        const accept=document.createElement('button');accept.type='button';accept.className='accept';accept.textContent='Accept';accept.addEventListener('click',()=>respondFriendRequest(item.id,'accepted'));
+        const decline=document.createElement('button');decline.type='button';decline.className='decline';decline.textContent='Not now';decline.addEventListener('click',()=>respondFriendRequest(item.id,'declined'));
+        actions.append(accept,decline);
+      } else if(mode==='sent') {
+        const pending=document.createElement('button');pending.type='button';pending.disabled=true;pending.textContent='Waiting for reply';actions.append(pending);
+        const cancel=document.createElement('button');cancel.type='button';cancel.className='decline';cancel.textContent='Cancel';cancel.addEventListener('click',()=>cancelFriendRequest(item.id));actions.append(cancel);
+      } else {
+        const view=document.createElement('button');view.type='button';view.textContent='View profile';view.addEventListener('click',()=>showPetProfile(profile,false));actions.append(view);
+        const visit=document.createElement('button');visit.type='button';visit.className='accept';visit.textContent=profile.allow_visitors?'Visit home':'Home private';visit.disabled=!profile.allow_visitors;
+        visit.addEventListener('click',()=>showPetProfile(profile,false));actions.append(visit);
+      }
+      row.append(art,copy,actions);container.appendChild(row);
+    });
+  }
+  async function loadFriendData() {
+    if(!client||!currentUser){friendRequests=[];petFriends=[];renderFriendData();return}
+    const {data,error}=await client.from('tambayan_pet_friend_requests').select('*').or('requester_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('created_at',{ascending:false});
+    if(error){console.warn('Could not load pet friendships:',error);return}
+    friendRequests=data||[];
+    const acceptedIds=friendRequests.filter(r=>r.status==='accepted').map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id);
+    const otherIds=[...new Set(friendRequests.filter(r=>r.status==='pending').map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id)),...new Set(acceptedIds)];
+    let profiles=[];
+    if(otherIds.length){const result=await client.from('tambayan_pet_profiles').select('user_id,pet_name,species,personality,allow_visitors,discoverable').in('user_id',[...new Set(otherIds)]);if(!result.error)profiles=result.data||[]}
+    const byId=new Map(profiles.map(p=>[p.user_id,p]));
+    const incoming=friendRequests.filter(r=>r.status==='pending'&&r.recipient_id===currentUser.id).map(r=>({id:r.id,profile:byId.get(r.requester_id)||{}}));
+    const sent=friendRequests.filter(r=>r.status==='pending'&&r.requester_id===currentUser.id).map(r=>({id:r.id,profile:byId.get(r.recipient_id)||{}}));
+    petFriends=acceptedIds.map(id=>byId.get(id)).filter(Boolean);
+    renderFriendRows('incomingFriendRequests',incoming,'incoming');
+    renderFriendRows('sentFriendRequests',sent,'sent');
+    renderFriendRows('petFriendsList',petFriends.map(profile=>({profile})),'friends');
+    if($('incomingFriendCount'))$('incomingFriendCount').textContent=incoming.length+' new';
+    if($('petFriendCount'))$('petFriendCount').textContent=petFriends.length+' friends';
+    renderOnlinePlayers();
+  }
+  function renderFriendData(){
+    renderFriendRows('incomingFriendRequests',[],'incoming');
+    renderFriendRows('sentFriendRequests',[],'sent');
+    renderFriendRows('petFriendsList',[],'friends');
+    if($('incomingFriendCount'))$('incomingFriendCount').textContent='0 new';
+    if($('petFriendCount'))$('petFriendCount').textContent='0 friends';
+  }
+  async function sendFriendRequest(userId,name){
+    if(!currentUser){setStatus('Sign in required for friendships',false);return}
+    if(!userId||userId===currentUser.id)return;
+    const {error}=await client.from('tambayan_pet_friend_requests').insert({requester_id:currentUser.id,recipient_id:userId});
+    if(error){console.warn('Pet friend request failed:',error);if($('petSaveStatus'))$('petSaveStatus').textContent=error.code==='23505'?'A request between these pets already exists.':'Could not send that request just now. Check your connection and try again.';return}
+    if($('petSaveStatus'))$('petSaveStatus').textContent='Friend request sent to '+(name||'your new friend')+'! 💌';
+    await loadFriendData();notifyFriend('Friend request sent! 💌');
+  }
+  function notifyFriend(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+  async function respondFriendRequest(id,status){
+    const {error}=await client.from('tambayan_pet_friend_requests').update({status,updated_at:new Date().toISOString()}).eq('id',id).eq('recipient_id',currentUser.id);
+    if(error){console.warn('Pet friend response failed:',error);notifyFriend('Could not update that request yet.');return}
+    await loadFriendData();notifyFriend(status==='accepted'?'You are little friends now! 💗':'Request declined.');
+  }
+  async function cancelFriendRequest(id){
+    const {error}=await client.from('tambayan_pet_friend_requests').delete().eq('id',id).eq('requester_id',currentUser.id);
+    if(error){console.warn('Could not cancel pet friend request:',error);notifyFriend('Could not cancel that request yet.');return}
+    await loadFriendData();notifyFriend('Friend request cancelled.');
+  }
   function connectPresence() {
     if (!client || !currentUser || !myProfile || !myProfile.discoverable) {
       onlinePlayers = [];
@@ -279,10 +408,13 @@
     if ($('petNameInput')) $('petNameInput').value = myProfile.pet_name;
     applySpecies(myProfile.species);
     if ($('petDiscoverable')) $('petDiscoverable').checked = !!myProfile.discoverable;
+    if ($('petAllowFriendRequests')) $('petAllowFriendRequests').checked = myProfile.allow_friend_requests !== false;
+    if ($('petAllowVisitors')) $('petAllowVisitors').checked = !!myProfile.allow_visitors;
     setStatus('Tambayan account connected',true);
     if ($('petSaveStatus')) $('petSaveStatus').textContent = 'Your pet is saved online. Friends can see '+myProfile.pet_name+' when you are here. 💗';
     connectPresence();
     renderOnlinePlayers();
+    loadFriendData();
   }
 
   function initSupabase() {
@@ -301,7 +433,10 @@
         if (presenceChannel) client.removeChannel(presenceChannel);
         presenceChannel = null;
         onlinePlayers = [];
+        friendRequests = [];
+        petFriends = [];
         renderOnlinePlayers();
+        renderFriendData();
         setStatus('Sign in required for online play',false);
       }
     });
@@ -326,6 +461,9 @@
     applySpecies(species);
     renderOnlinePlayers();
     hookNameSave();
+    const profileBtn = $('profileBtn');
+    if (profileBtn) profileBtn.addEventListener('click', () => showPetProfile(myProfile || {pet_name:petName(),species:readLocal('tambayanHeartsPetSpecies','bunny'),personality:readLocal('tambayanHeartsPersonality','curious'),life_stage:'Baby'}, true));
+    document.addEventListener('click', event => { if (event.target.closest('[data-view=\"friends\"]')) loadFriendData(); });
     initSupabase();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
