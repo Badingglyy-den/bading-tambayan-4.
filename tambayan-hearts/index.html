@@ -301,7 +301,7 @@
 </style>
 <style>
 /* Cozy room customization */
-.room-customizer{display:block!important;position:relative;z-index:5;margin:0 16px 16px;padding:14px;border:1px solid #eee2f0;border-radius:17px;background:linear-gradient(145deg,#fffaff,#f8eff9)}
+.room-customizer-dropdown{display:block!important;padding:0!important;overflow:hidden}.room-customizer-summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 13px;cursor:pointer;min-height:54px}.room-customizer-summary::-webkit-details-marker{display:none}.room-summary-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#f0e5f5;font-size:18px;flex:none}.room-summary-copy{display:grid;gap:3px;min-width:0;flex:1}.room-summary-copy strong{font-size:12px;color:#684d76}.room-summary-copy small{font-size:9px;color:#9b899f}.room-summary-chevron{font-size:18px;color:#8e6b9d;transition:transform .2s}.room-customizer-dropdown[open] .room-summary-chevron{transform:rotate(180deg)}.room-customizer-content{padding:0 13px 13px;border-top:1px solid #eee2f0}.room-customizer-content .room-customizer-head{padding-top:11px;margin-bottom:8px}.room-customizer{display:block!important;position:relative;z-index:5;margin:0 16px 16px;padding:14px;border:1px solid #eee2f0;border-radius:17px;background:linear-gradient(145deg,#fffaff,#f8eff9)}
 .room-customizer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .room-customizer-head h3{font-size:13px;margin:0}
 .room-customizer-head p{font-size:9px;color:#97859e;margin:3px 0 0}
@@ -339,8 +339,10 @@
 <section class="panel" style="margin-top:13px">
 <nav class="nav pet-menu" aria-label="Pet world sections"><button class="tab active" data-view="home"><span>🏡</span><b>My Pet</b></button><button class="tab" data-view="explore"><span>🌳</span><b>Explore</b></button><button class="tab" data-view="match"><span>💌</span><b>Find Friends</b></button><button class="tab" data-view="dates"><span>🎡</span><b>Activities</b></button><button class="tab" data-view="wardrobe"><span>👗</span><b>Wardrobe</b></button><button class="tab" data-view="visits"><span>🏡</span><b>Visit Pets</b></button></nav>
 <div class="view active" id="view-home"><div class="match-intro"><p class="eyebrow">PIP'S PLAYGROUND</p><h2>Let's play, Pip! 🐾</h2><p>A little world for your bunny to explore. Tap the floor to guide them, use the play spots, or give them a gentle pat.</p></div>
-<section class="room-customizer" aria-label="Customize your pet's home">
- <div class="room-customizer-head"><div><h3>🏡 Make this home yours</h3><p>Pick a cozy room style and add little decorations.</p></div><button type="button" class="room-reset" id="resetRoom">↺ Reset room</button></div>
+<details class="room-customizer room-customizer-dropdown" id="roomCustomizer">
+ <summary class="room-customizer-summary"><span class="room-summary-icon">🏡</span><span class="room-summary-copy"><strong>Make this home yours</strong><small>Personalize Pip’s room · wallpaper, floor & decorations</small></span><span class="room-summary-chevron" aria-hidden="true">⌄</span></summary>
+ <div class="room-customizer-content">
+ <div class="room-customizer-head"><div><h3>✨ Room settings</h3><p>Pick a cozy room style and add little decorations.</p></div><button type="button" class="room-reset" id="resetRoom">↺ Reset room</button></div>
  <div class="room-choice-group"><span class="room-choice-title">🎨 Wallpaper</span><div class="room-choice-grid" id="wallChoices">
   <button type="button" class="room-choice selected" data-room-wall="sky"><span>☀️</span>Sunny Sky</button>
   <button type="button" class="room-choice" data-room-wall="lavender"><span>💜</span>Lavender</button>
@@ -359,8 +361,8 @@
   <button type="button" class="room-choice" data-room-decor="moon"><span>🌙</span>Moon Lamp</button>
   <button type="button" class="room-choice" data-room-decor="books"><span>📚</span>Story Books</button>
   <button type="button" class="room-choice" data-room-decor="balloons"><span>🎈</span>Balloon Bunch</button>
- </div></div>
-</section>
+ </div></div></div>
+</details>
 <div class="pet-room-stage"><div class="home-room"><div class="room-decor-layer" id="roomDecorLayer" aria-hidden="true"></div><div class="room-window"><span>☀️</span><small>sunny day</small></div><div class="room-shelf">🪴　📚　🧸</div><div class="room-time-badge" id="roomTimeBadge">☀️ Daytime</div><div class="room-favorite-badge" id="roomFavorite">Pip is finding a favorite spot… 💗</div><div class="home-bunny-wrap"><div class="home-bunny" id="homeBunny"><svg viewBox="0 0 220 250" role="img" aria-label="Pip, a fluffy white bunny with pink inner ears, round paws and a little pink bow"><ellipse cx="110" cy="225" rx="65" ry="12" fill="#8d759a" opacity=".16"/><g id="petTail"><circle cx="163" cy="188" r="14" fill="#fffafc" stroke="#e8dce9" stroke-width="3"/><circle cx="168" cy="184" r="5" fill="#fff"/></g><g id="petBody"><ellipse cx="110" cy="170" rx="57" ry="61" fill="#fffafc" stroke="#e8dce9" stroke-width="3"/></g><g id="petLegs"><ellipse id="legL" cx="83" cy="207" rx="17" ry="23" fill="#fffafc" stroke="#e8dce9" stroke-width="2"/><ellipse id="legR" cx="137" cy="207" rx="17" ry="23" fill="#fffafc" stroke="#e8dce9" stroke-width="2"/></g><g id="petArms"><ellipse id="armL" cx="63" cy="168" rx="13" ry="24" transform="rotate(24 63 168)" fill="#fffafc" stroke="#e8dce9" stroke-width="2"/><ellipse id="armR" cx="157" cy="168" rx="13" ry="24" transform="rotate(-24 157 168)" fill="#fffafc" stroke="#e8dce9" stroke-width="2"/></g><g id="petPaws"><ellipse cx="75" cy="211" rx="25" ry="17" fill="#fff" stroke="#eadfea" stroke-width="2"/><ellipse cx="145" cy="211" rx="25" ry="17" fill="#fff" stroke="#eadfea" stroke-width="2"/><circle cx="58" cy="171" r="17" fill="#fff" stroke="#eadfea" stroke-width="2"/><circle cx="162" cy="171" r="17" fill="#fff" stroke="#eadfea" stroke-width="2"/></g><g id="petOutfit">
 <g class="pet-outfit outfit-hoodie"><path d="M69 148 Q110 130 151 148 L165 201 Q110 224 55 201Z" fill="#a98bd4" stroke="#8064a8" stroke-width="3"/><path d="M91 145 Q110 164 129 145" fill="none" stroke="#f7eafa" stroke-width="5"/><path d="M101 181 Q110 190 119 181" fill="none" stroke="#f7eafa" stroke-width="3"/></g>
 <g class="pet-outfit outfit-dress"><path d="M84 143 Q110 155 136 143 L154 207 Q110 228 66 207Z" fill="#f2a9c8" stroke="#d77da8" stroke-width="3"/><path d="M84 145 Q110 163 136 145" fill="none" stroke="#fff0f7" stroke-width="4"/><path d="M110 165 l-7 8 7 8 7-8Z" fill="#fff2a9"/></g>
