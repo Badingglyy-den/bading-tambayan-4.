@@ -521,6 +521,8 @@
     const visitorName=(myProfile&&myProfile.pet_name)||petName();
     $('petHomeVisitor').innerHTML=bodySvg(visitorSpecies);
     $('petHomeVisitorName').textContent=visitorName+' · visiting';
+    $('petHomeVisitor').style.display=isOwner?'none':'grid';
+    $('petHomeVisitorName').style.display=isOwner?'none':'block';
     const decorLayer=$('petHomeDecorLayer');decorLayer.innerHTML='';
     (Array.isArray(room.decor)?room.decor:[]).filter(key=>visitDecor[key]).forEach((key,index)=>{
       const item=document.createElement('span');item.className='pet-home-decor';item.textContent=visitDecor[key];
