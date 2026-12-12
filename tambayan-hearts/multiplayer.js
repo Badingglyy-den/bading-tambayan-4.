@@ -119,6 +119,7 @@
       btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
     try { localStorage.setItem('tambayanHeartsPetSpecies', species); } catch (_) {}
+    if (window.tambayanHeartsSetMySpecies) window.tambayanHeartsSetMySpecies(species);
   }
 
   function petName() {
