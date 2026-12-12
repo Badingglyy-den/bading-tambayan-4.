@@ -51,6 +51,31 @@
     '.pet-home-wave.show{opacity:1}',
     '@keyframes petHomeGuestFloat{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}',
     '@media(max-width:480px){.pet-home-room{height:330px}.pet-home-guest{height:165px;width:112px}}',
+    '.pet-home-visit-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0;justify-content:center}',
+    '.pet-home-visit-actions button{border:1px solid #eadfed;border-radius:999px;background:#fff;color:#71577e;padding:8px 11px;font-size:10px;font-weight:850}',
+    '.pet-home-guest{cursor:pointer;transition:filter .2s}',
+    '.pet-home-guest.react-hop{animation:petHomeHop .62s ease-in-out 2}',
+    '.pet-home-guest.react-peek{animation:petHomePeek .8s ease-in-out 2}',
+    '.pet-home-guest.react-cuddle{animation:petHomeCuddle .9s ease-in-out 2}',
+    '@keyframes petHomeHop{0%,100%{transform:translateX(-50%) translateY(0) rotate(0)}35%{transform:translateX(-50%) translateY(-22px) rotate(-7deg)}70%{transform:translateX(-50%) translateY(-4px) rotate(5deg)}}',
+    '@keyframes petHomePeek{0%,100%{transform:translateX(-50%) scale(1)}45%{transform:translateX(-50%) scale(1.08) rotate(5deg)}70%{transform:translateX(-50%) scale(.97) rotate(-4deg)}}',
+    '@keyframes petHomeCuddle{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.12) rotate(-4deg)}}',
+    '.pet-home-furn{border:0;background:transparent;cursor:pointer;padding:0}',
+    '.pet-home-furn:focus-visible{outline:2px solid #9667a6;outline-offset:4px;border-radius:10px}',
+    '.pet-home-guestbook{margin-top:12px;padding:12px;border:1px solid #eee3f1;border-radius:15px;background:#fff9ff}',
+    '.pet-home-guestbook h4{margin:0 0 8px;color:#5e466c;font-size:12px}',
+    '.pet-home-guestbook-form{display:flex;gap:7px}',
+    '.pet-home-guestbook-form input{min-width:0;flex:1;border:1px solid #e7dce9;border-radius:10px;padding:9px 10px;font:inherit;font-size:10px;color:#493854;background:#fff}',
+    '.pet-home-guestbook-form button{border:0;border-radius:10px;padding:0 12px;background:#eadcf8;color:#68487d;font-size:10px;font-weight:900}',
+    '.pet-home-guestbook-list{display:grid;gap:7px;margin-top:9px;max-height:150px;overflow:auto}',
+    '.pet-home-guestbook-entry{display:flex;align-items:flex-start;gap:7px;padding:8px;border-radius:10px;background:#fff;border:1px solid #f0e8f2}',
+    '.pet-home-guestbook-entry .entry-copy{min-width:0;flex:1}',
+    '.pet-home-guestbook-entry strong{display:block;font-size:9px;color:#70577c}',
+    '.pet-home-guestbook-entry p{margin:3px 0 0;font-size:10px;line-height:1.4;color:#5e5067;overflow-wrap:anywhere}',
+    '.pet-home-guestbook-entry small{display:block;margin-top:3px;color:#a08fa5;font-size:8px}',
+    '.pet-home-guestbook-entry button{border:0;background:#f8edf5;color:#936d8c;border-radius:8px;padding:5px 7px;font-size:8px;font-weight:850}',
+    '.pet-home-guestbook-empty{font-size:9px;color:#9a899f;text-align:center;padding:8px}',
+    '@media(max-width:480px){.pet-home-visit-dialog{padding:11px}.pet-home-guestbook-form{flex-direction:column}.pet-home-guestbook-form button{padding:9px}}',
     '.pet-multiplayer-card{margin:0 16px 15px;padding:15px;border:1px solid #eee3f1;border-radius:18px;background:linear-gradient(145deg,#fffaff,#f8eff9)}',
     '.pet-multiplayer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px}',
     '.pet-multiplayer-head h3{font-size:14px;margin:0;color:#513a60}',
@@ -358,18 +383,126 @@
     if(profile.allow_visitors!==true){notifyFriend('This little home is private right now. 🌷');await loadFriendData();return}
     openFriendHome(profile);
   }
+  function showHomeVisitReaction(message,animation='react-hop'){
+    const pet=$('petHomeGuest'),bubble=$('petHomeWave');
+    if(!pet||!bubble)return;
+    pet.classList.remove('react-hop','react-peek','react-cuddle');
+    void pet.offsetWidth;
+    pet.classList.add(animation);
+    bubble.textContent=message;
+    bubble.classList.add('show');
+    clearTimeout(window.tambayanHomeVisitReactionTimer);
+    window.tambayanHomeVisitReactionTimer=setTimeout(()=>{
+      bubble.classList.remove('show');
+      pet.classList.remove('react-hop','react-peek','react-cuddle');
+    },1900);
+  }
+  async function loadHomeGuestbook(hostId){
+    const list=$('petHomeGuestbookList');
+    if(!list||!client||!currentUser)return;
+    list.innerHTML='<div class="pet-home-guestbook-empty">Opening the little guestbook…</div>';
+    const {data,error}=await client.from('tambayan_pet_home_guestbook')
+      .select('id,author_id,message,created_at')
+      .eq('host_id',hostId).order('created_at',{ascending:false}).limit(20);
+    if(error){
+      list.innerHTML='<div class="pet-home-guestbook-empty">The guestbook is taking a tiny nap. Try again in a moment. 🌷</div>';
+      console.warn('Could not load pet home guestbook:',error);return;
+    }
+    const rows=data||[];
+    const authorIds=[...new Set(rows.map(row=>row.author_id).filter(Boolean))];
+    let names=new Map();
+    if(authorIds.length){
+      const result=await client.from('tambayan_pet_profiles').select('user_id,pet_name').in('user_id',authorIds);
+      if(!result.error)names=new Map((result.data||[]).map(profile=>[profile.user_id,profile.pet_name]));
+    }
+    list.innerHTML='';
+    if(!rows.length){
+      list.innerHTML='<div class="pet-home-guestbook-empty">No notes yet. You could be the first to leave a little hello. 💌</div>';
+      return;
+    }
+    rows.forEach(row=>{
+      const entry=document.createElement('article');entry.className='pet-home-guestbook-entry';
+      const copy=document.createElement('div');copy.className='entry-copy';
+      const author=document.createElement('strong');author.textContent=names.get(row.author_id)||'Little friend';
+      const message=document.createElement('p');message.textContent=row.message;
+      const date=document.createElement('small');date.textContent=new Date(row.created_at).toLocaleString();
+      copy.append(author,message,date);entry.appendChild(copy);
+      if(currentUser.id===hostId){
+        const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
+        remove.addEventListener('click',()=>deleteHomeGuestbookEntry(row.id,hostId));
+        entry.appendChild(remove);
+      }
+      list.appendChild(entry);
+    });
+  }
+  async function deleteHomeGuestbookEntry(entryId,hostId){
+    if(!client||!currentUser||currentUser.id!==hostId)return;
+    const {error}=await client.from('tambayan_pet_home_guestbook').delete().eq('id',entryId).eq('host_id',hostId);
+    if(error){notifyFriend('Could not remove that note right now.');return}
+    notifyFriend('Guestbook note removed. 🌷');
+    await loadHomeGuestbook(hostId);
+  }
+  async function submitHomeGuestbook(hostId){
+    const input=$('petHomeGuestbookInput'),button=$('petHomeGuestbookSend');
+    if(!client||!currentUser||!input||!button)return;
+    const message=input.value.trim();
+    if(!message){input.focus();return}
+    if(message.length>240){notifyFriend('Keep your little note under 240 characters.');return}
+    button.disabled=true;
+    const {error}=await client.from('tambayan_pet_home_guestbook').insert({
+      host_id:hostId,author_id:currentUser.id,message
+    });
+    button.disabled=false;
+    if(error){
+      console.warn('Could not sign pet home guestbook:',error);
+      notifyFriend('Only accepted friends can leave a note in this home. 💗');return;
+    }
+    input.value='';
+    notifyFriend('Your little note has been left! 💌');
+    await loadHomeGuestbook(hostId);
+  }
   function openFriendHome(profile){
     let overlay=$('petHomeVisitOverlay');
     if(!overlay){
       overlay=document.createElement('div');overlay.id='petHomeVisitOverlay';overlay.className='pet-home-visit-overlay';
-      overlay.innerHTML='<section class="pet-home-visit-dialog" role="dialog" aria-modal="true" aria-labelledby="petHomeVisitTitle"><div class="pet-home-visit-head"><div><h3 id="petHomeVisitTitle"></h3><p id="petHomeVisitSubtitle">A little peek inside a friend’s cozy home</p></div><button type="button" id="petHomeVisitClose" aria-label="Close home visit" style="border:0;background:#f1e7f3;border-radius:50%;width:34px;height:34px;color:#765c82;font-size:18px">×</button></div><div class="pet-home-room" id="petHomeRoom"><div class="pet-home-window">☀️</div><div class="pet-home-shelf">🪴　📚　🧸</div><div class="pet-home-rug">✿　☁　✿</div><div id="petHomeDecorLayer"></div><div id="petHomeFurnitureLayer"></div><div class="pet-home-guest" id="petHomeGuest"></div><div class="pet-home-guest-name" id="petHomeGuestName"></div><div class="pet-home-wave" id="petHomeWave">Hello, little friend! 💗</div></div><div class="pet-home-visit-foot"><span id="petHomeVisitDetails">You’re visiting as a friend.</span><button type="button" id="petHomeWaveButton">Wave hello 👋</button></div></section>';
+      overlay.innerHTML='<section class="pet-home-visit-dialog" role="dialog" aria-modal="true" aria-labelledby="petHomeVisitTitle"><div class="pet-home-visit-head"><div><h3 id="petHomeVisitTitle"></h3><p id="petHomeVisitSubtitle">A little peek inside a friend’s cozy home</p></div><button type="button" id="petHomeVisitClose" aria-label="Close home visit" style="border:0;background:#f1e7f3;border-radius:50%;width:34px;height:34px;color:#765c82;font-size:18px">×</button></div><div class="pet-home-room" id="petHomeRoom"><div class="pet-home-window">☀️</div><div class="pet-home-shelf">🪴　📚　🧸</div><div class="pet-home-rug">✿　☁　✿</div><div id="petHomeDecorLayer"></div><div id="petHomeFurnitureLayer"></div><div class="pet-home-guest" id="petHomeGuest" title="Tap to say hello"></div><div class="pet-home-guest-name" id="petHomeGuestName"></div><div class="pet-home-wave" id="petHomeWave">Hello, little friend! 💗</div></div><div class="pet-home-visit-actions"><button type="button" data-home-action="cuddle">Give a gentle cuddle 💗</button><button type="button" data-home-action="peek">Play peekaboo 🙈</button><button type="button" data-home-action="play">Play together 🧸</button></div><div class="pet-home-visit-foot"><span id="petHomeVisitDetails">You’re visiting as a friend.</span><button type="button" id="petHomeWaveButton">Wave hello 👋</button></div><section class="pet-home-guestbook"><h4>💌 Little Guestbook</h4><form class="pet-home-guestbook-form" id="petHomeGuestbookForm"><input id="petHomeGuestbookInput" maxlength="240" autocomplete="off" placeholder="Leave a kind little note…" aria-label="Guestbook message"><button id="petHomeGuestbookSend" type="submit">Sign guestbook</button></form><div class="pet-home-guestbook-list" id="petHomeGuestbookList" aria-live="polite"></div></section></section>';
       document.body.appendChild(overlay);
       $('petHomeVisitClose').addEventListener('click',()=>overlay.classList.remove('open'));
-      overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.classList.remove('open')});
-      $('petHomeWaveButton').addEventListener('click',()=>{const wave=$('petHomeWave');wave.classList.add('show');setTimeout(()=>wave.classList.remove('show'),1700)});
+      overlay.addEventListener('click',event=>{
+        if(event.target===overlay)overlay.classList.remove('open');
+        const action=event.target.closest('[data-home-action]');
+        if(action){
+          const kind=action.dataset.homeAction;
+          if(kind==='cuddle')showHomeVisitReaction('Aww, thank you for the gentle cuddle! 💗','react-cuddle');
+          else if(kind==='peek')showHomeVisitReaction('Peekabooo! I found you! 🙈','react-peek');
+          else showHomeVisitReaction('Yay! Playtime with a friend! 🧸','react-hop');
+        }
+        const furniture=event.target.closest('[data-furniture-id]');
+        if(furniture){
+          const kind=furniture.dataset.furnitureId;
+          const messages={
+            armchair:'This chair is so cozy. Let’s sit together! 🪑',
+            bookcase:'Story time! Which page shall we read? 📚',
+            flowerTable:'Sniff sniff… these flowers smell lovely! 🌷',
+            cloudPouf:'A tiny cloud nap sounds perfect. ☁️',
+            piano:'Ding ding! A little home concert! 🎹',
+            teaTable:'Tea party time! You’re invited. 🫖',
+            toyChest:'Ooh, toys! Let’s pick one! 🧸',
+            canopy:'A quiet little star-gazing moment. 🌙'
+          };
+          showHomeVisitReaction(messages[kind]||'Let’s enjoy this cozy corner!',kind==='cloudPouf'||kind==='canopy'?'react-cuddle':'react-hop');
+        }
+      });
+      $('petHomeGuest').addEventListener('click',()=>showHomeVisitReaction('Hello hello! I’m happy you came by! 🥰','react-hop'));
+      $('petHomeWaveButton').addEventListener('click',()=>showHomeVisitReaction('Hello, little friend! So happy you’re here! 👋','react-hop'));
+      $('petHomeGuestbookForm').addEventListener('submit',event=>{
+        event.preventDefault();
+        submitHomeGuestbook(overlay.dataset.hostId);
+      });
     }
     const room=profile.room&&typeof profile.room==='object'?profile.room:{};
     const wall=visitWallColors[room.wall]?room.wall:'sky',floor=visitFloorColors[room.floor]?room.floor:'soft';
+    overlay.dataset.hostId=profile.user_id;
     $('petHomeRoom').style.background='linear-gradient('+visitWallColors[wall]+' 0 42%,'+visitFloorColors[floor]+' 42% 100%)';
     $('petHomeVisitTitle').textContent=(profile.pet_name||'Little friend')+'’s home 🏡';
     $('petHomeVisitSubtitle').textContent='A cozy little home, shared with permission.';
@@ -385,11 +518,16 @@
     });
     const furnitureLayer=$('petHomeFurnitureLayer');furnitureLayer.innerHTML='';
     (Array.isArray(room.furniture)?room.furniture:[]).filter(item=>item&&visitFurniture[item.id]).slice(0,5).forEach(item=>{
-      const data=visitFurniture[item.id],piece=document.createElement('span');piece.className='pet-home-furn';piece.textContent=data[0];
+      const data=visitFurniture[item.id],piece=document.createElement('button');piece.type='button';piece.className='pet-home-furn';piece.dataset.furnitureId=item.id;piece.setAttribute('aria-label','Interact with '+data[1]);piece.textContent=data[0];
       piece.style.left=Math.max(3,Math.min(95,Number(item.left)||0))+'%';piece.style.top=Math.max(5,Math.min(88,Number(item.top)||0))+'%';
       const label=document.createElement('small');label.textContent=data[1];piece.appendChild(label);furnitureLayer.appendChild(piece);
     });
+    $('petHomeGuest').classList.remove('react-hop','react-peek','react-cuddle');
+    $('petHomeGuestbookInput').placeholder=currentUser&&currentUser.id===profile.user_id?'Leave a welcome note for your visitors…':'Leave a kind little note…';
+    $('petHomeGuestbookForm').style.display=currentUser&&currentUser.id===profile.user_id?'none':'flex';
+    $('petHomeGuestbookList').innerHTML='';
     overlay.classList.add('open');
+    loadHomeGuestbook(profile.user_id);
   }
   async function loadFriendData() {
     if(!client||!currentUser){friendRequests=[];petFriends=[];renderFriendData();return}
