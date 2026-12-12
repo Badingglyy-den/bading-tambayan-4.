@@ -76,6 +76,7 @@
     '.pet-home-guestbook-entry button{border:0;background:#f8edf5;color:#936d8c;border-radius:8px;padding:5px 7px;font-size:8px;font-weight:850}',
     '.pet-home-guestbook-empty{font-size:9px;color:#9a899f;text-align:center;padding:8px}',
     '@media(max-width:480px){.pet-home-visit-dialog{padding:11px}.pet-home-guestbook-form{flex-direction:column}.pet-home-guestbook-form button{padding:9px}}',
+    '#myGuestbookBtn{margin-left:0;background:#f7eaf6;color:#805b88}',
     '.pet-multiplayer-card{margin:0 16px 15px;padding:15px;border:1px solid #eee3f1;border-radius:18px;background:linear-gradient(145deg,#fffaff,#f8eff9)}',
     '.pet-multiplayer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px}',
     '.pet-multiplayer-head h3{font-size:14px;margin:0;color:#513a60}',
@@ -504,9 +505,10 @@
     const wall=visitWallColors[room.wall]?room.wall:'sky',floor=visitFloorColors[room.floor]?room.floor:'soft';
     overlay.dataset.hostId=profile.user_id;
     $('petHomeRoom').style.background='linear-gradient('+visitWallColors[wall]+' 0 42%,'+visitFloorColors[floor]+' 42% 100%)';
-    $('petHomeVisitTitle').textContent=(profile.pet_name||'Little friend')+'’s home 🏡';
-    $('petHomeVisitSubtitle').textContent='A cozy little home, shared with permission.';
-    $('petHomeVisitDetails').textContent='You’re visiting '+(profile.pet_name||'your friend')+' · '+(profile.personality||'curious')+' pet';
+    const isOwner=!!(currentUser&&currentUser.id===profile.user_id);
+    $('petHomeVisitTitle').textContent=isOwner?'Your cozy home 🏡':(profile.pet_name||'Little friend')+'’s home 🏡';
+    $('petHomeVisitSubtitle').textContent=isOwner?'Your little home, and the notes friends left behind.':'A cozy little home, shared with permission.';
+    $('petHomeVisitDetails').textContent=isOwner?'Your pet home · '+(profile.pet_name||'Little friend'):'You’re visiting '+(profile.pet_name||'your friend')+' · '+(profile.personality||'curious')+' pet';
     const species=SPECIES[profile.species]?profile.species:'bunny';
     $('petHomeGuest').innerHTML=bodySvg(species);
     $('petHomeGuestName').textContent=profile.pet_name||'Little friend';
@@ -523,8 +525,8 @@
       const label=document.createElement('small');label.textContent=data[1];piece.appendChild(label);furnitureLayer.appendChild(piece);
     });
     $('petHomeGuest').classList.remove('react-hop','react-peek','react-cuddle');
-    $('petHomeGuestbookInput').placeholder=currentUser&&currentUser.id===profile.user_id?'Leave a welcome note for your visitors…':'Leave a kind little note…';
-    $('petHomeGuestbookForm').style.display=currentUser&&currentUser.id===profile.user_id?'none':'flex';
+    $('petHomeGuestbookInput').placeholder=isOwner?'Guestbook notes from your friends':'Leave a kind little note…';
+    $('petHomeGuestbookForm').style.display=isOwner?'none':'flex';
     $('petHomeGuestbookList').innerHTML='';
     overlay.classList.add('open');
     loadHomeGuestbook(profile.user_id);
@@ -692,6 +694,16 @@
     hookNameSave();
     const profileBtn = $('profileBtn');
     if (profileBtn) profileBtn.addEventListener('click', () => showPetProfile(myProfile || {pet_name:petName(),species:readLocal('tambayanHeartsPetSpecies','bunny'),personality:readLocal('tambayanHeartsPersonality','curious'),life_stage:(Number(readLocal('tambayanHeartsGrowthXP','0'))||0)>=120?'Adult':(Number(readLocal('tambayanHeartsGrowthXP','0'))||0)>=48?'Teen':'Baby'}, true));
+    const myGuestbookBtn = $('myGuestbookBtn');
+    if (myGuestbookBtn) myGuestbookBtn.addEventListener('click', async () => {
+      if (!client || !currentUser) { notifyFriend('Sign in to see your pet’s guestbook. 💌'); return; }
+      const {data,error}=await client.from('tambayan_pet_profiles')
+        .select('user_id,pet_name,species,personality,outfit,accessory,room,allow_visitors')
+        .eq('user_id',currentUser.id).maybeSingle();
+      if(error||!data){notifyFriend('Could not open your guestbook right now.');return;}
+      myProfile={...myProfile,...data};
+      openFriendHome(data);
+    });
     document.addEventListener('click', event => { if (event.target.closest('[data-view=\"friends\"]')) loadFriendData(); });
     initSupabase();
   }
