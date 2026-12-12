@@ -110,6 +110,32 @@
  .pet-room-stage .orbit-feed,.pet-room-stage .orbit-groom{top:76px}
  .pet-room-stage .orbit-play,.pet-room-stage .orbit-sleep{top:164px}
 }
+
+/* Care controls are compact round pet buttons, not tall rectangular tiles. */
+.pet-room-stage .orbit-action{
+  box-sizing:border-box!important;
+  width:68px!important;height:68px!important;
+  min-width:68px!important;min-height:68px!important;
+  max-width:68px!important;max-height:68px!important;
+  aspect-ratio:1/1;
+  padding:5px!important;
+  border-radius:50%!important;
+  border:2px solid #fff!important;
+  box-shadow:0 4px 12px #4934542b, inset 0 1px 0 #fff!important;
+  display:flex;align-items:center;justify-content:center;
+  gap:2px;
+}
+.pet-room-stage .orbit-action span{font-size:25px!important;line-height:1!important}
+.pet-room-stage .orbit-action small{font-size:9px!important;line-height:1!important;font-weight:900}
+@media(max-width:560px){
+ .pet-room-stage .orbit-action{
+  width:62px!important;height:62px!important;
+  min-width:62px!important;min-height:62px!important;
+  max-width:62px!important;max-height:62px!important;
+ }
+ .pet-room-stage .orbit-action span{font-size:23px!important}
+ .pet-room-stage .orbit-action small{font-size:8px!important}
+}
 </style>
 </head>
 <body>
