@@ -59,6 +59,27 @@
     '.pet-home-visit-actions button{border:1px solid #eadfed;border-radius:999px;background:#fff;color:#71577e;padding:8px 11px;font-size:10px;font-weight:850}',
     '.pet-home-guest{cursor:pointer;transition:filter .2s}',
     '.pet-home-guest.react-hop{animation:petHomeHop .62s ease-in-out 2}',
+    '.pet-home-guest.together-dance{animation:petHomeDance .72s ease-in-out 4}',
+    '.pet-home-visitor.together-dance{animation:petHomeDance .72s ease-in-out 4 reverse}',
+    '.pet-home-guest.together-boop{animation:petHomeBoop .7s ease-in-out 3}',
+    '.pet-home-visitor.together-boop{animation:petHomeBoop .7s ease-in-out 3 reverse}',
+    '.pet-home-guest.together-chase{animation:petHomeChaseA 1.15s ease-in-out 2}',
+    '.pet-home-visitor.together-chase{animation:petHomeChaseB 1.15s ease-in-out 2}',
+    '.pet-home-guest.together-snack{animation:petHomeSnack .9s ease-in-out 3}',
+    '.pet-home-visitor.together-snack{animation:petHomeSnack .9s ease-in-out 3 reverse}',
+    '.pet-home-guest.together-hide{animation:petHomeHide .8s ease-in-out 3}',
+    '.pet-home-visitor.together-hide{animation:petHomeHide .8s ease-in-out 3 reverse}',
+    '.pet-home-guest.together-photo,.pet-home-visitor.together-photo{animation:petHomePhoto .8s ease-in-out 2}',
+    '.pet-home-play-ball{position:absolute;z-index:5;left:50%;bottom:17%;font-size:25px;opacity:0;transform:translate(-50%,0)}',
+    '.pet-home-play-ball.show{opacity:1;animation:petHomeBall 1.1s ease-in-out 2}',
+    '@keyframes petHomeDance{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-50%) translateY(-12px) rotate(-12deg)}75%{transform:translateX(-50%) translateY(-12px) rotate(12deg)}}',
+    '@keyframes petHomeBoop{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(-7px) scale(1.08)}}',
+    '@keyframes petHomeChaseA{0%,100%{transform:translateX(-50%)}50%{transform:translateX(12%) translateY(-13px)}}',
+    '@keyframes petHomeChaseB{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-112%) translateY(-13px)}}',
+    '@keyframes petHomeSnack{0%,100%{transform:translateX(-50%) rotate(0)}50%{transform:translateX(-50%) translateY(5px) rotate(5deg)}}',
+    '@keyframes petHomeHide{0%,100%{opacity:1;transform:translateX(-50%) scale(1)}45%{opacity:.25;transform:translateX(-50%) scale(.8)}}',
+    '@keyframes petHomePhoto{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) translateY(-10px) scale(1.06)}}',
+    '@keyframes petHomeBall{0%{left:42%;bottom:17%}50%{left:58%;bottom:22%}100%{left:42%;bottom:17%}}',
     '.pet-home-guest.react-peek{animation:petHomePeek .8s ease-in-out 2}',
     '.pet-home-guest.react-cuddle{animation:petHomeCuddle .9s ease-in-out 2}',
     '@keyframes petHomeHop{0%,100%{transform:translateX(-50%) translateY(0) rotate(0)}35%{transform:translateX(-50%) translateY(-22px) rotate(-7deg)}70%{transform:translateX(-50%) translateY(-4px) rotate(5deg)}}',
@@ -470,15 +491,23 @@
     let overlay=$('petHomeVisitOverlay');
     if(!overlay){
       overlay=document.createElement('div');overlay.id='petHomeVisitOverlay';overlay.className='pet-home-visit-overlay';
-      overlay.innerHTML='<section class="pet-home-visit-dialog" role="dialog" aria-modal="true" aria-labelledby="petHomeVisitTitle"><div class="pet-home-visit-head"><div><h3 id="petHomeVisitTitle"></h3><p id="petHomeVisitSubtitle">A little peek inside a friend’s cozy home</p></div><button type="button" id="petHomeVisitClose" aria-label="Close home visit" style="border:0;background:#f1e7f3;border-radius:50%;width:34px;height:34px;color:#765c82;font-size:18px">×</button></div><div class="pet-home-room" id="petHomeRoom"><div class="pet-home-window">☀️</div><div class="pet-home-shelf">🪴　📚　🧸</div><div class="pet-home-rug">✿　☁　✿</div><div id="petHomeDecorLayer"></div><div id="petHomeFurnitureLayer"></div><div class="pet-home-guest" id="petHomeGuest" title="Host pet"></div><div class="pet-home-guest-name" id="petHomeGuestName"></div><div class="pet-home-visitor" id="petHomeVisitor" title="Your pet visiting"></div><div class="pet-home-visitor-name" id="petHomeVisitorName"></div><div class="pet-home-wave" id="petHomeWave">Hello, little friend! 💗</div></div><div class="pet-home-visit-actions"><button type="button" data-home-action="cuddle">Give a gentle cuddle 💗</button><button type="button" data-home-action="peek">Play peekaboo 🙈</button><button type="button" data-home-action="play">Play together 🧸</button></div><div class="pet-home-visit-foot"><span id="petHomeVisitDetails">You’re visiting as a friend.</span><button type="button" id="petHomeWaveButton">Wave hello 👋</button></div><section class="pet-home-guestbook"><h4>💌 Little Guestbook</h4><form class="pet-home-guestbook-form" id="petHomeGuestbookForm"><input id="petHomeGuestbookInput" maxlength="240" autocomplete="off" placeholder="Leave a kind little note…" aria-label="Guestbook message"><button id="petHomeGuestbookSend" type="submit">Sign guestbook</button></form><div class="pet-home-guestbook-list" id="petHomeGuestbookList" aria-live="polite"></div></section></section>';
+      overlay.innerHTML='<section class="pet-home-visit-dialog" role="dialog" aria-modal="true" aria-labelledby="petHomeVisitTitle"><div class="pet-home-visit-head"><div><h3 id="petHomeVisitTitle"></h3><p id="petHomeVisitSubtitle">A little peek inside a friend’s cozy home</p></div><button type="button" id="petHomeVisitClose" aria-label="Close home visit" style="border:0;background:#f1e7f3;border-radius:50%;width:34px;height:34px;color:#765c82;font-size:18px">×</button></div><div class="pet-home-room" id="petHomeRoom"><div class="pet-home-window">☀️</div><div class="pet-home-shelf">🪴　📚　🧸</div><div class="pet-home-rug">✿　☁　✿</div><div id="petHomeDecorLayer"></div><div id="petHomeFurnitureLayer"></div><div class="pet-home-guest" id="petHomeGuest" title="Host pet"></div><div class="pet-home-guest-name" id="petHomeGuestName"></div><div class="pet-home-visitor" id="petHomeVisitor" title="Your pet visiting"></div><div class="pet-home-visitor-name" id="petHomeVisitorName"></div><div class="pet-home-play-ball" id="petHomePlayBall" aria-hidden="true">⚽</div><div class="pet-home-wave" id="petHomeWave">Hello, little friend! 💗</div></div><div class="pet-home-visit-actions"><button type="button" data-home-action="cuddle">Give a gentle cuddle 💗</button><button type="button" data-home-action="peek">Play peekaboo 🙈</button><button type="button" data-home-action="play">Play together 🧸</button><button type="button" data-home-action="dance">Dance together 💃</button><button type="button" data-home-action="boop">Nose boop 🐽</button><button type="button" data-home-action="chase">Chase the ball ⚽</button><button type="button" data-home-action="snack">Share a snack 🥕</button><button type="button" data-home-action="hide">Hide-and-seek 🌷</button><button type="button" data-home-action="photo">Photo pose 📸</button></div><div class="pet-home-visit-foot"><span id="petHomeVisitDetails">You’re visiting as a friend.</span><button type="button" id="petHomeWaveButton">Wave hello 👋</button></div><section class="pet-home-guestbook"><h4>💌 Little Guestbook</h4><form class="pet-home-guestbook-form" id="petHomeGuestbookForm"><input id="petHomeGuestbookInput" maxlength="240" autocomplete="off" placeholder="Leave a kind little note…" aria-label="Guestbook message"><button id="petHomeGuestbookSend" type="submit">Sign guestbook</button></form><div class="pet-home-guestbook-list" id="petHomeGuestbookList" aria-live="polite"></div></section></section>';
       document.body.appendChild(overlay);
       $('petHomeVisitClose').addEventListener('click',()=>overlay.classList.remove('open'));
       overlay.addEventListener('click',event=>{
         if(event.target===overlay)overlay.classList.remove('open');
         const action=event.target.closest('[data-home-action]');
         if(action){
-          const kind=action.dataset.homeAction;
-          if(kind==='cuddle')showHomeVisitReaction('Aww, thank you for the gentle cuddle! 💗','react-cuddle');
+          const kind=action.dataset.homeAction,host=$('petHomeGuest'),visitor=$('petHomeVisitor'),ball=$('petHomePlayBall');
+          const paired={dance:['together-dance','A tiny dance party! Both pets are wiggling together! 💃'],boop:['together-boop','Boop! A very important nose greeting. 🐽'],chase:['together-chase','Zoomies! They’re chasing the ball together! ⚽'],snack:['together-snack','Crunch crunch… snack time with a friend! 🥕'],hide:['together-hide','Where did you go? Peekaboo, found you! 🙈'],photo:['together-photo','Say cheeeese! Bestie photo moment! 📸']};
+          if(paired[kind]){
+            const [className,message]=paired[kind];
+            [host,visitor].forEach(pet=>{pet.classList.remove(className);void pet.offsetWidth;pet.classList.add(className)});
+            if(kind==='chase'){ball.classList.add('show');clearTimeout(window.tambayanHomeVisitBallTimer);window.tambayanHomeVisitBallTimer=setTimeout(()=>ball.classList.remove('show'),2600)}
+            showHomeVisitReaction(message,'react-hop');
+            clearTimeout(window.tambayanHomeVisitPairTimer);
+            window.tambayanHomeVisitPairTimer=setTimeout(()=>[host,visitor].forEach(pet=>pet.classList.remove(className)),2600);
+          }else if(kind==='cuddle')showHomeVisitReaction('Aww, thank you for the gentle cuddle! 💗','react-cuddle');
           else if(kind==='peek')showHomeVisitReaction('Peekabooo! I found you! 🙈','react-peek');
           else showHomeVisitReaction('Yay! Playtime with a friend! 🧸','react-hop');
         }
