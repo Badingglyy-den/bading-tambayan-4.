@@ -30,6 +30,8 @@
 .home-bunny.adult-pet svg #petLegs{transform-box:view-box;transform-origin:110px 195px;scale:1.06 1.04}
 .home-bunny.adult-pet.walking{animation:adultStride .55s ease-in-out infinite}
 .home-bunny.baby-pet.walking{animation:babyWobble .58s ease-in-out infinite}
+.home-bunny.baby-pet.stumbling{animation:babyStumble 1.15s ease-in-out}
+@keyframes babyStumble{0%,100%{transform:translateY(0) rotate(0)}22%{transform:translateY(-5px) rotate(-8deg)}42%{transform:translateY(1px) rotate(7deg)}62%{transform:translateY(-2px) rotate(-4deg)}}
 @keyframes babyWobble{0%,100%{transform:translateY(0) rotate(-2deg) scale(.98)}25%{transform:translateY(-3px) rotate(3deg) scale(1)}50%{transform:translateY(0) rotate(-3deg) scale(.99)}75%{transform:translateY(-2px) rotate(2deg)}}
 @keyframes teenBounce{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-7px) scaleY(.99)}}
 @keyframes adultStride{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(1deg)}}
@@ -551,7 +553,7 @@ try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsPetStats')||'null
 function setMood(s){document.getElementById('mood').textContent=s}
 function petExpression(state,fx){const el=document.getElementById('homeBunny');if(!el)return;el.classList.remove('smiling','crying','eating','playing','loved','startled','grumpy','shy','excited');if(state!=='sleeping')el.classList.remove('sleeping');if(state)el.classList.add(state);const x=document.getElementById('petActionFx');if(x){x.textContent=fx||'';x.style.opacity=fx?'1':''}const mouth=document.getElementById('petMouth');if(mouth&&state!=='sleeping'&&state!=='eating'&&state!=='crying'&&state!=='startled'&&state!=='grumpy'&&state!=='shy'&&state!=='excited')mouth.setAttribute('d',state==='smiling'||state==='loved'||state==='playing'?'M98 119 Q110 137 122 119':'M110 120 Q105 129 98 124 M110 120 Q115 129 122 124');const tears=document.getElementById('petTears');if(tears)tears.setAttribute('opacity',state==='crying'?'1':'0')}
 function playPetAction(state,fx,message){if(sleeping&&state!=='sleeping'){notify(petName+' is asleep. Wake them up first!');return}if(state==='loved')animatePip('nuzzling',1600);if(state==='playing')animatePip('binky',1500);petExpression(state,fx);if(message)document.getElementById('homeSpeech').textContent=message;const status=document.getElementById('homeStatus');if(status&&message)status.textContent=message}
-function makePetInteractive(){const bunny=document.getElementById('homeBunny'),room=document.querySelector('.home-room');if(!bunny||!room)return;let drag=false,startX=0,startLeft=0;const wrap=bunny.parentElement;wrap.style.transition='left .35s ease, top .35s ease';bunny.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;startX=e.clientX;startLeft=wrap.offsetLeft;bunny.setPointerCapture(e.pointerId);e.preventDefault()});bunny.addEventListener('pointermove',e=>{if(!drag)return;const rect=room.getBoundingClientRect(),max=rect.width-wrap.offsetWidth-8;wrap.style.left=Math.max(8,Math.min(max,startLeft+e.clientX-startX))+'px';wrap.style.transform='none'});bunny.addEventListener('pointerup',()=>{if(!drag)return;drag=false;playPetAction('loved','💗','Hehe! You moved me!')});bunny.addEventListener('pointercancel',()=>drag=false);bunny.addEventListener('click',()=>{if(drag)return;playPetAction('loved','💗','*happy nuzzle* That tickles!');setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+2))});room.addEventListener('click',e=>{if(e.target.closest('.home-bunny')||e.target.closest('.room-prop'))return;const r=room.getBoundingClientRect(),x=e.clientX-r.left;wrap.style.left=Math.max(8,Math.min(r.width-wrap.offsetWidth-8,x-wrap.offsetWidth/2))+'px';wrap.style.transform='none';playPetAction('playing','✨','Hop hop! Pip followed your tap!')})}
+function makePetInteractive(){const bunny=document.getElementById('homeBunny'),room=document.querySelector('.home-room');if(!bunny||!room)return;let drag=false,startX=0,startLeft=0;const wrap=bunny.parentElement;wrap.style.transition='left .35s ease, top .35s ease';bunny.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;startX=e.clientX;startLeft=wrap.offsetLeft;bunny.setPointerCapture(e.pointerId);e.preventDefault()});bunny.addEventListener('pointermove',e=>{if(!drag)return;const rect=room.getBoundingClientRect(),max=rect.width-wrap.offsetWidth-8;wrap.style.left=Math.max(8,Math.min(max,startLeft+e.clientX-startX))+'px';wrap.style.transform='none'});bunny.addEventListener('pointerup',()=>{if(!drag)return;drag=false;playPetAction('loved','💗','Hehe! You moved me!')});bunny.addEventListener('pointercancel',()=>drag=false);bunny.addEventListener('click',()=>{if(drag)return;const baby=petStage()==='Baby';playPetAction('loved','💗',baby?'Pip toddles closer and melts into a little cuddle. 💗':'*happy nuzzle* That tickles!');if(baby)document.getElementById('homeSpeech').textContent='Pip feels safe with you. 🥺';setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+2))});room.addEventListener('click',e=>{if(e.target.closest('.home-bunny')||e.target.closest('.room-prop'))return;const r=room.getBoundingClientRect(),x=e.clientX-r.left;wrap.style.left=Math.max(8,Math.min(r.width-wrap.offsetWidth-8,x-wrap.offsetWidth/2))+'px';wrap.style.transform='none';playPetAction('playing','✨',petStage()==='Baby'?'Pip toddles after you with tiny wobbly steps! 🐾':'Hop hop! Pip followed your tap!')})}
 let growthXP=0;try{growthXP=Math.max(0,parseInt(localStorage.getItem('tambayanHeartsGrowthXP')||'0',10)||0)}catch(e){}
 function petStage(){return growthXP>=36?'Adult':growthXP>=12?'Teen':'Baby'}
 function growthProgress(){const stage=petStage();return stage==='Baby'?Math.round(growthXP/12*100):stage==='Teen'?Math.round((growthXP-12)/24*100):100}
@@ -561,7 +563,7 @@ function personalityReaction(action){const lines={playful:{feed:'A happy little 
 refreshIdentity();
 makePetInteractive();
 const bunnyMotion=document.getElementById('homeBunny');let motionTimer=null,actionTimer=null;
-function animatePip(kind,duration=1500){if(!bunnyMotion)return;bunnyMotion.classList.remove('walking','jumping','rolling','grooming','curious','stretching','dancing','sniffing','listening','peeking','binky','zoomies','nuzzling');bunnyMotion.classList.add(kind);clearTimeout(actionTimer);actionTimer=setTimeout(()=>bunnyMotion.classList.remove(kind),duration)}
+function animatePip(kind,duration=1500){if(!bunnyMotion)return;bunnyMotion.classList.remove('walking','jumping','rolling','grooming','curious','stretching','dancing','sniffing','listening','peeking','binky','zoomies','nuzzling','stumbling');bunnyMotion.classList.add(kind);clearTimeout(actionTimer);actionTimer=setTimeout(()=>bunnyMotion.classList.remove(kind),duration)}
 function pipIdleLife(){
  if(document.hidden||sleeping||!document.getElementById('view-home').classList.contains('active'))return;
  const room=document.querySelector('.home-room'),wrap=document.querySelector('.home-bunny-wrap');
@@ -575,6 +577,19 @@ function pipIdleLife(){
   {id:'toys',label:'toy corner',x:.73,top:76,action:'playing',line:'Pip is having a little play with the toys! 🧸'}
  ];
  const spot=spots[Math.floor(Math.random()*spots.length)];
+ const baby=petStage()==='Baby';
+ if(baby&&Math.random()<.28){
+  const moments=[
+   {kind:'stumbling',line:'Pip is practicing tiny steps… wobble, wobble! 🐾'},
+   {kind:'curious',line:'Pip toddles over, then looks up for a little cuddle. 🥺'},
+   {kind:'listening',line:'Pip heard you nearby and is looking for you. 💗'},
+   {kind:'stretching',line:'A tiny baby stretch! Pip is growing stronger every day. ☁️'}
+  ];
+  const moment=moments[Math.floor(Math.random()*moments.length)];
+  animatePip(moment.kind,2100);
+  document.getElementById('homeSpeech').textContent=moment.line;
+  return;
+ }
  if(room&&wrap){const max=Math.max(12,room.clientWidth-wrap.offsetWidth-10),next=10+spot.x*max,current=wrap.offsetLeft;bunnyMotion.classList.toggle('facing-left',next<current);wrap.style.transition='left 1.8s cubic-bezier(.2,.7,.25,1),top .65s ease';wrap.style.transform='none';wrap.style.left=next+'px';wrap.style.top=spot.top+'px'}
  animatePip(spot.action,spot.action==='playing'?1800:2000);
  const extra=decorKeys.length?decorNames[decorKeys[Math.floor(Math.random()*decorKeys.length)]]:null;
