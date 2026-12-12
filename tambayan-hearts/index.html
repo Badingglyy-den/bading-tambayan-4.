@@ -616,7 +616,7 @@
  <div class="visit-wrap">
   <div class="visit-banner"><strong>🌷 The pet neighborhood</strong><p>Choose a home to peek inside. In the connected version, you'll see real players who allow visitors, and their pets will be living in their own rooms.</p></div>
   <div class="visit-grid" id="petVisitGrid"><div class="pet-empty-online">🏡 Online pet homes will appear here.</div></div>
-  <p class="visit-footnote">Only players who are online and have public discovery enabled appear here. Home visits will open only when a player has allowed visitors. Friend requests and pet profiles are now being connected.</p>
+  <p class="visit-footnote">Only players who are online and have public discovery enabled appear here. Only accepted friends can enter, and only when the home owner has allowed visitors. Each visit shows that friend’s saved room.</p>
  </div>
 </div>
 <div class="view" id="view-friends">
@@ -628,7 +628,7 @@
  </div>
 </div>
 <div class="profile-strip"><div class="avatar">🐰</div><div><strong>Pip's little profile</strong><small>Curious · Friendly · Loves berries</small></div><button id="profileBtn">View profile</button></div>
-<p class="notice">Preview note: pet profiles, online discovery, and mutual friend requests use your signed-in Tambayan account. Full shared room visits are being built next.</p>
+<p class="notice">Preview note: pet profiles, friendships, and approved friends’ home visits use your signed-in Tambayan account. Room designs sync to your pet profile.</p>
 </section>
 </main>
 
@@ -842,6 +842,11 @@ try{const savedRoom=JSON.parse(localStorage.getItem('tambayanHeartsRoom')||'null
 const roomWallChoices={sky:'#d8eafa',lavender:'#d9c9ee',meadow:'#cfe8d8',starlight:'#b9b1d9'};
 const roomFloorChoices={soft:'#f4e8db',wood:'#d6a77f',cloud:'#f4edf5'};
 const roomDecorItems={stars:{emoji:'✨',left:'43%',top:'20%'},picture:{emoji:'🖼️',left:'72%',top:'17%'},flowers:{emoji:'🌼',left:'10%',top:'65%'},moon:{emoji:'🌙',left:'83%',top:'48%'},books:{emoji:'📚',left:'61%',top:'67%'},balloons:{emoji:'🎈',left:'28%',top:'18%'}};
+window.tambayanHeartsGetRoomSnapshot=function(){
+ const furniture=placedFurniture.map(id=>{const item=furnitureCatalog.find(x=>x.id===id);if(!item)return null;const pos=furniturePositions[id]||{left:item.left,top:item.top};return {id,left:Math.max(0,Math.min(100,Number(pos.left)||0)),top:Math.max(0,Math.min(100,Number(pos.top)||0))}}).filter(Boolean);
+ return {wall:roomLook.wall,floor:roomLook.floor,decor:roomLook.decor.slice(0,6),furniture};
+};
+function announceRoomChange(){try{window.dispatchEvent(new Event('tambayan-hearts-room-change'))}catch(e){}}
 function applyRoomLook(){
  if(!roomEl)return;
  const wall=roomWallChoices[roomLook.wall]?roomLook.wall:'sky',floor=roomFloorChoices[roomLook.floor]?roomLook.floor:'soft';
@@ -854,6 +859,7 @@ function applyRoomLook(){
  document.querySelectorAll('[data-room-floor]').forEach(b=>b.classList.toggle('selected',b.dataset.roomFloor===floor));
  document.querySelectorAll('[data-room-decor]').forEach(b=>b.classList.toggle('selected',roomLook.decor.includes(b.dataset.roomDecor)));
  try{localStorage.setItem('tambayanHeartsRoom',JSON.stringify(roomLook))}catch(e){}
+ announceRoomChange();
 }
 document.querySelectorAll('[data-room-wall]').forEach(b=>b.addEventListener('click',()=>{roomLook.wall=b.dataset.roomWall;applyRoomLook();notify('A fresh '+b.textContent.trim()+' wallpaper! 💗')}));
 document.querySelectorAll('[data-room-floor]').forEach(b=>b.addEventListener('click',()=>{roomLook.floor=b.dataset.roomFloor;applyRoomLook();notify('Pip has a new cozy floor! 🐾')}));
@@ -875,7 +881,7 @@ const furnitureCatalog=[
 let placedFurniture=[],furniturePositions={};
 try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsFurniture')||'[]');if(Array.isArray(saved))placedFurniture=saved.filter(id=>furnitureCatalog.some(x=>x.id===id)).slice(0,5)}catch(e){}
 try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsFurniturePositions')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))furniturePositions=saved}catch(e){}
-function saveFurniture(){try{localStorage.setItem('tambayanHeartsFurniture',JSON.stringify(placedFurniture));localStorage.setItem('tambayanHeartsFurniturePositions',JSON.stringify(furniturePositions))}catch(e){}}
+function saveFurniture(){try{localStorage.setItem('tambayanHeartsFurniture',JSON.stringify(placedFurniture));localStorage.setItem('tambayanHeartsFurniturePositions',JSON.stringify(furniturePositions))}catch(e){}announceRoomChange();}
 
 const pipToys=[{id:'teddy',emoji:'🧸',name:'Teddy'},{id:'yarn',emoji:'🧶',name:'Yarn ball'},{id:'carrot',emoji:'🥕',name:'Plush carrot'},{id:'star',emoji:'⭐',name:'Star plush'},{id:'duck',emoji:'🦆',name:'Duckie'}];
 let carriedToy=null;try{const saved=localStorage.getItem('tambayanHeartsCarriedToy');if(pipToys.some(t=>t.id===saved))carriedToy=saved}catch(e){}
