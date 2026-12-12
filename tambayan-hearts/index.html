@@ -32,7 +32,10 @@
 .home-room[data-stage="adult"] .room-growth-plaque{background:#fff6df;color:#9a7a42}
 .home-room[data-stage="baby"] .room-toy-cubby{transform:scale(1.06);transform-origin:left bottom}
 @media(max-width:520px){.home-room{height:420px;min-height:420px;margin-left:10px;margin-right:10px}.home-bunny-wrap{top:94px;width:205px}.home-bunny{width:190px;height:220px}.room-window{left:15px;top:16px;width:70px;height:82px}.room-shelf{right:14px;top:22px}.room-nursery-mobile{left:44%;top:13px}.room-growth-plaque{right:9px;bottom:10px;font-size:8px}.room-rug{width:64%;height:50px}}
+@media(max-width:520px){.home-bunny.baby-pet{width:148px;height:170px}}
 .room-window{position:absolute;left:20px;top:18px;width:82px;height:90px;border:7px solid #fff;border-radius:14px;background:linear-gradient(#b9d9f4,#e8f4fb);display:grid;place-content:center;text-align:center;color:#806b8c}.room-window span{font-size:26px}.room-window small{font-size:9px;font-weight:800}.room-shelf{position:absolute;right:18px;top:28px;background:#fff8;border-radius:10px;padding:9px;font-size:18px}.home-bunny-wrap{position:absolute;left:50%;top:105px;transform:translateX(-50%);width:230px;text-align:center}.home-bunny{width:205px;height:235px;margin:auto;filter:drop-shadow(0 8px 5px #6c52601a);animation:bunnyIdle 2.6s ease-in-out infinite;transform-origin:bottom}
+/* Baby pets should occupy less of their roomy home; older stages retain the larger scale. */
+.home-bunny.baby-pet{width:158px;height:182px}
 /* Baby stage has unmistakably younger proportions: oversized head and eyes, round little body, shorter ears and limbs. */
 .home-bunny.baby-pet svg #petHead{transform-box:view-box;transform-origin:110px 105px;scale:1.17}
 .home-bunny.baby-pet svg #petEyes{transform-box:view-box;transform-origin:110px 101px;scale:1.18}
