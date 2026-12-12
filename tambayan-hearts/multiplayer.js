@@ -69,6 +69,21 @@
     '.pet-home-wave.show{opacity:1}',
     '@keyframes petHomeGuestFloat{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}',
     '@media(max-width:480px){.pet-home-room{height:330px}.pet-home-guest,.pet-home-visitor{height:155px;width:100px}.pet-home-guest{left:31%}.pet-home-visitor{left:69%}.pet-home-visitor-name{left:69%}}',
+    '.pet-plaza-game-controls{display:grid;gap:7px;margin:10px 0;padding:10px 12px;border:1px solid #eadcf0;border-radius:16px;background:#fffaff}',
+    '.pet-plaza-game-controls>strong{font-size:12px;color:#725481}',
+    '.pet-plaza-game-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}',
+    '.pet-plaza-game-buttons button{min-width:0;min-height:42px;padding:8px 6px;border:0;border-radius:12px;background:linear-gradient(135deg,#a98bc2,#80629d);color:#fff;font-size:clamp(10px,1.6vw,13px);font-weight:900;line-height:1.2;white-space:normal;box-shadow:0 3px 8px #6b4b7a22}',
+    '.pet-plaza-game-buttons button:disabled{opacity:.55}',
+    '.pet-plaza-orient{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:22px;background:#21152deF;color:#fff;text-align:center}',
+    '.pet-plaza-orient.show{display:flex}',
+    '.pet-plaza-orient-card{width:min(360px,100%);padding:24px 20px;border:1px solid #ffffff38;border-radius:24px;background:linear-gradient(145deg,#604776,#342541);box-shadow:0 20px 60px #0008}',
+    '.pet-plaza-orient-icon{font-size:54px;line-height:1.3;display:block;animation:plazaRotateHint 2s ease-in-out infinite}',
+    '.pet-plaza-orient h3{margin:8px 0;font-size:20px;color:#fff}',
+    '.pet-plaza-orient p{margin:0 0 16px;color:#eee1f4;font-size:13px;line-height:1.5}',
+    '.pet-plaza-orient button{border:0;border-radius:999px;padding:12px 20px;background:#f0d9ff;color:#55366d;font-weight:900}',
+    '@keyframes plazaRotateHint{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}',
+    '@media(orientation:landscape) and (max-height:560px){.pet-plaza-overlay{padding:5px!important;align-items:stretch!important}.pet-plaza-dialog{width:100%!important;max-width:none!important;height:100%!important;max-height:100dvh!important;overflow:auto!important;padding:9px!important;border-radius:14px!important}.pet-plaza-head{margin-bottom:5px!important}.pet-plaza-head h3{font-size:17px!important}.pet-plaza-head p{font-size:10px!important}.pet-plaza-world{height:48dvh!important;min-height:190px!important;margin:6px 0!important}.pet-plaza-game-controls{margin:6px 0!important;padding:7px 9px!important}.pet-plaza-game-buttons button{min-height:34px!important;padding:5px 4px!important}.pet-plaza-actions{gap:5px!important;margin:6px 0!important}.pet-plaza-chat{margin:6px 0 2px!important;padding:6px!important}.pet-plaza-feed,.pet-plaza-history{margin-top:5px!important}}',
+    '@media(max-width:620px) and (orientation:portrait){.pet-plaza-game-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}',
     '.pet-plaza-world{position:relative;min-height:340px;height:min(52vh,430px);overflow:hidden;border:2px solid #e5d4e8;border-radius:20px;background:linear-gradient(180deg,#d9efff 0 39%,#c5e6b3 40% 100%);box-shadow:inset 0 -18px 0 #a9d18f;margin:12px 0;touch-action:manipulation}',
     '.pet-plaza-game-hud{position:absolute;z-index:12;top:9px;left:9px;right:9px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;pointer-events:none}',
     '.pet-plaza-game-hud button,.pet-plaza-game-hud span{pointer-events:auto;border:1px solid #fff9;border-radius:999px;background:#fffE;color:#684879;padding:7px 10px;font-size:10px;font-weight:900;box-shadow:0 3px 10px #526b4430}',
@@ -782,12 +797,32 @@
   let plazaActivityHistory=[];
   let plazaSending=false;
   function setPetPlazaConnection(status){const el=$('petPlazaStatus');if(!el)return;if(myProfile&&!myProfile.discoverable){el.textContent='Your pet is hidden from the public neighborhood. Turn on Discoverable to join live plaza activities.';return}if(status==='SUBSCRIBED'){el.textContent='🌐 Live plaza · group activities sync with everyone online.';return}if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){el.textContent='Connection paused · reconnecting to the neighborhood…';return}el.textContent='Connecting to the neighborhood…';}
+  function ensurePlazaOrientationPrompt(){
+    if($('petPlazaOrientPrompt'))return $('petPlazaOrientPrompt');
+    const prompt=document.createElement('div');prompt.id='petPlazaOrientPrompt';prompt.className='pet-plaza-orient';
+    prompt.innerHTML='<div class="pet-plaza-orient-card"><span class="pet-plaza-orient-icon" aria-hidden="true">📱</span><h3>Turn your phone sideways!</h3><p>The Pet Plaza is best enjoyed in landscape mode. Rotate your phone for a wider shared world and room for all the controls.</p><button type="button" id="petPlazaOrientContinue">Continue to Plaza</button></div>';
+    document.body.appendChild(prompt);
+    $('petPlazaOrientContinue').addEventListener('click',async()=>{
+      const target=$('petPlazaOverlay');
+      try{if(target?.requestFullscreen)await target.requestFullscreen();}catch(_){}
+      try{if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(_){}
+      prompt.classList.remove('show');
+    });
+    window.addEventListener('orientationchange',()=>{if(window.matchMedia('(orientation: landscape)').matches)prompt.classList.remove('show');});
+    return prompt;
+  }
+  function showPlazaOrientationPrompt(){
+    if(!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))return;
+    const prompt=ensurePlazaOrientationPrompt();
+    if(!window.matchMedia('(orientation: landscape)').matches)prompt.classList.add('show');
+    else prompt.classList.remove('show');
+  }
   function openPetPlaza(){
     if(!currentUser||!myProfile){notifyFriend('Sign in and save your pet to enter the shared plaza. 💗');return}
     let overlay=$('petPlazaOverlay');
     if(!overlay){
       overlay=document.createElement('div');overlay.id='petPlazaOverlay';overlay.className='pet-plaza-overlay';
-      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><p class="pet-plaza-world-hint">Tap an open spot to guide your pet. Everyone online shares this little park. 🌷</p><div class="pet-plaza-world" id="petPlazaWorld" role="application" aria-label="Shared pet plaza. Tap an open spot to move your pet or tap falling stars to catch them."><div class="pet-plaza-path"></div><button type="button" class="plaza-hide-spot plaza-hide-tree" data-hide-spot="tree" style="left:14%;top:39%"><span class="hide-art" aria-hidden="true">🌳</span><small>Big Tree</small></button><button type="button" class="plaza-hide-spot plaza-hide-bush" data-hide-spot="bush" style="left:84%;top:53%"><span class="hide-art" aria-hidden="true">🌿🌺</span><small>Flower Bush</small></button><button type="button" class="plaza-hide-spot plaza-hide-patch" data-hide-spot="tunnel" style="left:49%;top:84%"><span class="hide-art" aria-hidden="true">🌷🌼🌷</span><small>Flower Patch</small></button><span class="plaza-hide-status" id="plazaHideStatus" hidden></span><span class="pet-plaza-deco" style="left:8%;top:54%">🌷</span><span class="pet-plaza-deco" style="right:9%;top:65%">🪻</span><span class="pet-plaza-deco" style="left:45%;top:13%">☁️</span><span class="pet-plaza-deco" style="right:25%;top:22%">🦋</span><div class="pet-plaza-game-hud"><button type="button" id="plazaGameStart">✨ Star Sprout Sprint</button><button type="button" id="plazaBloomStart">🌸 Bloom Bonanza</button><button type="button" id="plazaButterflyStart">🦋 Butterfly Chase</button><button type="button" id="plazaHideSeekStart">🙈 Hide &amp; Seek</button><span id="plazaGameTimer">Ready when you are</span><span id="plazaGameTotal">🌟 0 caught</span><span id="plazaGamePlayers">🐾 0 players</span></div></div><div class="pet-plaza-actions" id="petPlazaActions"></div><form class="pet-plaza-chat" id="petPlazaChatForm"><input id="petPlazaChatInput" maxlength="180" autocomplete="off" placeholder="Say hi to everyone in the plaza…" aria-label="Chat message"><button type="submit">Send</button><div class="pet-plaza-chat-note" id="petPlazaChatNote" aria-live="polite">Messages appear above your pets. Be kind to each other. 💗</div></form><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
+      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><p class="pet-plaza-world-hint">Tap an open spot to guide your pet. Everyone online shares this little park. 🌷</p><div class="pet-plaza-world" id="petPlazaWorld" role="application" aria-label="Shared pet plaza. Tap an open spot to move your pet or tap falling stars to catch them."><div class="pet-plaza-path"></div><button type="button" class="plaza-hide-spot plaza-hide-tree" data-hide-spot="tree" style="left:14%;top:39%"><span class="hide-art" aria-hidden="true">🌳</span><small>Big Tree</small></button><button type="button" class="plaza-hide-spot plaza-hide-bush" data-hide-spot="bush" style="left:84%;top:53%"><span class="hide-art" aria-hidden="true">🌿🌺</span><small>Flower Bush</small></button><button type="button" class="plaza-hide-spot plaza-hide-patch" data-hide-spot="tunnel" style="left:49%;top:84%"><span class="hide-art" aria-hidden="true">🌷🌼🌷</span><small>Flower Patch</small></button><span class="plaza-hide-status" id="plazaHideStatus" hidden></span><span class="pet-plaza-deco" style="left:8%;top:54%">🌷</span><span class="pet-plaza-deco" style="right:9%;top:65%">🪻</span><span class="pet-plaza-deco" style="left:45%;top:13%">☁️</span><span class="pet-plaza-deco" style="right:25%;top:22%">🦋</span><div class="pet-plaza-game-hud"><span id="plazaGameTimer">✨ Choose a game</span><span id="plazaGameTotal">🌟 0 collected</span><span id="plazaGamePlayers">🐾 0 players</span></div></div><div class="pet-plaza-game-controls" aria-label="Plaza games"><strong>🎮 Play together</strong><div class="pet-plaza-game-buttons"><button type="button" id="plazaGameStart">⭐ Star Sprout</button><button type="button" id="plazaBloomStart">🌸 Bloom Bonanza</button><button type="button" id="plazaButterflyStart">🦋 Butterfly Chase</button><button type="button" id="plazaHideSeekStart">🙈 Hide &amp; Seek</button></div></div><div class="pet-plaza-actions" id="petPlazaActions" aria-label="Pet group activities"></div><form class="pet-plaza-chat" id="petPlazaChatForm"><input id="petPlazaChatInput" maxlength="180" autocomplete="off" placeholder="Say hi to everyone in the plaza…" aria-label="Chat message"><button type="submit">Send</button><div class="pet-plaza-chat-note" id="petPlazaChatNote" aria-live="polite">Messages appear above your pets. Be kind to each other. 💗</div></form><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
       document.body.appendChild(overlay);
       $('petPlazaClose').addEventListener('click',()=>{overlay.classList.remove('open');stopPlazaRoaming()});
       overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.classList.remove('open');stopPlazaRoaming()}});
@@ -799,6 +834,7 @@
     renderPetPlaza();
     setPetPlazaConnection(presenceChannel?.state==='joined'?'SUBSCRIBED':'CONNECTING');
     overlay.classList.add('open');
+    showPlazaOrientationPrompt();
     startPlazaRoaming();
   }
 
