@@ -22,6 +22,9 @@
   let myProfile = null;
   let onlinePlayers = [];
   let busy = false;
+  const plazaPositions = new Map();
+  let plazaRoamTimer = null;
+  let plazaMoveBusy = false;
 
   const style = document.createElement('style');
   style.textContent = [
@@ -55,6 +58,26 @@
     '.pet-home-wave.show{opacity:1}',
     '@keyframes petHomeGuestFloat{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}',
     '@media(max-width:480px){.pet-home-room{height:330px}.pet-home-guest,.pet-home-visitor{height:155px;width:100px}.pet-home-guest{left:31%}.pet-home-visitor{left:69%}.pet-home-visitor-name{left:69%}}',
+    '.pet-plaza-world{position:relative;min-height:340px;height:min(52vh,430px);overflow:hidden;border:2px solid #e5d4e8;border-radius:20px;background:linear-gradient(180deg,#d9efff 0 39%,#c5e6b3 40% 100%);box-shadow:inset 0 -18px 0 #a9d18f;margin:12px 0;touch-action:manipulation}',
+    '.pet-plaza-world:before{content:"";position:absolute;left:0;right:0;top:38%;height:62%;background:radial-gradient(ellipse at 50% 60%,#e7d6a7 0 17%,transparent 18%),radial-gradient(ellipse at 15% 30%,#a9d88f 0 12%,transparent 13%),radial-gradient(ellipse at 85% 25%,#a9d88f 0 13%,transparent 14%),linear-gradient(180deg,#c8e6aa,#91c77d);z-index:0}',
+    '.pet-plaza-world:after{content:"🌳　　　　 🌼　　　　 🌳";position:absolute;left:0;right:0;top:7%;text-align:center;font-size:clamp(20px,4vw,34px);letter-spacing:8px;opacity:.9;pointer-events:none}',
+    '.pet-plaza-path{position:absolute;left:24%;right:24%;top:52%;height:36%;border-radius:50%;border:18px solid #f4e3bd99;transform:rotate(-8deg);pointer-events:none}',
+    '.pet-plaza-deco{position:absolute;z-index:1;font-size:clamp(19px,4vw,30px);pointer-events:none;filter:drop-shadow(0 2px 1px #57744b44)}',
+    '.pet-plaza-live-pet{position:absolute;z-index:3;width:clamp(64px,12vw,88px);height:112px;transform:translate(-50%,-78%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:left 1.25s ease,top 1.25s ease;filter:drop-shadow(0 5px 3px #46604444);cursor:pointer}',
+    '.pet-plaza-live-pet svg{width:100%;height:88px;overflow:visible;animation:plazaIdle 2.8s ease-in-out infinite}',
+    '.pet-plaza-live-pet strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:99px;padding:3px 8px;background:#fffE;color:#5c4b65;font-size:10px;box-shadow:0 2px 6px #526b4433}',
+    '.pet-plaza-live-pet small{font-size:8px;color:#496c4b;font-weight:900}',
+    '.pet-plaza-live-pet.is-me{z-index:4}',
+    '.pet-plaza-live-pet.is-me strong{background:#fff1c9}',
+    '.pet-plaza-live-pet.plaza-wave svg{animation:plazaWave .72s ease-in-out 3}',
+    '.pet-plaza-live-pet.plaza-dance svg{animation:plazaDance .62s ease-in-out 4}',
+    '.pet-plaza-live-pet.plaza-zoom svg{animation:plazaZoom .48s ease-in-out 5}',
+    '.pet-plaza-live-pet.plaza-ball svg{animation:plazaBall .72s ease-in-out 4}',
+    '.pet-plaza-live-pet.plaza-snack svg{animation:plazaSnack .8s ease-in-out 3}',
+    '.pet-plaza-live-pet.plaza-hide svg{animation:plazaHide .75s ease-in-out 3}',
+    '.pet-plaza-live-pet.plaza-photo svg{animation:plazaPhoto .7s ease-in-out 3}',
+    '.pet-plaza-live-pet.plaza-cuddle svg{animation:plazaCuddle .8s ease-in-out 3}',
+    '@keyframes plazaIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}',
     '.pet-plaza-launch{display:block;margin:12px auto;border:1px solid #e7d7ee;border-radius:999px;background:linear-gradient(135deg,#fff,#f4e9fb);color:#76568a;padding:11px 18px;font-weight:900;box-shadow:0 5px 16px #76568a18}',
     '.pet-plaza-overlay{position:fixed;inset:0;z-index:100000;background:#24182dcc;display:none;align-items:center;justify-content:center;padding:14px}',
     '.pet-plaza-overlay.open{display:flex}',
@@ -714,32 +737,78 @@
     let overlay=$('petPlazaOverlay');
     if(!overlay){
       overlay=document.createElement('div');overlay.id='petPlazaOverlay';overlay.className='pet-plaza-overlay';
-      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><div class="pet-plaza-players" id="petPlazaPlayers"></div><div class="pet-plaza-actions" id="petPlazaActions"></div><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
+      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><p class="pet-plaza-world-hint">Tap an open spot to guide your pet. Everyone online shares this little park. 🌷</p><div class="pet-plaza-world" id="petPlazaWorld" role="application" aria-label="Shared pet plaza. Tap to move your pet."><div class="pet-plaza-path"></div><span class="pet-plaza-deco" style="left:8%;top:54%">🌷</span><span class="pet-plaza-deco" style="right:9%;top:65%">🪻</span><span class="pet-plaza-deco" style="left:45%;top:13%">☁️</span><span class="pet-plaza-deco" style="right:25%;top:22%">🦋</span></div><div class="pet-plaza-actions" id="petPlazaActions"></div><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
       document.body.appendChild(overlay);
-      $('petPlazaClose').addEventListener('click',()=>overlay.classList.remove('open'));
-      overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open')});
+      $('petPlazaClose').addEventListener('click',()=>{overlay.classList.remove('open');stopPlazaRoaming()});
+      overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.classList.remove('open');stopPlazaRoaming()}});
       Object.entries(PLAZA_ACTIONS).forEach(([kind,item])=>{const b=document.createElement('button');b.type='button';b.textContent=item.label;b.dataset.plazaAction=kind;b.addEventListener('click',()=>sendPlazaActivity(kind));$('petPlazaActions').appendChild(b)});
     }
     renderPetPlaza();
     setPetPlazaConnection(presenceChannel?.state==='joined'?'SUBSCRIBED':'CONNECTING');
     overlay.classList.add('open');
+    startPlazaRoaming();
+  }
+  function plazaSeedPosition(id,index){
+    let hash=0;for(let i=0;i<id.length;i++)hash=(hash*31+id.charCodeAt(i))|0;
+    return {x:18+Math.abs(hash%64),y:48+Math.abs((hash>>>4)%36)};
   }
   function renderPetPlaza(){
-    const list=$('petPlazaPlayers');if(!list)return;list.innerHTML='';
+    const stage=$('petPlazaWorld');if(!stage)return;
     const players=[presencePayload(),...onlinePlayers.filter(p=>p&&p.user_id!==currentUser.id)];
     const unique=new Map(players.filter(p=>p&&p.user_id).map(p=>[p.user_id,p]));
-    unique.forEach(p=>{
-      const species=SPECIES[p.species]?p.species:'bunny',card=document.createElement('article');card.className='pet-plaza-player';card.dataset.playerId=p.user_id;
-      const art=document.createElement('div');art.className='pet-plaza-art';art.innerHTML=bodySvg(species);
-      const name=document.createElement('strong');name.textContent=(p.pet_name||'Little friend')+(p.user_id===currentUser.id?' · You':'');
-      const meta=document.createElement('small');meta.textContent=SPECIES[species].name+' · '+(p.life_stage||'Baby');
-      const online=document.createElement('span');online.className='pet-plaza-online';online.textContent='● Here now';
-      card.append(art,name,meta,online);list.appendChild(card)
+    stage.querySelectorAll('.pet-plaza-live-pet').forEach(node=>{if(!unique.has(node.dataset.playerId))node.remove()});
+    [...unique.values()].forEach((p,index)=>{
+      const species=SPECIES[p.species]?p.species:'bunny';
+      let node=stage.querySelector('[data-player-id="'+p.user_id+'"]');
+      if(!node){
+        node=document.createElement('div');node.className='pet-plaza-live-pet';node.dataset.playerId=p.user_id;
+        const art=document.createElement('div');art.innerHTML=bodySvg(species,true);node.appendChild(art.firstElementChild);
+        const name=document.createElement('strong');node.appendChild(name);
+        const meta=document.createElement('small');node.appendChild(meta);
+        stage.appendChild(node);
+      }
+      node.classList.toggle('is-me',p.user_id===currentUser.id);
+      node.querySelector('strong').textContent=(p.pet_name||'Little friend')+(p.user_id===currentUser.id?' · You':'');
+      node.querySelector('small').textContent=p.life_stage||'Baby';
+      if(!plazaPositions.has(p.user_id))plazaPositions.set(p.user_id,plazaSeedPosition(p.user_id,index));
+      const pos=plazaPositions.get(p.user_id);node.style.left=pos.x+'%';node.style.top=pos.y+'%';
     });
-    const count=$('petPlazaStatus');if(count&&presenceChannel?.state==='joined'&&myProfile?.discoverable)count.textContent='🌐 '+unique.size+' little '+(unique.size===1?'friend':'friends')+' in the live plaza.';
-    if(!unique.size){list.textContent='No pets are here yet. Invite a friend to join!'}
+    const count=$('petPlazaStatus');if(count&&presenceChannel?.state==='joined'&&myProfile?.discoverable)count.textContent='🌐 '+unique.size+' little '+(unique.size===1?'friend':'friends')+' exploring together.';
+    if(!unique.size)stage.insertAdjacentHTML('beforeend','<div class="pet-plaza-empty">Waiting for little paws to arrive…</div>');
     renderPlazaHistory();
   }
+  function movePlazaPet(x,y,broadcast=true){
+    if(!currentUser||!presenceChannel||presenceChannel.state!=='joined')return;
+    const pos={x:Math.max(8,Math.min(92,x)),y:Math.max(45,Math.min(88,y))};
+    plazaPositions.set(currentUser.id,pos);
+    const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+currentUser.id+'"]');
+    if(node){node.style.left=pos.x+'%';node.style.top=pos.y+'%';node.classList.add('plaza-zoom');setTimeout(()=>node.classList.remove('plaza-zoom'),900)}
+    if(broadcast)presenceChannel.send({type:'broadcast',event:'plaza-move',payload:{user_id:currentUser.id,x:pos.x,y:pos.y,at:Date.now()}});
+  }
+  function handlePlazaMove(payload){
+    if(!payload||!payload.user_id||payload.user_id===currentUser?.id)return;
+    const pos={x:Math.max(8,Math.min(92,Number(payload.x)||50)),y:Math.max(45,Math.min(88,Number(payload.y)||65))};
+    plazaPositions.set(payload.user_id,pos);
+    const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+payload.user_id+'"]');
+    if(node){node.style.left=pos.x+'%';node.style.top=pos.y+'%'}
+  }
+  function startPlazaRoaming(){
+    stopPlazaRoaming();
+    const stage=$('petPlazaWorld');if(!stage)return;
+    stage.onclick=e=>{
+      if(e.target.closest('.pet-plaza-live-pet'))return;
+      const rect=stage.getBoundingClientRect();
+      movePlazaPet((e.clientX-rect.left)/rect.width*100,(e.clientY-rect.top)/rect.height*100);
+    };
+    plazaRoamTimer=setInterval(()=>{
+      if(!$('petPlazaOverlay')?.classList.contains('open')||!presenceChannel||presenceChannel.state!=='joined')return;
+      if(Math.random()<.58){
+        const x=18+Math.random()*64,y=51+Math.random()*33;
+        movePlazaPet(x,y);
+      }
+    },5200);
+  }
+  function stopPlazaRoaming(){if(plazaRoamTimer){clearInterval(plazaRoamTimer);plazaRoamTimer=null}}
   function renderPlazaHistory(){
     const history=$('petPlazaHistory');if(!history)return;history.innerHTML='';
     plazaActivityHistory.slice(0,4).forEach(item=>{const row=document.createElement('li');row.textContent=item;history.appendChild(row)});
@@ -760,7 +829,7 @@
     const activity=PLAZA_ACTIONS[payload.kind],actor=payload.actor_name||'A little friend';
     const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const title=document.createElement('strong');title.textContent=actor+' started '+activity.label;const detail=document.createElement('span');detail.textContent=activity.message;feed.append(title,detail)}
     plazaActivityHistory.unshift(actor+' · '+activity.label);plazaActivityHistory=plazaActivityHistory.slice(0,8);renderPlazaHistory();
-    const cards=$('petPlazaPlayers');if(cards)cards.querySelectorAll('.pet-plaza-player').forEach(card=>{const art=card.querySelector('.pet-plaza-art');card.classList.remove('plaza-bounce',...Object.values(PLAZA_ACTIONS).map(x=>x.reaction));void card.offsetWidth;card.classList.add(activity.reaction);if(art){art.classList.remove('plaza-art-bounce');void art.offsetWidth;art.classList.add('plaza-art-bounce')}});
+    const cards=$('petPlazaWorld');if(cards)cards.querySelectorAll('.pet-plaza-live-pet').forEach(card=>{card.classList.remove(...Object.values(PLAZA_ACTIONS).map(x=>x.reaction));void card.offsetWidth;card.classList.add(activity.reaction)});
     const room=$('petHomeRoom');if(room){const host=$('petHomeGuest'),visitor=$('petHomeVisitor');[host,visitor].filter(Boolean).forEach(p=>{p.classList.remove('react-hop');void p.offsetWidth;p.classList.add('react-hop')})}
   }
 
@@ -773,11 +842,13 @@
     if (presenceChannel) client.removeChannel(presenceChannel);
     presenceChannel = client.channel('tambayan-hearts-neighborhood',{config:{presence:{key:currentUser.id}}});
     presenceChannel.on('broadcast',{event:'plaza-activity'},({payload})=>handlePlazaActivity(payload));
+    presenceChannel.on('broadcast',{event:'plaza-move'},({payload})=>handlePlazaMove(payload));
     presenceChannel.on('broadcast',{event:'home-visit-activity'},({payload})=>receiveHomeVisitActivity(payload));
     presenceChannel.on('presence',{event:'sync'},() => {
       const state = presenceChannel.presenceState();
       onlinePlayers = Object.values(state).flat().filter(p => p && p.user_id);
       renderOnlinePlayers();
+      if($('petPlazaOverlay')?.classList.contains('open'))renderPetPlaza();
     });
     presenceChannel.subscribe(async status => {
       setPetPlazaConnection(status);
