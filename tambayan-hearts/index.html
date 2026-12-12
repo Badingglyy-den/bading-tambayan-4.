@@ -368,10 +368,10 @@
 .furniture-item small{font-size:8px;color:#9b899f;font-weight:700}
 .room-furniture-layer{position:absolute;inset:0;z-index:2;pointer-events:none}.room-furniture-piece{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.room-furniture-piece.dragging{cursor:grabbing;z-index:5;filter:drop-shadow(0 6px 5px #6b536555) scale(1.08)}.furniture-arrange-hint{display:block;margin-top:4px;font-size:9px;color:#8f7799}
 .room-furniture-piece{position:absolute;display:grid;justify-items:center;gap:0;min-width:42px;filter:drop-shadow(0 3px 2px #6b536522);animation:furnitureArrive .35s ease-out both}
-.room-furniture-piece span{font-size:34px;line-height:1.1}
-.room-furniture-piece small{font-size:8px;font-weight:900;color:#755d7d;background:#fffC;border-radius:99px;padding:2px 5px;white-space:nowrap}
+.room-furniture-piece span{font-size:54px;line-height:1.08;min-width:58px;min-height:58px;display:grid;place-items:center;background:#fff9;border:2px solid #fff;border-radius:18px;box-shadow:0 4px 12px #60456a20}
+.room-furniture-piece small{font-size:9px;font-weight:900;color:#684d76;background:#fffF;border:1px solid #eaddec;border-radius:99px;padding:3px 7px;white-space:nowrap;margin-top:2px}
 @keyframes furnitureArrive{from{opacity:0;transform:translateY(7px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:520px){.furniture-customizer{margin-left:10px;margin-right:10px}.furniture-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.furniture-item{padding:7px 2px;font-size:8px}.furniture-item span{font-size:20px}.room-furniture-piece span{font-size:29px}}
+@media(max-width:520px){.furniture-customizer{margin-left:10px;margin-right:10px}.furniture-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.furniture-item{padding:7px 2px;font-size:8px}.furniture-item span{font-size:20px}.room-furniture-piece span{font-size:44px;min-width:49px;min-height:49px;border-radius:15px}.room-furniture-piece small{font-size:8px;padding:2px 6px}}
 
 </style>
 <style>
