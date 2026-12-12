@@ -74,7 +74,7 @@
     '.pet-plaza-game-hud button:disabled{opacity:.65}',
     '.pet-plaza-falling-star{position:absolute;top:-42px;z-index:9;width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff9;box-shadow:0 2px 14px #a77ac955;touch-action:manipulation;cursor:pointer;font-size:30px;line-height:1;animation:plazaStarFall 2.55s linear forwards;padding:0}',
     '.pet-plaza-falling-star:active{transform:scale(1.25)}.pet-plaza-falling-star:focus-visible{outline:3px solid #946bb4;outline-offset:2px}',
-    '@keyframes plazaStarFall{0%{top:-42px;transform:rotate(-14deg) scale(.82);opacity:0}8%{opacity:1}50%{transform:rotate(12deg) scale(1)}100%{top:calc(100% - 34px);transform:rotate(30deg) scale(.82);opacity:.18}}'
+    '@keyframes plazaStarFall{0%{top:-42px;transform:rotate(-14deg) scale(.82);opacity:0}8%{opacity:1}50%{transform:rotate(12deg) scale(1)}100%{top:calc(100% - 34px);transform:rotate(30deg) scale(.82);opacity:.18}}',
     '.pet-plaza-world:before{content:"";position:absolute;left:0;right:0;top:38%;height:62%;background:radial-gradient(ellipse at 50% 60%,#e7d6a7 0 17%,transparent 18%),radial-gradient(ellipse at 15% 30%,#a9d88f 0 12%,transparent 13%),radial-gradient(ellipse at 85% 25%,#a9d88f 0 13%,transparent 14%),linear-gradient(180deg,#c8e6aa,#91c77d);z-index:0}',
     '.pet-plaza-world:after{content:"🌳　　　　 🌼　　　　 🌳";position:absolute;left:0;right:0;top:7%;text-align:center;font-size:clamp(20px,4vw,34px);letter-spacing:8px;opacity:.9;pointer-events:none}',
     '.pet-plaza-path{position:absolute;left:24%;right:24%;top:52%;height:36%;border-radius:50%;border:18px solid #f4e3bd99;transform:rotate(-8deg);pointer-events:none}',
