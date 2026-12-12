@@ -321,9 +321,10 @@
       overlay.className = 'pet-profile-overlay';
       overlay.innerHTML = '<section class="pet-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="petProfileTitle"><div class="pet-profile-top"><div class="pet-profile-art" id="petProfileArt"></div><div><h3 id="petProfileTitle"></h3><div id="petProfileMeta" class="pet-meta"></div></div></div><div class="pet-profile-detail" id="petProfileDetail"></div><p id="petProfilePrivacy"></p><div class="modal-actions"><button type="button" class="soft-btn" id="petProfileClose">Close</button></div></section>';
       document.body.appendChild(overlay);
-      $('petProfileClose').addEventListener('click',()=>overlay.classList.remove('open'));
+      $('petProfileClose').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();overlay.classList.remove('open');});
       overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.classList.remove('open')});
     }
+    if(!overlay.isConnected)document.body.appendChild(overlay);
     const species = SPECIES[p.species] ? p.species : 'bunny';
     $('petProfileArt').innerHTML = bodySvg(species);
     $('petProfileTitle').textContent = (p.pet_name || 'Little friend') + (own ? ' · Your pet' : '');
@@ -336,6 +337,9 @@
       ? 'Privacy: '+(p.discoverable?'Visible in the neighborhood':'Hidden from discovery')+' · '+(p.allow_friend_requests===false?'Friend requests off':'Friend requests on')+' · '+(p.allow_visitors?'Visitors allowed':'Home visits off')
       : (p.allow_visitors?'This pet allows home visits from accepted friends.':'This pet’s home is private.');
     overlay.classList.add('open');
+    overlay.style.display='flex';
+    overlay.style.pointerEvents='auto';
+    overlay.style.zIndex='100001';
   }
   function buildOnlineCard(p) {
     const species = SPECIES[p.species] ? p.species : 'bunny';
@@ -346,14 +350,15 @@
     const meta = document.createElement('small'); meta.textContent=SPECIES[species].name+' · '+(p.life_stage||'Baby')+' · '+(p.personality||'curious');
     const state = document.createElement('span'); state.className='player-state'; state.textContent='● ONLINE';
     const actions = document.createElement('div'); actions.className='pet-card-actions';
-    const view = document.createElement('button'); view.type='button'; view.textContent='View profile'; view.addEventListener('click',()=>showPetProfile(p,false));
+    const view = document.createElement('button'); view.type='button'; view.textContent='View profile'; view.setAttribute('aria-label','View '+(p.pet_name||'pet')+' profile');
+    view.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showPetProfile(p,false);});
     const relationship = friendRequests.find(r=>(r.requester_id===currentUser?.id&&r.recipient_id===p.user_id)||(r.recipient_id===currentUser?.id&&r.requester_id===p.user_id));
     const isFriend = petFriends.some(f=>f.user_id===p.user_id);
     const add = document.createElement('button'); add.type='button'; add.className='primary';
     if(isFriend){add.textContent='Friends ✓';add.disabled=true}
     else if(relationship?.status==='pending' && relationship.requester_id===currentUser?.id){add.textContent='Request sent';add.disabled=true}
-    else if(relationship?.status==='pending'){add.textContent='Respond';add.addEventListener('click',()=>{document.querySelector('[data-view="friends"]')?.click();})}
-    else {add.textContent='Add friend';add.disabled=!currentUser || p.allow_friend_requests===false;add.addEventListener('click',()=>sendFriendRequest(p.user_id,p.pet_name));}
+    else if(relationship?.status==='pending'){add.textContent='Respond';add.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const tab=document.querySelector('[data-view="friends"]');if(tab)tab.click();else notifyFriend('Open the Friends tab to respond to this request. 💌');});}
+    else {add.textContent='Add friend';add.disabled=!currentUser || !client || p.allow_friend_requests===false;add.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();sendFriendRequest(p.user_id,p.pet_name);});}
     actions.append(view,add);
     card.append(art,name,meta,state,actions);
     return card;
@@ -638,12 +643,20 @@
     if($('petFriendCount'))$('petFriendCount').textContent='0 friends';
   }
   async function sendFriendRequest(userId,name){
-    if(!currentUser){setStatus('Sign in required for friendships',false);return}
+    if(!currentUser||!client){notifyFriend('Please sign in to send a friend request. 💗');return}
     if(!userId||userId===currentUser.id)return;
-    const {error}=await client.from('tambayan_pet_friend_requests').insert({requester_id:currentUser.id,recipient_id:userId});
-    if(error){console.warn('Pet friend request failed:',error);if($('petSaveStatus'))$('petSaveStatus').textContent=error.code==='23505'?'A request between these pets already exists.':'Could not send that request just now. Check your connection and try again.';return}
-    if($('petSaveStatus'))$('petSaveStatus').textContent='Friend request sent to '+(name||'your new friend')+'! 💌';
-    await loadFriendData();notifyFriend('Friend request sent! 💌');
+    try{
+      const {error}=await client.from('tambayan_pet_friend_requests').insert({requester_id:currentUser.id,recipient_id:userId});
+      if(error){
+        console.warn('Pet friend request failed:',error);
+        const message=error.code==='23505'?'There is already a pending or existing friendship between these pets.':error.code==='42501'?'This pet is not accepting friend requests, or the request is not permitted.':'Could not send that request: '+(error.message||'please check your connection.');
+        notifyFriend(message);
+        if($('petSaveStatus'))$('petSaveStatus').textContent=message;
+        return;
+      }
+      if($('petSaveStatus'))$('petSaveStatus').textContent='Friend request sent to '+(name||'your new friend')+'! 💌';
+      await loadFriendData();notifyFriend('Friend request sent! 💌');
+    }catch(error){console.error('Pet friend request exception:',error);notifyFriend('Connection hiccup. Please try again.');}
   }
   function notifyFriend(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
   async function respondFriendRequest(id,status){
