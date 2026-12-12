@@ -942,13 +942,13 @@
     syncPlazaGameplayMode();renderPlazaGame();plazaGameTimer=setInterval(()=>{if(!plazaGameRound||plazaGameRound.endsAt<=Date.now()){stopPlazaGameTimer();syncPlazaGameplayMode();renderPlazaGame();return}renderPlazaGame()},100);
   }
   async function startPlazaGame(gameType='stars'){
-    $('petPlazaOverlay')?.classList.add('gameplay-mode');
-    try{const overlay=$('petPlazaOverlay');if(overlay&&!document.fullscreenElement&&overlay.requestFullscreen)overlay.requestFullscreen().catch(()=>{});}catch(_){}
     if(!presenceChannel||presenceChannel.state!=='joined'){notifyFriend('Wait for the plaza to connect before starting a game. 💗');return}
     if(plazaGameRound&&plazaGameRound.endsAt>Date.now())return;
+    $('petPlazaOverlay')?.classList.add('gameplay-mode');
+    try{const overlay=$('petPlazaOverlay');if(overlay&&!document.fullscreenElement&&overlay.requestFullscreen)overlay.requestFullscreen().catch(()=>{});}catch(_){}
     const started=Date.now();const payload={round_id:currentUser.id+':'+started,game_type:['blooms','butterflies'].includes(gameType)?gameType:'stars',started_at:started,ends_at:started+45000,starter_name:myProfile?.pet_name||petName()};
     const result=await presenceChannel.send({type:'broadcast',event:'plaza-game-start',payload});
-    if(result==='ok'||result?.status==='ok')handlePlazaGameStart(payload);else notifyFriend('The shared game could not start. Try again in a moment.');
+    if(result==='ok'||result?.status==='ok')handlePlazaGameStart(payload);else{$('petPlazaOverlay')?.classList.remove('gameplay-mode');notifyFriend('The shared game could not start. Try again in a moment.');}
   }
   async function catchPlazaStar(index,event){
     event?.stopPropagation();
@@ -968,10 +968,10 @@
   }
 
   function startPlazaHideSeek(){
-    $('petPlazaOverlay')?.classList.add('gameplay-mode');
-    try{const overlay=$('petPlazaOverlay');if(overlay&&!document.fullscreenElement&&overlay.requestFullscreen)overlay.requestFullscreen().catch(()=>{});}catch(_){}
     if(!presenceChannel||presenceChannel.state!=='joined'){notifyFriend('Wait for the plaza to connect before starting hide-and-seek. 💗');return}
     if(plazaHideSeekRound&&plazaHideSeekRound.endsAt>Date.now()){notifyFriend('A hide-and-seek round is already happening! 🙈');return}
+    $('petPlazaOverlay')?.classList.add('gameplay-mode');
+    try{const overlay=$('petPlazaOverlay');if(overlay&&!document.fullscreenElement&&overlay.requestFullscreen)overlay.requestFullscreen().catch(()=>{});}catch(_){}
     const started=Date.now(),payload={round_id:currentUser.id+':hide:'+started,starter_id:currentUser.id,starter_name:myProfile?.pet_name||petName(),started_at:started,ends_at:started+45000};
     presenceChannel.send({type:'broadcast',event:'plaza-hide-start',payload}).then(result=>{if(result==='ok'||result?.status==='ok')handlePlazaHideStart(payload);else notifyFriend('Hide-and-seek could not start. Try again.')});
   }
