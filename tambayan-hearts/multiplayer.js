@@ -46,6 +46,19 @@
   style.textContent = [
     ".pet-plaza-overlay{position:fixed!important;inset:0!important;z-index:9999!important;display:none!important;align-items:stretch!important;justify-content:stretch!important;padding:0!important;background:#171321!important}",
     ".pet-plaza-overlay.open{display:flex!important}",
+    ".pet-plaza-overlay.gameplay-mode{padding:0!important;background:#17251d!important}",
+    ".pet-plaza-overlay.gameplay-mode .pet-plaza-dialog{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:#17251d!important}",
+    ".pet-plaza-overlay.gameplay-mode .pet-plaza-head,.pet-plaza-overlay.gameplay-mode .pet-plaza-status,.pet-plaza-overlay.gameplay-mode .pet-plaza-world-hint,.pet-plaza-overlay.gameplay-mode .pet-plaza-game-controls,.pet-plaza-overlay.gameplay-mode .pet-plaza-actions,.pet-plaza-overlay.gameplay-mode .pet-plaza-chat,.pet-plaza-overlay.gameplay-mode .pet-plaza-feed,.pet-plaza-overlay.gameplay-mode .pet-plaza-history{display:none!important}",
+    ".pet-plaza-overlay.gameplay-mode .pet-plaza-world{position:absolute!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;touch-action:none!important}",
+    ".pet-plaza-overlay.gameplay-mode .pet-plaza-close{position:fixed!important;z-index:100!important;top:max(8px,env(safe-area-inset-top))!important;right:max(8px,env(safe-area-inset-right))!important;width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;background:#342744cc!important;color:#fff!important;font-size:0!important;backdrop-filter:blur(8px)}.pet-plaza-overlay.gameplay-mode .pet-plaza-close:after{content:'×';font-size:25px;line-height:1}",
+    ".pet-plaza-overlay.gameplay-mode .pet-plaza-game-hud{position:absolute!important;top:max(9px,env(safe-area-inset-top))!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%);z-index:80!important;display:flex!important;gap:clamp(7px,2vw,18px)!important;width:max-content!important;max-width:calc(100vw - 96px)!important;padding:7px 12px!important;border:1px solid #fff9!important;border-radius:999px!important;background:#302641d9!important;color:#fff!important;font-size:clamp(10px,1.8vw,14px)!important;box-shadow:0 4px 16px #0004!important;pointer-events:none}",
+    ".pet-plaza-overlay.gameplay-mode .pet-plaza-game-progress{position:absolute!important;z-index:79!important;top:0!important;left:0!important;right:0!important;height:4px!important;border-radius:0!important}",
+    ".pet-plaza-overlay.gameplay-mode .pet-plaza-controls{left:max(12px,env(safe-area-inset-left))!important;bottom:max(12px,env(safe-area-inset-bottom))!important}",
+    ".pet-plaza-overlay.gameplay-mode .plaza-joystick{width:clamp(76px,14vw,112px)!important;height:clamp(76px,14vw,112px)!important}",
+    ".pet-plaza-overlay.gameplay-mode .plaza-control-hint,.pet-plaza-overlay.gameplay-mode .plaza-interact-hint{display:none!important}",
+    ".pet-plaza-overlay.gameplay-mode .plaza-game-toast{position:absolute!important;left:50%!important;right:auto!important;bottom:max(22px,env(safe-area-inset-bottom))!important;transform:translateX(-50%);max-width:80vw!important}",
+    ".pet-plaza-overlay.gameplay-mode .pet-plaza-world-object small,.pet-plaza-overlay.gameplay-mode .plaza-hide-spot small{display:none!important}",
+    "@media(orientation:portrait){.pet-plaza-overlay.gameplay-mode .pet-plaza-world{height:100dvh!important}}",
     ".pet-plaza-dialog{position:relative!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:auto!important;border-radius:0!important;padding:clamp(8px,1.5vw,18px)!important;background:linear-gradient(180deg,#211c31,#332643 70%,#241c31)!important;box-shadow:none!important;color:#fff}",
     ".pet-plaza-head{position:relative;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 6px;max-width:1500px}",
     ".pet-plaza-head h3{margin:0;color:#fff2ff;font-size:clamp(16px,2.2vw,24px)}.pet-plaza-head p{margin:3px 0 0;color:#d8c9e5;font-size:clamp(9px,1vw,12px)}",
@@ -920,14 +933,17 @@
     renderPlazaCollectibles();
   }
   function stopPlazaGameTimer(){if(plazaGameTimer){clearInterval(plazaGameTimer);plazaGameTimer=null}}
+  function syncPlazaGameplayMode(){const activeGame=!!plazaGameRound&&plazaGameRound.endsAt>Date.now(),activeHide=!!plazaHideSeekRound&&plazaHideSeekRound.endsAt>Date.now();$('petPlazaOverlay')?.classList.toggle('gameplay-mode',activeGame||activeHide);}
   function handlePlazaGameStart(payload){
     if(!payload||!payload.round_id||!Number.isFinite(Number(payload.ends_at))||Number(payload.ends_at)<=Date.now())return;
     if(plazaGameRound&&plazaGameRound.roundId===payload.round_id)return;
     stopPlazaGameTimer();plazaGameRound={roundId:payload.round_id,startedAt:Number(payload.started_at)||Date.now(),endsAt:Number(payload.ends_at),gameType:['blooms','butterflies'].includes(payload.game_type)?payload.game_type:'stars'};plazaGameScores={};plazaGameSeenEvents.clear();plazaGameCaughtStars.clear();plazaGameCombos.clear();plazaGameLastHit=0;
     const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const title=document.createElement('strong');const blooms=plazaGameRound.gameType==='blooms',butterflies=plazaGameRound.gameType==='butterflies';title.textContent=(payload.starter_name||'A plaza friend')+' started '+(butterflies?'Butterfly Chase!':blooms?'Bloom Bonanza!':'Star Sprout Sprint!');const detail=document.createElement('span');detail.textContent=butterflies?'Follow the fluttering butterflies and catch them together! 🦋':blooms?'Find the scattered flowers around the park together! 🌸':'Quick paws, everyone — catch as many stars as you can! ✨';feed.append(title,detail)}
-    renderPlazaGame();plazaGameTimer=setInterval(()=>{if(!plazaGameRound||plazaGameRound.endsAt<=Date.now()){stopPlazaGameTimer();renderPlazaGame();return}renderPlazaGame()},100);
+    syncPlazaGameplayMode();renderPlazaGame();plazaGameTimer=setInterval(()=>{if(!plazaGameRound||plazaGameRound.endsAt<=Date.now()){stopPlazaGameTimer();syncPlazaGameplayMode();renderPlazaGame();return}renderPlazaGame()},100);
   }
   async function startPlazaGame(gameType='stars'){
+    $('petPlazaOverlay')?.classList.add('gameplay-mode');
+    try{const overlay=$('petPlazaOverlay');if(overlay&&!document.fullscreenElement&&overlay.requestFullscreen)overlay.requestFullscreen().catch(()=>{});}catch(_){}
     if(!presenceChannel||presenceChannel.state!=='joined'){notifyFriend('Wait for the plaza to connect before starting a game. 💗');return}
     if(plazaGameRound&&plazaGameRound.endsAt>Date.now())return;
     const started=Date.now();const payload={round_id:currentUser.id+':'+started,game_type:['blooms','butterflies'].includes(gameType)?gameType:'stars',started_at:started,ends_at:started+45000,starter_name:myProfile?.pet_name||petName()};
@@ -952,6 +968,8 @@
   }
 
   function startPlazaHideSeek(){
+    $('petPlazaOverlay')?.classList.add('gameplay-mode');
+    try{const overlay=$('petPlazaOverlay');if(overlay&&!document.fullscreenElement&&overlay.requestFullscreen)overlay.requestFullscreen().catch(()=>{});}catch(_){}
     if(!presenceChannel||presenceChannel.state!=='joined'){notifyFriend('Wait for the plaza to connect before starting hide-and-seek. 💗');return}
     if(plazaHideSeekRound&&plazaHideSeekRound.endsAt>Date.now()){notifyFriend('A hide-and-seek round is already happening! 🙈');return}
     const started=Date.now(),payload={round_id:currentUser.id+':hide:'+started,starter_id:currentUser.id,starter_name:myProfile?.pet_name||petName(),started_at:started,ends_at:started+45000};
@@ -959,7 +977,7 @@
   }
   function handlePlazaHideStart(p){
     if(!p||!p.round_id||Number(p.ends_at)<=Date.now())return;
-    plazaHideSeekRound={roundId:p.round_id,seekerId:p.starter_id,endsAt:Number(p.ends_at)};plazaHiddenPets.clear();renderPlazaHideSeek();setTimeout(()=>{if(plazaHideSeekRound?.roundId===p.round_id){plazaHideSeekRound=null;plazaHiddenPets.clear();renderPlazaHideSeek()}},Math.max(0,Number(p.ends_at)-Date.now()+100));
+    plazaHideSeekRound={roundId:p.round_id,seekerId:p.starter_id,endsAt:Number(p.ends_at)};plazaHiddenPets.clear();syncPlazaGameplayMode();renderPlazaHideSeek();setTimeout(()=>{if(plazaHideSeekRound?.roundId===p.round_id){plazaHideSeekRound=null;plazaHiddenPets.clear();syncPlazaGameplayMode();renderPlazaHideSeek()}},Math.max(0,Number(p.ends_at)-Date.now()+100));
     const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const t=document.createElement('strong');t.textContent=(p.starter_name||'A plaza friend')+' started Hide-and-Seek!';const d=document.createElement('span');d.textContent=p.starter_id===currentUser.id?'You are the seeker! Everyone else, find a hiding spot!':'Choose a hiding spot before the seeker finds you!';feed.append(t,d)}
   }
   function choosePlazaHideSpot(spot){
@@ -1135,7 +1153,7 @@
       movePlazaPet(x,y);
     };
   }
-  function stopPlazaRoaming(){if(plazaRoamTimer){clearInterval(plazaRoamTimer);plazaRoamTimer=null}if(plazaControlTimer){clearInterval(plazaControlTimer);plazaControlTimer=null}const stage=$('petPlazaWorld');if(stage?._plazaKeyCleanup)stage._plazaKeyCleanup();plazaKeys.clear();plazaJoystickVector={x:0,y:0};const knob=$('plazaJoystickKnob');if(knob)knob.style.transform='translate(-50%,-50%)'}
+  function stopPlazaRoaming(){$('petPlazaOverlay')?.classList.remove('gameplay-mode');if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});if(plazaRoamTimer){clearInterval(plazaRoamTimer);plazaRoamTimer=null}if(plazaControlTimer){clearInterval(plazaControlTimer);plazaControlTimer=null}const stage=$('petPlazaWorld');if(stage?._plazaKeyCleanup)stage._plazaKeyCleanup();plazaKeys.clear();plazaJoystickVector={x:0,y:0};const knob=$('plazaJoystickKnob');if(knob)knob.style.transform='translate(-50%,-50%)'}
   const PLAZA_OBJECTS={
     market:{name:'Little Market',message:'A cozy market stall is open! Browse tiny treats and colorful accessories. 🧺'},
     pond:{name:'Moonpetal Fishing Pond',message:'You found the fishing pond! Soon, little fish and hidden treasures will be waiting here. 🎣'},
