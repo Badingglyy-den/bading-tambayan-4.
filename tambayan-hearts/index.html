@@ -370,6 +370,17 @@
 .room-furniture-piece{position:absolute;display:grid;justify-items:center;gap:0;min-width:42px;filter:drop-shadow(0 3px 2px #6b536522);animation:furnitureArrive .35s ease-out both}
 .room-furniture-piece span{font-size:54px;line-height:1.08;min-width:58px;min-height:58px;display:grid;place-items:center;background:#fff9;border:2px solid #fff;border-radius:18px;box-shadow:0 4px 12px #60456a20}
 .room-furniture-piece small{font-size:9px;font-weight:900;color:#684d76;background:#fffF;border:1px solid #eaddec;border-radius:99px;padding:3px 7px;white-space:nowrap;margin-top:2px}
+.room-furniture-piece{z-index:2;transition:filter .2s,transform .2s;cursor:pointer}
+.room-furniture-piece span{border-bottom-width:5px}
+.room-furniture-piece[data-furniture-id="armchair"] span{background:linear-gradient(145deg,#f8dce8,#e9b9d1);border-color:#fff0f7;box-shadow:inset 0 -8px 0 #d99cbd,0 5px 10px #8a5c7628}
+.room-furniture-piece[data-furniture-id="bookcase"] span{background:linear-gradient(145deg,#f4e4c9,#dfc39b);border-color:#fff8e9;box-shadow:inset 0 -8px 0 #c7a77b,0 5px 10px #8a5c7628}
+.room-furniture-piece[data-furniture-id="flowerTable"] span{background:linear-gradient(145deg,#f9e4e8,#eac4d1);border-color:#fff3f5;box-shadow:inset 0 -8px 0 #dba7b7,0 5px 10px #8a5c7628}
+.room-furniture-piece[data-furniture-id="cloudPouf"] span{background:linear-gradient(145deg,#fff,#e5e1f5);border-color:#fff;box-shadow:inset 0 -8px 0 #d7cdea,0 5px 10px #8a5c7628}
+.room-furniture-piece[data-furniture-id="piano"] span{background:linear-gradient(145deg,#e8ddf4,#cbb7df);border-color:#f8f0ff;box-shadow:inset 0 -8px 0 #ad91c8,0 5px 10px #8a5c7628}
+.room-furniture-piece[data-furniture-id="teaTable"] span{background:linear-gradient(145deg,#f9edcf,#e9d5a7);border-color:#fff9e8;box-shadow:inset 0 -8px 0 #d7bd86,0 5px 10px #8a5c7628}
+.room-furniture-piece[data-furniture-id="toyChest"] span{background:linear-gradient(145deg,#e7e5fb,#c8c1e8);border-color:#f8f5ff;box-shadow:inset 0 -8px 0 #aaa0d4,0 5px 10px #8a5c7628}
+.room-furniture-piece[data-furniture-id="canopy"] span{background:linear-gradient(145deg,#e7e0fa,#c9bce9);border-color:#f8f4ff;box-shadow:inset 0 -8px 0 #aa98d6,0 5px 10px #8a5c7628}
+
 @keyframes furnitureArrive{from{opacity:0;transform:translateY(7px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:520px){.furniture-customizer{margin-left:10px;margin-right:10px}.furniture-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.furniture-item{padding:7px 2px;font-size:8px}.furniture-item span{font-size:20px}.room-furniture-piece span{font-size:44px;min-width:49px;min-height:49px;border-radius:15px}.room-furniture-piece small{font-size:8px;padding:2px 6px}}
 
@@ -636,6 +647,8 @@ function pipIdleLife(){
   {id:'cozy-side',label:'cozy corner',x:.84,y:.48,action:'stretching',line:'Pip found another cozy little corner to explore. ✨'},
   {id:'open-floor',label:'open play space',x:.57,y:.62,action:'playing',line:'Tiny paws exploring the big open floor! 🐰'}
  ];
+ const usableFurniture=placedFurniture.map(id=>furnitureCatalog.find(item=>item.id===id)).filter(Boolean);
+ if(usableFurniture.length&&Math.random()<.42){useFurniture(usableFurniture[Math.floor(Math.random()*usableFurniture.length)]);return}
  const spot=spots[Math.floor(Math.random()*spots.length)];
  const maxX=Math.max(8,room.clientWidth-wrap.offsetWidth-8);
  const maxY=Math.max(112,room.clientHeight-wrap.offsetHeight-12);
@@ -754,6 +767,22 @@ let placedFurniture=[],furniturePositions={};
 try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsFurniture')||'[]');if(Array.isArray(saved))placedFurniture=saved.filter(id=>furnitureCatalog.some(x=>x.id===id)).slice(0,5)}catch(e){}
 try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsFurniturePositions')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))furniturePositions=saved}catch(e){}
 function saveFurniture(){try{localStorage.setItem('tambayanHeartsFurniture',JSON.stringify(placedFurniture));localStorage.setItem('tambayanHeartsFurniturePositions',JSON.stringify(furniturePositions))}catch(e){}}
+function useFurniture(item){
+ const room=document.querySelector('.home-room'),wrap=document.querySelector('.home-bunny-wrap');
+ if(!room||!wrap||!bunnyMotion||sleeping)return;
+ const pos=furniturePositions[item.id]||{left:item.left,top:item.top};
+ const maxX=Math.max(8,room.clientWidth-wrap.offsetWidth-8),maxY=Math.max(112,room.clientHeight-wrap.offsetHeight-12);
+ const targetX=Math.max(8,Math.min(maxX,(pos.left/100)*room.clientWidth-wrap.offsetWidth*.42));
+ const targetY=Math.max(112,Math.min(maxY,(pos.top/100)*room.clientHeight-wrap.offsetHeight*.42));
+ bunnyMotion.classList.remove('walking','jumping','rolling','grooming','curious','stretching','dancing','sniffing','listening','peeking','binky','zoomies','nuzzling','stumbling');
+ wrap.style.transition='left 1.8s cubic-bezier(.2,.7,.25,1),top 1.5s cubic-bezier(.2,.7,.25,1)';
+ wrap.style.transform='none';bunnyMotion.classList.toggle('facing-left',targetX<wrap.offsetLeft);
+ wrap.style.left=targetX+'px';wrap.style.top=targetY+'px';
+ const actions={armchair:{kind:'stretching',line:'Pip climbed into the Berry Armchair for a comfy little sit. 🪑'},bookcase:{kind:'curious',line:'Pip is exploring the Storybook Shelf. Which story should we read? 📚'},flowerTable:{kind:'sniffing',line:'Pip is sniffing the flowers on the little table. 🌷'},cloudPouf:{kind:'stretching',line:'Pip hopped onto the Cloud Pouf for a soft, squishy rest. ☁️'},piano:{kind:'listening',line:'Pip is tapping the Tiny Piano and listening to the little notes. 🎹'},teaTable:{kind:'curious',line:'Pip is having an imaginary tea party at the Tea Table. 🫖'},toyChest:{kind:'playing',line:'Pip opened the Toy Chest! Playtime! 🧸'},canopy:{kind:'peeking',line:'Pip is tucked beneath the Dream Canopy, watching the stars. 🌙'}};
+ const action=actions[item.id]||{kind:'curious',line:'Pip is checking out the new furniture! ✨'};
+ const speech=document.getElementById('homeSpeech');if(speech)speech.textContent=action.line;
+ setTimeout(()=>{if(!sleeping&&document.getElementById('view-home').classList.contains('active'))animatePip(action.kind,2600)},1650);
+}
 function renderFurniture(){
  const grid=document.getElementById('furnitureGrid'),layer=document.getElementById('roomFurnitureLayer'),count=document.getElementById('furnitureCount');
  if(!grid||!layer||!count)return;
@@ -765,12 +794,13 @@ function renderFurniture(){
   grid.append(button);
   if(active){
    const pos=furniturePositions[item.id]||{left:item.left,top:item.top},piece=document.createElement('div');piece.className='room-furniture-piece';piece.dataset.furnitureId=item.id;piece.style.left=pos.left+'%';piece.style.top=pos.top+'%';piece.setAttribute('role','img');piece.setAttribute('aria-label',item.name+'. Drag to move.');
-   const art=document.createElement('span');art.textContent=item.emoji;const label=document.createElement('small');label.textContent=item.name;piece.append(art,label);layer.append(piece);
-   piece.addEventListener('pointerdown',event=>{
+   const art=document.createElement('span');art.textContent=item.emoji;const label=document.createElement('small');label.textContent=item.name;piece.dataset.furnitureId=item.id;piece.title='Tap for Pip to use this';piece.append(art,label);layer.append(piece);
+   piece.addEventListener('click',()=>{if(piece.dataset.wasDragged==='yes'){piece.dataset.wasDragged='no';return}if(!document.getElementById('view-home').classList.contains('active'))return;useFurniture(item)});
+   piece.addEventListener('pointerdown',event=>{piece.dataset.wasDragged='no';
     if(event.button!==undefined&&event.button!==0)return;
     event.preventDefault();event.stopPropagation();piece.classList.add('dragging');piece.setPointerCapture(event.pointerId);
     const rect=layer.getBoundingClientRect(),startX=event.clientX,startY=event.clientY,startLeft=parseFloat(piece.style.left)||0,startTop=parseFloat(piece.style.top)||0;
-    const move=e=>{const left=Math.max(3,Math.min(91,startLeft+(e.clientX-startX)/rect.width*100)),top=Math.max(3,Math.min(82,startTop+(e.clientY-startY)/rect.height*100));piece.style.left=left+'%';piece.style.top=top+'%';furniturePositions[item.id]={left:Number(left.toFixed(1)),top:Number(top.toFixed(1))}};
+    const move=e=>{if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>7)piece.dataset.wasDragged='yes';const left=Math.max(3,Math.min(91,startLeft+(e.clientX-startX)/rect.width*100)),top=Math.max(3,Math.min(82,startTop+(e.clientY-startY)/rect.height*100));piece.style.left=left+'%';piece.style.top=top+'%';furniturePositions[item.id]={left:Number(left.toFixed(1)),top:Number(top.toFixed(1))}};
     const finish=()=>{piece.classList.remove('dragging');saveFurniture();piece.removeEventListener('pointermove',move);piece.removeEventListener('pointerup',finish);piece.removeEventListener('pointercancel',finish)};
     piece.addEventListener('pointermove',move);piece.addEventListener('pointerup',finish);piece.addEventListener('pointercancel',finish);
    });
