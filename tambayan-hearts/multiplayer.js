@@ -48,6 +48,14 @@
     '.pet-empty-online{grid-column:1/-1;background:#f8f0f8;border-radius:13px;padding:14px;color:#806b8c;font-size:10px;line-height:1.5;text-align:center}',
     '.pet-discovery-setting{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:10px;color:#715b7e}.pet-discovery-setting input{accent-color:#9667a6}',
     '.pet-cloud-note{font-size:9px;color:#9a899f;line-height:1.45;margin:8px 0 0}',
+    '.pet-avatar-fullbody svg{width:72px;height:76px;overflow:visible}',
+    '.home-bunny[data-species]:not([data-species=bunny]) #petEars,.wardrobe-bunny[data-species]:not([data-species=bunny]) #petEars{opacity:0}',
+    '#homeBunny[data-species=bear] #petBody ellipse,#homeBunny[data-species=bear] #petLegs ellipse,#homeBunny[data-species=bear] #petArms ellipse,#homeBunny[data-species=bear] #petPaws ellipse,#homeBunny[data-species=bear] #petPaws circle,#homeBunny[data-species=bear] #petHead>circle:first-child,#wardrobeBunny[data-species=bear] #petBody ellipse,#wardrobeBunny[data-species=bear] #petLegs ellipse,#wardrobeBunny[data-species=bear] #petArms ellipse,#wardrobeBunny[data-species=bear] #petPaws ellipse,#wardrobeBunny[data-species=bear] #petPaws circle,#wardrobeBunny[data-species=bear] #petHead>circle:first-child{fill:#c58b5d}',
+    '#homeBunny[data-species=fox] #petBody ellipse,#homeBunny[data-species=fox] #petLegs ellipse,#homeBunny[data-species=fox] #petArms ellipse,#homeBunny[data-species=fox] #petPaws ellipse,#homeBunny[data-species=fox] #petPaws circle,#homeBunny[data-species=fox] #petHead>circle:first-child,#wardrobeBunny[data-species=fox] #petBody ellipse,#wardrobeBunny[data-species=fox] #petLegs ellipse,#wardrobeBunny[data-species=fox] #petArms ellipse,#wardrobeBunny[data-species=fox] #petPaws ellipse,#wardrobeBunny[data-species=fox] #petPaws circle,#wardrobeBunny[data-species=fox] #petHead>circle:first-child{fill:#e98b4d}',
+    '#homeBunny[data-species=cat] #petBody ellipse,#homeBunny[data-species=cat] #petLegs ellipse,#homeBunny[data-species=cat] #petArms ellipse,#homeBunny[data-species=cat] #petPaws ellipse,#homeBunny[data-species=cat] #petPaws circle,#homeBunny[data-species=cat] #petHead>circle:first-child,#wardrobeBunny[data-species=cat] #petBody ellipse,#wardrobeBunny[data-species=cat] #petLegs ellipse,#wardrobeBunny[data-species=cat] #petArms ellipse,#wardrobeBunny[data-species=cat] #petPaws ellipse,#wardrobeBunny[data-species=cat] #petPaws circle,#wardrobeBunny[data-species=cat] #petHead>circle:first-child{fill:#c5b7d8}',
+    '#homeBunny[data-species=puppy] #petBody ellipse,#homeBunny[data-species=puppy] #petLegs ellipse,#homeBunny[data-species=puppy] #petArms ellipse,#homeBunny[data-species=puppy] #petPaws ellipse,#homeBunny[data-species=puppy] #petPaws circle,#homeBunny[data-species=puppy] #petHead>circle:first-child,#wardrobeBunny[data-species=puppy] #petBody ellipse,#wardrobeBunny[data-species=puppy] #petLegs ellipse,#wardrobeBunny[data-species=puppy] #petArms ellipse,#wardrobeBunny[data-species=puppy] #petPaws ellipse,#wardrobeBunny[data-species=puppy] #petPaws circle,#wardrobeBunny[data-species=puppy] #petHead>circle:first-child{fill:#d9b58a}',
+    '#homeBunny[data-species=deer] #petBody ellipse,#homeBunny[data-species=deer] #petLegs ellipse,#homeBunny[data-species=deer] #petArms ellipse,#homeBunny[data-species=deer] #petPaws ellipse,#homeBunny[data-species=deer] #petPaws circle,#homeBunny[data-species=deer] #petHead>circle:first-child,#wardrobeBunny[data-species=deer] #petBody ellipse,#wardrobeBunny[data-species=deer] #petLegs ellipse,#wardrobeBunny[data-species=deer] #petArms ellipse,#wardrobeBunny[data-species=deer] #petPaws ellipse,#wardrobeBunny[data-species=deer] #petPaws circle,#wardrobeBunny[data-species=deer] #petHead>circle:first-child{fill:#c99162}',
+    '#homeBunny[data-species=frog] #petBody ellipse,#homeBunny[data-species=frog] #petLegs ellipse,#homeBunny[data-species=frog] #petArms ellipse,#homeBunny[data-species=frog] #petPaws ellipse,#homeBunny[data-species=frog] #petPaws circle,#homeBunny[data-species=frog] #petHead>circle:first-child,#wardrobeBunny[data-species=frog] #petBody ellipse,#wardrobeBunny[data-species=frog] #petLegs ellipse,#wardrobeBunny[data-species=frog] #petArms ellipse,#wardrobeBunny[data-species=frog] #petPaws ellipse,#wardrobeBunny[data-species=frog] #petPaws circle,#wardrobeBunny[data-species=frog] #petHead>circle:first-child{fill:#8fc68a}'
     '@media(max-width:390px){.pet-select-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pet-choice svg{height:72px}}'
   ].join('');
   document.head.appendChild(style);
@@ -73,23 +81,30 @@
     return '<svg viewBox="0 0 120 160" role="img" aria-label="Full body '+s.name+' pet"><ellipse cx="60" cy="150" rx="34" ry="5" fill="#8d759a" opacity=".18"/>'+tail+ears+'<ellipse cx="60" cy="112" rx="27" ry="31" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><path d="M41 103 Q28 111 31 130" fill="none" stroke="'+s.fur+'" stroke-width="10" stroke-linecap="round"/><path d="M79 103 Q92 111 89 130" fill="none" stroke="'+s.fur+'" stroke-width="10" stroke-linecap="round"/><ellipse cx="43" cy="139" rx="13" ry="8" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><ellipse cx="77" cy="139" rx="13" ry="8" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><circle cx="60" cy="67" r="31" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/>'+face+(species==='deer'?'<circle cx="43" cy="97" r="3" fill="#fff2d8"/><circle cx="74" cy="116" r="3" fill="#fff2d8"/>':'')+(species==='fox'?'<path d="M60 78 Q52 94 60 96 Q68 94 60 78Z" fill="'+s.shade+'"/>':'')+'</svg>';
   }
 
-  function addHomeSpeciesDetails(container) {
+  function addHomeSpeciesDetails(container,species) {
     if (!container) return;
     const svg = container.querySelector('svg');
-    if (!svg || svg.querySelector('#petSpeciesDetails')) return;
-    const ns = 'http://www.w3.org/2000/svg';
-    const g = document.createElementNS(ns,'g');
-    g.setAttribute('id','petSpeciesDetails');
-    g.setAttribute('pointer-events','none');
-    g.innerHTML = '<path d="M80 53 L110 10 L140 53Z" fill="#e98b4d" opacity="0"/>';
-    svg.appendChild(g);
+    if (!svg) return;
+    let g = svg.querySelector('#petSpeciesDetails');
+    if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('id','petSpeciesDetails'); g.setAttribute('pointer-events','none'); const head=svg.querySelector('#petHead'); svg.insertBefore(g,head||null); }
+    const s=SPECIES[species]||SPECIES.bunny;
+    const art={
+      bunny:'',
+      bear:'<circle cx="79" cy="52" r="18" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="141" cy="52" r="18" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="79" cy="52" r="9" fill="'+s.shade+'"/><circle cx="141" cy="52" r="9" fill="'+s.shade+'"/>',
+      fox:'<path d="M57 67 L72 4 Q91 19 98 65Z M123 65 Q130 19 149 4 L164 67Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M72 49 L76 18 L91 53Z M129 53 L144 18 L148 49Z" fill="'+s.shade+'"/>',
+      cat:'<path d="M55 67 L67 5 L103 55Z M117 55 L153 5 L165 67Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M69 49 L73 21 L93 54Z M127 54 L147 21 L151 49Z" fill="'+s.shade+'"/>',
+      puppy:'<path d="M76 60 Q36 37 34 89 Q38 123 70 111Z M144 60 Q184 37 186 89 Q182 123 150 111Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/>',
+      deer:'<ellipse cx="79" cy="53" rx="16" ry="25" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><ellipse cx="141" cy="53" rx="16" ry="25" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M83 38 Q60 8 58 1 M67 19 L49 17 M137 38 Q160 8 162 1 M153 19 L171 17" fill="none" stroke="'+s.detail+'" stroke-width="5" stroke-linecap="round"/>',
+      frog:'<circle cx="79" cy="48" r="19" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="141" cy="48" r="19" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/>'
+    };
+    g.innerHTML=art[species]||'';
   }
 
   function applySpecies(species) {
     if (!SPECIES[species]) species = 'bunny';
     ['homeBunny','wardrobeBunny'].forEach(id => {
       const el = $(id);
-      if (el) { el.dataset.species = species; el.setAttribute('aria-label', (petName() || 'Your pet')+', a full-body '+SPECIES[species].name.toLowerCase()); addHomeSpeciesDetails(el); }
+      if (el) { el.dataset.species = species; el.setAttribute('aria-label', (petName() || 'Your pet')+', a full-body '+SPECIES[species].name.toLowerCase()); addHomeSpeciesDetails(el,species); }
     });
     const avatar = $('petAvatar');
     if (avatar) { avatar.innerHTML = bodySvg(species, true); avatar.classList.add('pet-avatar-fullbody'); }
