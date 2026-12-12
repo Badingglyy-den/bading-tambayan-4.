@@ -781,14 +781,14 @@
     let overlay=$('petPlazaOverlay');
     if(!overlay){
       overlay=document.createElement('div');overlay.id='petPlazaOverlay';overlay.className='pet-plaza-overlay';
-      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><p class="pet-plaza-world-hint">Tap an open spot to guide your pet. Everyone online shares this little park. 🌷</p><div class="pet-plaza-world" id="petPlazaWorld" role="application" aria-label="Shared pet plaza. Tap an open spot to move your pet or tap falling stars to catch them."><div class="pet-plaza-path"></div><span class="pet-plaza-deco" style="left:8%;top:54%">🌷</span><span class="pet-plaza-deco" style="right:9%;top:65%">🪻</span><span class="pet-plaza-deco" style="left:45%;top:13%">☁️</span><span class="pet-plaza-deco" style="right:25%;top:22%">🦋</span><div class="pet-plaza-game-hud"><button type="button" id="plazaGameStart">✨ Start star shower</button><span id="plazaGameTimer">Ready when you are</span><span id="plazaGameTotal">🌟 0 caught</span><span id="plazaGamePlayers">🐾 0 players</span></div></div><div class="pet-plaza-actions" id="petPlazaActions"></div><form class="pet-plaza-chat" id="petPlazaChatForm"><input id="petPlazaChatInput" maxlength="180" autocomplete="off" placeholder="Say hi to everyone in the plaza…" aria-label="Chat message"><button type="submit">Send</button><div class="pet-plaza-chat-note" id="petPlazaChatNote" aria-live="polite">Messages appear above your pets. Be kind to each other. 💗</div></form><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
+      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><p class="pet-plaza-world-hint">Tap an open spot to guide your pet. Everyone online shares this little park. 🌷</p><div class="pet-plaza-world" id="petPlazaWorld" role="application" aria-label="Shared pet plaza. Tap an open spot to move your pet or tap falling stars to catch them."><div class="pet-plaza-path"></div><span class="pet-plaza-deco" style="left:8%;top:54%">🌷</span><span class="pet-plaza-deco" style="right:9%;top:65%">🪻</span><span class="pet-plaza-deco" style="left:45%;top:13%">☁️</span><span class="pet-plaza-deco" style="right:25%;top:22%">🦋</span><div class="pet-plaza-game-hud"><button type="button" id="plazaGameStart">✨ Star Sprout Sprint</button><button type="button" id="plazaBloomStart">🌸 Bloom Bonanza</button><span id="plazaGameTimer">Ready when you are</span><span id="plazaGameTotal">🌟 0 caught</span><span id="plazaGamePlayers">🐾 0 players</span></div></div><div class="pet-plaza-actions" id="petPlazaActions"></div><form class="pet-plaza-chat" id="petPlazaChatForm"><input id="petPlazaChatInput" maxlength="180" autocomplete="off" placeholder="Say hi to everyone in the plaza…" aria-label="Chat message"><button type="submit">Send</button><div class="pet-plaza-chat-note" id="petPlazaChatNote" aria-live="polite">Messages appear above your pets. Be kind to each other. 💗</div></form><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
       document.body.appendChild(overlay);
       $('petPlazaClose').addEventListener('click',()=>{overlay.classList.remove('open');stopPlazaRoaming()});
       overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.classList.remove('open');stopPlazaRoaming()}});
       Object.entries(PLAZA_ACTIONS).forEach(([kind,item])=>{const b=document.createElement('button');b.type='button';b.textContent=item.label;b.dataset.plazaAction=kind;b.addEventListener('click',()=>sendPlazaActivity(kind));$('petPlazaActions').appendChild(b)});
       $('petPlazaChatForm').addEventListener('submit',e=>{e.preventDefault();sendPlazaChat()});
       $('petPlazaChatInput').addEventListener('input',handlePlazaTypingInput);
-      $('plazaGameStart').addEventListener('click',startPlazaGame);
+      $('plazaGameStart').addEventListener('click',()=>startPlazaGame('stars'));$('plazaBloomStart').addEventListener('click',()=>startPlazaGame('blooms'));
     }
     renderPetPlaza();
     setPetPlazaConnection(presenceChannel?.state==='joined'?'SUBSCRIBED':'CONNECTING');
@@ -796,37 +796,37 @@
     startPlazaRoaming();
   }
 
-  function plazaStarPoint(index){let h=0;const seed=(plazaGameRound?.roundId||'')+':plaza-star:'+index;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;const x=7+Math.abs(h%87);h=(h*31+index*7919)|0;const y=47+Math.abs(h%43);return{x,y};}
-  function renderPlazaFallingStars(){
+  function plazaStarPoint(index){let h=0;const seed=(plazaGameRound?.roundId||'')+':plaza-item:'+index;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;const x=7+Math.abs(h%87);h=(h*31+index*7919)|0;const y=47+Math.abs(h%43);return{x,y};}
+  function renderPlazaCollectibles(){
     const board=$('petPlazaWorld');if(!board)return;
     const active=!!plazaGameRound&&plazaGameRound.endsAt>Date.now();
     if(!active){board.querySelectorAll('.pet-plaza-falling-star').forEach(node=>node.remove());return}
     const wanted=new Set(Array.from({length:18},(_,i)=>String(i)));
     board.querySelectorAll('.pet-plaza-falling-star').forEach(node=>{if(!wanted.has(node.dataset.starIndex)||plazaGameCaughtStars.has(plazaGameRound.roundId+':'+node.dataset.starIndex))node.remove()});
-    wanted.forEach(index=>{if(plazaGameCaughtStars.has(plazaGameRound.roundId+':'+index)||board.querySelector('[data-star-index="'+index+'"]'))return;const point=plazaStarPoint(Number(index));const star=document.createElement('button');star.type='button';star.className='pet-plaza-falling-star';star.dataset.starIndex=index;star.textContent=['⭐','🌟','✨'][Number(index)%3];star.style.left=point.x+'%';star.style.top=point.y+'%';star.setAttribute('aria-label','Collect scattered star');star.addEventListener('click',event=>catchPlazaStar(Number(index),event));board.appendChild(star)});
+    wanted.forEach(index=>{if(plazaGameCaughtStars.has(plazaGameRound.roundId+':'+index)||board.querySelector('[data-star-index="'+index+'"]'))return;const point=plazaStarPoint(Number(index));const star=document.createElement('button');star.type='button';star.className='pet-plaza-falling-star';star.dataset.starIndex=index;star.textContent=plazaGameRound.gameType==='blooms'?['🌸','🌼','🌷','🪻'][Number(index)%4]:['⭐','🌟','✨'][Number(index)%3];star.style.left=point.x+'%';star.style.top=point.y+'%';star.setAttribute('aria-label',plazaGameRound.gameType==='blooms'?'Collect scattered flower':'Collect scattered star');star.addEventListener('click',event=>catchPlazaStar(Number(index),event));board.appendChild(star)});
   }
   function renderPlazaGame(){
-    const timer=$('plazaGameTimer'),total=$('plazaGameTotal'),players=$('plazaGamePlayers'),scores=$('plazaGameScores'),start=$('plazaGameStart');
+    const timer=$('plazaGameTimer'),total=$('plazaGameTotal'),players=$('plazaGamePlayers'),scores=$('plazaGameScores'),start=$('plazaGameStart'),bloom=$('plazaBloomStart');
     const active=!!plazaGameRound&&plazaGameRound.endsAt>Date.now();
-    if(timer)timer.textContent=active?'⏳ '+Math.max(0,Math.ceil((plazaGameRound.endsAt-Date.now())/1000))+'s left':'✨ Ready for a star shower';
-    if(total)total.textContent='🌟 '+Object.values(plazaGameScores).reduce((a,b)=>a+b.score,0)+' caught';
+    const blooms=active&&plazaGameRound.gameType==='blooms';const symbol=blooms?'🌸':'⭐';if(timer)timer.textContent=active?'⏳ '+Math.max(0,Math.ceil((plazaGameRound.endsAt-Date.now())/1000))+'s left':'✨ Choose a Plaza game';
+    if(total)total.textContent=symbol+' '+Object.values(plazaGameScores).reduce((a,b)=>a+b.score,0)+' collected';
     if(players)players.textContent='🐾 '+Object.keys(plazaGameScores).length+' players';
-    if(start){start.disabled=active||!presenceChannel||presenceChannel.state!=='joined';start.textContent=active?'🌠 Star shower!':'✨ Start star shower';}
-    if(scores){scores.innerHTML='';const entries=Object.entries(plazaGameScores).sort((a,b)=>b[1].score-a[1].score);if(!entries.length){const empty=document.createElement('span');empty.className='pet-plaza-game-score';empty.textContent='No scores yet — be the first! 💗';scores.appendChild(empty)}entries.forEach(([id,entry])=>{const chip=document.createElement('span');chip.className='pet-plaza-game-score';chip.textContent=(entry.name||'Little friend')+': '+entry.score+' ⭐';scores.appendChild(chip)})}
-    renderPlazaFallingStars();
+    if(start){start.disabled=active||!presenceChannel||presenceChannel.state!=='joined';start.textContent=active&&!blooms?'🌠 Star round live':'✨ Star Sprout Sprint';}if(bloom){bloom.disabled=active||!presenceChannel||presenceChannel.state!=='joined';bloom.textContent=active&&blooms?'🌸 Bloom round live':'🌸 Bloom Bonanza';}
+    if(scores){scores.innerHTML='';const entries=Object.entries(plazaGameScores).sort((a,b)=>b[1].score-a[1].score);if(!entries.length){const empty=document.createElement('span');empty.className='pet-plaza-game-score';empty.textContent='No scores yet — be the first! 💗';scores.appendChild(empty)}entries.forEach(([id,entry])=>{const chip=document.createElement('span');chip.className='pet-plaza-game-score';chip.textContent=(entry.name||'Little friend')+': '+entry.score+' '+symbol;scores.appendChild(chip)})}
+    renderPlazaCollectibles();
   }
   function stopPlazaGameTimer(){if(plazaGameTimer){clearInterval(plazaGameTimer);plazaGameTimer=null}}
   function handlePlazaGameStart(payload){
     if(!payload||!payload.round_id||!Number.isFinite(Number(payload.ends_at))||Number(payload.ends_at)<=Date.now())return;
     if(plazaGameRound&&plazaGameRound.roundId===payload.round_id)return;
-    stopPlazaGameTimer();plazaGameRound={roundId:payload.round_id,startedAt:Number(payload.started_at)||Date.now(),endsAt:Number(payload.ends_at)};plazaGameScores={};plazaGameSeenEvents.clear();plazaGameCaughtStars.clear();plazaGameLastHit=0;
-    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const title=document.createElement('strong');title.textContent=(payload.starter_name||'A plaza friend')+' started Star Sprout Sprint!';const detail=document.createElement('span');detail.textContent='Quick paws, everyone — catch as many stars as you can! ✨';feed.append(title,detail)}
+    stopPlazaGameTimer();plazaGameRound={roundId:payload.round_id,startedAt:Number(payload.started_at)||Date.now(),endsAt:Number(payload.ends_at),gameType:payload.game_type==='blooms'?'blooms':'stars'};plazaGameScores={};plazaGameSeenEvents.clear();plazaGameCaughtStars.clear();plazaGameLastHit=0;
+    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const title=document.createElement('strong');const blooms=plazaGameRound.gameType==='blooms';title.textContent=(payload.starter_name||'A plaza friend')+' started '+(blooms?'Bloom Bonanza!':'Star Sprout Sprint!');const detail=document.createElement('span');detail.textContent=blooms?'Find the scattered flowers around the park together! 🌸':'Quick paws, everyone — catch as many stars as you can! ✨';feed.append(title,detail)}
     renderPlazaGame();plazaGameTimer=setInterval(()=>{if(!plazaGameRound||plazaGameRound.endsAt<=Date.now()){stopPlazaGameTimer();renderPlazaGame();return}renderPlazaGame()},100);
   }
-  async function startPlazaGame(){
+  async function startPlazaGame(gameType='stars'){
     if(!presenceChannel||presenceChannel.state!=='joined'){notifyFriend('Wait for the plaza to connect before starting a game. 💗');return}
     if(plazaGameRound&&plazaGameRound.endsAt>Date.now())return;
-    const started=Date.now();const payload={round_id:currentUser.id+':'+started,started_at:started,ends_at:started+30000,starter_name:myProfile?.pet_name||petName()};
+    const started=Date.now();const payload={round_id:currentUser.id+':'+started,game_type:gameType==='blooms'?'blooms':'stars',started_at:started,ends_at:started+30000,starter_name:myProfile?.pet_name||petName()};
     const result=await presenceChannel.send({type:'broadcast',event:'plaza-game-start',payload});
     if(result==='ok'||result?.status==='ok')handlePlazaGameStart(payload);else notifyFriend('The shared game could not start. Try again in a moment.');
   }
