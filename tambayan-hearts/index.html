@@ -415,6 +415,35 @@
 .home-room[data-wall="meadow"][data-floor="cloud"]{background-image:linear-gradient(#cfe8d8 0 42%,#f4edf5 42% 100%)}
 .home-room[data-wall="starlight"][data-floor="cloud"]{background-image:linear-gradient(#b9b1d9 0 42%,#f4edf5 42% 100%)}
 @media(max-width:520px){.room-choice-grid{gap:5px}.room-choice{padding:7px 3px}.room-customizer{margin-left:12px;margin-right:12px}}
+
+/* Furniture-specific body language: keep Pip's whole silhouette visible at every life stage. */
+.home-bunny.chair-sit{transform:translateY(13px) scale(.91,.82);transform-origin:50% 92%}
+.home-bunny.chair-sit svg #petLegs{transform-box:view-box;transform-origin:110px 205px;animation:chairFeet 1.05s ease-in-out 4}
+.home-bunny.chair-sit svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:chairPaws 1.05s ease-in-out 3}
+.home-bunny.book-reading svg #petHead{transform-box:view-box;transform-origin:110px 145px;animation:bookNod 1.25s ease-in-out 3}
+.home-bunny.book-reading svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:bookPaws 1.25s ease-in-out 3}
+.home-bunny.piano-playing svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:pianoPaws .48s ease-in-out 8 alternate}
+.home-bunny.piano-playing svg #petHead{transform-box:view-box;transform-origin:110px 105px;animation:pianoBob .8s ease-in-out 5}
+.home-bunny.tea-party svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:teaPaws 1.1s ease-in-out 4}
+.home-bunny.chest-rummage svg #petHead{transform-box:view-box;transform-origin:110px 145px;animation:rummage 1s ease-in-out 4}
+.home-bunny.chest-rummage svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:rummagePaws 1s ease-in-out 4}
+.home-bunny.flower-sniff svg #petHead{transform-box:view-box;transform-origin:110px 145px;animation:flowerNose 1.5s ease-in-out 3}
+.home-bunny.flower-sniff svg #petEars{transform-box:view-box;transform-origin:110px 85px;animation:flowerEars 1.5s ease-in-out 3}
+.home-bunny.pouf-curl,.home-bunny.canopy-watch{transform:translateY(13px) scale(.88,.78);transform-origin:50% 92%}
+.home-bunny.pouf-curl svg #petHead{transform-box:view-box;transform-origin:110px 145px;scale:.94;animation:dozyHead 2s ease-in-out 2}
+.home-bunny.pouf-curl svg #petEars{transform-box:view-box;transform-origin:110px 85px;animation:dozyEars 2s ease-in-out 2}
+.home-bunny.canopy-watch svg #petHead{transform-box:view-box;transform-origin:110px 145px;animation:starGaze 2s ease-in-out 2}
+.home-bunny.canopy-watch svg #petEars{transform-box:view-box;transform-origin:110px 85px;animation:starEars 2s ease-in-out 2}
+@keyframes chairFeet{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}@keyframes chairPaws{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes bookNod{0%,100%{transform:rotate(0)}35%{transform:rotate(9deg) translateY(3px)}70%{transform:rotate(-3deg)}}@keyframes bookPaws{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pianoPaws{from{transform:translateY(-1px) rotate(-3deg)}to{transform:translateY(7px) rotate(4deg)}}@keyframes pianoBob{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg) translateY(-2px)}}
+@keyframes teaPaws{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-9px) rotate(-9deg)}70%{transform:translateY(-4px) rotate(7deg)}}
+@keyframes rummage{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(12deg) translateY(7px)}65%{transform:rotate(-8deg) translateY(3px)}}@keyframes rummagePaws{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+@keyframes flowerNose{0%,100%{transform:rotate(0)}35%{transform:rotate(-10deg) translateY(3px)}70%{transform:rotate(8deg)}}@keyframes flowerEars{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+@keyframes dozyHead{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}@keyframes dozyEars{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}
+@keyframes starGaze{0%,100%{transform:rotate(0)}40%{transform:rotate(-8deg) translateY(-5px)}75%{transform:rotate(6deg) translateY(-2px)}}@keyframes starEars{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){.home-bunny[class*="-"] svg *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
 </style>
 </head>
 <body>
@@ -628,7 +657,7 @@ function personalityReaction(action){const lines={playful:{feed:'A happy little 
 refreshIdentity();
 makePetInteractive();
 const bunnyMotion=document.getElementById('homeBunny');let motionTimer=null,actionTimer=null;
-function animatePip(kind,duration=1500){if(!bunnyMotion)return;bunnyMotion.classList.remove('walking','jumping','rolling','grooming','curious','stretching','dancing','sniffing','listening','peeking','binky','zoomies','nuzzling','stumbling');bunnyMotion.classList.add(kind);clearTimeout(actionTimer);actionTimer=setTimeout(()=>bunnyMotion.classList.remove(kind),duration)}
+function animatePip(kind,duration=1500){if(!bunnyMotion)return;bunnyMotion.classList.remove('walking','jumping','rolling','grooming','curious','stretching','dancing','sniffing','listening','peeking','binky','zoomies','nuzzling','stumbling','sitting','reading','dozing','playing','chair-sit','book-reading','piano-playing','tea-party','chest-rummage','flower-sniff','canopy-watch','pouf-curl');bunnyMotion.classList.add(kind);clearTimeout(actionTimer);actionTimer=setTimeout(()=>bunnyMotion.classList.remove(kind),duration)}
 function pipIdleLife(){
  if(document.hidden||sleeping||!document.getElementById('view-home').classList.contains('active'))return;
  const room=document.querySelector('.home-room'),wrap=document.querySelector('.home-bunny-wrap');
@@ -782,14 +811,14 @@ function useFurniture(item){
  wrap.style.transform='none';bunnyMotion.classList.toggle('facing-left',targetX<wrap.offsetLeft);
  wrap.style.left=targetX+'px';wrap.style.top=targetY+'px';
  const actions={
-  armchair:{kind:'sitting',line:'Pip climbed onto the Berry Armchair and settled into a proper little sit. 🪑',stat:['energy',5],happy:3,memory:'rest',mood:'🪑 Comfy and settled'},
-  bookcase:{kind:'reading',line:'Pip picked a story from the Storybook Shelf and is turning the tiny pages. 📚',stat:['happy',5],memory:'play',mood:'📖 Little bookworm'},
-  flowerTable:{kind:'sniffing',line:'Sniff sniff… Pip is smelling each flower on the Flower Table. 🌷',stat:['happy',5],memory:'pet',mood:'🌷 Curious nose'},
-  cloudPouf:{kind:'dozing',line:'Pip curled up on the Cloud Pouf for a peaceful little rest. ☁️',stat:['energy',12],memory:'rest',mood:'☁️ Extra cozy'},
-  piano:{kind:'listening',line:'Pip is pressing the piano keys one by one and listening to the sweet notes. 🎹',stat:['happy',8],energy:-2,memory:'play',mood:'🎹 Musical moment'},
-  teaTable:{kind:'curious',line:'Pip is hosting a tiny pretend tea party. There is one very important guest: you! 🫖',stat:['happy',6],memory:'pet',mood:'🫖 Tea-time buddy'},
-  toyChest:{kind:'playing',line:'Pip opened the Toy Chest and picked a favorite toy. Playtime! 🧸',stat:['happy',10],energy:-4,memory:'toys',mood:'🧸 Playful'},
-  canopy:{kind:'dozing',line:'Pip tucked into the Dream Canopy and is watching the little stars before resting. 🌙',stat:['energy',9],memory:'rest',mood:'🌙 Dreamy and calm'}
+  armchair:{kind:'chair-sit',line:'Pip climbed onto the Berry Armchair and settled into a proper little sit. 🪑',stat:['energy',5],happy:3,memory:'rest',mood:'🪑 Comfy and settled'},
+  bookcase:{kind:'book-reading',line:'Pip picked a story from the Storybook Shelf and is turning the tiny pages. 📚',stat:['happy',5],memory:'play',mood:'📖 Little bookworm'},
+  flowerTable:{kind:'flower-sniff',line:'Sniff sniff… Pip is smelling each flower on the Flower Table. 🌷',stat:['happy',5],memory:'pet',mood:'🌷 Curious nose'},
+  cloudPouf:{kind:'pouf-curl',line:'Pip curled up on the Cloud Pouf for a peaceful little rest. ☁️',stat:['energy',12],memory:'rest',mood:'☁️ Extra cozy'},
+  piano:{kind:'piano-playing',line:'Pip is pressing the piano keys one by one and listening to the sweet notes. 🎹',stat:['happy',8],energy:-2,memory:'play',mood:'🎹 Musical moment'},
+  teaTable:{kind:'tea-party',line:'Pip is hosting a tiny pretend tea party. There is one very important guest: you! 🫖',stat:['happy',6],memory:'pet',mood:'🫖 Tea-time buddy'},
+  toyChest:{kind:'chest-rummage',line:'Pip opened the Toy Chest and picked a favorite toy. Playtime! 🧸',stat:['happy',10],energy:-4,memory:'toys',mood:'🧸 Playful'},
+  canopy:{kind:'canopy-watch',line:'Pip tucked into the Dream Canopy and is watching the little stars before resting. 🌙',stat:['energy',9],memory:'rest',mood:'🌙 Dreamy and calm'}
  };
  const action=actions[item.id]||{kind:'curious',line:'Pip is exploring the furniture! ✨',stat:['happy',3],memory:'play',mood:'✨ Curious'};
  const speech=document.getElementById('homeSpeech'),status=document.getElementById('homeStatus');
