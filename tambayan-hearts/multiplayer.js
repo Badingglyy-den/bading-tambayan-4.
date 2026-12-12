@@ -91,7 +91,7 @@
     '.pet-plaza-live-pet small{font-size:8px;color:#496c4b;font-weight:900}',
     '.pet-plaza-live-pet.is-me{z-index:4}',
     '.pet-plaza-live-pet.is-me strong{background:#fff1c9}',
-    '.pet-plaza-live-pet.is-hidden{opacity:.16;transform:translate(-50%,-78%) scale(.58);filter:blur(1px);pointer-events:none}.pet-plaza-live-pet.is-hidden strong,.pet-plaza-live-pet.is-hidden small{display:none}',
+    '.pet-plaza-live-pet.is-hidden{opacity:.38;transform:translate(-50%,-78%) scale(.58);filter:blur(.5px);pointer-events:none}.pet-plaza-live-pet.is-hidden strong,.pet-plaza-live-pet.is-hidden small{display:none}',
     '.plaza-hide-spot{position:absolute;z-index:6;transform:translate(-50%,-50%);border:2px solid #fff9;border-radius:18px;background:#fff9ed;color:#624a72;padding:7px 9px;font-size:19px;box-shadow:0 3px 9px #31482b44;cursor:pointer}.plaza-hide-spot.taken{background:#e7f1d9}.plaza-hide-status{position:absolute;z-index:13;left:50%;bottom:8px;transform:translateX(-50%);background:#fffE;color:#634b73;border-radius:99px;padding:6px 10px;font-size:10px;font-weight:900;max-width:90%;text-align:center;pointer-events:none}',
     '.pet-plaza-live-pet.plaza-wave svg{animation:plazaWave .72s ease-in-out 3}',
     '.pet-plaza-live-pet.plaza-dance svg{animation:plazaDance .62s ease-in-out 4}',
@@ -860,7 +860,7 @@
   }
   function handlePlazaHideStart(p){
     if(!p||!p.round_id||Number(p.ends_at)<=Date.now())return;
-    plazaHideSeekRound={roundId:p.round_id,seekerId:p.starter_id,endsAt:Number(p.ends_at)};plazaHiddenPets.clear();renderPlazaHideSeek();
+    plazaHideSeekRound={roundId:p.round_id,seekerId:p.starter_id,endsAt:Number(p.ends_at)};plazaHiddenPets.clear();renderPlazaHideSeek();setTimeout(()=>{if(plazaHideSeekRound?.roundId===p.round_id){plazaHideSeekRound=null;plazaHiddenPets.clear();renderPlazaHideSeek()}},Math.max(0,Number(p.ends_at)-Date.now()+100));
     const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const t=document.createElement('strong');t.textContent=(p.starter_name||'A plaza friend')+' started Hide-and-Seek!';const d=document.createElement('span');d.textContent=p.starter_id===currentUser.id?'You are the seeker! Everyone else, find a hiding spot!':'Choose a hiding spot before the seeker finds you!';feed.append(t,d)}
   }
   function choosePlazaHideSpot(spot){
@@ -895,7 +895,7 @@
     if(start){start.disabled=active||!presenceChannel||presenceChannel.state!=='joined';start.textContent=active?'🙈 Hide & Seek live':'🙈 Hide & Seek'}
     if(active&&status){status.hidden=false;status.textContent=plazaHideSeekRound.seekerId===currentUser.id?'You are seeking! Tap a hiding spot to check it. 🔎':plazaHiddenPets.has(currentUser.id)?'You are hiding! Stay quiet… 🤫':'Choose a hiding spot!'}else if(status)status.hidden=true;
     document.querySelectorAll('#petPlazaWorld [data-hide-spot]').forEach(b=>{const spot=b.dataset.hideSpot,occupied=[...plazaHiddenPets.values()].some(x=>x.spot===spot&&!x.found);b.classList.toggle('taken',occupied);b.querySelector('small').textContent=occupied?'Someone hiding!':({tree:'Big Tree',bush:'Flower Bush',tunnel:'Flower Patch'}[spot]);b.disabled=!active||(plazaHideSeekRound.seekerId!==currentUser.id&&plazaHiddenPets.has(currentUser.id));});
-    document.querySelectorAll('#petPlazaWorld .pet-plaza-live-pet').forEach(n=>{const h=plazaHiddenPets.get(n.dataset.playerId);n.classList.toggle('is-hidden',!!h&&!h.found)});
+    document.querySelectorAll('#petPlazaWorld .pet-plaza-live-pet').forEach(n=>{const h=plazaHiddenPets.get(n.dataset.playerId);n.classList.toggle('is-hidden',!!h&&!h.found);if(h&&!h.found){const pos={tree:{x:13,y:39},bush:{x:84,y:55},tunnel:{x:49,y:88}}[h.spot];if(pos){n.style.left=pos.x+'%';n.style.top=pos.y+'%'}}});
   }
   function showPlazaBubble(userId,message,typing=false){
     const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+userId+'"]');if(!node)return;
