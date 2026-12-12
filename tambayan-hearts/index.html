@@ -188,6 +188,59 @@
  .pet-action-orbit .orbit-action small,.pet-action-orbit .room-prop small{font-size:8px!important}
 }
 
+
+/* Final mobile-first control layout: eight compact square buttons in two tidy rows. */
+#view-home .pet-action-orbit{
+ position:relative!important;inset:auto!important;z-index:6!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ justify-items:center!important;align-items:center!important;
+ gap:8px 6px!important;
+ width:auto!important;max-width:420px!important;
+ margin:2px auto 8px!important;padding:4px 12px!important;
+ pointer-events:auto!important;
+}
+#view-home .pet-action-orbit .orbit-action,
+#view-home .pet-action-orbit .room-prop{
+ position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ box-sizing:border-box!important;
+ width:56px!important;min-width:56px!important;max-width:56px!important;
+ height:56px!important;min-height:56px!important;max-height:56px!important;
+ padding:4px 2px!important;margin:0!important;
+ border:1px solid #eadfed!important;border-radius:15px!important;
+ box-shadow:0 2px 5px #59416518!important;
+ display:flex!important;flex-direction:column!important;
+ justify-content:center!important;align-items:center!important;
+ gap:3px!important;white-space:normal!important;
+ font-size:19px!important;line-height:1!important;
+}
+#view-home .pet-action-orbit .orbit-action span{
+ display:block!important;font-size:19px!important;line-height:1!important;margin:0!important;
+}
+#view-home .pet-action-orbit .orbit-action small,
+#view-home .pet-action-orbit .room-prop small{
+ display:block!important;font-size:8px!important;line-height:1!important;
+ font-weight:900!important;margin:0!important;white-space:nowrap!important;
+}
+@media(max-width:560px){
+ #view-home .pet-action-orbit{gap:7px 4px!important;margin:1px auto 7px!important;padding:3px 8px!important}
+ #view-home .pet-action-orbit .orbit-action,
+ #view-home .pet-action-orbit .room-prop{
+  width:52px!important;min-width:52px!important;max-width:52px!important;
+  height:52px!important;min-height:52px!important;max-height:52px!important;
+  border-radius:14px!important;gap:3px!important;
+ }
+ #view-home .pet-action-orbit .orbit-action span{font-size:18px!important}
+ #view-home .pet-action-orbit .orbit-action small,
+ #view-home .pet-action-orbit .room-prop small{font-size:7.5px!important}
+}
+@media(max-width:350px){
+ #view-home .pet-action-orbit .orbit-action,
+ #view-home .pet-action-orbit .room-prop{
+  width:48px!important;min-width:48px!important;max-width:48px!important;
+  height:49px!important;min-height:49px!important;max-height:49px!important;
+ }
+}
+
 </style>
 </head>
 <body>
