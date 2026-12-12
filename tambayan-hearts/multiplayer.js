@@ -876,8 +876,24 @@
     });
   }
 
+  function ensurePetPlazaLauncher() {
+    if ($('petPlazaLaunch')) return;
+    const parkTip=document.querySelector('#view-explore .canvas-tip');
+    const fallback=document.querySelector('#view-explore .panel');
+    const button=document.createElement('button');
+    button.type='button';
+    button.id='petPlazaLaunch';
+    button.className='pet-plaza-launch';
+    button.textContent='🌷 Enter the Shared Pet Plaza';
+    button.setAttribute('aria-label','Open the shared pet plaza');
+    button.addEventListener('click',openPetPlaza);
+    if (parkTip && parkTip.parentNode) parkTip.insertAdjacentElement('afterend',button);
+    else if (fallback) fallback.appendChild(button);
+  }
+
   function init() {
     injectChooser();
+    ensurePetPlazaLauncher();
     const species = readLocal('tambayanHeartsPetSpecies','bunny');
     applySpecies(species);
     renderOnlinePlayers();
