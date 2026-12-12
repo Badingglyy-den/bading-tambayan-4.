@@ -34,6 +34,8 @@
   let plazaGameLastHit=0;
   const plazaGameSeenEvents=new Set();
   const plazaGameCaughtStars=new Set();
+  let plazaHideSeekRound=null;
+  const plazaHiddenPets=new Map();
 
   const style = document.createElement('style');
   style.textContent = [
@@ -89,6 +91,8 @@
     '.pet-plaza-live-pet small{font-size:8px;color:#496c4b;font-weight:900}',
     '.pet-plaza-live-pet.is-me{z-index:4}',
     '.pet-plaza-live-pet.is-me strong{background:#fff1c9}',
+    '.pet-plaza-live-pet.is-hidden{opacity:.16;transform:translate(-50%,-78%) scale(.58);filter:blur(1px);pointer-events:none}.pet-plaza-live-pet.is-hidden strong,.pet-plaza-live-pet.is-hidden small{display:none}',
+    '.plaza-hide-spot{position:absolute;z-index:6;transform:translate(-50%,-50%);border:2px solid #fff9;border-radius:18px;background:#fff9ed;color:#624a72;padding:7px 9px;font-size:19px;box-shadow:0 3px 9px #31482b44;cursor:pointer}.plaza-hide-spot.taken{background:#e7f1d9}.plaza-hide-status{position:absolute;z-index:13;left:50%;bottom:8px;transform:translateX(-50%);background:#fffE;color:#634b73;border-radius:99px;padding:6px 10px;font-size:10px;font-weight:900;max-width:90%;text-align:center;pointer-events:none}',
     '.pet-plaza-live-pet.plaza-wave svg{animation:plazaWave .72s ease-in-out 3}',
     '.pet-plaza-live-pet.plaza-dance svg{animation:plazaDance .62s ease-in-out 4}',
     '.pet-plaza-live-pet.plaza-zoom svg{animation:plazaZoom .48s ease-in-out 5}',
@@ -783,14 +787,14 @@
     let overlay=$('petPlazaOverlay');
     if(!overlay){
       overlay=document.createElement('div');overlay.id='petPlazaOverlay';overlay.className='pet-plaza-overlay';
-      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><p class="pet-plaza-world-hint">Tap an open spot to guide your pet. Everyone online shares this little park. 🌷</p><div class="pet-plaza-world" id="petPlazaWorld" role="application" aria-label="Shared pet plaza. Tap an open spot to move your pet or tap falling stars to catch them."><div class="pet-plaza-path"></div><span class="pet-plaza-deco" style="left:8%;top:54%">🌷</span><span class="pet-plaza-deco" style="right:9%;top:65%">🪻</span><span class="pet-plaza-deco" style="left:45%;top:13%">☁️</span><span class="pet-plaza-deco" style="right:25%;top:22%">🦋</span><div class="pet-plaza-game-hud"><button type="button" id="plazaGameStart">✨ Star Sprout Sprint</button><button type="button" id="plazaBloomStart">🌸 Bloom Bonanza</button><button type="button" id="plazaButterflyStart">🦋 Butterfly Chase</button><span id="plazaGameTimer">Ready when you are</span><span id="plazaGameTotal">🌟 0 caught</span><span id="plazaGamePlayers">🐾 0 players</span></div></div><div class="pet-plaza-actions" id="petPlazaActions"></div><form class="pet-plaza-chat" id="petPlazaChatForm"><input id="petPlazaChatInput" maxlength="180" autocomplete="off" placeholder="Say hi to everyone in the plaza…" aria-label="Chat message"><button type="submit">Send</button><div class="pet-plaza-chat-note" id="petPlazaChatNote" aria-live="polite">Messages appear above your pets. Be kind to each other. 💗</div></form><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
+      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><p class="pet-plaza-world-hint">Tap an open spot to guide your pet. Everyone online shares this little park. 🌷</p><div class="pet-plaza-world" id="petPlazaWorld" role="application" aria-label="Shared pet plaza. Tap an open spot to move your pet or tap falling stars to catch them."><div class="pet-plaza-path"></div><button type="button" class="plaza-hide-spot" data-hide-spot="tree" style="left:13%;top:39%">🌳<small>Big Tree</small></button><button type="button" class="plaza-hide-spot" data-hide-spot="bush" style="left:84%;top:55%">🌿<small>Flower Bush</small></button><button type="button" class="plaza-hide-spot" data-hide-spot="tunnel" style="left:49%;top:88%">🌷<small>Flower Patch</small></button><span class="plaza-hide-status" id="plazaHideStatus" hidden></span><span class="pet-plaza-deco" style="left:8%;top:54%">🌷</span><span class="pet-plaza-deco" style="right:9%;top:65%">🪻</span><span class="pet-plaza-deco" style="left:45%;top:13%">☁️</span><span class="pet-plaza-deco" style="right:25%;top:22%">🦋</span><div class="pet-plaza-game-hud"><button type="button" id="plazaGameStart">✨ Star Sprout Sprint</button><button type="button" id="plazaBloomStart">🌸 Bloom Bonanza</button><button type="button" id="plazaButterflyStart">🦋 Butterfly Chase</button><button type="button" id="plazaHideSeekStart">🙈 Hide &amp; Seek</button><span id="plazaGameTimer">Ready when you are</span><span id="plazaGameTotal">🌟 0 caught</span><span id="plazaGamePlayers">🐾 0 players</span></div></div><div class="pet-plaza-actions" id="petPlazaActions"></div><form class="pet-plaza-chat" id="petPlazaChatForm"><input id="petPlazaChatInput" maxlength="180" autocomplete="off" placeholder="Say hi to everyone in the plaza…" aria-label="Chat message"><button type="submit">Send</button><div class="pet-plaza-chat-note" id="petPlazaChatNote" aria-live="polite">Messages appear above your pets. Be kind to each other. 💗</div></form><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
       document.body.appendChild(overlay);
       $('petPlazaClose').addEventListener('click',()=>{overlay.classList.remove('open');stopPlazaRoaming()});
       overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.classList.remove('open');stopPlazaRoaming()}});
       Object.entries(PLAZA_ACTIONS).forEach(([kind,item])=>{const b=document.createElement('button');b.type='button';b.textContent=item.label;b.dataset.plazaAction=kind;b.addEventListener('click',()=>sendPlazaActivity(kind));$('petPlazaActions').appendChild(b)});
       $('petPlazaChatForm').addEventListener('submit',e=>{e.preventDefault();sendPlazaChat()});
       $('petPlazaChatInput').addEventListener('input',handlePlazaTypingInput);
-      $('plazaGameStart').addEventListener('click',()=>startPlazaGame('stars'));$('plazaBloomStart').addEventListener('click',()=>startPlazaGame('blooms'));$('plazaButterflyStart').addEventListener('click',()=>startPlazaGame('butterflies'));
+      $('plazaGameStart').addEventListener('click',()=>startPlazaGame('stars'));$('plazaBloomStart').addEventListener('click',()=>startPlazaGame('blooms'));$('plazaButterflyStart').addEventListener('click',()=>startPlazaGame('butterflies'));$('plazaHideSeekStart').addEventListener('click',startPlazaHideSeek);$('petPlazaWorld').querySelectorAll('[data-hide-spot]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();choosePlazaHideSpot(b.dataset.hideSpot)}));
     }
     renderPetPlaza();
     setPetPlazaConnection(presenceChannel?.state==='joined'?'SUBSCRIBED':'CONNECTING');
@@ -848,6 +852,51 @@
     renderPlazaGame();
   }
 
+  function startPlazaHideSeek(){
+    if(!presenceChannel||presenceChannel.state!=='joined'){notifyFriend('Wait for the plaza to connect before starting hide-and-seek. 💗');return}
+    if(plazaHideSeekRound&&plazaHideSeekRound.endsAt>Date.now()){notifyFriend('A hide-and-seek round is already happening! 🙈');return}
+    const started=Date.now(),payload={round_id:currentUser.id+':hide:'+started,starter_id:currentUser.id,starter_name:myProfile?.pet_name||petName(),started_at:started,ends_at:started+45000};
+    presenceChannel.send({type:'broadcast',event:'plaza-hide-start',payload}).then(result=>{if(result==='ok'||result?.status==='ok')handlePlazaHideStart(payload);else notifyFriend('Hide-and-seek could not start. Try again.')});
+  }
+  function handlePlazaHideStart(p){
+    if(!p||!p.round_id||Number(p.ends_at)<=Date.now())return;
+    plazaHideSeekRound={roundId:p.round_id,seekerId:p.starter_id,endsAt:Number(p.ends_at)};plazaHiddenPets.clear();renderPlazaHideSeek();
+    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const t=document.createElement('strong');t.textContent=(p.starter_name||'A plaza friend')+' started Hide-and-Seek!';const d=document.createElement('span');d.textContent=p.starter_id===currentUser.id?'You are the seeker! Everyone else, find a hiding spot!':'Choose a hiding spot before the seeker finds you!';feed.append(t,d)}
+  }
+  function choosePlazaHideSpot(spot){
+    if(!plazaHideSeekRound||plazaHideSeekRound.endsAt<=Date.now())return;
+    if(plazaHideSeekRound.seekerId===currentUser.id){searchPlazaHideSpot(spot);return}
+    if(plazaHiddenPets.has(currentUser.id))return;
+    if([...plazaHiddenPets.values()].some(x=>x.spot===spot&&!x.found)){notifyFriend('That hiding spot is already taken. Pick another one!');return}
+    const p={round_id:plazaHideSeekRound.roundId,user_id:currentUser.id,pet_name:myProfile?.pet_name||petName(),spot};
+    presenceChannel.send({type:'broadcast',event:'plaza-hide-choice',payload:p}).then(result=>{if(result==='ok'||result?.status==='ok')handlePlazaHideChoice(p)});
+  }
+  function handlePlazaHideChoice(p){
+    if(!p||!plazaHideSeekRound||p.round_id!==plazaHideSeekRound.roundId||!['tree','bush','tunnel'].includes(p.spot)||[...plazaHiddenPets.values()].some(x=>x.spot===p.spot&&!x.found))return;
+    plazaHiddenPets.set(p.user_id,{spot:p.spot,name:p.pet_name,found:false});renderPlazaHideSeek();
+    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const t=document.createElement('strong');t.textContent='A little pet found a hiding place!';const d=document.createElement('span');d.textContent='Someone is tucked away behind a tree, bush, or flowers… 🤫';feed.append(t,d)}
+  }
+  function searchPlazaHideSpot(spot){
+    if(!plazaHideSeekRound||plazaHideSeekRound.endsAt<=Date.now()||plazaHideSeekRound.seekerId!==currentUser.id)return;
+    const entry=[...plazaHiddenPets.entries()].find(([,v])=>v.spot===spot&&!v.found);
+    if(!entry){notifyFriend('No one is hiding there. Keep looking! 🔎');return}
+    const p={round_id:plazaHideSeekRound.roundId,user_id:entry[0],spot,found_by:currentUser.id,founder_name:myProfile?.pet_name||petName()};
+    presenceChannel.send({type:'broadcast',event:'plaza-hide-found',payload:p}).then(result=>{if(result==='ok'||result?.status==='ok')handlePlazaHideFound(p)});
+  }
+  function handlePlazaHideFound(p){
+    if(!p||!plazaHideSeekRound||p.round_id!==plazaHideSeekRound.roundId)return;
+    const entry=plazaHiddenPets.get(p.user_id);if(!entry||entry.spot!==p.spot||entry.found)return;
+    entry.found=true;plazaHiddenPets.set(p.user_id,entry);
+    const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+p.user_id+'"]');if(node){node.classList.remove('is-hidden');node.classList.add('plaza-zoom')}
+    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const t=document.createElement('strong');t.textContent=(entry.name||'A little friend')+' has been found! 🎉';const d=document.createElement('span');d.textContent='Found by '+(p.founder_name||'the seeker')+'!';feed.append(t,d)}renderPlazaHideSeek();
+  }
+  function renderPlazaHideSeek(){
+    const active=!!plazaHideSeekRound&&plazaHideSeekRound.endsAt>Date.now(),start=$('plazaHideSeekStart'),status=$('plazaHideStatus');
+    if(start){start.disabled=active||!presenceChannel||presenceChannel.state!=='joined';start.textContent=active?'🙈 Hide & Seek live':'🙈 Hide & Seek'}
+    if(active&&status){status.hidden=false;status.textContent=plazaHideSeekRound.seekerId===currentUser.id?'You are seeking! Tap a hiding spot to check it. 🔎':plazaHiddenPets.has(currentUser.id)?'You are hiding! Stay quiet… 🤫':'Choose a hiding spot!'}else if(status)status.hidden=true;
+    document.querySelectorAll('#petPlazaWorld [data-hide-spot]').forEach(b=>{const spot=b.dataset.hideSpot,occupied=[...plazaHiddenPets.values()].some(x=>x.spot===spot&&!x.found);b.classList.toggle('taken',occupied);b.querySelector('small').textContent=occupied?'Someone hiding!':({tree:'Big Tree',bush:'Flower Bush',tunnel:'Flower Patch'}[spot]);b.disabled=!active||(plazaHideSeekRound.seekerId!==currentUser.id&&plazaHiddenPets.has(currentUser.id));});
+    document.querySelectorAll('#petPlazaWorld .pet-plaza-live-pet').forEach(n=>{const h=plazaHiddenPets.get(n.dataset.playerId);n.classList.toggle('is-hidden',!!h&&!h.found)});
+  }
   function showPlazaBubble(userId,message,typing=false){
     const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+userId+'"]');if(!node)return;
     node.querySelector('.pet-plaza-chat-bubble')?.remove();
@@ -1002,6 +1051,9 @@
     presenceChannel.on('broadcast',{event:'plaza-typing'},({payload})=>handlePlazaTyping(payload));
     presenceChannel.on('broadcast',{event:'plaza-game-start'},({payload})=>handlePlazaGameStart(payload));
     presenceChannel.on('broadcast',{event:'plaza-game-hit'},({payload})=>handlePlazaGameHit(payload));
+    presenceChannel.on('broadcast',{event:'plaza-hide-start'},({payload})=>handlePlazaHideStart(payload));
+    presenceChannel.on('broadcast',{event:'plaza-hide-choice'},({payload})=>handlePlazaHideChoice(payload));
+    presenceChannel.on('broadcast',{event:'plaza-hide-found'},({payload})=>handlePlazaHideFound(payload));
     presenceChannel.on('broadcast',{event:'home-visit-activity'},({payload})=>receiveHomeVisitActivity(payload));
     presenceChannel.on('presence',{event:'sync'},() => {
       const state = presenceChannel.presenceState();
