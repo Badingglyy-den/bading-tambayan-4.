@@ -241,6 +241,51 @@
  }
 }
 
+
+/* Structural separation: every action is below the complete room, never overlaid on it. */
+#view-home .pet-room-stage{display:block!important;position:relative!important;overflow:visible!important}
+#view-home .pet-room-stage .home-room{position:relative!important}
+#view-home .pet-actions-below-room{
+ display:block!important;position:relative!important;z-index:5!important;
+ width:100%!important;clear:both!important;
+ margin:0 auto 4px!important;padding:8px 8px 2px!important;
+ background:transparent!important;overflow:visible!important;
+}
+#view-home .pet-actions-below-room .pet-action-orbit{
+ position:static!important;inset:auto!important;transform:none!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ justify-items:center!important;align-items:center!important;
+ gap:8px 6px!important;width:100%!important;max-width:420px!important;
+ margin:0 auto!important;padding:0 4px!important;
+}
+#view-home .pet-actions-below-room .orbit-action,
+#view-home .pet-actions-below-room .room-prop{
+ position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ float:none!important;transform:none!important;
+ box-sizing:border-box!important;width:56px!important;min-width:56px!important;max-width:56px!important;
+ height:56px!important;min-height:56px!important;max-height:56px!important;
+ margin:0!important;padding:4px 2px!important;
+ border:1px solid #eadfed!important;border-radius:15px!important;
+ box-shadow:0 2px 5px #59416518!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:3px!important;white-space:normal!important;font-size:19px!important;line-height:1!important;
+}
+#view-home .pet-actions-below-room .orbit-action span{display:block!important;font-size:19px!important;line-height:1!important;margin:0!important}
+#view-home .pet-actions-below-room .orbit-action small,
+#view-home .pet-actions-below-room .room-prop small{display:block!important;font-size:8px!important;line-height:1!important;font-weight:900!important;margin:0!important;white-space:nowrap!important}
+@media(max-width:560px){
+ #view-home .pet-actions-below-room{padding:6px 5px 2px!important}
+ #view-home .pet-actions-below-room .pet-action-orbit{gap:7px 4px!important;padding:0 2px!important}
+ #view-home .pet-actions-below-room .orbit-action,
+ #view-home .pet-actions-below-room .room-prop{
+  width:52px!important;min-width:52px!important;max-width:52px!important;
+  height:52px!important;min-height:52px!important;max-height:52px!important;border-radius:14px!important;
+ }
+ #view-home .pet-actions-below-room .orbit-action span{font-size:18px!important}
+ #view-home .pet-actions-below-room .orbit-action small,
+ #view-home .pet-actions-below-room .room-prop small{font-size:7.5px!important}
+}
+
 </style>
 </head>
 <body>
@@ -259,7 +304,7 @@
 <g class="pet-outfit accessory-flower"><path d="M83 45 q-8-12-16 0 q8 12 16 0 M83 45 q8-12 16 0 q-8 12-16 0" fill="#f3a5c7"/><circle cx="83" cy="45" r="4" fill="#f5d875"/></g>
 <g class="pet-outfit accessory-wizard"><path d="M70 62 L110 -3 L151 62Z" fill="#65518c" stroke="#44355f" stroke-width="3"/><path d="M77 54 Q110 44 144 54" fill="none" stroke="#f4dca2" stroke-width="6"/><circle cx="110" cy="28" r="5" fill="#f4dca2"/></g>
 <g class="pet-outfit accessory-crown"><path d="M75 56 L80 28 L101 47 L112 22 L126 47 L145 28 L149 57Z" fill="#f4dca2" stroke="#c69d4d" stroke-width="3"/><circle cx="112" cy="37" r="5" fill="#d77da8"/></g>
-</g></svg></div><div class="home-speech" id="homeSpeech">Pip wiggles their nose. Hi hi! 💗</div></div><div class="room-rug"></div><div class="room-toy">🧶</div><div class="room-plant">🌷</div></div></div><div class="pet-action-orbit" role="group" aria-label="All eight pet care and play actions"><button class="orbit-action orbit-left orbit-feed" data-home-care="feed" aria-label="Feed Pip" title="Feed Pip"><span>🍓</span><small>Feed</small></button><button class="orbit-action orbit-left orbit-play" data-home-care="play" aria-label="Play with Pip" title="Play together"><span>🧸</span><small>Play</small></button><button class="orbit-action orbit-right orbit-groom" data-home-care="groom" aria-label="Groom Pip" title="Groom Pip"><span>🫧</span><small>Groom</small></button><button class="orbit-action orbit-right orbit-sleep" data-home-care="sleep" aria-label="Let Pip rest" title="Rest"><span>🌙</span><small id="sleepLabel">Rest</small><span id="sleepHint" hidden>Nap on the soft rug</span></button><button class="room-prop prop-snack" data-room-action="snack" aria-label="Give Pip a carrot snack">🥕<small>Snack bowl</small></button><button class="room-prop prop-water" data-room-action="water" aria-label="Give Pip some water">💧<small>Water</small></button><button class="room-prop prop-toys" data-room-action="toys" aria-label="Play with Pip's toy basket">🧸<small>Toy basket</small></button><button class="room-prop prop-tunnel" data-room-action="tunnel" aria-label="Let Pip explore the play tunnel">🐰<small>Peekaboo</small></button></div><div class="pet-name-editor" style="display:flex;gap:8px;align-items:center;padding:12px 16px 4px"><label for="petNameInput" style="font-size:11px;font-weight:850;color:#76527e;white-space:nowrap">🐾 Name your pet</label><input id="petNameInput" maxlength="18" value="Pip" aria-label="Pet name" placeholder="Give your bunny a name" style="min-width:0;flex:1;border:1px solid #eadbea;border-radius:12px;padding:10px 11px;font:inherit;font-size:12px;color:#493653;background:#fff"><button id="savePetName" type="button" style="border:0;border-radius:12px;padding:10px 13px;background:#76527e;color:#fff;font-size:11px;font-weight:850">Save</button></div><p id="petNameFeedback" style="margin:3px 16px 10px;font-size:10px;color:#9986a1">Choose any name you like. You can change it anytime.</p><p class="home-status" id="homeStatus">Pip is awake and ready for a little adventure.</p><div class="pet-dashboard">
+</g></svg></div><div class="home-speech" id="homeSpeech">Pip wiggles their nose. Hi hi! 💗</div></div><div class="room-rug"></div><div class="room-toy">🧶</div><div class="room-plant">🌷</div></div></div><div class="pet-actions-below-room"><div class="pet-action-orbit" role="group" aria-label="All eight pet care and play actions"><button class="orbit-action orbit-left orbit-feed" data-home-care="feed" aria-label="Feed Pip" title="Feed Pip"><span>🍓</span><small>Feed</small></button><button class="orbit-action orbit-left orbit-play" data-home-care="play" aria-label="Play with Pip" title="Play together"><span>🧸</span><small>Play</small></button><button class="orbit-action orbit-right orbit-groom" data-home-care="groom" aria-label="Groom Pip" title="Groom Pip"><span>🫧</span><small>Groom</small></button><button class="orbit-action orbit-right orbit-sleep" data-home-care="sleep" aria-label="Let Pip rest" title="Rest"><span>🌙</span><small id="sleepLabel">Rest</small><span id="sleepHint" hidden>Nap on the soft rug</span></button><button class="room-prop prop-snack" data-room-action="snack" aria-label="Give Pip a carrot snack">🥕<small>Snack bowl</small></button><button class="room-prop prop-water" data-room-action="water" aria-label="Give Pip some water">💧<small>Water</small></button><button class="room-prop prop-toys" data-room-action="toys" aria-label="Play with Pip's toy basket">🧸<small>Toy basket</small></button><button class="room-prop prop-tunnel" data-room-action="tunnel" aria-label="Let Pip explore the play tunnel">🐰<small>Peekaboo</small></button></div></div><div class="pet-name-editor" style="display:flex;gap:8px;align-items:center;padding:12px 16px 4px"><label for="petNameInput" style="font-size:11px;font-weight:850;color:#76527e;white-space:nowrap">🐾 Name your pet</label><input id="petNameInput" maxlength="18" value="Pip" aria-label="Pet name" placeholder="Give your bunny a name" style="min-width:0;flex:1;border:1px solid #eadbea;border-radius:12px;padding:10px 11px;font:inherit;font-size:12px;color:#493653;background:#fff"><button id="savePetName" type="button" style="border:0;border-radius:12px;padding:10px 13px;background:#76527e;color:#fff;font-size:11px;font-weight:850">Save</button></div><p id="petNameFeedback" style="margin:3px 16px 10px;font-size:10px;color:#9986a1">Choose any name you like. You can change it anytime.</p><p class="home-status" id="homeStatus">Pip is awake and ready for a little adventure.</p><div class="pet-dashboard">
 <section class="panel pet-card">
 <div class="pet-top"><h3>🐾 Your little companion</h3><span class="level">LV. 03</span></div>
 <div class="pet-hero"><div class="pet-avatar" id="petAvatar"><svg viewBox="0 0 220 250" aria-hidden="true"><ellipse cx="110" cy="170" rx="57" ry="61" fill="#fffafc" stroke="#e8dce9" stroke-width="3"/><ellipse cx="79" cy="50" rx="20" ry="53" transform="rotate(-13 79 50)" fill="#fff" stroke="#eadfea" stroke-width="3"/><ellipse cx="141" cy="50" rx="20" ry="53" transform="rotate(13 141 50)" fill="#fff" stroke="#eadfea" stroke-width="3"/><ellipse cx="79" cy="50" rx="9" ry="37" transform="rotate(-13 79 50)" fill="#f4bfd7"/><ellipse cx="141" cy="50" rx="9" ry="37" transform="rotate(13 141 50)" fill="#f4bfd7"/><circle cx="110" cy="105" r="62" fill="#fffafc" stroke="#e8dce9" stroke-width="3"/><circle cx="91" cy="101" r="5" fill="#493b50"/><circle cx="129" cy="101" r="5" fill="#493b50"/><path d="M104 113 Q110 121 116 113" fill="#e99ab8"/><path d="M110 120 Q105 129 98 124 M110 120 Q115 129 122 124" fill="none" stroke="#9d758b" stroke-width="2"/><path d="M149 62 Q165 43 179 61 Q167 81 149 62Z" fill="#e9a6c7"/><path d="M149 62 Q132 43 119 61 Q133 81 149 62Z" fill="#f3c4da"/></svg></div><div><div class="pet-name">Pip</div><div class="pet-meta" id="petMeta">Bunny · Curious soul</div><span class="pet-mood" id="mood">✦ Feeling curious</span></div></div>
