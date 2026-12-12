@@ -29,6 +29,24 @@
  .home-room .prop-toys{right:calc(25% - 31px);bottom:8px}
  .home-room .prop-tunnel{right:5px;bottom:8px;min-height:51px}
 }
+
+/* Four interactive room stations orbit Pip instead of sitting in one bottom row. */
+.home-room .room-prop{width:62px;min-width:0;min-height:50px;padding:4px 3px;border-radius:15px;z-index:4}
+.home-room .room-prop small{font-size:7px;line-height:1.05;white-space:normal;text-align:center}
+.home-room .prop-snack{left:calc(50% - 142px);top:126px;bottom:auto;right:auto;background:linear-gradient(145deg,#fff5df,#ffe9d2)}
+.home-room .prop-water{left:calc(50% + 80px);top:126px;bottom:auto;right:auto;background:linear-gradient(145deg,#effcff,#dff4f6)}
+.home-room .prop-toys{left:calc(50% - 142px);top:207px;bottom:auto;right:auto;background:linear-gradient(145deg,#f8edff,#ebdef8)}
+.home-room .prop-tunnel{left:calc(50% + 80px);top:207px;bottom:auto;right:auto;min-width:0;min-height:50px;border-radius:17px 17px 12px 12px;background:linear-gradient(145deg,#eadbfa,#d6c0ef)}
+.home-room .room-prop:hover{transform:translateY(-3px);filter:brightness(1.04)}
+.home-room .room-prop:focus-visible{outline:3px solid #a77bc0;outline-offset:3px}
+@media(max-width:560px){
+ .home-room .room-prop{width:54px;min-height:46px;padding:3px 2px;border-radius:13px}
+ .home-room .room-prop small{font-size:6.5px}
+ .home-room .prop-snack{left:7px;top:132px}
+ .home-room .prop-water{left:auto;right:7px;top:132px}
+ .home-room .prop-toys{left:7px;top:207px}
+ .home-room .prop-tunnel{left:auto;right:7px;top:207px;min-height:46px}
+}
 </style>
 </head>
 <body>
