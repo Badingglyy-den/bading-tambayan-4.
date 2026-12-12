@@ -68,6 +68,33 @@
     '.pet-plaza-actions button,.pet-plaza-close{border:1px solid #e7d7ee;border-radius:999px;background:#fff;padding:9px 12px;color:#76568a;font-weight:850;font-size:12px}',
     '.pet-plaza-feed{border-radius:14px;background:#f8f1fb;padding:11px;min-height:46px;font-size:12px;text-align:center;color:#76568a}',
     '.pet-plaza-player.plaza-bounce svg{animation:petHomeHop .6s ease-in-out 2}',
+    '.pet-plaza-status{margin:10px 0 4px;text-align:center;color:#8c7994;font-size:11px;font-weight:800}',
+    '.pet-plaza-player{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}',
+    '.pet-plaza-player:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 50% 28%,#fff9,transparent 58%);opacity:.5}',
+    '.pet-plaza-art{height:91px;display:grid;place-items:center;position:relative;z-index:1}',
+    '.pet-plaza-art svg{width:76px;height:88px;overflow:visible;transform-origin:50% 85%}',
+    '.pet-plaza-player strong,.pet-plaza-player small,.pet-plaza-online{position:relative;z-index:2}',
+    '.pet-plaza-online{display:block;margin-top:5px;font-size:9px;color:#5caa82;font-weight:900}',
+    '.pet-plaza-actions button{transition:transform .16s,background .16s}.pet-plaza-actions button:active{transform:scale(.96)}.pet-plaza-actions button:disabled{opacity:.55;cursor:wait}',
+    '.pet-plaza-feed{display:flex;flex-direction:column;gap:4px}.pet-plaza-feed strong{font-size:12px}.pet-plaza-feed span{font-size:10px;color:#907d99}',
+    '.pet-plaza-history{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.pet-plaza-history li{padding:6px 9px;border-radius:9px;background:#fff5;color:#8a7794;font-size:10px;text-align:left}',
+    '.pet-plaza-player.plaza-wave .pet-plaza-art svg{animation:plazaWave .72s ease-in-out 3}',
+    '.pet-plaza-player.plaza-dance .pet-plaza-art svg{animation:plazaDance .62s ease-in-out 4}',
+    '.pet-plaza-player.plaza-zoom .pet-plaza-art svg{animation:plazaZoom .48s ease-in-out 5}',
+    '.pet-plaza-player.plaza-ball .pet-plaza-art svg{animation:plazaBall .72s ease-in-out 4}',
+    '.pet-plaza-player.plaza-snack .pet-plaza-art svg{animation:plazaSnack .8s ease-in-out 3}',
+    '.pet-plaza-player.plaza-hide .pet-plaza-art svg{animation:plazaHide .75s ease-in-out 3}',
+    '.pet-plaza-player.plaza-photo .pet-plaza-art svg{animation:plazaPhoto .7s ease-in-out 3}',
+    '.pet-plaza-player.plaza-cuddle .pet-plaza-art svg{animation:plazaCuddle .8s ease-in-out 3}',
+    '@keyframes plazaWave{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(-10deg) translateY(-5px)}}',
+    '@keyframes plazaDance{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-12deg) translateY(-8px)}75%{transform:rotate(12deg) translateY(-8px)}}',
+    '@keyframes plazaZoom{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-17px) scale(1.05)}}',
+    '@keyframes plazaBall{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(13px) rotate(12deg) translateY(-8px)}}',
+    '@keyframes plazaSnack{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(4px) rotate(5deg)}}',
+    '@keyframes plazaHide{0%,100%{opacity:1;transform:scale(1)}45%{opacity:.25;transform:scale(.82)}}',
+    '@keyframes plazaPhoto{0%,100%{transform:scale(1)}50%{transform:scale(1.1) translateY(-8px)}}',
+    '@keyframes plazaCuddle{0%,100%{transform:scale(1)}50%{transform:scale(1.07) translateY(-4px)}}',
+    '@media(prefers-reduced-motion:reduce){.pet-plaza-player .pet-plaza-art svg{animation:none!important}}',
     '@media(max-width:480px){.pet-plaza-dialog{padding:12px;border-radius:18px}.pet-plaza-players{grid-template-columns:repeat(2,minmax(0,1fr))}}',
     '.pet-home-visit-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0;justify-content:center}',
     '.pet-home-visit-actions button{border:1px solid #eadfed;border-radius:999px;background:#fff;color:#71577e;padding:8px 11px;font-size:10px;font-weight:850}',
@@ -670,21 +697,23 @@
     await loadFriendData();notifyFriend('Friend request cancelled.');
   }
   const PLAZA_ACTIONS={
-    wave:{label:'Wave hello 👋',message:'Everyone is waving hello! 👋'},
-    dance:{label:'Dance party 💃',message:'A little plaza dance party has started! 💃'},
-    zoom:{label:'Zoomies race ⚡',message:'Zoomies! The plaza is full of happy hops! ⚡'},
-    ball:{label:'Play ball ⚽',message:'The pets are taking turns chasing the ball! ⚽'},
-    snack:{label:'Snack picnic 🥕',message:'A cozy carrot-and-snack picnic is underway! 🥕'},
-    hide:{label:'Hide-and-seek 🙈',message:'Ready or not… here comes the hide-and-seek crew! 🙈'},
-    photo:{label:'Group photo 📸',message:'Everybody pose! Plaza bestie photo time! 📸'},
-    cuddle:{label:'Friendship cuddle 💗',message:'A gentle group cuddle for all the little friends. 💗'}
+    wave:{label:'Wave hello 👋',message:'Everyone is waving hello! 👋',reaction:'plaza-wave'},
+    dance:{label:'Dance party 💃',message:'A little plaza dance party has started! 💃',reaction:'plaza-dance'},
+    zoom:{label:'Zoomies race ⚡',message:'Zoomies! The plaza is full of happy hops! ⚡',reaction:'plaza-zoom'},
+    ball:{label:'Play ball ⚽',message:'The pets are taking turns chasing the ball! ⚽',reaction:'plaza-ball'},
+    snack:{label:'Snack picnic 🥕',message:'A cozy carrot-and-snack picnic is underway! 🥕',reaction:'plaza-snack'},
+    hide:{label:'Hide-and-seek 🙈',message:'Ready or not… here comes the hide-and-seek crew! 🙈',reaction:'plaza-hide'},
+    photo:{label:'Group photo 📸',message:'Everybody pose! Plaza bestie photo time! 📸',reaction:'plaza-photo'},
+    cuddle:{label:'Friendship cuddle 💗',message:'A gentle group cuddle for all the little friends. 💗',reaction:'plaza-cuddle'}
   };
+  let plazaActivityHistory=[];
+  let plazaSending=false;
   function openPetPlaza(){
     if(!currentUser||!myProfile){notifyFriend('Sign in and save your pet to enter the shared plaza. 💗');return}
     let overlay=$('petPlazaOverlay');
     if(!overlay){
       overlay=document.createElement('div');overlay.id='petPlazaOverlay';overlay.className='pet-plaza-overlay';
-      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-players" id="petPlazaPlayers"></div><div class="pet-plaza-actions" id="petPlazaActions"></div><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite">Welcome to the plaza! Choose a group activity to get everyone joining in. 💗</div></section>';
+      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><div class="pet-plaza-players" id="petPlazaPlayers"></div><div class="pet-plaza-actions" id="petPlazaActions"></div><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
       document.body.appendChild(overlay);
       $('petPlazaClose').addEventListener('click',()=>overlay.classList.remove('open'));
       overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open')});
@@ -696,21 +725,40 @@
   function renderPetPlaza(){
     const list=$('petPlazaPlayers');if(!list)return;list.innerHTML='';
     const players=[presencePayload(),...onlinePlayers.filter(p=>p&&p.user_id!==currentUser.id)];
-    const unique=new Map(players.map(p=>[p.user_id,p]));
-    unique.forEach(p=>{const species=SPECIES[p.species]?p.species:'bunny',card=document.createElement('article');card.className='pet-plaza-player';card.dataset.playerId=p.user_id;const art=document.createElement('div');art.innerHTML=bodySvg(species);const name=document.createElement('strong');name.textContent=(p.pet_name||'Little friend')+(p.user_id===currentUser.id?' · You':'');const meta=document.createElement('small');meta.textContent=SPECIES[species].name+' · '+(p.life_stage||'Baby');card.append(art,name,meta);list.appendChild(card)});
+    const unique=new Map(players.filter(p=>p&&p.user_id).map(p=>[p.user_id,p]));
+    unique.forEach(p=>{
+      const species=SPECIES[p.species]?p.species:'bunny',card=document.createElement('article');card.className='pet-plaza-player';card.dataset.playerId=p.user_id;
+      const art=document.createElement('div');art.className='pet-plaza-art';art.innerHTML=bodySvg(species);
+      const name=document.createElement('strong');name.textContent=(p.pet_name||'Little friend')+(p.user_id===currentUser.id?' · You':'');
+      const meta=document.createElement('small');meta.textContent=SPECIES[species].name+' · '+(p.life_stage||'Baby');
+      const online=document.createElement('span');online.className='pet-plaza-online';online.textContent='● Here now';
+      card.append(art,name,meta,online);list.appendChild(card)
+    });
+    const count=$('petPlazaStatus');if(count)count.textContent=unique.size+' little '+(unique.size===1?'friend':'friends')+' in the plaza · '+(presenceChannel?'live neighborhood':'offline preview');
     if(!unique.size){list.textContent='No pets are here yet. Invite a friend to join!'}
+    renderPlazaHistory();
+  }
+  function renderPlazaHistory(){
+    const history=$('petPlazaHistory');if(!history)return;history.innerHTML='';
+    plazaActivityHistory.slice(0,4).forEach(item=>{const row=document.createElement('li');row.textContent=item;history.appendChild(row)});
   }
   async function sendPlazaActivity(kind){
-    const activity=PLAZA_ACTIONS[kind];if(!activity||!presenceChannel){notifyFriend('The shared plaza connection is still waking up. Try again in a moment.');return}
-    const payload={kind,actor_id:currentUser.id,actor_name:myProfile.pet_name||petName(),message:activity.message,at:Date.now()};
-    const result=await presenceChannel.send({type:'broadcast',event:'plaza-activity',payload});
-    if(result==='ok'||result?.status==='ok')handlePlazaActivity(payload);
-    else if(result?.status==='error')notifyFriend('That activity could not reach the plaza. Please try again.');
+    const activity=PLAZA_ACTIONS[kind];if(!activity||!presenceChannel||plazaSending){notifyFriend('The shared plaza connection is still waking up. Try again in a moment.');return}
+    plazaSending=true;const buttons=$('petPlazaActions')?.querySelectorAll('button');buttons?.forEach(b=>b.disabled=true);
+    const payload={kind,actor_id:currentUser.id,actor_name:myProfile.pet_name||petName(),message:activity.message,event_id:currentUser.id+':'+Date.now(),at:Date.now()};
+    try{
+      const result=await presenceChannel.send({type:'broadcast',event:'plaza-activity',payload});
+      if(result==='ok'||result?.status==='ok')handlePlazaActivity(payload);
+      else notifyFriend('That activity could not reach the plaza. Please try again.');
+    }catch(error){console.warn('Pet plaza activity could not be sent:',error);notifyFriend('The plaza connection had a little hiccup. Please try again.')}
+    finally{plazaSending=false;buttons?.forEach(b=>b.disabled=false)}
   }
   function handlePlazaActivity(payload){
     if(!payload||!PLAZA_ACTIONS[payload.kind])return;
-    const feed=$('petPlazaFeed');if(feed)feed.textContent=(payload.actor_name||'A little friend')+': '+PLAZA_ACTIONS[payload.kind].message;
-    const cards=$('petPlazaPlayers');if(cards)cards.querySelectorAll('.pet-plaza-player').forEach(card=>{card.classList.remove('plaza-bounce');void card.offsetWidth;card.classList.add('plaza-bounce')});
+    const activity=PLAZA_ACTIONS[payload.kind],actor=payload.actor_name||'A little friend';
+    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const title=document.createElement('strong');title.textContent=actor+' started '+activity.label;const detail=document.createElement('span');detail.textContent=activity.message;feed.append(title,detail)}
+    plazaActivityHistory.unshift(actor+' · '+activity.label);plazaActivityHistory=plazaActivityHistory.slice(0,8);renderPlazaHistory();
+    const cards=$('petPlazaPlayers');if(cards)cards.querySelectorAll('.pet-plaza-player').forEach(card=>{const art=card.querySelector('.pet-plaza-art');card.classList.remove('plaza-bounce',...Object.values(PLAZA_ACTIONS).map(x=>x.reaction));void card.offsetWidth;card.classList.add(activity.reaction);if(art){art.classList.remove('plaza-art-bounce');void art.offsetWidth;art.classList.add('plaza-art-bounce')}});
     const room=$('petHomeRoom');if(room){const host=$('petHomeGuest'),visitor=$('petHomeVisitor');[host,visitor].filter(Boolean).forEach(p=>{p.classList.remove('react-hop');void p.offsetWidth;p.classList.add('react-hop')})}
   }
 
