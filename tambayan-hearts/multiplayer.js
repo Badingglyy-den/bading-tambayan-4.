@@ -68,6 +68,13 @@
     '@keyframes petHomeGuestFloat{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}',
     '@media(max-width:480px){.pet-home-room{height:330px}.pet-home-guest,.pet-home-visitor{height:155px;width:100px}.pet-home-guest{left:31%}.pet-home-visitor{left:69%}.pet-home-visitor-name{left:69%}}',
     '.pet-plaza-world{position:relative;min-height:340px;height:min(52vh,430px);overflow:hidden;border:2px solid #e5d4e8;border-radius:20px;background:linear-gradient(180deg,#d9efff 0 39%,#c5e6b3 40% 100%);box-shadow:inset 0 -18px 0 #a9d18f;margin:12px 0;touch-action:manipulation}',
+    '.pet-plaza-game-hud{position:absolute;z-index:12;top:9px;left:9px;right:9px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;pointer-events:none}',
+    '.pet-plaza-game-hud button,.pet-plaza-game-hud span{pointer-events:auto;border:1px solid #fff9;border-radius:999px;background:#fffE;color:#684879;padding:7px 10px;font-size:10px;font-weight:900;box-shadow:0 3px 10px #526b4430}',
+    '.pet-plaza-game-hud button{background:linear-gradient(135deg,#9b78b4,#795b9c);color:#fff;border:0}',
+    '.pet-plaza-game-hud button:disabled{opacity:.65}',
+    '.pet-plaza-falling-star{position:absolute;top:-42px;z-index:9;width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff9;box-shadow:0 2px 14px #a77ac955;touch-action:manipulation;cursor:pointer;font-size:30px;line-height:1;animation:plazaStarFall 2.55s linear forwards;padding:0}',
+    '.pet-plaza-falling-star:active{transform:scale(1.25)}.pet-plaza-falling-star:focus-visible{outline:3px solid #946bb4;outline-offset:2px}',
+    '@keyframes plazaStarFall{0%{top:-42px;transform:rotate(-14deg) scale(.82);opacity:0}8%{opacity:1}50%{transform:rotate(12deg) scale(1)}100%{top:calc(100% - 34px);transform:rotate(30deg) scale(.82);opacity:.18}}'
     '.pet-plaza-world:before{content:"";position:absolute;left:0;right:0;top:38%;height:62%;background:radial-gradient(ellipse at 50% 60%,#e7d6a7 0 17%,transparent 18%),radial-gradient(ellipse at 15% 30%,#a9d88f 0 12%,transparent 13%),radial-gradient(ellipse at 85% 25%,#a9d88f 0 13%,transparent 14%),linear-gradient(180deg,#c8e6aa,#91c77d);z-index:0}',
     '.pet-plaza-world:after{content:"🌳　　　　 🌼　　　　 🌳";position:absolute;left:0;right:0;top:7%;text-align:center;font-size:clamp(20px,4vw,34px);letter-spacing:8px;opacity:.9;pointer-events:none}',
     '.pet-plaza-path{position:absolute;left:24%;right:24%;top:52%;height:36%;border-radius:50%;border:18px solid #f4e3bd99;transform:rotate(-8deg);pointer-events:none}',
@@ -109,12 +116,7 @@
     '.pet-plaza-game-controls button{min-height:42px;border:0;border-radius:13px;padding:9px 12px;background:linear-gradient(135deg,#9b78b4,#795b9c);color:#fff;font-weight:900;font-size:12px}',
     '.pet-plaza-game-controls button.secondary{background:#efe5f6;color:#75568a}',
     '.pet-plaza-game-controls button:disabled{opacity:.48;cursor:not-allowed}',
-    '.pet-plaza-game-board{position:relative;height:218px;min-height:218px;margin:10px 0;padding:0;overflow:hidden;border:1px solid #eadcf5;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#fff 0,#f5eaff 62%,#e9dcf7 100%);isolation:isolate}',
-    '.pet-plaza-game-board:before{content:"✦　　·　　✧　　 ·　　✦";position:absolute;inset:12px 0 auto;text-align:center;color:#c2a6d8;font-size:13px;letter-spacing:9px;pointer-events:none}',
-    '.pet-plaza-game-board .game-sky-hint{position:absolute;left:0;right:0;top:48%;transform:translateY(-50%);text-align:center;color:#9c83b0;font-size:12px;font-weight:800;pointer-events:none}',
-    '.pet-plaza-falling-star{position:absolute;top:-42px;z-index:2;width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff9;box-shadow:0 2px 14px #a77ac955;touch-action:manipulation;cursor:pointer;font-size:30px;line-height:1;animation:plazaStarFall 2.55s linear forwards;padding:0}',
-    '.pet-plaza-falling-star:active{transform:scale(1.25)}.pet-plaza-falling-star:focus-visible{outline:3px solid #946bb4;outline-offset:2px}',
-    '@keyframes plazaStarFall{0%{top:-42px;transform:rotate(-14deg) scale(.82);opacity:0}8%{opacity:1}50%{transform:rotate(12deg) scale(1)}100%{top:220px;transform:rotate(30deg) scale(.82);opacity:.18}}',
+
     '.pet-plaza-game-scores{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}',
     '.pet-plaza-game-score{font-size:10px;color:#765b88;background:#fff;border-radius:10px;padding:5px 8px;border:1px solid #eee3f3}',
     '@media(max-width:380px){.pet-plaza-game-controls{grid-template-columns:1fr}}',
@@ -777,7 +779,7 @@
     let overlay=$('petPlazaOverlay');
     if(!overlay){
       overlay=document.createElement('div');overlay.id='petPlazaOverlay';overlay.className='pet-plaza-overlay';
-      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><p class="pet-plaza-world-hint">Tap an open spot to guide your pet. Everyone online shares this little park. 🌷</p><div class="pet-plaza-world" id="petPlazaWorld" role="application" aria-label="Shared pet plaza. Tap to move your pet."><div class="pet-plaza-path"></div><span class="pet-plaza-deco" style="left:8%;top:54%">🌷</span><span class="pet-plaza-deco" style="right:9%;top:65%">🪻</span><span class="pet-plaza-deco" style="left:45%;top:13%">☁️</span><span class="pet-plaza-deco" style="right:25%;top:22%">🦋</span></div><div class="pet-plaza-actions" id="petPlazaActions"></div><form class="pet-plaza-chat" id="petPlazaChatForm"><input id="petPlazaChatInput" maxlength="180" autocomplete="off" placeholder="Say hi to everyone in the plaza…" aria-label="Chat message"><button type="submit">Send</button><div class="pet-plaza-chat-note" id="petPlazaChatNote" aria-live="polite">Messages appear above your pets. Be kind to each other. 💗</div></form><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><section class="pet-plaza-game" aria-label="Shared plaza game"><div class="pet-plaza-game-head"><h4>✨ Star Sprout Sprint</h4><span class="pet-plaza-game-stat" id="plazaGameTimer">Ready when you are</span></div><p>A 30-second team game! Stars fall from the sky — tap each falling star before it reaches the bottom. Everyone online sees the same stars and shares the score.</p><div class="pet-plaza-game-stats"><span class="pet-plaza-game-stat" id="plazaGameTotal">🌟 0 stars collected</span><span class="pet-plaza-game-stat" id="plazaGamePlayers">🐾 0 players</span></div><div class="pet-plaza-game-board" id="plazaGameBoard" aria-label="Tap the falling stars to catch them"><span class="game-sky-hint">🌙 Waiting for the star shower…</span></div><div class="pet-plaza-game-controls"><button type="button" id="plazaGameStart">Start a shared round</button><span class="pet-plaza-game-stat">👆 Tap the falling stars!</span></div><div class="pet-plaza-game-scores" id="plazaGameScores" aria-live="polite"><span class="pet-plaza-game-score">No scores yet — be the first! 💗</span></div></section><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
+      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><p class="pet-plaza-world-hint">Tap an open spot to guide your pet. Everyone online shares this little park. 🌷</p><div class="pet-plaza-world" id="petPlazaWorld" role="application" aria-label="Shared pet plaza. Tap an open spot to move your pet or tap falling stars to catch them."><div class="pet-plaza-path"></div><span class="pet-plaza-deco" style="left:8%;top:54%">🌷</span><span class="pet-plaza-deco" style="right:9%;top:65%">🪻</span><span class="pet-plaza-deco" style="left:45%;top:13%">☁️</span><span class="pet-plaza-deco" style="right:25%;top:22%">🦋</span><div class="pet-plaza-game-hud"><button type="button" id="plazaGameStart">✨ Start star shower</button><span id="plazaGameTimer">Ready when you are</span><span id="plazaGameTotal">🌟 0 caught</span><span id="plazaGamePlayers">🐾 0 players</span></div></div><div class="pet-plaza-actions" id="petPlazaActions"></div><form class="pet-plaza-chat" id="petPlazaChatForm"><input id="petPlazaChatInput" maxlength="180" autocomplete="off" placeholder="Say hi to everyone in the plaza…" aria-label="Chat message"><button type="submit">Send</button><div class="pet-plaza-chat-note" id="petPlazaChatNote" aria-live="polite">Messages appear above your pets. Be kind to each other. 💗</div></form><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
       document.body.appendChild(overlay);
       $('petPlazaClose').addEventListener('click',()=>{overlay.classList.remove('open');stopPlazaRoaming()});
       overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.classList.remove('open');stopPlazaRoaming()}});
@@ -785,7 +787,6 @@
       $('petPlazaChatForm').addEventListener('submit',e=>{e.preventDefault();sendPlazaChat()});
       $('petPlazaChatInput').addEventListener('input',handlePlazaTypingInput);
       $('plazaGameStart').addEventListener('click',startPlazaGame);
-      $('plazaGameCatch').addEventListener('click',catchPlazaStar);
     }
     renderPetPlaza();
     setPetPlazaConnection(presenceChannel?.state==='joined'?'SUBSCRIBED':'CONNECTING');
@@ -795,22 +796,22 @@
 
   function plazaStarX(index){let h=0;const seed=(plazaGameRound?.roundId||'')+':star:'+index;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;return 6+Math.abs(h%86);}
   function renderPlazaFallingStars(){
-    const board=$('plazaGameBoard');if(!board)return;
+    const board=$('petPlazaWorld');if(!board)return;
     const active=!!plazaGameRound&&plazaGameRound.endsAt>Date.now();
-    if(!active){board.innerHTML='<span class="game-sky-hint">🌙 Waiting for the next star shower…</span>';return}
+    if(!active){board.querySelectorAll('.pet-plaza-falling-star').forEach(node=>node.remove());return}
     const elapsed=Math.max(0,Date.now()-plazaGameRound.startedAt),current=Math.floor(elapsed/760),first=Math.max(0,Math.floor((elapsed-2550)/760));
     const wanted=new Set();
     for(let n=first;n<=current;n++){const born=n*760;if(elapsed-born<2550){const starId=plazaGameRound.roundId+':'+n;if(!plazaGameCaughtStars.has(starId))wanted.add(String(n));}}
     board.querySelectorAll('.pet-plaza-falling-star').forEach(node=>{if(!wanted.has(node.dataset.starIndex))node.remove()});
-    wanted.forEach(index=>{if(board.querySelector('[data-star-index="'+index+'"]'))return;const star=document.createElement('button');star.type='button';star.className='pet-plaza-falling-star';star.dataset.starIndex=index;star.textContent=['⭐','🌟','✨'][Number(index)%3];star.style.left=plazaStarX(Number(index))+'%';star.setAttribute('aria-label','Catch falling star');star.addEventListener('click',()=>catchPlazaStar(Number(index)));board.appendChild(star)});
+    wanted.forEach(index=>{if(board.querySelector('[data-star-index="'+index+'"]'))return;const star=document.createElement('button');star.type='button';star.className='pet-plaza-falling-star';star.dataset.starIndex=index;star.textContent=['⭐','🌟','✨'][Number(index)%3];star.style.left=plazaStarX(Number(index))+'%';star.setAttribute('aria-label','Catch falling star');star.addEventListener('click',event=>catchPlazaStar(Number(index),event));board.appendChild(star)});
   }
   function renderPlazaGame(){
     const timer=$('plazaGameTimer'),total=$('plazaGameTotal'),players=$('plazaGamePlayers'),scores=$('plazaGameScores'),start=$('plazaGameStart');
     const active=!!plazaGameRound&&plazaGameRound.endsAt>Date.now();
-    if(timer)timer.textContent=active?'⏳ '+Math.max(0,Math.ceil((plazaGameRound.endsAt-Date.now())/1000))+'s left':'Round finished · ready again';
-    if(total)total.textContent='🌟 '+Object.values(plazaGameScores).reduce((a,b)=>a+b.score,0)+' stars collected';
+    if(timer)timer.textContent=active?'⏳ '+Math.max(0,Math.ceil((plazaGameRound.endsAt-Date.now())/1000))+'s left':'✨ Ready for a star shower';
+    if(total)total.textContent='🌟 '+Object.values(plazaGameScores).reduce((a,b)=>a+b.score,0)+' caught';
     if(players)players.textContent='🐾 '+Object.keys(plazaGameScores).length+' players';
-    if(start){start.disabled=active||!presenceChannel||presenceChannel.state!=='joined';start.textContent=active?'Star shower in progress…':'Start a shared round';}
+    if(start){start.disabled=active||!presenceChannel||presenceChannel.state!=='joined';start.textContent=active?'🌠 Star shower!':'✨ Start star shower';}
     if(scores){scores.innerHTML='';const entries=Object.entries(plazaGameScores).sort((a,b)=>b[1].score-a[1].score);if(!entries.length){const empty=document.createElement('span');empty.className='pet-plaza-game-score';empty.textContent='No scores yet — be the first! 💗';scores.appendChild(empty)}entries.forEach(([id,entry])=>{const chip=document.createElement('span');chip.className='pet-plaza-game-score';chip.textContent=(entry.name||'Little friend')+': '+entry.score+' ⭐';scores.appendChild(chip)})}
     renderPlazaFallingStars();
   }
@@ -829,7 +830,8 @@
     const result=await presenceChannel.send({type:'broadcast',event:'plaza-game-start',payload});
     if(result==='ok'||result?.status==='ok')handlePlazaGameStart(payload);else notifyFriend('The shared game could not start. Try again in a moment.');
   }
-  async function catchPlazaStar(index){
+  async function catchPlazaStar(index,event){
+    event?.stopPropagation();
     if(!plazaGameRound||plazaGameRound.endsAt<=Date.now()||!presenceChannel||presenceChannel.state!=='joined')return;
     const elapsed=Date.now()-plazaGameRound.startedAt,starBorn=index*760;if(elapsed<starBorn||elapsed-starBorn>=2550)return;
     const starId=plazaGameRound.roundId+':'+index;if(plazaGameCaughtStars.has(starId))return;
@@ -841,7 +843,7 @@
     if(!payload||!plazaGameRound||payload.round_id!==plazaGameRound.roundId||plazaGameRound.endsAt<=Date.now()||!payload.user_id||!payload.event_id||!payload.star_id||plazaGameSeenEvents.has(payload.event_id)||plazaGameCaughtStars.has(payload.star_id))return;
     plazaGameSeenEvents.add(payload.event_id);plazaGameCaughtStars.add(payload.star_id);
     const old=plazaGameScores[payload.user_id]||{score:0,name:payload.pet_name||'Little friend'};plazaGameScores[payload.user_id]={score:old.score+1,name:payload.pet_name||old.name};
-    const board=$('plazaGameBoard');const star=board?.querySelector('[data-star-index="'+String(Number(payload.star_id.split(':').pop()))+'"]');if(star){star.textContent='💫';star.disabled=true;star.style.animation='none';star.style.transform='scale(1.5)';star.style.opacity='.15';setTimeout(()=>star.remove(),120)}
+    const board=$('petPlazaWorld');const star=board?.querySelector('[data-star-index="'+String(Number(payload.star_id.split(':').pop()))+'"]');if(star){star.textContent='💫';star.disabled=true;star.style.animation='none';star.style.transform='scale(1.5)';star.style.opacity='.15';setTimeout(()=>star.remove(),120)}
     renderPlazaGame();
   }
 
