@@ -796,7 +796,7 @@
     startPlazaRoaming();
   }
 
-  function plazaStarPoint(index){let h=0;const seed=(plazaGameRound?.roundId||'')+':plaza-item:'+index;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;const x=7+Math.abs(h%87);h=(h*31+index*7919)|0;const y=47+Math.abs(h%43);return{x,y};}
+  function plazaStarPoint(index){const col=index%6,row=Math.floor(index/6);let h=0;const seed=(plazaGameRound?.roundId||'')+':plaza-item:'+index;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;const jitterX=(Math.abs(h)%7)-3;h=(h*31+index*7919)|0;const jitterY=(Math.abs(h)%7)-3;return{x:9+col*16.4+jitterX,y:53+row*17+jitterY};}
   function renderPlazaCollectibles(){
     const board=$('petPlazaWorld');if(!board)return;
     const active=!!plazaGameRound&&plazaGameRound.endsAt>Date.now();
