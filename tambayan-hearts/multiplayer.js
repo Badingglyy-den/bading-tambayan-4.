@@ -1,0 +1,1237 @@
+(() => {
+  'use strict';
+  if (window.__tambayanHeartsMultiplayerLoaded) return;
+  window.__tambayanHeartsMultiplayerLoaded = true;
+
+  const SUPABASE_URL = 'https://lieisalrqexbqvgjwekv.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_sDPQI0S05ykOaMye6_CrzA_zMOskR0P';
+  const SPECIES = {
+    bunny: {name:'Bunny',emoji:'🐰',fur:'#fffafc',shade:'#f4bfd7',detail:'#e99ab8',traits:'Gentle, bouncy and curious'},
+    bear: {name:'Bear',emoji:'🐻',fur:'#c58b5d',shade:'#e9bd91',detail:'#805333',traits:'Cozy, cuddly and brave'},
+    fox: {name:'Fox',emoji:'🦊',fur:'#e98b4d',shade:'#fff0d8',detail:'#a94f2e',traits:'Playful, clever and adventurous'},
+    cat: {name:'Kitten',emoji:'🐱',fur:'#c5b7d8',shade:'#f4c5d8',detail:'#756287',traits:'Quiet, curious and graceful'},
+    puppy: {name:'Puppy',emoji:'🐶',fur:'#d9b58a',shade:'#f3dfc3',detail:'#8b6548',traits:'Loyal, sunny and silly'},
+    deer: {name:'Fawn',emoji:'🦌',fur:'#c99162',shade:'#f3d4a9',detail:'#8b5d3b',traits:'Soft-hearted, gentle and dreamy'},
+    frog: {name:'Frog',emoji:'🐸',fur:'#8fc68a',shade:'#c7e9a9',detail:'#4f8d58',traits:'Cheerful, quirky and loves puddles'}
+  };
+  const $ = (id) => document.getElementById(id);
+  const readLocal = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } };
+  let currentUser = null;
+  let client = null;
+  let presenceChannel = null;
+  let myProfile = null;
+  let onlinePlayers = [];
+  let busy = false;
+  const plazaPositions = new Map();
+  let plazaRoamTimer = null;
+  let plazaMoveBusy = false;
+  const plazaTypingTimers = new Map();
+  let plazaTypingReset = null;
+  let plazaLastTypingAt = 0;
+  let plazaGameRound=null;
+  let plazaGameScores={};
+  let plazaGameTimer=null;
+  let plazaGameLastHit=0;
+  const plazaGameSeenEvents=new Set();
+  const plazaGameCaughtStars=new Set();
+  let plazaHideSeekRound=null;
+  const plazaHiddenPets=new Map();
+
+  const style = document.createElement('style');
+  style.textContent = [
+
+    '.pet-home-visit-overlay{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;padding:14px;background:#1d1427d9}',
+    '.pet-home-visit-overlay.open{display:flex}',
+    '.pet-home-visit-dialog{width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px;padding:15px;background:#fffaff;box-shadow:0 20px 70px #0006}',
+    '.pet-home-visit-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}',
+    '.pet-home-visit-head h3{margin:0;color:#573f66;font-size:16px}',
+    '.pet-home-visit-head p{margin:4px 0 0;color:#927e9a;font-size:9px}',
+    '.pet-home-room{height:380px;position:relative;overflow:hidden;border:1px solid #eadfea;border-radius:17px;isolation:isolate;box-shadow:inset 0 0 0 5px #ffffff66}',
+    '.pet-home-room:before{content:"";position:absolute;inset:0 0 58%;z-index:0;background:repeating-linear-gradient(90deg,transparent 0 47px,#ffffff45 48px 50px),linear-gradient(180deg,#fff8,transparent 72%);border-bottom:5px solid #fff8}',
+    '.pet-home-room:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-25px;height:95px;background:repeating-linear-gradient(90deg,#ffffff20 0 2px,transparent 2px 58px),linear-gradient(180deg,#fff0,#a9827720);border-top:5px solid #fff7}',
+    '.pet-home-window{position:absolute;z-index:1;left:8%;top:10%;width:23%;height:27%;border:7px solid #fff9;border-radius:9px;background:linear-gradient(#bde2fa,#f4faff);box-shadow:0 5px 0 #9a7e9b22,inset 0 0 0 2px #fff8;display:grid;place-items:center;font-size:25px}',
+    '.pet-home-shelf{position:absolute;z-index:2;right:8%;top:14%;font-size:24px;padding:5px 9px;border-radius:8px;background:#fff8}',
+    '.pet-home-rug{position:absolute;z-index:1;left:24%;bottom:5%;width:52%;height:22%;border-radius:50%;background:radial-gradient(ellipse,#fff9 0 40%,#dfcbe5 42% 60%,#cbb5d6 62% 70%,transparent 72%);display:grid;place-items:center;color:#a78ab0;font-size:17px}',
+    '.pet-home-furn{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:30px;filter:drop-shadow(0 3px 2px #6d526522)}',
+    '.pet-home-furn small{font-size:8px;font-weight:800;color:#765f80;background:#fff9;border-radius:99px;padding:2px 5px;white-space:nowrap}',
+    '.pet-home-decor{position:absolute;z-index:2;transform:translate(-50%,-50%);font-size:23px}',
+    '.pet-home-guest{position:absolute;z-index:4;left:32%;bottom:7%;transform:translateX(-50%);width:120px;height:178px;display:grid;place-items:center;animation:petHomeGuestFloat 2.6s ease-in-out infinite}',
+    '.pet-home-visitor{position:absolute;z-index:4;left:68%;bottom:7%;transform:translateX(-50%);width:120px;height:178px;display:grid;place-items:center;animation:petHomeVisitorFloat 2.9s ease-in-out infinite}',
+    '.pet-home-visitor svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 4px #70587922)}',
+    '.pet-home-visitor-name{position:absolute;z-index:5;left:68%;bottom:2%;transform:translateX(-50%);padding:5px 10px;border-radius:99px;background:#fff9;color:#634d70;font-size:10px;font-weight:900;white-space:nowrap}',
+    '@keyframes petHomeVisitorFloat{0%,100%{margin-bottom:1px}50%{margin-bottom:9px}}',
+    '.pet-home-guest svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 4px #70587922)}',
+    '.pet-home-guest-name{position:absolute;z-index:5;left:50%;bottom:2%;transform:translateX(-50%);padding:5px 10px;border-radius:99px;background:#fff9;color:#634d70;font-size:10px;font-weight:900;white-space:nowrap}',
+    '.pet-home-visit-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}',
+    '.pet-home-visit-foot span{font-size:9px;color:#927e9a}',
+    '.pet-home-visit-foot button{border:0;border-radius:10px;padding:9px 14px;background:#eadcf8;color:#68487d;font-size:10px;font-weight:900}',
+    '.pet-home-wave{position:absolute;z-index:6;left:50%;bottom:49%;transform:translateX(-50%);padding:7px 11px;background:#fff;border-radius:99px;color:#815d91;font-size:10px;font-weight:900;box-shadow:0 4px 15px #76518022;opacity:0;transition:.2s}',
+    '.pet-home-wave.show{opacity:1}',
+    '@keyframes petHomeGuestFloat{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}',
+    '@media(max-width:480px){.pet-home-room{height:330px}.pet-home-guest,.pet-home-visitor{height:155px;width:100px}.pet-home-guest{left:31%}.pet-home-visitor{left:69%}.pet-home-visitor-name{left:69%}}',
+    '.pet-plaza-game-controls{display:grid;gap:7px;margin:10px 0;padding:10px 12px;border:1px solid #eadcf0;border-radius:16px;background:#fffaff}',
+    '.pet-plaza-game-controls>strong{font-size:12px;color:#725481}',
+    '.pet-plaza-game-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}',
+    '.pet-plaza-game-buttons button{min-width:0;min-height:42px;padding:8px 6px;border:0;border-radius:12px;background:linear-gradient(135deg,#a98bc2,#80629d);color:#fff;font-size:clamp(10px,1.6vw,13px);font-weight:900;line-height:1.2;white-space:normal;box-shadow:0 3px 8px #6b4b7a22}',
+    '.pet-plaza-game-buttons button:disabled{opacity:.55}',
+    '.pet-plaza-orient{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:22px;background:#21152deF;color:#fff;text-align:center}',
+    '.pet-plaza-orient.show{display:flex}',
+    '.pet-plaza-orient-card{width:min(360px,100%);padding:24px 20px;border:1px solid #ffffff38;border-radius:24px;background:linear-gradient(145deg,#604776,#342541);box-shadow:0 20px 60px #0008}',
+    '.pet-plaza-orient-icon{font-size:54px;line-height:1.3;display:block;animation:plazaRotateHint 2s ease-in-out infinite}',
+    '.pet-plaza-orient h3{margin:8px 0;font-size:20px;color:#fff}',
+    '.pet-plaza-orient p{margin:0 0 16px;color:#eee1f4;font-size:13px;line-height:1.5}',
+    '.pet-plaza-orient button{border:0;border-radius:999px;padding:12px 20px;background:#f0d9ff;color:#55366d;font-weight:900}',
+    '@keyframes plazaRotateHint{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}',
+    '@media(orientation:landscape) and (max-height:560px){.pet-plaza-overlay{padding:5px!important;align-items:stretch!important}.pet-plaza-dialog{width:100%!important;max-width:none!important;height:100%!important;max-height:100dvh!important;overflow:auto!important;padding:9px!important;border-radius:14px!important}.pet-plaza-head{margin-bottom:5px!important}.pet-plaza-head h3{font-size:17px!important}.pet-plaza-head p{font-size:10px!important}.pet-plaza-world{height:48dvh!important;min-height:190px!important;margin:6px 0!important}.pet-plaza-game-controls{margin:6px 0!important;padding:7px 9px!important}.pet-plaza-game-buttons button{min-height:34px!important;padding:5px 4px!important}.pet-plaza-actions{gap:5px!important;margin:6px 0!important}.pet-plaza-chat{margin:6px 0 2px!important;padding:6px!important}.pet-plaza-feed,.pet-plaza-history{margin-top:5px!important}}',
+    '@media(max-width:620px) and (orientation:portrait){.pet-plaza-game-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+    '.pet-plaza-world{position:relative;min-height:340px;height:min(52vh,430px);overflow:hidden;border:2px solid #e5d4e8;border-radius:20px;background:linear-gradient(180deg,#d9efff 0 39%,#c5e6b3 40% 100%);box-shadow:inset 0 -18px 0 #a9d18f;margin:12px 0;touch-action:manipulation}',
+    '.pet-plaza-game-hud{position:absolute;z-index:12;top:9px;left:9px;right:9px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;pointer-events:none}',
+    '.pet-plaza-game-hud button,.pet-plaza-game-hud span{pointer-events:auto;border:1px solid #fff9;border-radius:999px;background:#fffE;color:#684879;padding:7px 10px;font-size:10px;font-weight:900;box-shadow:0 3px 10px #526b4430}',
+    '.pet-plaza-game-hud button{background:linear-gradient(135deg,#9b78b4,#795b9c);color:#fff;border:0}',
+    '.pet-plaza-game-hud button:disabled{opacity:.65}',
+    '.pet-plaza-falling-star{position:absolute;z-index:9;width:clamp(34px,7vw,46px);height:clamp(34px,7vw,46px);display:grid;place-items:center;border:0;border-radius:50%;background:#fff9;box-shadow:0 2px 14px #a77ac955;touch-action:manipulation;cursor:pointer;font-size:clamp(23px,5vw,30px);line-height:1;padding:0;animation:plazaStarTwinkle 1.8s ease-in-out infinite;transform:translate(-50%,-50%)}',
+    '.pet-plaza-falling-star:active{transform:translate(-50%,-50%) scale(1.3)}.pet-plaza-falling-star:focus-visible{outline:3px solid #946bb4;outline-offset:2px}',
+    '.pet-plaza-falling-star.is-butterfly{background:#fff8ed;animation:plazaButterflyFlutter 1.15s ease-in-out infinite;box-shadow:0 3px 16px #a77ac955}',
+    '@keyframes plazaButterflyFlutter{0%,100%{translate:0 0;rotate:-8deg}25%{translate:3px -5px;rotate:7deg}50%{translate:-2px -2px;rotate:-5deg}75%{translate:2px 4px;rotate:8deg}}',
+    '@keyframes plazaStarTwinkle{0%,100%{filter:drop-shadow(0 0 3px #fff7);scale:.92}50%{filter:drop-shadow(0 0 12px #fff);scale:1.12}}',
+    '.pet-plaza-falling-star.is-caught{animation:plazaStarCaught .28s ease-out forwards;pointer-events:none}',
+    '@keyframes plazaStarCaught{to{opacity:0;scale:1.8;filter:blur(2px)}}',
+    '.pet-plaza-world:before{content:"";position:absolute;left:0;right:0;top:38%;height:62%;background:radial-gradient(ellipse at 50% 60%,#e7d6a7 0 17%,transparent 18%),radial-gradient(ellipse at 15% 30%,#a9d88f 0 12%,transparent 13%),radial-gradient(ellipse at 85% 25%,#a9d88f 0 13%,transparent 14%),linear-gradient(180deg,#c8e6aa,#91c77d);z-index:0}',
+    '.pet-plaza-world:after{content:"🌳　　　　 🌼　　　　 🌳";position:absolute;left:0;right:0;top:7%;text-align:center;font-size:clamp(20px,4vw,34px);letter-spacing:8px;opacity:.9;pointer-events:none}',
+    '.pet-plaza-path{position:absolute;left:24%;right:24%;top:52%;height:36%;border-radius:50%;border:18px solid #f4e3bd99;transform:rotate(-8deg);pointer-events:none}',
+    '.pet-plaza-deco{position:absolute;z-index:1;font-size:clamp(19px,4vw,30px);pointer-events:none;filter:drop-shadow(0 2px 1px #57744b44)}',
+    '.pet-plaza-live-pet{position:absolute;z-index:3;width:clamp(64px,12vw,88px);height:112px;transform:translate(-50%,-78%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:left 1.25s ease,top 1.25s ease;filter:drop-shadow(0 5px 3px #46604444);cursor:pointer}',
+    '.pet-plaza-live-pet svg{width:100%;height:88px;overflow:visible;animation:plazaIdle 2.8s ease-in-out infinite}',
+    '.pet-plaza-live-pet strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:99px;padding:3px 8px;background:#fffE;color:#5c4b65;font-size:10px;box-shadow:0 2px 6px #526b4433}',
+    '.pet-plaza-live-pet small{font-size:8px;color:#496c4b;font-weight:900}',
+    '.pet-plaza-live-pet.is-me{z-index:4}',
+    '.pet-plaza-live-pet.is-me strong{background:#fff1c9}',
+    '.pet-plaza-live-pet.is-hidden{opacity:.38;transform:translate(-50%,-78%) scale(.58);filter:blur(.5px);pointer-events:none}.pet-plaza-live-pet.is-hidden strong,.pet-plaza-live-pet.is-hidden small{display:none}',
+    '.plaza-hide-spot{position:absolute;z-index:6;transform:translate(-50%,-50%);width:clamp(104px,22vw,158px);height:clamp(124px,27vw,184px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:44% 44% 25% 25%;background:linear-gradient(180deg,#ffffff22,#ffffff00);color:#493b55;padding:4px;cursor:pointer;filter:drop-shadow(0 7px 5px #31482b55);touch-action:manipulation}.plaza-hide-spot .hide-art{display:block;font-size:clamp(66px,15vw,112px);line-height:1.05;filter:drop-shadow(0 5px 3px #31482b55);transition:transform .2s}.plaza-hide-spot small{display:block;font-size:clamp(10px,2.4vw,13px);font-weight:1000;color:#3d5639;background:#fffE;border:1px solid #fff;border-radius:99px;padding:4px 9px;white-space:nowrap;box-shadow:0 2px 5px #31482b33}.plaza-hide-spot:active .hide-art{transform:scale(.9)}.plaza-hide-spot.taken .hide-art{filter:drop-shadow(0 0 8px #fff4a5)}.plaza-hide-spot.taken small{background:#fff3b8}.plaza-hide-status{position:absolute;z-index:13;left:50%;bottom:8px;transform:translateX(-50%);background:#fffE;color:#634b73;border-radius:99px;padding:8px 13px;font-size:12px;font-weight:900;max-width:90%;text-align:center;pointer-events:none}',
+    '.pet-plaza-live-pet.plaza-wave svg{animation:plazaWave .72s ease-in-out 3}',
+    '.pet-plaza-live-pet.plaza-dance svg{animation:plazaDance .62s ease-in-out 4}',
+    '.pet-plaza-live-pet.plaza-zoom svg{animation:plazaZoom .48s ease-in-out 5}',
+    '.pet-plaza-live-pet.plaza-ball svg{animation:plazaBall .72s ease-in-out 4}',
+    '.pet-plaza-live-pet.plaza-snack svg{animation:plazaSnack .8s ease-in-out 3}',
+    '.pet-plaza-live-pet.plaza-hide svg{animation:plazaHide .75s ease-in-out 3}',
+    '.pet-plaza-live-pet.plaza-photo svg{animation:plazaPhoto .7s ease-in-out 3}',
+    '.pet-plaza-live-pet.plaza-cuddle svg{animation:plazaCuddle .8s ease-in-out 3}',
+    '@keyframes plazaIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}',
+    '.pet-plaza-chat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 4px;padding:10px;border:1px solid #eadcf0;border-radius:16px;background:#fff9ff}',
+    '.pet-plaza-chat input{min-width:0;width:100%;border:1px solid #e7d7ee;border-radius:999px;padding:11px 14px;background:#fff;color:#594b63;font:inherit;font-size:13px;outline:none}',
+    '.pet-plaza-chat{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:stretch;width:100%!important;min-width:0!important;box-sizing:border-box!important}',
+    '.pet-plaza-chat input#petPlazaChatInput{display:block!important;grid-column:1!important;grid-row:1!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;writing-mode:horizontal-tb!important;text-orientation:mixed!important;direction:ltr!important;white-space:nowrap!important;overflow:hidden;text-overflow:clip}',
+    '.pet-plaza-chat button{grid-column:2!important;grid-row:1!important;white-space:nowrap!important;min-width:58px!important}',
+    '.pet-plaza-chat-note{grid-column:1/-1!important;grid-row:2!important}',
+    '.pet-plaza-chat button{border:0;border-radius:999px;padding:0 16px;background:#8c6aa2;color:white;font-weight:900}',
+    '.pet-plaza-chat-note{grid-column:1/-1;min-height:14px;color:#927e9a;font-size:10px;padding-left:5px}',
+    '.pet-plaza-chat-bubble{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-7px);z-index:8;max-width:160px;padding:7px 10px;border-radius:13px 13px 13px 3px;background:#fffefb;color:#5e4b68;border:1px solid #eadcf0;box-shadow:0 4px 12px #455c3833;font-size:10px;font-weight:800;line-height:1.25;white-space:normal;overflow-wrap:anywhere;animation:plazaBubbleIn .18s ease-out}',
+    '.pet-plaza-chat-bubble.typing{background:#f6effb;color:#8b70a0;font-size:11px;letter-spacing:2px}',
+    '@keyframes plazaBubbleIn{from{opacity:0;transform:translate(-50%,0) scale(.9)}to{opacity:1;transform:translate(-50%,-7px) scale(1)}}',
+    '@media(max-width:480px){.pet-plaza-chat{position:sticky;bottom:0;z-index:10;background:#fffaff}.pet-plaza-chat input{font-size:16px}}',
+    '.pet-plaza-game{margin:14px 0;padding:14px;border:1px solid #e8d9f0;border-radius:18px;background:linear-gradient(145deg,#fffaff,#f5edff);box-shadow:0 8px 22px #5b3b7110}',
+    '.pet-plaza-game-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}',
+    '.pet-plaza-game h4{margin:0;color:#654879;font-size:14px}',
+    '.pet-plaza-game p{margin:5px 0 10px;color:#907d9b;font-size:11px;line-height:1.4}',
+    '.pet-plaza-game-stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}',
+    '.pet-plaza-game-stat{padding:6px 10px;border-radius:999px;background:#fff;color:#765b88;font-size:11px;font-weight:900;border:1px solid #eadff0}',
+    '.pet-plaza-game-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+    '.pet-plaza-game-controls button{min-height:42px;border:0;border-radius:13px;padding:9px 12px;background:linear-gradient(135deg,#9b78b4,#795b9c);color:#fff;font-weight:900;font-size:12px}',
+    '.pet-plaza-game-controls button.secondary{background:#efe5f6;color:#75568a}',
+    '.pet-plaza-game-controls button:disabled{opacity:.48;cursor:not-allowed}',
+
+    '.pet-plaza-game-scores{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}',
+    '.pet-plaza-game-score{font-size:10px;color:#765b88;background:#fff;border-radius:10px;padding:5px 8px;border:1px solid #eee3f3}',
+    '@media(max-width:380px){.pet-plaza-game-controls{grid-template-columns:1fr}}',
+    '.pet-plaza-launch{display:block;margin:12px auto;border:1px solid #e7d7ee;border-radius:999px;background:linear-gradient(135deg,#fff,#f4e9fb);color:#76568a;padding:11px 18px;font-weight:900;box-shadow:0 5px 16px #76568a18}',
+    '.pet-plaza-overlay{position:fixed;inset:0;z-index:100000;background:#24182dcc;display:none;align-items:center;justify-content:center;padding:14px}',
+    '.pet-plaza-overlay.open{display:flex}',
+    '.pet-plaza-dialog{width:min(760px,100%);max-height:92dvh;overflow:auto;background:#fffaff;border:1px solid #eadcf0;border-radius:22px;padding:16px;color:#5e4b68;box-shadow:0 22px 70px #170d2555}',
+    '.pet-plaza-head{display:flex;justify-content:space-between;align-items:center;gap:12px}',
+    '.pet-plaza-head h3{margin:0;font-size:20px}.pet-plaza-head p{margin:4px 0;color:#8c7994;font-size:12px}',
+    '.pet-plaza-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}',
+    '.pet-plaza-player{background:linear-gradient(160deg,#fff,#f5ecfa);border:1px solid #eadcf0;border-radius:16px;padding:10px;text-align:center;min-height:132px}',
+    '.pet-plaza-player svg{width:72px;height:88px}.pet-plaza-player strong,.pet-plaza-player small{display:block}.pet-plaza-player small{color:#927e9c;font-size:10px}',
+    '.pet-plaza-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}',
+    '.pet-plaza-actions button,.pet-plaza-close{border:1px solid #e7d7ee;border-radius:999px;background:#fff;padding:9px 12px;color:#76568a;font-weight:850;font-size:12px}',
+    '.pet-plaza-feed{border-radius:14px;background:#f8f1fb;padding:11px;min-height:46px;font-size:12px;text-align:center;color:#76568a}',
+    '.pet-plaza-player.plaza-bounce svg{animation:petHomeHop .6s ease-in-out 2}',
+    '.pet-plaza-status{margin:10px 0 4px;text-align:center;color:#8c7994;font-size:11px;font-weight:800}',
+    '.pet-plaza-player{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}',
+    '.pet-plaza-player:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 50% 28%,#fff9,transparent 58%);opacity:.5}',
+    '.pet-plaza-art{height:91px;display:grid;place-items:center;position:relative;z-index:1}',
+    '.pet-plaza-art svg{width:76px;height:88px;overflow:visible;transform-origin:50% 85%}',
+    '.pet-plaza-player strong,.pet-plaza-player small,.pet-plaza-online{position:relative;z-index:2}',
+    '.pet-plaza-online{display:block;margin-top:5px;font-size:9px;color:#5caa82;font-weight:900}',
+    '.pet-plaza-actions button{transition:transform .16s,background .16s}.pet-plaza-actions button:active{transform:scale(.96)}.pet-plaza-actions button:disabled{opacity:.55;cursor:wait}',
+    '.pet-plaza-feed{display:flex;flex-direction:column;gap:4px}.pet-plaza-feed strong{font-size:12px}.pet-plaza-feed span{font-size:10px;color:#907d99}',
+    '.pet-plaza-history{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.pet-plaza-history li{padding:6px 9px;border-radius:9px;background:#fff5;color:#8a7794;font-size:10px;text-align:left}',
+    '.pet-plaza-player.plaza-wave .pet-plaza-art svg{animation:plazaWave .72s ease-in-out 3}',
+    '.pet-plaza-player.plaza-dance .pet-plaza-art svg{animation:plazaDance .62s ease-in-out 4}',
+    '.pet-plaza-player.plaza-zoom .pet-plaza-art svg{animation:plazaZoom .48s ease-in-out 5}',
+    '.pet-plaza-player.plaza-ball .pet-plaza-art svg{animation:plazaBall .72s ease-in-out 4}',
+    '.pet-plaza-player.plaza-snack .pet-plaza-art svg{animation:plazaSnack .8s ease-in-out 3}',
+    '.pet-plaza-player.plaza-hide .pet-plaza-art svg{animation:plazaHide .75s ease-in-out 3}',
+    '.pet-plaza-player.plaza-photo .pet-plaza-art svg{animation:plazaPhoto .7s ease-in-out 3}',
+    '.pet-plaza-player.plaza-cuddle .pet-plaza-art svg{animation:plazaCuddle .8s ease-in-out 3}',
+    '@keyframes plazaWave{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(-10deg) translateY(-5px)}}',
+    '@keyframes plazaDance{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-12deg) translateY(-8px)}75%{transform:rotate(12deg) translateY(-8px)}}',
+    '@keyframes plazaZoom{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-17px) scale(1.05)}}',
+    '@keyframes plazaBall{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(13px) rotate(12deg) translateY(-8px)}}',
+    '@keyframes plazaSnack{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(4px) rotate(5deg)}}',
+    '@keyframes plazaHide{0%,100%{opacity:1;transform:scale(1)}45%{opacity:.25;transform:scale(.82)}}',
+    '@keyframes plazaPhoto{0%,100%{transform:scale(1)}50%{transform:scale(1.1) translateY(-8px)}}',
+    '@keyframes plazaCuddle{0%,100%{transform:scale(1)}50%{transform:scale(1.07) translateY(-4px)}}',
+    '@media(prefers-reduced-motion:reduce){.pet-plaza-player .pet-plaza-art svg{animation:none!important}}',
+    '@media(max-width:480px){.pet-plaza-dialog{padding:12px;border-radius:18px}.pet-plaza-players{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+    '.pet-home-visit-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0;justify-content:center}',
+    '.pet-home-visit-actions button{border:1px solid #eadfed;border-radius:999px;background:#fff;color:#71577e;padding:8px 11px;font-size:10px;font-weight:850}',
+    '.pet-home-guest{cursor:pointer;transition:filter .2s}',
+    '.pet-home-guest.react-hop{animation:petHomeHop .62s ease-in-out 2}',
+    '.pet-home-guest.together-dance{animation:petHomeDance .72s ease-in-out 4}',
+    '.pet-home-visitor.together-dance{animation:petHomeDance .72s ease-in-out 4 reverse}',
+    '.pet-home-guest.together-boop{animation:petHomeBoop .7s ease-in-out 3}',
+    '.pet-home-visitor.together-boop{animation:petHomeBoop .7s ease-in-out 3 reverse}',
+    '.pet-home-guest.together-chase{animation:petHomeChaseA 1.15s ease-in-out 2}',
+    '.pet-home-visitor.together-chase{animation:petHomeChaseB 1.15s ease-in-out 2}',
+    '.pet-home-guest.together-snack{animation:petHomeSnack .9s ease-in-out 3}',
+    '.pet-home-visitor.together-snack{animation:petHomeSnack .9s ease-in-out 3 reverse}',
+    '.pet-home-guest.together-hide{animation:petHomeHide .8s ease-in-out 3}',
+    '.pet-home-visitor.together-hide{animation:petHomeHide .8s ease-in-out 3 reverse}',
+    '.pet-home-guest.together-photo,.pet-home-visitor.together-photo{animation:petHomePhoto .8s ease-in-out 2}',
+    '.pet-home-play-ball{position:absolute;z-index:5;left:50%;bottom:17%;font-size:25px;opacity:0;transform:translate(-50%,0)}',
+    '.pet-home-play-ball.show{opacity:1;animation:petHomeBall 1.1s ease-in-out 2}',
+    '@keyframes petHomeDance{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-50%) translateY(-12px) rotate(-12deg)}75%{transform:translateX(-50%) translateY(-12px) rotate(12deg)}}',
+    '@keyframes petHomeBoop{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(-7px) scale(1.08)}}',
+    '@keyframes petHomeChaseA{0%,100%{transform:translateX(-50%)}50%{transform:translateX(12%) translateY(-13px)}}',
+    '@keyframes petHomeChaseB{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-112%) translateY(-13px)}}',
+    '@keyframes petHomeSnack{0%,100%{transform:translateX(-50%) rotate(0)}50%{transform:translateX(-50%) translateY(5px) rotate(5deg)}}',
+    '@keyframes petHomeHide{0%,100%{opacity:1;transform:translateX(-50%) scale(1)}45%{opacity:.25;transform:translateX(-50%) scale(.8)}}',
+    '@keyframes petHomePhoto{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) translateY(-10px) scale(1.06)}}',
+    '@keyframes petHomeBall{0%{left:42%;bottom:17%}50%{left:58%;bottom:22%}100%{left:42%;bottom:17%}}',
+    '.pet-home-guest.react-peek{animation:petHomePeek .8s ease-in-out 2}',
+    '.pet-home-guest.react-cuddle{animation:petHomeCuddle .9s ease-in-out 2}',
+    '@keyframes petHomeHop{0%,100%{transform:translateX(-50%) translateY(0) rotate(0)}35%{transform:translateX(-50%) translateY(-22px) rotate(-7deg)}70%{transform:translateX(-50%) translateY(-4px) rotate(5deg)}}',
+    '@keyframes petHomePeek{0%,100%{transform:translateX(-50%) scale(1)}45%{transform:translateX(-50%) scale(1.08) rotate(5deg)}70%{transform:translateX(-50%) scale(.97) rotate(-4deg)}}',
+    '@keyframes petHomeCuddle{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.12) rotate(-4deg)}}',
+    '.pet-home-furn{border:0;background:transparent;cursor:pointer;padding:0}',
+    '.pet-home-furn:focus-visible{outline:2px solid #9667a6;outline-offset:4px;border-radius:10px}',
+    '.pet-home-guestbook{margin-top:12px;padding:12px;border:1px solid #eee3f1;border-radius:15px;background:#fff9ff}',
+    '.pet-home-guestbook h4{margin:0 0 8px;color:#5e466c;font-size:12px}',
+    '.pet-home-guestbook-form{display:flex;gap:7px}',
+    '.pet-home-guestbook-form input{min-width:0;flex:1;border:1px solid #e7dce9;border-radius:10px;padding:9px 10px;font:inherit;font-size:10px;color:#493854;background:#fff}',
+    '.pet-home-guestbook-form button{border:0;border-radius:10px;padding:0 12px;background:#eadcf8;color:#68487d;font-size:10px;font-weight:900}',
+    '.pet-home-guestbook-list{display:grid;gap:7px;margin-top:9px;max-height:150px;overflow:auto}',
+    '.pet-home-guestbook-entry{display:flex;align-items:flex-start;gap:7px;padding:8px;border-radius:10px;background:#fff;border:1px solid #f0e8f2}',
+    '.pet-home-guestbook-entry .entry-copy{min-width:0;flex:1}',
+    '.pet-home-guestbook-entry strong{display:block;font-size:9px;color:#70577c}',
+    '.pet-home-guestbook-entry p{margin:3px 0 0;font-size:10px;line-height:1.4;color:#5e5067;overflow-wrap:anywhere}',
+    '.pet-home-guestbook-entry small{display:block;margin-top:3px;color:#a08fa5;font-size:8px}',
+    '.pet-home-guestbook-entry button{border:0;background:#f8edf5;color:#936d8c;border-radius:8px;padding:5px 7px;font-size:8px;font-weight:850}',
+    '.pet-home-guestbook-empty{font-size:9px;color:#9a899f;text-align:center;padding:8px}',
+    '@media(max-width:480px){.pet-home-visit-dialog{padding:11px}.pet-home-guestbook-form{flex-direction:column}.pet-home-guestbook-form button{padding:9px}}',
+    '#myGuestbookBtn{margin-left:0;background:#f7eaf6;color:#805b88}',
+    '.pet-multiplayer-card{margin:0 16px 15px;padding:15px;border:1px solid #eee3f1;border-radius:18px;background:linear-gradient(145deg,#fffaff,#f8eff9)}',
+    '.pet-multiplayer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px}',
+    '.pet-multiplayer-head h3{font-size:14px;margin:0;color:#513a60}',
+    '.pet-multiplayer-head p{font-size:10px;color:#897b9b;margin:5px 0 0;line-height:1.45}',
+    '.pet-online-status{font-size:9px;font-weight:850;color:#6b8c75;background:#e7f4e9;border-radius:99px;padding:6px 8px;white-space:nowrap}',
+    '.pet-online-status.offline{color:#8b7891;background:#f0e9f2}',
+    '.pet-select-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}',
+    '.pet-choice{min-width:0;border:1px solid #eadfed;border-radius:14px;background:#fff;padding:8px 4px 7px;color:#624b70;display:flex;flex-direction:column;align-items:center;gap:3px;transition:.16s}',
+    '.pet-choice.selected{border:2px solid #a66eae;background:#f7eafa;box-shadow:0 4px 12px #9d6aab22;padding:7px 3px 6px}',
+    '.pet-choice svg{width:100%;height:78px;max-width:82px;overflow:visible}',
+    '.pet-choice strong{font-size:10px}.pet-choice small{font-size:8px;color:#98879e;line-height:1.2;text-align:center}',
+    '.pet-choice .pet-check{font-size:8px;color:#8b5d9a;font-weight:900;min-height:10px}',
+    '.pet-online-line{font-size:10px;color:#806b8c;line-height:1.5;margin:10px 0 0}',
+    '.pet-online-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px 16px 16px}',
+    '.pet-player-card{min-width:0;background:#fff;border:1px solid #eee4f1;border-radius:15px;padding:9px;text-align:center}',
+    '.pet-player-art{height:96px;border-radius:11px;background:linear-gradient(145deg,#f7e8f4,#e5f1e8);display:grid;place-items:center;overflow:hidden}',
+    '.pet-player-art svg{height:94px;width:100%;max-width:112px}',
+    '.pet-player-card strong{display:block;font-size:11px;margin-top:7px;color:#594265}',
+    '.pet-player-card small{display:block;font-size:9px;color:#93839a;margin-top:3px}',
+    '.pet-player-card .player-state{display:inline-block;margin-top:6px;font-size:8px;font-weight:900;color:#4d9368;background:#e7f5e9;border-radius:99px;padding:4px 7px}',
+    '.pet-empty-online{grid-column:1/-1;background:#f8f0f8;border-radius:13px;padding:14px;color:#806b8c;font-size:10px;line-height:1.5;text-align:center}',
+    '.pet-discovery-setting{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:10px;color:#715b7e}.pet-discovery-setting input{accent-color:#9667a6}',
+    '.pet-cloud-note{font-size:9px;color:#9a899f;line-height:1.45;margin:8px 0 0}',
+    '.pet-avatar-fullbody svg{width:72px;height:76px;overflow:visible}',
+    '.profile-strip .avatar svg{width:36px;height:36px;display:block;overflow:visible}',
+    '.home-bunny[data-species]:not([data-species=bunny]) #petEars,.wardrobe-bunny[data-species]:not([data-species=bunny]) #petEars{opacity:0}',
+    '#homeBunny[data-species=bear] #petBody ellipse,#homeBunny[data-species=bear] #petLegs ellipse,#homeBunny[data-species=bear] #petArms ellipse,#homeBunny[data-species=bear] #petPaws ellipse,#homeBunny[data-species=bear] #petPaws circle,#homeBunny[data-species=bear] #petHead>circle:first-child,#wardrobeBunny[data-species=bear] #petBody ellipse,#wardrobeBunny[data-species=bear] #petLegs ellipse,#wardrobeBunny[data-species=bear] #petArms ellipse,#wardrobeBunny[data-species=bear] #petPaws ellipse,#wardrobeBunny[data-species=bear] #petPaws circle,#wardrobeBunny[data-species=bear] #petHead>circle:first-child{fill:#c58b5d}',
+    '#homeBunny[data-species=fox] #petBody ellipse,#homeBunny[data-species=fox] #petLegs ellipse,#homeBunny[data-species=fox] #petArms ellipse,#homeBunny[data-species=fox] #petPaws ellipse,#homeBunny[data-species=fox] #petPaws circle,#homeBunny[data-species=fox] #petHead>circle:first-child,#wardrobeBunny[data-species=fox] #petBody ellipse,#wardrobeBunny[data-species=fox] #petLegs ellipse,#wardrobeBunny[data-species=fox] #petArms ellipse,#wardrobeBunny[data-species=fox] #petPaws ellipse,#wardrobeBunny[data-species=fox] #petPaws circle,#wardrobeBunny[data-species=fox] #petHead>circle:first-child{fill:#e98b4d}',
+    '#homeBunny[data-species=cat] #petBody ellipse,#homeBunny[data-species=cat] #petLegs ellipse,#homeBunny[data-species=cat] #petArms ellipse,#homeBunny[data-species=cat] #petPaws ellipse,#homeBunny[data-species=cat] #petPaws circle,#homeBunny[data-species=cat] #petHead>circle:first-child,#wardrobeBunny[data-species=cat] #petBody ellipse,#wardrobeBunny[data-species=cat] #petLegs ellipse,#wardrobeBunny[data-species=cat] #petArms ellipse,#wardrobeBunny[data-species=cat] #petPaws ellipse,#wardrobeBunny[data-species=cat] #petPaws circle,#wardrobeBunny[data-species=cat] #petHead>circle:first-child{fill:#c5b7d8}',
+    '#homeBunny[data-species=puppy] #petBody ellipse,#homeBunny[data-species=puppy] #petLegs ellipse,#homeBunny[data-species=puppy] #petArms ellipse,#homeBunny[data-species=puppy] #petPaws ellipse,#homeBunny[data-species=puppy] #petPaws circle,#homeBunny[data-species=puppy] #petHead>circle:first-child,#wardrobeBunny[data-species=puppy] #petBody ellipse,#wardrobeBunny[data-species=puppy] #petLegs ellipse,#wardrobeBunny[data-species=puppy] #petArms ellipse,#wardrobeBunny[data-species=puppy] #petPaws ellipse,#wardrobeBunny[data-species=puppy] #petPaws circle,#wardrobeBunny[data-species=puppy] #petHead>circle:first-child{fill:#d9b58a}',
+    '#homeBunny[data-species=deer] #petBody ellipse,#homeBunny[data-species=deer] #petLegs ellipse,#homeBunny[data-species=deer] #petArms ellipse,#homeBunny[data-species=deer] #petPaws ellipse,#homeBunny[data-species=deer] #petPaws circle,#homeBunny[data-species=deer] #petHead>circle:first-child,#wardrobeBunny[data-species=deer] #petBody ellipse,#wardrobeBunny[data-species=deer] #petLegs ellipse,#wardrobeBunny[data-species=deer] #petArms ellipse,#wardrobeBunny[data-species=deer] #petPaws ellipse,#wardrobeBunny[data-species=deer] #petPaws circle,#wardrobeBunny[data-species=deer] #petHead>circle:first-child{fill:#c99162}',
+    '#homeBunny[data-species=frog] #petBody ellipse,#homeBunny[data-species=frog] #petLegs ellipse,#homeBunny[data-species=frog] #petArms ellipse,#homeBunny[data-species=frog] #petPaws ellipse,#homeBunny[data-species=frog] #petPaws circle,#homeBunny[data-species=frog] #petHead>circle:first-child,#wardrobeBunny[data-species=frog] #petBody ellipse,#wardrobeBunny[data-species=frog] #petLegs ellipse,#wardrobeBunny[data-species=frog] #petArms ellipse,#wardrobeBunny[data-species=frog] #petPaws ellipse,#wardrobeBunny[data-species=frog] #petPaws circle,#wardrobeBunny[data-species=frog] #petHead>circle:first-child{fill:#8fc68a}',
+    '@media(max-width:390px){.pet-select-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pet-choice svg{height:72px}}'
+  ].join('');
+  document.head.appendChild(style);
+
+  function bodySvg(species, small) {
+    const s = SPECIES[species] || SPECIES.bunny;
+    const ears = {
+      bunny: '<path d="M43 53 Q24 1 38 4 Q57 3 57 52Z M63 52 Q62 2 81 5 Q94 8 77 55Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><path d="M43 43 Q35 13 41 13 Q52 17 51 44Z M70 44 Q70 15 81 14 Q86 17 76 45Z" fill="'+s.shade+'"/>',
+      bear: '<circle cx="40" cy="48" r="16" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><circle cx="80" cy="48" r="16" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><circle cx="40" cy="48" r="8" fill="'+s.shade+'"/><circle cx="80" cy="48" r="8" fill="'+s.shade+'"/>',
+      fox: '<path d="M27 58 L35 9 Q53 22 58 56Z M62 56 Q70 22 88 9 L96 58Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><path d="M36 43 L39 18 L53 49Z M70 49 L84 18 L88 43Z" fill="'+s.shade+'"/>',
+      cat: '<path d="M27 60 L33 12 L58 49Z M62 49 L87 12 L93 60Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><path d="M36 45 L39 24 L51 47Z M69 47 L81 24 L84 45Z" fill="'+s.shade+'"/>',
+      puppy: '<path d="M34 36 Q10 29 15 65 Q18 83 38 72Z M82 36 Q106 29 101 65 Q98 83 78 72Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/>',
+      deer: '<path d="M33 53 Q17 28 23 22 Q39 24 42 49Z M85 53 Q101 28 95 22 Q79 24 76 49Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><path d="M39 32 Q26 12 22 4 M30 17 L18 15 M79 32 Q92 12 96 4 M88 17 L100 15" fill="none" stroke="'+s.detail+'" stroke-width="4" stroke-linecap="round"/>',
+      frog: '<circle cx="40" cy="37" r="17" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><circle cx="80" cy="37" r="17" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/>'
+    }[species] || '';
+    const tail = species === 'fox'
+      ? '<path d="M79 112 Q110 106 102 137 Q95 158 72 139 Q96 139 88 121Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><path d="M73 140 Q91 143 96 130 Q96 149 78 148Z" fill="'+s.shade+'"/>'
+      : species === 'cat' ? '<path d="M82 115 Q111 112 101 137 Q93 151 80 140 Q104 139 91 124Z" fill="none" stroke="'+s.fur+'" stroke-width="9" stroke-linecap="round"/>'
+      : '<ellipse cx="91" cy="128" rx="11" ry="10" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/>';
+    const face = species === 'frog'
+      ? '<ellipse cx="45" cy="69" rx="3" ry="4" fill="#314d36"/><ellipse cx="75" cy="69" rx="3" ry="4" fill="#314d36"/><path d="M50 81 Q60 89 70 81" fill="none" stroke="#4f8d58" stroke-width="2.5" stroke-linecap="round"/>'
+      : '<ellipse cx="46" cy="70" rx="3.2" ry="4" fill="#493b50"/><ellipse cx="74" cy="70" rx="3.2" ry="4" fill="#493b50"/><ellipse cx="60" cy="79" rx="4" ry="3" fill="'+s.detail+'"/><path d="M60 82 Q55 88 50 84 M60 82 Q65 88 70 84" fill="none" stroke="#805f78" stroke-width="1.8" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 120 160" role="img" aria-label="Full body '+s.name+' pet"><ellipse cx="60" cy="150" rx="34" ry="5" fill="#8d759a" opacity=".18"/>'+tail+ears+'<ellipse cx="60" cy="112" rx="27" ry="31" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><path d="M41 103 Q28 111 31 130" fill="none" stroke="'+s.fur+'" stroke-width="10" stroke-linecap="round"/><path d="M79 103 Q92 111 89 130" fill="none" stroke="'+s.fur+'" stroke-width="10" stroke-linecap="round"/><ellipse cx="43" cy="139" rx="13" ry="8" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><ellipse cx="77" cy="139" rx="13" ry="8" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/><circle cx="60" cy="67" r="31" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="2"/>'+face+(species==='deer'?'<circle cx="43" cy="97" r="3" fill="#fff2d8"/><circle cx="74" cy="116" r="3" fill="#fff2d8"/>':'')+(species==='fox'?'<path d="M60 78 Q52 94 60 96 Q68 94 60 78Z" fill="'+s.shade+'"/>':'')+'</svg>';
+  }
+
+  function addHomeSpeciesDetails(container,species) {
+    if (!container) return;
+    const svg = container.querySelector('svg');
+    if (!svg) return;
+    let g = svg.querySelector('#petSpeciesDetails');
+    if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('id','petSpeciesDetails'); g.setAttribute('pointer-events','none'); const head=svg.querySelector('#petHead'); svg.insertBefore(g,head||null); }
+    const s=SPECIES[species]||SPECIES.bunny;
+    const art={
+      bunny:'',
+      bear:'<circle cx="79" cy="52" r="18" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="141" cy="52" r="18" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="79" cy="52" r="9" fill="'+s.shade+'"/><circle cx="141" cy="52" r="9" fill="'+s.shade+'"/>',
+      fox:'<path d="M57 67 L72 4 Q91 19 98 65Z M123 65 Q130 19 149 4 L164 67Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M72 49 L76 18 L91 53Z M129 53 L144 18 L148 49Z" fill="'+s.shade+'"/>',
+      cat:'<path d="M55 67 L67 5 L103 55Z M117 55 L153 5 L165 67Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M69 49 L73 21 L93 54Z M127 54 L147 21 L151 49Z" fill="'+s.shade+'"/>',
+      puppy:'<path d="M76 60 Q36 37 34 89 Q38 123 70 111Z M144 60 Q184 37 186 89 Q182 123 150 111Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/>',
+      deer:'<ellipse cx="79" cy="53" rx="16" ry="25" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><ellipse cx="141" cy="53" rx="16" ry="25" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M83 38 Q60 8 58 1 M67 19 L49 17 M137 38 Q160 8 162 1 M153 19 L171 17" fill="none" stroke="'+s.detail+'" stroke-width="5" stroke-linecap="round"/>',
+      frog:'<circle cx="79" cy="48" r="19" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="141" cy="48" r="19" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/>'
+    };
+    g.innerHTML=art[species]||'';
+  }
+
+  function applySpecies(species) {
+    if (!SPECIES[species]) species = 'bunny';
+    ['homeBunny','wardrobeBunny'].forEach(id => {
+      const el = $(id);
+      if (el) { el.dataset.species = species; el.setAttribute('aria-label', (petName() || 'Your pet')+', a full-body '+SPECIES[species].name.toLowerCase()); addHomeSpeciesDetails(el,species); }
+    });
+    const avatar = $('petAvatar');
+    if (avatar) { avatar.innerHTML = bodySvg(species, true); avatar.classList.add('pet-avatar-fullbody'); }
+    const meta = $('petMeta');
+    if (meta) meta.textContent = SPECIES[species].name+' · '+SPECIES[species].traits;
+    const strip = document.querySelector('.profile-strip .avatar');
+    if (strip) strip.innerHTML = bodySvg(species, true);
+    document.querySelectorAll('.pet-choice').forEach(btn => {
+      const selected = btn.dataset.species === species;
+      btn.classList.toggle('selected', selected);
+      btn.querySelector('.pet-check').textContent = selected ? '✓ SELECTED' : '';
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    try { localStorage.setItem('tambayanHeartsPetSpecies', species); } catch (_) {}
+    if (window.tambayanHeartsSetMySpecies) window.tambayanHeartsSetMySpecies(species);
+  }
+
+  function petName() {
+    const input = $('petNameInput');
+    return (input && input.value.trim()) || readLocal('tambayanHeartsPetName','Your pet');
+  }
+
+  function setStatus(message, online) {
+    const el = $('petOnlineStatus');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.toggle('offline', !online);
+  }
+
+  function injectChooser() {
+    const home = $('view-home');
+    if (!home || $('petMultiplayerCard')) return;
+    const intro = home.querySelector('.match-intro');
+    if (!intro) return;
+    const card = document.createElement('section');
+    card.className = 'pet-multiplayer-card';
+    card.id = 'petMultiplayerCard';
+    card.innerHTML = '<div class="pet-multiplayer-head"><div><h3>🐾 Choose your own little companion</h3><p>Every player gets their own full-body pet. Pick the friend you want to bring into Tambayan Hearts.</p></div><span class="pet-online-status offline" id="petOnlineStatus">Connecting…</span></div><div class="pet-select-grid" id="petSelectGrid"></div><div class="pet-privacy-controls"><label><input type="checkbox" id="petDiscoverable" checked> Show my pet in the public neighborhood</label><label><input type="checkbox" id="petAllowFriendRequests" checked> Allow friend requests</label><label><input type="checkbox" id="petAllowVisitors" checked> Allow accepted friends to visit my home</label></div><p class="pet-online-line" id="petSaveStatus">Your pet choice is saved on this device until your Tambayan account connects.</p><p class="pet-cloud-note">Your email and private account details are never shown to other players. You can change these privacy settings anytime.</p>';
+    intro.insertAdjacentElement('afterend', card);
+    const grid = $('petSelectGrid');
+    Object.keys(SPECIES).forEach(species => {
+      const s = SPECIES[species];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pet-choice';
+      btn.dataset.species = species;
+      btn.innerHTML = bodySvg(species)+'<strong>'+s.name+'</strong><small>'+s.traits+'</small><span class="pet-check"></span>';
+      btn.addEventListener('click', () => {
+        applySpecies(species);
+        if (myProfile) saveCloudProfile({species:species});
+        else if ($('petSaveStatus')) $('petSaveStatus').textContent = 'Your '+s.name.toLowerCase()+' is selected. Sign in to Tambayanverse to share it with everyone.';
+      });
+      grid.appendChild(btn);
+    });
+    const privacyFields = [
+      ['petDiscoverable','discoverable'],
+      ['petAllowFriendRequests','allow_friend_requests'],
+      ['petAllowVisitors','allow_visitors']
+    ];
+    privacyFields.forEach(([elementId,field]) => {
+      const input = $(elementId);
+      if (input) input.addEventListener('change', () => {
+        if (myProfile) saveCloudProfile({[field]:input.checked});
+        else if ($('petSaveStatus')) $('petSaveStatus').textContent = 'This setting will sync when your Tambayan account is connected.';
+      });
+    });
+  }
+
+  let roomSaveTimer = null;
+  function scheduleRoomCloudSave(){
+    if(roomSaveTimer) clearTimeout(roomSaveTimer);
+    roomSaveTimer=setTimeout(async()=>{
+      roomSaveTimer=null;
+      if(!currentUser||!myProfile||!window.tambayanHeartsGetRoomSnapshot)return;
+      if(busy){scheduleRoomCloudSave();return}
+      await saveCloudProfile({room:window.tambayanHeartsGetRoomSnapshot()});
+    },650);
+  }
+  window.addEventListener('tambayan-hearts-room-change',scheduleRoomCloudSave);
+  async function saveCloudProfile(changes) {
+    if (!client || !currentUser || !myProfile || busy) return;
+    busy = true;
+    const next = Object.assign({}, myProfile, changes || {}, {
+      user_id: currentUser.id,
+      pet_name: petName(),
+      updated_at: new Date().toISOString()
+    });
+    const {data,error} = await client.from('tambayan_pet_profiles').upsert(next,{onConflict:'user_id'}).select().single();
+    busy = false;
+    if (error) {
+      console.error('Tambayan Hearts profile save failed:',error);
+      if ($('petSaveStatus')) $('petSaveStatus').textContent = 'Could not sync just now. Your pet is still saved on this device.';
+      return;
+    }
+    myProfile = data;
+    if ($('petSaveStatus')) $('petSaveStatus').textContent = 'Saved to your Tambayan account · your pet is ready to meet friends! 💗';
+    if (myProfile && myProfile.discoverable) connectPresence();
+    else if (presenceChannel) { client.removeChannel(presenceChannel); presenceChannel = null; onlinePlayers = []; renderOnlinePlayers(); }
+  }
+
+  function presencePayload() {
+    return {
+      user_id: currentUser.id,
+      pet_name: myProfile ? myProfile.pet_name : petName(),
+      species: myProfile ? myProfile.species : readLocal('tambayanHeartsPetSpecies','bunny'),
+      personality: myProfile ? myProfile.personality : readLocal('tambayanHeartsPersonality','curious'),
+      life_stage: (Number(readLocal('tambayanHeartsGrowthXP','0'))||0) >= 120 ? 'Adult' : (Number(readLocal('tambayanHeartsGrowthXP','0'))||0) >= 48 ? 'Teen' : 'Baby',
+      allow_visitors: myProfile ? !!myProfile.allow_visitors : true,
+      allow_friend_requests: myProfile ? myProfile.allow_friend_requests !== false : true,
+      seen_at: new Date().toISOString()
+    };
+  }
+
+  let friendRequests = [];
+  let petFriends = [];
+  function showPetProfile(profile, own) {
+    const p = profile || {};
+    let overlay = $('petProfileOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'petProfileOverlay';
+      overlay.className = 'pet-profile-overlay';
+      overlay.innerHTML = '<section class="pet-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="petProfileTitle"><div class="pet-profile-top"><div class="pet-profile-art" id="petProfileArt"></div><div><h3 id="petProfileTitle"></h3><div id="petProfileMeta" class="pet-meta"></div></div></div><div class="pet-profile-detail" id="petProfileDetail"></div><p id="petProfilePrivacy"></p><div class="modal-actions"><button type="button" class="soft-btn" id="petProfileClose">Close</button></div></section>';
+      document.body.appendChild(overlay);
+      $('petProfileClose').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();overlay.classList.remove('open');});
+      overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.classList.remove('open')});
+    }
+    if(!overlay.isConnected)document.body.appendChild(overlay);
+    const species = SPECIES[p.species] ? p.species : 'bunny';
+    $('petProfileArt').innerHTML = bodySvg(species);
+    $('petProfileTitle').textContent = (p.pet_name || 'Little friend') + (own ? ' · Your pet' : '');
+    const stage = own ? ((Number(readLocal('tambayanHeartsGrowthXP','0'))||0)>=120?'Adult':(Number(readLocal('tambayanHeartsGrowthXP','0'))||0)>=48?'Teen':'Baby') : (p.life_stage || 'Baby');
+    $('petProfileMeta').textContent = SPECIES[species].name+' · '+stage+' · '+(p.personality || 'curious');
+    $('petProfileDetail').textContent = own
+      ? 'This is your pet’s public-facing profile. Your email and private account information are never shown.'
+      : 'A little companion from the Tambayan Hearts neighborhood. Say hello gently and let the friendship grow at its own pace.';
+    $('petProfilePrivacy').textContent = own
+      ? 'Privacy: '+(p.discoverable?'Visible in the neighborhood':'Hidden from discovery')+' · '+(p.allow_friend_requests===false?'Friend requests off':'Friend requests on')+' · '+(p.allow_visitors?'Visitors allowed':'Home visits off')
+      : (p.allow_visitors?'This pet allows home visits from accepted friends.':'This pet’s home is private.');
+    overlay.classList.add('open');
+    overlay.style.display='flex';
+    overlay.style.pointerEvents='auto';
+    overlay.style.zIndex='100001';
+  }
+  function buildOnlineCard(p) {
+    const species = SPECIES[p.species] ? p.species : 'bunny';
+    const card = document.createElement('article');
+    card.className = 'pet-player-card';
+    const art = document.createElement('div'); art.className='pet-player-art'; art.innerHTML=bodySvg(species);
+    const name = document.createElement('strong'); name.textContent=p.pet_name || 'Little friend';
+    const meta = document.createElement('small'); meta.textContent=SPECIES[species].name+' · '+(p.life_stage||'Baby')+' · '+(p.personality||'curious');
+    const state = document.createElement('span'); state.className='player-state'; state.textContent='● ONLINE';
+    const actions = document.createElement('div'); actions.className='pet-card-actions';
+    const view = document.createElement('button'); view.type='button'; view.textContent='View profile'; view.setAttribute('aria-label','View '+(p.pet_name||'pet')+' profile');
+    view.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showPetProfile(p,false);});
+    const relationship = friendRequests.find(r=>(r.requester_id===currentUser?.id&&r.recipient_id===p.user_id)||(r.recipient_id===currentUser?.id&&r.requester_id===p.user_id));
+    const isFriend = petFriends.some(f=>f.user_id===p.user_id);
+    const add = document.createElement('button'); add.type='button'; add.className='primary';
+    if(isFriend){add.textContent='Friends ✓';add.disabled=true}
+    else if(relationship?.status==='pending' && relationship.requester_id===currentUser?.id){add.textContent='Request sent';add.disabled=true}
+    else if(relationship?.status==='pending'){add.textContent='Respond';add.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const tab=document.querySelector('[data-view="friends"]');if(tab)tab.click();else notifyFriend('Open the Friends tab to respond to this request. 💌');});}
+    else {add.textContent='Add friend';add.disabled=!currentUser || !client || p.allow_friend_requests===false;add.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();sendFriendRequest(p.user_id,p.pet_name);});}
+    actions.append(view,add);
+    card.append(art,name,meta,state,actions);
+    return card;
+  }
+  function ensurePlazaButton() {
+    if ($('petPlazaLaunch')) return;
+    const anchor=$('petVisitGrid')||$('matchGrid');
+    if(!anchor||!anchor.parentElement)return;
+    const button=document.createElement('button');button.type='button';button.id='petPlazaLaunch';button.className='pet-plaza-launch';button.textContent='🌷 Enter Shared Pet Plaza';
+    button.addEventListener('click',openPetPlaza);
+    anchor.parentElement.insertBefore(button,anchor);
+  }
+  function renderOnlinePlayers() {
+    ensurePlazaButton();
+    const match = $('matchGrid');
+    const visits = $('petVisitGrid');
+    const unique = new Map();
+    onlinePlayers.forEach(p => { if (p.user_id && p.user_id !== (currentUser && currentUser.id)) unique.set(p.user_id,p); });
+    const list = Array.from(unique.values());
+    if ($('onlineCount')) $('onlineCount').textContent = list.length+' online';
+    if ($('petPlazaOverlay')?.classList.contains('open')) renderPetPlaza();
+    [match,visits].forEach(container => {
+      if (!container) return;
+      container.innerHTML='';
+      if (!list.length) {
+        const empty=document.createElement('div');empty.className='pet-empty-online';empty.textContent='🌷 No other pets are online right now. Leave Tambayan Hearts open and your friends will appear here when they join.';
+        container.appendChild(empty);return;
+      }
+      list.forEach(p=>container.appendChild(buildOnlineCard(p)));
+    });
+    if (window.tambayanHeartsSetOnlineVisitors) window.tambayanHeartsSetOnlineVisitors(list);
+  }
+  function renderFriendRows(containerId, rows, mode) {
+    const container=$(containerId);if(!container)return;container.innerHTML='';
+    if(!rows.length){const empty=document.createElement('div');empty.className='pet-empty-online';empty.textContent=mode==='incoming'?'No new requests right now. 🌷':mode==='friends'?'Your little circle is just beginning. 💗':'No pending sent requests.';container.appendChild(empty);return;}
+    rows.forEach(item=>{
+      const profile=item.profile||{},species=SPECIES[profile.species]?profile.species:'bunny';
+      const row=document.createElement('article');row.className='friend-row';
+      const art=document.createElement('div');art.className='friend-art';art.innerHTML=bodySvg(species);
+      const copy=document.createElement('div');copy.className='friend-copy';
+      const title=document.createElement('strong');title.textContent=profile.pet_name||'Little friend';
+      const meta=document.createElement('small');meta.textContent=SPECIES[species].name+' · '+(profile.personality||'curious')+(mode==='friends'?' · Friends':'');
+      copy.append(title,meta);
+      const actions=document.createElement('div');actions.className='friend-actions';
+      if(mode==='incoming'){
+        const accept=document.createElement('button');accept.type='button';accept.className='accept';accept.textContent='Accept';accept.addEventListener('click',()=>respondFriendRequest(item.id,'accepted'));
+        const decline=document.createElement('button');decline.type='button';decline.className='decline';decline.textContent='Not now';decline.addEventListener('click',()=>respondFriendRequest(item.id,'declined'));
+        actions.append(accept,decline);
+      } else if(mode==='sent') {
+        const pending=document.createElement('button');pending.type='button';pending.disabled=true;pending.textContent='Waiting for reply';actions.append(pending);
+        const cancel=document.createElement('button');cancel.type='button';cancel.className='decline';cancel.textContent='Cancel';cancel.addEventListener('click',()=>cancelFriendRequest(item.id));actions.append(cancel);
+      } else {
+        const view=document.createElement('button');view.type='button';view.textContent='View profile';view.addEventListener('click',()=>showPetProfile(profile,false));actions.append(view);
+        const visit=document.createElement('button');visit.type='button';visit.className='accept';visit.textContent=profile.allow_visitors?'Visit home 🏡':'Home private';visit.disabled=!profile.allow_visitors;visit.addEventListener('click',()=>visitFriendHome(profile.user_id,profile.pet_name));actions.append(visit);
+      }
+      row.append(art,copy,actions);container.appendChild(row);
+    });
+  }
+  const visitWallColors={sky:'#d8eafa',lavender:'#d9c9ee',meadow:'#cfe8d8',starlight:'#b9b1d9'};
+  const visitFloorColors={soft:'#f4e8db',wood:'#d6a77f',cloud:'#f4edf5'};
+  const visitDecor={stars:'✨',picture:'🖼️',flowers:'🌼',moon:'🌙',books:'📚',balloons:'🎈'};
+  const visitFurniture={armchair:['🪑','Berry Armchair'],bookcase:['📚','Storybook Shelf'],flowerTable:['🌷','Flower Table'],cloudPouf:['☁️','Cloud Pouf'],piano:['🎹','Tiny Piano'],teaTable:['🫖','Tea Table'],toyChest:['🧸','Toy Chest'],canopy:['🌙','Dream Canopy']};
+  async function visitFriendHome(friendId,friendName){
+    if(!client||!currentUser||!friendId||friendId===currentUser.id)return;
+    const localFriend=friendRequests.some(r=>r.status==='accepted'&&((r.requester_id===currentUser.id&&r.recipient_id===friendId)||(r.recipient_id===currentUser.id&&r.requester_id===friendId)));
+    if(!localFriend){notifyFriend('Home visits are only for accepted friends. 💗');return}
+    let confirmed=false;
+    const direct=await client.from('tambayan_pet_friend_requests').select('id').eq('status','accepted').eq('requester_id',currentUser.id).eq('recipient_id',friendId).maybeSingle();
+    confirmed=!!direct.data&&!direct.error;
+    if(!confirmed){
+      const reverse=await client.from('tambayan_pet_friend_requests').select('id').eq('status','accepted').eq('requester_id',friendId).eq('recipient_id',currentUser.id).maybeSingle();
+      confirmed=!!reverse.data&&!reverse.error;
+    }
+    if(!confirmed){notifyFriend('That friendship is no longer active. Refresh your friends list.');await loadFriendData();return}
+    const {data:profile,error}=await client.from('tambayan_pet_profiles').select('user_id,pet_name,species,personality,outfit,accessory,room,allow_visitors').eq('user_id',friendId).maybeSingle();
+    if(error||!profile){notifyFriend('Could not open that home right now.');return}
+    if(profile.allow_visitors!==true){notifyFriend('This little home is private right now. 🌷');await loadFriendData();return}
+    openFriendHome(profile);
+  }
+  function showHomeVisitReaction(message,animation='react-hop'){
+    const pet=$('petHomeGuest'),bubble=$('petHomeWave');
+    if(!pet||!bubble)return;
+    pet.classList.remove('react-hop','react-peek','react-cuddle');
+    void pet.offsetWidth;
+    pet.classList.add(animation);
+    bubble.textContent=message;
+    bubble.classList.add('show');
+    clearTimeout(window.tambayanHomeVisitReactionTimer);
+    window.tambayanHomeVisitReactionTimer=setTimeout(()=>{
+      bubble.classList.remove('show');
+      pet.classList.remove('react-hop','react-peek','react-cuddle');
+    },1900);
+  }
+  async function loadHomeGuestbook(hostId){
+    const list=$('petHomeGuestbookList');
+    if(!list||!client||!currentUser)return;
+    list.innerHTML='<div class="pet-home-guestbook-empty">Opening the little guestbook…</div>';
+    const {data,error}=await client.from('tambayan_pet_home_guestbook')
+      .select('id,author_id,message,created_at')
+      .eq('host_id',hostId).order('created_at',{ascending:false}).limit(20);
+    if(error){
+      list.innerHTML='<div class="pet-home-guestbook-empty">The guestbook is taking a tiny nap. Try again in a moment. 🌷</div>';
+      console.warn('Could not load pet home guestbook:',error);return;
+    }
+    const rows=data||[];
+    const authorIds=[...new Set(rows.map(row=>row.author_id).filter(Boolean))];
+    let names=new Map();
+    if(authorIds.length){
+      const result=await client.from('tambayan_pet_profiles').select('user_id,pet_name').in('user_id',authorIds);
+      if(!result.error)names=new Map((result.data||[]).map(profile=>[profile.user_id,profile.pet_name]));
+    }
+    list.innerHTML='';
+    if(!rows.length){
+      list.innerHTML='<div class="pet-home-guestbook-empty">No notes yet. You could be the first to leave a little hello. 💌</div>';
+      return;
+    }
+    rows.forEach(row=>{
+      const entry=document.createElement('article');entry.className='pet-home-guestbook-entry';
+      const copy=document.createElement('div');copy.className='entry-copy';
+      const author=document.createElement('strong');author.textContent=names.get(row.author_id)||'Little friend';
+      const message=document.createElement('p');message.textContent=row.message;
+      const date=document.createElement('small');date.textContent=new Date(row.created_at).toLocaleString();
+      copy.append(author,message,date);entry.appendChild(copy);
+      if(currentUser.id===hostId){
+        const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
+        remove.addEventListener('click',()=>deleteHomeGuestbookEntry(row.id,hostId));
+        entry.appendChild(remove);
+      }
+      list.appendChild(entry);
+    });
+  }
+  async function deleteHomeGuestbookEntry(entryId,hostId){
+    if(!client||!currentUser||currentUser.id!==hostId)return;
+    const {error}=await client.from('tambayan_pet_home_guestbook').delete().eq('id',entryId).eq('host_id',hostId);
+    if(error){notifyFriend('Could not remove that note right now.');return}
+    notifyFriend('Guestbook note removed. 🌷');
+    await loadHomeGuestbook(hostId);
+  }
+  async function submitHomeGuestbook(hostId){
+    const input=$('petHomeGuestbookInput'),button=$('petHomeGuestbookSend');
+    if(!client||!currentUser||!input||!button)return;
+    const message=input.value.trim();
+    if(!message){input.focus();return}
+    if(message.length>240){notifyFriend('Keep your little note under 240 characters.');return}
+    button.disabled=true;
+    const {error}=await client.from('tambayan_pet_home_guestbook').insert({
+      host_id:hostId,author_id:currentUser.id,message
+    });
+    button.disabled=false;
+    if(error){
+      console.warn('Could not sign pet home guestbook:',error);
+      notifyFriend('Only accepted friends can leave a note in this home. 💗');return;
+    }
+    input.value='';
+    notifyFriend('Your little note has been left! 💌');
+    await loadHomeGuestbook(hostId);
+  }
+  function broadcastHomeVisitActivity(kind,hostId,message){
+    if(!presenceChannel||!hostId)return;
+    presenceChannel.send({type:'broadcast',event:'home-visit-activity',payload:{kind,host_id:hostId,actor_id:currentUser&&currentUser.id,actor_name:myProfile&&myProfile.pet_name||petName(),message}});
+  }
+  function receiveHomeVisitActivity(payload){
+    if(!payload||!$('petHomeVisitOverlay')?.classList.contains('open')||$('petHomeVisitOverlay').dataset.hostId!==payload.host_id)return;
+    const host=$('petHomeGuest'),visitor=$('petHomeVisitor'),ball=$('petHomePlayBall');
+    const classes={dance:'together-dance',boop:'together-boop',chase:'together-chase',snack:'together-snack',hide:'together-hide',photo:'together-photo',cuddle:'react-cuddle',peek:'react-peek',play:'react-hop'};
+    const cls=classes[payload.kind];if(cls){[host,visitor].filter(Boolean).forEach(p=>{p.classList.remove(cls);void p.offsetWidth;p.classList.add(cls)});}
+    if(payload.kind==='chase'&&ball){ball.classList.add('show');setTimeout(()=>ball.classList.remove('show'),2600)}
+    const bubble=$('petHomeWave');if(bubble){bubble.textContent=(payload.actor_name||'A friend')+': '+(payload.message||'Let’s play!');bubble.classList.add('show');setTimeout(()=>bubble.classList.remove('show'),2300)}
+  }
+
+  function openFriendHome(profile){
+    let overlay=$('petHomeVisitOverlay');
+    if(!overlay){
+      overlay=document.createElement('div');overlay.id='petHomeVisitOverlay';overlay.className='pet-home-visit-overlay';
+      overlay.innerHTML='<section class="pet-home-visit-dialog" role="dialog" aria-modal="true" aria-labelledby="petHomeVisitTitle"><div class="pet-home-visit-head"><div><h3 id="petHomeVisitTitle"></h3><p id="petHomeVisitSubtitle">A little peek inside a friend’s cozy home</p></div><button type="button" id="petHomeVisitClose" aria-label="Close home visit" style="border:0;background:#f1e7f3;border-radius:50%;width:34px;height:34px;color:#765c82;font-size:18px">×</button></div><div class="pet-home-room" id="petHomeRoom"><div class="pet-home-window">☀️</div><div class="pet-home-shelf">🪴　📚　🧸</div><div class="pet-home-rug">✿　☁　✿</div><div id="petHomeDecorLayer"></div><div id="petHomeFurnitureLayer"></div><div class="pet-home-guest" id="petHomeGuest" title="Host pet"></div><div class="pet-home-guest-name" id="petHomeGuestName"></div><div class="pet-home-visitor" id="petHomeVisitor" title="Your pet visiting"></div><div class="pet-home-visitor-name" id="petHomeVisitorName"></div><div class="pet-home-play-ball" id="petHomePlayBall" aria-hidden="true">⚽</div><div class="pet-home-wave" id="petHomeWave">Hello, little friend! 💗</div></div><div class="pet-home-visit-actions"><button type="button" data-home-action="cuddle">Give a gentle cuddle 💗</button><button type="button" data-home-action="peek">Play peekaboo 🙈</button><button type="button" data-home-action="play">Play together 🧸</button><button type="button" data-home-action="dance">Dance together 💃</button><button type="button" data-home-action="boop">Nose boop 🐽</button><button type="button" data-home-action="chase">Chase the ball ⚽</button><button type="button" data-home-action="snack">Share a snack 🥕</button><button type="button" data-home-action="hide">Hide-and-seek 🌷</button><button type="button" data-home-action="photo">Photo pose 📸</button></div><div class="pet-home-visit-foot"><span id="petHomeVisitDetails">You’re visiting as a friend.</span><button type="button" id="petHomeWaveButton">Wave hello 👋</button></div><section class="pet-home-guestbook"><h4>💌 Little Guestbook</h4><form class="pet-home-guestbook-form" id="petHomeGuestbookForm"><input id="petHomeGuestbookInput" maxlength="240" autocomplete="off" placeholder="Leave a kind little note…" aria-label="Guestbook message"><button id="petHomeGuestbookSend" type="submit">Sign guestbook</button></form><div class="pet-home-guestbook-list" id="petHomeGuestbookList" aria-live="polite"></div></section></section>';
+      document.body.appendChild(overlay);
+      $('petHomeVisitClose').addEventListener('click',()=>overlay.classList.remove('open'));
+      overlay.addEventListener('click',event=>{
+        if(event.target===overlay)overlay.classList.remove('open');
+        const action=event.target.closest('[data-home-action]');
+        if(action){
+          const kind=action.dataset.homeAction,host=$('petHomeGuest'),visitor=$('petHomeVisitor'),ball=$('petHomePlayBall');
+          const paired={dance:['together-dance','A tiny dance party! Both pets are wiggling together! 💃'],boop:['together-boop','Boop! A very important nose greeting. 🐽'],chase:['together-chase','Zoomies! They’re chasing the ball together! ⚽'],snack:['together-snack','Crunch crunch… snack time with a friend! 🥕'],hide:['together-hide','Where did you go? Peekaboo, found you! 🙈'],photo:['together-photo','Say cheeeese! Bestie photo moment! 📸']};
+          if(paired[kind]){
+            const [className,message]=paired[kind];
+            broadcastHomeVisitActivity(kind,overlay.dataset.hostId,message);
+            [host,visitor].forEach(pet=>{pet.classList.remove(className);void pet.offsetWidth;pet.classList.add(className)});
+            if(kind==='chase'){ball.classList.add('show');clearTimeout(window.tambayanHomeVisitBallTimer);window.tambayanHomeVisitBallTimer=setTimeout(()=>ball.classList.remove('show'),2600)}
+            showHomeVisitReaction(message,'react-hop');
+            clearTimeout(window.tambayanHomeVisitPairTimer);
+            window.tambayanHomeVisitPairTimer=setTimeout(()=>[host,visitor].forEach(pet=>pet.classList.remove(className)),2600);
+          }else if(kind==='cuddle'){broadcastHomeVisitActivity(kind,overlay.dataset.hostId,'A gentle cuddle! 💗');showHomeVisitReaction('Aww, thank you for the gentle cuddle! 💗','react-cuddle');}
+          else if(kind==='peek'){broadcastHomeVisitActivity(kind,overlay.dataset.hostId,'Peekabooo! 🙈');showHomeVisitReaction('Peekabooo! I found you! 🙈','react-peek');}
+          else {broadcastHomeVisitActivity(kind,overlay.dataset.hostId,'Playtime with a friend! 🧸');showHomeVisitReaction('Yay! Playtime with a friend! 🧸','react-hop');}
+        }
+        const furniture=event.target.closest('[data-furniture-id]');
+        if(furniture){
+          const kind=furniture.dataset.furnitureId;
+          const messages={
+            armchair:'This chair is so cozy. Let’s sit together! 🪑',
+            bookcase:'Story time! Which page shall we read? 📚',
+            flowerTable:'Sniff sniff… these flowers smell lovely! 🌷',
+            cloudPouf:'A tiny cloud nap sounds perfect. ☁️',
+            piano:'Ding ding! A little home concert! 🎹',
+            teaTable:'Tea party time! You’re invited. 🫖',
+            toyChest:'Ooh, toys! Let’s pick one! 🧸',
+            canopy:'A quiet little star-gazing moment. 🌙'
+          };
+          broadcastHomeVisitActivity('furniture',overlay.dataset.hostId,messages[kind]||'Let’s enjoy this cozy corner!');
+          showHomeVisitReaction(messages[kind]||'Let’s enjoy this cozy corner!',kind==='cloudPouf'||kind==='canopy'?'react-cuddle':'react-hop');
+        }
+      });
+      $('petHomeGuest').addEventListener('click',()=>showHomeVisitReaction('Hello hello! I’m happy you came by! 🥰','react-hop'));
+      $('petHomeVisitor').addEventListener('click',()=>showHomeVisitReaction('That’s your little friend visiting too! 💗','react-hop'));
+      $('petHomeWaveButton').addEventListener('click',()=>showHomeVisitReaction('Hello, little friend! So happy you’re here! 👋','react-hop'));
+      $('petHomeGuestbookForm').addEventListener('submit',event=>{
+        event.preventDefault();
+        submitHomeGuestbook(overlay.dataset.hostId);
+      });
+    }
+    const room=profile.room&&typeof profile.room==='object'?profile.room:{};
+    const wall=visitWallColors[room.wall]?room.wall:'sky',floor=visitFloorColors[room.floor]?room.floor:'soft';
+    overlay.dataset.hostId=profile.user_id;
+    $('petHomeRoom').style.background='linear-gradient('+visitWallColors[wall]+' 0 42%,'+visitFloorColors[floor]+' 42% 100%)';
+    const isOwner=!!(currentUser&&currentUser.id===profile.user_id);
+    $('petHomeVisitTitle').textContent=isOwner?'Your cozy home 🏡':(profile.pet_name||'Little friend')+'’s home 🏡';
+    $('petHomeVisitSubtitle').textContent=isOwner?'Your little home, and the notes friends left behind.':'A cozy little home, shared with permission.';
+    $('petHomeVisitDetails').textContent=isOwner?'Your pet home · '+(profile.pet_name||'Little friend'):'You’re visiting '+(profile.pet_name||'your friend')+' · '+(profile.personality||'curious')+' pet';
+    const species=SPECIES[profile.species]?profile.species:'bunny';
+    $('petHomeGuest').innerHTML=bodySvg(species);
+    $('petHomeGuestName').textContent=profile.pet_name||'Little friend';
+    const visitorSpecies=SPECIES[myProfile&&myProfile.species]?myProfile.species:readLocal('tambayanHeartsPetSpecies','bunny');
+    const visitorName=(myProfile&&myProfile.pet_name)||petName();
+    $('petHomeVisitor').innerHTML=bodySvg(visitorSpecies);
+    $('petHomeVisitorName').textContent=visitorName+' · visiting';
+    $('petHomeVisitor').style.display=isOwner?'none':'grid';
+    $('petHomeVisitorName').style.display=isOwner?'none':'block';
+    const decorLayer=$('petHomeDecorLayer');decorLayer.innerHTML='';
+    (Array.isArray(room.decor)?room.decor:[]).filter(key=>visitDecor[key]).forEach((key,index)=>{
+      const item=document.createElement('span');item.className='pet-home-decor';item.textContent=visitDecor[key];
+      const spots=[{left:43,top:20},{left:72,top:17},{left:10,top:65},{left:83,top:48},{left:61,top:67},{left:28,top:18}][index];
+      item.style.left=spots.left+'%';item.style.top=spots.top+'%';decorLayer.appendChild(item);
+    });
+    const furnitureLayer=$('petHomeFurnitureLayer');furnitureLayer.innerHTML='';
+    (Array.isArray(room.furniture)?room.furniture:[]).filter(item=>item&&visitFurniture[item.id]).slice(0,5).forEach(item=>{
+      const data=visitFurniture[item.id],piece=document.createElement('button');piece.type='button';piece.className='pet-home-furn';piece.dataset.furnitureId=item.id;piece.setAttribute('aria-label','Interact with '+data[1]);piece.textContent=data[0];
+      piece.style.left=Math.max(3,Math.min(95,Number(item.left)||0))+'%';piece.style.top=Math.max(5,Math.min(88,Number(item.top)||0))+'%';
+      const label=document.createElement('small');label.textContent=data[1];piece.appendChild(label);furnitureLayer.appendChild(piece);
+    });
+    $('petHomeGuest').classList.remove('react-hop','react-peek','react-cuddle');
+    $('petHomeGuestbookInput').placeholder=isOwner?'Guestbook notes from your friends':'Leave a kind little note…';
+    $('petHomeGuestbookForm').style.display=isOwner?'none':'flex';
+    $('petHomeGuestbookList').innerHTML='';
+    overlay.classList.add('open');
+    loadHomeGuestbook(profile.user_id);
+  }
+  async function loadFriendData() {
+    if(!client||!currentUser){friendRequests=[];petFriends=[];renderFriendData();return}
+    const {data,error}=await client.from('tambayan_pet_friend_requests').select('*').or('requester_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('created_at',{ascending:false});
+    if(error){console.warn('Could not load pet friendships:',error);return}
+    friendRequests=data||[];
+    const acceptedIds=friendRequests.filter(r=>r.status==='accepted').map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id);
+    const otherIds=[...new Set(friendRequests.filter(r=>r.status==='pending').map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id)),...new Set(acceptedIds)];
+    let profiles=[];
+    if(otherIds.length){const result=await client.from('tambayan_pet_profiles').select('user_id,pet_name,species,personality,allow_visitors,discoverable').in('user_id',[...new Set(otherIds)]);if(!result.error)profiles=result.data||[]}
+    const byId=new Map(profiles.map(p=>[p.user_id,p]));
+    const incoming=friendRequests.filter(r=>r.status==='pending'&&r.recipient_id===currentUser.id).map(r=>({id:r.id,profile:byId.get(r.requester_id)||{}}));
+    const sent=friendRequests.filter(r=>r.status==='pending'&&r.requester_id===currentUser.id).map(r=>({id:r.id,profile:byId.get(r.recipient_id)||{}}));
+    petFriends=acceptedIds.map(id=>byId.get(id)).filter(Boolean);
+    renderFriendRows('incomingFriendRequests',incoming,'incoming');
+    renderFriendRows('sentFriendRequests',sent,'sent');
+    renderFriendRows('petFriendsList',petFriends.map(profile=>({profile})),'friends');
+    if($('incomingFriendCount'))$('incomingFriendCount').textContent=incoming.length+' new';
+    if($('petFriendCount'))$('petFriendCount').textContent=petFriends.length+' friends';
+    renderOnlinePlayers();
+  }
+  function renderFriendData(){
+    renderFriendRows('incomingFriendRequests',[],'incoming');
+    renderFriendRows('sentFriendRequests',[],'sent');
+    renderFriendRows('petFriendsList',[],'friends');
+    if($('incomingFriendCount'))$('incomingFriendCount').textContent='0 new';
+    if($('petFriendCount'))$('petFriendCount').textContent='0 friends';
+  }
+  async function sendFriendRequest(userId,name){
+    if(!currentUser||!client){notifyFriend('Please sign in to send a friend request. 💗');return}
+    if(!userId||userId===currentUser.id)return;
+    try{
+      const {error}=await client.from('tambayan_pet_friend_requests').insert({requester_id:currentUser.id,recipient_id:userId});
+      if(error){
+        console.warn('Pet friend request failed:',error);
+        const message=error.code==='23505'?'There is already a pending or existing friendship between these pets.':error.code==='42501'?'This pet is not accepting friend requests, or the request is not permitted.':'Could not send that request: '+(error.message||'please check your connection.');
+        notifyFriend(message);
+        if($('petSaveStatus'))$('petSaveStatus').textContent=message;
+        return;
+      }
+      if($('petSaveStatus'))$('petSaveStatus').textContent='Friend request sent to '+(name||'your new friend')+'! 💌';
+      await loadFriendData();notifyFriend('Friend request sent! 💌');
+    }catch(error){console.error('Pet friend request exception:',error);notifyFriend('Connection hiccup. Please try again.');}
+  }
+  function notifyFriend(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+  async function respondFriendRequest(id,status){
+    const {error}=await client.from('tambayan_pet_friend_requests').update({status}).eq('id',id).eq('recipient_id',currentUser.id);
+    if(error){console.warn('Pet friend response failed:',error);notifyFriend('Could not update that request yet.');return}
+    await loadFriendData();notifyFriend(status==='accepted'?'You are little friends now! 💗':'Request declined.');
+  }
+  async function cancelFriendRequest(id){
+    const {error}=await client.from('tambayan_pet_friend_requests').delete().eq('id',id).eq('requester_id',currentUser.id);
+    if(error){console.warn('Could not cancel pet friend request:',error);notifyFriend('Could not cancel that request yet.');return}
+    await loadFriendData();notifyFriend('Friend request cancelled.');
+  }
+  const PLAZA_ACTIONS={
+    wave:{label:'Wave hello 👋',message:'Everyone is waving hello! 👋',reaction:'plaza-wave'},
+    dance:{label:'Dance party 💃',message:'A little plaza dance party has started! 💃',reaction:'plaza-dance'},
+    zoom:{label:'Zoomies race ⚡',message:'Zoomies! The plaza is full of happy hops! ⚡',reaction:'plaza-zoom'},
+    ball:{label:'Play ball ⚽',message:'The pets are taking turns chasing the ball! ⚽',reaction:'plaza-ball'},
+    snack:{label:'Snack picnic 🥕',message:'A cozy carrot-and-snack picnic is underway! 🥕',reaction:'plaza-snack'},
+    hide:{label:'Hide-and-seek 🙈',message:'Ready or not… here comes the hide-and-seek crew! 🙈',reaction:'plaza-hide'},
+    photo:{label:'Group photo 📸',message:'Everybody pose! Plaza bestie photo time! 📸',reaction:'plaza-photo'},
+    cuddle:{label:'Friendship cuddle 💗',message:'A gentle group cuddle for all the little friends. 💗',reaction:'plaza-cuddle'}
+  };
+  let plazaActivityHistory=[];
+  let plazaSending=false;
+  function setPetPlazaConnection(status){const el=$('petPlazaStatus');if(!el)return;if(myProfile&&!myProfile.discoverable){el.textContent='Your pet is hidden from the public neighborhood. Turn on Discoverable to join live plaza activities.';return}if(status==='SUBSCRIBED'){el.textContent='🌐 Live plaza · group activities sync with everyone online.';return}if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){el.textContent='Connection paused · reconnecting to the neighborhood…';return}el.textContent='Connecting to the neighborhood…';}
+  function ensurePlazaOrientationPrompt(){
+    if($('petPlazaOrientPrompt'))return $('petPlazaOrientPrompt');
+    const prompt=document.createElement('div');prompt.id='petPlazaOrientPrompt';prompt.className='pet-plaza-orient';
+    prompt.innerHTML='<div class="pet-plaza-orient-card"><span class="pet-plaza-orient-icon" aria-hidden="true">📱</span><h3>Turn your phone sideways!</h3><p>The Pet Plaza is best enjoyed in landscape mode. Rotate your phone for a wider shared world and room for all the controls.</p><button type="button" id="petPlazaOrientContinue">Continue to Plaza</button></div>';
+    document.body.appendChild(prompt);
+    $('petPlazaOrientContinue').addEventListener('click',async()=>{
+      const target=$('petPlazaOverlay');
+      try{if(target?.requestFullscreen)await target.requestFullscreen();}catch(_){}
+      try{if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(_){}
+      prompt.classList.remove('show');
+    });
+    window.addEventListener('orientationchange',()=>{if(window.matchMedia('(orientation: landscape)').matches)prompt.classList.remove('show');});
+    return prompt;
+  }
+  function showPlazaOrientationPrompt(){
+    if(!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))return;
+    const prompt=ensurePlazaOrientationPrompt();
+    if(!window.matchMedia('(orientation: landscape)').matches)prompt.classList.add('show');
+    else prompt.classList.remove('show');
+  }
+  function openPetPlaza(){
+    if(!currentUser||!myProfile){notifyFriend('Sign in and save your pet to enter the shared plaza. 💗');return}
+    let overlay=$('petPlazaOverlay');
+    if(!overlay){
+      overlay=document.createElement('div');overlay.id='petPlazaOverlay';overlay.className='pet-plaza-overlay';
+      overlay.innerHTML='<section class="pet-plaza-dialog" role="dialog" aria-modal="true" aria-labelledby="petPlazaTitle"><div class="pet-plaza-head"><div><h3 id="petPlazaTitle">🌷 Little Pet Plaza</h3><p>A shared hangout for companions who are online right now.</p></div><button class="pet-plaza-close" id="petPlazaClose" type="button">Close</button></div><div class="pet-plaza-status" id="petPlazaStatus">Connecting to the neighborhood…</div><p class="pet-plaza-world-hint">Tap an open spot to guide your pet. Everyone online shares this little park. 🌷</p><div class="pet-plaza-world" id="petPlazaWorld" role="application" aria-label="Shared pet plaza. Tap an open spot to move your pet or tap falling stars to catch them."><div class="pet-plaza-path"></div><button type="button" class="plaza-hide-spot plaza-hide-tree" data-hide-spot="tree" style="left:14%;top:39%"><span class="hide-art" aria-hidden="true">🌳</span><small>Big Tree</small></button><button type="button" class="plaza-hide-spot plaza-hide-bush" data-hide-spot="bush" style="left:84%;top:53%"><span class="hide-art" aria-hidden="true">🌿🌺</span><small>Flower Bush</small></button><button type="button" class="plaza-hide-spot plaza-hide-patch" data-hide-spot="tunnel" style="left:49%;top:84%"><span class="hide-art" aria-hidden="true">🌷🌼🌷</span><small>Flower Patch</small></button><span class="plaza-hide-status" id="plazaHideStatus" hidden></span><span class="pet-plaza-deco" style="left:8%;top:54%">🌷</span><span class="pet-plaza-deco" style="right:9%;top:65%">🪻</span><span class="pet-plaza-deco" style="left:45%;top:13%">☁️</span><span class="pet-plaza-deco" style="right:25%;top:22%">🦋</span><div class="pet-plaza-game-hud"><span id="plazaGameTimer">✨ Choose a game</span><span id="plazaGameTotal">🌟 0 collected</span><span id="plazaGamePlayers">🐾 0 players</span></div></div><div class="pet-plaza-game-controls" aria-label="Plaza games"><strong>🎮 Play together</strong><div class="pet-plaza-game-buttons"><button type="button" id="plazaGameStart">⭐ Star Sprout</button><button type="button" id="plazaBloomStart">🌸 Bloom Bonanza</button><button type="button" id="plazaButterflyStart">🦋 Butterfly Chase</button><button type="button" id="plazaHideSeekStart">🙈 Hide &amp; Seek</button></div></div><div class="pet-plaza-actions" id="petPlazaActions" aria-label="Pet group activities"></div><form class="pet-plaza-chat" id="petPlazaChatForm"><input id="petPlazaChatInput" maxlength="180" autocomplete="off" placeholder="Say hi to everyone in the plaza…" aria-label="Chat message"><button type="submit">Send</button><div class="pet-plaza-chat-note" id="petPlazaChatNote" aria-live="polite">Messages appear above your pets. Be kind to each other. 💗</div></form><div class="pet-plaza-feed" id="petPlazaFeed" aria-live="polite"><strong>Welcome to the plaza!</strong><span>Choose an activity and everyone connected can join in. 💗</span></div><ol class="pet-plaza-history" id="petPlazaHistory" aria-label="Recent plaza activities"></ol></section>';
+      document.body.appendChild(overlay);
+      $('petPlazaClose').addEventListener('click',()=>{overlay.classList.remove('open');stopPlazaRoaming()});
+      overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.classList.remove('open');stopPlazaRoaming()}});
+      Object.entries(PLAZA_ACTIONS).forEach(([kind,item])=>{const b=document.createElement('button');b.type='button';b.textContent=item.label;b.dataset.plazaAction=kind;b.addEventListener('click',()=>sendPlazaActivity(kind));$('petPlazaActions').appendChild(b)});
+      $('petPlazaChatForm').addEventListener('submit',e=>{e.preventDefault();sendPlazaChat()});
+      $('petPlazaChatInput').addEventListener('input',handlePlazaTypingInput);
+      $('plazaGameStart').addEventListener('click',()=>startPlazaGame('stars'));$('plazaBloomStart').addEventListener('click',()=>startPlazaGame('blooms'));$('plazaButterflyStart').addEventListener('click',()=>startPlazaGame('butterflies'));$('plazaHideSeekStart').addEventListener('click',startPlazaHideSeek);$('petPlazaWorld').querySelectorAll('[data-hide-spot]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();choosePlazaHideSpot(b.dataset.hideSpot)}));
+    }
+    renderPetPlaza();
+    setPetPlazaConnection(presenceChannel?.state==='joined'?'SUBSCRIBED':'CONNECTING');
+    overlay.classList.add('open');
+    showPlazaOrientationPrompt();
+    startPlazaRoaming();
+  }
+
+  function plazaStarPoint(index){const col=index%6,row=Math.floor(index/6);let h=0;const seed=(plazaGameRound?.roundId||'')+':plaza-item:'+index;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))|0;const jitterX=(Math.abs(h)%7)-3;h=(h*31+index*7919)|0;const jitterY=(Math.abs(h)%7)-3;return{x:9+col*16.4+jitterX,y:53+row*17+jitterY};}
+  function renderPlazaCollectibles(){
+    const board=$('petPlazaWorld');if(!board)return;
+    const active=!!plazaGameRound&&plazaGameRound.endsAt>Date.now();
+    if(!active){board.querySelectorAll('.pet-plaza-falling-star').forEach(node=>node.remove());return}
+    const wanted=new Set(Array.from({length:18},(_,i)=>String(i)));
+    board.querySelectorAll('.pet-plaza-falling-star').forEach(node=>{if(!wanted.has(node.dataset.starIndex)||plazaGameCaughtStars.has(plazaGameRound.roundId+':'+node.dataset.starIndex))node.remove()});
+    wanted.forEach(index=>{if(plazaGameCaughtStars.has(plazaGameRound.roundId+':'+index)||board.querySelector('[data-star-index="'+index+'"]'))return;const point=plazaStarPoint(Number(index));const star=document.createElement('button');star.type='button';star.className='pet-plaza-falling-star';star.dataset.starIndex=index;star.textContent=plazaGameRound.gameType==='butterflies'?'🦋':plazaGameRound.gameType==='blooms'?['🌸','🌼','🌷','🪻'][Number(index)%4]:['⭐','🌟','✨'][Number(index)%3];if(plazaGameRound.gameType==='butterflies')star.classList.add('is-butterfly');star.style.left=point.x+'%';star.style.top=point.y+'%';star.setAttribute('aria-label',plazaGameRound.gameType==='butterflies'?'Catch a fluttering butterfly':plazaGameRound.gameType==='blooms'?'Collect scattered flower':'Collect scattered star');star.addEventListener('click',event=>catchPlazaStar(Number(index),event));board.appendChild(star)});
+  }
+  function renderPlazaGame(){
+    const timer=$('plazaGameTimer'),total=$('plazaGameTotal'),players=$('plazaGamePlayers'),scores=$('plazaGameScores'),start=$('plazaGameStart'),bloom=$('plazaBloomStart'),butterfly=$('plazaButterflyStart');
+    const active=!!plazaGameRound&&plazaGameRound.endsAt>Date.now();
+    const blooms=active&&plazaGameRound.gameType==='blooms',butterflies=active&&plazaGameRound.gameType==='butterflies';const symbol=butterflies?'🦋':blooms?'🌸':'⭐';if(timer)timer.textContent=active?'⏳ '+Math.max(0,Math.ceil((plazaGameRound.endsAt-Date.now())/1000))+'s left':'✨ Choose a Plaza game';
+    if(total)total.textContent=symbol+' '+Object.values(plazaGameScores).reduce((a,b)=>a+b.score,0)+' collected';
+    if(players)players.textContent='🐾 '+Object.keys(plazaGameScores).length+' players';
+    if(start){start.disabled=active||!presenceChannel||presenceChannel.state!=='joined';start.textContent=active&&!blooms?'🌠 Star round live':'✨ Star Sprout Sprint';}if(bloom){bloom.disabled=active||!presenceChannel||presenceChannel.state!=='joined';bloom.textContent=active&&blooms?'🌸 Bloom round live':'🌸 Bloom Bonanza';}if(butterfly){butterfly.disabled=active||!presenceChannel||presenceChannel.state!=='joined';butterfly.textContent=active&&butterflies?'🦋 Butterfly round live':'🦋 Butterfly Chase';}
+    if(scores){scores.innerHTML='';const entries=Object.entries(plazaGameScores).sort((a,b)=>b[1].score-a[1].score);if(!entries.length){const empty=document.createElement('span');empty.className='pet-plaza-game-score';empty.textContent='No scores yet — be the first! 💗';scores.appendChild(empty)}entries.forEach(([id,entry])=>{const chip=document.createElement('span');chip.className='pet-plaza-game-score';chip.textContent=(entry.name||'Little friend')+': '+entry.score+' '+symbol;scores.appendChild(chip)})}
+    renderPlazaCollectibles();
+  }
+  function stopPlazaGameTimer(){if(plazaGameTimer){clearInterval(plazaGameTimer);plazaGameTimer=null}}
+  function handlePlazaGameStart(payload){
+    if(!payload||!payload.round_id||!Number.isFinite(Number(payload.ends_at))||Number(payload.ends_at)<=Date.now())return;
+    if(plazaGameRound&&plazaGameRound.roundId===payload.round_id)return;
+    stopPlazaGameTimer();plazaGameRound={roundId:payload.round_id,startedAt:Number(payload.started_at)||Date.now(),endsAt:Number(payload.ends_at),gameType:['blooms','butterflies'].includes(payload.game_type)?payload.game_type:'stars'};plazaGameScores={};plazaGameSeenEvents.clear();plazaGameCaughtStars.clear();plazaGameLastHit=0;
+    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const title=document.createElement('strong');const blooms=plazaGameRound.gameType==='blooms',butterflies=plazaGameRound.gameType==='butterflies';title.textContent=(payload.starter_name||'A plaza friend')+' started '+(butterflies?'Butterfly Chase!':blooms?'Bloom Bonanza!':'Star Sprout Sprint!');const detail=document.createElement('span');detail.textContent=butterflies?'Follow the fluttering butterflies and catch them together! 🦋':blooms?'Find the scattered flowers around the park together! 🌸':'Quick paws, everyone — catch as many stars as you can! ✨';feed.append(title,detail)}
+    renderPlazaGame();plazaGameTimer=setInterval(()=>{if(!plazaGameRound||plazaGameRound.endsAt<=Date.now()){stopPlazaGameTimer();renderPlazaGame();return}renderPlazaGame()},100);
+  }
+  async function startPlazaGame(gameType='stars'){
+    if(!presenceChannel||presenceChannel.state!=='joined'){notifyFriend('Wait for the plaza to connect before starting a game. 💗');return}
+    if(plazaGameRound&&plazaGameRound.endsAt>Date.now())return;
+    const started=Date.now();const payload={round_id:currentUser.id+':'+started,game_type:['blooms','butterflies'].includes(gameType)?gameType:'stars',started_at:started,ends_at:started+30000,starter_name:myProfile?.pet_name||petName()};
+    const result=await presenceChannel.send({type:'broadcast',event:'plaza-game-start',payload});
+    if(result==='ok'||result?.status==='ok')handlePlazaGameStart(payload);else notifyFriend('The shared game could not start. Try again in a moment.');
+  }
+  async function catchPlazaStar(index,event){
+    event?.stopPropagation();
+    if(!plazaGameRound||plazaGameRound.endsAt<=Date.now()||!presenceChannel||presenceChannel.state!=='joined')return;
+    const starId=plazaGameRound.roundId+':'+index;if(plazaGameCaughtStars.has(starId))return;
+    const payload={round_id:plazaGameRound.roundId,star_id:starId,event_id:currentUser.id+':'+Date.now()+':'+index,user_id:currentUser.id,pet_name:myProfile?.pet_name||petName(),at:Date.now()};
+    const result=await presenceChannel.send({type:'broadcast',event:'plaza-game-hit',payload});
+    if(result==='ok'||result?.status==='ok')handlePlazaGameHit(payload);
+  }
+  function handlePlazaGameHit(payload){
+    if(!payload||!plazaGameRound||payload.round_id!==plazaGameRound.roundId||plazaGameRound.endsAt<=Date.now()||!payload.user_id||!payload.event_id||!payload.star_id||plazaGameSeenEvents.has(payload.event_id)||plazaGameCaughtStars.has(payload.star_id))return;
+    plazaGameSeenEvents.add(payload.event_id);plazaGameCaughtStars.add(payload.star_id);
+    const old=plazaGameScores[payload.user_id]||{score:0,name:payload.pet_name||'Little friend'};plazaGameScores[payload.user_id]={score:old.score+1,name:payload.pet_name||old.name};
+    const board=$('petPlazaWorld');const star=board?.querySelector('[data-star-index="'+String(Number(payload.star_id.split(':').pop()))+'"]');if(star){star.classList.add('is-caught');star.disabled=true;setTimeout(()=>star.remove(),280)}
+    renderPlazaGame();
+  }
+
+  function startPlazaHideSeek(){
+    if(!presenceChannel||presenceChannel.state!=='joined'){notifyFriend('Wait for the plaza to connect before starting hide-and-seek. 💗');return}
+    if(plazaHideSeekRound&&plazaHideSeekRound.endsAt>Date.now()){notifyFriend('A hide-and-seek round is already happening! 🙈');return}
+    const started=Date.now(),payload={round_id:currentUser.id+':hide:'+started,starter_id:currentUser.id,starter_name:myProfile?.pet_name||petName(),started_at:started,ends_at:started+45000};
+    presenceChannel.send({type:'broadcast',event:'plaza-hide-start',payload}).then(result=>{if(result==='ok'||result?.status==='ok')handlePlazaHideStart(payload);else notifyFriend('Hide-and-seek could not start. Try again.')});
+  }
+  function handlePlazaHideStart(p){
+    if(!p||!p.round_id||Number(p.ends_at)<=Date.now())return;
+    plazaHideSeekRound={roundId:p.round_id,seekerId:p.starter_id,endsAt:Number(p.ends_at)};plazaHiddenPets.clear();renderPlazaHideSeek();setTimeout(()=>{if(plazaHideSeekRound?.roundId===p.round_id){plazaHideSeekRound=null;plazaHiddenPets.clear();renderPlazaHideSeek()}},Math.max(0,Number(p.ends_at)-Date.now()+100));
+    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const t=document.createElement('strong');t.textContent=(p.starter_name||'A plaza friend')+' started Hide-and-Seek!';const d=document.createElement('span');d.textContent=p.starter_id===currentUser.id?'You are the seeker! Everyone else, find a hiding spot!':'Choose a hiding spot before the seeker finds you!';feed.append(t,d)}
+  }
+  function choosePlazaHideSpot(spot){
+    if(!plazaHideSeekRound||plazaHideSeekRound.endsAt<=Date.now())return;
+    if(plazaHideSeekRound.seekerId===currentUser.id){searchPlazaHideSpot(spot);return}
+    if(plazaHiddenPets.has(currentUser.id))return;
+    if([...plazaHiddenPets.values()].some(x=>x.spot===spot&&!x.found)){notifyFriend('That hiding spot is already taken. Pick another one!');return}
+    const p={round_id:plazaHideSeekRound.roundId,user_id:currentUser.id,pet_name:myProfile?.pet_name||petName(),spot};
+    presenceChannel.send({type:'broadcast',event:'plaza-hide-choice',payload:p}).then(result=>{if(result==='ok'||result?.status==='ok')handlePlazaHideChoice(p)});
+  }
+  function handlePlazaHideChoice(p){
+    if(!p||!plazaHideSeekRound||p.round_id!==plazaHideSeekRound.roundId||!['tree','bush','tunnel'].includes(p.spot)||[...plazaHiddenPets.values()].some(x=>x.spot===p.spot&&!x.found))return;
+    plazaHiddenPets.set(p.user_id,{spot:p.spot,name:p.pet_name,found:false});renderPlazaHideSeek();
+    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const t=document.createElement('strong');t.textContent='A little pet found a hiding place!';const d=document.createElement('span');d.textContent='Someone is tucked away behind a tree, bush, or flowers… 🤫';feed.append(t,d)}
+  }
+  function searchPlazaHideSpot(spot){
+    if(!plazaHideSeekRound||plazaHideSeekRound.endsAt<=Date.now()||plazaHideSeekRound.seekerId!==currentUser.id)return;
+    const entry=[...plazaHiddenPets.entries()].find(([,v])=>v.spot===spot&&!v.found);
+    if(!entry){notifyFriend('No one is hiding there. Keep looking! 🔎');return}
+    const p={round_id:plazaHideSeekRound.roundId,user_id:entry[0],spot,found_by:currentUser.id,founder_name:myProfile?.pet_name||petName()};
+    presenceChannel.send({type:'broadcast',event:'plaza-hide-found',payload:p}).then(result=>{if(result==='ok'||result?.status==='ok')handlePlazaHideFound(p)});
+  }
+  function handlePlazaHideFound(p){
+    if(!p||!plazaHideSeekRound||p.round_id!==plazaHideSeekRound.roundId)return;
+    const entry=plazaHiddenPets.get(p.user_id);if(!entry||entry.spot!==p.spot||entry.found)return;
+    entry.found=true;plazaHiddenPets.set(p.user_id,entry);
+    const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+p.user_id+'"]');if(node){node.classList.remove('is-hidden');node.classList.add('plaza-zoom')}
+    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const t=document.createElement('strong');t.textContent=(entry.name||'A little friend')+' has been found! 🎉';const d=document.createElement('span');d.textContent='Found by '+(p.founder_name||'the seeker')+'!';feed.append(t,d)}renderPlazaHideSeek();
+  }
+  function renderPlazaHideSeek(){
+    const active=!!plazaHideSeekRound&&plazaHideSeekRound.endsAt>Date.now(),start=$('plazaHideSeekStart'),status=$('plazaHideStatus');
+    if(start){start.disabled=active||!presenceChannel||presenceChannel.state!=='joined';start.textContent=active?'🙈 Hide & Seek live':'🙈 Hide & Seek'}
+    if(active&&status){status.hidden=false;status.textContent=plazaHideSeekRound.seekerId===currentUser.id?'You are seeking! Tap a hiding spot to check it. 🔎':plazaHiddenPets.has(currentUser.id)?'You are hiding! Stay quiet… 🤫':'Choose a hiding spot!'}else if(status)status.hidden=true;
+    document.querySelectorAll('#petPlazaWorld [data-hide-spot]').forEach(b=>{const spot=b.dataset.hideSpot,occupied=[...plazaHiddenPets.values()].some(x=>x.spot===spot&&!x.found);b.classList.toggle('taken',occupied);b.querySelector('small').textContent=occupied?'Someone hiding!':({tree:'Big Tree',bush:'Flower Bush',tunnel:'Flower Patch'}[spot]);b.disabled=!active||(plazaHideSeekRound.seekerId!==currentUser.id&&plazaHiddenPets.has(currentUser.id));});
+    document.querySelectorAll('#petPlazaWorld .pet-plaza-live-pet').forEach(n=>{const h=plazaHiddenPets.get(n.dataset.playerId);n.classList.toggle('is-hidden',!!h&&!h.found);if(h&&!h.found){const pos={tree:{x:13,y:39},bush:{x:84,y:55},tunnel:{x:49,y:88}}[h.spot];if(pos){n.style.left=pos.x+'%';n.style.top=pos.y+'%'}}});
+  }
+  function showPlazaBubble(userId,message,typing=false){
+    const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+userId+'"]');if(!node)return;
+    node.querySelector('.pet-plaza-chat-bubble')?.remove();
+    const bubble=document.createElement('div');bubble.className='pet-plaza-chat-bubble'+(typing?' typing':'');
+    bubble.textContent=typing?'•••':String(message||'').slice(0,180);node.appendChild(bubble);
+    if(!typing)setTimeout(()=>{if(bubble.isConnected)bubble.remove()},5500);
+  }
+  function handlePlazaTypingInput(){
+    const input=$('petPlazaChatInput');if(!input||!currentUser||!presenceChannel||presenceChannel.state!=='joined')return;
+    if(!input.value.trim())return;
+    const now=Date.now();if(now-plazaLastTypingAt>1200){
+      plazaLastTypingAt=now;
+      presenceChannel.send({type:'broadcast',event:'plaza-typing',payload:{user_id:currentUser.id,typing:true}});
+    }
+    if(plazaTypingReset)clearTimeout(plazaTypingReset);
+    plazaTypingReset=setTimeout(()=>{
+      presenceChannel?.send({type:'broadcast',event:'plaza-typing',payload:{user_id:currentUser.id,typing:false}});
+      plazaLastTypingAt=0;
+    },1700);
+  }
+  function handlePlazaTyping(payload){
+    if(!payload||!payload.user_id||payload.user_id===currentUser?.id)return;
+    const id=payload.user_id;
+    if(plazaTypingTimers.has(id)){clearTimeout(plazaTypingTimers.get(id));plazaTypingTimers.delete(id)}
+    if(payload.typing){
+      showPlazaBubble(id,'',true);
+      plazaTypingTimers.set(id,setTimeout(()=>{const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+id+'"]');node?.querySelector('.pet-plaza-chat-bubble.typing')?.remove();plazaTypingTimers.delete(id)},2400));
+    }else{
+      const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+id+'"]');node?.querySelector('.pet-plaza-chat-bubble.typing')?.remove();
+    }
+  }
+  async function sendPlazaChat(){
+    const input=$('petPlazaChatInput'),note=$('petPlazaChatNote'),message=(input?.value||'').trim().slice(0,180);
+    if(!message)return;
+    if(!currentUser||!presenceChannel||presenceChannel.state!=='joined'){if(note)note.textContent='The plaza is reconnecting. Please try again in a moment.';return}
+    const payload={user_id:currentUser.id,pet_name:myProfile?.pet_name||petName(),message,at:Date.now()};
+    if(input)input.value='';
+    if(plazaTypingReset)clearTimeout(plazaTypingReset);
+    presenceChannel.send({type:'broadcast',event:'plaza-typing',payload:{user_id:currentUser.id,typing:false}});
+    const result=await presenceChannel.send({type:'broadcast',event:'plaza-chat',payload});
+    if(result==='ok'||result?.status==='ok'){
+      handlePlazaChat(payload);
+      if(note)note.textContent='Sent! 💗';
+    }else if(note)note.textContent='Message did not go through. Try again.';
+  }
+  function handlePlazaChat(payload){
+    if(!payload||!payload.user_id||!String(payload.message||'').trim())return;
+    showPlazaBubble(payload.user_id,payload.message,false);
+    const feed=$('petPlazaFeed');if(feed){
+      feed.innerHTML='';
+      const title=document.createElement('strong');title.textContent=(payload.pet_name||'A little friend')+' says…';
+      const detail=document.createElement('span');detail.textContent=String(payload.message).slice(0,180);
+      feed.append(title,detail);
+    }
+  }
+  function plazaSeedPosition(id,index){
+    let hash=0;for(let i=0;i<id.length;i++)hash=(hash*31+id.charCodeAt(i))|0;
+    return {x:18+Math.abs(hash%64),y:48+Math.abs((hash>>>4)%36)};
+  }
+  function renderPetPlaza(){
+    const stage=$('petPlazaWorld');if(!stage)return;
+    const players=[presencePayload(),...onlinePlayers.filter(p=>p&&p.user_id!==currentUser.id)];
+    const unique=new Map(players.filter(p=>p&&p.user_id).map(p=>[p.user_id,p]));
+    stage.querySelectorAll('.pet-plaza-live-pet').forEach(node=>{if(!unique.has(node.dataset.playerId))node.remove()});
+    [...unique.values()].forEach((p,index)=>{
+      const species=SPECIES[p.species]?p.species:'bunny';
+      let node=stage.querySelector('[data-player-id="'+p.user_id+'"]');
+      if(!node){
+        node=document.createElement('div');node.className='pet-plaza-live-pet';node.dataset.playerId=p.user_id;
+        const art=document.createElement('div');art.innerHTML=bodySvg(species,true);node.appendChild(art.firstElementChild);
+        const name=document.createElement('strong');node.appendChild(name);
+        const meta=document.createElement('small');node.appendChild(meta);
+        stage.appendChild(node);
+      }
+      node.classList.toggle('is-me',p.user_id===currentUser.id);
+      node.querySelector('strong').textContent=(p.pet_name||'Little friend')+(p.user_id===currentUser.id?' · You':'');
+      node.querySelector('small').textContent=p.life_stage||'Baby';
+      if(!plazaPositions.has(p.user_id))plazaPositions.set(p.user_id,plazaSeedPosition(p.user_id,index));
+      const pos=plazaPositions.get(p.user_id);node.style.left=pos.x+'%';node.style.top=pos.y+'%';
+    });
+    const count=$('petPlazaStatus');if(count&&presenceChannel?.state==='joined'&&myProfile?.discoverable)count.textContent='🌐 '+unique.size+' little '+(unique.size===1?'friend':'friends')+' exploring together.';
+    if(!unique.size)stage.insertAdjacentHTML('beforeend','<div class="pet-plaza-empty">Waiting for little paws to arrive…</div>');
+    renderPlazaHistory();
+  }
+  function movePlazaPet(x,y,broadcast=true){
+    if(!currentUser||!presenceChannel||presenceChannel.state!=='joined')return;
+    const pos={x:Math.max(8,Math.min(92,x)),y:Math.max(45,Math.min(88,y))};
+    plazaPositions.set(currentUser.id,pos);
+    const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+currentUser.id+'"]');
+    if(node){node.style.left=pos.x+'%';node.style.top=pos.y+'%';node.classList.add('plaza-zoom');setTimeout(()=>node.classList.remove('plaza-zoom'),900)}
+    if(broadcast)presenceChannel.send({type:'broadcast',event:'plaza-move',payload:{user_id:currentUser.id,x:pos.x,y:pos.y,at:Date.now()}});
+  }
+  function handlePlazaMove(payload){
+    if(!payload||!payload.user_id||payload.user_id===currentUser?.id)return;
+    const pos={x:Math.max(8,Math.min(92,Number(payload.x)||50)),y:Math.max(45,Math.min(88,Number(payload.y)||65))};
+    plazaPositions.set(payload.user_id,pos);
+    const node=$('petPlazaWorld')?.querySelector('[data-player-id="'+payload.user_id+'"]');
+    if(node){node.style.left=pos.x+'%';node.style.top=pos.y+'%'}
+  }
+  function startPlazaRoaming(){
+    stopPlazaRoaming();
+    const stage=$('petPlazaWorld');if(!stage)return;
+    stage.onclick=e=>{
+      if(e.target.closest('.pet-plaza-live-pet'))return;
+      const rect=stage.getBoundingClientRect();
+      movePlazaPet((e.clientX-rect.left)/rect.width*100,(e.clientY-rect.top)/rect.height*100);
+    };
+    plazaRoamTimer=setInterval(()=>{
+      if(!$('petPlazaOverlay')?.classList.contains('open')||!presenceChannel||presenceChannel.state!=='joined')return;
+      if(Math.random()<.58){
+        const x=18+Math.random()*64,y=51+Math.random()*33;
+        movePlazaPet(x,y);
+      }
+    },5200);
+  }
+  function stopPlazaRoaming(){if(plazaRoamTimer){clearInterval(plazaRoamTimer);plazaRoamTimer=null}}
+  function renderPlazaHistory(){
+    const history=$('petPlazaHistory');if(!history)return;history.innerHTML='';
+    plazaActivityHistory.slice(0,4).forEach(item=>{const row=document.createElement('li');row.textContent=item;history.appendChild(row)});
+  }
+  async function sendPlazaActivity(kind){
+    const activity=PLAZA_ACTIONS[kind];if(!activity||!presenceChannel||presenceChannel.state!=='joined'||plazaSending){notifyFriend('The shared plaza connection is still waking up. Try again in a moment.');return}
+    plazaSending=true;const buttons=$('petPlazaActions')?.querySelectorAll('button');buttons?.forEach(b=>b.disabled=true);
+    const payload={kind,actor_id:currentUser.id,actor_name:myProfile.pet_name||petName(),message:activity.message,event_id:currentUser.id+':'+Date.now(),at:Date.now()};
+    try{
+      const result=await presenceChannel.send({type:'broadcast',event:'plaza-activity',payload});
+      if(result==='ok'||result?.status==='ok')handlePlazaActivity(payload);
+      else notifyFriend('That activity could not reach the plaza. Please try again.');
+    }catch(error){console.warn('Pet plaza activity could not be sent:',error);notifyFriend('The plaza connection had a little hiccup. Please try again.')}
+    finally{plazaSending=false;buttons?.forEach(b=>b.disabled=false)}
+  }
+  function handlePlazaActivity(payload){
+    if(!payload||!PLAZA_ACTIONS[payload.kind])return;
+    const activity=PLAZA_ACTIONS[payload.kind],actor=payload.actor_name||'A little friend';
+    const feed=$('petPlazaFeed');if(feed){feed.innerHTML='';const title=document.createElement('strong');title.textContent=actor+' started '+activity.label;const detail=document.createElement('span');detail.textContent=activity.message;feed.append(title,detail)}
+    plazaActivityHistory.unshift(actor+' · '+activity.label);plazaActivityHistory=plazaActivityHistory.slice(0,8);renderPlazaHistory();
+    const cards=$('petPlazaWorld');if(cards)cards.querySelectorAll('.pet-plaza-live-pet').forEach(card=>{card.classList.remove(...Object.values(PLAZA_ACTIONS).map(x=>x.reaction));void card.offsetWidth;card.classList.add(activity.reaction)});
+    const room=$('petHomeRoom');if(room){const host=$('petHomeGuest'),visitor=$('petHomeVisitor');[host,visitor].filter(Boolean).forEach(p=>{p.classList.remove('react-hop');void p.offsetWidth;p.classList.add('react-hop')})}
+  }
+
+  function connectPresence() {
+    if (!client || !currentUser || !myProfile || !myProfile.discoverable) {
+      onlinePlayers = [];
+      renderOnlinePlayers();
+      return;
+    }
+    if (presenceChannel) client.removeChannel(presenceChannel);
+    presenceChannel = client.channel('tambayan-hearts-neighborhood',{config:{presence:{key:currentUser.id}}});
+    presenceChannel.on('broadcast',{event:'plaza-activity'},({payload})=>handlePlazaActivity(payload));
+    presenceChannel.on('broadcast',{event:'plaza-move'},({payload})=>handlePlazaMove(payload));
+    presenceChannel.on('broadcast',{event:'plaza-chat'},({payload})=>handlePlazaChat(payload));
+    presenceChannel.on('broadcast',{event:'plaza-typing'},({payload})=>handlePlazaTyping(payload));
+    presenceChannel.on('broadcast',{event:'plaza-game-start'},({payload})=>handlePlazaGameStart(payload));
+    presenceChannel.on('broadcast',{event:'plaza-game-hit'},({payload})=>handlePlazaGameHit(payload));
+    presenceChannel.on('broadcast',{event:'plaza-hide-start'},({payload})=>handlePlazaHideStart(payload));
+    presenceChannel.on('broadcast',{event:'plaza-hide-choice'},({payload})=>handlePlazaHideChoice(payload));
+    presenceChannel.on('broadcast',{event:'plaza-hide-found'},({payload})=>handlePlazaHideFound(payload));
+    presenceChannel.on('broadcast',{event:'home-visit-activity'},({payload})=>receiveHomeVisitActivity(payload));
+    presenceChannel.on('presence',{event:'sync'},() => {
+      const state = presenceChannel.presenceState();
+      onlinePlayers = Object.values(state).flat().filter(p => p && p.user_id);
+      renderOnlinePlayers();
+      if($('petPlazaOverlay')?.classList.contains('open'))renderPetPlaza();
+    });
+    presenceChannel.subscribe(async status => {
+      renderPlazaGame();
+            setPetPlazaConnection(status);
+      if (status === 'SUBSCRIBED') {
+        try { await presenceChannel.track(presencePayload()); } catch (error) { console.warn('Pet presence could not start:',error);setPetPlazaConnection('CHANNEL_ERROR'); }
+      }
+    });
+  }
+
+  async function loadMyProfile() {
+    if (!client || !currentUser) {
+      setStatus('Sign in required for online play',false);
+      if ($('petSaveStatus')) $('petSaveStatus').textContent = 'You can choose a pet here, but sign in to Tambayanverse to save it online and meet other players.';
+      return;
+    }
+    setStatus('Loading your pet…',false);
+    const {data,error} = await client.from('tambayan_pet_profiles').select('*').eq('user_id',currentUser.id).maybeSingle();
+    if (error) {
+      console.error('Could not load Tambayan Hearts profile:',error);
+      setStatus('Online setup needs attention',false);
+      if ($('petSaveStatus')) $('petSaveStatus').textContent = 'Your pet can still be chosen locally, but the online pet profile could not load.';
+      return;
+    }
+    if (data) {
+      myProfile = data;
+    } else {
+      const initial = {
+        user_id:currentUser.id,
+        pet_name:petName(),
+        species:readLocal('tambayanHeartsPetSpecies','bunny'),
+        personality:readLocal('tambayanHeartsPersonality','curious'),
+        discoverable:true,
+        allow_visitors:true
+      };
+      const created = await client.from('tambayan_pet_profiles').upsert(initial,{onConflict:'user_id'}).select().single();
+      if (created.error) {
+        console.error('Could not create Tambayan Hearts profile:',created.error);
+        setStatus('Could not create pet profile',false);
+        return;
+      }
+      myProfile = created.data;
+    }
+    try {
+      localStorage.setItem('tambayanHeartsPetName',myProfile.pet_name);
+      localStorage.setItem('tambayanHeartsPetSpecies',myProfile.species);
+      localStorage.setItem('tambayanHeartsPersonality',myProfile.personality);
+    } catch (_) {}
+    if ($('petNameInput')) $('petNameInput').value = myProfile.pet_name;
+    applySpecies(myProfile.species);
+    if ($('petDiscoverable')) $('petDiscoverable').checked = !!myProfile.discoverable;
+    if ($('petAllowFriendRequests')) $('petAllowFriendRequests').checked = myProfile.allow_friend_requests !== false;
+    if ($('petAllowVisitors')) $('petAllowVisitors').checked = !!myProfile.allow_visitors;
+    setStatus('Tambayan account connected',true);
+    if ($('petSaveStatus')) $('petSaveStatus').textContent = 'Your pet is saved online. Friends can see '+myProfile.pet_name+' when you are here. 💗';
+    connectPresence();
+    renderOnlinePlayers();
+    loadFriendData();
+    scheduleRoomCloudSave();
+  }
+
+  function initSupabase() {
+    if (!window.supabase || !window.supabase.createClient) {
+      setStatus('Online service unavailable',false);
+      return;
+    }
+    client = window.tambayanSupabaseClient || (window.tambayanSupabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+      auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-lieisalrqexbqvgjwekv-auth-token'}
+    }));
+    client.auth.onAuthStateChange((_event,session) => {
+      currentUser = session && session.user ? session.user : null;
+      if (currentUser) setTimeout(loadMyProfile,0);
+      else {
+        myProfile = null;
+        if (presenceChannel) client.removeChannel(presenceChannel);
+        presenceChannel = null;
+        onlinePlayers = [];
+        friendRequests = [];
+        petFriends = [];
+        renderOnlinePlayers();
+        renderFriendData();
+        setStatus('Sign in required for online play',false);
+      }
+    });
+    client.auth.getSession().then(({data,error}) => {
+      if (error) { setStatus('Account connection failed',false); return; }
+      currentUser = data.session && data.session.user ? data.session.user : null;
+      if (currentUser) loadMyProfile();
+      else setStatus('Sign in required for online play',false);
+    });
+  }
+
+  function hookNameSave() {
+    const save = $('savePetName');
+    if (save) save.addEventListener('click',() => {
+      if (myProfile) setTimeout(() => saveCloudProfile({pet_name:petName()}),0);
+    });
+  }
+
+  function ensurePetPlazaLauncher() {
+    if ($('petPlazaLaunch')) return;
+    const parkTip=document.querySelector('#view-explore .canvas-tip');
+    const fallback=document.querySelector('#view-explore .panel');
+    const button=document.createElement('button');
+    button.type='button';
+    button.id='petPlazaLaunch';
+    button.className='pet-plaza-launch';
+    button.textContent='🌷 Enter the Shared Pet Plaza';
+    button.setAttribute('aria-label','Open the shared pet plaza');
+    button.addEventListener('click',openPetPlaza);
+    if (parkTip && parkTip.parentNode) parkTip.insertAdjacentElement('afterend',button);
+    else if (fallback) fallback.appendChild(button);
+  }
+
+  function init() {
+    injectChooser();
+    ensurePetPlazaLauncher();
+    const species = readLocal('tambayanHeartsPetSpecies','bunny');
+    applySpecies(species);
+    renderOnlinePlayers();
+    hookNameSave();
+    const profileBtn = $('profileBtn');
+    if (profileBtn) profileBtn.addEventListener('click', () => showPetProfile(myProfile || {pet_name:petName(),species:readLocal('tambayanHeartsPetSpecies','bunny'),personality:readLocal('tambayanHeartsPersonality','curious'),life_stage:(Number(readLocal('tambayanHeartsGrowthXP','0'))||0)>=120?'Adult':(Number(readLocal('tambayanHeartsGrowthXP','0'))||0)>=48?'Teen':'Baby'}, true));
+    const myGuestbookBtn = $('myGuestbookBtn');
+    if (myGuestbookBtn) myGuestbookBtn.addEventListener('click', async () => {
+      if (!client || !currentUser) { notifyFriend('Sign in to see your pet’s guestbook. 💌'); return; }
+      const {data,error}=await client.from('tambayan_pet_profiles')
+        .select('user_id,pet_name,species,personality,outfit,accessory,room,allow_visitors')
+        .eq('user_id',currentUser.id).maybeSingle();
+      if(error||!data){notifyFriend('Could not open your guestbook right now.');return;}
+      myProfile={...myProfile,...data};
+      openFriendHome(data);
+    });
+    document.addEventListener('click', event => { if (event.target.closest('[data-view=\"friends\"]')) loadFriendData(); });
+    initSupabase();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
