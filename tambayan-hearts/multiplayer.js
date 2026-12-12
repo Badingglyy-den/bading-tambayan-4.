@@ -216,7 +216,7 @@
 
   function petName() {
     const input = $('petNameInput');
-    return (input && input.value.trim()) || readLocal('tambayanHeartsPetName','Pip');
+    return (input && input.value.trim()) || readLocal('tambayanHeartsPetName','Your pet');
   }
 
   function setStatus(message, online) {
