@@ -374,6 +374,7 @@
     onlinePlayers.forEach(p => { if (p.user_id && p.user_id !== (currentUser && currentUser.id)) unique.set(p.user_id,p); });
     const list = Array.from(unique.values());
     if ($('onlineCount')) $('onlineCount').textContent = list.length+' online';
+    if ($('petPlazaOverlay')?.classList.contains('open')) renderPetPlaza();
     [match,visits].forEach(container => {
       if (!container) return;
       container.innerHTML='';
@@ -510,6 +511,19 @@
     notifyFriend('Your little note has been left! 💌');
     await loadHomeGuestbook(hostId);
   }
+  function broadcastHomeVisitActivity(kind,hostId,message){
+    if(!presenceChannel||!hostId)return;
+    presenceChannel.send({type:'broadcast',event:'home-visit-activity',payload:{kind,host_id:hostId,actor_id:currentUser&&currentUser.id,actor_name:myProfile&&myProfile.pet_name||petName(),message}});
+  }
+  function receiveHomeVisitActivity(payload){
+    if(!payload||!$('petHomeVisitOverlay')?.classList.contains('open')||$('petHomeVisitOverlay').dataset.hostId!==payload.host_id)return;
+    const host=$('petHomeGuest'),visitor=$('petHomeVisitor'),ball=$('petHomePlayBall');
+    const classes={dance:'together-dance',boop:'together-boop',chase:'together-chase',snack:'together-snack',hide:'together-hide',photo:'together-photo',cuddle:'react-cuddle',peek:'react-peek',play:'react-hop'};
+    const cls=classes[payload.kind];if(cls){[host,visitor].filter(Boolean).forEach(p=>{p.classList.remove(cls);void p.offsetWidth;p.classList.add(cls)});}
+    if(payload.kind==='chase'&&ball){ball.classList.add('show');setTimeout(()=>ball.classList.remove('show'),2600)}
+    const bubble=$('petHomeWave');if(bubble){bubble.textContent=(payload.actor_name||'A friend')+': '+(payload.message||'Let’s play!');bubble.classList.add('show');setTimeout(()=>bubble.classList.remove('show'),2300)}
+  }
+
   function openFriendHome(profile){
     let overlay=$('petHomeVisitOverlay');
     if(!overlay){
@@ -525,14 +539,15 @@
           const paired={dance:['together-dance','A tiny dance party! Both pets are wiggling together! 💃'],boop:['together-boop','Boop! A very important nose greeting. 🐽'],chase:['together-chase','Zoomies! They’re chasing the ball together! ⚽'],snack:['together-snack','Crunch crunch… snack time with a friend! 🥕'],hide:['together-hide','Where did you go? Peekaboo, found you! 🙈'],photo:['together-photo','Say cheeeese! Bestie photo moment! 📸']};
           if(paired[kind]){
             const [className,message]=paired[kind];
+            broadcastHomeVisitActivity(kind,overlay.dataset.hostId,message);
             [host,visitor].forEach(pet=>{pet.classList.remove(className);void pet.offsetWidth;pet.classList.add(className)});
             if(kind==='chase'){ball.classList.add('show');clearTimeout(window.tambayanHomeVisitBallTimer);window.tambayanHomeVisitBallTimer=setTimeout(()=>ball.classList.remove('show'),2600)}
             showHomeVisitReaction(message,'react-hop');
             clearTimeout(window.tambayanHomeVisitPairTimer);
             window.tambayanHomeVisitPairTimer=setTimeout(()=>[host,visitor].forEach(pet=>pet.classList.remove(className)),2600);
-          }else if(kind==='cuddle')showHomeVisitReaction('Aww, thank you for the gentle cuddle! 💗','react-cuddle');
-          else if(kind==='peek')showHomeVisitReaction('Peekabooo! I found you! 🙈','react-peek');
-          else showHomeVisitReaction('Yay! Playtime with a friend! 🧸','react-hop');
+          }else if(kind==='cuddle'){broadcastHomeVisitActivity(kind,overlay.dataset.hostId,'A gentle cuddle! 💗');showHomeVisitReaction('Aww, thank you for the gentle cuddle! 💗','react-cuddle');}
+          else if(kind==='peek'){broadcastHomeVisitActivity(kind,overlay.dataset.hostId,'Peekabooo! 🙈');showHomeVisitReaction('Peekabooo! I found you! 🙈','react-peek');}
+          else {broadcastHomeVisitActivity(kind,overlay.dataset.hostId,'Playtime with a friend! 🧸');showHomeVisitReaction('Yay! Playtime with a friend! 🧸','react-hop');}
         }
         const furniture=event.target.closest('[data-furniture-id]');
         if(furniture){
@@ -547,6 +562,7 @@
             toyChest:'Ooh, toys! Let’s pick one! 🧸',
             canopy:'A quiet little star-gazing moment. 🌙'
           };
+          broadcastHomeVisitActivity('furniture',overlay.dataset.hostId,messages[kind]||'Let’s enjoy this cozy corner!');
           showHomeVisitReaction(messages[kind]||'Let’s enjoy this cozy corner!',kind==='cloudPouf'||kind==='canopy'?'react-cuddle':'react-hop');
         }
       });
@@ -694,6 +710,7 @@
     if (presenceChannel) client.removeChannel(presenceChannel);
     presenceChannel = client.channel('tambayan-hearts-neighborhood',{config:{presence:{key:currentUser.id}}});
     presenceChannel.on('broadcast',{event:'plaza-activity'},({payload})=>handlePlazaActivity(payload));
+    presenceChannel.on('broadcast',{event:'home-visit-activity'},({payload})=>receiveHomeVisitActivity(payload));
     presenceChannel.on('presence',{event:'sync'},() => {
       const state = presenceChannel.presenceState();
       onlinePlayers = Object.values(state).flat().filter(p => p && p.user_id);
