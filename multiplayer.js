@@ -8826,7 +8826,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       <div class="bt-dm-tools">
         <button type="button" id="btDmToolsToggle" aria-label="Open message tools" aria-expanded="false" aria-controls="btDmToolsMenu">＋ Tools</button>
         <div class="bt-dm-tools-menu" id="btDmToolsMenu" hidden>
-          <label for="btDmPhoto" title="Choose a photo from gallery">🖼️ Photo</label><input id="btDmPhoto" type="file" accept="image/*" hidden>
+          <label for="btDmPhoto" title="Choose a photo from gallery">🖼️ Photo</label><input id="btDmPhoto" type="file" accept="image/*" hidden><label for="btDmVideo" title="Choose a video to send">🎬 Video</label><input id="btDmVideo" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden>
         </div>
         <label class="bt-dm-camera-shortcut" for="btDmCamera" title="Take a photo" aria-label="Take a photo">📷</label><input id="btDmCamera" type="file" accept="image/*" capture="environment" hidden>
         <button type="button" id="btDmEmojiToggle" aria-label="Show emojis" aria-expanded="false" title="Emojis">😊</button>
@@ -9026,6 +9026,8 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
 
       const photoLabel = dmToolsMenu.querySelector('label[for="btDmPhoto"]');
       const photoInput = $("btDmPhoto");
+      const videoLabel = dmToolsMenu.querySelector('label[for="btDmVideo"]');
+      const videoInput = $("btDmVideo");
       const voiceButton = $("btDmVoice");
       const voiceStatus = $("btDmVoiceStatus");
       const cameraLabel = dmToolsWindow.querySelector('label[for="btDmCamera"]');
@@ -9112,7 +9114,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       if (dmToolsBar && voiceStatus && voiceStatus.parentElement !== dmToolsBar) dmToolsBar.appendChild(voiceStatus);
       if (voiceStatus) voiceStatus.hidden = !(dmVoiceRecorder && dmVoiceRecorder.state === "recording");
 
-      const ordered = [photoLabel, photoInput, memeButton, stickerButton].filter(Boolean);
+      const ordered = [photoLabel, photoInput, videoLabel, videoInput, memeButton, stickerButton].filter(Boolean);
       const current = Array.from(dmToolsMenu.children);
       if (ordered.some((node, index) => current[index] !== node) || current.length !== ordered.length) {
         ordered.forEach(node => dmToolsMenu.appendChild(node));
@@ -9153,6 +9155,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       dmEmojiToggle.setAttribute("aria-expanded", "false");
     });
     $("btDmPhoto").onchange = event => handleDmPhotoSelection(event, false);
+    $("btDmVideo").onchange = event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) openDmVideoDraft(file); };
     $("btDmCamera").onchange = event => handleDmPhotoSelection(event, true);
     $("btDmVoice").onclick = toggleDmVoiceRecording;
     $("btDmVoiceDiscard").onclick = clearDmVoicePreview;
@@ -9186,6 +9189,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const title = "New private message from " + name;
     const raw = String(message.content || "");
     const preview = raw.startsWith("[[PHOTO]]") ? "📷 Photo" :
+      raw.startsWith("[[VIDEO]]") ? "🎬 Video" :
       raw.startsWith("[[VOICE]]") ? "🎙️ Voice message" : raw;
     const options = {
       body: preview || "You received a private message.",
@@ -10053,6 +10057,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   function dmReplyPreviewText(content) {
     const raw=String(content||"");
     if(raw.startsWith("[[PHOTO]]")) return "📷 Photo";
+    if(raw.startsWith("[[VIDEO]]")) return "🎬 Video";
     if(raw.startsWith("[[VOICE]]")) return "🎙️ Voice message";
     if(raw.startsWith("[[VIDEO]]")) return "🎬 Video";
     if(raw.startsWith("[[STICKER]]")) return "✨ Sticker";
@@ -10273,13 +10278,14 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     if (!file) throw new Error("No media file was selected.");
     const conversationId = String(conversationIdOverride || dmActiveConversation || "");
     if (!conversationId) throw new Error("Open a private conversation before sending a photo.");
-    if(file.size>10*1024*1024) throw new Error("Media must be 10MB or smaller.");
+    if(file.size>10*1024*1024) throw new Error(kind==="video"?"Video must be 10MB or smaller. Please choose a shorter clip.":"Media must be 10MB or smaller.");
+    if(kind==="video" && !/^video\/(mp4|webm|quicktime)$/i.test(file.type)) throw new Error("Please choose an MP4, WebM, or MOV video.");
     const replyTo=dmReplyTo;
     const ext=(file.name.split(".").pop()|| (kind==="photo"?"jpg":"webm")).replace(/[^a-z0-9]/gi,"").toLowerCase();
     const path=conversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
     const {error:uploadError}=await client.storage.from("dm-media").upload(path,file,{contentType:file.type||undefined,upsert:false});
     if(uploadError) throw uploadError;
-    const content=(kind==="photo"?"[[PHOTO]]":"[[VOICE]]")+path;
+    const content=(kind==="photo"?"[[PHOTO]]":kind==="video"?"[[VIDEO]]":"[[VOICE]]")+path;
     const {data,error}=await client.from("dm_messages").insert({conversation_id:conversationId,sender_id:currentUser.id,content,reply_to:replyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
     if(error) { await client.storage.from("dm-media").remove([path]); throw error; }
     if (dmActiveConversation === conversationId) {
@@ -10294,6 +10300,34 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     const file = event.target.files?.[0];
     event.target.value = "";
     if (file) openPhotoDraft(file, "dm", fromCamera ? "btDmCamera" : null);
+  }
+
+  function openDmVideoDraft(file) {
+    if (!file) return;
+    if (!/^video\/(mp4|webm|quicktime)$/i.test(file.type)) { chatAlert("Please choose an MP4, WebM, or MOV video."); return; }
+    if (file.size > 10 * 1024 * 1024) { chatAlert("Video must be 10MB or smaller. Please choose a shorter clip."); return; }
+    if (!dmActiveConversation) { chatAlert("Open a private conversation before choosing a video."); return; }
+    const conversationId = dmActiveConversation;
+    const previewUrl = URL.createObjectURL(file);
+    const overlay = document.createElement("div");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:18px;background:rgba(8,4,18,.88);box-sizing:border-box";
+    const card = document.createElement("section");
+    card.style.cssText = "width:min(520px,100%);max-height:90dvh;overflow:auto;padding:16px;border:1px solid #b99ae2;border-radius:20px;background:#21182f;color:#fff;box-shadow:0 20px 60px #0009;box-sizing:border-box";
+    const heading = document.createElement("h3"); heading.textContent = "Preview your video"; heading.style.cssText = "margin:0 0 10px;font-size:17px";
+    const note = document.createElement("p"); note.textContent = file.name + " · " + (file.size / 1024 / 1024).toFixed(1) + " MB"; note.style.cssText = "margin:0 0 12px;color:#d7c5ec;font-size:12px;overflow-wrap:anywhere";
+    const video = document.createElement("video"); video.src = previewUrl; video.controls = true; video.playsInline = true; video.preload = "metadata"; video.style.cssText = "display:block;width:100%;max-height:52dvh;object-fit:contain;border-radius:13px;background:#090611";
+    const actions = document.createElement("div"); actions.style.cssText = "display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px";
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
+    const send = document.createElement("button"); send.type = "button"; send.textContent = "Send video"; send.style.cssText = "background:linear-gradient(135deg,#d8b9ff,#a77be5);color:#241532;font-weight:900";
+    const close = () => { video.pause(); video.removeAttribute("src"); video.load(); URL.revokeObjectURL(previewUrl); overlay.remove(); };
+    cancel.onclick = close;
+    overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+    send.onclick = async () => {
+      send.disabled = true; send.textContent = "Sending…";
+      try { await uploadDmMedia(file, "video", conversationId); close(); showChatToast("Video sent! 🎬", "success"); }
+      catch (error) { send.disabled = false; send.textContent = "Try again"; note.textContent = error?.message || "Video couldn't be sent. Please try again."; note.style.color = "#ffb4b4"; }
+    };
+    actions.append(cancel, send); card.append(heading, note, video, actions); overlay.appendChild(card); document.body.appendChild(overlay); send.focus();
   }
 
   async function clearDmVoicePreview() {
