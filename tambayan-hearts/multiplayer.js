@@ -505,6 +505,7 @@
     connectPresence();
     renderOnlinePlayers();
     loadFriendData();
+    scheduleRoomCloudSave();
   }
 
   function initSupabase() {
