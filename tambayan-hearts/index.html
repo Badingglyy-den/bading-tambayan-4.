@@ -381,14 +381,23 @@
 .room-furniture-piece[data-furniture-id="teaTable"] span{background:linear-gradient(145deg,#f9edcf,#e9d5a7);border-color:#fff9e8;box-shadow:inset 0 -8px 0 #d7bd86,0 5px 10px #8a5c7628}
 .room-furniture-piece[data-furniture-id="toyChest"] span{background:linear-gradient(145deg,#e7e5fb,#c8c1e8);border-color:#f8f5ff;box-shadow:inset 0 -8px 0 #aaa0d4,0 5px 10px #8a5c7628}
 .room-furniture-piece[data-furniture-id="canopy"] span{background:linear-gradient(145deg,#e7e0fa,#c9bce9);border-color:#f8f4ff;box-shadow:inset 0 -8px 0 #aa98d6,0 5px 10px #8a5c7628}
-.room-furniture-piece[data-furniture-id="bed"]{z-index:2}
-.room-furniture-piece[data-furniture-id="bed"] span{width:112px;height:70px;min-width:112px;min-height:70px;border-radius:22px 22px 15px 15px;font-size:52px;background:linear-gradient(180deg,#fff9ff 0 24%,#f4d9ed 25% 62%,#d7c1eb 63% 100%);border:3px solid #fff;box-shadow:inset 0 -10px 0 #c9addd,0 7px 13px #775b852b}
+/* A full-sized little bed: wooden frame, raised headboard, mattress, pillow and quilt. */
+.room-furniture-piece[data-furniture-id="bed"]{z-index:2;width:clamp(164px,43%,220px);min-width:0;justify-items:center;gap:4px}
+.room-furniture-piece[data-furniture-id="bed"] .bed-art{position:relative;display:block;width:100%;height:112px;min-width:0;min-height:0;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:0}
+.bed-art .bed-headboard{position:absolute;left:4%;right:4%;top:0;height:43px;border:5px solid #fff5e9;border-bottom:8px solid #b98579;border-radius:19px 19px 8px 8px;background:linear-gradient(135deg,#d8b2a5,#a9797d);box-shadow:inset 0 5px 0 #f4d9d0,0 5px 8px #6f4a5730}
+.bed-art .bed-headboard:before,.bed-art .bed-headboard:after{content:"";position:absolute;top:8px;width:9px;height:20px;border-radius:9px;background:#f5d9cf;box-shadow:0 1px 2px #69444a44}
+.bed-art .bed-headboard:before{left:15%}.bed-art .bed-headboard:after{right:15%}
+.bed-art .bed-mattress{position:absolute;left:1%;right:1%;top:31px;height:70px;border:5px solid #fff;border-radius:17px 17px 20px 20px;background:linear-gradient(180deg,#fffafc,#f3e7f5 65%,#e4d1ec);box-shadow:inset 0 -8px 0 #d4bddf,0 8px 8px #65475b32}
+.bed-art .bed-pillow{position:absolute;z-index:2;left:12%;top:37px;width:34%;height:29px;border:2px solid #fff;border-radius:13px 13px 10px 10px;background:linear-gradient(145deg,#fff,#f8e6f1);box-shadow:inset 0 -4px 0 #ead1e3,0 2px 3px #87647c25}
+.bed-art .bed-quilt{position:absolute;z-index:3;left:38%;right:5%;top:49px;height:47px;border:2px solid #fff;border-radius:12px 14px 16px 12px;background:linear-gradient(135deg,#e7c9e6,#c9b6e7 75%);box-shadow:inset 0 5px 0 #f8e7f4,inset 0 -5px 0 #b6a1d5,0 3px 4px #775b8522}
+.bed-art .bed-quilt:before{content:"";position:absolute;left:12%;right:12%;top:12px;height:2px;border-radius:4px;background:#fff9}
+.bed-art .bed-foot{position:absolute;z-index:-1;left:7%;right:7%;bottom:0;height:17px;border:3px solid #fff0e8;border-radius:5px 5px 10px 10px;background:linear-gradient(#c99789,#9e6f70);box-shadow:0 4px 3px #65475b25}
 .room-furniture-piece[data-furniture-id="bed"] small{background:#fffafc}
-.home-bunny.bed-resting{transform:translateY(24px) scale(.84,.72);transform-origin:50% 88%;animation:bedBreathing 2.8s ease-in-out infinite}
+.home-bunny.bed-resting{transform:rotate(90deg) scale(.56);transform-origin:center center;animation:bedBreathing 2.8s ease-in-out infinite}
 .home-bunny.bed-resting svg #petHead{transform-box:view-box;transform-origin:110px 145px;animation:sleepTilt 2.8s ease-in-out infinite}
 .home-bunny.bed-resting svg #petEyes{opacity:0}
 .home-bunny.bed-resting svg #petEars{transform-box:view-box;transform-origin:110px 85px;animation:bedEarRelax 3.2s ease-in-out infinite}
-@keyframes bedBreathing{0%,100%{transform:translateY(24px) scale(.84,.72)}50%{transform:translateY(26px) scale(.86,.70)}}
+@keyframes bedBreathing{0%,100%{transform:rotate(90deg) scale(.56)}50%{transform:rotate(90deg) scale(.575,.55)}}
 @keyframes bedEarRelax{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
 
 @keyframes furnitureArrive{from{opacity:0;transform:translateY(7px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -992,7 +1001,7 @@ const furnitureCatalog=[
  {id:'teaTable',name:'Tea Table',emoji:'🫖',left:49,top:72},
  {id:'toyChest',name:'Toy Chest',emoji:'🧸',left:83,top:48},
  {id:'canopy',name:'Dream Canopy',emoji:'🌙',left:39,top:7},
- {id:'bed',name:'Cloudberry Bed',emoji:'🛏️',left:39,top:59}
+ {id:'bed',name:'Cloudberry Bed',emoji:'🛏️',left:30,top:57}
 ];
 let placedFurniture=[],furniturePositions={};
 try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsFurniture')||'[]');if(Array.isArray(saved))placedFurniture=saved.filter(id=>furnitureCatalog.some(x=>x.id===id)).slice(0,5)}catch(e){}
@@ -1056,8 +1065,8 @@ function startPipNap(fromBed=true){
  if(sleeping)return;
  if(fromBed&&room&&wrap){
   const item=furnitureCatalog.find(x=>x.id==='bed'),pos=furniturePositions.bed||{left:item.left,top:item.top};
-  const targetX=Math.max(8,Math.min(room.clientWidth-wrap.offsetWidth-8,(pos.left/100)*room.clientWidth-wrap.offsetWidth*.40));
-  const targetY=Math.max(112,Math.min(room.clientHeight-wrap.offsetHeight-12,(pos.top/100)*room.clientHeight-wrap.offsetHeight*.28));
+  const targetX=Math.max(8,Math.min(room.clientWidth-wrap.offsetWidth-8,(pos.left/100)*room.clientWidth+room.clientWidth*.21-wrap.offsetWidth*.5));
+  const targetY=Math.max(112,Math.min(room.clientHeight-wrap.offsetHeight-12,(pos.top/100)*room.clientHeight+24-wrap.offsetHeight*.5));
   wrap.style.transition='left 1.5s cubic-bezier(.2,.7,.25,1),top 1.4s cubic-bezier(.2,.7,.25,1)';
   wrap.style.transform='none';wrap.style.left=targetX+'px';wrap.style.top=targetY+'px';
  }
@@ -1133,7 +1142,7 @@ function renderFurniture(){
   grid.append(button);
   if(active){
    const pos=furniturePositions[item.id]||{left:item.left,top:item.top},piece=document.createElement('div');piece.className='room-furniture-piece';piece.dataset.furnitureId=item.id;piece.style.left=pos.left+'%';piece.style.top=pos.top+'%';piece.setAttribute('role','img');piece.setAttribute('aria-label',item.name+'. Drag to move.');
-   const art=document.createElement('span');art.textContent=item.emoji;const label=document.createElement('small');label.textContent=item.name;piece.dataset.furnitureId=item.id;piece.title='Tap for Pip to use this';piece.append(art,label);layer.append(piece);
+   const art=document.createElement('span');if(item.id==='bed'){art.className='bed-art';['bed-headboard','bed-mattress','bed-pillow','bed-quilt','bed-foot'].forEach(cls=>{const part=document.createElement('i');part.className=cls;art.append(part)})}else{art.textContent=item.emoji}const label=document.createElement('small');label.textContent=item.name;piece.dataset.furnitureId=item.id;piece.title='Tap for Pip to use this';piece.append(art,label);layer.append(piece);
    piece.addEventListener('click',()=>{if(piece.dataset.wasDragged==='yes'){piece.dataset.wasDragged='no';return}if(!document.getElementById('view-home').classList.contains('active'))return;useFurniture(item)});
    piece.addEventListener('pointerdown',event=>{piece.dataset.wasDragged='no';
     if(event.button!==undefined&&event.button!==0)return;
