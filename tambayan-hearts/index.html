@@ -1010,6 +1010,78 @@
 @keyframes speciesSleepBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.018,.99)}}
 @media(prefers-reduced-motion:reduce){.home-bunny[data-species].chair-sit svg *,.home-bunny[data-species].book-reading svg *,.home-bunny[data-species].flower-sniff svg *,.home-bunny[data-species].pouf-curl svg *,.home-bunny[data-species].piano-playing svg *,.home-bunny[data-species].tea-party svg *,.home-bunny[data-species].chest-rummage svg *,.home-bunny[data-species].canopy-watch svg *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
+
+<style id="tambayan-hearts-furniture-poses-v4">
+/* Physical contact poses: move the body parts into the activity, not only the whole pet sprite. */
+#homeBunny svg #petLegs,#homeBunny svg #petArms,#homeBunny svg #petPaws,
+#homeBunny svg #legL,#homeBunny svg #legR,#homeBunny svg #armL,#homeBunny svg #armR{
+ transform-box:view-box;
+}
+#homeBunny svg #legL{transform-origin:83px 207px}
+#homeBunny svg #legR{transform-origin:137px 207px}
+#homeBunny svg #armL{transform-origin:63px 168px}
+#homeBunny svg #armR{transform-origin:157px 168px}
+#homeBunny svg #petPaws{transform-origin:110px 205px}
+
+/* A real seated silhouette: hips lower, knees open, forepaws settle beside the body. */
+.home-bunny.chair-sit svg #legL,.home-bunny.pouf-curl svg #legL{transform:translate(5px,-5px) rotate(-24deg)}
+.home-bunny.chair-sit svg #legR,.home-bunny.pouf-curl svg #legR{transform:translate(-5px,-5px) rotate(24deg)}
+.home-bunny.chair-sit svg #armL{transform:translate(10px,8px) rotate(-43deg)}
+.home-bunny.chair-sit svg #armR{transform:translate(-10px,8px) rotate(43deg)}
+.home-bunny.chair-sit svg #petPaws{transform:translateY(-3px) scale(.96,.9)}
+.home-bunny.chair-sit svg #petBody{transform-box:view-box}
+.home-bunny.chair-sit svg #petBody ellipse{transform-box:view-box;transform-origin:110px 170px;transform:scale(.98,.91)}
+.home-bunny.pouf-curl svg #armL{transform:translate(13px,5px) rotate(-55deg)}
+.home-bunny.pouf-curl svg #armR{transform:translate(-13px,5px) rotate(55deg)}
+.home-bunny.pouf-curl svg #petPaws{transform:translateY(-1px) scale(.9,.86)}
+
+/* Reach and lean into the object being used. */
+.home-bunny.book-reading svg #armL{transform:translate(17px,-13px) rotate(-62deg)}
+.home-bunny.book-reading svg #armR{transform:translate(-17px,-13px) rotate(62deg)}
+.home-bunny.book-reading svg #petPaws{transform:translateY(-8px) scale(.9,.9)}
+.home-bunny.flower-sniff svg #petBody ellipse{transform-box:view-box;transform-origin:110px 170px;transform:rotate(-5deg) translateY(2px)}
+.home-bunny.flower-sniff svg #armL{transform:translate(13px,-4px) rotate(-48deg)}
+.home-bunny.flower-sniff svg #armR{transform:translate(8px,-1px) rotate(28deg)}
+.home-bunny.flower-sniff svg #petPaws{transform:translateY(2px) scale(.96,.92)}
+.home-bunny.piano-playing svg #legL{transform:translate(5px,-3px) rotate(-17deg)}
+.home-bunny.piano-playing svg #legR{transform:translate(-5px,-3px) rotate(17deg)}
+.home-bunny.piano-playing svg #armL{transform:translate(17px,-18px) rotate(-68deg)}
+.home-bunny.piano-playing svg #armR{transform:translate(-17px,-18px) rotate(68deg)}
+.home-bunny.piano-playing svg #petPaws{transform:translateY(-10px) scale(.9,.88)}
+.home-bunny.tea-party svg #legL{transform:translate(4px,-4px) rotate(-20deg)}
+.home-bunny.tea-party svg #legR{transform:translate(-4px,-4px) rotate(20deg)}
+.home-bunny.tea-party svg #armL{transform:translate(17px,-9px) rotate(-58deg)}
+.home-bunny.tea-party svg #armR{transform:translate(-17px,-9px) rotate(58deg)}
+.home-bunny.tea-party svg #petPaws{transform:translateY(-5px) scale(.9,.9)}
+.home-bunny.chest-rummage svg #petBody ellipse{transform-box:view-box;transform-origin:110px 170px;transform:rotate(7deg) translateY(3px)}
+.home-bunny.chest-rummage svg #armL{transform:translate(21px,-4px) rotate(-72deg)}
+.home-bunny.chest-rummage svg #armR{transform:translate(-21px,-4px) rotate(72deg)}
+.home-bunny.chest-rummage svg #petPaws{transform:translateY(-2px) scale(.9,.9)}
+.home-bunny.canopy-watch svg #legL{transform:translate(4px,-3px) rotate(-15deg)}
+.home-bunny.canopy-watch svg #legR{transform:translate(-4px,-3px) rotate(15deg)}
+.home-bunny.canopy-watch svg #armL{transform:translate(7px,4px) rotate(-28deg)}
+.home-bunny.canopy-watch svg #armR{transform:translate(-7px,4px) rotate(28deg)}
+
+/* Species accents keep their own silhouette details active while the shared pose changes. */
+.home-bunny[data-species="bear"].chair-sit svg #petSpeciesDetails,
+.home-bunny[data-species="bear"].pouf-curl svg #petSpeciesDetails{transform-box:view-box;transform-origin:110px 170px;animation:bearFurnitureSettle 1.3s ease-in-out 3}
+.home-bunny[data-species="fox"].chair-sit svg #petSpeciesDetails,
+.home-bunny[data-species="fox"].pouf-curl svg #petSpeciesDetails{transform-box:view-box;transform-origin:160px 190px;animation:foxFurnitureTail 1.1s ease-in-out 3}
+.home-bunny[data-species="cat"].chair-sit svg #petSpeciesDetails,
+.home-bunny[data-species="cat"].pouf-curl svg #petSpeciesDetails{transform-box:view-box;transform-origin:175px 170px;animation:catFurnitureTail 1.2s ease-in-out 3}
+.home-bunny[data-species="puppy"].tea-party svg #petSpeciesDetails,
+.home-bunny[data-species="puppy"].chest-rummage svg #petSpeciesDetails{transform-box:view-box;transform-origin:155px 170px;animation:puppyFurnitureWag .5s ease-in-out 6}
+.home-bunny[data-species="deer"].flower-sniff svg #petSpeciesDetails{transform-box:view-box;transform-origin:110px 95px;animation:deerFurnitureNuzzle 1.2s ease-in-out 3}
+.home-bunny[data-species="frog"].pouf-curl svg #petSpeciesDetails,
+.home-bunny[data-species="frog"].chair-sit svg #petSpeciesDetails{transform-box:view-box;transform-origin:110px 180px;animation:frogFurnitureSettle 1.2s ease-in-out 3}
+@keyframes puppyFurnitureWag{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(9deg)}}
+@keyframes deerFurnitureNuzzle{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg) translateY(2px)}}
+@keyframes frogFurnitureSettle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(4px) scale(1.04,.94)}}
+@media(prefers-reduced-motion:reduce){
+ #homeBunny svg #legL,#homeBunny svg #legR,#homeBunny svg #armL,#homeBunny svg #armR,#homeBunny svg #petPaws{transition:none!important}
+ .home-bunny[data-species] svg #petSpeciesDetails{animation:none!important}
+}
+</style>
 </head>
 <body>
 <div class="app"><div class="shell">
