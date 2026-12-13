@@ -981,8 +981,8 @@
 @keyframes frogReach{0%,100%{transform:translateY(0)}38%{transform:translateY(-5px)}72%{transform:translateY(2px)}}
 @media(prefers-reduced-motion:reduce){#homeBunny[data-species].walking,#homeBunny[data-species].walking *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
-/* Gentle species personality loops: pause automatically during walking, play and furniture actions. */
-#homeBunny[data-species="bear"]:not(.walking):not(.sleeping):not(.playing):not(.dancing) #petBody{animation:bearCalmBreath 3.2s ease-in-out infinite}
+/* Gentle species personality loops: yield to locomotion, sleep and active care/furniture poses. */
+#homeBunny[data-species="bear"]:not(.walking):not(.sleeping):not(.playing):not(.dancing):not(.curious):not(.stretching):not(.sniffing):not(.peeking):not(.listening):not(.nuzzling):not(.sitting):not(.reading):not(.dozing):not(.chair-sit):not(.book-reading):not(.piano-playing):not(.tea-party):not(.chest-rummage):not(.flower-sniff):not(.canopy-watch):not(.pouf-curl):not(.binky):not(.zoomies):not(.startled):not(.rolling):not(.grooming) #petBody{animation:bearCalmBreath 3.2s ease-in-out infinite}
 #homeBunny[data-species="bear"]:not(.walking):not(.sleeping) #petArms{animation:bearPawSway 4.4s ease-in-out infinite}
 #homeBunny[data-species="fox"]:not(.walking):not(.sleeping) #petSpeciesDetails{animation:foxCuriousTail 2.8s ease-in-out infinite}
 #homeBunny[data-species="cat"]:not(.walking):not(.sleeping) #petSpeciesDetails{animation:catContentTail 3.6s ease-in-out infinite}
