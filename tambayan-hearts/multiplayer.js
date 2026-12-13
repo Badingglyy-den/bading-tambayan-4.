@@ -1590,7 +1590,7 @@
       myProfile={...myProfile,...data};
       openFriendHome(data);
     });
-    document.addEventListener('click', event => { if (event.target.closest('[data-view=\"friends\"]')) loadFriendData(); });
+    document.addEventListener('click', event => { const tab=event.target.closest('[data-view]'); if(tab && (tab.dataset.view==='friends' || tab.dataset.view==='visits')) loadFriendData(); });
     document.addEventListener('click',event=>{
       const place=event.target.closest('[data-visit-place]');
       if(place){event.preventDefault();openPetPlaza(place.dataset.visitPlace);}
