@@ -1613,6 +1613,83 @@
 }
 </style>
 
+
+<style id="th-visit-world-styles">
+#thVisitWorld{position:fixed;inset:0;z-index:999990;display:flex;flex-direction:column;overflow:hidden;background:#211633;color:#382847;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#thVisitWorld[hidden]{display:none!important}
+#thVisitWorld .vw-top{position:relative;z-index:5;display:flex;align-items:center;gap:12px;justify-content:space-between;flex:0 0 auto;min-height:68px;padding:10px max(14px,env(safe-area-inset-left));background:linear-gradient(110deg,#49315e,#30213f);color:#fff;border-bottom:1px solid #ffffff25}
+#thVisitWorld .vw-heading{min-width:0}
+#thVisitWorld .vw-eyebrow{margin:0 0 3px;font-size:9px;font-weight:950;letter-spacing:1.4px;color:#e8d1ff}
+#thVisitWorld .vw-title{margin:0;font-size:clamp(17px,3vw,23px);line-height:1.1;color:#fff}
+#thVisitWorld .vw-subtitle{margin:4px 0 0;font-size:11px;color:#e4d4ed}
+#thVisitWorld .vw-close{flex:0 0 44px;width:44px;height:44px;border:1px solid #ffffff55;border-radius:14px;background:#ffffff1c;color:#fff;font-size:25px;font-weight:800}
+#thVisitWorld .vw-scene{position:relative;isolation:isolate;flex:1 1 auto;min-height:220px;overflow:hidden;touch-action:pan-y;background:linear-gradient(#b8dcf0 0%,#e5eff1 54%,#b5d59e 55%,#80ad75 100%)}
+#thVisitWorld .vw-sky-glow{position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 78% 15%,#fff9,transparent 24%),linear-gradient(180deg,#c9e8f8aa,transparent 58%)}
+#thVisitWorld .vw-cloud{position:absolute;top:11%;width:110px;height:28px;border-radius:50px;background:#fff9;filter:blur(.4px);box-shadow:24px -12px 0 -3px #fff9,50px 0 0 -5px #fff9;animation:vwCloudDrift 24s linear infinite}
+#thVisitWorld .vw-cloud.c2{top:23%;left:56%;width:75px;transform:scale(.7);animation-duration:32s}
+@keyframes vwCloudDrift{from{translate:-150px 0}to{translate:calc(100vw + 160px) 0}}
+#thVisitWorld .vw-hills{position:absolute;left:-8%;right:-8%;bottom:25%;height:35%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#9bc68e,#6eaa79);box-shadow:0 -18px 0 #b7d8a0}
+#thVisitWorld .vw-far-hill{position:absolute;left:36%;right:-10%;bottom:34%;height:28%;border-radius:50% 50% 0 0;background:#a5c99d;opacity:.8}
+#thVisitWorld .vw-ground{position:absolute;left:0;right:0;bottom:0;height:37%;background:linear-gradient(180deg,#8fc17c,#6c9e67)}
+#thVisitWorld .vw-path{position:absolute;left:50%;bottom:-18%;width:44%;height:76%;transform:translateX(-50%) perspective(260px) rotateX(17deg);border-radius:48% 48% 0 0;background:linear-gradient(90deg,#d9c39b,#f1dfb9 48%,#d7c09a);border:5px solid #f4e7c7;box-shadow:0 0 0 5px #6d9b6a55}
+#thVisitWorld .vw-tree{position:absolute;z-index:2;left:4%;bottom:26%;width:clamp(115px,19vw,220px);height:clamp(170px,34vw,310px);display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 10px 5px #35563a44);transform-origin:bottom center;animation:vwTreeSway 4.8s ease-in-out infinite alternate}
+#thVisitWorld .vw-tree:before{content:"";position:absolute;bottom:0;width:24%;height:50%;border-radius:40% 40% 10% 10%;background:linear-gradient(90deg,#80573d,#b17c51 50%,#704a38)}
+#thVisitWorld .vw-tree:after{content:"";position:absolute;top:0;width:100%;height:72%;border-radius:48% 52% 45% 55%;background:radial-gradient(circle at 30% 30%,#b7db8d 0 10%,transparent 11%),radial-gradient(circle at 68% 27%,#a8d27e 0 13%,transparent 14%),radial-gradient(circle at 48% 54%,#82bb70 0 38%,#5e9e68 70%);box-shadow:inset 10px 12px 0 #ffffff24,0 9px 0 #4e8a5d}
+@keyframes vwTreeSway{to{transform:rotate(1.5deg)}}
+#thVisitWorld .vw-landmark{position:absolute;z-index:2;display:grid;place-items:center;filter:drop-shadow(0 12px 8px #354d3c44);user-select:none}
+#thVisitWorld .vw-landmark span{display:block;line-height:1}
+#thVisitWorld .vw-landmark.primary{right:7%;bottom:27%;font-size:clamp(100px,20vw,205px)}
+#thVisitWorld .vw-landmark.secondary{left:30%;bottom:31%;font-size:clamp(50px,10vw,100px)}
+#thVisitWorld .vw-deco{position:absolute;z-index:2;font-size:clamp(26px,5vw,52px);filter:drop-shadow(0 4px 3px #43553a44);animation:vwBob 2.5s ease-in-out infinite alternate}
+@keyframes vwBob{to{transform:translateY(-9px) rotate(4deg)}}
+#thVisitWorld .vw-pet{position:absolute;z-index:6;left:50%;bottom:23%;width:clamp(76px,12vw,118px);height:clamp(92px,15vw,140px);display:grid;place-items:end center;transform:translateX(-50%);transition:left .55s ease,bottom .55s ease;filter:drop-shadow(0 8px 5px #33402c55);pointer-events:none}
+#thVisitWorld .vw-pet svg{display:block;width:100%;height:100%;overflow:visible;animation:vwPetIdle 2.2s ease-in-out infinite alternate}
+@keyframes vwPetIdle{to{transform:translateY(-5px)}}
+#thVisitWorld .vw-pet.walking svg{animation:vwPetWalk .28s ease-in-out infinite alternate}
+@keyframes vwPetWalk{to{transform:translateY(-7px) rotate(3deg)}}
+#thVisitWorld .vw-pet.facing-left svg{transform:scaleX(-1)}
+#thVisitWorld .vw-pet.facing-back svg{filter:brightness(.94)}
+#thVisitWorld .vw-pet.facing-front svg{filter:drop-shadow(0 0 8px #fff8)}
+#thVisitWorld .vw-pet-shadow{position:absolute;z-index:-1;bottom:0;width:72%;height:13px;border-radius:50%;background:#344c3566;filter:blur(3px)}
+#thVisitWorld .vw-hotspot{position:absolute;z-index:7;min-width:42px;min-height:42px;padding:4px 8px;border:2px solid #fff;border-radius:15px;background:#fff9;color:#62466d;font-size:25px;box-shadow:0 4px 12px #3d315333;touch-action:manipulation}
+#thVisitWorld .vw-hotspot:active{transform:scale(.93)}
+#thVisitWorld .vw-hotspot small{display:block;font-size:8px;font-weight:900;white-space:nowrap}
+#thVisitWorld .vw-message{position:absolute;z-index:8;left:50%;top:8%;width:min(440px,calc(100% - 34px));transform:translateX(-50%);padding:10px 14px;border:1px solid #fff;border-radius:16px;background:#fffE;color:#654c70;text-align:center;font-size:12px;font-weight:850;box-shadow:0 8px 25px #394b3633;pointer-events:none}
+#thVisitWorld .vw-controls{flex:0 0 auto;padding:10px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#fffaff,#f0e6f5);border-top:1px solid #e4d5eb}
+#thVisitWorld .vw-controls-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;color:#735a80;font-size:10px;font-weight:900}
+#thVisitWorld .vw-action-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#thVisitWorld .vw-action{min-width:0;min-height:58px;padding:8px 6px;border:1px solid #e4d5ec;border-radius:14px;background:linear-gradient(145deg,#fff,#f7effb);color:#634875;font-size:11px;font-weight:900;box-shadow:0 3px 0 #e8ddeb}
+#thVisitWorld .vw-action span{display:block;margin-bottom:3px;font-size:21px}
+#thVisitWorld .vw-action:active{transform:translateY(2px);box-shadow:0 1px 0 #e8ddeb}
+#thVisitWorld .vw-hint{margin:8px 2px 0;color:#8e7a96;font-size:9px;text-align:center}
+#thVisitWorld .vw-scene[data-place="fountain"]{background:linear-gradient(#b9dcf2 0 48%,#b9d6a1 49% 100%)}
+#thVisitWorld .vw-scene[data-place="market"]{background:linear-gradient(#c7e5f5 0 48%,#d3bd91 49% 100%)}
+#thVisitWorld .vw-scene[data-place="pond"]{background:linear-gradient(#c6e6f4 0 47%,#8cbd83 48% 100%)}
+#thVisitWorld .vw-scene[data-place="garden"]{background:linear-gradient(#c7e7f7 0 48%,#91c47e 49% 100%)}
+#thVisitWorld .vw-scene[data-place="pond"] .vw-ground{background:linear-gradient(180deg,#80b876,#4d8c70)}
+#thVisitWorld .vw-water{position:absolute;z-index:3;right:8%;bottom:22%;width:clamp(190px,42vw,440px);height:clamp(85px,18vw,170px);border:8px solid #d6e7d0;border-radius:50%;background:radial-gradient(ellipse at 40% 35%,#d2f4f4,#65b7c2 55%,#397e9c);box-shadow:inset 0 10px 15px #fff8,0 12px 16px #375c4c55;overflow:hidden}
+#thVisitWorld .vw-water:after{content:"";position:absolute;inset:20% 10%;border:2px solid #ffffff55;border-radius:50%;animation:vwRipple 3s ease-out infinite}
+@keyframes vwRipple{to{transform:scale(1.4);opacity:0}}
+#thVisitWorld .vw-stall{position:absolute;z-index:3;bottom:28%;width:clamp(95px,17vw,175px);height:clamp(95px,17vw,160px);border:5px solid #fff5;border-radius:14px 14px 6px 6px;background:linear-gradient(90deg,#b87954 0 18%,#e9b77e 18% 82%,#9b634b 82%);box-shadow:0 10px 14px #4b493b44}
+#thVisitWorld .vw-stall:before{content:"";position:absolute;left:-8%;right:-8%;top:-24%;height:35%;border-radius:50% 50% 5px 5px;background:repeating-linear-gradient(90deg,#f3b9c9 0 18%,#fff2e7 18% 36%);border:4px solid #fff}
+#thVisitWorld .vw-stall:after{content:"";position:absolute;left:0;right:0;top:47%;height:8px;background:#80543c}
+#thVisitWorld .vw-flower{position:absolute;z-index:4;font-size:clamp(35px,7vw,70px);filter:drop-shadow(0 4px 3px #4b594144);animation:vwBob 3s ease-in-out infinite alternate}
+#thVisitWorld .vw-scene[data-place="garden"] .vw-path{width:55%;transform:translateX(-50%) perspective(260px) rotateX(17deg) rotate(-5deg)}
+@media(max-width:600px){
+ #thVisitWorld .vw-top{min-height:62px;padding-left:12px;padding-right:12px}
+ #thVisitWorld .vw-scene{min-height:250px}
+ #thVisitWorld .vw-tree{left:-8%;width:145px;height:210px;bottom:25%}
+ #thVisitWorld .vw-landmark.primary{right:-2%;bottom:29%;font-size:116px}
+ #thVisitWorld .vw-landmark.secondary{left:25%;bottom:33%;font-size:58px}
+ #thVisitWorld .vw-pet{width:82px;height:100px;bottom:19%}
+ #thVisitWorld .vw-water{right:2%;bottom:24%;width:64%;height:100px;border-width:6px}
+ #thVisitWorld .vw-stall{width:112px;height:110px;bottom:29%}
+ #thVisitWorld .vw-action-row{gap:6px}
+ #thVisitWorld .vw-action{min-height:60px;font-size:10px;padding:7px 3px}
+ #thVisitWorld .vw-action span{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){#thVisitWorld *,#thVisitWorld *:before,#thVisitWorld *:after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div class="app"><div class="shell">
@@ -2647,6 +2724,58 @@ updateRoomAtmosphere();setInterval(updateRoomAtmosphere,60000);
 })();
 </script>
 <script src="./multiplayer.js"></script>
+
+<div id="thVisitWorld" hidden role="dialog" aria-modal="true" aria-labelledby="vwTitle">
+ <header class="vw-top"><div class="vw-heading"><p class="vw-eyebrow">TAMBAYAN HEARTS · NEIGHBORHOOD OUTING</p><h2 class="vw-title" id="vwTitle">Village Square</h2><p class="vw-subtitle" id="vwSubtitle">A happy little place to wander together.</p></div><button type="button" class="vw-close" id="vwClose" aria-label="Leave destination">×</button></header>
+ <div class="vw-scene" id="vwScene" data-place="village" aria-label="Tap the ground to walk around this destination">
+  <div class="vw-sky-glow"></div><div class="vw-cloud"></div><div class="vw-cloud c2"></div><div class="vw-far-hill"></div><div class="vw-hills"></div><div class="vw-ground"></div><div class="vw-path"></div>
+  <div id="vwScenery"></div><div class="vw-message" id="vwMessage" role="status" aria-live="polite">Pip is ready for a little neighborhood adventure! 💗</div>
+  <div class="vw-pet" id="vwPet"><div class="vw-pet-shadow"></div></div>
+ </div>
+ <footer class="vw-controls"><div class="vw-controls-head"><span id="vwVisitCount">A brand-new visit ✨</span><span>🐾 Walk and explore</span></div><div class="vw-action-row" id="vwActions"></div><p class="vw-hint">Tap an open spot in the scenery to walk there, or choose an activity below.</p></footer>
+</div>
+
+<script id="th-visit-world-script">
+(function(){
+ if(window.__thVisitWorldV1)return;window.__thVisitWorldV1=true;
+ const places={
+  village:{title:"Village Square",subtitle:"The heart of the neighborhood is full of friendly little hellos.",tree:true,scenery:'<div class="vw-landmark primary"><span>🏡</span></div><div class="vw-landmark secondary"><span>🏘️</span></div><span class="vw-deco" style="left:31%;bottom:28%">🎏</span><span class="vw-deco" style="right:31%;bottom:22%">🌷</span><span class="vw-deco" style="left:17%;bottom:17%">🪻</span>',hotspots:[["🎏","Wave to neighbors"],["🏡","Explore the cottages"]],actions:[["👋","Say hello","Pip gives the neighborhood a cheerful wave. A little hello makes the square feel warmer!"],["🫧","Chase bubbles","A neighbor's bubbles float by. Pip hops after them, giggling all the way."],["🎈","Join the square dance","A tiny tune starts up and Pip does a happy little dance in the plaza!"]]},
+  fountain:{title:"Wishing Fountain",subtitle:"A peaceful fountain, sparkling water, and wishes tucked between the ripples.",tree:false,scenery:'<div class="vw-landmark primary"><span>⛲</span></div><div class="vw-landmark secondary"><span>🪑</span></div><div class="vw-deco" style="left:23%;bottom:29%">✨</div><div class="vw-deco" style="right:26%;bottom:18%">🪙</div>',hotspots:[["✨","Watch the water"],["🪙","Toss a wish coin"]],actions:[["🪙","Make a wish","Pip drops a shiny wish coin into the fountain. The water answers with a little sparkle. ✨"],["💧","Splash the ripples","Pip pats the cool water and watches the rings dance outward."],["🌟","Catch a sparkle","A tiny light drifts above the fountain. Pip reaches up and catches it!"]]},
+  market:{title:"Little Market",subtitle:"Colorful stalls, fresh treats, and friendly shopkeepers await.",tree:false,scenery:'<div class="vw-stall" style="left:12%"></div><div class="vw-stall" style="right:10%;background:linear-gradient(90deg,#8eac75 0 18%,#e9d29a 18% 82%,#708c61 82%)"></div><div class="vw-landmark secondary"><span>🧺</span></div><span class="vw-deco" style="left:19%;bottom:43%">🍎</span><span class="vw-deco" style="right:20%;bottom:43%">🥕</span>',hotspots:[["🍎","Browse the fruit stall"],["🧸","Visit the craft stall"]],actions:[["🍓","Pick a snack","Pip chooses a sweet strawberry snack and gives the shopkeeper a happy thank-you."],["🧺","Browse the baskets","A basket of colorful little treasures catches Pip's eye. So many things to inspect!"],["🎁","Choose a tiny souvenir","Pip finds a small market keepsake to remember today's outing."]]},
+  pond:{title:"Moonpetal Pond",subtitle:"A quiet waterside hideaway with curious fish and sleepy ducklings.",tree:true,scenery:'<div class="vw-water"><span style="position:absolute;left:22%;top:20%;font-size:28px">🪷</span><span style="position:absolute;right:20%;top:44%;font-size:24px">🐟</span></div><div class="vw-landmark secondary"><span>🪵</span></div><span class="vw-deco" style="left:23%;bottom:27%">🦆</span><span class="vw-deco" style="right:13%;bottom:17%">🌾</span>',hotspots:[["🦆","Greet the duckling"],["🐟","Watch the fish"]],actions:[["🎣","Cast a little line","Pip lowers a tiny fishing line. A curious fish circles the bobber before darting away!"],["🦆","Feed the ducklings","A duckling waddles over for a little snack and leaves happy ripples behind."],["🪷","Find a moonpetal","Pip spots a floating flower and carefully brings it to the pond edge."]]},
+  garden:{title:"Flower Garden",subtitle:"A bright garden bursting with oversized blooms, butterflies, and secret paths.",tree:true,scenery:'<div class="vw-landmark primary"><span>🌳</span></div><span class="vw-flower" style="left:19%;bottom:23%">🌻</span><span class="vw-flower" style="left:40%;bottom:30%">🌷</span><span class="vw-flower" style="right:29%;bottom:22%">🌺</span><span class="vw-flower" style="right:9%;bottom:36%">🌼</span><span class="vw-deco" style="left:30%;top:37%">🦋</span><span class="vw-deco" style="right:30%;top:30%">🦋</span>',hotspots:[["🦋","Follow a butterfly"],["🌼","Smell the flowers"]],actions:[["🦋","Follow butterflies","Two butterflies flutter along the path. Pip follows their little dance through the garden."],["🌷","Water the flowers","Pip gives the thirsty flowers a gentle drink. Their petals perk up in the sunshine."],["🌱","Find a hidden sprout","Behind a big leaf, Pip discovers a tiny new sprout reaching for the light."]]}
+ };
+ const root=document.getElementById("thVisitWorld"),scene=document.getElementById("vwScene"),scenery=document.getElementById("vwScenery"),pet=document.getElementById("vwPet"),title=document.getElementById("vwTitle"),subtitle=document.getElementById("vwSubtitle"),message=document.getElementById("vwMessage"),actions=document.getElementById("vwActions"),count=document.getElementById("vwVisitCount");
+ if(!root||!scene)return;
+ let activePlace=null,visits={};try{visits=JSON.parse(localStorage.getItem("tambayanHeartsPlaceVisits")||"{}")||{}}catch(e){}
+ function say(text){message.textContent=text;pet.classList.remove("walking");}
+ function open(id){
+  const p=places[id];if(!p)return;activePlace=id;scene.dataset.place=id;title.textContent=p.title;subtitle.textContent=p.subtitle;scenery.innerHTML=(p.tree?'<div class="vw-tree"></div>':"")+p.scenery;
+  actions.innerHTML=p.actions.map((a,i)=>'<button class="vw-action" type="button" data-vw-action="'+i+'"><span>'+a[0]+'</span>'+a[1]+'</button>').join("");
+  const hotspots=p.hotspots.map((h,i)=>'<button type="button" class="vw-hotspot" data-vw-hotspot="'+i+'" aria-label="'+h[1]+'" style="'+(i===0?'left:17%;top:52%':'right:17%;top:59%')+'">'+h[0]+'<small>'+h[1]+'</small></button>').join("");
+  scenery.insertAdjacentHTML("beforeend",hotspots);
+  const source=document.getElementById("homeBunny");pet.querySelectorAll("svg").forEach(x=>x.remove());
+  if(source){const copy=source.cloneNode(true);copy.removeAttribute("id");copy.setAttribute("aria-hidden","true");pet.appendChild(copy)}else{pet.insertAdjacentHTML("beforeend",'<span style="font-size:78px">🐰</span>')}
+  pet.style.left="50%";pet.style.bottom="20%";pet.className="vw-pet";
+  visits[id]=(visits[id]||0)+1;try{localStorage.setItem("tambayanHeartsPlaceVisits",JSON.stringify(visits))}catch(e){}
+  count.textContent=(visits[id]===1?"First visit":visits[id]+" visits")+" · "+p.title+" ✨";
+  say("Pip is ready to explore "+p.title+"! Tap the scenery to walk around. 💗");
+  root.hidden=false;document.body.style.overflow="hidden";document.getElementById("vwClose").focus();
+ }
+ function close(){root.hidden=true;document.body.style.overflow="";activePlace=null}
+ document.querySelectorAll("[data-visit-place]").forEach(btn=>{if(btn.dataset.vwBound)return;btn.dataset.vwBound="1";btn.addEventListener("click",()=>open(btn.dataset.visitPlace))});
+ document.getElementById("vwClose").addEventListener("click",close);
+ root.addEventListener("click",e=>{
+  const action=e.target.closest("[data-vw-action]");if(action&&activePlace){const item=places[activePlace].actions[Number(action.dataset.vwAction)];if(item){say(item[2]);pet.classList.add("happy");setTimeout(()=>pet.classList.remove("happy"),850)}return}
+  const hotspot=e.target.closest("[data-vw-hotspot]");if(hotspot&&activePlace){const item=places[activePlace].hotspots[Number(hotspot.dataset.vwHotspot)];if(item)say("Pip explores: "+item[1]+". "+(activePlace==="pond"?"The water shimmers nearby.":activePlace==="garden"?"A butterfly flutters past.":"Something lovely catches Pip's attention."));return}
+ });
+ scene.addEventListener("pointerdown",e=>{
+  if(e.target.closest("button")||!activePlace)return;const r=scene.getBoundingClientRect(),x=Math.max(8,Math.min(92,(e.clientX-r.left)/r.width*100)),y=Math.max(16,Math.min(53,(r.bottom-e.clientY)/r.height*100));
+  const old=parseFloat(pet.style.left)||50,dx=x-old;pet.style.left=x+"%";pet.style.bottom=y+"%";pet.classList.toggle("facing-left",dx<0);pet.classList.toggle("facing-right",dx>=0);pet.classList.add("walking");say("Pip is exploring the area… 🐾");window.clearTimeout(pet._vwWalkTimer);pet._vwWalkTimer=setTimeout(()=>pet.classList.remove("walking"),650);
+ });
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!root.hidden)close()});
+})();
+</script>
 </body></html>
 <style>
 /* Carousel should travel side-to-side around its upright vertical axis,
