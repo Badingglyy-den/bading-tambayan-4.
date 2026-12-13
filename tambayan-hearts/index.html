@@ -2161,7 +2161,7 @@ const furnitureCatalog=[
 ];
 let placedFurniture=[],furniturePositions={};
 try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsFurniture')||'[]');if(Array.isArray(saved))placedFurniture=saved.filter(id=>furnitureCatalog.some(x=>x.id===id)).slice(0,5)}catch(e){}
-if(!placedFurniture.includes('bed'))placedFurniture=[...placedFurniture.slice(0,4),'bed'];
+// Cloudberry Bed is a normal collection item: players can place or put it away.
 try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsFurniturePositions')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))furniturePositions=saved}catch(e){}
 function saveFurniture(){try{localStorage.setItem('tambayanHeartsFurniture',JSON.stringify(placedFurniture));localStorage.setItem('tambayanHeartsFurniturePositions',JSON.stringify(furniturePositions))}catch(e){}announceRoomChange();}
 
@@ -2344,7 +2344,7 @@ function renderFurniture(){
  furnitureCatalog.forEach(item=>{
   const active=placedFurniture.includes(item.id),button=document.createElement('button');button.type='button';button.className='furniture-item'+(active?' selected':'');button.setAttribute('aria-pressed',String(active));
   const icon=document.createElement('span');icon.textContent=item.emoji;const name=document.createElement('strong');name.textContent=item.name;const hint=document.createElement('small');hint.textContent=active?'✓ In your room':'Tap to place';button.append(icon,name,hint);
-  button.addEventListener('click',()=>{if(item.id==='bed'&&placedFurniture.includes('bed')){notify('Pip’s bed stays in the room. You can drag it anywhere to find the perfect spot. 🛏️');return}if(placedFurniture.includes(item.id))placedFurniture=placedFurniture.filter(x=>x!==item.id);else if(placedFurniture.length>=5){notify('Your room is full for now. Put one piece away first. 💗');return}else placedFurniture.push(item.id);saveFurniture();renderFurniture();notify(placedFurniture.includes(item.id)?item.name+' found a cozy spot!':'Furniture tucked away. ✨')});
+  button.addEventListener('click',()=>{if(placedFurniture.includes(item.id))placedFurniture=placedFurniture.filter(x=>x!==item.id);else if(placedFurniture.length>=5){notify('Your room is full for now. Put one piece away first. 💗');return}else placedFurniture.push(item.id);saveFurniture();renderFurniture();notify(placedFurniture.includes(item.id)?item.name+' found a cozy spot!':'Furniture tucked away. ✨')});
   grid.append(button);
   if(active){
    const pos=furniturePositions[item.id]||{left:item.left,top:item.top},piece=document.createElement('div');piece.className='room-furniture-piece';piece.dataset.furnitureId=item.id;piece.style.left=pos.left+'%';piece.style.top=pos.top+'%';piece.setAttribute('role','img');piece.setAttribute('aria-label',item.name+'. Drag to move.');
@@ -2364,7 +2364,7 @@ function renderFurniture(){
    });
   }
  });
- count.textContent=placedFurniture.length+' / 5 placed · bed included';
+ count.textContent=placedFurniture.length+' / 5 furniture pieces placed';
 }
 renderFurniture();
 try{localStorage.setItem('tambayanHeartsFurniture',JSON.stringify(placedFurniture))}catch(e){}
