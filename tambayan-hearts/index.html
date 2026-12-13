@@ -1351,6 +1351,23 @@
 .home-bunny[data-species="frog"] #petOutfit{transform:scale(1.15,.91);transform-origin:110px 180px}
 #wardrobeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:420px){#wardrobeGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Dedicated full-screen outing screens: each activity becomes its own place. */
+.activity-game-backdrop{padding:0;align-items:stretch;justify-content:stretch;background:rgba(20,13,31,.94);backdrop-filter:blur(10px);}
+.activity-game{width:100%;height:100%;height:100dvh;max-width:none;max-height:none;min-height:0;overflow-x:hidden;overflow-y:auto;border:0;border-radius:0;padding:calc(env(safe-area-inset-top) + 66px) clamp(16px,4vw,52px) calc(env(safe-area-inset-bottom) + 28px);background:radial-gradient(ellipse at 50% 0%,#fff 0%,#fffaff 38%,#f4edf9 100%);box-shadow:none;text-align:center;display:flex;flex-direction:column;align-items:center;gap:0;}
+.activity-game-close{position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 14px);width:44px;height:44px;font-size:28px;box-shadow:0 3px 14px #49365320;}
+.activity-game-scene{width:100%;height:clamp(250px,46vh,520px);min-height:250px;max-width:1180px;flex:0 0 auto;margin:0 auto 20px;border-radius:26px;font-size:clamp(56px,8vw,90px);}
+.activity-game .eyebrow{margin-top:2px;font-size:10px;}
+.activity-game h3{font-size:clamp(23px,3vw,34px);margin:2px 48px 8px;}
+.activity-game-copy{font-size:clamp(13px,1.5vw,16px);max-width:560px;margin-bottom:15px;}
+.activity-game-progress{font-size:12px;margin-bottom:16px;}
+.activity-game-options{width:min(100%,760px);grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.activity-game-options button{min-height:58px;font-size:clamp(12px,1.3vw,15px);border-radius:16px;}
+.activity-game-feedback{font-size:13px;max-width:700px;}
+.activity-scene-caption{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;text-align:center;color:#fff;font-size:clamp(11px,1.4vw,15px);font-weight:900;text-shadow:0 2px 7px #34213eaa;pointer-events:none;}
+@media(min-width:900px){.activity-game-scene{height:min(48vh,520px)}.activity-game-options{grid-template-columns:repeat(2,minmax(220px,1fr))}}
+@media(max-width:520px){.activity-game{padding:calc(env(safe-area-inset-top) + 62px) 12px calc(env(safe-area-inset-bottom) + 20px)}.activity-game-scene{height:38vh;min-height:230px;border-radius:20px;margin-bottom:16px}.activity-game-options{gap:8px}.activity-game-options button{min-height:54px;padding:9px 7px}.activity-game h3{margin-left:38px;margin-right:38px}}
+@media(prefers-reduced-motion:reduce){.activity-game-backdrop.open{animation:none}}
 </style></head>
 <body>
 <div class="app"><div class="shell">
