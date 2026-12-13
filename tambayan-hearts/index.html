@@ -1895,6 +1895,22 @@
  #thVisitWorld .vw-message{font-size:11px;top:10px}
 }
 </style>
+<style id="th-meet-friends-upgrade-v1">
+.meet-hub{margin:4px 16px 12px;padding:14px;border:1px solid #eadcf0;border-radius:18px;background:linear-gradient(110deg,#fff8fd,#f1eaf9 60%,#e9f5ec);display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:center;overflow:hidden}
+.meet-hub-art{height:76px;position:relative;border-radius:14px;background:linear-gradient(145deg,#fce8f2,#e2f2e5);display:grid;place-items:center;overflow:hidden}
+.meet-bunny{font-size:43px;filter:drop-shadow(0 4px 3px #765b7b35);animation:meetBob 2.8s ease-in-out infinite}
+.meet-cloud{position:absolute;top:5px;left:7px;font-size:19px;opacity:.8}.meet-flower{position:absolute;bottom:2px;right:5px;font-size:18px}.meet-heart{position:absolute;top:7px;right:12px;font-size:13px;animation:meetPulse 1.7s ease-in-out infinite}.meet-spark{position:absolute;left:12px;bottom:12px;color:#b18ac6}
+.meet-hub-copy{min-width:0}.meet-kicker{display:block;font-size:8px;letter-spacing:1.4px;font-weight:950;color:#a05d91}.meet-hub-copy strong{display:block;font-size:14px;color:#503b60;margin:4px 0}.meet-hub-copy small{display:block;font-size:9px;color:#88788f;line-height:1.45}
+.meet-online-pill{display:flex;align-items:center;gap:6px;white-space:nowrap;border-radius:99px;padding:7px 9px;background:#fff;border:1px solid #e6eee4;color:#54815f;font-size:9px}.meet-online-pill i{width:7px;height:7px;border-radius:50%;background:#64ba83;box-shadow:0 0 0 3px #64ba8325}
+.meet-tools{display:grid;grid-template-columns:minmax(0,1fr) 155px;gap:8px;padding:0 16px 9px}.meet-search{display:flex;align-items:center;gap:7px;min-width:0;padding:0 11px;border:1px solid #eadfed;border-radius:12px;background:#fff;color:#927d9b}.meet-search span{font-size:20px}.meet-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#493956;font:inherit;font-size:10px;padding:10px 0}.meet-tools select{min-width:0;border:1px solid #eadfed;border-radius:12px;background:#fff;color:#684f77;padding:0 8px;font-size:9px;font-weight:800}
+.meet-filter-row{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto}.meet-filter{border:1px solid #eadfed;background:#fff;color:#806d8b;border-radius:99px;padding:7px 11px;font-size:9px;font-weight:850;white-space:nowrap}.meet-filter.active{background:#6f4c82;border-color:#6f4c82;color:#fff;box-shadow:0 4px 10px #76508a30}
+.meet-results-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 17px 0}.meet-results-head strong{font-size:11px;color:#5d466b}.meet-results-head small{font-size:9px;color:#9a899f;text-align:right}
+#matchGrid .pet-player-card{padding:10px;border-radius:17px;box-shadow:0 5px 16px #5f45620a;transition:transform .18s,box-shadow .18s}.pet-player-art{height:112px!important;border-radius:13px!important;background:radial-gradient(circle at 50% 32%,#fff 0,#f9eaf5 54%,#e6f3e8 100%)!important}.pet-player-art svg{height:108px!important;max-width:130px!important}.pet-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.pet-card-actions button{min-width:0;border:1px solid #e8ddec;border-radius:10px;background:#f7f0f9;color:#6b4d7a;padding:8px 4px;font-size:9px;font-weight:900}.pet-card-actions button.primary{border-color:#a15d91;background:linear-gradient(135deg,#a85b92,#8053a5);color:#fff}.pet-card-actions button:disabled{opacity:.68}.pet-player-card .player-state{margin-top:7px}
+@keyframes meetBob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-5px)}}@keyframes meetPulse{0%,100%{transform:scale(.9)}50%{transform:scale(1.2)}}
+@media(hover:hover){#matchGrid .pet-player-card:hover{transform:translateY(-3px);box-shadow:0 10px 22px #5f45621a}}
+@media(max-width:520px){.meet-hub{grid-template-columns:66px minmax(0,1fr);padding:10px;gap:9px}.meet-hub-art{height:66px}.meet-bunny{font-size:37px}.meet-online-pill{grid-column:2;justify-self:start;margin-top:-3px}.meet-tools{grid-template-columns:1fr 128px;padding-left:10px;padding-right:10px}.meet-filter-row{padding-left:10px;padding-right:10px}.meet-results-head{padding-left:11px;padding-right:11px}.pet-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-left:10px;padding-right:10px}.pet-player-art{height:96px!important}.pet-player-art svg{height:92px!important}.pet-card-actions{grid-template-columns:1fr}.meet-hub-copy strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.meet-bunny,.meet-heart{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="app"><div class="shell">
@@ -2012,8 +2028,20 @@
 </div></div>
 </div>
 <div class="view" id="view-match">
-<div class="match-intro"><p class="eyebrow">A LITTLE HELLO CAN GO A LONG WAY</p><h2>Meet a new friend 💗</h2><p>Discover other pets, send a meet invitation, and let them decide together where the story goes.</p></div>
-<div class="pet-grid" id="matchGrid"><div class="pet-empty-online">🌷 Connecting to the pet neighborhood…</div></div><p class="empty-note">Only signed-in players who have public discovery enabled and are currently online appear here.</p>Online pets are real signed-in players. Send a friend request to build your little circle.</p>
+<div class="match-intro"><p class="eyebrow">A LITTLE HELLO CAN GO A LONG WAY</p><h2>Meet a new friend 💗</h2><p>Welcome to the neighborhood! Find a little companion, peek at their profile, and send a friendly request when someone catches your eye.</p></div>
+<section class="meet-hub" aria-label="Meet friends discovery">
+ <div class="meet-hub-art" aria-hidden="true"><span class="meet-cloud">☁️</span><span class="meet-flower">🌼</span><span class="meet-bunny">🐰</span><span class="meet-heart">💗</span><span class="meet-spark">✦</span></div>
+ <div class="meet-hub-copy"><span class="meet-kicker">HEARTLEAF NEIGHBORHOOD</span><strong>A little hello starts here</strong><small>Everyone here is a real signed-in player who has chosen to be discoverable.</small></div>
+ <div class="meet-online-pill"><i></i><b id="onlineCount">Connecting…</b></div>
+</section>
+<div class="meet-tools">
+ <label class="meet-search"><span aria-hidden="true">⌕</span><input id="meetSearch" type="search" placeholder="Find a pet by name…" autocomplete="off" aria-label="Search pets by name, species or personality"></label>
+ <select id="meetSpecies" aria-label="Filter by pet species"><option value="all">All companions</option><option value="bunny">🐰 Bunny</option><option value="bear">🐻 Bear</option><option value="fox">🦊 Fox</option><option value="cat">🐱 Cat</option><option value="puppy">🐶 Puppy</option><option value="deer">🦌 Deer</option><option value="frog">🐸 Frog</option></select>
+</div>
+<div class="meet-filter-row" role="group" aria-label="Discovery filter"><button type="button" class="meet-filter active" data-meet-filter="all" aria-pressed="true">Everyone</button><button type="button" class="meet-filter" data-meet-filter="new" aria-pressed="false">New faces ✨</button><button type="button" class="meet-filter" data-meet-filter="friends" aria-pressed="false">My friends 💞</button></div>
+<div class="meet-results-head"><strong>Little neighbors</strong><small id="meetResultsHint">Looking around the neighborhood…</small></div>
+<div class="pet-grid" id="matchGrid"><div class="pet-empty-online">🌷 Connecting to the pet neighborhood…</div></div>
+<p class="empty-note">Only signed-in players who have public discovery enabled and are currently online appear here. You can hide your own pet anytime in your pet's privacy settings.</p>
 </div>
 <div class="view" id="view-dates">
 <div class="match-intro"><p class="eyebrow">MAKE A LITTLE MEMORY</p><h2>Play together ✨</h2><p>Little outings for your pet to enjoy. Each activity has its own hands-on game, playful reactions and keepsake memories.</p></div>
