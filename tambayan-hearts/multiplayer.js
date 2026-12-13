@@ -633,6 +633,30 @@
     overlay.style.pointerEvents='auto';
     overlay.style.zIndex='100001';
   }
+  const MEET_GREETINGS=[
+    {label:'Hi there! 👋',message:'Hi there! 👋 Just wanted to say hello!'},
+    {label:'Want to explore? 🌷',message:'Want to explore the neighborhood together? 🌷'},
+    {label:'Your pet is adorable! 💗',message:'Your pet is adorable! 💗'}
+  ];
+  const meetGreetingCooldown=new Map();
+  async function sendMeetGreeting(targetId,targetName,message){
+    if(!currentUser||!presenceChannel||presenceChannel.state!=='joined'){notifyFriend('The neighborhood is reconnecting. Try saying hello again in a moment.');return}
+    if(!MEET_GREETINGS.some(item=>item.message===message)||!targetId||targetId===currentUser.id)return;
+    const last=meetGreetingCooldown.get(targetId)||0;
+    if(Date.now()-last<20000){notifyFriend('Give your little hello a moment before sending another. 💗');return}
+    const payload={user_id:currentUser.id,target_id:targetId,pet_name:myProfile?.pet_name||petName(),message,at:Date.now()};
+    try{
+      const result=await presenceChannel.send({type:'broadcast',event:'meet-greeting',payload});
+      if(result==='ok'||result?.status==='ok'){meetGreetingCooldown.set(targetId,Date.now());notifyFriend('Your hello is on its way to '+(targetName||'your new neighbor')+'! 💌')}
+      else notifyFriend('Your hello could not get through. Please try again.');
+    }catch(error){console.warn('Meet-friends greeting could not be sent:',error);notifyFriend('The neighborhood had a little hiccup. Try again.')}
+  }
+  function receiveMeetGreeting(payload){
+    if(!payload||payload.target_id!==currentUser?.id||!payload.user_id||payload.user_id===currentUser.id)return;
+    const allowed=MEET_GREETINGS.some(item=>item.message===payload.message);
+    if(!allowed)return;
+    notifyFriend((payload.pet_name||'A little neighbor')+' says: '+payload.message);
+  }
   function buildOnlineCard(p) {
     const species = SPECIES[p.species] ? p.species : 'bunny';
     const card = document.createElement('article');
@@ -644,6 +668,14 @@
     const actions = document.createElement('div'); actions.className='pet-card-actions';
     const view = document.createElement('button'); view.type='button'; view.textContent='View profile'; view.setAttribute('aria-label','View '+(p.pet_name||'pet')+' profile');
     view.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showPetProfile(p,false);});
+    const hello = document.createElement('button');hello.type='button';hello.className='meet-hello-toggle';hello.textContent='Say hello 👋';hello.setAttribute('aria-expanded','false');
+    const intro = document.createElement('div');intro.className='meet-intro-choices';intro.hidden=true;
+    MEET_GREETINGS.forEach(item=>{
+      const choice=document.createElement('button');choice.type='button';choice.textContent=item.label;
+      choice.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();sendMeetGreeting(p.user_id,p.pet_name,item.message);intro.hidden=true;hello.setAttribute('aria-expanded','false');});
+      intro.appendChild(choice);
+    });
+    hello.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const open=intro.hidden;intro.hidden=!open;hello.setAttribute('aria-expanded',String(open));});
     const relationship = friendRequests.find(r=>(r.requester_id===currentUser?.id&&r.recipient_id===p.user_id)||(r.recipient_id===currentUser?.id&&r.requester_id===p.user_id));
     const isFriend = petFriends.some(f=>f.user_id===p.user_id);
     const add = document.createElement('button'); add.type='button'; add.className='primary';
@@ -651,8 +683,8 @@
     else if(relationship?.status==='pending' && relationship.requester_id===currentUser?.id){add.textContent='Request sent';add.disabled=true}
     else if(relationship?.status==='pending'){add.textContent='Respond';add.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const tab=document.querySelector('[data-view="friends"]');if(tab)tab.click();else notifyFriend('Open the Friends tab to respond to this request. 💌');});}
     else {add.textContent='Add friend';add.disabled=!currentUser || !client || p.allow_friend_requests===false;add.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();sendFriendRequest(p.user_id,p.pet_name);});}
-    actions.append(view,add);
-    card.append(art,name,meta,state,actions);
+    actions.append(view,hello,add);
+    card.append(art,name,meta,state,actions,intro);
     return card;
   }
   function ensurePlazaButton() {
@@ -1464,6 +1496,7 @@
     if (presenceChannel) client.removeChannel(presenceChannel);
     presenceChannel = client.channel('tambayan-hearts-neighborhood',{config:{presence:{key:currentUser.id}}});
     presenceChannel.on('broadcast',{event:'plaza-activity'},({payload})=>handlePlazaActivity(payload));
+    presenceChannel.on('broadcast',{event:'meet-greeting'},({payload})=>receiveMeetGreeting(payload));
     presenceChannel.on('broadcast',{event:'plaza-move'},({payload})=>handlePlazaMove(payload));
     presenceChannel.on('broadcast',{event:'plaza-destination'},({payload})=>handlePlazaDestination(payload));
     presenceChannel.on('broadcast',{event:'plaza-world-interaction'},({payload})=>handlePlazaObject(payload));
