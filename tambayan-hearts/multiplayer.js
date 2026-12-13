@@ -459,6 +459,24 @@
       frog:'<circle cx="79" cy="48" r="19" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="141" cy="48" r="19" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><ellipse cx="110" cy="185" rx="37" ry="18" fill="'+s.shade+'" opacity=".75"/><circle cx="85" cy="160" r="5" fill="'+s.shade+'"/><circle cx="137" cy="160" r="5" fill="'+s.shade+'"/>'
     };
     g.innerHTML=art[species]||'';
+    /* Face details sit above the head layer; ear/tail art remains behind it. */
+    let face=svg.querySelector('#petSpeciesFace');
+    if(!face){
+      face=document.createElementNS('http://www.w3.org/2000/svg','g');
+      face.setAttribute('id','petSpeciesFace');
+      face.setAttribute('pointer-events','none');
+      svg.appendChild(face);
+    }
+    const faceArt={
+      bunny:'',
+      bear:'<ellipse class="species-muzzle" cx="110" cy="119" rx="23" ry="15" fill="'+s.shade+'" opacity=".92"/><path d="M101 119 Q110 125 119 119" fill="none" stroke="'+s.detail+'" stroke-width="2.5" stroke-linecap="round"/>',
+      fox:'<path class="species-muzzle" d="M91 111 Q110 101 129 111 L110 132Z" fill="'+s.shade+'"/><path d="M103 119 Q110 125 117 119" fill="none" stroke="'+s.detail+'" stroke-width="2.5" stroke-linecap="round"/>',
+      cat:'<ellipse class="species-muzzle" cx="99" cy="119" rx="13" ry="9" fill="'+s.shade+'"/><ellipse class="species-muzzle" cx="121" cy="119" rx="13" ry="9" fill="'+s.shade+'"/><g class="species-whiskers" fill="none" stroke="'+s.detail+'" stroke-width="2" stroke-linecap="round"><path d="M88 119 L65 114 M88 124 L65 128 M132 119 L155 114 M132 124 L155 128"/></g>',
+      puppy:'<ellipse class="species-muzzle" cx="110" cy="119" rx="22" ry="16" fill="'+s.shade+'"/><path d="M104 121 Q110 127 116 121" fill="none" stroke="'+s.detail+'" stroke-width="2.5" stroke-linecap="round"/>',
+      deer:'<ellipse class="species-muzzle" cx="110" cy="120" rx="15" ry="12" fill="'+s.shade+'"/><g class="species-freckles" fill="'+s.detail+'"><circle cx="92" cy="121" r="2"/><circle cx="128" cy="121" r="2"/><circle cx="98" cy="130" r="1.7"/><circle cx="122" cy="130" r="1.7"/></g>',
+      frog:'<path d="M91 126 Q110 135 129 126" fill="none" stroke="'+s.detail+'" stroke-width="3" stroke-linecap="round"/><g class="species-toes" fill="'+s.shade+'"><circle cx="58" cy="219" r="5"/><circle cx="69" cy="225" r="5"/><circle cx="151" cy="225" r="5"/><circle cx="162" cy="219" r="5"/></g>'
+    };
+    face.innerHTML=faceArt[species]||'';
     container.dataset.species=species;
     container.style.setProperty('--pet-fur',s.fur);
     container.style.setProperty('--pet-shade',s.shade);
