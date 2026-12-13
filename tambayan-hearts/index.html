@@ -988,17 +988,18 @@ function draw(){
  // benches
  ctx.font='28px serif';ctx.fillText('🪑',315,150);ctx.fillText('🪑',585,450);
  // visitors
- visitors.forEach(v=>{const dx=v.tx-v.x,dy=v.ty-v.y;v.x+=dx*.006;v.y+=dy*.006;if(Math.abs(dx)<3&&Math.abs(dy)<3){if(Math.random()<.004){v.tx=180+Math.random()*540;v.ty=150+Math.random()*250}};const facing=Math.abs(dx)>Math.abs(dy)*1.5?(dx<0?'left':'right'):Math.abs(dy)>Math.abs(dx)*1.5?(dy<0?'back':'front'):(dy<0?'diagonal-back':'diagonal-front');drawPet(v.x,v.y,v.emoji,v.color,Math.sin(Date.now()/420+v.phase)*2,v.mood==='shy'?0:1,false,facing,Math.hypot(dx,dy)>3,v.phase);});
+ visitors.forEach(v=>{const dx=v.tx-v.x,dy=v.ty-v.y;v.x+=dx*.006;v.y+=dy*.006;if(Math.abs(dx)<3&&Math.abs(dy)<3){if(Math.random()<.004){v.tx=180+Math.random()*540;v.ty=150+Math.random()*250}};const facing=getParkFacing(dx,dy);drawPet(v.x,v.y,v.emoji,v.color,Math.sin(Date.now()/420+v.phase)*2,v.mood==='shy'?0:1,false,facing,Math.hypot(dx,dy)>3,v.phase);});
  // toy
  if(toy){ctx.font='27px serif';ctx.fillText('🧶',toy.x,toy.y);toy.life--;if(toy.life<0)toy=null}
  // user pet
  pet.x+=(pet.tx-pet.x)*.085;pet.y+=(pet.ty-pet.y)*.085;pet.moving=Math.hypot(pet.tx-pet.x,pet.ty-pet.y)>3;
  pet.bob+=pet.moving?.22:.045;
- const petDX=pet.tx-pet.x,petDY=pet.ty-pet.y,petFacing=Math.abs(petDX)<2&&Math.abs(petDY)<2?'front':Math.abs(petDX)>Math.abs(petDY)*1.5?(petDX<0?'left':'right'):Math.abs(petDY)>Math.abs(petDX)*1.5?(petDY<0?'back':'front'):(petDY<0?'diagonal-back':'diagonal-front');drawPet(pet.x,pet.y,pet.emoji,pet.color||'#f5dce9',Math.sin(pet.bob)*3,1,true,petFacing,pet.moving,pet.bob);
+ const petDX=pet.tx-pet.x,petDY=pet.ty-pet.y,petFacing=getParkFacing(petDX,petDY);drawPet(pet.x,pet.y,pet.emoji,pet.color||'#f5dce9',Math.sin(pet.bob)*3,1,true,petFacing,pet.moving,pet.bob);
  ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.fillStyle='#76577f';ctx.fillText(petName,pet.x,pet.y+43);
  // touch target ring
  ctx.beginPath();ctx.ellipse(pet.x,pet.y+30,26,6,0,0,Math.PI*2);ctx.fillStyle='#7b9c7b44';ctx.fill();
 }
+function getParkFacing(dx,dy){const ax=Math.abs(dx),ay=Math.abs(dy);if(ax<2&&ay<2)return 'front';if(ax>ay*1.65)return dx<0?'left':'right';if(ay>ax*1.65)return dy<0?'back':'front';return 'diagonal-'+(dy<0?'back':'front')+'-'+(dx<0?'left':'right')}
 function drawPet(x,y,emoji,color,bob,scale,own,facing='front',moving=false,phase=0){
  ctx.save();ctx.translate(x,y+bob);ctx.scale(scale||1,scale||1);
  const back=facing.includes('back'),side=facing==='left'||facing==='right',flip=facing.includes('right');
