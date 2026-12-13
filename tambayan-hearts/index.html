@@ -381,6 +381,15 @@
 .room-furniture-piece[data-furniture-id="teaTable"] span{background:linear-gradient(145deg,#f9edcf,#e9d5a7);border-color:#fff9e8;box-shadow:inset 0 -8px 0 #d7bd86,0 5px 10px #8a5c7628}
 .room-furniture-piece[data-furniture-id="toyChest"] span{background:linear-gradient(145deg,#e7e5fb,#c8c1e8);border-color:#f8f5ff;box-shadow:inset 0 -8px 0 #aaa0d4,0 5px 10px #8a5c7628}
 .room-furniture-piece[data-furniture-id="canopy"] span{background:linear-gradient(145deg,#e7e0fa,#c9bce9);border-color:#f8f4ff;box-shadow:inset 0 -8px 0 #aa98d6,0 5px 10px #8a5c7628}
+.room-furniture-piece[data-furniture-id="bed"]{z-index:2}
+.room-furniture-piece[data-furniture-id="bed"] span{width:112px;height:70px;min-width:112px;min-height:70px;border-radius:22px 22px 15px 15px;font-size:52px;background:linear-gradient(180deg,#fff9ff 0 24%,#f4d9ed 25% 62%,#d7c1eb 63% 100%);border:3px solid #fff;box-shadow:inset 0 -10px 0 #c9addd,0 7px 13px #775b852b}
+.room-furniture-piece[data-furniture-id="bed"] small{background:#fffafc}
+.home-bunny.bed-resting{transform:translateY(24px) scale(.84,.72);transform-origin:50% 88%;animation:bedBreathing 2.8s ease-in-out infinite}
+.home-bunny.bed-resting svg #petHead{transform-box:view-box;transform-origin:110px 145px;animation:sleepTilt 2.8s ease-in-out infinite}
+.home-bunny.bed-resting svg #petEyes{opacity:0}
+.home-bunny.bed-resting svg #petEars{transform-box:view-box;transform-origin:110px 85px;animation:bedEarRelax 3.2s ease-in-out infinite}
+@keyframes bedBreathing{0%,100%{transform:translateY(24px) scale(.84,.72)}50%{transform:translateY(26px) scale(.86,.70)}}
+@keyframes bedEarRelax{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
 
 @keyframes furnitureArrive{from{opacity:0;transform:translateY(7px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:520px){.furniture-customizer{margin-left:10px;margin-right:10px}.furniture-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.furniture-item{padding:7px 2px;font-size:8px}.furniture-item span{font-size:20px}.room-furniture-piece span{font-size:44px;min-width:49px;min-height:49px;border-radius:15px}.room-furniture-piece small{font-size:8px;padding:2px 6px}}
@@ -515,6 +524,7 @@
 .home-bunny-wrap{position:relative}
 .pip-carried-toy{position:absolute;z-index:8;left:67%;top:61%;font-size:clamp(21px,5vw,30px);line-height:1;filter:drop-shadow(0 3px 2px #6b4b7033);pointer-events:none;transform:rotate(-13deg);animation:toyCarryBob .72s ease-in-out infinite alternate}
 .pip-carried-toy:empty{display:none}
+.home-bunny-wrap:has(.home-bunny.sleeping) .pip-carried-toy{animation:none;transform:rotate(-5deg);top:67%}
 .home-bunny-wrap:has(.home-bunny.walking) .pip-carried-toy,.home-bunny-wrap:has(.home-bunny.binky) .pip-carried-toy{animation:toyCarryBounce .32s ease-in-out infinite alternate}
 @keyframes toyCarryBob{to{transform:translateY(-4px) rotate(9deg)}}@keyframes toyCarryBounce{to{transform:translateY(-8px) rotate(18deg)}}
 @media(max-width:520px){.toy-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.toy-choice{padding:7px 2px}.toy-choice>span{font-size:22px}.toy-choice strong{font-size:8px}.toy-choice small{font-size:7px}}
@@ -839,7 +849,7 @@ function pipIdleLife(){
   {id:'open-floor',label:'open play space',x:.57,y:.62,action:'playing',line:'Tiny paws need a little adventure! 🐰'}
  ];
  const usableFurniture=placedFurniture.map(id=>furnitureCatalog.find(item=>item.id===id)).filter(Boolean);
- if(usableFurniture.length&&Math.random()<.22){useFurniture(usableFurniture[Math.floor(Math.random()*usableFurniture.length)]);return}
+ if(usableFurniture.length&&Math.random()<(needs.energy<62&&usableFurniture.some(x=>x.id==='bed')?.42:.32)){const choices=needs.energy<62?usableFurniture:usableFurniture.filter(x=>x.id!=='bed');const pool=choices.length?choices:usableFurniture;useFurniture(pool[Math.floor(Math.random()*pool.length)]);return}
  let spot,kind,line;
  const personalityMoves={
   playful:[['toys','zoomies','A sudden zoomie! I have so much energy! 🎉'],['open-floor','binky','Boing! Did you see that hop?! 🐰'],['center','dancing','Tiny dance break. Obviously. 💃']],
@@ -851,6 +861,7 @@ function pipIdleLife(){
  };
  const lowNeed=needs.full<28?['snack','My tummy is rumbling a little… 🍓']:needs.thirst<28?['water','A little drink would be lovely. 💧']:needs.energy<24?['rest','My paws are getting sleepy. 🌙']:needs.clean<25?['groom','I could use a fluffy freshen-up. 🫧']:needs.happy<28?['cuddle','Could we have a little together-time? 💗']:null;
  if(lowNeed){
+  if(lowNeed[0]==='rest'&&placedFurniture.includes('bed')){startPipNap(true);return}
   const lines={snack:'My tummy is rumbling a little… 🍓',water:'A little drink would be lovely. 💧',rest:'My paws are getting sleepy. 🌙',groom:'I could use a fluffy freshen-up. 🫧',cuddle:'Could we have a little together-time? 💗'};
   document.getElementById('homeSpeech').textContent=lines[lowNeed[0]];
   if(lowNeed[0]==='rest')animatePip('dozing',2200);
@@ -935,7 +946,7 @@ const nameInput=document.getElementById('petNameInput');nameInput.value=petName=
  function localizePetName(root=document.body){if(!root)return;const updateElement=el=>{if(!el||el.nodeType!==1)return;['aria-label','title','alt','placeholder'].forEach(attr=>{const value=el.getAttribute(attr);if(value&&/\bPip\b/i.test(value))el.setAttribute(attr,replacePetNameText(value))});if(el.matches('input,textarea,button')&&'value'in el&&/\bPip\b/i.test(el.value))el.value=replacePetNameText(el.value)};const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(/\bPip\b/i.test(node.nodeValue))node.nodeValue=replacePetNameText(node.nodeValue)}if(root.nodeType===1)updateElement(root);if(root.querySelectorAll)root.querySelectorAll('*').forEach(updateElement);if(document.title&&/\bPip\b/i.test(document.title))document.title=replacePetNameText(document.title)}
  const petNameObserver=new MutationObserver(records=>records.forEach(record=>{if(record.type==='characterData'){if(/\bPip\b/i.test(record.target.nodeValue))record.target.nodeValue=replacePetNameText(record.target.nodeValue)}else if(record.type==='attributes'){const el=record.target;const value=el.getAttribute(record.attributeName);if(value&&/\bPip\b/i.test(value))el.setAttribute(record.attributeName,replacePetNameText(value))}else record.addedNodes&&record.addedNodes.forEach(node=>{if(node.nodeType===3){if(/\bPip\b/i.test(node.nodeValue))node.nodeValue=replacePetNameText(node.nodeValue)}else if(node.nodeType===1)localizePetName(node)})}));
  petNameObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','alt','placeholder']});
- function applyPetName(){let n=nameInput.value.trim().replace(/[<>]/g,'').slice(0,18);if(!n){document.getElementById('petNameFeedback').textContent='Please enter a name first. 💗';return}petName=n;try{localStorage.setItem('tambayanHeartsPetName',petName)}catch(e){}document.getElementById('petNameFeedback').textContent='Aww, '+petName+'! Such a lovely name. 💗';localizePetName(document.body);document.querySelector('#view-home h2').textContent='Welcome home, '+petName+'! 🏡';document.querySelector('#view-home .eyebrow').textContent=petName.toUpperCase()+'\'S LITTLE CORNER';document.getElementById('homeSpeech').textContent=petName+' wiggles their nose. Hi hi! 💗';document.getElementById('homeStatus').textContent=petName+' is happy to have a name!'}document.getElementById('savePetName').addEventListener('click',applyPetName);nameInput.addEventListener('keydown',e=>{if(e.key==='Enter')applyPetName()});if(petName!=='Your pet')applyPetName();else localizePetName(document.body);let sleeping=false;document.querySelectorAll('[data-home-care]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.homeCare;if(a==='feed'){if(sleeping){notify(petName+' is asleep. Wake them up for a snack!');return}rememberPip('feed');petExpression('eating','🍓');setTimeout(updateNeedExpression,1900);setStat('full',100);setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+6));setMood('🍓 Feeling satisfied');playPetAction('eating','🍓','Nom nom nom! *chew chew*');document.getElementById('homeStatus').textContent='Pip enjoyed a berry snack. A happy little muncher!';notify('Pip munched a berry. Fullness restored!')}if(a==='play'){if(sleeping){notify('Pip is snoozing. Wake them up first!');return}rememberPip('play');petExpression('playing','💗');setTimeout(updateNeedExpression,1700);setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+12));setStat('energy',Math.max(0,parseInt(document.getElementById('energyNum').textContent)-12));setMood('✨ Feeling playful');playPetAction('playing','💗','Wheee! Again, again!');document.getElementById('homeStatus').textContent='You played together. Pip is happier, but a little tired.';notify('Pip did happy hops with you!')}if(a==='groom'){rememberPip('groom');animatePip('grooming',2300);setStat('clean',100);setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+4));playPetAction('loved','🫧','So fluffy! *happy wiggle*');document.getElementById('homeStatus').textContent=petName+' is clean, cozy, and feeling fresh.';setMood('🫧 Fresh and fluffy');notify(petName+' had a little grooming session!')}if(a==='sleep'){sleeping=!sleeping;if(sleeping)rememberPip('rest');petExpression(sleeping?'sleeping':'smiling',sleeping?'💤':'☀️');document.getElementById('homeBunny').classList.toggle('sleeping',sleeping);document.getElementById('sleepLabel').textContent=sleeping?'Wake Pip':'Rest';document.getElementById('homeSpeech').textContent=sleeping?'Pip is having a nap. 💤':'Good morning! *wiggle wiggle* ☀️';const status=document.getElementById('homeStatus');status.style.display=sleeping?'none':'';if(!sleeping)status.textContent='Pip is awake and ready for the day!';setMood(sleeping?'🌙 Sleeping peacefully':'☀️ Fresh from a nap');notify(sleeping?'Pip snuggled into a cozy nap.':'Pip woke up refreshed!')}}));setInterval(()=>{let f=parseInt(document.getElementById('fullNum').textContent);setStat('full',f-1);setStat('thirst',parseInt(document.getElementById('thirstNum').textContent)-1);setStat('clean',parseInt(document.getElementById('cleanNum').textContent)-1);if(sleeping){setStat('energy',parseInt(document.getElementById('energyNum').textContent)+3)}else{setStat('energy',Math.max(0,parseInt(document.getElementById('energyNum').textContent)-1))}updateNeedExpression();refreshIdentity();try{localStorage.setItem('tambayanHeartsPetStats',JSON.stringify({full:document.getElementById('fullNum').textContent,thirst:document.getElementById('thirstNum').textContent,happy:document.getElementById('happyNum').textContent,energy:document.getElementById('energyNum').textContent,clean:document.getElementById('cleanNum').textContent}))}catch(e){}},12000);document.getElementById('onlineCount').textContent=(visitors.length+1)+' pets';
+ function applyPetName(){let n=nameInput.value.trim().replace(/[<>]/g,'').slice(0,18);if(!n){document.getElementById('petNameFeedback').textContent='Please enter a name first. 💗';return}petName=n;try{localStorage.setItem('tambayanHeartsPetName',petName)}catch(e){}document.getElementById('petNameFeedback').textContent='Aww, '+petName+'! Such a lovely name. 💗';localizePetName(document.body);document.querySelector('#view-home h2').textContent='Welcome home, '+petName+'! 🏡';document.querySelector('#view-home .eyebrow').textContent=petName.toUpperCase()+'\'S LITTLE CORNER';document.getElementById('homeSpeech').textContent=petName+' wiggles their nose. Hi hi! 💗';document.getElementById('homeStatus').textContent=petName+' is happy to have a name!'}document.getElementById('savePetName').addEventListener('click',applyPetName);nameInput.addEventListener('keydown',e=>{if(e.key==='Enter')applyPetName()});if(petName!=='Your pet')applyPetName();else localizePetName(document.body);let sleeping=false;document.querySelectorAll('[data-home-care]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.homeCare;if(a==='feed'){if(sleeping){notify(petName+' is asleep. Wake them up for a snack!');return}rememberPip('feed');petExpression('eating','🍓');setTimeout(updateNeedExpression,1900);setStat('full',100);setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+6));setMood('🍓 Feeling satisfied');playPetAction('eating','🍓','Nom nom nom! *chew chew*');document.getElementById('homeStatus').textContent='Pip enjoyed a berry snack. A happy little muncher!';notify('Pip munched a berry. Fullness restored!')}if(a==='play'){if(sleeping){notify('Pip is snoozing. Wake them up first!');return}rememberPip('play');petExpression('playing','💗');setTimeout(updateNeedExpression,1700);setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+12));setStat('energy',Math.max(0,parseInt(document.getElementById('energyNum').textContent)-12));setMood('✨ Feeling playful');playPetAction('playing','💗','Wheee! Again, again!');document.getElementById('homeStatus').textContent='You played together. Pip is happier, but a little tired.';notify('Pip did happy hops with you!')}if(a==='groom'){rememberPip('groom');animatePip('grooming',2300);setStat('clean',100);setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+4));playPetAction('loved','🫧','So fluffy! *happy wiggle*');document.getElementById('homeStatus').textContent=petName+' is clean, cozy, and feeling fresh.';setMood('🫧 Fresh and fluffy');notify(petName+' had a little grooming session!')}if(a==='sleep'){if(sleeping){wakePipFromBed()}else{const bed=furnitureCatalog.find(item=>item.id==='bed');if(bed&&placedFurniture.includes('bed'))useFurniture(bed);else startPipNap(false)}}}));setInterval(()=>{let f=parseInt(document.getElementById('fullNum').textContent);setStat('full',f-1);setStat('thirst',parseInt(document.getElementById('thirstNum').textContent)-1);setStat('clean',parseInt(document.getElementById('cleanNum').textContent)-1);if(sleeping){setStat('energy',parseInt(document.getElementById('energyNum').textContent)+3)}else{setStat('energy',Math.max(0,parseInt(document.getElementById('energyNum').textContent)-1))}updateNeedExpression();refreshIdentity();try{localStorage.setItem('tambayanHeartsPetStats',JSON.stringify({full:document.getElementById('fullNum').textContent,thirst:document.getElementById('thirstNum').textContent,happy:document.getElementById('happyNum').textContent,energy:document.getElementById('energyNum').textContent,clean:document.getElementById('cleanNum').textContent}))}catch(e){}},12000);document.getElementById('onlineCount').textContent=(visitors.length+1)+' pets';
 
 /* Local wardrobe and visit-flow prototype. Cloud multiplayer is a separate backend phase. */
 /* Local room customization: saved per device until shared player storage is connected. */
@@ -980,10 +991,12 @@ const furnitureCatalog=[
  {id:'piano',name:'Tiny Piano',emoji:'🎹',left:39,top:17},
  {id:'teaTable',name:'Tea Table',emoji:'🫖',left:49,top:72},
  {id:'toyChest',name:'Toy Chest',emoji:'🧸',left:83,top:48},
- {id:'canopy',name:'Dream Canopy',emoji:'🌙',left:39,top:7}
+ {id:'canopy',name:'Dream Canopy',emoji:'🌙',left:39,top:7},
+ {id:'bed',name:'Cloudberry Bed',emoji:'🛏️',left:39,top:59}
 ];
 let placedFurniture=[],furniturePositions={};
 try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsFurniture')||'[]');if(Array.isArray(saved))placedFurniture=saved.filter(id=>furnitureCatalog.some(x=>x.id===id)).slice(0,5)}catch(e){}
+if(!placedFurniture.includes('bed'))placedFurniture=[...placedFurniture.slice(0,4),'bed'];
 try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsFurniturePositions')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))furniturePositions=saved}catch(e){}
 function saveFurniture(){try{localStorage.setItem('tambayanHeartsFurniture',JSON.stringify(placedFurniture));localStorage.setItem('tambayanHeartsFurniturePositions',JSON.stringify(furniturePositions))}catch(e){}announceRoomChange();}
 
@@ -1038,9 +1051,38 @@ function bondWithPet(action){
 document.querySelectorAll('[data-bond-action]').forEach(button=>button.addEventListener('click',()=>bondWithPet(button.dataset.bondAction)));
 renderPetBond();
 
+function startPipNap(fromBed=true){
+ const wrap=document.querySelector('.home-bunny-wrap'),room=document.querySelector('.home-room'),motion=document.getElementById('homeBunny');
+ if(sleeping)return;
+ if(fromBed&&room&&wrap){
+  const item=furnitureCatalog.find(x=>x.id==='bed'),pos=furniturePositions.bed||{left:item.left,top:item.top};
+  const targetX=Math.max(8,Math.min(room.clientWidth-wrap.offsetWidth-8,(pos.left/100)*room.clientWidth-wrap.offsetWidth*.40));
+  const targetY=Math.max(112,Math.min(room.clientHeight-wrap.offsetHeight-12,(pos.top/100)*room.clientHeight-wrap.offsetHeight*.28));
+  wrap.style.transition='left 1.5s cubic-bezier(.2,.7,.25,1),top 1.4s cubic-bezier(.2,.7,.25,1)';
+  wrap.style.transform='none';wrap.style.left=targetX+'px';wrap.style.top=targetY+'px';
+ }
+ sleeping=true;rememberPip('rest');
+ if(motion){motion.classList.remove('walking','jumping','playing','dancing','zoomies','binky');motion.classList.add('sleeping');motion.classList.toggle('bed-resting',!!fromBed)}
+ petExpression('sleeping','💤');
+ document.getElementById('sleepLabel').textContent='Wake Pip';
+ document.getElementById('homeSpeech').textContent=fromBed?'Pip climbed into the Cloudberry Bed, tucked their paws under the blanket, and drifted off. 💤':'Pip found a cozy spot and drifted off. 💤';
+ const status=document.getElementById('homeStatus');if(status)status.style.display='none';
+ setMood('🌙 Sleeping peacefully');notify(fromBed?'Pip snuggled into the Cloudberry Bed.':'Pip settled in for a cozy nap.');
+}
+function wakePipFromBed(){
+ sleeping=false;
+ const motion=document.getElementById('homeBunny'),status=document.getElementById('homeStatus');
+ if(motion)motion.classList.remove('sleeping','bed-resting');
+ petExpression('smiling','☀️');
+ document.getElementById('sleepLabel').textContent='Rest';
+ document.getElementById('homeSpeech').textContent='Pip stretched their paws, had a big yawn, and hopped out of bed. Good morning! ☀️';
+ if(status){status.style.display='';status.textContent='Pip woke up refreshed and ready for the day!'}
+ setMood('☀️ Fresh from a nap');notify('Pip woke up refreshed! 🌷');
+}
 function useFurniture(item){
  const room=document.querySelector('.home-room'),wrap=document.querySelector('.home-bunny-wrap');
  if(!room||!wrap||!bunnyMotion)return;
+ if(item.id==='bed'){startPipNap(true);return}
  if(sleeping){notify(petName+' is having a nap. Wake them when they are ready to play. 💤');return}
  const pos=furniturePositions[item.id]||{left:item.left,top:item.top};
  const maxX=Math.max(8,room.clientWidth-wrap.offsetWidth-8),maxY=Math.max(112,room.clientHeight-wrap.offsetHeight-12);
@@ -1060,7 +1102,8 @@ function useFurniture(item){
   piano:{kind:'piano-playing',line:'Pip is pressing the piano keys one by one and listening to the sweet notes. 🎹',stat:['happy',8],energy:-2,memory:'play',mood:'🎹 Musical moment'},
   teaTable:{kind:'tea-party',line:'Pip is hosting a tiny pretend tea party. There is one very important guest: you! 🫖',stat:['happy',6],memory:'pet',mood:'🫖 Tea-time buddy'},
   toyChest:{kind:'chest-rummage',line:'Pip opened the Toy Chest and picked a favorite toy. Playtime! 🧸',stat:['happy',10],energy:-4,memory:'toys',mood:'🧸 Playful'},
-  canopy:{kind:'canopy-watch',line:'Pip tucked into the Dream Canopy and is watching the little stars before resting. 🌙',stat:['energy',9],memory:'rest',mood:'🌙 Dreamy and calm'}
+  canopy:{kind:'canopy-watch',line:'Pip tucked into the Dream Canopy and is watching the little stars before resting. 🌙',stat:['energy',9],memory:'rest',mood:'🌙 Dreamy and calm'},
+  bed:{kind:'bed-resting',line:'Pip climbed into the Cloudberry Bed, tucked their paws under the soft blanket, and settled in for a proper nap. 🛏️💤',stat:['energy',18],memory:'rest',mood:'💗 Safe and cozy'}
  };
  if(item.id==='toyChest')givePipToy(pipToys[Math.floor(Math.random()*pipToys.length)].id,false);
  const action=actions[item.id]||{kind:'curious',line:'Pip is exploring the furniture! ✨',stat:['happy',3],memory:'play',mood:'✨ Curious'};
@@ -1081,7 +1124,7 @@ function renderFurniture(){
  furnitureCatalog.forEach(item=>{
   const active=placedFurniture.includes(item.id),button=document.createElement('button');button.type='button';button.className='furniture-item'+(active?' selected':'');button.setAttribute('aria-pressed',String(active));
   const icon=document.createElement('span');icon.textContent=item.emoji;const name=document.createElement('strong');name.textContent=item.name;const hint=document.createElement('small');hint.textContent=active?'✓ In your room':'Tap to place';button.append(icon,name,hint);
-  button.addEventListener('click',()=>{if(placedFurniture.includes(item.id))placedFurniture=placedFurniture.filter(x=>x!==item.id);else if(placedFurniture.length>=5){notify('Your room is full for now. Put one piece away first. 💗');return}else placedFurniture.push(item.id);saveFurniture();renderFurniture();notify(placedFurniture.includes(item.id)?item.name+' found a cozy spot!':'Furniture tucked away. ✨')});
+  button.addEventListener('click',()=>{if(item.id==='bed'&&placedFurniture.includes('bed')){notify('Pip’s bed stays in the room. You can drag it anywhere to find the perfect spot. 🛏️');return}if(placedFurniture.includes(item.id))placedFurniture=placedFurniture.filter(x=>x!==item.id);else if(placedFurniture.length>=5){notify('Your room is full for now. Put one piece away first. 💗');return}else placedFurniture.push(item.id);saveFurniture();renderFurniture();notify(placedFurniture.includes(item.id)?item.name+' found a cozy spot!':'Furniture tucked away. ✨')});
   grid.append(button);
   if(active){
    const pos=furniturePositions[item.id]||{left:item.left,top:item.top},piece=document.createElement('div');piece.className='room-furniture-piece';piece.dataset.furnitureId=item.id;piece.style.left=pos.left+'%';piece.style.top=pos.top+'%';piece.setAttribute('role','img');piece.setAttribute('aria-label',item.name+'. Drag to move.');
@@ -1097,9 +1140,10 @@ function renderFurniture(){
    });
   }
  });
- count.textContent=placedFurniture.length+' / 5 placed';
+ count.textContent=placedFurniture.length+' / 5 placed · bed included';
 }
 renderFurniture();
+saveFurniture();
 renderPipMemory();
 
 
