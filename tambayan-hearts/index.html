@@ -677,6 +677,46 @@
 @keyframes starGaze{0%,100%{transform:rotate(0)}40%{transform:rotate(-8deg) translateY(-5px)}75%{transform:rotate(6deg) translateY(-2px)}}@keyframes starEars{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){.home-bunny[class*="-"] svg *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+/* Furniture activity pass: give each visit a readable, purposeful little action. */
+.home-bunny.chair-sit{animation:chairComfortSettle 1.7s ease-in-out 3;transform-origin:50% 88%}
+.home-bunny.chair-sit svg #petLegs{transform-box:view-box;transform-origin:110px 205px;animation:chairLegTuck 1.7s ease-in-out 3}
+.home-bunny.chair-sit svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:chairArmSettle 1.7s ease-in-out 3}
+.home-bunny.book-reading svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:bookPageTurn 2.2s ease-in-out 3}
+.home-bunny.book-reading svg #petHead{transform-box:view-box;transform-origin:110px 145px;animation:bookFocus 2.2s ease-in-out 3}
+.home-bunny.flower-sniff svg #petHead{transform-box:view-box;transform-origin:110px 145px;animation:flowerInspect 1.8s ease-in-out 3}
+.home-bunny.flower-sniff svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:flowerPaws 1.8s ease-in-out 3}
+.home-bunny.pouf-curl{animation:poufSettle 2.1s ease-in-out 3;transform-origin:50% 90%}
+.home-bunny.pouf-curl svg #petLegs{transform-box:view-box;transform-origin:110px 205px;animation:poufTuck 2.1s ease-in-out 3}
+.home-bunny.pouf-curl svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:poufHug 2.1s ease-in-out 3}
+.home-bunny.piano-playing svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:pianoAlternatingTap .38s ease-in-out 16 alternate}
+.home-bunny.piano-playing svg #petHead{transform-box:view-box;transform-origin:110px 105px;animation:pianoListen 1.1s ease-in-out 6}
+.home-bunny.tea-party svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:teaLiftSip 1.65s ease-in-out 4}
+.home-bunny.tea-party svg #petHead{transform-box:view-box;transform-origin:110px 105px;animation:teaHappyNod 1.65s ease-in-out 4}
+.home-bunny.chest-rummage svg #petBody{transform-box:view-box;transform-origin:110px 170px;animation:chestLeanIn .9s ease-in-out 7}
+.home-bunny.chest-rummage svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:chestSearchPaws .9s ease-in-out 7}
+.home-bunny.canopy-watch svg #petHead{transform-box:view-box;transform-origin:110px 105px;animation:canopyLookAround 2.1s ease-in-out 3}
+.home-bunny.canopy-watch svg #petArms{transform-box:view-box;transform-origin:110px 168px;animation:canopyPaws 2.1s ease-in-out 3}
+@keyframes chairComfortSettle{0%{transform:translateY(-2px) scale(1)}35%,100%{transform:translateY(10px) scale(.94,.9)}65%{transform:translateY(8px) scale(.95,.91)}}
+@keyframes chairLegTuck{0%,25%{transform:translateY(0)}55%,100%{transform:translateY(-8px) rotate(-5deg)}}
+@keyframes chairArmSettle{0%,35%{transform:rotate(0)}65%,100%{transform:rotate(-8deg) translateY(3px)}}
+@keyframes bookPageTurn{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-8deg) translateY(-5px)}48%{transform:rotate(12deg) translateY(-9px)}72%{transform:rotate(-5deg) translateY(-2px)}}
+@keyframes bookFocus{0%,100%{transform:rotate(0)}35%{transform:rotate(8deg) translateY(4px)}68%{transform:rotate(-4deg) translateY(1px)}}
+@keyframes flowerInspect{0%,100%{transform:rotate(0) translateY(0)}30%,55%{transform:rotate(-12deg) translateY(5px)}78%{transform:rotate(5deg)}}
+@keyframes flowerPaws{0%,100%{transform:translateY(0)}45%{transform:translateY(-5px) rotate(8deg)}}
+@keyframes poufSettle{0%{transform:translateY(0) scale(1)}40%,100%{transform:translateY(12px) scale(.88,.8)}70%{transform:translateY(9px) scale(.9,.82)}}
+@keyframes poufTuck{0%,35%{transform:translateY(0)}70%,100%{transform:translateY(-10px) rotate(-7deg)}}
+@keyframes poufHug{0%,35%{transform:rotate(0)}70%,100%{transform:rotate(-12deg) translateY(4px)}}
+@keyframes pianoAlternatingTap{0%{transform:rotate(-12deg) translateY(-3px)}50%{transform:rotate(12deg) translateY(5px)}100%{transform:rotate(-8deg) translateY(-2px)}}
+@keyframes pianoListen{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg) translateY(-3px)}}
+@keyframes teaLiftSip{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(-16deg) translateY(-12px)}65%{transform:rotate(7deg) translateY(-5px)}}
+@keyframes teaHappyNod{0%,100%{transform:rotate(0)}40%{transform:rotate(-7deg) translateY(2px)}75%{transform:rotate(5deg)}}
+@keyframes chestLeanIn{0%,100%{transform:rotate(0) translateY(0)}35%,65%{transform:rotate(8deg) translateY(8px)}}
+@keyframes chestSearchPaws{0%,100%{transform:rotate(-5deg)}30%{transform:rotate(18deg) translateY(12px)}65%{transform:rotate(-14deg) translateY(8px)}}
+@keyframes canopyLookAround{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(-10deg) translateY(-7px)}68%{transform:rotate(9deg) translateY(-4px)}}
+@keyframes canopyPaws{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.home-bunny.chair-sit,.home-bunny.pouf-curl,.home-bunny.chest-rummage,.home-bunny.canopy-watch{animation:none!important}.home-bunny.chair-sit svg *,.home-bunny.book-reading svg *,.home-bunny.flower-sniff svg *,.home-bunny.pouf-curl svg *,.home-bunny.piano-playing svg *,.home-bunny.tea-party svg *,.home-bunny.chest-rummage svg *,.home-bunny.canopy-watch svg *{animation:none!important}}
+
+
 
 /* Carryable plush friends for Pip */
 .toy-collection{margin:12px 0 4px;padding:13px 14px;border:1px solid #eadcf0;border-radius:17px;background:linear-gradient(145deg,#fffaff,#f7effb);box-shadow:0 5px 16px #20132a12}
