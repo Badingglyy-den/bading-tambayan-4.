@@ -1520,6 +1520,33 @@
 @keyframes activityPetWalk{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.activity-pet-stage{transition:none}.activity-pet.activity-pet-walking,.activity-game-scene .activity-scene-prop{animation:none!important}}
 </style>
+
+<style>
+/* Give large scenery the scale it deserves: trees and landmarks should dwarf the pet. */
+.activity-game-scene{height:clamp(205px,34vw,260px);min-height:205px}
+.activity-tree{font-size:clamp(104px,17vw,148px);line-height:1;bottom:30px;filter:drop-shadow(0 9px 6px #344d3d55);transform-origin:50% 100%}
+.activity-tree.tree-two{font-size:clamp(92px,15vw,132px)}
+.activity-game-scene[data-scene="Picnic"] .activity-tree{filter:drop-shadow(0 10px 7px #38543d66)}
+.activity-cloud{font-size:clamp(38px,6vw,54px);filter:drop-shadow(0 4px 3px #53617a25)}
+.cloud-two{font-size:clamp(30px,5vw,43px)}
+.activity-sky-glow{width:clamp(135px,22vw,180px);height:clamp(135px,22vw,180px)}
+.activity-scene-prop{font-size:clamp(66px,10vw,88px);bottom:30px;filter:drop-shadow(0 8px 5px #45344b55)}
+.activity-game-scene[data-scene="Fishing"] .activity-scene-prop{font-size:clamp(62px,9vw,80px);bottom:28px}
+.activity-game-scene[data-scene="Fairground"] .activity-scene-prop{font-size:clamp(82px,13vw,112px);bottom:32px}
+.activity-game-scene[data-scene="Stargazing"] .activity-scene-prop{font-size:clamp(66px,10vw,88px);bottom:32px}
+.activity-ground-detail{font-size:clamp(21px,3.2vw,28px);letter-spacing:5px;bottom:3px}
+.activity-visitor{width:48px;height:52px;font-size:38px}
+.activity-visitor.visitor-ladybug,.activity-visitor.visitor-fish,.activity-visitor.visitor-ticket,.activity-visitor.visitor-starsprite,.activity-visitor.visitor-wand{font-size:30px}
+@media(max-width:480px){
+ .activity-game-scene{height:215px;min-height:215px}
+ .activity-tree{font-size:108px}
+ .activity-tree.tree-two{font-size:96px}
+ .activity-scene-prop{font-size:68px}
+ .activity-game-scene[data-scene="Fairground"] .activity-scene-prop{font-size:84px}
+}
+@media(prefers-reduced-motion:reduce){.activity-tree,.activity-scene-prop{transition:none}}
+</style>
+
 </head>
 <body>
 <div class="app"><div class="shell">
