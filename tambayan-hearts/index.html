@@ -1122,6 +1122,47 @@
 #homeBunny[data-species] #petSpeciesFace{pointer-events:none}
 @media(prefers-reduced-motion:reduce){#homeBunny[data-species] #petSpeciesFace{animation:none!important}}
 </style>
+
+<style id="tambayan-hearts-species-tailored-wardrobe-v6">
+/* Tailor every existing outfit to the animal's own torso width and proportions.
+   The same rules apply to the home pet and the live wardrobe preview. */
+.home-bunny[data-species] #petOutfit{transform-box:view-box;transform-origin:110px 180px}
+.home-bunny[data-species="bear"] #petOutfit{transform:scale(1.12,1.02)}
+.home-bunny[data-species="fox"] #petOutfit{transform:scale(.88,1.04)}
+.home-bunny[data-species="cat"] #petOutfit{transform:scale(.93,.99)}
+.home-bunny[data-species="puppy"] #petOutfit{transform:scale(1.06,1.01)}
+.home-bunny[data-species="deer"] #petOutfit{transform:scale(.82,1.08)}
+.home-bunny[data-species="frog"] #petOutfit{transform:scale(1.15,.91)}
+/* Species-specific tailoring: distinct necklines, hems, pockets and chest details. */
+.home-bunny[data-species="bear"] #petOutfit .pet-outfit path:first-child{stroke-width:4}
+.home-bunny[data-species="bear"] #petOutfit .pet-outfit{filter:drop-shadow(0 2px 1px #5a392522)}
+.home-bunny[data-species="fox"] #petOutfit .pet-outfit path:first-child{stroke-linejoin:round}
+.home-bunny[data-species="fox"] #petOutfit .outfit-overalls path:last-child{stroke-width:2.5}
+.home-bunny[data-species="cat"] #petOutfit .pet-outfit{filter:drop-shadow(0 1px 1px #705a7b22)}
+.home-bunny[data-species="cat"] #petOutfit .outfit-dress path:first-child{stroke-width:3.5}
+.home-bunny[data-species="puppy"] #petOutfit .pet-outfit path:first-child{stroke-width:4}
+.home-bunny[data-species="puppy"] #petOutfit .outfit-overalls path:last-child{rx:5px}
+.home-bunny[data-species="deer"] #petOutfit .pet-outfit path:first-child{stroke-width:2.5}
+.home-bunny[data-species="deer"] #petOutfit .outfit-dress{transform:scale(.98,1.04);transform-origin:110px 180px}
+.home-bunny[data-species="frog"] #petOutfit .pet-outfit path:first-child{stroke-width:4}
+.home-bunny[data-species="frog"] #petOutfit .outfit-hoodie{transform:scale(1.02,.96);transform-origin:110px 180px}
+/* Add a small species-matched outfit accent without replacing the chosen clothing. */
+.home-bunny[data-species="fox"] #petOutfit .outfit-hoodie path:nth-child(2),
+.home-bunny[data-species="fox"] #petOutfit .outfit-pajamas path{stroke:#fff0d8}
+.home-bunny[data-species="cat"] #petOutfit .outfit-hoodie path:nth-child(2){stroke:#fff5fb}
+.home-bunny[data-species="deer"] #petOutfit .outfit-overalls path:last-child{fill:#f4dfbd}
+.home-bunny[data-species="frog"] #petOutfit .outfit-starlight path{stroke:#f3e7a8}
+/* Keep the face, species ears and accessories visually above the clothing. */
+.home-bunny[data-species] #petSpeciesFace{z-index:1}
+.home-bunny[data-species] #petOutfit{pointer-events:none}
+@media(max-width:420px){
+ .wardrobe-preview{align-items:center}
+ .wardrobe-bunny .home-bunny{max-width:100%;max-height:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-bunny[data-species] #petOutfit{transition:none!important}
+}
+</style>
 </head>
 <body>
 <div class="app"><div class="shell">
