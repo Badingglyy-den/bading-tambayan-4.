@@ -802,7 +802,12 @@ function petStage(){return growthXP>=ADULT_GROWTH_XP?'Adult':growthXP>=BABY_GROW
 function growthProgress(){const stage=petStage();return stage==='Baby'?Math.round(growthXP/BABY_GROWTH_XP*100):stage==='Teen'?Math.round((growthXP-BABY_GROWTH_XP)/(ADULT_GROWTH_XP-BABY_GROWTH_XP)*100):100}
 function updateNeedExpression(){if(sleeping){petExpression('sleeping','💤');document.getElementById('homeSpeech').textContent='I’m having a cozy little nap. 💤';return}const full=+document.getElementById('fullNum').textContent.replace('%',''),thirst=+document.getElementById('thirstNum').textContent.replace('%',''),energy=+document.getElementById('energyNum').textContent.replace('%',''),happy=+document.getElementById('happyNum').textContent.replace('%',''),clean=+document.getElementById('cleanNum').textContent.replace('%','');let ask='';if(full<32)ask='My tummy is rumbling… may I have a snack? 🍓';else if(thirst<32)ask='Could I have a little water, please? 💧';else if(energy<22)ask='I’m getting sleepy. Can we rest? 💤';else if(clean<30)ask='A little grooming would feel lovely! 🫧';else if(happy<30)ask='Can we play or have a cuddle? 🧸';if(ask){document.getElementById('homeSpeech').textContent=ask;petExpression(full<15||thirst<15?'crying':'shy',full<32?'🍓':thirst<32?'💧':energy<22?'💤':clean<30?'🫧':'💕');return}if(happy>88){petExpression('excited','✨');document.getElementById('homeSpeech').textContent='Eeee! I’m having the BEST day!';return}if(happy>70){petExpression('smiling','💗');return}petExpression('','')}
 function refreshIdentity(){let stage=petStage();const room=document.querySelector('.home-room'),plaque=document.getElementById('roomGrowthPlaque');if(room)room.dataset.stage=stage.toLowerCase();if(plaque)plaque.textContent=stage==='Baby'?'♡ Baby’s cozy nursery ♡':stage==='Teen'?'✦ Teen’s little hideaway ✦':'✧ Grown-up bunny home ✧';document.querySelector('.level').textContent=stage.toUpperCase();document.getElementById('petMeta').textContent='Bunny · '+personality.charAt(0).toUpperCase()+personality.slice(1)+' personality · '+growthXP+' growth moments';document.querySelector('.profile-strip small').textContent=stage+' · '+growthProgress()+'% to next stage · '+personality;document.querySelectorAll('.home-bunny').forEach(p=>{p.classList.toggle('baby-pet',stage==='Baby');p.classList.toggle('teen-pet',stage==='Teen');p.classList.toggle('adult-pet',stage==='Adult')});}
-function personalityReaction(action){const lines={playful:{feed:'A happy little bounce before snack time!',play:'Pip turns playtime into a zoomie party!',pet:'Pip wiggles with delight!'},clingy:{feed:'Pip stays close for extra cuddles.',play:'Pip wants you to keep playing together.',pet:'Pip leans in and asks for more affection.'},sleepy:{feed:'Pip munches slowly, then yawns.',play:'Pip tries a tiny hop, then needs a rest.',pet:'Pip enjoys a very cozy head pat.'},naughty:{feed:'Pip cheekily tries to sneak one more berry.',play:'Pip steals the toy and does a victory hop!',pet:'Pip pretends not to notice… then boops you.'},shy:{feed:'Pip takes the snack with a tiny, bashful smile.',play:'Pip warms up after a gentle little game.',pet:'Pip blushes and slowly leans closer.'},curious:{feed:'Pip sniffs the snack before taking a bite.',play:'Pip investigates the toy from every angle.',pet:'Pip tilts their head, then nuzzles your hand.'}};return (lines[personality]||lines.curious)[action]||'Pip is happy to be with you.'}
+function personalityReaction(action){
+ const lines={playful:{feed:'A happy little bounce before snack time!',play:'Pip turns playtime into a zoomie party!',pet:'Pip wiggles with delight!'},clingy:{feed:'Pip stays close for extra cuddles.',play:'Pip wants you to keep playing together.',pet:'Pip leans in and asks for more affection.'},sleepy:{feed:'Pip munches slowly, then yawns.',play:'Pip tries a tiny hop, then needs a rest.',pet:'Pip enjoys a very cozy head pat.'},naughty:{feed:'Pip cheekily tries to sneak one more berry.',play:'Pip steals the toy and does a victory hop!',pet:'Pip pretends not to notice… then boops you.'},shy:{feed:'Pip takes the snack with a tiny, bashful smile.',play:'Pip warms up after a gentle little game.',pet:'Pip blushes and slowly leans closer.'},curious:{feed:'Pip sniffs the snack before taking a bite.',play:'Pip investigates the toy from every angle.',pet:'Pip tilts their head, then nuzzles your hand.'}};
+ const base=(lines[personality]||lines.curious)[action]||'Pip is happy to be with you.';
+ const ageLines={Baby:{feed:' Tiny munches, big appetite!',play:' Little hops, wobbly landings, and lots of giggles!',pet:' A tiny nuzzle and a happy baby wiggle!'},Teen:{feed:' Growing paws need their fuel!',play:' A bigger hop and a little more confidence!',pet:' A confident nuzzle, then a playful bounce!'},Adult:{feed:' A favorite snack, enjoyed at a grown-up pace.',play:' A graceful hop… followed by a completely unnecessary zoomie.',pet:' A warm, familiar cuddle from your grown-up companion.'}};
+ return base+(ageLines[petStage()]||ageLines.Baby)[action]||'';
+}
 refreshIdentity();
 makePetInteractive();
 const bunnyMotion=document.getElementById('homeBunny');let motionTimer=null,actionTimer=null;
@@ -854,7 +859,13 @@ function pipIdleLife(){
   return;
  }
  const traits=personalityMoves[personality]||personalityMoves.curious;
- const chosen=traits[Math.floor(Math.random()*traits.length)];
+ let chosen=traits[Math.floor(Math.random()*traits.length)];
+ const ageMoves={
+  Baby:[['rug','stumbling','Wobble… wobble… tiny paws are still learning! 🐾'],['flowers','sniffing','A tiny nose discovery! Everything is so BIG. 🌼'],['toys','binky','Boing! That was my biggest baby hop! 🐰'],['cozy-side','peeking','Is it cuddle time? I’m just a little baby. 💗']],
+  Teen:[['open-floor','zoomies','Teenage zoomies! I have places to be! 🎉'],['shelf','curious','I can reach more things now. What’s up here? 🔎'],['center','dancing','Practicing my signature hop. Pretty cool, right? ✨'],['window','peeking','The world looks bigger from up here! ☀️']],
+  Adult:[['shelf','reading','A quiet chapter and a little me-time. 📚'],['rug','stretching','A proper grown-up stretch. Very sophisticated. ☁️'],['flowers','flower-sniff','Taking a moment to appreciate the little things. 🌷'],['cozy-side','sitting','Just enjoying the home we made together. 💗']]
+ };
+ if(Math.random()<.64){const ageSet=ageMoves[petStage()]||ageMoves.Baby;chosen=ageSet[Math.floor(Math.random()*ageSet.length)]}
  spot=spots.find(x=>x.id===chosen[0])||spots[Math.floor(Math.random()*spots.length)];
  kind=chosen[1];line=chosen[2];
  if(personality==='playful'&&needs.energy<45){kind='stretching';line='Even a playful bunny needs a little breather. ☁️'}
@@ -1012,11 +1023,12 @@ function bondWithPet(action){
   shy:{call:'Oh! You called me… I’m coming, just a little slowly. 🌷',cuddle:'A tiny cuddle… thank you for being gentle. 💗',highfive:'A little paw tap. I did it! 🐾',peek:'Eep! Oh… it’s you. I’m happy you found me.'},
   curious:{call:'Did you discover something? I want to investigate too! 🔎',cuddle:'What a curious warm feeling. I think I like this. 💗',highfive:'Interesting! Paw meets hand. Science complete! 🐾',peek:'Where did you go? Oh! There you are. Hello!'}
  };
- const line=(greetings[personality]||greetings.curious)[action];
- if(action==='call'){animatePip(personality==='sleepy'?'listening':'nuzzling',1700);setMood('💗 Coming over to say hi')}
- if(action==='cuddle'){playPetAction('loved','💗',line);setMood('🫂 Feeling close')}
- if(action==='highfive'){animatePip('jumping',1250);petExpression('excited','🐾');setMood('🐾 Paw-five!')}
- if(action==='peek'){animatePip(personality==='shy'?'peeking':'curious',1500);petExpression('smiling','🙈');setMood('🙈 Peekaboo!')}
+ const ageGreetings={Baby:{call:'I’m coming! Tiny toddles incoming! 🐾',cuddle:'A little baby cuddle, please. 💗',highfive:'Tiny paw! Did I do it?!',peek:'Peekaboo! I’m still learning this game! 🙈'},Teen:{call:'Coming over! Watch this confident hop!',cuddle:'Okay, one cuddle… but I’m not a baby anymore. (Maybe just a little.)',highfive:'Teen paw-five! Nailed it! 🐾',peek:'Found you! I’m getting really good at this!'},Adult:{call:'I heard you. Always happy to spend a moment together. 💗',cuddle:'A familiar cuddle. These are the good little moments.',highfive:'A very proper grown-up paw-five. ✨',peek:'There you are. I knew we would find each other.'}};
+ const line=(greetings[personality]||greetings.curious)[action]+' '+(ageGreetings[petStage()]||ageGreetings.Baby)[action];
+ if(action==='call'){animatePip(petStage()==='Baby'?'stumbling':personality==='sleepy'?'listening':petStage()==='Teen'?'binky':'nuzzling',1700);setMood('💗 Coming over to say hi')}
+ if(action==='cuddle'){playPetAction('loved','💗',line);if(petStage()==='Baby')animatePip('nuzzling',1900);setMood('🫂 Feeling close')}
+ if(action==='highfive'){animatePip(petStage()==='Baby'?'binky':petStage()==='Teen'?'jumping':'dancing',1250);petExpression('excited','🐾');setMood('🐾 Paw-five!')}
+ if(action==='peek'){animatePip(petStage()==='Baby'?'peeking':petStage()==='Teen'?'curious':'sitting',1500);petExpression('smiling','🙈');setMood('🙈 Peekaboo!')}
  if(speech)speech.textContent=line;if(status)status.textContent=line;
  setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent,10)+2));
  petBond.moments++;petBond.actions[action]=(petBond.actions[action]||0)+1;
