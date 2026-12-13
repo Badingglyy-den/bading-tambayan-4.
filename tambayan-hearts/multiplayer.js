@@ -611,10 +611,13 @@
       overlay = document.createElement('div');
       overlay.id = 'petProfileOverlay';
       overlay.className = 'pet-profile-overlay';
-      overlay.innerHTML = '<section class="pet-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="petProfileTitle"><div class="pet-profile-top"><div class="pet-profile-art" id="petProfileArt"></div><div><h3 id="petProfileTitle"></h3><div id="petProfileMeta" class="pet-meta"></div></div></div><div class="pet-profile-detail" id="petProfileDetail"></div><p id="petProfilePrivacy"></p><div class="modal-actions"><button type="button" class="soft-btn" id="petProfileClose">Close</button></div></section>';
+      overlay.innerHTML = '<section class="pet-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="petProfileTitle"><button type="button" class="pet-profile-x" id="petProfileClose" aria-label="Close pet profile">×</button><div class="pet-profile-top"><div class="pet-profile-art" id="petProfileArt"></div><div><h3 id="petProfileTitle"></h3><div id="petProfileMeta" class="pet-meta"></div></div></div><div class="pet-profile-detail" id="petProfileDetail"></div><p id="petProfilePrivacy"></p><div class="modal-actions"><button type="button" class="soft-btn" id="petProfileCloseBottom">Close</button></div></section>';
       document.body.appendChild(overlay);
-      $('petProfileClose').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();overlay.classList.remove('open');});
-      overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.classList.remove('open')});
+      const closeProfile=event=>{if(event){event.preventDefault();event.stopPropagation();}overlay.classList.remove('open');overlay.style.display='none';overlay.style.pointerEvents='none';};
+      $('petProfileClose').addEventListener('click',closeProfile);
+      $('petProfileCloseBottom').addEventListener('click',closeProfile);
+      overlay.addEventListener('click',event=>{if(event.target===overlay)closeProfile(event)});
+      overlay.addEventListener('keydown',event=>{if(event.key==='Escape')closeProfile(event)});
     }
     if(!overlay.isConnected)document.body.appendChild(overlay);
     const species = SPECIES[p.species] ? p.species : 'bunny';
@@ -628,10 +631,12 @@
     $('petProfilePrivacy').textContent = own
       ? 'Privacy: '+(p.discoverable?'Visible in the neighborhood':'Hidden from discovery')+' · '+(p.allow_friend_requests===false?'Friend requests off':'Friend requests on')+' · '+(p.allow_visitors?'Visitors allowed':'Home visits off')
       : (p.allow_visitors?'This pet allows home visits from accepted friends.':'This pet’s home is private.');
-    overlay.classList.add('open');
     overlay.style.display='flex';
     overlay.style.pointerEvents='auto';
     overlay.style.zIndex='100001';
+    overlay.classList.add('open');
+    const closeControl=$('petProfileClose');
+    if(closeControl)closeControl.focus({preventScroll:true});
   }
   const MEET_GREETINGS=[
     {label:'Hi there! 👋',message:'Hi there! 👋 Just wanted to say hello!'},
