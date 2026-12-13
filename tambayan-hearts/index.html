@@ -1542,7 +1542,7 @@ function makePetInteractive(){const bunny=document.getElementById('homeBunny'),r
  const y=(objectRect?objectRect.top+objectRect.height/2:e.clientY)-roomRect.top;
  const maxX=Math.max(8,room.clientWidth-wrap.offsetWidth-8),maxY=Math.max(112,room.clientHeight-wrap.offsetHeight-12);
  const targetX=Math.max(8,Math.min(maxX,x-wrap.offsetWidth/2));
- const targetY=hit?Math.max(112,Math.min(maxY,y-wrap.offsetHeight*.55)):wrap.offsetTop;
+ const targetY=Math.max(112,Math.min(maxY,y-wrap.offsetHeight*.55));
  wrap.style.transition='left 1.7s cubic-bezier(.2,.7,.25,1),top 1.5s cubic-bezier(.2,.7,.25,1)';
  wrap.style.transform='none';
  setPetFacing(targetX-wrap.offsetLeft,targetY-wrap.offsetTop,bunny);
