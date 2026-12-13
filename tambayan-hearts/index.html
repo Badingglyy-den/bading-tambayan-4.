@@ -733,6 +733,9 @@
 @keyframes companionWalkBob{from{translate:0 0}to{translate:0 -2px}}
 .room-furniture-piece.approach-target,.room-furniture-piece.using{z-index:79!important}
 @media(prefers-reduced-motion:reduce){.home-bunny.walking{animation:none}}
+/* Keep furniture behind Pip: the furniture layer is a lower stacking context, while Pip remains in the foreground. */
+.room-furniture-layer{z-index:3!important;isolation:isolate}
+.home-bunny-wrap{z-index:4!important}
 
 </style>
 </head>
