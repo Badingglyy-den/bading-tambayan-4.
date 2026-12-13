@@ -1029,7 +1029,7 @@ try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsPetStats')||'null
 function setMood(s){document.getElementById('mood').textContent=s}
 function petExpression(state,fx){const el=document.getElementById('homeBunny');if(!el)return;el.classList.remove('smiling','crying','eating','playing','loved','startled','grumpy','shy','excited');if(state!=='sleeping')el.classList.remove('sleeping');if(state)el.classList.add(state);const x=document.getElementById('petActionFx');if(x){x.textContent=fx||'';x.style.opacity=fx?'1':''}const mouth=document.getElementById('petMouth');if(mouth&&state!=='sleeping'&&state!=='eating'&&state!=='crying'&&state!=='startled'&&state!=='grumpy'&&state!=='shy'&&state!=='excited')mouth.setAttribute('d',state==='smiling'||state==='loved'||state==='playing'?'M98 119 Q110 137 122 119':'M110 120 Q105 129 98 124 M110 120 Q115 129 122 124');const tears=document.getElementById('petTears');if(tears)tears.setAttribute('opacity',state==='crying'?'1':'0')}
 function playPetAction(state,fx,message){if(sleeping&&state!=='sleeping'){notify(petName+' is asleep. Wake them up first!');return}if(state==='loved')animatePip('nuzzling',1600);if(state==='playing')animatePip('binky',1500);petExpression(state,fx);if(message)document.getElementById('homeSpeech').textContent=message;const status=document.getElementById('homeStatus');if(status&&message)status.textContent=message}
-function makePetInteractive(){const bunny=document.getElementById('homeBunny'),room=document.querySelector('.home-room');if(!bunny||!room)return;let drag=false,startX=0,startLeft=0,followTimer=null;const wrap=bunny.parentElement;wrap.style.transition='left .35s ease, top .35s ease';bunny.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;startX=e.clientX;startLeft=wrap.offsetLeft;bunny.setPointerCapture(e.pointerId);e.preventDefault()});bunny.addEventListener('pointermove',e=>{if(!drag)return;const rect=room.getBoundingClientRect(),max=rect.width-wrap.offsetWidth-8;wrap.style.left=Math.max(8,Math.min(max,startLeft+e.clientX-startX))+'px';wrap.style.transform='none'});bunny.addEventListener('pointerup',()=>{if(!drag)return;drag=false;playPetAction('loved','💗','Hehe! You moved me!')});bunny.addEventListener('pointercancel',()=>drag=false);bunny.addEventListener('click',()=>{if(drag)return;const baby=petStage()==='Baby';playPetAction('loved','💗',baby?'Pip toddles closer and melts into a little cuddle. 💗':'*happy nuzzle* That tickles!');if(baby)document.getElementById('homeSpeech').textContent='Pip feels safe with you. 🥺';setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+2))});room.addEventListener('click',e=>{
+function makePetInteractive(){const bunny=document.getElementById('homeBunny'),room=document.querySelector('.home-room');if(!bunny||!room)return;let drag=false,startX=0,startLeft=0,followTimer=null;const wrap=bunny.parentElement;wrap.style.transition='left .35s ease, top .35s ease';bunny.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;startX=e.clientX;bunny._dragStartY=e.clientY;startLeft=wrap.offsetLeft;bunny.setPointerCapture(e.pointerId);e.preventDefault()});bunny.addEventListener('pointermove',e=>{if(!drag)return;const rect=room.getBoundingClientRect(),max=rect.width-wrap.offsetWidth-8;const dx=e.clientX-startX,dy=e.clientY-(bunny._dragStartY||e.clientY);wrap.style.left=Math.max(8,Math.min(max,startLeft+dx))+'px';setPetFacing(dx,dy,bunny);wrap.style.transform='none'});bunny.addEventListener('pointerup',()=>{if(!drag)return;drag=false;playPetAction('loved','💗','Hehe! You moved me!')});bunny.addEventListener('pointercancel',()=>drag=false);bunny.addEventListener('click',()=>{if(drag)return;const baby=petStage()==='Baby';playPetAction('loved','💗',baby?'Pip toddles closer and melts into a little cuddle. 💗':'*happy nuzzle* That tickles!');if(baby)document.getElementById('homeSpeech').textContent='Pip feels safe with you. 🥺';setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+2))});room.addEventListener('click',e=>{
  if(e.target.closest('.home-bunny')||e.target.closest('.room-furniture-piece'))return;
  const roomRect=room.getBoundingClientRect();
  const hit=e.target.closest('.room-prop,.room-window,.room-shelf,.room-rug,.room-nursery-mobile,.room-toy-cubby,.room-growth-plaque,.room-favorite-badge,.room-decor-piece');
@@ -1041,7 +1041,7 @@ function makePetInteractive(){const bunny=document.getElementById('homeBunny'),r
  const targetY=hit?Math.max(112,Math.min(maxY,y-wrap.offsetHeight*.55)):wrap.offsetTop;
  wrap.style.transition='left 1.7s cubic-bezier(.2,.7,.25,1),top 1.5s cubic-bezier(.2,.7,.25,1)';
  wrap.style.transform='none';
- bunnyMotion.classList.toggle('facing-left',targetX<wrap.offsetLeft);
+ setPetFacing(targetX-wrap.offsetLeft,targetY-wrap.offsetTop,bunny);
  wrap.style.left=targetX+'px';
  if(hit)wrap.style.top=targetY+'px';
  bunnyMotion.classList.add('walking');
@@ -1091,7 +1091,7 @@ if(petRoom){
  petRoom.addEventListener('pointerdown',()=>{petLastDirectInteraction=Date.now()},true);
  petRoom.addEventListener('keydown',()=>{petLastDirectInteraction=Date.now()},true);
 }
-function setPipFacing(dx,dy){const el=document.getElementById('homeBunny');if(!el)return;const names=['facing-front','facing-back','facing-left','facing-right','facing-diagonal-front-left','facing-diagonal-front-right','facing-diagonal-back-left','facing-diagonal-back-right'];el.classList.remove(...names);const ax=Math.abs(dx),ay=Math.abs(dy);if(ax<2&&ay<2){el.classList.add('facing-front');return}if(ax>ay*1.65){el.classList.add(dx<0?'facing-left':'facing-right');return}if(ay>ax*1.65){el.classList.add(dy<0?'facing-back':'facing-front');return}el.classList.add(dy<0?(dx<0?'facing-diagonal-back-left':'facing-diagonal-back-right'):(dx<0?'facing-diagonal-front-left':'facing-diagonal-front-right'))}
+function setPetFacing(dx,dy,el=document.getElementById('homeBunny')){if(!el)return '';const names=['facing-front','facing-back','facing-left','facing-right','facing-diagonal-front-left','facing-diagonal-front-right','facing-diagonal-back-left','facing-diagonal-back-right'];el.classList.remove(...names);const ax=Math.abs(dx),ay=Math.abs(dy);let facing;if(ax<2&&ay<2)facing='front';else if(ax>ay*1.65)facing=dx<0?'left':'right';else if(ay>ax*1.65)facing=dy<0?'back':'front';else facing='diagonal-'+(dy<0?'back':'front')+'-'+(dx<0?'left':'right');el.classList.add('facing-'+facing);el.dataset.facing=facing;return facing}
 function pipIdleLife(){
  if(document.hidden||sleeping||!document.getElementById('view-home').classList.contains('active'))return;
  if(Date.now()-petLastDirectInteraction<5200)return;
@@ -1151,7 +1151,7 @@ function pipIdleLife(){
  const currentX=wrap.offsetLeft,currentY=wrap.offsetTop;
  const distance=Math.hypot(nextX-currentX,nextY-currentY);
  const travelMs=Math.max(850,Math.min(2600,distance*5.2));
- setPipFacing(nextX-currentX,nextY-currentY);
+ setPetFacing(nextX-currentX,nextY-currentY);
  wrap.style.transition='left '+travelMs+'ms cubic-bezier(.2,.7,.25,1),top '+travelMs+'ms cubic-bezier(.2,.7,.25,1)';
  wrap.style.transform='none';
  wrap.style.left=nextX+'px';wrap.style.top=nextY+'px';
@@ -1372,7 +1372,7 @@ function useFurniture(item){
  document.querySelectorAll('.room-furniture-piece.approach-target,.room-furniture-piece.using').forEach(el=>el.classList.remove('approach-target','using'));
  motion.classList.remove('walking','jumping','rolling','grooming','curious','stretching','dancing','sniffing','listening','peeking','binky','zoomies','nuzzling','stumbling','sitting','reading','dozing','playing','chair-sit','book-reading','piano-playing','tea-party','chest-rummage','flower-sniff','canopy-watch','pouf-curl');
  wrap.style.transition='left '+travelMs+'ms cubic-bezier(.2,.7,.25,1),top '+Math.round(travelMs*.88)+'ms cubic-bezier(.2,.7,.25,1)';
- wrap.style.transform='none';setPipFacing(targetX-wrap.offsetLeft,targetY-wrap.offsetTop);
+ wrap.style.transform='none';setPetFacing(targetX-wrap.offsetLeft,targetY-wrap.offsetTop);
  motion.classList.add('walking');wrap.style.left=targetX+'px';wrap.style.top=targetY+'px';
  const actions={
   armchair:{kind:'chair-sit',line:'Pip climbed onto the Berry Armchair, tucked their paws in, and settled into a comfy little sit. 🪑',stat:['energy',5],happy:3,memory:'rest',mood:'🪑 Comfy and settled'},
