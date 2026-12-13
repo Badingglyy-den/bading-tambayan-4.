@@ -2062,11 +2062,35 @@ renderActivity=function(){
  activityScene.dataset.activity=activeActivity;
  activityScene.classList.remove('activity-scene-cheering');
 };
+/* Tiny neighbours and scene-specific surprises make each outing feel inhabited. */
+function populateActivityNeighbours(name){
+ const landscape=activityScene.querySelector('.activity-landscape');if(!landscape)return;
+ landscape.querySelectorAll('.activity-visitor').forEach(el=>el.remove());
+ const guests={
+  Picnic:[['🦋','Butterfly','visitor-butterfly'],['🐿️','Squirrel','visitor-squirrel'],['🐞','Ladybug','visitor-ladybug']],
+  Fishing:[['🦆','Duckling','visitor-duck'],['🐸','Pond frog','visitor-frog'],['🐟','Little fish','visitor-fish']],
+  Fairground:[['🎈','Floating balloon','visitor-balloon'],['🐻','Teddy mascot','visitor-mascot'],['🎟️','Ticket sprite','visitor-ticket']],
+  Stargazing:[['🦉','Sleepy owl','visitor-owl'],['✨','Star sprite','visitor-starsprite'],['🪄','Wishing wand','visitor-wand']]
+ };
+ (guests[name]||guests.Picnic).forEach(([emoji,label,cls],index)=>{
+  const guest=document.createElement('span');guest.className='activity-visitor '+cls;guest.textContent=emoji;guest.setAttribute('role','img');guest.setAttribute('aria-label',label);
+  const bubble=document.createElement('span');bubble.className='activity-visitor-bubble';bubble.textContent=({Picnic:['flutter!','psst… berry?','hello!'],Fishing:['quack!','ribbit!','splash!'],Fairground:['up we go!','ta-da!','ticket, please!'],Stargazing:['hoo-hoo…','wish!','sparkle!']})[name][index];guest.appendChild(bubble);landscape.appendChild(guest);
+ });
+}
+function surpriseActivityNeighbour(){
+ const guests=[...activityScene.querySelectorAll('.activity-visitor')];if(!guests.length)return;
+ const guest=guests[Math.floor(Math.random()*guests.length)];
+ guests.forEach(g=>g.classList.remove('visitor-greeting'));
+ guest.classList.add('visitor-greeting');
+ const bubble=guest.querySelector('.activity-visitor-bubble');if(bubble){bubble.classList.remove('bubble-pop');void bubble.offsetWidth;bubble.classList.add('bubble-pop');}
+ setTimeout(()=>guest.classList.remove('visitor-greeting'),1150);
+}
 function activityCheer(){
  if(!activityGame.classList.contains('open'))return;
  activityScene.classList.remove('activity-scene-cheering');
  void activityScene.offsetWidth;
  activityScene.classList.add('activity-scene-cheering');
+ surpriseActivityNeighbour();
  const burst=document.createElement('span');burst.className='activity-celebration-burst';burst.setAttribute('aria-hidden','true');
  for(let n=0;n<9;n++){const bit=document.createElement('i');bit.style.setProperty('--burst-x',(Math.cos(n*Math.PI*2/9)*48)+'px');bit.style.setProperty('--burst-y',(Math.sin(n*Math.PI*2/9)*42)+'px');bit.style.setProperty('--burst-delay',(n*18)+'ms');burst.appendChild(bit);}
  activityScene.appendChild(burst);setTimeout(()=>burst.remove(),900);
@@ -2078,7 +2102,7 @@ function showFairgroundPrizeBooth(){const prizeSets={wheel:[{emoji:'🌙',name:'
 function finishActivity(message){if(activityDone)return;activityDone=true;activityProgress.textContent='Memory made! ✨';activityCopy.textContent=message||'A lovely little outing with '+petName+'!';activityFeedback.textContent='💗 This moment has been added to your Memory Book.';activityOptions.innerHTML='';activityButton(activeActivity==='Fairground'?'🚪 Hop off & head back':'Play another activity',()=>{closeActivity();},true,true);try{const key='tambayanHeartsActivityStats',stats=JSON.parse(localStorage.getItem(key)||'{}');stats[activeActivity]=(Number(stats[activeActivity])||0)+1;localStorage.setItem(key,JSON.stringify(stats));}catch(e){}setMood('💞 Making memories');playPetAction('excited','✨','That was so much fun! Can we do it again sometime?');rememberPip('play');addNote('✨',petName+' enjoyed '+activeActivity,'Just now · a happy outing');const strip=document.getElementById('activityMemoryStrip');if(strip)strip.textContent='💗 '+petName+' has '+(JSON.parse(localStorage.getItem('tambayanHeartsActivityStats')||'{}')[activeActivity]||1)+' '+activeActivity.toLowerCase()+' memories. Keep making little stories!';}
 function returnActivityRider(){const pet=document.getElementById('activityPet'),stage=document.getElementById('activityPetStage');if(!pet||!stage)return;pet.classList.remove('activity-pet-riding','activity-pet-walking','activity-pet-ride');stage.appendChild(pet);stage.style.left='32%';stage.style.bottom='13px';pet.classList.add('activity-pet-walking');window.clearTimeout(window.__activityExitTimer);window.__activityExitTimer=setTimeout(()=>pet.classList.remove('activity-pet-walking'),650);activityProp.querySelectorAll('.activity-rider-seat').forEach(el=>el.remove());}
 function closeActivity(){returnActivityRider();activityGame.classList.remove('open');activityGame.setAttribute('aria-hidden','true');clearTimeout(activityFishTimer);activeActivity='';const stage=document.getElementById('activityPetStage');if(stage){stage.style.left='32%';stage.style.bottom='13px';}}
-function prepareActivityWorld(name){returnActivityRider();activityScene.dataset.scene=name;activityScene.dataset.ride=name==='Fairground'?'wheel':'';activityProp.textContent=({Picnic:'🧺',Fishing:'🎣',Fairground:'🎡',Stargazing:'🌙'})[name]||'✨';activitySceneCaption.textContent=({Picnic:'A sunny little afternoon',Fishing:'A quiet pond full of ripples',Fairground:'A tiny fair glowing after dusk',Stargazing:'A peaceful sky full of wishes'})[name]||'A little outing';activityPetStage.style.left='7%';activityPetStage.style.bottom='12px';activityPetStage.innerHTML='<span class="activity-pet-shadow"></span>';const homePet=document.getElementById('homeBunny');if(homePet){const clone=homePet.cloneNode(true);clone.id='activityPet';clone.classList.add('activity-pet');clone.setAttribute('aria-hidden','true');clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));clone.querySelectorAll('[aria-label]').forEach(el=>el.removeAttribute('aria-label'));activityPetStage.appendChild(clone);}}
+function prepareActivityWorld(name){returnActivityRider();activityScene.dataset.scene=name;populateActivityNeighbours(name);activityScene.dataset.ride=name==='Fairground'?'wheel':'';activityProp.textContent=({Picnic:'🧺',Fishing:'🎣',Fairground:'🎡',Stargazing:'🌙'})[name]||'✨';activitySceneCaption.textContent=({Picnic:'A sunny little afternoon',Fishing:'A quiet pond full of ripples',Fairground:'A tiny fair glowing after dusk',Stargazing:'A peaceful sky full of wishes'})[name]||'A little outing';activityPetStage.style.left='7%';activityPetStage.style.bottom='12px';activityPetStage.innerHTML='<span class="activity-pet-shadow"></span>';const homePet=document.getElementById('homeBunny');if(homePet){const clone=homePet.cloneNode(true);clone.id='activityPet';clone.classList.add('activity-pet');clone.setAttribute('aria-hidden','true');clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));clone.querySelectorAll('[aria-label]').forEach(el=>el.removeAttribute('aria-label'));activityPetStage.appendChild(clone);}}
 function animateActivityPet(kind){const pet=document.getElementById('activityPet');if(!pet)return;pet.classList.remove('activity-pet-happy','activity-pet-fishing','activity-pet-ride','activity-pet-star');pet.classList.add(({Picnic:'activity-pet-happy',Fishing:'activity-pet-fishing',Fairground:'activity-pet-ride',Stargazing:'activity-pet-star'})[kind]||'activity-pet-happy');}
 function travelActivityPet(kind,caption,done){const stage=document.getElementById('activityPetStage'),pet=document.getElementById('activityPet');if(!stage||!pet){if(done)done();return;}clearTimeout(window.__activityTravelTimer);pet.classList.remove('activity-pet-happy','activity-pet-fishing','activity-pet-ride','activity-pet-star');pet.classList.add('activity-pet-walking');stage.style.left='7%';stage.style.bottom='12px';activitySceneCaption.textContent=caption||'Padding over…';requestAnimationFrame(()=>{stage.style.left=({Picnic:'48%',Fishing:'43%',Fairground:'42%',Stargazing:'36%'})[kind]||'40%';stage.style.bottom=({Picnic:'12px',Fishing:'18px',Fairground:'15px',Stargazing:'8px'})[kind]||'12px';});window.__activityTravelTimer=setTimeout(()=>{pet.classList.remove('activity-pet-walking');animateActivityPet(kind);if(done)done();},950);}
 function startActivity(name){activeActivity=name;activityStep=0;activityChoice='';activityDone=false;clearTimeout(activityFishTimer);const meta={Picnic:['🧺','A LITTLE PARK PICNIC','Picnic in the park'],Fishing:['🎣','A POND-SIDE MOMENT','Pond fishing'],Fairground:['🎠','LIGHTS, RIDES & LAUGHTER','Dreamy fair'],Stargazing:['🌌','A QUIET NIGHT TOGETHER','Stargazing']}[name];activityTitle.textContent=meta[2];document.getElementById('activityGameEyebrow').textContent=meta[1];prepareActivityWorld(name);activityGame.classList.add('open');activityGame.setAttribute('aria-hidden','false');renderActivity();travelActivityPet(name,({Picnic:'Padding over to the picnic blanket…',Fishing:'Carefully approaching the pond…',Fairground:'Trotting toward the glowing rides…',Stargazing:'Finding a cozy spot beneath the stars…'})[name]);}
@@ -2650,4 +2674,43 @@ updateRoomAtmosphere();setInterval(updateRoomAtmosphere,60000);
  .activity-game-scene:before,.activity-game-scene:after,.activity-cloud,.activity-tree,.activity-game-scene[data-scene="Fishing"] .activity-scene-prop{animation:none!important}
  .activity-celebration-burst i{animation:none!important;display:none}
 }
+</style>
+
+
+<style>
+/* Friendly little neighbours: separate silhouettes and idle loops for each outing. */
+.activity-landscape{z-index:2;overflow:visible}
+.activity-visitor{position:absolute;z-index:3;display:grid;place-items:center;width:36px;height:38px;font-size:27px;line-height:1;filter:drop-shadow(0 3px 3px #35274445);transform-origin:50% 80%;pointer-events:none;animation:visitorWander 4.8s ease-in-out infinite}
+.activity-visitor-bubble{position:absolute;left:50%;bottom:calc(100% + 5px);width:max-content;max-width:95px;padding:4px 7px;border:1px solid #fff;border-radius:10px;background:#fffdf2;color:#765d7c;font-size:8px;font-weight:900;box-shadow:0 3px 9px #32203a25;opacity:0;transform:translate(-50%,5px) scale(.8);transition:opacity .18s,transform .18s}
+.activity-visitor-bubble:after{content:"";position:absolute;left:50%;top:100%;border:5px solid transparent;border-top-color:#fffdf2;transform:translateX(-50%)}
+.activity-visitor-bubble.bubble-pop{opacity:1;transform:translate(-50%,0) scale(1)}
+.activity-visitor.visitor-greeting{animation:visitorHello .48s ease-in-out 2}
+.visitor-butterfly{left:22%;top:34%;animation:visitorFlutter 3.4s ease-in-out infinite}
+.visitor-squirrel{right:9%;bottom:34px;animation-delay:-1.7s}
+.visitor-ladybug{left:56%;bottom:27px;font-size:19px;animation:visitorCrawl 7s linear infinite}
+.visitor-duck{right:8%;bottom:42px;animation:visitorPaddle 3s ease-in-out infinite}
+.visitor-frog{left:12%;bottom:35px;animation-delay:-1.2s}
+.visitor-fish{left:62%;bottom:35px;font-size:23px;animation:visitorSwim 4s ease-in-out infinite}
+.visitor-balloon{left:12%;top:25%;animation:visitorBalloon 4s ease-in-out infinite}
+.visitor-mascot{right:9%;bottom:39px;font-size:32px;animation:visitorMascot 2.7s ease-in-out infinite}
+.visitor-ticket{left:48%;top:27%;font-size:20px;animation:visitorFlutter 4s ease-in-out infinite}
+.visitor-owl{right:13%;top:25%;animation:visitorOwl 5s ease-in-out infinite}
+.visitor-starsprite{left:20%;top:37%;font-size:23px;animation:visitorStar 2.4s ease-in-out infinite}
+.visitor-wand{right:42%;top:18%;font-size:20px;animation:visitorWand 3.5s ease-in-out infinite}
+.activity-game-scene[data-scene="Stargazing"] .activity-visitor-bubble{background:#fff6d9;color:#554a80}
+.activity-game-scene[data-scene="Stargazing"] .activity-visitor-bubble:after{border-top-color:#fff6d9}
+.activity-game-scene[data-scene="Fairground"] .activity-visitor-bubble{background:#fff5fb}
+@keyframes visitorWander{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes visitorFlutter{0%,100%{translate:0 0;rotate:-9deg}50%{translate:12px -13px;rotate:12deg}}
+@keyframes visitorCrawl{0%{translate:-20px 0}50%{translate:35px -2px}100%{translate:-20px 0}}
+@keyframes visitorPaddle{0%,100%{translate:0 0}50%{translate:-8px -3px}}
+@keyframes visitorSwim{0%,100%{translate:-8px 0;scale:1 1}50%{translate:12px -4px;scale:-1 1}}
+@keyframes visitorBalloon{0%,100%{translate:0 5px}50%{translate:5px -15px}}
+@keyframes visitorMascot{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -7px;rotate:5deg}}
+@keyframes visitorOwl{0%,100%{translate:0 0;rotate:0}50%{translate:0 -4px;rotate:5deg}}
+@keyframes visitorStar{0%,100%{scale:.8;opacity:.65}50%{scale:1.2;opacity:1}}
+@keyframes visitorWand{0%,100%{rotate:-14deg;translate:0 0}50%{rotate:14deg;translate:0 -5px}}
+@keyframes visitorHello{0%,100%{scale:1}50%{scale:1.25;rotate:10deg}}
+@media(max-width:420px){.activity-visitor{font-size:23px;width:30px;height:32px}.visitor-mascot{font-size:27px}}
+@media(prefers-reduced-motion:reduce){.activity-visitor,.activity-visitor.visitor-greeting{animation:none!important}.activity-visitor-bubble{transition:none}}
 </style>
