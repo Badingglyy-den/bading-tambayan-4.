@@ -849,7 +849,7 @@ function pipIdleLife(){
   {id:'open-floor',label:'open play space',x:.57,y:.62,action:'playing',line:'Tiny paws need a little adventure! 🐰'}
  ];
  const usableFurniture=placedFurniture.map(id=>furnitureCatalog.find(item=>item.id===id)).filter(Boolean);
- if(usableFurniture.length&&Math.random()<(needs.energy<62&&usableFurniture.some(x=>x.id==='bed')?.42:.32)){const choices=needs.energy<62?usableFurniture:usableFurniture.filter(x=>x.id!=='bed');const pool=choices.length?choices:usableFurniture;useFurniture(pool[Math.floor(Math.random()*pool.length)]);return}
+ if(usableFurniture.length&&Math.random()<(needs.energy<62&&usableFurniture.some(x=>x.id==='bed')?0.42:0.32)){const choices=needs.energy<62?usableFurniture:usableFurniture.filter(x=>x.id!=='bed');const pool=choices.length?choices:usableFurniture;useFurniture(pool[Math.floor(Math.random()*pool.length)]);return}
  let spot,kind,line;
  const personalityMoves={
   playful:[['toys','zoomies','A sudden zoomie! I have so much energy! 🎉'],['open-floor','binky','Boing! Did you see that hop?! 🐰'],['center','dancing','Tiny dance break. Obviously. 💃']],
@@ -1062,7 +1062,12 @@ function startPipNap(fromBed=true){
   wrap.style.transform='none';wrap.style.left=targetX+'px';wrap.style.top=targetY+'px';
  }
  sleeping=true;rememberPip('rest');
- if(motion){motion.classList.remove('walking','jumping','playing','dancing','zoomies','binky');motion.classList.add('sleeping');motion.classList.toggle('bed-resting',!!fromBed)}
+ if(motion){
+  motion.classList.remove('jumping','playing','dancing','zoomies','binky','bed-resting','sleeping');
+  motion.classList.add('walking');
+  clearTimeout(window.__pipBedArrivalTimer);
+  window.__pipBedArrivalTimer=setTimeout(()=>{motion.classList.remove('walking');motion.classList.add('sleeping');motion.classList.toggle('bed-resting',!!fromBed)},1450);
+ }
  petExpression('sleeping','💤');
  document.getElementById('sleepLabel').textContent='Wake Pip';
  document.getElementById('homeSpeech').textContent=fromBed?'Pip climbed into the Cloudberry Bed, tucked their paws under the blanket, and drifted off. 💤':'Pip found a cozy spot and drifted off. 💤';
@@ -1143,7 +1148,7 @@ function renderFurniture(){
  count.textContent=placedFurniture.length+' / 5 placed · bed included';
 }
 renderFurniture();
-saveFurniture();
+try{localStorage.setItem('tambayanHeartsFurniture',JSON.stringify(placedFurniture))}catch(e){}
 renderPipMemory();
 
 
