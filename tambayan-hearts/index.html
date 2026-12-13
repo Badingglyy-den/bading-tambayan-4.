@@ -1652,10 +1652,19 @@ function petVoiceCue(need){const species=(document.getElementById('homeBunny')||
 function updateNeedExpression(){const el=document.getElementById('homeBunny'),bubble=document.getElementById('homeSpeech');if(!el||!bubble)return;if(sleeping){el.dataset.need='rest';petExpression('sleeping','💤');bubble.textContent=petVoiceCue('rest')+' I’m having a cozy little nap. 💤';return}const read=id=>+document.getElementById(id+'Num').textContent.replace('%','');const needs={food:read('full'),water:read('thirst'),rest:read('energy'),love:read('happy'),clean:read('clean')};let need=null,line='',expression='shy',fx='💗';if(needs.food<32){need='food';line='My tummy is getting a little rumbly. Could we have a snack? 🍓';fx='🍓'}else if(needs.water<32){need='water';line='A little drink would be lovely, please. 💧';fx='💧'}else if(needs.rest<22){need='rest';line='My paws are getting sleepy. Shall we find a cozy spot? 💤';expression='sleeping';fx='🌙'}else if(needs.clean<30){need='clean';line='Could we have a gentle brush and freshen-up? 🫧';fx='🫧'}else if(needs.love<30){need='love';line='I’d love a little playtime or a cuddle, if you’re free. 🧸';expression='curious';fx='💗'}if(need){el.dataset.need=need;petExpression(expression,fx);bubble.textContent=petVoiceCue(need)+' '+line;return}el.dataset.need='';if(needs.love>88){petExpression('excited','✨');bubble.textContent=petVoiceCue('love')+' Eeee! I’m having the BEST day!';return}if(needs.love>70){petExpression('smiling','💗');return}petExpression('','')}
 function refreshIdentity(){let stage=petStage();const room=document.querySelector('.home-room'),plaque=document.getElementById('roomGrowthPlaque'),homePet=document.getElementById('homeBunny'),species=(homePet&&homePet.dataset.species)||'bunny',speciesNames={bunny:'Bunny',bear:'Bear',fox:'Fox',cat:'Cat',puppy:'Puppy',deer:'Deer',frog:'Frog'},speciesName=speciesNames[species]||'Pet';if(room){room.dataset.stage=stage.toLowerCase();room.dataset.species=species}if(plaque)plaque.textContent=stage==='Baby'?'♡ Baby’s cozy nursery ♡':stage==='Teen'?'✦ Teen’s little hideaway ✦':'✧ '+speciesName+'’s cozy home ✧';document.querySelector('.level').textContent=stage.toUpperCase();document.getElementById('petMeta').textContent=speciesName+' · '+personality.charAt(0).toUpperCase()+personality.slice(1)+' personality · '+growthXP+' growth moments';document.querySelector('.profile-strip small').textContent=stage+' · '+growthProgress()+'% to next stage · '+personality;document.querySelectorAll('.home-bunny').forEach(p=>{p.classList.toggle('baby-pet',stage==='Baby');p.classList.toggle('teen-pet',stage==='Teen');p.classList.toggle('adult-pet',stage==='Adult')});}
 function personalityReaction(action){
- const lines={playful:{feed:'A happy little bounce before snack time!',play:'Pip turns playtime into a zoomie party!',pet:'Pip wiggles with delight!'},clingy:{feed:'Pip stays close for extra cuddles.',play:'Pip wants you to keep playing together.',pet:'Pip leans in and asks for more affection.'},sleepy:{feed:'Pip munches slowly, then yawns.',play:'Pip tries a tiny hop, then needs a rest.',pet:'Pip enjoys a very cozy head pat.'},naughty:{feed:'Pip cheekily tries to sneak one more berry.',play:'Pip steals the toy and does a victory hop!',pet:'Pip pretends not to notice… then boops you.'},shy:{feed:'Pip takes the snack with a tiny, bashful smile.',play:'Pip warms up after a gentle little game.',pet:'Pip blushes and slowly leans closer.'},curious:{feed:'Pip sniffs the snack before taking a bite.',play:'Pip investigates the toy from every angle.',pet:'Pip tilts their head, then nuzzles your hand.'}};
- const base=(lines[personality]||lines.curious)[action]||'Pip is happy to be with you.';
+ const who=petName||'Your pet',species=(document.getElementById('homeBunny')||{}).dataset?.species||'bunny';
+ const lines={
+ playful:{feed:'does a happy bounce before snack time!',play:'turns playtime into a zoomie party!',pet:'wiggles with delight!'},
+ clingy:{feed:'stays close for extra cuddles.',play:'keeps checking that you’re playing together.',pet:'leans in for one more cuddle.'},
+ sleepy:{feed:'munches slowly, then gives a tiny yawn.',play:'tries a little hop, then pauses for a breather.',pet:'melts into a very cozy head pat.'},
+ naughty:{feed:'cheekily investigates whether there might be one more berry.',play:'runs off with the toy for a playful victory lap!',pet:'pretends not to notice… then gives you a sneaky boop.'},
+ shy:{feed:'takes the snack with a bashful little smile.',play:'warms up after a gentle little game.',pet:'blushes and slowly leans closer.'},
+ curious:{feed:'sniffs the snack from every possible angle first.',play:'investigates the toy like a tiny detective.',pet:'tilts their head, then nuzzles your hand.'}
+ };
+ const speciesFlavor={bunny:{feed:'Their nose wiggles excitedly.',play:'A pair of happy little hops follows.',pet:'Their nose gives your hand a soft boop.'},bear:{feed:'A pleased little rumble follows.',play:'A big, bouncy bear shuffle!',pet:'A warm, rumbling cuddle.'},fox:{feed:'Their ears perk up at the tasty smell.',play:'A quick, clever pounce!',pet:'Their fluffy tail curls happily.'},cat:{feed:'A tiny purr starts up.',play:'A graceful pounce, then a proud sit.',pet:'A contented purr and slow blink.'},puppy:{feed:'Their tail wiggles like a happy metronome.',play:'A joyful puppy prance!',pet:'They lean in with a happy ear flop.'},deer:{feed:'Their ears perk and their nose twitches.',play:'A light-footed little bound!',pet:'A gentle nuzzle and soft blink.'},frog:{feed:'A cheerful little ribbit!',play:'A springy hop and a happy wiggle!',pet:'A tiny hand reaches up for another pat.'}};
  const ageLines={Baby:{feed:' Tiny munches, big appetite!',play:' Little hops, wobbly landings, and lots of giggles!',pet:' A tiny nuzzle and a happy baby wiggle!'},Teen:{feed:' Growing paws need their fuel!',play:' A bigger hop and a little more confidence!',pet:' A confident nuzzle, then a playful bounce!'},Adult:{feed:' A favorite snack, enjoyed at a grown-up pace.',play:' A graceful hop… followed by a completely unnecessary zoomie.',pet:' A warm, familiar cuddle from your grown-up companion.'}};
- return base+(ageLines[petStage()]||ageLines.Baby)[action]||'';
+ const trait=(lines[personality]||lines.curious)[action]||'is happy to be with you.';
+ return who+' '+trait+' '+((speciesFlavor[species]||speciesFlavor.bunny)[action]||'')+(ageLines[petStage()]||ageLines.Baby)[action]||'';
 }
 refreshIdentity();
 makePetInteractive();
@@ -1689,7 +1698,14 @@ function pipIdleLife(){
   {id:'open-floor',label:'open play space',x:.57,y:.62,action:'playing',line:'Tiny paws need a little adventure! 🐰'}
  ];
  const usableFurniture=placedFurniture.map(id=>furnitureCatalog.find(item=>item.id===id)).filter(Boolean);
- if(usableFurniture.length&&Math.random()<(needs.energy<62&&usableFurniture.some(x=>x.id==='bed')?0.42:0.32)){const choices=needs.energy<62?usableFurniture:usableFurniture.filter(x=>x.id!=='bed');const pool=choices.length?choices:usableFurniture;useFurniture(pool[Math.floor(Math.random()*pool.length)]);return}
+ if(usableFurniture.length&&Math.random()<(needs.energy<62&&usableFurniture.some(x=>x.id==='bed')?0.48:0.36)){
+  let pool=needs.energy<62?usableFurniture:usableFurniture.filter(x=>x.id!=='bed');if(!pool.length)pool=usableFurniture;
+  const preferences={playful:['toyChest','piano','cloudPouf'],clingy:['teaTable','armchair','canopy'],sleepy:['bed','cloudPouf','canopy','armchair'],naughty:['toyChest','bookcase','piano'],shy:['canopy','flowerTable','cloudPouf'],curious:['bookcase','flowerTable','piano','toyChest']};
+  const preferred=preferences[personality]||preferences.curious;
+  const weighted=pool.flatMap(item=>Array(preferred.includes(item.id)?3:1).fill(item));
+  if(petStage()==='Baby'&&pool.some(x=>x.id==='toyChest'))weighted.push(...Array(2).fill(pool.find(x=>x.id==='toyChest')));
+  const picked=weighted[Math.floor(Math.random()*weighted.length)];useFurniture(picked);return
+ }
  let spot,kind,line;
  const personalityMoves={
   playful:[['toys','zoomies','A sudden zoomie! I have so much energy! 🎉'],['open-floor','binky','Boing! Did you see that hop?! 🐰'],['center','dancing','Tiny dance break. Obviously. 💃']],
@@ -1716,7 +1732,17 @@ function pipIdleLife(){
   Teen:[['open-floor','zoomies','Teenage zoomies! I have places to be! 🎉'],['shelf','curious','I can reach more things now. What’s up here? 🔎'],['center','dancing','Practicing my signature hop. Pretty cool, right? ✨'],['window','peeking','The world looks bigger from up here! ☀️']],
   Adult:[['shelf','reading','A quiet chapter and a little me-time. 📚'],['rug','stretching','A proper grown-up stretch. Very sophisticated. ☁️'],['flowers','flower-sniff','Taking a moment to appreciate the little things. 🌷'],['cozy-side','sitting','Just enjoying the home we made together. 💗']]
  };
- if(Math.random()<.64){const ageSet=ageMoves[petStage()]||ageMoves.Baby;chosen=ageSet[Math.floor(Math.random()*ageSet.length)]}
+ if(Math.random()<.28){const ageSet=ageMoves[petStage()]||ageMoves.Baby;chosen=ageSet[Math.floor(Math.random()*ageSet.length)]}
+ const speciesMoves={
+  bunny:[['flowers','sniffing','Sniff sniff! A new little scent! 🌼'],['toys','binky','Boing-boing! Two happy hops! 🐰']],
+  bear:[['rug','stretching','A big bear stretch. Very important. 🐻'],['cozy-side','sitting','A warm, cozy bear pause. ☁️']],
+  fox:[['window','peeking','Those ears caught a tiny sound outside. 🦊'],['open-floor','curious','A clever little fox investigation! 🔎']],
+  cat:[['cozy-side','sitting','A perfectly chosen cozy spot. Mrrp. 🐱'],['window','peeking','Watching the world like a tiny guardian. ✨']],
+  puppy:[['toys','playing','Toy patrol! Everything is exciting! 🐶'],['center','dancing','A happy puppy wiggle dance! 🎉']],
+  deer:[['flowers','flower-sniff','A quiet moment with the flowers. 🌷'],['window','listening','Listening to the soft sounds outside. 🦌']],
+  frog:[['open-floor','binky','Boing! A springy little frog hop! 🐸'],['rug','stretching','A tiny stretch, then a happy crouch. 🌿']]
+ };
+ if(Math.random()<.24){const speciesSet=speciesMoves[(bunnyMotion.dataset.species||'bunny')]||speciesMoves.bunny;chosen=speciesSet[Math.floor(Math.random()*speciesSet.length)]}
  spot=spots.find(x=>x.id===chosen[0])||spots[Math.floor(Math.random()*spots.length)];
  kind=chosen[1];line=chosen[2];
  if(personality==='playful'&&needs.energy<45){kind='stretching';line='Even a playful bunny needs a little breather. ☁️'}
