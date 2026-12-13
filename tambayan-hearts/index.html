@@ -2046,8 +2046,7 @@ function mountActivityRider(ride){
  const seat=targets[ride];if(!seat)return;
  activityProp.querySelectorAll('.activity-rider-seat').forEach(el=>el.remove());
  const seatWrap=document.createElement('span');seatWrap.className='activity-rider-seat';seatWrap.setAttribute('aria-hidden','true');
- const rider=pet.cloneNode(true);rider.removeAttribute('id');rider.classList.add('activity-pet-riding');rider.classList.remove('activity-pet-walking','activity-pet-happy','activity-pet-fishing','activity-pet-ride','activity-pet-star');
- rider.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));rider.querySelectorAll('[aria-label]').forEach(el=>el.removeAttribute('aria-label'));
+ const rider=pet;rider.classList.add('activity-pet-riding');rider.classList.remove('activity-pet-walking','activity-pet-happy','activity-pet-fishing','activity-pet-ride','activity-pet-star');
  seatWrap.appendChild(rider);seat.appendChild(seatWrap);
  activitySceneCaption.textContent=({wheel:'All aboard! '+petName+' is riding in a little gondola!',cups:petName+' found a cozy teacup seat!',carousel:petName+' is riding the carousel!'}[ride]);
 }
