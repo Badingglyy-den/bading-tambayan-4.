@@ -672,17 +672,34 @@
     const list = Array.from(unique.values());
     if ($('onlineCount')) $('onlineCount').textContent = list.length+' online';
     if ($('petPlazaOverlay')?.classList.contains('open')) renderPetPlaza();
-    [match,visits].forEach(container => {
-      if (!container) return;
-      container.innerHTML='';
-      if (!list.length) {
-        const empty=document.createElement('div');empty.className='pet-empty-online';empty.textContent='🌷 No other pets are online right now. Leave Tambayan Hearts open and your friends will appear here when they join.';
-        container.appendChild(empty);return;
-      }
-      list.forEach(p=>container.appendChild(buildOnlineCard(p)));
-    });
+    if(match){
+      match.innerHTML='';
+      if(!list.length){const empty=document.createElement('div');empty.className='pet-empty-online';empty.textContent='🌷 No other pets are online right now. Your friends will appear when they join.';match.appendChild(empty)}
+      else list.forEach(p=>match.appendChild(buildOnlineCard(p)));
+    }
+    renderVisitHomes();
     if (window.tambayanHeartsSetOnlineVisitors) window.tambayanHeartsSetOnlineVisitors(list);
   }
+  function renderVisitHomes(){
+    const container=$('petVisitGrid');if(!container)return;container.innerHTML='';
+    if(!currentUser){const empty=document.createElement('div');empty.className='pet-empty-online';empty.textContent='Sign in to visit your friends’ homes. 💗';container.append(empty);return}
+    if(!petFriends.length){const empty=document.createElement('div');empty.className='pet-empty-online';empty.textContent='Your little circle is just beginning. Add a friend first, then their home will appear here. 🌷';container.append(empty);return}
+    const onlineIds=new Set(onlinePlayers.map(p=>p.user_id));
+    petFriends.forEach(profile=>{
+      const species=SPECIES[profile.species]?profile.species:'bunny',online=onlineIds.has(profile.user_id);
+      const card=document.createElement('article');card.className='visit-friend-card';
+      const art=document.createElement('div');art.className='friend-art';art.innerHTML=bodySvg(species);
+      const info=document.createElement('div');info.className='visit-friend-info';
+      const name=document.createElement('strong');name.textContent=profile.pet_name||'Little friend';
+      const meta=document.createElement('small');meta.textContent=SPECIES[species].name+' · '+(profile.personality||'curious')+' · '+(online?'● Online now':'○ Away for now');if(online)meta.classList.add('visit-online-dot');
+      info.append(name,meta);
+      const actions=document.createElement('div');actions.className='visit-friend-actions';
+      const visit=document.createElement('button');visit.type='button';visit.className='primary';visit.textContent=profile.allow_visitors===true?'Visit home 🏡':'Home is private';visit.disabled=profile.allow_visitors!==true;visit.addEventListener('click',()=>visitFriendHome(profile.user_id,profile.pet_name));
+      const profileButton=document.createElement('button');profileButton.type='button';profileButton.textContent='Pet profile';profileButton.addEventListener('click',()=>showPetProfile(profile,false));
+      actions.append(visit,profileButton);card.append(art,info,actions);container.append(card);
+    });
+  }
+
   function renderFriendRows(containerId, rows, mode) {
     const container=$(containerId);if(!container)return;container.innerHTML='';
     if(!rows.length){const empty=document.createElement('div');empty.className='pet-empty-online';empty.textContent=mode==='incoming'?'No new requests right now. 🌷':mode==='friends'?'Your little circle is just beginning. 💗':'No pending sent requests.';container.appendChild(empty);return;}
@@ -738,6 +755,7 @@
     pet.classList.add(animation);
     bubble.textContent=message;
     bubble.classList.add('show');
+    const activity=$('petHomeVisitActivity');if(activity)activity.textContent=message;
     clearTimeout(window.tambayanHomeVisitReactionTimer);
     window.tambayanHomeVisitReactionTimer=setTimeout(()=>{
       bubble.classList.remove('show');
@@ -813,19 +831,25 @@
     presenceChannel.send({type:'broadcast',event:'home-visit-activity',payload:{kind,host_id:hostId,actor_id:currentUser&&currentUser.id,actor_name:myProfile&&myProfile.pet_name||petName(),message}});
   }
   function receiveHomeVisitActivity(payload){
-    if(!payload||!$('petHomeVisitOverlay')?.classList.contains('open')||$('petHomeVisitOverlay').dataset.hostId!==payload.host_id)return;
+    if(!payload||payload.host_id!==currentUser?.id)return;
+    const overlay=$('petHomeVisitOverlay');
+    if(!overlay?.classList.contains('open')||overlay.dataset.hostId!==payload.host_id){
+      notifyFriend((payload.actor_name||'A friend')+' is visiting your home: '+(payload.message||'sending a little hello')+' 💗');
+      return;
+    }
     const host=$('petHomeGuest'),visitor=$('petHomeVisitor'),ball=$('petHomePlayBall');
     const classes={dance:'together-dance',boop:'together-boop',chase:'together-chase',snack:'together-snack',hide:'together-hide',photo:'together-photo',cuddle:'react-cuddle',peek:'react-peek',play:'react-hop'};
     const cls=classes[payload.kind];if(cls){[host,visitor].filter(Boolean).forEach(p=>{p.classList.remove(cls);void p.offsetWidth;p.classList.add(cls)});}
     if(payload.kind==='chase'&&ball){ball.classList.add('show');setTimeout(()=>ball.classList.remove('show'),2600)}
     const bubble=$('petHomeWave');if(bubble){bubble.textContent=(payload.actor_name||'A friend')+': '+(payload.message||'Let’s play!');bubble.classList.add('show');setTimeout(()=>bubble.classList.remove('show'),2300)}
+    const activity=$('petHomeVisitActivity');if(activity)activity.textContent=(payload.actor_name||'A friend')+' · '+(payload.message||'A little hello!')+' ✨';
   }
 
   function openFriendHome(profile){
     let overlay=$('petHomeVisitOverlay');
     if(!overlay){
       overlay=document.createElement('div');overlay.id='petHomeVisitOverlay';overlay.className='pet-home-visit-overlay';
-      overlay.innerHTML='<section class="pet-home-visit-dialog" role="dialog" aria-modal="true" aria-labelledby="petHomeVisitTitle"><div class="pet-home-visit-head"><div><h3 id="petHomeVisitTitle"></h3><p id="petHomeVisitSubtitle">A little peek inside a friend’s cozy home</p></div><button type="button" id="petHomeVisitClose" aria-label="Close home visit" style="border:0;background:#f1e7f3;border-radius:50%;width:34px;height:34px;color:#765c82;font-size:18px">×</button></div><div class="pet-home-room" id="petHomeRoom"><div class="pet-home-window">☀️</div><div class="pet-home-shelf">🪴　📚　🧸</div><div class="pet-home-rug">✿　☁　✿</div><div id="petHomeDecorLayer"></div><div id="petHomeFurnitureLayer"></div><div class="pet-home-guest" id="petHomeGuest" title="Host pet"></div><div class="pet-home-guest-name" id="petHomeGuestName"></div><div class="pet-home-visitor" id="petHomeVisitor" title="Your pet visiting"></div><div class="pet-home-visitor-name" id="petHomeVisitorName"></div><div class="pet-home-play-ball" id="petHomePlayBall" aria-hidden="true">⚽</div><div class="pet-home-wave" id="petHomeWave">Hello, little friend! 💗</div></div><div class="pet-home-visit-actions"><button type="button" data-home-action="cuddle">Give a gentle cuddle 💗</button><button type="button" data-home-action="peek">Play peekaboo 🙈</button><button type="button" data-home-action="play">Play together 🧸</button><button type="button" data-home-action="dance">Dance together 💃</button><button type="button" data-home-action="boop">Nose boop 🐽</button><button type="button" data-home-action="chase">Chase the ball ⚽</button><button type="button" data-home-action="snack">Share a snack 🥕</button><button type="button" data-home-action="hide">Hide-and-seek 🌷</button><button type="button" data-home-action="photo">Photo pose 📸</button></div><div class="pet-home-visit-foot"><span id="petHomeVisitDetails">You’re visiting as a friend.</span><button type="button" id="petHomeWaveButton">Wave hello 👋</button></div><section class="pet-home-guestbook"><h4>💌 Little Guestbook</h4><form class="pet-home-guestbook-form" id="petHomeGuestbookForm"><input id="petHomeGuestbookInput" maxlength="240" autocomplete="off" placeholder="Leave a kind little note…" aria-label="Guestbook message"><button id="petHomeGuestbookSend" type="submit">Sign guestbook</button></form><div class="pet-home-guestbook-list" id="petHomeGuestbookList" aria-live="polite"></div></section></section>';
+      overlay.innerHTML='<section class="pet-home-visit-dialog" role="dialog" aria-modal="true" aria-labelledby="petHomeVisitTitle"><div class="pet-home-visit-head"><div><h3 id="petHomeVisitTitle"></h3><p id="petHomeVisitSubtitle">A little peek inside a friend’s cozy home</p></div><button type="button" id="petHomeVisitClose" aria-label="Close home visit" style="border:0;background:#f1e7f3;border-radius:50%;width:34px;height:34px;color:#765c82;font-size:18px">×</button></div><div class="pet-home-room" id="petHomeRoom"><div class="pet-home-window">☀️</div><div class="pet-home-shelf">🪴　📚　🧸</div><div class="pet-home-rug">✿　☁　✿</div><div id="petHomeDecorLayer"></div><div id="petHomeFurnitureLayer"></div><div class="pet-home-guest" id="petHomeGuest" title="Host pet"></div><div class="pet-home-guest-name" id="petHomeGuestName"></div><div class="pet-home-visitor" id="petHomeVisitor" title="Your pet visiting"></div><div class="pet-home-visitor-name" id="petHomeVisitorName"></div><div class="pet-home-play-ball" id="petHomePlayBall" aria-hidden="true">⚽</div><div class="pet-home-wave" id="petHomeWave">Hello, little friend! 💗</div></div><div class="pet-home-visit-actions" aria-label="Things to do together"><button type="button" data-home-action="cuddle">💗 Gentle cuddle</button><button type="button" data-home-action="peek">🙈 Peekaboo</button><button type="button" data-home-action="play">🧸 Play together</button><button type="button" data-home-action="dance">💃 Dance party</button><button type="button" data-home-action="boop">🐽 Nose boop</button><button type="button" data-home-action="chase">⚽ Chase the ball</button><button type="button" data-home-action="snack">🥕 Share a snack</button><button type="button" data-home-action="hide">🌷 Hide-and-seek</button><button type="button" data-home-action="photo">📸 Photo pose</button></div><div class="pet-home-visit-activity" id="petHomeVisitActivity" aria-live="polite">Choose something fun to do. Both little companions can join in! 💗</div><div class="pet-home-visit-foot"><span id="petHomeVisitDetails">You’re visiting as a friend.</span><button type="button" id="petHomeWaveButton">Wave hello 👋</button></div><section class="pet-home-guestbook"><h4>💌 Little Guestbook</h4><form class="pet-home-guestbook-form" id="petHomeGuestbookForm"><input id="petHomeGuestbookInput" maxlength="240" autocomplete="off" placeholder="Leave a kind little note…" aria-label="Guestbook message"><button id="petHomeGuestbookSend" type="submit">Sign guestbook</button></form><div class="pet-home-guestbook-list" id="petHomeGuestbookList" aria-live="polite"></div></section></section>';
       document.body.appendChild(overlay);
       $('petHomeVisitClose').addEventListener('click',()=>overlay.classList.remove('open'));
       overlay.addEventListener('click',event=>{
@@ -923,6 +947,7 @@
     renderFriendRows('incomingFriendRequests',incoming,'incoming');
     renderFriendRows('sentFriendRequests',sent,'sent');
     renderFriendRows('petFriendsList',petFriends.map(profile=>({profile})),'friends');
+    renderVisitHomes();
     if($('incomingFriendCount'))$('incomingFriendCount').textContent=incoming.length+' new';
     if($('petFriendCount'))$('petFriendCount').textContent=petFriends.length+' friends';
     renderOnlinePlayers();
@@ -1058,7 +1083,8 @@
   function craftAdventureItem(recipe){const recipes={lantern:{cost:{crystal:2,timber:1},name:'Moon Lantern'},crown:{cost:{petal:3,herb:1},name:'Petal Crown'},picnic:{cost:{moonfish:2,herb:1},name:'Pond Picnic'}};const r=recipes[recipe];if(!r||adventureState.crafted.includes(recipe))return;if(Object.entries(r.cost).some(([k,v])=>(adventureState.inventory[k]||0)<v)){adventureToast('You need a few more materials first.');return}Object.entries(r.cost).forEach(([k,v])=>adventureState.inventory[k]-=v);adventureState.crafted.push(recipe);adventureState.xp+=35;saveAdventureState();renderAdventureUI();adventureToast('✨ Crafted '+r.name+' · +35 XP')}
   function handlePlazaAdventureAction(p){if(!p||p.user_id===currentUser?.id)return;const n={timber:'timber',stone:'stone',crystal:'a moon crystal',petal:'a dream petal',moonfish:'a moonfish',herb:'an herb'};adventureToast((p.pet_name||'A plaza friend')+' found '+(n[p.resource]||'something')+' in the '+(p.zone||'village')+'!');const f=$('petPlazaFeed');if(f){f.innerHTML='';const a=document.createElement('strong'),b=document.createElement('span');a.textContent=(p.pet_name||'A friend')+' made a discovery';b.textContent='Found '+(p.node_name||'a resource')+' · '+(p.zone||'the village');f.append(a,b)}}
 
-  function openPetPlaza(){
+  function openPetPlaza(destination='village'){
+    if(['village','fountain','market','pond','garden'].includes(destination))currentPlazaDestination=destination;
     if(!currentUser||!myProfile){notifyFriend('Sign in and save your pet to enter the shared plaza. 💗');return}
     let overlay=$('petPlazaOverlay');
     if(!overlay){
@@ -1084,7 +1110,7 @@
       loadAdventureState();ensureAdventureUI();renderAdventureNodes();
       $('plazaGameStart').addEventListener('click',()=>startPlazaGame('stars'));$('plazaBloomStart').addEventListener('click',()=>startPlazaGame('blooms'));$('plazaButterflyStart').addEventListener('click',()=>startPlazaGame('butterflies'));$('plazaFishingStart').addEventListener('click',()=>startPlazaGame('fishing'));$('plazaHideSeekStart').addEventListener('click',startPlazaHideSeek);$('petPlazaWorld').querySelectorAll('[data-hide-spot]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();choosePlazaHideSpot(b.dataset.hideSpot)}));
     }
-    setPlazaDestination('village');
+    setPlazaDestination(currentPlazaDestination||'village');
     renderPetPlaza();
     setPetPlazaConnection(presenceChannel?.state==='joined'?'SUBSCRIBED':'CONNECTING');
     overlay.classList.add('open');
@@ -1565,6 +1591,10 @@
       openFriendHome(data);
     });
     document.addEventListener('click', event => { if (event.target.closest('[data-view=\"friends\"]')) loadFriendData(); });
+    document.addEventListener('click',event=>{
+      const place=event.target.closest('[data-visit-place]');
+      if(place){event.preventDefault();openPetPlaza(place.dataset.visitPlace);}
+    });
     initSupabase();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
