@@ -498,6 +498,56 @@
 @keyframes companionSit{to{transform:translateY(-5px) scale(.92,1.08)}}
 @keyframes companionSitPaws{to{transform:translateY(5px) rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){.home-bunny.walking,.home-bunny.binky,.home-bunny.zoomies,.home-bunny.dozing{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* Furniture scale pass: make room pieces read as real, usable furniture rather than tiny emoji tokens. */
+.room-furniture-piece{min-width:104px;gap:5px}
+.room-furniture-piece>span:not(.bed-art){width:116px;height:104px;min-width:116px;min-height:104px;font-size:78px;line-height:1;display:grid;place-items:center;border-width:3px;border-radius:24px;box-shadow:inset 0 -12px 0 #0000000c,0 9px 18px #60456a25}
+.room-furniture-piece small{font-size:11px;padding:5px 10px;margin-top:1px;box-shadow:0 3px 8px #60456a15}
+.room-furniture-piece[data-furniture-id="armchair"]>span:not(.bed-art),
+.room-furniture-piece[data-furniture-id="cloudPouf"]>span:not(.bed-art){width:128px;height:112px;min-width:128px;min-height:112px;font-size:82px}
+.room-furniture-piece[data-furniture-id="bookcase"]>span:not(.bed-art),
+.room-furniture-piece[data-furniture-id="toyChest"]>span:not(.bed-art){width:108px;height:124px;min-width:108px;min-height:124px;font-size:76px}
+.room-furniture-piece[data-furniture-id="piano"]>span:not(.bed-art),
+.room-furniture-piece[data-furniture-id="teaTable"]>span:not(.bed-art),
+.room-furniture-piece[data-furniture-id="flowerTable"]>span:not(.bed-art){width:124px;height:96px;min-width:124px;min-height:96px;font-size:76px}
+.room-furniture-piece[data-furniture-id="canopy"]>span:not(.bed-art){width:142px;height:100px;min-width:142px;min-height:100px;font-size:82px}
+.room-furniture-piece[data-furniture-id="bed"]{width:clamp(210px,62%,270px);min-width:0;gap:5px}
+.room-furniture-piece[data-furniture-id="bed"] .bed-art{height:142px}
+.room-furniture-piece[data-furniture-id="bed"] .bed-headboard{height:54px}
+.room-furniture-piece[data-furniture-id="bed"] .bed-mattress{top:40px;height:88px}
+.room-furniture-piece[data-furniture-id="bed"] .bed-pillow{top:47px;height:36px}
+.room-furniture-piece[data-furniture-id="bed"] .bed-quilt{top:63px;height:59px}
+.room-furniture-piece[data-furniture-id="bed"] .bed-foot{height:20px}
+.room-window{width:100px;height:112px;border-width:8px}
+.room-window span{font-size:34px}
+.room-window small{font-size:11px}
+.room-shelf{min-width:112px;min-height:72px;padding:12px;font-size:24px;border-radius:14px}
+.room-rug{height:68px;font-size:24px;border-width:3px}
+.room-nursery-mobile{width:112px;height:58px;border-top-width:4px}
+.room-nursery-mobile i{font-size:21px}
+.room-toy-cubby{gap:7px;padding:10px 13px;border-radius:14px 14px 7px 7px;font-size:25px;border-width:3px}
+.room-growth-plaque{padding:8px 12px;font-size:11px}
+@media(max-width:520px){
+ .room-furniture-piece{min-width:88px}
+ .room-furniture-piece>span:not(.bed-art){width:96px;height:90px;min-width:96px;min-height:90px;font-size:66px;border-radius:20px}
+ .room-furniture-piece[data-furniture-id="armchair"]>span:not(.bed-art),.room-furniture-piece[data-furniture-id="cloudPouf"]>span:not(.bed-art){width:104px;height:94px;min-width:104px;min-height:94px;font-size:68px}
+ .room-furniture-piece[data-furniture-id="bookcase"]>span:not(.bed-art),.room-furniture-piece[data-furniture-id="toyChest"]>span:not(.bed-art){width:94px;height:108px;min-width:94px;min-height:108px;font-size:62px}
+ .room-furniture-piece[data-furniture-id="piano"]>span:not(.bed-art),.room-furniture-piece[data-furniture-id="teaTable"]>span:not(.bed-art),.room-furniture-piece[data-furniture-id="flowerTable"]>span:not(.bed-art){width:102px;height:84px;min-width:102px;min-height:84px;font-size:64px}
+ .room-furniture-piece[data-furniture-id="canopy"]>span:not(.bed-art){width:116px;height:88px;min-width:116px;min-height:88px;font-size:70px}
+ .room-furniture-piece[data-furniture-id="bed"]{width:clamp(190px,66%,235px)}
+ .room-furniture-piece[data-furniture-id="bed"] .bed-art{height:126px}
+ .room-furniture-piece[data-furniture-id="bed"] .bed-headboard{height:48px}
+ .room-furniture-piece[data-furniture-id="bed"] .bed-mattress{top:35px;height:79px}
+ .room-furniture-piece[data-furniture-id="bed"] .bed-pillow{top:42px;height:32px}
+ .room-furniture-piece[data-furniture-id="bed"] .bed-quilt{top:56px;height:52px}
+ .room-window{width:82px;height:98px}
+ .room-shelf{min-width:92px;min-height:62px;padding:9px;font-size:20px}
+ .room-rug{height:60px}
+ .room-nursery-mobile{width:96px;height:50px}
+ .room-nursery-mobile i{font-size:18px}
+ .room-toy-cubby{padding:8px 10px;font-size:21px}
+ .room-growth-plaque{padding:6px 9px;font-size:9px}
+}
 </style>
 <style>
 /* Cozy room customization */
