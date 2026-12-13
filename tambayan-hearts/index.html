@@ -1702,7 +1702,7 @@ function pipIdleLife(){
   let pool=needs.energy<62?usableFurniture:usableFurniture.filter(x=>x.id!=='bed');if(!pool.length)pool=usableFurniture;
   const preferences={playful:['toyChest','piano','cloudPouf'],clingy:['teaTable','armchair','canopy'],sleepy:['bed','cloudPouf','canopy','armchair'],naughty:['toyChest','bookcase','piano'],shy:['canopy','flowerTable','cloudPouf'],curious:['bookcase','flowerTable','piano','toyChest']};
   const preferred=preferences[personality]||preferences.curious;
-  const weighted=pool.flatMap(item=>Array(preferred.includes(item.id)?3:1).fill(item));
+  const weighted=pool.flatMap(item=>Array(item.id===favoriteProfile.furniture?6:preferred.includes(item.id)?3:1).fill(item));
   if(petStage()==='Baby'&&pool.some(x=>x.id==='toyChest'))weighted.push(...Array(2).fill(pool.find(x=>x.id==='toyChest')));
   const picked=weighted[Math.floor(Math.random()*weighted.length)];useFurniture(picked);return
  }
@@ -1743,6 +1743,7 @@ function pipIdleLife(){
   frog:[['open-floor','binky','Boing! A springy little frog hop! 🐸'],['rug','stretching','A tiny stretch, then a happy crouch. 🌿']]
  };
  if(Math.random()<.24){const speciesSet=speciesMoves[(bunnyMotion.dataset.species||'bunny')]||speciesMoves.bunny;chosen=speciesSet[Math.floor(Math.random()*speciesSet.length)]}
+ if(Math.random()<.16){const personalSpots={music:['center','dancing','A tiny tune is stuck in my head. 🎵'],cuddle:['cozy-side','nuzzling','Saving this cozy moment for us. 💗'],stargazing:['window','peeking','I wonder what the stars are doing tonight. ✨'], 'treasure-hunt':['toys','curious','I wonder what little treasure I can find! 🔎'],nature:['flowers','sniffing','Just checking on my favorite flowers. 🌼'],cozy:['rug','stretching','A little cozy circle, then a soft stretch. ☁️'],reading:['shelf','reading','One more page, please. 📚'],tea:['cozy-side','sitting','A pretend sip of something lovely. 🫖'],'hide-and-seek':['cozy-side','peeking','You can’t see me… okay, maybe you can. 🙈']}[favoriteProfile.activity];if(personalSpots)chosen=personalSpots;}
  spot=spots.find(x=>x.id===chosen[0])||spots[Math.floor(Math.random()*spots.length)];
  kind=chosen[1];line=chosen[2];
  if(personality==='playful'&&needs.energy<45){kind='stretching';line='Even a playful bunny needs a little breather. ☁️'}
@@ -1873,21 +1874,36 @@ function givePipToy(id,play=true){const item=pipToys.find(t=>t.id===id);if(!item
 document.querySelectorAll('[data-toy]').forEach(b=>b.addEventListener('click',()=>givePipToy(b.dataset.toy)));
 renderCarriedToy();
 
-/* Personality-led favorites and small, direct bonding interactions. */
-const petFavoriteToys={
- playful:{id:'yarn',line:'The yarn ball is impossible to resist. Tiny paws go brrrr! 🧶'},
- clingy:{id:'teddy',line:'Teddy is a lovely cuddle buddy, especially when you are close. 🧸'},
- sleepy:{id:'star',line:'The star plush makes the coziest little nap companion. ⭐'},
- naughty:{id:'carrot',line:'The plush carrot is suspiciously fun to run away with. 🥕'},
- shy:{id:'teddy',line:'Teddy helps make new games feel a little less scary. 🧸'},
- curious:{id:'duck',line:'Duckie makes the most interesting squeaky sounds. Quack! 🦆'}
-};
-const favoriteProfile=petFavoriteToys[personality]||petFavoriteToys.curious;
-const favoriteToy=pipToys.find(t=>t.id===favoriteProfile.id)||pipToys[0];
+/* Individual keepsakes: each pet receives a persistent, name-seeded set of favorites and habits. */
+const favoriteProfiles=[
+ {toy:'yarn',furniture:'piano',activity:'music',habit:'taps a tiny rhythm with one paw when waiting.',line:'The yarn ball is irresistible, and little tunes are a close second. 🧶'},
+ {toy:'teddy',furniture:'armchair',activity:'cuddle',habit:'likes to settle in the armchair and watch the room.',line:'Teddy is the best cuddle buddy, especially in the Berry Armchair. 🧸'},
+ {toy:'star',furniture:'canopy',activity:'stargazing',habit:'sometimes pauses beneath the canopy to watch the stars.',line:'The star plush and Dream Canopy make the coziest combination. ⭐'},
+ {toy:'carrot',furniture:'toyChest',activity:'treasure-hunt',habit:'likes to rummage through the toy chest as if searching for treasure.',line:'The plush carrot is a prized treasure. It may occasionally go missing. 🥕'},
+ {toy:'duck',furniture:'flowerTable',activity:'nature',habit:'stops to sniff flowers whenever passing the flower table.',line:'Duckie and the flower table are a perfect little afternoon. 🦆'},
+ {toy:'teddy',furniture:'cloudPouf',activity:'cozy',habit:'does a tiny circle before curling up on the Cloud Pouf.',line:'A Teddy cuddle followed by a Cloud Pouf curl is just right. ☁️'},
+ {toy:'yarn',furniture:'bookcase',activity:'reading',habit:'likes to sit by the Storybook Shelf and inspect the pictures.',line:'Yarn-ball play and picture-book browsing are favorite pastimes. 📚'},
+ {toy:'star',furniture:'teaTable',activity:'tea',habit:'likes to sit beside the Tea Table for a pretend sip.',line:'A star plush nearby makes every tiny tea party better. 🫖'},
+ {toy:'duck',furniture:'piano',activity:'music',habit:'tilts their head whenever a piano key makes a sound.',line:'Duckie is a musical companion; piano time is always welcome. 🎹'},
+ {toy:'carrot',furniture:'canopy',activity:'hide-and-seek',habit:'sometimes peeks out from beneath the canopy, then hides again.',line:'The plush carrot is a favorite hiding-game companion. 🌙'}
+];
+let favoriteProfile;
+try{
+ const key='tambayanHeartsPersonalFavorites_'+String(petCreatedAt);
+ const saved=JSON.parse(localStorage.getItem(key)||'null');
+ if(saved&&favoriteProfiles.some(p=>p.toy===saved.toy&&p.furniture===saved.furniture&&p.habit===saved.habit))favoriteProfile=saved;
+ else{
+  const seedText=String(petName||'Pet')+'|'+String(petCreatedAt)+'|'+String((document.getElementById('homeBunny')||{}).dataset?.species||'bunny');
+  let seed=0;for(let n=0;n<seedText.length;n++)seed=(seed*31+seedText.charCodeAt(n))>>>0;
+  favoriteProfile=favoriteProfiles[seed%favoriteProfiles.length];
+  localStorage.setItem(key,JSON.stringify(favoriteProfile));
+ }
+}catch(e){favoriteProfile=favoriteProfiles[0]}
+const favoriteToy=pipToys.find(t=>t.id===favoriteProfile.toy)||pipToys[0];
 const favoriteEmoji=document.getElementById('petFavoriteToyEmoji'),favoriteTitle=document.getElementById('petFavoriteToyTitle'),favoriteHint=document.getElementById('petFavoriteToyHint');
 if(favoriteEmoji)favoriteEmoji.textContent=favoriteToy.emoji;
 if(favoriteTitle)favoriteTitle.textContent=petName+'’s favorite: '+favoriteToy.name;
-if(favoriteHint)favoriteHint.textContent=favoriteProfile.line;
+if(favoriteHint)favoriteHint.textContent=favoriteProfile.line+' Little habit: '+favoriteProfile.habit;
 let petBond={moments:0,actions:{}};
 try{const savedBond=JSON.parse(localStorage.getItem('tambayanHeartsBond')||'null');if(savedBond&&typeof savedBond==='object'){petBond.moments=Math.max(0,Number(savedBond.moments)||0);petBond.actions=savedBond.actions&&typeof savedBond.actions==='object'?savedBond.actions:{}}}catch(e){}
 function renderPetBond(){const level=document.getElementById('petBondLevel'),note=document.getElementById('petBondNote');if(level)level.textContent=petBond.moments>=20?'A familiar, trusted friend 💗':petBond.moments>=8?'Growing closer together ✨':'Getting closer, one moment at a time';if(note)note.textContent=petBond.moments>=20?petName+' knows your little routines. Every gentle moment adds to your story.':petBond.moments>=8?petName+' is becoming more comfortable sharing little moments with you.':'Your pet has their own little preferences. Gentle attention helps them feel at home.'}
@@ -2016,7 +2032,8 @@ function useFurniture(item){
   if(action.stat){const el=document.getElementById(action.stat[0]+'Num');setStat(action.stat[0],Math.min(100,(parseInt(el?.textContent,10)||0)+action.stat[1]));}
   if(action.happy)setStat('happy',Math.min(100,(parseInt(document.getElementById('happyNum')?.textContent,10)||0)+action.happy));
   if(action.energy)setStat('energy',Math.max(0,(parseInt(document.getElementById('energyNum')?.textContent,10)||0)+action.energy));
-  if(item.id==='toyChest')givePipToy(pipToys[Math.floor(Math.random()*pipToys.length)].id,false);
+  if(item.id==='toyChest'){const toyPool=pipToys.filter(t=>t.id!==favoriteProfile.toy);const chosenToy=Math.random()<.58?favoriteToy:toyPool[Math.floor(Math.random()*toyPool.length)];givePipToy(chosenToy.id,false)}
+  if(item.id===favoriteProfile.furniture){const favoriteLine=petName+' found a favorite spot! '+favoriteProfile.habit;if(speech)speech.textContent=action.line+' '+favoriteProfile.habit;if(status)status.textContent=favoriteLine;setMood('💗 Favorite place');}
   if(action.memory)rememberPip(action.memory);
   setMood(action.mood);
   window.__pipFurnitureUseTimer=setTimeout(()=>piece.classList.remove('using'),6500);
