@@ -1349,7 +1349,7 @@ function renderFurniture(){
     event.preventDefault();event.stopPropagation();piece.classList.add('dragging');piece.setPointerCapture(event.pointerId);
     const rect=layer.getBoundingClientRect(),startX=event.clientX,startY=event.clientY,startLeft=parseFloat(piece.style.left)||0,startTop=parseFloat(piece.style.top)||0;
     const move=e=>{if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>7)piece.dataset.wasDragged='yes';const maxLeft=Math.max(2,97-piece.offsetWidth/rect.width*100),maxTop=Math.max(2,96-piece.offsetHeight/rect.height*100),left=Math.max(2,Math.min(maxLeft,startLeft+(e.clientX-startX)/rect.width*100)),top=Math.max(2,Math.min(maxTop,startTop+(e.clientY-startY)/rect.height*100));piece.style.left=left+'%';piece.style.top=top+'%';piece.style.zIndex=String(10+Math.round(top*.35));furniturePositions[item.id]={left:Number(left.toFixed(1)),top:Number(top.toFixed(1))}};
-    const finish=()=>{piece.classList.remove('dragging');saveFurniture();piece.removeEventListener('pointermove',move);piece.removeEventListener('pointerup',finish);piece.removeEventListener('pointercancel',finish)};
+    const finish=()=>{piece.classList.remove('dragging');piece.style.zIndex=String(10+Math.round((parseFloat(piece.style.top)||0)*.35));saveFurniture();piece.removeEventListener('pointermove',move);piece.removeEventListener('pointerup',finish);piece.removeEventListener('pointercancel',finish)};
     piece.addEventListener('pointermove',move);piece.addEventListener('pointerup',finish);piece.addEventListener('pointercancel',finish);
    });
   }
