@@ -2499,3 +2499,25 @@ updateRoomAtmosphere();setInterval(updateRoomAtmosphere,60000);
 </script>
 <script src="./multiplayer.js"></script>
 </body></html>
+<style>
+/* Carousel should travel side-to-side around its upright vertical axis,
+   not spin like a flat disk viewed from above. */
+.activity-game-scene[data-scene="Fairground"][data-ride="carousel"] .activity-scene-prop{
+  perspective:900px;
+  transform-style:preserve-3d;
+}
+.activity-game-scene[data-scene="Fairground"][data-ride="carousel"] .activity-carousel-platform{
+  transform-style:preserve-3d;
+  backface-visibility:visible;
+}
+.activity-ride-running .activity-carousel-platform{
+  animation:activityCarouselSideToSide 10s linear infinite;
+}
+@keyframes activityCarouselSideToSide{
+  from{transform:rotateY(0deg)}
+  to{transform:rotateY(360deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .activity-ride-running .activity-carousel-platform{animation:none}
+}
+</style>
