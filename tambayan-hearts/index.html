@@ -1547,6 +1547,38 @@
 @media(prefers-reduced-motion:reduce){.activity-tree,.activity-scene-prop{transition:none}}
 </style>
 
+
+<style>
+/* World-scale pass: physical objects should read at believable size beside the pet. */
+.home-room{min-height:480px}
+.room-furniture-piece:not([data-furniture-id="bed"]){min-width:72px;gap:3px}
+.room-furniture-piece:not([data-furniture-id="bed"]) span{
+ font-size:clamp(66px,9vw,78px);min-width:78px;min-height:78px;
+ line-height:1.04;border-radius:21px;border-width:3px;
+ box-shadow:0 7px 15px #60456a2b,inset 0 -7px 0 #ffffff35
+}
+.room-furniture-piece:not([data-furniture-id="bed"]) small{font-size:10px;padding:4px 8px}
+.room-furniture-piece[data-furniture-id="bed"]{width:clamp(180px,48%,238px)}
+.room-furniture-piece[data-furniture-id="bed"] .bed-art{height:126px}
+.bed-art .bed-headboard{height:48px}
+.bed-art .bed-mattress{top:35px;height:79px}
+.bed-art .bed-pillow{top:42px;height:32px}
+.bed-art .bed-quilt{top:55px;height:52px}
+.bed-art .bed-foot{height:19px}
+.activity-game-scene{min-height:220px}
+.activity-tree{z-index:1}
+.activity-scene-prop{z-index:2}
+.activity-visitor{z-index:3}
+.activity-pet-stage{z-index:4}
+@media(max-width:600px){
+ .home-room{height:480px;min-height:480px}
+ .room-furniture-piece:not([data-furniture-id="bed"]) span{font-size:66px;min-width:72px;min-height:72px}
+ .room-furniture-piece[data-furniture-id="bed"]{width:clamp(166px,52%,210px)}
+ .room-furniture-piece[data-furniture-id="bed"] .bed-art{height:116px}
+}
+@media(prefers-reduced-motion:reduce){.room-furniture-piece{animation:none!important}}
+</style>
+
 </head>
 <body>
 <div class="app"><div class="shell">
