@@ -846,6 +846,105 @@
 .home-bunny.walking #petArms #armL{animation:armSwing .48s ease-in-out infinite}
 .home-bunny.walking #petArms #armR{animation:armSwing .48s ease-in-out infinite reverse}
 </style>
+<style id="tambayan-hearts-species-home-motion-v2">
+/* Shared pet-home species rig: retain each species' own silhouette while sharing locomotion. */
+#homeBunny[data-species]:not([data-species="bunny"]) #petEars{opacity:0!important}
+#homeBunny[data-species]:not([data-species="bunny"]) #petHead>path[fill="#e9a6c7"],
+#homeBunny[data-species]:not([data-species="bunny"]) #petHead>path[fill="#f3c4da"],
+#homeBunny[data-species]:not([data-species="bunny"]) #petHead>circle[fill="#d982ad"]{display:none!important}
+#homeBunny[data-species]:not([data-species="bunny"]) #petTail>circle{opacity:0!important}
+#homeBunny[data-species="bear"] #petBody ellipse,
+#homeBunny[data-species="bear"] #petHead>circle:first-child,
+#homeBunny[data-species="bear"] #petLegs ellipse,
+#homeBunny[data-species="bear"] #petArms ellipse,
+#homeBunny[data-species="bear"] #petPaws ellipse,
+#homeBunny[data-species="bear"] #petPaws circle{fill:var(--pet-fur,#a97855)!important;stroke:var(--pet-detail,#80583f)!important}
+#homeBunny[data-species="fox"] #petBody ellipse,
+#homeBunny[data-species="fox"] #petHead>circle:first-child,
+#homeBunny[data-species="fox"] #petLegs ellipse,
+#homeBunny[data-species="fox"] #petArms ellipse,
+#homeBunny[data-species="fox"] #petPaws ellipse,
+#homeBunny[data-species="fox"] #petPaws circle{fill:var(--pet-fur,#df874c)!important;stroke:var(--pet-detail,#a95734)!important}
+#homeBunny[data-species="cat"] #petBody ellipse,
+#homeBunny[data-species="cat"] #petHead>circle:first-child,
+#homeBunny[data-species="cat"] #petLegs ellipse,
+#homeBunny[data-species="cat"] #petArms ellipse,
+#homeBunny[data-species="cat"] #petPaws ellipse,
+#homeBunny[data-species="cat"] #petPaws circle{fill:var(--pet-fur,#b6a3d5)!important;stroke:var(--pet-detail,#826caa)!important}
+#homeBunny[data-species="puppy"] #petBody ellipse,
+#homeBunny[data-species="puppy"] #petHead>circle:first-child,
+#homeBunny[data-species="puppy"] #petLegs ellipse,
+#homeBunny[data-species="puppy"] #petArms ellipse,
+#homeBunny[data-species="puppy"] #petPaws ellipse,
+#homeBunny[data-species="puppy"] #petPaws circle{fill:var(--pet-fur,#d9b27e)!important;stroke:var(--pet-detail,#a77c4f)!important}
+#homeBunny[data-species="deer"] #petBody ellipse,
+#homeBunny[data-species="deer"] #petHead>circle:first-child,
+#homeBunny[data-species="deer"] #petLegs ellipse,
+#homeBunny[data-species="deer"] #petArms ellipse,
+#homeBunny[data-species="deer"] #petPaws ellipse,
+#homeBunny[data-species="deer"] #petPaws circle{fill:var(--pet-fur,#c99562)!important;stroke:var(--pet-detail,#94683f)!important}
+#homeBunny[data-species="frog"] #petBody ellipse,
+#homeBunny[data-species="frog"] #petHead>circle:first-child,
+#homeBunny[data-species="frog"] #petLegs ellipse,
+#homeBunny[data-species="frog"] #petArms ellipse,
+#homeBunny[data-species="frog"] #petPaws ellipse,
+#homeBunny[data-species="frog"] #petPaws circle{fill:var(--pet-fur,#83c78d)!important;stroke:var(--pet-detail,#4f9461)!important}
+#homeBunny[data-species="bear"] #petHead>ellipse,
+#homeBunny[data-species="fox"] #petHead>ellipse,
+#homeBunny[data-species="cat"] #petHead>ellipse,
+#homeBunny[data-species="puppy"] #petHead>ellipse,
+#homeBunny[data-species="deer"] #petHead>ellipse,
+#homeBunny[data-species="frog"] #petHead>ellipse{fill:var(--pet-shade,#f1d5b8)!important}
+#homeBunny[data-species="bear"] #petSpeciesDetails,
+#homeBunny[data-species="fox"] #petSpeciesDetails,
+#homeBunny[data-species="cat"] #petSpeciesDetails,
+#homeBunny[data-species="puppy"] #petSpeciesDetails,
+#homeBunny[data-species="deer"] #petSpeciesDetails,
+#homeBunny[data-species="frog"] #petSpeciesDetails{transform-box:view-box;transform-origin:110px 120px}
+#homeBunny[data-species="fox"] #petSpeciesDetails{transform-origin:160px 190px}
+#homeBunny[data-species="cat"] #petSpeciesDetails{transform-origin:160px 180px}
+#homeBunny[data-species="puppy"] #petSpeciesDetails{transform-origin:110px 85px}
+#homeBunny[data-species="deer"] #petSpeciesDetails{transform-origin:110px 65px}
+#homeBunny[data-species="frog"] #petSpeciesDetails{transform-origin:110px 60px}
+/* Distinct gait accents layered onto the same eight-way movement and furniture system. */
+#homeBunny[data-species="bear"].walking{animation:bearHeavyStep .62s ease-in-out infinite}
+#homeBunny[data-species="bear"].walking #petLegs{animation:bearLegDrive .62s ease-in-out infinite}
+#homeBunny[data-species="fox"].walking{animation:foxProwl .38s ease-in-out infinite}
+#homeBunny[data-species="fox"].walking #petSpeciesDetails{animation:foxTailSweep .38s ease-in-out infinite alternate}
+#homeBunny[data-species="cat"].walking{animation:catPawStep .43s ease-in-out infinite}
+#homeBunny[data-species="cat"].walking #petSpeciesDetails{animation:catTailCurl .7s ease-in-out infinite alternate}
+#homeBunny[data-species="puppy"].walking{animation:puppyWiggle .48s ease-in-out infinite}
+#homeBunny[data-species="puppy"].walking #petSpeciesDetails{animation:puppyEarFlop .48s ease-in-out infinite alternate}
+#homeBunny[data-species="deer"].walking{animation:deerGraceStep .56s ease-in-out infinite}
+#homeBunny[data-species="deer"].walking #petLegs{animation:deerLegLift .56s ease-in-out infinite}
+#homeBunny[data-species="frog"].walking{animation:frogHops .72s cubic-bezier(.3,.1,.4,1) infinite}
+#homeBunny[data-species="frog"].walking #petLegs{animation:frogLegTuck .72s ease-in-out infinite}
+#homeBunny[data-species="frog"].walking #petArms{animation:frogReach .72s ease-in-out infinite}
+#homeBunny[data-species="bear"].walking #petArms{animation:bearArmSwing .62s ease-in-out infinite alternate}
+#homeBunny[data-species="fox"].walking #petLegs{animation:foxQuickFeet .38s ease-in-out infinite alternate}
+#homeBunny[data-species="cat"].walking #petLegs{animation:catSoftSteps .43s ease-in-out infinite alternate}
+#homeBunny[data-species="puppy"].walking #petLegs{animation:puppyPatter .48s ease-in-out infinite alternate}
+#homeBunny[data-species="deer"].walking #petArms{animation:deerForeleg .56s ease-in-out infinite alternate}
+@keyframes bearHeavyStep{0%,100%{transform:translateY(0) scaleY(1)}45%{transform:translateY(-3px) scaleY(.97)}}
+@keyframes bearLegDrive{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes bearArmSwing{from{transform:rotate(-10deg)}to{transform:rotate(13deg)}}
+@keyframes foxProwl{0%,100%{transform:translateY(1px) scaleY(.98)}50%{transform:translateY(-5px) scaleY(1.02)}}
+@keyframes foxTailSweep{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
+@keyframes foxQuickFeet{from{transform:translateY(2px) rotate(-3deg)}to{transform:translateY(-3px) rotate(5deg)}}
+@keyframes catPawStep{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes catTailCurl{from{transform:rotate(-7deg)}to{transform:rotate(10deg)}}
+@keyframes catSoftSteps{from{transform:translateY(1px)}to{transform:translateY(-3px)}}
+@keyframes puppyWiggle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes puppyEarFlop{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes puppyPatter{from{transform:translateY(1px) rotate(-3deg)}to{transform:translateY(-3px) rotate(4deg)}}
+@keyframes deerGraceStep{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px)}}
+@keyframes deerLegLift{from{transform:translateY(1px) rotate(-2deg)}to{transform:translateY(-5px) rotate(3deg)}}
+@keyframes deerForeleg{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes frogHops{0%,100%{transform:translateY(0) scale(1,1)}38%{transform:translateY(-17px) scale(1.03,.96)}72%{transform:translateY(1px) scale(.97,1.04)}}
+@keyframes frogLegTuck{0%,100%{transform:translateY(0)}38%{transform:translateY(-8px) scale(.92)}72%{transform:translateY(3px) scale(1.06)}}
+@keyframes frogReach{0%,100%{transform:translateY(0)}38%{transform:translateY(-5px)}72%{transform:translateY(2px)}}
+@media(prefers-reduced-motion:reduce){#homeBunny[data-species].walking,#homeBunny[data-species].walking *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
 </head>
 <body>
 <div class="app"><div class="shell">
@@ -1183,7 +1282,7 @@ try{
 function petStage(){return growthXP>=ADULT_GROWTH_XP?'Adult':growthXP>=BABY_GROWTH_XP?'Teen':'Baby'}
 function growthProgress(){const stage=petStage();return stage==='Baby'?Math.round(growthXP/BABY_GROWTH_XP*100):stage==='Teen'?Math.round((growthXP-BABY_GROWTH_XP)/(ADULT_GROWTH_XP-BABY_GROWTH_XP)*100):100}
 function updateNeedExpression(){if(sleeping){petExpression('sleeping','💤');document.getElementById('homeSpeech').textContent='I’m having a cozy little nap. 💤';return}const full=+document.getElementById('fullNum').textContent.replace('%',''),thirst=+document.getElementById('thirstNum').textContent.replace('%',''),energy=+document.getElementById('energyNum').textContent.replace('%',''),happy=+document.getElementById('happyNum').textContent.replace('%',''),clean=+document.getElementById('cleanNum').textContent.replace('%','');let ask='';if(full<32)ask='My tummy is rumbling… may I have a snack? 🍓';else if(thirst<32)ask='Could I have a little water, please? 💧';else if(energy<22)ask='I’m getting sleepy. Can we rest? 💤';else if(clean<30)ask='A little grooming would feel lovely! 🫧';else if(happy<30)ask='Can we play or have a cuddle? 🧸';if(ask){document.getElementById('homeSpeech').textContent=ask;petExpression(full<15||thirst<15?'crying':'shy',full<32?'🍓':thirst<32?'💧':energy<22?'💤':clean<30?'🫧':'💕');return}if(happy>88){petExpression('excited','✨');document.getElementById('homeSpeech').textContent='Eeee! I’m having the BEST day!';return}if(happy>70){petExpression('smiling','💗');return}petExpression('','')}
-function refreshIdentity(){let stage=petStage();const room=document.querySelector('.home-room'),plaque=document.getElementById('roomGrowthPlaque');if(room)room.dataset.stage=stage.toLowerCase();if(plaque)plaque.textContent=stage==='Baby'?'♡ Baby’s cozy nursery ♡':stage==='Teen'?'✦ Teen’s little hideaway ✦':'✧ Grown-up bunny home ✧';document.querySelector('.level').textContent=stage.toUpperCase();document.getElementById('petMeta').textContent='Bunny · '+personality.charAt(0).toUpperCase()+personality.slice(1)+' personality · '+growthXP+' growth moments';document.querySelector('.profile-strip small').textContent=stage+' · '+growthProgress()+'% to next stage · '+personality;document.querySelectorAll('.home-bunny').forEach(p=>{p.classList.toggle('baby-pet',stage==='Baby');p.classList.toggle('teen-pet',stage==='Teen');p.classList.toggle('adult-pet',stage==='Adult')});}
+function refreshIdentity(){let stage=petStage();const room=document.querySelector('.home-room'),plaque=document.getElementById('roomGrowthPlaque'),homePet=document.getElementById('homeBunny'),species=(homePet&&homePet.dataset.species)||'bunny',speciesNames={bunny:'Bunny',bear:'Bear',fox:'Fox',cat:'Cat',puppy:'Puppy',deer:'Deer',frog:'Frog'},speciesName=speciesNames[species]||'Pet';if(room){room.dataset.stage=stage.toLowerCase();room.dataset.species=species}if(plaque)plaque.textContent=stage==='Baby'?'♡ Baby’s cozy nursery ♡':stage==='Teen'?'✦ Teen’s little hideaway ✦':'✧ '+speciesName+'’s cozy home ✧';document.querySelector('.level').textContent=stage.toUpperCase();document.getElementById('petMeta').textContent=speciesName+' · '+personality.charAt(0).toUpperCase()+personality.slice(1)+' personality · '+growthXP+' growth moments';document.querySelector('.profile-strip small').textContent=stage+' · '+growthProgress()+'% to next stage · '+personality;document.querySelectorAll('.home-bunny').forEach(p=>{p.classList.toggle('baby-pet',stage==='Baby');p.classList.toggle('teen-pet',stage==='Teen');p.classList.toggle('adult-pet',stage==='Adult')});}
 function personalityReaction(action){
  const lines={playful:{feed:'A happy little bounce before snack time!',play:'Pip turns playtime into a zoomie party!',pet:'Pip wiggles with delight!'},clingy:{feed:'Pip stays close for extra cuddles.',play:'Pip wants you to keep playing together.',pet:'Pip leans in and asks for more affection.'},sleepy:{feed:'Pip munches slowly, then yawns.',play:'Pip tries a tiny hop, then needs a rest.',pet:'Pip enjoys a very cozy head pat.'},naughty:{feed:'Pip cheekily tries to sneak one more berry.',play:'Pip steals the toy and does a victory hop!',pet:'Pip pretends not to notice… then boops you.'},shy:{feed:'Pip takes the snack with a tiny, bashful smile.',play:'Pip warms up after a gentle little game.',pet:'Pip blushes and slowly leans closer.'},curious:{feed:'Pip sniffs the snack before taking a bite.',play:'Pip investigates the toy from every angle.',pet:'Pip tilts their head, then nuzzles your hand.'}};
  const base=(lines[personality]||lines.curious)[action]||'Pip is happy to be with you.';
