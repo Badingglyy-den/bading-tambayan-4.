@@ -663,19 +663,43 @@
     button.addEventListener('click',openPetPlaza);
     anchor.parentElement.insertBefore(button,anchor);
   }
+  let meetSearchText='',meetSpeciesFilter='all',meetModeFilter='all',meetControlsReady=false;
+  function initMeetControls(){
+    if(meetControlsReady)return;meetControlsReady=true;
+    const search=$('meetSearch'),species=$('meetSpecies');
+    if(search)search.addEventListener('input',()=>{meetSearchText=search.value.trim().toLowerCase();renderOnlinePlayers()});
+    if(species)species.addEventListener('change',()=>{meetSpeciesFilter=species.value||'all';renderOnlinePlayers()});
+    document.querySelectorAll('[data-meet-filter]').forEach(button=>button.addEventListener('click',()=>{
+      meetModeFilter=button.dataset.meetFilter||'all';
+      document.querySelectorAll('[data-meet-filter]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active))});
+      renderOnlinePlayers();
+    }));
+  }
   function renderOnlinePlayers() {
-    ensurePlazaButton();
+    ensurePlazaButton();initMeetControls();
     const match = $('matchGrid');
-    const visits = $('petVisitGrid');
     const unique = new Map();
     onlinePlayers.forEach(p => { if (p.user_id && p.user_id !== (currentUser && currentUser.id)) unique.set(p.user_id,p); });
     const list = Array.from(unique.values());
     if ($('onlineCount')) $('onlineCount').textContent = list.length+' online';
     if ($('petPlazaOverlay')?.classList.contains('open')) renderPetPlaza();
     if(match){
+      const filtered=list.filter(p=>{
+        const name=(p.pet_name||'Little friend').toLowerCase(),species=(p.species||'bunny').toLowerCase(),personality=(p.personality||'curious').toLowerCase();
+        const textMatch=!meetSearchText||(name+' '+species+' '+personality).includes(meetSearchText);
+        const speciesMatch=meetSpeciesFilter==='all'||species===meetSpeciesFilter;
+        const friend=petFriends.some(f=>f.user_id===p.user_id);
+        const modeMatch=meetModeFilter==='all'||(meetModeFilter==='friends'?friend:!friend);
+        return textMatch&&speciesMatch&&modeMatch;
+      });
       match.innerHTML='';
-      if(!list.length){const empty=document.createElement('div');empty.className='pet-empty-online';empty.textContent='🌷 No other pets are online right now. Your friends will appear when they join.';match.appendChild(empty)}
-      else list.forEach(p=>match.appendChild(buildOnlineCard(p)));
+      const hint=$('meetResultsHint');
+      if(hint)hint.textContent=filtered.length+' of '+list.length+' online · live neighborhood';
+      if(!filtered.length){
+        const empty=document.createElement('div');empty.className='pet-empty-online';
+        empty.textContent=!list.length?'🌷 The neighborhood is quiet right now. Your little neighbors will appear here when they join.':'🔎 No pets match those filters. Try another name or show everyone.';
+        match.appendChild(empty);
+      }else filtered.forEach(p=>match.appendChild(buildOnlineCard(p)));
     }
     renderVisitHomes();
     if (window.tambayanHeartsSetOnlineVisitors) window.tambayanHeartsSetOnlineVisitors(list);
