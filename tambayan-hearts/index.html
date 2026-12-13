@@ -1332,7 +1332,7 @@
 <g class="pet-outfit accessory-wings"><path d="M76 145 Q32 112 28 151 Q31 182 77 180 Q91 165 76 145Z M144 145 Q188 112 192 151 Q189 182 143 180 Q129 165 144 145Z" fill="#d8c4f2" fill-opacity=".9" stroke="#9c7bc1" stroke-width="3"/><path d="M69 151 Q47 139 47 161 Q57 174 75 169 M151 151 Q173 139 173 161 Q163 174 145 169" fill="none" stroke="#fff7ff" stroke-width="4"/></g>
 <g class="pet-outfit accessory-tailbow"><path d="M163 180 Q185 158 191 177 Q193 191 168 190 Q185 206 170 213 Q154 211 158 188 Q139 205 132 190 Q132 175 163 180Z" fill="#f3a1c5" stroke="#b95f8e" stroke-width="3"/><circle cx="164" cy="190" r="6" fill="#f6d98e"/></g>
 </svg></div></div><div><strong id="wardrobePetName">Pip's current look</strong><small id="wardrobeLookText">A fresh little bunny, ready to dress up.</small><div class="pet-outfit-preview"><span class="tag" id="equippedOutfitLabel">No outfit</span><span class="tag" id="equippedAccessoryLabel">No accessory</span></div></div></div>
-  <div class="wardrobe-tabs"><button class="active" data-wardrobe-category="outfit">Clothes</button><button data-wardrobe-category="accessory">Accessories</button></div>
+  <div class="wardrobe-tabs"><button class="active" data-wardrobe-category="outfit">Clothes</button><button data-wardrobe-category="accessory">Classic</button><button data-wardrobe-category="headwear">Hats</button><button data-wardrobe-category="footwear">Shoes</button><button data-wardrobe-category="back">Bags</button><button data-wardrobe-category="wings">Wings</button><button data-wardrobe-category="tail">Tail</button></div>
   <div class="wardrobe-grid" id="wardrobeGrid"></div>
   <p class="wardrobe-note">Starter closet items are available to try in this preview. Your selected look is saved on this device for now; shared account inventory and cloud sync will be connected with multiplayer.</p>
  </div>
@@ -1957,22 +1957,26 @@ const wardrobeCatalog={
   {id:'glasses',name:'Round Berry Glasses',emoji:'👓',kind:'accessory',label:'Round Berry Glasses'},
   {id:'halo',name:'Little Cloud Halo',emoji:'😇',kind:'accessory',label:'Little Cloud Halo'},
   {id:'scarf',name:'Cozy Star Scarf',emoji:'🧣',kind:'accessory',label:'Cozy Star Scarf'},
-  {id:'beret',name:'Lavender Artist Beret',emoji:'🧢',kind:'accessory',label:'Lavender Artist Beret'},
-  {id:'sneakers',name:'Berry Cloud Sneakers',emoji:'👟',kind:'accessory',label:'Berry Cloud Sneakers'},
-  {id:'backpack',name:'Little Explorer Backpack',emoji:'🎒',kind:'accessory',label:'Little Explorer Backpack'},
-  {id:'wings',name:'Moonpetal Fairy Wings',emoji:'🪽',kind:'accessory',label:'Moonpetal Fairy Wings'},
-  {id:'tailbow',name:'Blossom Tail Bow',emoji:'🎀',kind:'accessory',label:'Blossom Tail Bow'}
+  {id:'beret',name:'Lavender Artist Beret',emoji:'🧢',kind:'headwear',label:'Lavender Artist Beret'},
+  {id:'sneakers',name:'Berry Cloud Sneakers',emoji:'👟',kind:'footwear',label:'Berry Cloud Sneakers'},
+  {id:'backpack',name:'Little Explorer Backpack',emoji:'🎒',kind:'back',label:'Little Explorer Backpack'},
+  {id:'wings',name:'Moonpetal Fairy Wings',emoji:'🪽',kind:'wings',label:'Moonpetal Fairy Wings'},
+  {id:'tailbow',name:'Blossom Tail Bow',emoji:'🎀',kind:'tail',label:'Blossom Tail Bow'}
  ]
 };
-let equipped={outfit:'none',accessory:'none'},wardrobeCategory='outfit';
+let equipped={outfit:'none',accessory:'none',headwear:'none',footwear:'none',back:'none',wings:'none',tail:'none'},wardrobeCategory='outfit';
 try{equipped=Object.assign(equipped,JSON.parse(localStorage.getItem('tambayanHeartsEquipped')||'{}'))}catch(e){}
 function syncOutfit(){
  const bunny=document.getElementById('homeBunny'),preview=document.getElementById('wardrobeBunny');
- [bunny,preview].forEach(el=>{if(!el)return;el.classList.remove('outfit-hoodie','outfit-dress','outfit-overalls','outfit-pajamas','outfit-raincoat','outfit-strawberry','outfit-starlight','outfit-royal','outfit-cardigan','outfit-sailor','outfit-witchrobe','outfit-garden','outfit-moonpajamas','outfit-varsity','outfit-kimono','outfit-explorer','accessory-flower','accessory-wizard','accessory-crown','accessory-bow','accessory-glasses','accessory-halo','accessory-scarf','accessory-beret','accessory-sneakers','accessory-backpack','accessory-wings','accessory-tailbow');if(equipped.outfit!=='none')el.classList.add('outfit-'+equipped.outfit);if(equipped.accessory!=='none')el.classList.add('accessory-'+equipped.accessory)});
- const o=wardrobeCatalog.outfit.find(x=>x.id===equipped.outfit),a=wardrobeCatalog.accessory.find(x=>x.id===equipped.accessory);
- document.getElementById('equippedOutfitLabel').textContent=o.label;document.getElementById('equippedAccessoryLabel').textContent=a.label;
+ const classes=['outfit-hoodie','outfit-dress','outfit-overalls','outfit-pajamas','outfit-raincoat','outfit-strawberry','outfit-starlight','outfit-royal','outfit-cardigan','outfit-sailor','outfit-witchrobe','outfit-garden','outfit-moonpajamas','outfit-varsity','outfit-kimono','outfit-explorer','accessory-flower','accessory-wizard','accessory-crown','accessory-bow','accessory-glasses','accessory-halo','accessory-scarf','accessory-beret','accessory-sneakers','accessory-backpack','accessory-wings','accessory-tailbow'];
+ [bunny,preview].forEach(el=>{if(!el)return;el.classList.remove(...classes);if(equipped.outfit!=='none')el.classList.add('outfit-'+equipped.outfit);['accessory','headwear','footwear','back','wings','tail'].forEach(slot=>{if(equipped[slot]&&equipped[slot]!=='none')el.classList.add('accessory-'+equipped[slot])})});
+ const o=wardrobeCatalog.outfit.find(x=>x.id===equipped.outfit);
+ const slots=['accessory','headwear','footwear','back','wings','tail'];
+ const chosen=slots.map(slot=>wardrobeCatalog[slot]?.find(x=>x.id===equipped[slot])).filter(x=>x&&x.id!=='none');
+ document.getElementById('equippedOutfitLabel').textContent=o.label;
+ document.getElementById('equippedAccessoryLabel').textContent=chosen.length?chosen.map(x=>x.name).join(' · '):'No accessories';
  document.getElementById('wardrobePetName').textContent=petName+"'s current look";
- document.getElementById('wardrobeLookText').textContent=(o.id==='none'?'Natural fluffy style':o.name)+' · '+(a.id==='none'?'ready for a little adventure': 'with '+a.name.toLowerCase());
+ document.getElementById('wardrobeLookText').textContent=(o.id==='none'?'Natural fluffy style':o.name)+(chosen.length?' · '+chosen.map(x=>x.name).join(', '):' · ready for a little adventure');
  try{localStorage.setItem('tambayanHeartsEquipped',JSON.stringify(equipped))}catch(e){}
 }
 function renderWardrobe(){
