@@ -155,3 +155,57 @@ html.bt-ios .topbar, html.bt-ios .hud, html.bt-ios .quest, html.bt-ios .objectiv
 }
 html.bt-ios .hud .glass { min-width:0; }
 html.bt-ios .hud .stats { flex-wrap:wrap; justify-content:flex-end; }
+
+
+/* iPhone camera / Dynamic Island breathing room.
+   These rules are intentionally appended after each page's own styles. */
+html.bt-ios body > header.topbar {
+  box-sizing:border-box !important;
+  height:auto !important;
+  min-height:calc(62px + max(58px, env(safe-area-inset-top) + 14px)) !important;
+  padding-top:max(58px, calc(env(safe-area-inset-top) + 14px)) !important;
+  padding-bottom:12px !important;
+  align-items:flex-end !important;
+  scroll-margin-top:0 !important;
+}
+html.bt-ios body > header.topbar .brand,
+html.bt-ios body > header.topbar .top-actions {
+  margin-bottom:0 !important;
+}
+html.bt-ios #btDmPanel {
+  top:calc(max(58px, env(safe-area-inset-top) + 14px) + 70px) !important;
+  max-height:calc(var(--bt-ios-vh, 100dvh) - max(58px, env(safe-area-inset-top) + 14px) - 82px - env(safe-area-inset-bottom)) !important;
+}
+html.bt-ios .app {
+  padding-top:calc(max(58px, env(safe-area-inset-top) + 14px) + 12px) !important;
+}
+html.bt-ios .game > .topbar {
+  top:max(58px, calc(env(safe-area-inset-top) + 14px)) !important;
+}
+html.bt-ios .hud {
+  top:max(58px, calc(env(safe-area-inset-top) + 14px)) !important;
+}
+html.bt-ios .objective,
+html.bt-ios .quest {
+  top:calc(max(58px, env(safe-area-inset-top) + 14px) + 64px) !important;
+}
+html.bt-ios .controls,
+html.bt-ios .buttons {
+  bottom:max(30px, calc(env(safe-area-inset-bottom) + 18px)) !important;
+}
+html.bt-ios .players {
+  bottom:max(30px, calc(env(safe-area-inset-bottom) + 18px)) !important;
+}
+html.bt-ios .nearby {
+  bottom:calc(max(30px, env(safe-area-inset-bottom) + 18px) + 92px) !important;
+}
+html.bt-ios .toast {
+  bottom:calc(max(30px, env(safe-area-inset-bottom) + 18px) + 174px) !important;
+}
+html.bt-ios .boss-hud,
+html.bt-ios .vault-hud {
+  top:calc(max(58px, env(safe-area-inset-top) + 14px) + 112px) !important;
+}
+html.bt-ios .bridge-hud {
+  top:calc(max(58px, env(safe-area-inset-top) + 14px) + 174px) !important;
+}
