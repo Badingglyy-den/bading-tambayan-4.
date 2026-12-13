@@ -672,6 +672,33 @@
 @keyframes moonpetalFlutter{0%,100%{transform:rotate(-8deg) scaleY(.96)}50%{transform:rotate(8deg) scaleY(1.06)}}
 @keyframes explorerPackSway{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(2px)}}
 @keyframes blossomBowSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+
+/* Living Activities: each outing opens a touch-friendly little game. */
+.activity-memory-strip{margin:0 16px 18px;padding:12px 14px;border-radius:14px;background:linear-gradient(110deg,#f8effb,#eef8ef);color:#765e82;font-size:10px;line-height:1.5}
+.activity-game-backdrop{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(27,17,39,.72);backdrop-filter:blur(7px)}
+.activity-game-backdrop.open{display:flex;animation:activityFade .22s ease-out}
+.activity-game{position:relative;width:min(460px,100%);max-height:min(88dvh,760px);overflow:auto;padding:22px 19px 20px;border:1px solid #fff;border-radius:25px;background:linear-gradient(160deg,#fffaff,#f7f0fb 62%,#f0f8f0);box-shadow:0 22px 70px #160d2780;text-align:center;color:#624c70}
+.activity-game-close{position:absolute;right:12px;top:10px;width:36px;height:36px;border:0;border-radius:50%;background:#eee4f2;color:#70577c;font-size:24px}
+.activity-game-scene{height:142px;margin:5px 0 14px;border-radius:19px;display:flex;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 30%,#fff 0 5%,transparent 38%),linear-gradient(135deg,#e9dcf6,#dcefe5);font-size:65px;position:relative;overflow:hidden}
+.activity-game-scene>span:nth-child(2){filter:drop-shadow(0 8px 5px #81658b35);animation:activityBob 2s ease-in-out infinite}
+.activity-scene-spark{position:absolute;left:18%;top:20%;color:#fff;font-size:25px;animation:activityTwinkle 1.6s ease-in-out infinite}
+.activity-scene-spark.second{left:auto;right:18%;top:58%;animation-delay:.6s}
+.activity-game .eyebrow{margin:0 0 5px;font-size:9px;letter-spacing:1.6px;color:#9a7ca5;font-weight:900}
+.activity-game h3{margin:0 30px 7px;font-size:21px;color:#5c456a}
+.activity-game-copy{margin:0 auto 12px;max-width:330px;font-size:12px;line-height:1.55;color:#806c89}
+.activity-game-progress{margin:0 auto 12px;padding:7px 12px;width:max-content;min-width:82px;border-radius:99px;background:#eee5f5;color:#795d8a;font-size:11px;font-weight:900}
+.activity-game-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.activity-game-options button{min-height:49px;padding:10px;border:1px solid #e6d8ed;border-radius:14px;background:#fff;color:#70547e;font-size:12px;font-weight:850;box-shadow:0 3px 0 #e9deec;touch-action:manipulation}
+.activity-game-options button:active{transform:translateY(2px);box-shadow:none}
+.activity-game-options button:disabled{opacity:.55}
+.activity-game-options button.primary{background:linear-gradient(135deg,#8e6ba5,#a17fb2);border-color:#8e6ba5;color:#fff}
+.activity-game-options button.wide{grid-column:1/-1}
+.activity-game-feedback{min-height:22px;margin:12px 0 0;color:#7a9a77;font-size:11px;font-weight:800;line-height:1.45}
+@keyframes activityFade{from{opacity:0}to{opacity:1}}
+@keyframes activityBob{0%,100%{transform:translateY(2px) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+@keyframes activityTwinkle{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+@media(max-width:420px){.activity-game{padding:18px 14px}.activity-game-scene{height:118px;font-size:56px}.activity-game h3{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.activity-game-backdrop.open,.activity-game-scene>span{animation:none}}
 </style>
 <style>
 /* Cozy room customization */
@@ -1405,13 +1432,26 @@
 <div class="pet-grid" id="matchGrid"><div class="pet-empty-online">🌷 Connecting to the pet neighborhood…</div></div><p class="empty-note">Only signed-in players who have public discovery enabled and are currently online appear here.</p>Online pets are real signed-in players. Send a friend request to build your little circle.</p>
 </div>
 <div class="view" id="view-dates">
-<div class="match-intro"><p class="eyebrow">MAKE A LITTLE MEMORY</p><h2>Play together ✨</h2><p>Activities become available when both pets accept an invitation.</p></div>
+<div class="match-intro"><p class="eyebrow">MAKE A LITTLE MEMORY</p><h2>Play together ✨</h2><p>Little outings for your pet to enjoy. Each activity has its own hands-on game, playful reactions and keepsake memories.</p></div>
 <div class="activity-list">
-<div class="activity"><div class="activity-icon">🧺</div><div><strong>Picnic in the park</strong><small>Choose treats and share a blanket.</small></div><button data-activity="Picnic">Try demo</button></div>
-<div class="activity"><div class="activity-icon">🎣</div><div><strong>Pond fishing</strong><small>Take turns and see what you catch.</small></div><button data-activity="Fishing">Try demo</button></div>
-<div class="activity"><div class="activity-icon">🎠</div><div><strong>Dreamy fair</strong><small>Play a little cooperative ride game.</small></div><button data-activity="Fairground">Try demo</button></div>
-<div class="activity"><div class="activity-icon">🌌</div><div><strong>Stargazing</strong><small>Find matching constellations together.</small></div><button data-activity="Stargazing">Try demo</button></div>
+<div class="activity"><div class="activity-icon">🧺</div><div><strong>Picnic in the park</strong><small>Pack three treats for a cozy blanket picnic.</small></div><button data-activity="Picnic">Join picnic</button></div>
+<div class="activity"><div class="activity-icon">🎣</div><div><strong>Pond fishing</strong><small>Cast your line and tap when a fish bites.</small></div><button data-activity="Fishing">Go fishing</button></div>
+<div class="activity"><div class="activity-icon">🎠</div><div><strong>Dreamy fair</strong><small>Pick a ride and help it reach full sparkle.</small></div><button data-activity="Fairground">Visit fair</button></div>
+<div class="activity"><div class="activity-icon">🌌</div><div><strong>Stargazing</strong><small>Match three little constellations in the sky.</small></div><button data-activity="Stargazing">Watch stars</button></div>
 </div>
+<div class="activity-memory-strip" id="activityMemoryStrip">✨ Your little outings will leave memories in your pet's Memory Book.</div>
+</div>
+<div class="activity-game-backdrop" id="activityGame" aria-hidden="true">
+ <section class="activity-game" role="dialog" aria-modal="true" aria-labelledby="activityGameTitle">
+  <button class="activity-game-close" id="activityGameClose" aria-label="Close activity">×</button>
+  <div class="activity-game-scene" id="activityGameScene"><span class="activity-scene-spark">✦</span><span id="activitySceneEmoji">🧺</span><span class="activity-scene-spark second">✧</span></div>
+  <p class="eyebrow" id="activityGameEyebrow">A LITTLE OUTING</p>
+  <h3 id="activityGameTitle">Picnic in the park</h3>
+  <p class="activity-game-copy" id="activityGameCopy">Let's prepare something lovely.</p>
+  <div class="activity-game-progress" id="activityGameProgress" aria-live="polite">0 / 3</div>
+  <div class="activity-game-options" id="activityGameOptions"></div>
+  <p class="activity-game-feedback" id="activityGameFeedback" aria-live="polite"></p>
+ </section>
 </div>
 
 <div class="view" id="view-wardrobe">
@@ -1789,7 +1829,16 @@ let modalAction=null;function openModal(title,text,confirm,fn){document.getEleme
 document.getElementById('modalCancel').onclick=()=>document.getElementById('modal').classList.remove('open');
 document.getElementById('modalConfirm').onclick=()=>{document.getElementById('modal').classList.remove('open');if(modalAction)modalAction();modalAction=null};
 document.querySelectorAll('[data-invite]').forEach(b=>b.onclick=()=>{let name=b.dataset.invite;openModal('Meet '+name+'?','Pip would like to meet '+name+'. This sample invitation is local to the preview.','Send invitation 💌',()=>{b.textContent='Invitation sent ✓';b.classList.add('sent');addNote('💌','Meet invitation sent to '+name,'Just now · sample response pending');notify('A hello is on its way to '+name+'!')})});
-document.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>{let a=b.dataset.activity;openModal(a+' date ✨','This activity is a gameplay preview. In multiplayer, both pet owners would accept before the shared activity begins.','Start demo',()=>{setMood('💞 Making memories');notify('Pip tried the '+a.toLowerCase()+' activity!');addNote('✨','Pip explored '+a,'Just now · demo memory')})});
+const activityGame=document.getElementById('activityGame'),activityTitle=document.getElementById('activityGameTitle'),activityCopy=document.getElementById('activityGameCopy'),activityOptions=document.getElementById('activityGameOptions'),activityProgress=document.getElementById('activityGameProgress'),activityFeedback=document.getElementById('activityGameFeedback'),activityEmoji=document.getElementById('activitySceneEmoji'),activityScene= document.getElementById('activityGameScene');let activeActivity='',activityStep=0,activityChoice='',activityFishTimer=null,activityDone=false;
+function activityButton(label,fn,primary=false,wide=false){const b=document.createElement('button');b.type='button';b.textContent=label;if(primary)b.classList.add('primary');if(wide)b.classList.add('wide');b.addEventListener('click',fn);activityOptions.appendChild(b);return b}
+function renderActivity(){activityOptions.innerHTML='';activityFeedback.textContent='';activityProgress.textContent=activityDone?'Memory made! ✨':activeActivity==='Picnic'?activityStep+' / 3 treats':activeActivity==='Fairground'?activityStep+' / 5 sparkle':activeActivity==='Stargazing'?activityStep+' / 3 stars':'Pondside · ready';if(activeActivity==='Picnic'){activityCopy.textContent=activityStep===0?'Pick three treats to fill your picnic basket.':activityStep<3?'Lovely choice! What else should we pack?':'Your picnic basket is ready!';if(activityStep<3){['🍓 Strawberries','🥕 Crunchy carrots','🧀 Little cheese cubes','🧁 Berry cupcakes'].forEach(item=>activityButton(item,()=>{activityStep++;activityFeedback.textContent='Added '+item+' to the blanket basket!';renderActivity();if(activityStep===3)finishActivity();}));} }
+else if(activeActivity==='Fishing'){activityCopy.textContent=activityStep===0?'Tap Cast and watch the ripples. When the fish nibbles, tap Hook!':activityStep===1?'A fish is nibbling… quick, reel it in!':'You made a catch!';if(activityStep===0)activityButton('🎣 Cast the line',()=>{activityStep=1;renderActivity();activityFeedback.textContent='Plip… plip…';activityFishTimer=setTimeout(()=>{if(activeActivity==='Fishing'&&!activityDone){activityFeedback.textContent='The bobber is dancing! Tap Hook!';const hook=activityOptions.querySelector('button');if(hook)hook.classList.add('primary')}},700)},true,true);else if(activityStep===1)activityButton('🐟 Hook! Reel it in!',()=>{activityStep=2;finishActivity('A shiny little fish splashed into your bucket!');},true,true);}
+else if(activeActivity==='Fairground'){activityCopy.textContent=activityStep===0?'Choose your favorite fairground ride.':activityStep<5?'Keep the ride sparkling with a few happy taps!':'The fair lights are glowing!';if(activityStep===0){[['🎡 Ferris wheel','wheel'],['🫖 Twirling teacups','cups'],['🎠 Carousel','carousel']].forEach(([label,id])=>activityButton(label,()=>{activityChoice=id;activityStep=1;activityScene.dataset.ride=id;renderActivity();activityFeedback.textContent='The ride is ready. Let’s make it sparkle!';}));}else if(activityStep<5)activityButton('✨ Give it a happy spin!',()=>{activityStep++;renderActivity();activityFeedback.textContent=['A little faster!','The lights are twinkling!','Everyone is smiling!','One more magical spin!'][Math.min(activityStep-2,3)];if(activityStep===5)finishActivity('Your ride ended in a shower of sparkles!');},true,true);}
+else if(activeActivity==='Stargazing'){const patterns=[['V','W','M'],['W','M','V'],['M','V','W']];const target=['V','M','W'][activityStep%3];activityCopy.textContent=activityStep<3?'Find the constellation shaped like '+target+'. Tap the matching star pattern.':'You found all three constellations!';if(activityStep<3)patterns[(activityStep+1)%3].forEach(shape=>activityButton('✨ '+shape+' shape',()=>{if(shape===target){activityStep++;activityFeedback.textContent='A constellation lights up! ✨';renderActivity();if(activityStep===3)finishActivity('Three constellations are shining just for you!');}else activityFeedback.textContent='Not quite—look for the '+target+' shape. Try again!';}));}}
+function finishActivity(message){if(activityDone)return;activityDone=true;activityProgress.textContent='Memory made! ✨';activityCopy.textContent=message||'A lovely little outing with '+petName+'!';activityFeedback.textContent='💗 This moment has been added to your Memory Book.';activityOptions.innerHTML='';activityButton('Play another activity',()=>{closeActivity();},true,true);try{const key='tambayanHeartsActivityStats',stats=JSON.parse(localStorage.getItem(key)||'{}');stats[activeActivity]=(Number(stats[activeActivity])||0)+1;localStorage.setItem(key,JSON.stringify(stats));}catch(e){}setMood('💞 Making memories');playPetAction('excited','✨','That was so much fun! Can we do it again sometime?');rememberPip('play');addNote('✨',petName+' enjoyed '+activeActivity,'Just now · a happy outing');const strip=document.getElementById('activityMemoryStrip');if(strip)strip.textContent='💗 '+petName+' has '+(JSON.parse(localStorage.getItem('tambayanHeartsActivityStats')||'{}')[activeActivity]||1)+' '+activeActivity.toLowerCase()+' memories. Keep making little stories!';}
+function closeActivity(){activityGame.classList.remove('open');activityGame.setAttribute('aria-hidden','true');clearTimeout(activityFishTimer);activeActivity='';}
+function startActivity(name){activeActivity=name;activityStep=0;activityChoice='';activityDone=false;clearTimeout(activityFishTimer);const meta={Picnic:['🧺','A LITTLE PARK PICNIC','Picnic in the park'],Fishing:['🎣','A POND-SIDE MOMENT','Pond fishing'],Fairground:['🎠','LIGHTS, RIDES & LAUGHTER','Dreamy fair'],Stargazing:['🌌','A QUIET NIGHT TOGETHER','Stargazing']}[name];activityEmoji.textContent=meta[0];activityTitle.textContent=meta[2];document.getElementById('activityGameEyebrow').textContent=meta[1];activityGame.classList.add('open');activityGame.setAttribute('aria-hidden','false');renderActivity();}
+document.querySelectorAll('[data-activity]').forEach(b=>b.addEventListener('click',()=>startActivity(b.dataset.activity)));document.getElementById('activityGameClose').addEventListener('click',closeActivity);activityGame.addEventListener('click',e=>{if(e.target===activityGame)closeActivity();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activityGame.classList.contains('open'))closeActivity();});
 function addNote(emoji,title,sub){let n=document.createElement('div');n.className='mini-row';n.innerHTML='<div class="mini-emoji">'+emoji+'</div><div><strong></strong><small></small></div>';n.querySelector('strong').textContent=title;n.querySelector('small').textContent=sub;document.getElementById('socialNotes').prepend(n)}
 const memoryKey='tambayanHeartsEmotionalMemory';let pipMemory={moments:[],counts:{},keepsakes:[]};
 try{const saved=JSON.parse(localStorage.getItem(memoryKey)||'null');if(saved&&typeof saved==='object'){pipMemory={...pipMemory,...saved};pipMemory.moments=Array.isArray(pipMemory.moments)?pipMemory.moments:[];pipMemory.counts=pipMemory.counts&&typeof pipMemory.counts==='object'?pipMemory.counts:{};pipMemory.keepsakes=Array.isArray(pipMemory.keepsakes)?pipMemory.keepsakes:[]}}catch(e){}
