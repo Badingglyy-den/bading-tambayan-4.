@@ -1008,6 +1008,33 @@
  #homeBunny[data-species="frog"]:not(.walking) #petHead,
  #homeBunny[data-species="frog"]:not(.walking) #petArms{animation:none!important}
 }
+
+/* Expressive face polish: clear brows, eye shapes and species-specific emotional body language. */
+#homeBunny #petEyes,#homeBunny #petBrows,#homeBunny #petMouth,#homeBunny #petHead ellipse[fill="#f5c8d8"]{transition:transform .22s ease,opacity .22s ease,filter .22s ease}
+#homeBunny[data-expression="excited"] #petEars{animation:expressionEarPop .42s ease-in-out 2}
+#homeBunny[data-expression="shy"] #petEars{animation:expressionShyEar .8s ease-in-out 2}
+#homeBunny[data-expression="startled"] #petEars{animation:expressionStartle .3s ease-out 2}
+#homeBunny[data-expression="loved"] #petHearts{animation:expressionHeartGlow .85s ease-in-out 2}
+#homeBunny[data-expression="crying"] #petHead ellipse[fill="#f5c8d8"]{opacity:.5;filter:saturate(.6)}
+#homeBunny[data-expression="grumpy"] #petHead{animation:expressionGrump .6s ease-in-out 2}
+#homeBunny[data-species="bear"][data-expression="loved"] #petArms{animation:bearHug .55s ease-in-out 2}
+#homeBunny[data-species="fox"][data-expression="excited"] #petSpeciesDetails{animation:foxHappyTail .42s ease-in-out 3}
+#homeBunny[data-species="cat"][data-expression="shy"] #petSpeciesDetails{animation:catShyTail .75s ease-in-out 2}
+#homeBunny[data-species="puppy"][data-expression="loved"] #petSpeciesDetails{animation:puppyHappyEars .42s ease-in-out 3}
+#homeBunny[data-species="deer"][data-expression="startled"] #petSpeciesDetails{animation:deerAlert .35s ease-out 2}
+#homeBunny[data-species="frog"][data-expression="excited"] #petArms{animation:frogExcitedReach .4s ease-in-out 3}
+@keyframes expressionEarPop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(5deg)}}
+@keyframes expressionShyEar{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+@keyframes expressionStartle{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes expressionHeartGlow{0%,100%{opacity:.65;transform:scale(.92)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes expressionGrump{0%,100%{transform:translateY(0)}50%{transform:translateY(2px) rotate(-2deg)}}
+@keyframes bearHug{0%,100%{transform:rotate(0)}50%{transform:rotate(-13deg) translateY(-3px)}}
+@keyframes foxHappyTail{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+@keyframes catShyTail{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-9deg)}}
+@keyframes puppyHappyEars{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(11deg)}}
+@keyframes deerAlert{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+@keyframes frogExcitedReach{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){#homeBunny[data-expression] #petEars,#homeBunny[data-expression] #petHearts,#homeBunny[data-expression] #petHead,#homeBunny[data-expression] #petArms,#homeBunny[data-expression] #petSpeciesDetails{animation:none!important}}
 </style>
 <style id="tambayan-hearts-species-furniture-v3">
 /* Species-specific ways of using the same furniture: preserve shared interaction timing and rewards. */
@@ -1559,7 +1586,7 @@ function notify(s){let el=document.getElementById('toast');el.textContent=s;el.c
 function setStat(k,v){let n=document.getElementById(k+'Num'),b=document.getElementById(k+'Bar');if(!n||!b)return;v=Math.max(0,Math.min(100,v));n.textContent=v+'%';b.style.width=v+'%'}
 try{const saved=JSON.parse(localStorage.getItem('tambayanHeartsPetStats')||'null');if(saved){['full','thirst','happy','energy','clean'].forEach(k=>{if(saved[k]!=null)setStat(k,parseInt(saved[k])||0)})}}catch(e){}
 function setMood(s){document.getElementById('mood').textContent=s}
-function petExpression(state,fx){const el=document.getElementById('homeBunny');if(!el)return;el.classList.remove('smiling','crying','eating','playing','loved','startled','grumpy','shy','excited');if(state!=='sleeping')el.classList.remove('sleeping');if(state)el.classList.add(state);const x=document.getElementById('petActionFx');if(x){x.textContent=fx||'';x.style.opacity=fx?'1':''}const mouth=document.getElementById('petMouth');if(mouth&&state!=='sleeping'&&state!=='eating'&&state!=='crying'&&state!=='startled'&&state!=='grumpy'&&state!=='shy'&&state!=='excited')mouth.setAttribute('d',state==='smiling'||state==='loved'||state==='playing'?'M98 119 Q110 137 122 119':'M110 120 Q105 129 98 124 M110 120 Q115 129 122 124');const tears=document.getElementById('petTears');if(tears)tears.setAttribute('opacity',state==='crying'?'1':'0')}
+function petExpression(state,fx){const el=document.getElementById('homeBunny');if(!el)return;const moods=['smiling','crying','eating','playing','loved','startled','grumpy','shy','excited','sleeping'];el.classList.remove(...moods);if(state)el.classList.add(state);el.dataset.expression=state||'neutral';const x=document.getElementById('petActionFx');if(x){x.textContent=fx||'';x.style.opacity=fx?'1':''}const mouth=document.getElementById('petMouth');if(mouth){const shapes={smiling:'M98 119 Q110 137 122 119',loved:'M98 119 Q110 137 122 119',playing:'M98 119 Q110 137 122 119',excited:'M98 118 Q110 143 122 118',shy:'M104 121 Q110 128 116 121',startled:'M103 121 Q110 111 117 121 Q110 132 103 121',grumpy:'M100 128 Q110 119 120 128',crying:'M100 128 Q110 116 120 128',sleeping:'M103 120 Q110 116 117 120',eating:'M101 119 Q110 133 119 119 Q110 112 101 119'};mouth.setAttribute('d',shapes[state]||'M110 120 Q105 129 98 124 M110 120 Q115 129 122 124')}const tears=document.getElementById('petTears');if(tears)tears.setAttribute('opacity',state==='crying'?'1':'0');const hearts=document.getElementById('petHearts');if(hearts)hearts.style.opacity=state==='loved'?'1':'';const cheeks=el.querySelectorAll('#petHead ellipse[fill="#f5c8d8"]');cheeks.forEach(c=>c.style.opacity=['shy','loved','excited'].includes(state)?'1':'');}
 function playPetAction(state,fx,message){if(sleeping&&state!=='sleeping'){notify(petName+' is asleep. Wake them up first!');return}if(state==='loved')animatePip('nuzzling',1600);if(state==='playing')animatePip('binky',1500);petExpression(state,fx);if(message)document.getElementById('homeSpeech').textContent=message;const status=document.getElementById('homeStatus');if(status&&message)status.textContent=message}
 function makePetInteractive(){const bunny=document.getElementById('homeBunny'),room=document.querySelector('.home-room');if(!bunny||!room)return;let drag=false,startX=0,startLeft=0,followTimer=null;const wrap=bunny.parentElement;wrap.style.transition='left .35s ease, top .35s ease';bunny.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;startX=e.clientX;bunny._dragStartY=e.clientY;bunny._dragStartTop=wrap.offsetTop;startLeft=wrap.offsetLeft;bunny.setPointerCapture(e.pointerId);e.preventDefault()});bunny.addEventListener('pointermove',e=>{if(!drag)return;const rect=room.getBoundingClientRect(),maxX=Math.max(8,rect.width-wrap.offsetWidth-8),maxY=Math.max(112,rect.height-wrap.offsetHeight-12);const dx=e.clientX-startX,dy=e.clientY-(bunny._dragStartY||e.clientY);wrap.style.left=Math.max(8,Math.min(maxX,startLeft+dx))+'px';wrap.style.top=Math.max(112,Math.min(maxY,(bunny._dragStartTop||wrap.offsetTop)+dy))+'px';setPetFacing(dx,dy,bunny);wrap.style.transform='none';bunny.classList.add('walking')});bunny.addEventListener('pointerup',()=>{if(!drag)return;drag=false;bunny.classList.remove('walking');playPetAction('loved','💗','Hehe! You moved me!')});bunny.addEventListener('pointercancel',()=>{drag=false;bunny.classList.remove('walking')});bunny.addEventListener('click',()=>{if(drag)return;const baby=petStage()==='Baby';playPetAction('loved','💗',baby?'Pip toddles closer and melts into a little cuddle. 💗':'*happy nuzzle* That tickles!');if(baby)document.getElementById('homeSpeech').textContent='Pip feels safe with you. 🥺';setStat('happy',Math.min(100,parseInt(document.getElementById('happyNum').textContent)+2))});room.addEventListener('click',e=>{
  if(e.target.closest('.home-bunny')||e.target.closest('.room-furniture-piece'))return;
