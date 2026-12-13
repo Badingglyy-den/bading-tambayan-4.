@@ -1003,27 +1003,75 @@ function getParkFacing(dx,dy){const ax=Math.abs(dx),ay=Math.abs(dy);if(ax<2&&ay<
 function drawPet(x,y,emoji,color,bob,scale,own,facing='front',moving=false,phase=0){
  ctx.save();ctx.translate(x,y+bob);ctx.scale(scale||1,scale||1);
  const back=facing.includes('back'),side=facing==='left'||facing==='right',flip=facing.includes('right');
- if(flip){ctx.scale(-1,1)}
+ if(flip)ctx.scale(-1,1);
  const step=moving?Math.sin(Date.now()/105+phase)*5:Math.sin(Date.now()/650+phase)*.8;
- ctx.fillStyle='#8ba78b44';ctx.beginPath();ctx.ellipse(0,31,27,8,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=color;ctx.strokeStyle='#8d7895';ctx.lineWidth=1.7;
- ctx.beginPath();ctx.ellipse(0,13,14,18,0,0,Math.PI*2);ctx.fill();ctx.stroke();
- // Four short legs remain visible and alternate while walking.
- ctx.save();ctx.translate(-7,24);ctx.rotate(step*.055);ctx.beginPath();ctx.ellipse(0,5,4.2,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
- ctx.save();ctx.translate(7,24);ctx.rotate(-step*.055);ctx.beginPath();ctx.ellipse(0,5,4.2,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
- ctx.save();ctx.translate(-10,7);ctx.rotate(-step*.045);ctx.beginPath();ctx.ellipse(0,7,4,9,-.18,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
- ctx.save();ctx.translate(10,7);ctx.rotate(step*.045);ctx.beginPath();ctx.ellipse(0,7,4,9,.18,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
- ctx.beginPath();ctx.ellipse(-7,29,7,4,0,0,Math.PI*2);ctx.ellipse(7,29,7,4,0,0,Math.PI*2);ctx.fill();ctx.stroke();
- if(emoji==='🐰'){ctx.beginPath();ctx.ellipse(-7,-37,5,17,-.15,0,Math.PI*2);ctx.ellipse(7,-37,5,17,.15,0,Math.PI*2);ctx.fill();ctx.stroke();if(!back){ctx.fillStyle='#f1bfd6';ctx.beginPath();ctx.ellipse(-7,-37,2.3,11,-.15,0,Math.PI*2);ctx.ellipse(7,-37,2.3,11,.15,0,Math.PI*2);ctx.fill();}}
- else if(emoji==='🐻'){ctx.beginPath();ctx.arc(-12,-23,7,0,Math.PI*2);ctx.arc(12,-23,7,0,Math.PI*2);ctx.fill();ctx.stroke();}
- else if(emoji==='🦊'||emoji==='🐱'){ctx.beginPath();ctx.moveTo(-15,-20);ctx.lineTo(-11,-39);ctx.lineTo(0,-24);ctx.moveTo(15,-20);ctx.lineTo(11,-39);ctx.lineTo(0,-24);ctx.fill();ctx.stroke();}
- else if(emoji==='🐶'){ctx.beginPath();ctx.ellipse(-15,-14,6,12,-.3,0,Math.PI*2);ctx.ellipse(15,-14,6,12,.3,0,Math.PI*2);ctx.fill();ctx.stroke();}
- else if(emoji==='🦌'){ctx.beginPath();ctx.ellipse(-12,-22,6,10,-.3,0,Math.PI*2);ctx.ellipse(12,-22,6,10,.3,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-8,-27);ctx.lineTo(-17,-41);ctx.lineTo(-22,-41);ctx.moveTo(8,-27);ctx.lineTo(17,-41);ctx.lineTo(22,-41);ctx.stroke();}
- else {ctx.beginPath();ctx.arc(-10,-27,7,0,Math.PI*2);ctx.arc(10,-27,7,0,Math.PI*2);ctx.fill();ctx.stroke();}
- ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,-13,16,0,Math.PI*2);ctx.fill();ctx.stroke();
+ const fur=color,outline='#8d7895',cream='#fff2df',pink='#f1bfd6';
+ // Soft ground shadow and species-specific tails, drawn behind the body.
+ ctx.fillStyle='#8ba78b44';ctx.beginPath();ctx.ellipse(0,34,29,8,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle=outline;ctx.lineWidth=1.7;ctx.lineJoin='round';ctx.lineCap='round';
+ if(emoji==='🦊'){
+  ctx.fillStyle=fur;ctx.beginPath();ctx.moveTo(8,15);ctx.quadraticCurveTo(31,4,34,23);ctx.quadraticCurveTo(31,39,11,27);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=cream;ctx.beginPath();ctx.moveTo(23,19);ctx.quadraticCurveTo(38,20,29,31);ctx.quadraticCurveTo(22,29,23,19);ctx.fill();
+ }else if(emoji==='🐱'){
+  ctx.strokeStyle=fur;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(9,19);ctx.bezierCurveTo(31,10,33,34,17,31);ctx.stroke();ctx.strokeStyle=outline;ctx.lineWidth=1.2;ctx.stroke();
+ }else if(emoji==='🐰'||emoji==='🐻'||emoji==='🐶'||emoji==='🦌'){
+  ctx.fillStyle=emoji==='🐰'?'#fffafc':fur;ctx.beginPath();ctx.arc(13,20,emoji==='🐰'?6:5,0,Math.PI*2);ctx.fill();ctx.stroke();
+ }
+ // Torso silhouette varies by species instead of using one generic oval.
+ ctx.fillStyle=fur;
+ ctx.beginPath();
+ if(emoji==='🐻')ctx.ellipse(0,13,17,19,0,0,Math.PI*2);
+ else if(emoji==='🐸')ctx.ellipse(0,13,16,16,0,0,Math.PI*2);
+ else if(emoji==='🦌')ctx.ellipse(0,13,12,19,0,0,Math.PI*2);
+ else ctx.ellipse(0,13,14,18,0,0,Math.PI*2);
+ ctx.fill();ctx.stroke();
+ // Belly patch and little species markings.
+ if(emoji==='🦊'||emoji==='🐶'||emoji==='🦌'||emoji==='🐻'){
+  ctx.fillStyle=emoji==='🐻'?'#e9bd91':emoji==='🦊'?'#fff0d8':emoji==='🐶'?'#f3dfc3':'#f3d4a9';
+  ctx.beginPath();ctx.ellipse(0,18,8,11,0,0,Math.PI*2);ctx.fill();
+ }
+ if(emoji==='🦌'){ctx.fillStyle='#fff2d8';[[-5,7],[5,13],[0,22]].forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],2,0,Math.PI*2);ctx.fill()})}
+ // Four visible limbs with alternating walk cycles.
+ [[-7,24,step*.055],[7,24,-step*.055],[-10,7,-step*.045],[10,7,step*.045]].forEach((v,i)=>{
+  ctx.save();ctx.translate(v[0],v[1]);ctx.rotate(v[2]);
+  ctx.fillStyle=fur;ctx.beginPath();ctx.ellipse(0,i<2?5:7,i<2?4.5:4,i<2?9:8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle=emoji==='🐸'?'#b9e3a0':fur;ctx.beginPath();ctx.ellipse(0,i<2?12:12,5,3,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ });
+ // Ears and head silhouettes preserve each animal's identity.
+ ctx.fillStyle=fur;
+ if(emoji==='🐰'){
+  ctx.beginPath();ctx.ellipse(-7,-37,5,17,-.15,0,Math.PI*2);ctx.ellipse(7,-37,5,17,.15,0,Math.PI*2);ctx.fill();ctx.stroke();
+  if(!back){ctx.fillStyle=pink;ctx.beginPath();ctx.ellipse(-7,-37,2.3,11,-.15,0,Math.PI*2);ctx.ellipse(7,-37,2.3,11,.15,0,Math.PI*2);ctx.fill();}
+ }else if(emoji==='🐻'){
+  ctx.beginPath();ctx.arc(-12,-24,8,0,Math.PI*2);ctx.arc(12,-24,8,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#e9bd91';ctx.beginPath();ctx.arc(-12,-24,4,0,Math.PI*2);ctx.arc(12,-24,4,0,Math.PI*2);ctx.fill();
+ }else if(emoji==='🦊'||emoji==='🐱'){
+  ctx.beginPath();ctx.moveTo(-15,-20);ctx.lineTo(-12,-42);ctx.lineTo(0,-25);ctx.lineTo(15,-20);ctx.lineTo(12,-42);ctx.lineTo(0,-25);ctx.closePath();ctx.fill();ctx.stroke();
+  if(!back){ctx.fillStyle=emoji==='🦊'?'#fff0d8':'#f4c5d8';ctx.beginPath();ctx.moveTo(-12,-25);ctx.lineTo(-11,-37);ctx.lineTo(-4,-26);ctx.moveTo(12,-25);ctx.lineTo(11,-37);ctx.lineTo(4,-26);ctx.fill();}
+ }else if(emoji==='🐶'){
+  ctx.beginPath();ctx.ellipse(-15,-14,7,13,-.35,0,Math.PI*2);ctx.ellipse(15,-14,7,13,.35,0,Math.PI*2);ctx.fill();ctx.stroke();
+ }else if(emoji==='🦌'){
+  ctx.beginPath();ctx.ellipse(-12,-22,6,10,-.3,0,Math.PI*2);ctx.ellipse(12,-22,6,10,.3,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-8,-29);ctx.lineTo(-17,-43);ctx.lineTo(-22,-43);ctx.moveTo(-17,-43);ctx.lineTo(-17,-48);ctx.moveTo(8,-29);ctx.lineTo(17,-43);ctx.lineTo(22,-43);ctx.moveTo(17,-43);ctx.lineTo(17,-48);ctx.stroke();
+ }else{
+  ctx.beginPath();ctx.arc(-10,-27,8,0,Math.PI*2);ctx.arc(10,-27,8,0,Math.PI*2);ctx.fill();ctx.stroke();
+ }
+ // Head and face.
+ ctx.fillStyle=fur;ctx.beginPath();ctx.arc(0,-13,emoji==='🐻'?17:16,0,Math.PI*2);ctx.fill();ctx.stroke();
  if(!back){
-  ctx.fillStyle='#493b50';ctx.beginPath();ctx.arc(side?-4:-5,-15,1.8,0,Math.PI*2);if(!side)ctx.arc(5,-15,1.8,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=emoji==='🐸'?'#4f8d58':'#e99ab8';ctx.beginPath();if(side){ctx.ellipse(0,-9,4.2,3,0,0,Math.PI*2)}else ctx.arc(0,-8,3,0,Math.PI*2);ctx.fill();
+  if(emoji==='🐻'||emoji==='🐶'||emoji==='🦊'){
+   ctx.fillStyle=emoji==='🐻'?'#e9bd91':emoji==='🦊'?'#fff0d8':'#f3dfc3';
+   ctx.beginPath();ctx.ellipse(0,-7,8,6,0,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle='#493b50';
+  if(emoji==='🐸'){
+   ctx.beginPath();ctx.arc(-7,-16,3.1,0,Math.PI*2);ctx.arc(7,-16,3.1,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-8,-17,1,0,Math.PI*2);ctx.arc(6,-17,1,0,Math.PI*2);ctx.fill();
+  }else{
+   ctx.beginPath();ctx.arc(side?-4:-5,-15,1.8,0,Math.PI*2);if(!side)ctx.arc(5,-15,1.8,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle=emoji==='🐸'?'#4f8d58':'#e99ab8';ctx.beginPath();if(side)ctx.ellipse(0,-8,4.2,3,0,0,Math.PI*2);else ctx.arc(0,-8,3,0,Math.PI*2);ctx.fill();
+  if(emoji==='🐱'){ctx.strokeStyle='#756287';ctx.lineWidth=1;[-1,1].forEach(k=>{ctx.beginPath();ctx.moveTo(k*8,-8);ctx.lineTo(k*15,-10);ctx.moveTo(k*8,-6);ctx.lineTo(k*15,-5);ctx.stroke()})}
  }else{
   ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(0,-13,8,10,0,0,Math.PI*2);ctx.fill();
  }
