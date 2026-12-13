@@ -1690,6 +1690,211 @@
 }
 @media(prefers-reduced-motion:reduce){#thVisitWorld *,#thVisitWorld *:before,#thVisitWorld *:after{animation:none!important;transition:none!important}}
 </style>
+
+<style id="th-visit-world-aesthetic-v2">
+/* A cohesive storybook art direction for the five neighborhood worlds. */
+#thVisitWorld{
+ --vw-ink:#51405f;--vw-muted:#887692;--vw-plum:#70547e;--vw-cream:#fffaf0;
+ background:radial-gradient(ellipse at 50% -10%,#78638d 0,#30243f 58%,#241b32 100%);
+ font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;
+}
+#thVisitWorld .vw-top{
+ min-height:76px;padding-top:12px;padding-bottom:12px;
+ background:linear-gradient(105deg,#57416e 0%,#443455 48%,#302941 100%);
+ box-shadow:0 5px 20px #20172c44;
+}
+#thVisitWorld .vw-top:before{
+ content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,#f5c9d8,#f5e5a7,#c8e6ce,#d9c8f4,#f5c9d8);
+}
+#thVisitWorld .vw-eyebrow{color:#f1d9fa;letter-spacing:2px;font-size:9px}
+#thVisitWorld .vw-title{font-family:Georgia,serif;font-weight:700;letter-spacing:.1px;text-shadow:0 2px 8px #1f142e66}
+#thVisitWorld .vw-subtitle{color:#eee2f2;font-size:11px}
+#thVisitWorld .vw-close{
+ border-radius:50%;background:linear-gradient(145deg,#ffffff2c,#ffffff12);
+ box-shadow:inset 0 1px 0 #fff7,0 3px 10px #1c132b33;
+ transition:transform .18s,background .18s;
+}
+#thVisitWorld .vw-close:active{transform:scale(.92)}
+#thVisitWorld .vw-scene{
+ background:linear-gradient(180deg,#b7dff2 0%,#e8f4f2 43%,#c8e1ae 44%,#92c17f 100%);
+ box-shadow:inset 0 0 70px #fff3;
+}
+#thVisitWorld .vw-scene:before{
+ content:"";position:absolute;z-index:0;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 78% 13%,#fff9 0 4%,#fff3 9%,transparent 24%),
+ radial-gradient(ellipse at 15% 48%,#fff3,transparent 32%);
+}
+#thVisitWorld .vw-sky-glow{opacity:.55;background:linear-gradient(180deg,#fff5,transparent 55%)}
+#thVisitWorld .vw-cloud{opacity:.85;filter:blur(.2px) drop-shadow(0 6px 7px #6f9cb322)}
+#thVisitWorld .vw-far-hill{filter:blur(.2px);box-shadow:0 -12px 0 #d4e7b4}
+#thVisitWorld .vw-hills{
+ height:39%;bottom:23%;border-radius:48% 52% 0 0;
+ background:linear-gradient(180deg,#a8cf91,#7fb47d 80%);
+ box-shadow:0 -15px 0 #c3dda7,0 -25px 0 #e1edc8;
+}
+#thVisitWorld .vw-ground{
+ height:38%;background:linear-gradient(180deg,#a0ca86 0%,#83b575 46%,#6d9d6d 100%);
+}
+#thVisitWorld .vw-path{
+ z-index:1;width:38%;height:76%;bottom:-22%;
+ border:0;border-radius:48% 48% 0 0;
+ background:repeating-linear-gradient(176deg,#ead9b8 0 22px,#e3cfaa 23px 25px);
+ box-shadow:inset 10px 0 16px #fff5,inset -10px 0 16px #ad936c33,0 0 0 5px #c5d7a1;
+}
+#thVisitWorld .vw-path:before,#thVisitWorld .vw-path:after{
+ content:"";position:absolute;top:8%;bottom:0;width:7px;border-radius:50%;
+ background:#fff6;filter:blur(2px);
+}
+#thVisitWorld .vw-path:before{left:14%}#thVisitWorld .vw-path:after{right:14%}
+#thVisitWorld .vw-tree{
+ width:clamp(145px,23vw,250px);height:clamp(195px,37vw,330px);
+ filter:drop-shadow(0 12px 7px #36563a55);
+}
+#thVisitWorld .vw-tree:before{
+ width:20%;height:53%;border:3px solid #805a40;
+ background:linear-gradient(90deg,#76513b,#bd8a5b 46%,#87583e);
+ box-shadow:inset 8px 0 0 #ffffff12;
+}
+#thVisitWorld .vw-tree:after{
+ width:100%;height:75%;
+ background:
+ radial-gradient(circle at 23% 35%,#c4df91 0 7%,transparent 8%),
+ radial-gradient(circle at 68% 24%,#c6e29a 0 8%,transparent 9%),
+ radial-gradient(circle at 75% 63%,#a8d27f 0 9%,transparent 10%),
+ radial-gradient(circle at 35% 70%,#9dcc79 0 8%,transparent 9%),
+ radial-gradient(ellipse at 50% 50%,#84b96e 0 43%,#5e9b65 72%,#4c855b 100%);
+ box-shadow:inset 12px 13px 0 #fff3, inset -9px -9px 0 #386d4e22,0 10px 0 #4c895a;
+}
+#thVisitWorld .vw-landmark{
+ filter:drop-shadow(0 13px 8px #354d3c55);
+}
+#thVisitWorld .vw-landmark.primary{
+ right:8%;bottom:27%;padding:14px 20px 10px;
+ border-radius:48% 48% 22px 22px;
+ background:radial-gradient(ellipse at 50% 20%,#fff9,#ffffff55 52%,transparent 72%);
+}
+#thVisitWorld .vw-landmark.secondary{
+ padding:9px 12px;border-radius:24px;
+ background:#fff6;backdrop-filter:blur(3px);
+}
+#thVisitWorld .vw-deco,#thVisitWorld .vw-flower{
+ filter:drop-shadow(0 5px 4px #3b4d3a55);
+}
+#thVisitWorld .vw-water{
+ border:9px solid #e5edcf;
+ background:
+ radial-gradient(ellipse at 28% 26%,#fff9 0 5%,transparent 6%),
+ radial-gradient(ellipse at 68% 66%,#d4f4eb 0 3%,transparent 4%),
+ radial-gradient(ellipse at 40% 38%,#a7e1dd,#69bdc7 54%,#438fa5 100%);
+ box-shadow:inset 0 9px 18px #fff9,inset 0 -12px 22px #285e7755,0 13px 18px #375c4c55;
+}
+#thVisitWorld .vw-water:before{
+ content:"";position:absolute;inset:12% 8%;border:2px solid #ffffff65;border-radius:50%;
+}
+#thVisitWorld .vw-stall{
+ border:5px solid #fff;border-bottom-width:8px;
+ border-radius:16px 16px 7px 7px;
+ box-shadow:0 12px 17px #4b493b44,inset 0 0 0 3px #fff4;
+}
+#thVisitWorld .vw-stall:before{
+ left:-10%;right:-10%;top:-27%;height:39%;
+ border:4px solid #fff;border-bottom:5px solid #e7c5c7;
+ box-shadow:0 5px 0 #8b6a6255;
+}
+#thVisitWorld .vw-stall:after{
+ top:50%;height:9px;background:linear-gradient(#9b6c4e,#704c3c);
+ box-shadow:0 3px 0 #fff5;
+}
+#thVisitWorld .vw-pet{
+ width:clamp(90px,13vw,128px);height:clamp(105px,17vw,150px);
+ filter:drop-shadow(0 10px 7px #33402c55);
+}
+#thVisitWorld .vw-pet-shadow{height:16px;width:76%;background:#334b3766;filter:blur(4px)}
+#thVisitWorld .vw-message{
+ top:14px;padding:12px 18px;border:1px solid #fff;
+ border-radius:18px 18px 18px 6px;
+ background:linear-gradient(135deg,#fffefaed,#fff5f9ed);
+ color:#6c5575;font-family:Georgia,serif;font-size:13px;font-weight:700;
+ box-shadow:0 7px 24px #475b4a26,inset 0 1px 0 #fff;
+}
+#thVisitWorld .vw-message:after{
+ content:"✦";position:absolute;right:10px;top:-8px;color:#d6a9da;font-family:system-ui;font-size:16px;
+}
+#thVisitWorld .vw-hotspot{
+ border:2px solid #fff;border-radius:18px 18px 18px 6px;
+ background:linear-gradient(145deg,#fffefaed,#f9eff9e8);
+ color:#795c85;box-shadow:0 5px 15px #3d315333,inset 0 1px 0 #fff;
+ transition:transform .18s,box-shadow .18s;
+}
+#thVisitWorld .vw-hotspot:active{transform:scale(.93)}
+#thVisitWorld .vw-hotspot small{color:#7f6a88;letter-spacing:.1px}
+#thVisitWorld .vw-controls{
+ padding:13px max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,#fffdfd 0%,#f8f0fa 100%);
+ border-top:1px solid #fff;box-shadow:0 -8px 25px #3525421a;
+}
+#thVisitWorld .vw-controls-head{
+ color:#866b91;font-size:10px;letter-spacing:.2px;
+}
+#thVisitWorld .vw-action-row{gap:10px}
+#thVisitWorld .vw-action{
+ position:relative;overflow:hidden;min-height:68px;padding:9px 7px;
+ border:1px solid #e8d9ed;border-radius:17px;
+ background:linear-gradient(145deg,#fff 0%,#fbf5fd 65%,#f4eafa 100%);
+ color:#665075;font-size:11px;font-weight:850;
+ box-shadow:0 4px 0 #e5d8e9,0 7px 14px #70517e10;
+ transition:transform .16s,box-shadow .16s,border-color .16s;
+}
+#thVisitWorld .vw-action:before{
+ content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:#fff;
+}
+#thVisitWorld .vw-action span{
+ position:relative;margin-bottom:5px;font-size:24px;
+ filter:drop-shadow(0 2px 2px #76528b20);
+}
+#thVisitWorld .vw-action:active{
+ transform:translateY(3px);box-shadow:0 1px 0 #e5d8e9;
+}
+#thVisitWorld .vw-hint{
+ margin-top:10px;color:#9a879f;font-size:9px;letter-spacing:.1px;
+}
+#thVisitWorld .vw-scene[data-place="village"]{
+ background:linear-gradient(180deg,#b9def2 0%,#f2f3e9 45%,#c7dda9 46%,#8ebc7b 100%);
+}
+#thVisitWorld .vw-scene[data-place="fountain"]{
+ background:linear-gradient(180deg,#c2e3f5 0%,#f5f0fa 45%,#d5e4b7 46%,#91ba85 100%);
+}
+#thVisitWorld .vw-scene[data-place="market"]{
+ background:linear-gradient(180deg,#c5e5f3 0%,#f7eee1 45%,#d8c59d 46%,#b4b07a 100%);
+}
+#thVisitWorld .vw-scene[data-place="pond"]{
+ background:linear-gradient(180deg,#b9dff3 0%,#e5f3ee 44%,#b5d5a0 45%,#77ad83 100%);
+}
+#thVisitWorld .vw-scene[data-place="garden"]{
+ background:linear-gradient(180deg,#c1e4f4 0%,#f5f3e8 44%,#c4dfa3 45%,#80b77b 100%);
+}
+#thVisitWorld .vw-scene[data-place="market"] .vw-path{background:repeating-linear-gradient(176deg,#d7bd8f 0 22px,#cdb181 23px 25px)}
+#thVisitWorld .vw-scene[data-place="garden"] .vw-path{background:repeating-linear-gradient(176deg,#ead9b8 0 22px,#e4d0aa 23px 25px)}
+@media(min-width:800px){
+ #thVisitWorld .vw-scene{min-height:300px}
+ #thVisitWorld .vw-controls{padding-left:clamp(22px,8vw,130px);padding-right:clamp(22px,8vw,130px)}
+ #thVisitWorld .vw-action-row{max-width:980px;margin:0 auto}
+ #thVisitWorld .vw-message{font-size:14px;max-width:520px}
+}
+@media(max-width:600px){
+ #thVisitWorld .vw-top{min-height:68px}
+ #thVisitWorld .vw-tree{left:-6%;width:158px;height:220px}
+ #thVisitWorld .vw-path{width:52%;height:78%}
+ #thVisitWorld .vw-landmark.primary{right:0;padding:7px 12px}
+ #thVisitWorld .vw-pet{width:92px;height:108px}
+ #thVisitWorld .vw-controls{padding-top:11px}
+ #thVisitWorld .vw-action-row{gap:7px}
+ #thVisitWorld .vw-action{min-height:66px;border-radius:15px;font-size:10px}
+ #thVisitWorld .vw-action span{font-size:22px}
+ #thVisitWorld .vw-message{font-size:11px;top:10px}
+}
+</style>
 </head>
 <body>
 <div class="app"><div class="shell">
