@@ -496,6 +496,21 @@
 @media(max-width:520px){.toy-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.toy-choice{padding:7px 2px}.toy-choice>span{font-size:22px}.toy-choice strong{font-size:8px}.toy-choice small{font-size:7px}}
 
 </style>
+<script>document.documentElement.classList.add('th-auth-checking');</script>
+<style>
+.th-auth-checking .app{visibility:hidden}
+#thAccountGate{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 20% 10%,#76589b,transparent 45%),linear-gradient(145deg,#211633,#100d1b);color:#fff}
+#thAccountGate[hidden]{display:none}
+#thAccountGate .th-gate-card{width:min(440px,100%);padding:26px;border:1px solid #d8c0f477;border-radius:25px;background:linear-gradient(150deg,#342447f5,#1d172af7);box-shadow:0 25px 80px #08040c99}
+#thAccountGate .th-gate-mark{font-size:38px;text-align:center;margin-bottom:8px}
+#thAccountGate h2{margin:0 0 9px;text-align:center;font-size:24px}
+#thAccountGate p{color:#d9cce8;line-height:1.55;text-align:center;font-size:13px}
+#thAccountGate label{display:block;margin:14px 0 6px;font-size:12px;font-weight:800;color:#eadcff}
+#thAccountGate input{width:100%;min-height:46px;padding:12px 14px;border-radius:12px;border:1px solid #a98bc7;background:#171020;color:#fff;font:inherit;box-sizing:border-box}
+#thAccountGate button{width:100%;min-height:46px;margin-top:16px;border:0;border-radius:13px;background:linear-gradient(135deg,#e2c6ff,#a77bd5);color:#271a37;font-weight:900}
+#thAccountGate .th-auth-status{min-height:20px;font-size:12px;color:#f3d8e9}
+#thAccountGate a{display:block;margin-top:13px;text-align:center;color:#ddc4ff;font-size:12px}
+</style>
 </head>
 <body>
 <div class="app"><div class="shell">
@@ -1030,5 +1045,59 @@ updateRoomAtmosphere();setInterval(updateRoomAtmosphere,60000);
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div id="thAccountGate" hidden>
+ <div class="th-gate-card">
+  <div class="th-gate-mark">🐾💜</div>
+  <h2>Welcome to Tambayan Hearts</h2>
+  <p>Sign in with the same Tambayanverse account you already use. Your pet world opens with that account — no separate game registration.</p>
+  <form id="thAccountLogin">
+   <label for="thAccountEmail">Tambayan account email</label>
+   <input id="thAccountEmail" type="email" autocomplete="username" required placeholder="you@example.com">
+   <label for="thAccountPassword">Password</label>
+   <input id="thAccountPassword" type="password" autocomplete="current-password" required placeholder="Your Tambayan password">
+   <button type="submit" id="thAccountSubmit">Connect my Tambayan account</button>
+  </form>
+  <p class="th-auth-status" id="thAuthStatus" role="status"></p>
+  <a href="../?bt-preview=1">← Back to Tambayanverse</a>
+ </div>
+</div>
+<script>
+(async function(){
+ const gate=document.getElementById('thAccountGate'),form=document.getElementById('thAccountLogin'),status=document.getElementById('thAuthStatus'),submit=document.getElementById('thAccountSubmit');
+ const URL='https://lieisalrqexbqvgjwekv.supabase.co',KEY='sb_publishable_sDPQI0S05ykOaMye6_CrzA_zMOskR0P',STORAGE_KEY='sb-lieisalrqexbqvgjwekv-auth-token';
+ let authClient;
+ function showGate(message){gate.hidden=false;document.documentElement.classList.remove('th-auth-checking');if(message)status.textContent=message;}
+ function connected(user){
+  gate.hidden=true;document.documentElement.classList.remove('th-auth-checking');
+  const pill=document.querySelector('.top-right .pill');
+  if(pill){pill.textContent='💜 '+(user.email||'Tambayan account');pill.title='Connected to your Tambayanverse account';}
+  document.documentElement.dataset.thAccountId=user.id;
+ }
+ try{
+  if(!window.supabase?.createClient)throw new Error('The account service could not load. Please refresh and try again.');
+  authClient=window.tambayanSupabaseClient||window.supabase.createClient(URL,KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:STORAGE_KEY}});
+  window.tambayanSupabaseClient=authClient;
+  const {data,error}=await authClient.auth.getSession();
+  if(error)throw error;
+  const user=data.session?.user;
+  if(user&&!user.is_anonymous){connected(user);return;}
+  showGate('Please sign in using your existing Tambayanverse account.');
+ }catch(error){showGate(error?.message||'Could not verify your Tambayan account.');return;}
+ form.addEventListener('submit',async function(event){
+  event.preventDefault();submit.disabled=true;submit.textContent='Connecting…';status.textContent='Checking your Tambayan account…';
+  try{
+   const {data,error}=await authClient.auth.signInWithPassword({email:document.getElementById('thAccountEmail').value.trim(),password:document.getElementById('thAccountPassword').value});
+   if(error)throw error;
+   if(!data.user||data.user.is_anonymous)throw new Error('Please use a registered Tambayanverse account.');
+   connected(data.user);
+  }catch(error){status.textContent=error?.message||'Sign-in failed. Please try again.';}
+  finally{submit.disabled=false;submit.textContent='Connect my Tambayan account';}
+ });
+ authClient.auth.onAuthStateChange(function(event,session){
+  if(event==='SIGNED_OUT'||!session?.user||session.user.is_anonymous){showGate('Your Tambayan account is signed out. Please reconnect to continue.');}
+  else if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'){connected(session.user);}
+ });
+})();
+</script>
 <script src="./multiplayer.js"></script>
 </body></html>
