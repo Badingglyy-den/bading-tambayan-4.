@@ -797,6 +797,55 @@
 .home-bunny-wrap{z-index:4!important}
 
 </style>
+
+<style id="species-home-art">
+/* Species-specific home silhouettes: retain the shared rig, give each animal its own build. */
+.home-bunny[data-species]:not([data-species="bunny"]) #petEars{opacity:0}
+.home-bunny[data-species]:not([data-species="bunny"]) #petTail{opacity:0}
+.home-bunny[data-species="bear"] #petBody ellipse{rx:64px;ry:58px}
+.home-bunny[data-species="bear"] #petHead>ellipse:first-child{rx:61px;ry:53px}
+.home-bunny[data-species="fox"] #petBody ellipse{rx:53px;ry:64px}
+.home-bunny[data-species="fox"] #petHead>ellipse:first-child{fill:#e98b4d;stroke:#a94f2e}
+.home-bunny[data-species="cat"] #petBody ellipse{rx:54px;ry:62px}
+.home-bunny[data-species="cat"] #petHead>ellipse:first-child{fill:#c5b7d8;stroke:#756287}
+.home-bunny[data-species="puppy"] #petBody ellipse{rx:60px;ry:59px}
+.home-bunny[data-species="puppy"] #petHead>ellipse:first-child{fill:#d9b58a;stroke:#8b6548}
+.home-bunny[data-species="deer"] #petBody ellipse{rx:49px;ry:66px}
+.home-bunny[data-species="deer"] #petHead>ellipse:first-child{fill:#c99162;stroke:#8b5d3b}
+.home-bunny[data-species="frog"] #petBody ellipse{rx:66px;ry:55px}
+.home-bunny[data-species="frog"] #petHead>ellipse:first-child{fill:#8fc68a;stroke:#4f8d58}
+.home-bunny[data-species="bear"] #petLegs ellipse,.home-bunny[data-species="bear"] #petArms ellipse{fill:#c58b5d;stroke:#805333}
+.home-bunny[data-species="fox"] #petLegs ellipse,.home-bunny[data-species="fox"] #petArms ellipse{fill:#e98b4d;stroke:#a94f2e}
+.home-bunny[data-species="cat"] #petLegs ellipse,.home-bunny[data-species="cat"] #petArms ellipse{fill:#c5b7d8;stroke:#756287}
+.home-bunny[data-species="puppy"] #petLegs ellipse,.home-bunny[data-species="puppy"] #petArms ellipse{fill:#d9b58a;stroke:#8b6548}
+.home-bunny[data-species="deer"] #petLegs ellipse,.home-bunny[data-species="deer"] #petArms ellipse{fill:#c99162;stroke:#8b5d3b}
+.home-bunny[data-species="frog"] #petLegs ellipse,.home-bunny[data-species="frog"] #petArms ellipse{fill:#8fc68a;stroke:#4f8d58}
+.home-bunny[data-species="bear"] #petPaws ellipse,.home-bunny[data-species="bear"] #petPaws circle{fill:#e9bd91;stroke:#805333}
+.home-bunny[data-species="fox"] #petPaws ellipse,.home-bunny[data-species="fox"] #petPaws circle{fill:#fff0d8;stroke:#a94f2e}
+.home-bunny[data-species="cat"] #petPaws ellipse,.home-bunny[data-species="cat"] #petPaws circle{fill:#f4c5d8;stroke:#756287}
+.home-bunny[data-species="puppy"] #petPaws ellipse,.home-bunny[data-species="puppy"] #petPaws circle{fill:#f3dfc3;stroke:#8b6548}
+.home-bunny[data-species="deer"] #petPaws ellipse,.home-bunny[data-species="deer"] #petPaws circle{fill:#f3d4a9;stroke:#8b5d3b}
+.home-bunny[data-species="frog"] #petPaws ellipse,.home-bunny[data-species="frog"] #petPaws circle{fill:#c7e9a9;stroke:#4f8d58}
+.home-bunny[data-species="frog"] #petHead #petMouth{stroke:#397b48;stroke-width:4}
+.home-bunny[data-species="fox"] #petHead #petNose{fill:#513b35}
+.home-bunny[data-species="deer"] #petHead #petNose{fill:#614538}
+.home-bunny[data-species="bear"] #petHead #petNose{fill:#614538}
+.home-bunny[data-species="bear"] #petHead #petMuzzle,.home-bunny[data-species="puppy"] #petHead #petMuzzle{opacity:1}
+.home-bunny[data-species="frog"] #petLegs ellipse{rx:22px;ry:17px}
+.home-bunny[data-species="deer"] #petLegs ellipse{rx:13px;ry:25px}
+.home-bunny[data-species="bear"] #petLegs ellipse{rx:20px;ry:21px}
+.home-bunny[data-species="fox"] #petTail{transform:translate(0,-2px) scale(1.35,1.1);transform-origin:163px 188px}
+.home-bunny[data-species="cat"] #petTail{transform:translate(-8px,-14px) rotate(-22deg);transform-origin:163px 188px}
+.home-bunny[data-species="puppy"] #petTail{transform:translate(7px,-5px) rotate(18deg);transform-origin:163px 188px}
+.home-bunny[data-species="deer"] #petTail{transform:scale(.72);transform-origin:163px 188px}
+.home-bunny[data-species="frog"] #petTail{transform:scale(.65);transform-origin:163px 188px}
+.home-bunny.facing-back[data-species="frog"] #petHead #petBrows,.home-bunny.facing-back[data-species="frog"] #petHead #petEyes{opacity:0!important}
+.home-bunny.walking #petLegs{transform-origin:110px 205px}
+.home-bunny.walking #petLegs #legL{animation:legStep .48s ease-in-out infinite}
+.home-bunny.walking #petLegs #legR{animation:legStep .48s ease-in-out infinite reverse}
+.home-bunny.walking #petArms #armL{animation:armSwing .48s ease-in-out infinite}
+.home-bunny.walking #petArms #armR{animation:armSwing .48s ease-in-out infinite reverse}
+</style>
 </head>
 <body>
 <div class="app"><div class="shell">
