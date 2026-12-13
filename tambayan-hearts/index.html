@@ -555,6 +555,68 @@
  .room-toy-cubby{padding:8px 10px;font-size:21px}
  .room-growth-plaque{padding:6px 9px;font-size:9px}
 }
+
+/* Storybook furniture set: every room piece uses the same layered, illustrated finish as Cloudberry Bed. */
+.room-furniture-piece:not([data-furniture-id="bed"]){min-width:0;justify-items:center;gap:3px}
+.room-furniture-piece .furniture-art{position:relative;display:block;width:132px;height:118px;min-width:0;min-height:0;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:0}
+.room-furniture-piece .furniture-art i{position:absolute;display:block;font-style:normal;box-sizing:border-box}
+.room-furniture-piece .furniture-art:before{content:"";position:absolute;left:12%;right:12%;bottom:5px;height:12px;border-radius:50%;background:#735d7930;filter:blur(5px)}
+.furniture-art-armchair .chair-back{left:22%;top:7%;width:56%;height:58%;border:5px solid #fff4f8;border-radius:27px 27px 16px 16px;background:linear-gradient(145deg,#f9dce9,#e8aecb 72%,#d58eb5);box-shadow:inset 0 7px 0 #fff8,inset 0 -8px 0 #d58eb5,0 5px 7px #79536a35}
+.furniture-art-armchair .chair-seat{left:14%;top:53%;width:72%;height:25%;border:5px solid #fff7fa;border-radius:15px;background:linear-gradient(180deg,#f9e2ed,#e9b5d0);box-shadow:inset 0 -6px 0 #d797ba,0 5px 5px #79536a30}
+.furniture-art-armchair .chair-left,.furniture-art-armchair .chair-right{top:48%;width:22%;height:34%;border:4px solid #fff4f8;border-radius:16px;background:linear-gradient(145deg,#f6cfe0,#d994b8);box-shadow:inset 0 -5px 0 #ce8bad}
+.furniture-art-armchair .chair-left{left:5%}.furniture-art-armchair .chair-right{right:5%}
+.furniture-art-armchair .chair-cushion{left:34%;top:46%;width:32%;height:23%;border:2px solid #fff;border-radius:12px;background:linear-gradient(145deg,#fff8fd,#e8d6f0);box-shadow:0 2px 4px #79536a22}
+.furniture-art-armchair .chair-leg-left,.furniture-art-armchair .chair-leg-right{top:78%;width:9%;height:17%;border-radius:4px 4px 8px 8px;background:linear-gradient(90deg,#a97970,#e1b5a0,#986b65);border:2px solid #fff4e9}
+.furniture-art-armchair .chair-leg-left{left:23%}.furniture-art-armchair .chair-leg-right{right:23%}
+.furniture-art-bookcase .case-body{left:20%;top:9%;width:60%;height:78%;border:5px solid #fff7e9;border-radius:9px;background:linear-gradient(90deg,#c59b70,#e9cda4 18%,#d8b88b 82%,#ae805e);box-shadow:inset 0 0 0 4px #c59b70,0 7px 8px #72533c35}
+.furniture-art-bookcase .case-top{left:14%;top:5%;width:72%;height:12%;border:4px solid #fff5e5;border-radius:8px;background:linear-gradient(#f4dfbd,#c99d70);box-shadow:0 4px 4px #73543c35}
+.furniture-art-bookcase .case-shelf-one,.furniture-art-bookcase .case-shelf-two{left:22%;width:56%;height:6%;border:2px solid #fff3df;border-radius:3px;background:linear-gradient(#f1d6ad,#b9875f);box-shadow:0 3px 3px #795c3d33}
+.furniture-art-bookcase .case-shelf-one{top:42%}.furniture-art-bookcase .case-shelf-two{top:67%}
+.furniture-art-bookcase .case-books-one,.furniture-art-bookcase .case-books-two{left:26%;width:48%;height:21%;border-radius:3px;background:repeating-linear-gradient(90deg,#a879b2 0 9px,#f0c5a0 9px 18px,#8cae9a 18px 27px,#e9a9bd 27px 36px);border:2px solid #fff8e9;box-shadow:inset 0 -4px #795c3d33}
+.furniture-art-bookcase .case-books-one{top:20%}.furniture-art-bookcase .case-books-two{top:45%}
+.furniture-art-bookcase .case-feet{left:25%;bottom:4%;width:50%;height:8%;border-radius:0 0 7px 7px;background:#a7795b;border:2px solid #fff4e5}
+.furniture-art-flowerTable .table-top{left:12%;top:45%;width:76%;height:16%;border:4px solid #fff8f4;border-radius:15px;background:linear-gradient(180deg,#fff0e8,#e6b6b9);box-shadow:inset 0 -5px #d49aa6,0 5px 6px #79536a30}
+.furniture-art-flowerTable .table-stem{left:46%;top:58%;width:9%;height:29%;background:linear-gradient(90deg,#b78372,#e8c1a6,#a8786c);border:2px solid #fff3e9}
+.furniture-art-flowerTable .table-base{left:29%;top:83%;width:42%;height:9%;border:3px solid #fff4e9;border-radius:50%;background:linear-gradient(#d9ad99,#a97b70);box-shadow:0 4px 4px #79536a30}
+.furniture-art-flowerTable .flower-vase{left:39%;top:25%;width:22%;height:23%;border:3px solid #fff;border-radius:5px 5px 12px 12px;background:linear-gradient(90deg,#b8d7e2,#effbfa,#a7c8d8);box-shadow:inset 0 -4px #8fb7c5}
+.furniture-art-flowerTable .flower-stems{left:49%;top:7%;width:3px;height:23%;background:#739b78;transform:rotate(-5deg)}
+.furniture-art-flowerTable .flower-blooms{left:30%;top:1%;width:42%;height:27%;background:radial-gradient(circle at 18% 55%,#f3a6c5 0 17%,transparent 19%),radial-gradient(circle at 50% 20%,#f7c5da 0 18%,transparent 20%),radial-gradient(circle at 78% 55%,#e9a4c6 0 17%,transparent 19%),radial-gradient(circle at 50% 62%,#f4d77e 0 9%,transparent 11%);filter:drop-shadow(0 2px 2px #80546b33)}
+.furniture-art-cloudPouf .pouf-body{left:10%;top:30%;width:80%;height:58%;border:5px solid #fff;border-radius:42% 42% 30% 30%;background:linear-gradient(145deg,#fff,#e8e3f8 60%,#cfc3e8);box-shadow:inset 0 9px 0 #fff,inset 0 -10px 0 #c7b9df,0 8px 8px #6e5a8735}
+.furniture-art-cloudPouf .pouf-top{left:21%;top:24%;width:58%;height:28%;border:4px solid #fff;border-radius:50%;background:linear-gradient(145deg,#fff,#eeeafa);box-shadow:inset 0 -4px #ddd4ee}
+.furniture-art-cloudPouf .pouf-seam{left:17%;top:57%;width:66%;height:2px;border-radius:50%;background:#b6a8d6}
+.furniture-art-cloudPouf .pouf-foot{left:29%;top:84%;width:42%;height:7%;border-radius:50%;background:#b9a9d3}
+.furniture-art-piano .piano-body{left:10%;top:29%;width:80%;height:51%;border:5px solid #fff8ff;border-radius:9px 9px 5px 5px;background:linear-gradient(145deg,#cbb8df,#9477b3);box-shadow:inset 0 8px #eee4f8,inset 0 -9px #80649e,0 7px 7px #624a7935}
+.furniture-art-piano .piano-lid{left:8%;top:19%;width:84%;height:16%;border:4px solid #fff8ff;border-radius:8px 8px 3px 3px;background:linear-gradient(#e8dcf4,#aa91c9);transform:skewY(-5deg);box-shadow:0 4px 4px #624a7935}
+.furniture-art-piano .piano-keys{left:20%;top:48%;width:60%;height:15%;border:3px solid #fff;border-radius:3px;background:repeating-linear-gradient(90deg,#fff 0 10px,#b8a9ca 10px 12px);box-shadow:0 3px #79658d}
+.furniture-art-piano .piano-legs{left:20%;top:75%;width:60%;height:17%;border-left:6px solid #987db5;border-right:6px solid #987db5}
+.furniture-art-piano .piano-pedals{left:43%;top:86%;width:16%;height:5%;border-radius:50%;background:#e8d8a9;border:2px solid #fff7e8}
+.furniture-art-teaTable .tea-top{left:12%;top:42%;width:76%;height:14%;border:4px solid #fff8e8;border-radius:50%;background:linear-gradient(145deg,#fff4d9,#e6cb91);box-shadow:inset 0 -5px #c9ad73,0 5px 6px #725e3c30}
+.furniture-art-teaTable .tea-apron{left:22%;top:53%;width:56%;height:12%;border-radius:3px 3px 8px 8px;background:linear-gradient(#d6b77e,#a88b5b);border:2px solid #fff5dc}
+.furniture-art-teaTable .tea-leg-one,.furniture-art-teaTable .tea-leg-two,.furniture-art-teaTable .tea-leg-three{top:61%;width:7%;height:28%;border:2px solid #fff5dc;border-radius:3px 3px 6px 6px;background:linear-gradient(90deg,#a78b5e,#e3c98f)}
+.furniture-art-teaTable .tea-leg-one{left:24%}.furniture-art-teaTable .tea-leg-two{left:47%}.furniture-art-teaTable .tea-leg-three{right:24%}
+.furniture-art-teaTable .tea-cup{left:53%;top:22%;width:20%;height:23%;border:3px solid #fff;border-radius:5px 5px 9px 9px;background:linear-gradient(90deg,#e9c9df,#fff,#e3b7d2)}
+.furniture-art-teaTable .tea-saucer{left:48%;top:39%;width:30%;height:7%;border:2px solid #fff;border-radius:50%;background:#e6c5db}
+.furniture-art-teaTable .tea-cup:after{content:"";position:absolute;right:-9px;top:4px;width:9px;height:11px;border:3px solid #fff;border-left:0;border-radius:0 9px 9px 0}
+.furniture-art-toyChest .chest-body{left:13%;top:35%;width:74%;height:49%;border:5px solid #fff7ff;border-radius:8px 8px 13px 13px;background:linear-gradient(90deg,#b4a9dc,#e1dcf6 22%,#c9c0e8 80%,#a49acb);box-shadow:inset 0 -8px #a49acb,0 7px 7px #685d8835}
+.furniture-art-toyChest .chest-lid{left:9%;top:25%;width:82%;height:18%;border:4px solid #fff8ff;border-radius:10px 10px 5px 5px;background:linear-gradient(#f3efff,#c4b9e3);box-shadow:0 5px 4px #685d8835}
+.furniture-art-toyChest .chest-front{left:43%;top:55%;width:14%;height:15%;border:2px solid #fff;border-radius:4px;background:linear-gradient(#f7e4b6,#d7bd83)}
+.furniture-art-toyChest .chest-hinge{left:23%;top:36%;width:54%;height:4px;background:#fff9;border-radius:4px}
+.furniture-art-toyChest .chest-feet{left:20%;top:81%;width:60%;height:10%;border-left:7px solid #9e91c5;border-right:7px solid #9e91c5}
+.furniture-art-canopy .canopy-ring{left:20%;top:5%;width:60%;height:23%;border:5px solid #fff;border-radius:50%;background:linear-gradient(145deg,#f7efff,#c9b9e7);box-shadow:0 4px 6px #67527e35}
+.furniture-art-canopy .canopy-drape-left,.furniture-art-canopy .canopy-drape-right{top:21%;width:31%;height:69%;border:4px solid #fff8;border-radius:5px 5px 25px 25px;background:linear-gradient(90deg,#b8a6dc,#eee7fb 45%,#c9b8e7);box-shadow:inset 0 -8px #b6a2d6,0 6px 6px #67527e30}
+.furniture-art-canopy .canopy-drape-left{left:17%;transform:skewY(8deg)}.furniture-art-canopy .canopy-drape-right{right:17%;transform:skewY(-8deg)}
+.furniture-art-canopy .canopy-top{left:28%;top:13%;width:44%;height:18%;border-radius:50%;background:linear-gradient(#fff,#e2d6f4);border:3px solid #fff}
+.furniture-art-canopy .canopy-stars{left:39%;top:37%;width:22%;height:24%;background:radial-gradient(circle at 20% 20%,#fff 0 3px,transparent 4px),radial-gradient(circle at 75% 65%,#f8e7a9 0 4px,transparent 5px),radial-gradient(circle at 55% 35%,#fff 0 2px,transparent 3px)}
+.room-furniture-piece[data-furniture-id="armchair"] .furniture-art{width:136px;height:126px}
+.room-furniture-piece[data-furniture-id="bookcase"] .furniture-art{width:122px;height:138px}
+.room-furniture-piece[data-furniture-id="flowerTable"] .furniture-art{width:130px;height:124px}
+.room-furniture-piece[data-furniture-id="cloudPouf"] .furniture-art{width:140px;height:112px}
+.room-furniture-piece[data-furniture-id="piano"] .furniture-art{width:146px;height:122px}
+.room-furniture-piece[data-furniture-id="teaTable"] .furniture-art{width:132px;height:116px}
+.room-furniture-piece[data-furniture-id="toyChest"] .furniture-art{width:136px;height:120px}
+.room-furniture-piece[data-furniture-id="canopy"] .furniture-art{width:144px;height:142px}
+@media(max-width:520px){.room-furniture-piece .furniture-art{transform:scale(.82);transform-origin:bottom center;margin-bottom:-12px}}
+
 </style>
 <style>
 /* Cozy room customization */
@@ -1258,7 +1320,7 @@ function renderFurniture(){
   grid.append(button);
   if(active){
    const pos=furniturePositions[item.id]||{left:item.left,top:item.top},piece=document.createElement('div');piece.className='room-furniture-piece';piece.dataset.furnitureId=item.id;piece.style.left=pos.left+'%';piece.style.top=pos.top+'%';piece.setAttribute('role','img');piece.setAttribute('aria-label',item.name+'. Drag to move.');
-   const art=document.createElement('span');if(item.id==='bed'){art.className='bed-art';['bed-headboard','bed-mattress','bed-pillow','bed-quilt','bed-foot'].forEach(cls=>{const part=document.createElement('i');part.className=cls;art.append(part)})}else{art.textContent=item.emoji}const label=document.createElement('small');label.textContent=item.name;piece.dataset.furnitureId=item.id;piece.title='Tap for Pip to use this';piece.append(art,label);layer.append(piece);
+   const art=document.createElement('span');if(item.id==='bed'){art.className='bed-art';['bed-headboard','bed-mattress','bed-pillow','bed-quilt','bed-foot'].forEach(cls=>{const part=document.createElement('i');part.className=cls;art.append(part)})}else{art.className='furniture-art furniture-art-'+item.id;const parts={armchair:['chair-back','chair-seat','chair-left','chair-right','chair-cushion','chair-leg-left','chair-leg-right'],bookcase:['case-top','case-body','case-shelf-one','case-shelf-two','case-books-one','case-books-two','case-feet'],flowerTable:['table-top','table-stem','table-base','flower-vase','flower-stems','flower-blooms'],cloudPouf:['pouf-body','pouf-top','pouf-seam','pouf-foot'],piano:['piano-body','piano-lid','piano-keys','piano-legs','piano-pedals'],teaTable:['tea-top','tea-apron','tea-leg-one','tea-leg-two','tea-leg-three','tea-cup','tea-saucer'],toyChest:['chest-lid','chest-body','chest-front','chest-hinge','chest-feet'],canopy:['canopy-ring','canopy-drape-left','canopy-drape-right','canopy-top','canopy-stars']};(parts[item.id]||[]).forEach(cls=>{const part=document.createElement('i');part.className=cls;art.append(part)})}const label=document.createElement('small');label.textContent=item.name;piece.dataset.furnitureId=item.id;piece.title='Tap for Pip to use this';piece.append(art,label);layer.append(piece);
    piece.addEventListener('click',()=>{if(piece.dataset.wasDragged==='yes'){piece.dataset.wasDragged='no';return}if(!document.getElementById('view-home').classList.contains('active'))return;useFurniture(item)});
    piece.addEventListener('pointerdown',event=>{piece.dataset.wasDragged='no';
     if(event.button!==undefined&&event.button!==0)return;
