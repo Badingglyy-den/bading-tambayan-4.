@@ -1082,6 +1082,46 @@
  .home-bunny[data-species] svg #petSpeciesDetails{animation:none!important}
 }
 </style>
+
+<style id="tambayan-hearts-species-silhouette-v5">
+/* Give the shared rig visibly different animal proportions without breaking eight-way facing. */
+#homeBunny[data-species="bear"] #petBody ellipse{rx:65px!important;ry:58px!important;transform:scale(1.04,1.02);transform-origin:110px 170px}
+#homeBunny[data-species="bear"] #petLegs ellipse{rx:21px!important;ry:24px!important}
+#homeBunny[data-species="bear"] #petArms ellipse{rx:16px!important;ry:22px!important}
+#homeBunny[data-species="fox"] #petBody ellipse{rx:51px!important;ry:65px!important}
+#homeBunny[data-species="fox"] #petLegs ellipse{rx:13px!important;ry:26px!important}
+#homeBunny[data-species="fox"] #petArms ellipse{rx:12px!important;ry:26px!important}
+#homeBunny[data-species="cat"] #petBody ellipse{rx:54px!important;ry:59px!important}
+#homeBunny[data-species="cat"] #petLegs ellipse{rx:15px!important;ry:23px!important}
+#homeBunny[data-species="cat"] #petArms ellipse{rx:12px!important;ry:23px!important}
+#homeBunny[data-species="puppy"] #petBody ellipse{rx:61px!important;ry:60px!important}
+#homeBunny[data-species="puppy"] #petLegs ellipse{rx:19px!important;ry:22px!important}
+#homeBunny[data-species="puppy"] #petArms ellipse{rx:16px!important;ry:24px!important}
+#homeBunny[data-species="deer"] #petBody ellipse{rx:49px!important;ry:67px!important}
+#homeBunny[data-species="deer"] #petLegs ellipse{rx:12px!important;ry:28px!important}
+#homeBunny[data-species="deer"] #petArms ellipse{rx:11px!important;ry:25px!important}
+#homeBunny[data-species="frog"] #petBody ellipse{rx:67px!important;ry:54px!important}
+#homeBunny[data-species="frog"] #petLegs ellipse{rx:23px!important;ry:17px!important}
+#homeBunny[data-species="frog"] #petArms ellipse{rx:17px!important;ry:19px!important}
+#homeBunny[data-species="fox"] #petSpeciesFace .species-muzzle{fill:#fff0d8}
+#homeBunny[data-species="cat"] #petSpeciesFace .species-muzzle{fill:#f4c5d8}
+#homeBunny[data-species="puppy"] #petSpeciesFace .species-muzzle{fill:#f3dfc3}
+#homeBunny[data-species="bear"] #petSpeciesFace .species-muzzle{fill:#e9bd91}
+#homeBunny[data-species="deer"] #petSpeciesFace .species-muzzle{fill:#f3d4a9}
+#homeBunny[data-species="frog"] #petSpeciesFace .species-muzzle{display:none}
+#homeBunny[data-species="cat"] #petSpeciesFace .species-whiskers{display:block}
+#homeBunny[data-species="fox"] #petSpeciesFace .species-whiskers,
+#homeBunny[data-species="puppy"] #petSpeciesFace .species-whiskers,
+#homeBunny[data-species="bear"] #petSpeciesFace .species-whiskers,
+#homeBunny[data-species="deer"] #petSpeciesFace .species-whiskers,
+#homeBunny[data-species="frog"] #petSpeciesFace .species-whiskers{display:none}
+#homeBunny[data-species="deer"] #petSpeciesFace .species-freckles{display:block}
+#homeBunny[data-species]:not([data-species="deer"]) #petSpeciesFace .species-freckles{display:none}
+#homeBunny[data-species="frog"] #petSpeciesFace .species-toes{display:block}
+#homeBunny[data-species]:not([data-species="frog"]) #petSpeciesFace .species-toes{display:none}
+#homeBunny[data-species] #petSpeciesFace{pointer-events:none}
+@media(prefers-reduced-motion:reduce){#homeBunny[data-species] #petSpeciesFace{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="app"><div class="shell">
