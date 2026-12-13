@@ -738,3 +738,83 @@
 @keyframes dreamFinaleKeepLight{0%,100%{transform:translateX(-50%) scale(1.16);box-shadow:0 0 28px #fff2c8,0 0 95px #f5dcaacc}50%{transform:translateX(-50%) scale(1.34);box-shadow:0 0 42px #fff8dd,0 0 125px #f5dcaaff}}
 @keyframes dreamFinaleBridgeGlow{50%{opacity:1;filter:blur(16px) brightness(1.35)}}
 @media(prefers-reduced-motion:reduce){#dreamscapeOverlay .dream-finale-moon,#dreamscapeOverlay .dream-finale-constellation,#dreamscapeOverlay .dream-finale-stars,#dreamscapeOverlay .dream-finale-world,#dreamscapeOverlay .dream-finale-lantern{animation:none!important;opacity:1!important;filter:none!important}}
+
+
+/* DREAMSCAPE iOS / TOUCH STABILITY PASS — safe-area controls and lighter scrolling */
+#dreamscapeOverlay{
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+}
+#dreamscapeOverlay .dream-shell{overflow:clip}
+#dreamscapeOverlay .dream-topbar{
+  padding-top:calc(12px + env(safe-area-inset-top, 0px));
+  padding-left:max(14px, env(safe-area-inset-left, 0px));
+  padding-right:max(14px, env(safe-area-inset-right, 0px));
+}
+#dreamscapeOverlay .dream-close,
+#dreamscapeOverlay .dream-back,
+#dreamscapeOverlay .dream-primary,
+#dreamscapeOverlay .dream-object,
+#dreamscapeOverlay .dream-destination,
+#dreamscapeOverlay .dream-riddle-options button,
+#dreamscapeOverlay .dream-wonder-options button,
+#dreamscapeOverlay .dream-secret-choices button,
+#dreamscapeOverlay .dream-ending-choices button,
+#dreamscapeOverlay .dream-collect,
+#dreamscapeOverlay .dream-discovery-close{
+  min-height:44px;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+@media(max-width:760px){
+  #dreamscapeOverlay .dream-topbar{
+    position:sticky;
+    top:0;
+    z-index:20;
+    gap:8px;
+    align-items:center;
+    padding-bottom:10px;
+    background:rgba(16,13,37,.98);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  #dreamscapeOverlay .dream-brand{flex:1 1 auto;min-width:0;gap:7px;letter-spacing:.08em}
+  #dreamscapeOverlay .dream-brand>span:first-child{width:32px;height:32px;flex:0 0 32px}
+  #dreamscapeOverlay .dream-top-actions{flex:0 0 auto;margin-left:auto}
+  #dreamscapeOverlay .dream-close{
+    min-width:88px;
+    min-height:46px;
+    padding:11px 14px;
+    font-size:13px;
+    position:relative;
+    z-index:21;
+  }
+  #dreamscapeOverlay .dream-main{
+    padding-top:14px;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+  #dreamscapeOverlay .dream-discovery{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (hover:none) and (pointer:coarse){
+  /* Avoid expensive full-screen background/filter repaints on iPhone and iPad. */
+  #dreamscapeOverlay .dream-sky-art,
+  #dreamscapeOverlay .dream-sky-art:before,
+  #dreamscapeOverlay .dream-sky-art:after,
+  #dreamscapeOverlay .dream-scene-banner:before,
+  #dreamscapeOverlay .dream-object-art>span,
+  #dreamscapeOverlay .dream-object-art>i{
+    animation:none!important;
+    will-change:auto!important;
+  }
+  #dreamscapeOverlay .dream-sky-art{transform:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #dreamscapeOverlay .dream-sky-art,
+  #dreamscapeOverlay .dream-sky-art:before,
+  #dreamscapeOverlay .dream-sky-art:after,
+  #dreamscapeOverlay .dream-scene-banner:before{
+    animation:none!important;
+    will-change:auto!important;
+  }
+}
