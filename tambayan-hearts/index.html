@@ -636,6 +636,23 @@
 .room-furniture-piece[data-furniture-id="canopy"] .furniture-art{width:144px;height:142px}
 @media(max-width:520px){.room-furniture-piece .furniture-art{transform:scale(.82);transform-origin:bottom center;margin-bottom:-12px}}
 
+
+/* Living accessory motion: subtle at rest, responsive while walking. */
+#homeBunny.accessory-wings .accessory-wings,
+#homeBunny.accessory-backpack .accessory-backpack,
+#homeBunny.accessory-tailbow .accessory-tailbow{transform-box:fill-box}
+#homeBunny.accessory-wings .accessory-wings{transform-origin:50% 50%;animation:moonpetalIdle 3.6s ease-in-out infinite}
+#homeBunny.accessory-backpack .accessory-backpack{transform-origin:50% 15%}
+#homeBunny.accessory-tailbow .accessory-tailbow{transform-origin:78% 52%;animation:blossomBowSway 2.4s ease-in-out infinite}
+#homeBunny.walking.accessory-wings .accessory-wings{animation:moonpetalFlutter .42s ease-in-out infinite}
+#homeBunny.walking.accessory-backpack .accessory-backpack{animation:explorerPackSway .48s ease-in-out infinite}
+#homeBunny.walking.accessory-tailbow .accessory-tailbow{animation:blossomBowSway .52s ease-in-out infinite}
+#homeBunny.jumping.accessory-wings .accessory-wings{animation:moonpetalFlutter .34s ease-in-out infinite}
+#homeBunny.jumping.accessory-backpack .accessory-backpack{animation:explorerPackSway .42s ease-in-out infinite}
+@keyframes moonpetalIdle{0%,100%{transform:rotate(-2deg) scaleY(1)}50%{transform:rotate(2deg) scaleY(1.035)}}
+@keyframes moonpetalFlutter{0%,100%{transform:rotate(-8deg) scaleY(.96)}50%{transform:rotate(8deg) scaleY(1.06)}}
+@keyframes explorerPackSway{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(2px)}}
+@keyframes blossomBowSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
 </style>
 <style>
 /* Cozy room customization */
