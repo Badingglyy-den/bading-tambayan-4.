@@ -509,6 +509,10 @@
 .pet-profile-overlay{position:fixed;inset:0;z-index:60;background:#170f22c9;display:none;align-items:center;justify-content:center;padding:18px}
 .pet-profile-overlay.open{display:flex}
 .pet-profile-dialog{width:min(390px,100%);max-height:min(86vh,720px);overflow:auto;background:#fffaff;border-radius:22px;padding:18px;box-shadow:0 20px 70px #0005}
+.pet-profile-dialog{position:relative;padding-top:42px}
+.pet-profile-x{position:absolute;right:10px;top:10px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:#f1e5f3;color:#684777;font-size:25px;line-height:1;cursor:pointer;z-index:2;touch-action:manipulation}
+.pet-profile-x:focus-visible{outline:3px solid #a66bb4;outline-offset:2px}
+.pet-profile-x:active{transform:scale(.94)}
 .pet-profile-top{display:flex;align-items:center;gap:12px}
 .pet-profile-art{width:92px;height:104px;display:grid;place-items:center;flex:0 0 92px;border-radius:17px;background:linear-gradient(145deg,#f7e8f4,#e5f1e8)}
 .pet-profile-art svg{width:82px;height:96px}
