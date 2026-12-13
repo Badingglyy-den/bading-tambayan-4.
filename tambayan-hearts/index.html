@@ -2953,7 +2953,12 @@ updateRoomAtmosphere();setInterval(updateRoomAtmosphere,60000);
  const root=document.getElementById("thVisitWorld"),scene=document.getElementById("vwScene"),scenery=document.getElementById("vwScenery"),pet=document.getElementById("vwPet"),title=document.getElementById("vwTitle"),subtitle=document.getElementById("vwSubtitle"),message=document.getElementById("vwMessage"),actions=document.getElementById("vwActions"),count=document.getElementById("vwVisitCount");
  if(!root||!scene)return;
  let activePlace=null,visits={};try{visits=JSON.parse(localStorage.getItem("tambayanHeartsPlaceVisits")||"{}")||{}}catch(e){}
+ let momentTimer=0;
  function say(text){message.textContent=text;pet.classList.remove("walking");}
+ function react(kind){
+  scene.dataset.moment=kind;scenery.classList.remove("vw-moment");void scenery.offsetWidth;scenery.classList.add("vw-moment");
+  window.clearTimeout(momentTimer);momentTimer=window.setTimeout(()=>{if(scene.dataset.moment===kind)delete scene.dataset.moment;scenery.classList.remove("vw-moment")},1900);
+ }
  function open(id){
   const p=places[id];if(!p)return;activePlace=id;scene.dataset.place=id;title.textContent=p.title;subtitle.textContent=p.subtitle;scenery.innerHTML=(p.tree?'<div class="vw-tree"></div>':"")+p.scenery;
   actions.innerHTML=p.actions.map((a,i)=>'<button class="vw-action" type="button" data-vw-action="'+i+'"><span>'+a[0]+'</span>'+a[1]+'</button>').join("");
@@ -2971,8 +2976,20 @@ updateRoomAtmosphere();setInterval(updateRoomAtmosphere,60000);
  document.querySelectorAll("[data-visit-place]").forEach(btn=>{if(btn.dataset.vwBound)return;btn.dataset.vwBound="1";btn.addEventListener("click",()=>open(btn.dataset.visitPlace))});
  document.getElementById("vwClose").addEventListener("click",close);
  root.addEventListener("click",e=>{
-  const action=e.target.closest("[data-vw-action]");if(action&&activePlace){const item=places[activePlace].actions[Number(action.dataset.vwAction)];if(item){say(item[2]);pet.classList.add("happy");setTimeout(()=>pet.classList.remove("happy"),850)}return}
-  const hotspot=e.target.closest("[data-vw-hotspot]");if(hotspot&&activePlace){const item=places[activePlace].hotspots[Number(hotspot.dataset.vwHotspot)];if(item)say("Pip explores: "+item[1]+". "+(activePlace==="pond"?"The water shimmers nearby.":activePlace==="garden"?"A butterfly flutters past.":"Something lovely catches Pip's attention."));return}
+  const action=e.target.closest("[data-vw-action]");if(action&&activePlace){
+   const index=Number(action.dataset.vwAction),item=places[activePlace].actions[index];
+   if(item){say(item[2]);pet.classList.add("happy");setTimeout(()=>pet.classList.remove("happy"),850);
+    const moments={village:["greeting","bubbles","dance"],fountain:["wish","splash","sparkle"],market:["snack","browse","souvenir"],pond:["fishing","ducklings","moonpetal"],garden:["butterflies","watering","sprout"]};
+    react((moments[activePlace]||[])[index]||"hello");
+   }return
+  }
+  const hotspot=e.target.closest("[data-vw-hotspot]");if(hotspot&&activePlace){
+   const index=Number(hotspot.dataset.vwHotspot),item=places[activePlace].hotspots[index];
+   if(item){say("Pip explores: "+item[1]+". "+(activePlace==="pond"?"The water shimmers nearby.":activePlace==="garden"?"A butterfly flutters past.":"Something lovely catches Pip's attention."));
+    const moments={village:["greeting","cottages"],fountain:["watch","wish"],market:["fruit","craft"],pond:["ducklings","fish"],garden:["butterflies","flowers"]};
+    react((moments[activePlace]||[])[index]||"hello");
+   }return
+  }
  });
  scene.addEventListener("pointerdown",e=>{
   if(e.target.closest("button")||!activePlace)return;const r=scene.getBoundingClientRect(),x=Math.max(8,Math.min(92,(e.clientX-r.left)/r.width*100)),y=Math.max(16,Math.min(53,(r.bottom-e.clientY)/r.height*100));
@@ -2981,6 +2998,36 @@ updateRoomAtmosphere();setInterval(updateRoomAtmosphere,60000);
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!root.hidden)close()});
 })();
 </script>
+
+<style id="th-visit-world-living-moments-v1">
+/* Each visit activity briefly changes the world around Pip, not just the speech bubble. */
+#thVisitWorld #vwScenery{transition:filter .25s}
+#thVisitWorld #vwScene[data-moment] #vwScenery{filter:saturate(1.13) brightness(1.025)}
+#thVisitWorld #vwScene[data-moment] #vwScenery:after{content:"✦  ·  ✧  ·  ✦";position:absolute;z-index:8;left:50%;top:24%;transform:translateX(-50%);color:#fff9;font-size:clamp(18px,3vw,28px);letter-spacing:12px;white-space:nowrap;text-shadow:0 0 12px #fff;pointer-events:none;animation:vwMomentSparkle 1.35s ease both}
+#thVisitWorld #vwScene[data-moment="wish"] .vw-landmark.primary,#thVisitWorld #vwScene[data-moment="splash"] .vw-landmark.primary{animation:vwFountainGlow .8s ease-in-out 2}
+#thVisitWorld #vwScene[data-moment="wish"] .vw-deco,#thVisitWorld #vwScene[data-moment="splash"] .vw-deco{animation:vwCoinHop .65s ease-in-out 2}
+#thVisitWorld #vwScene[data-moment="fishing"] .vw-water,#thVisitWorld #vwScene[data-moment="ducklings"] .vw-water,#thVisitWorld #vwScene[data-moment="fish"] .vw-water{animation:vwPondRipple .75s ease-in-out 2}
+#thVisitWorld #vwScene[data-moment="fishing"] .vw-water:after,#thVisitWorld #vwScene[data-moment="ducklings"] .vw-water:after,#thVisitWorld #vwScene[data-moment="fish"] .vw-water:after{content:"";position:absolute;inset:20% 16%;border:3px solid #fff9;border-radius:50%;animation:vwRippleRing .9s ease-out 2}
+#thVisitWorld #vwScene[data-moment="watering"] .vw-flower,#thVisitWorld #vwScene[data-moment="flowers"] .vw-flower,#thVisitWorld #vwScene[data-moment="sprout"] .vw-flower{animation:vwFlowerBloom .8s cubic-bezier(.2,.8,.2,1) 2;filter:drop-shadow(0 0 12px #fff5)}
+#thVisitWorld #vwScene[data-moment="butterflies"] .vw-deco{animation:vwButterflyDance .8s ease-in-out 2}
+#thVisitWorld #vwScene[data-moment="snack"] .vw-stall,#thVisitWorld #vwScene[data-moment="browse"] .vw-stall,#thVisitWorld #vwScene[data-moment="fruit"] .vw-stall,#thVisitWorld #vwScene[data-moment="craft"] .vw-stall{animation:vwMarketWelcome .55s ease-in-out 2}
+#thVisitWorld #vwScene[data-moment="snack"] .vw-deco,#thVisitWorld #vwScene[data-moment="souvenir"] .vw-deco{animation:vwTreatBounce .55s ease-in-out 2}
+#thVisitWorld #vwScene[data-moment="bubbles"] .vw-deco{animation:vwBubbleFloat 1s ease-in-out 2}
+#thVisitWorld #vwScene[data-moment="dance"] .vw-landmark,#thVisitWorld #vwScene[data-moment="greeting"] .vw-landmark{animation:vwFriendlyBob .5s ease-in-out 2}
+#thVisitWorld #vwScene[data-moment="cottages"] .vw-landmark.secondary{animation:vwFriendlyBob .65s ease-in-out 2}
+@keyframes vwMomentSparkle{0%{opacity:0;scale:.5;translate:-50% 8px}35%{opacity:1;scale:1.1}100%{opacity:0;scale:.9;translate:-50% -14px}}
+@keyframes vwFountainGlow{50%{filter:drop-shadow(0 0 18px #fff4a9) brightness(1.18);transform:translateY(-5px)}}
+@keyframes vwCoinHop{50%{translate:0 -13px;rotate:18deg}}
+@keyframes vwPondRipple{50%{filter:brightness(1.2) saturate(1.25);transform:scale(1.025)}}
+@keyframes vwRippleRing{0%{transform:scale(.35);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+@keyframes vwFlowerBloom{0%,100%{scale:1}50%{scale:1.28;rotate:8deg}}
+@keyframes vwButterflyDance{0%,100%{translate:0 0}50%{translate:18px -18px;rotate:20deg}}
+@keyframes vwMarketWelcome{0%,100%{translate:0 0}50%{translate:0 -5px;rotate:-1deg}}
+@keyframes vwTreatBounce{50%{translate:0 -14px;rotate:12deg;scale:1.12}}
+@keyframes vwBubbleFloat{50%{translate:16px -22px;scale:1.2}}
+@keyframes vwFriendlyBob{50%{translate:0 -6px;rotate:2deg}}
+@media(prefers-reduced-motion:reduce){#thVisitWorld #vwScene[data-moment] #vwScenery:after{display:none}}
+</style>
 </body></html>
 <style>
 /* Carousel should travel side-to-side around its upright vertical axis,
