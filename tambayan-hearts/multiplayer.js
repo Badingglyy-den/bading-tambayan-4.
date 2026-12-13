@@ -441,18 +441,28 @@
     const svg = container.querySelector('svg');
     if (!svg) return;
     let g = svg.querySelector('#petSpeciesDetails');
-    if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('id','petSpeciesDetails'); g.setAttribute('pointer-events','none'); const head=svg.querySelector('#petHead'); svg.insertBefore(g,head||null); }
+    if (!g) {
+      g = document.createElementNS('http://www.w3.org/2000/svg','g');
+      g.setAttribute('id','petSpeciesDetails');
+      g.setAttribute('pointer-events','none');
+      const head=svg.querySelector('#petHead');
+      svg.insertBefore(g,head||null);
+    }
     const s=SPECIES[species]||SPECIES.bunny;
     const art={
       bunny:'',
-      bear:'<circle cx="79" cy="52" r="18" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="141" cy="52" r="18" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="79" cy="52" r="9" fill="'+s.shade+'"/><circle cx="141" cy="52" r="9" fill="'+s.shade+'"/>',
-      fox:'<path d="M57 67 L72 4 Q91 19 98 65Z M123 65 Q130 19 149 4 L164 67Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M72 49 L76 18 L91 53Z M129 53 L144 18 L148 49Z" fill="'+s.shade+'"/>',
-      cat:'<path d="M55 67 L67 5 L103 55Z M117 55 L153 5 L165 67Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M69 49 L73 21 L93 54Z M127 54 L147 21 L151 49Z" fill="'+s.shade+'"/>',
-      puppy:'<path d="M76 60 Q36 37 34 89 Q38 123 70 111Z M144 60 Q184 37 186 89 Q182 123 150 111Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/>',
-      deer:'<ellipse cx="79" cy="53" rx="16" ry="25" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><ellipse cx="141" cy="53" rx="16" ry="25" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M83 38 Q60 8 58 1 M67 19 L49 17 M137 38 Q160 8 162 1 M153 19 L171 17" fill="none" stroke="'+s.detail+'" stroke-width="5" stroke-linecap="round"/>',
-      frog:'<circle cx="79" cy="48" r="19" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="141" cy="48" r="19" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/>'
+      bear:'<circle cx="79" cy="52" r="18" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="141" cy="52" r="18" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="79" cy="52" r="9" fill="'+s.shade+'"/><circle cx="141" cy="52" r="9" fill="'+s.shade+'"/><path d="M76 190 Q110 178 144 190" fill="none" stroke="'+s.shade+'" stroke-width="5" opacity=".8"/>',
+      fox:'<path d="M57 67 L72 4 Q91 19 98 65Z M123 65 Q130 19 149 4 L164 67Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M72 49 L76 18 L91 53Z M129 53 L144 18 L148 49Z" fill="'+s.shade+'"/><path d="M145 177 Q196 167 192 205 Q177 226 150 207 Q181 207 176 190Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M176 190 Q190 194 192 205 Q177 218 164 211Z" fill="'+s.shade+'"/>',
+      cat:'<path d="M55 67 L67 5 L103 55Z M117 55 L153 5 L165 67Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M69 49 L73 21 L93 54Z M127 54 L147 21 L151 49Z" fill="'+s.shade+'"/><path d="M159 190 Q192 170 184 145 Q178 130 192 119" fill="none" stroke="'+s.fur+'" stroke-width="13" stroke-linecap="round"/><path d="M159 190 Q192 170 184 145" fill="none" stroke="'+s.detail+'" stroke-width="2"/>',
+      puppy:'<path d="M76 60 Q36 37 34 89 Q38 123 70 111Z M144 60 Q184 37 186 89 Q182 123 150 111Z" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M160 184 Q187 165 190 185 Q190 201 171 199" fill="none" stroke="'+s.fur+'" stroke-width="13" stroke-linecap="round"/>',
+      deer:'<ellipse cx="79" cy="53" rx="16" ry="25" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><ellipse cx="141" cy="53" rx="16" ry="25" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><path d="M83 38 Q60 8 58 1 M67 19 L49 17 M137 38 Q160 8 162 1 M153 19 L171 17" fill="none" stroke="'+s.detail+'" stroke-width="5" stroke-linecap="round"/><circle cx="86" cy="157" r="4" fill="'+s.shade+'"/><circle cx="132" cy="177" r="4" fill="'+s.shade+'"/><circle cx="106" cy="191" r="3.5" fill="'+s.shade+'"/>',
+      frog:'<circle cx="79" cy="48" r="19" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><circle cx="141" cy="48" r="19" fill="'+s.fur+'" stroke="'+s.detail+'" stroke-width="3"/><ellipse cx="110" cy="185" rx="37" ry="18" fill="'+s.shade+'" opacity=".75"/><circle cx="85" cy="160" r="5" fill="'+s.shade+'"/><circle cx="137" cy="160" r="5" fill="'+s.shade+'"/>'
     };
     g.innerHTML=art[species]||'';
+    container.dataset.species=species;
+    container.style.setProperty('--pet-fur',s.fur);
+    container.style.setProperty('--pet-shade',s.shade);
+    container.style.setProperty('--pet-detail',s.detail);
   }
 
   function applySpecies(species) {
