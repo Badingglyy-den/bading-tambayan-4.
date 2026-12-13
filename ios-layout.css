@@ -1,0 +1,157 @@
+/* iOS-only layout corrections. Activated only by ios-layout.js. */
+html.bt-ios, html.bt-ios body { min-height:100%; overscroll-behavior-y:none; }
+html.bt-ios { -webkit-text-size-adjust:100%; }
+html.bt-ios body {
+  padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important;
+}
+html.bt-ios :where(button,a,[role="button"],input,select,textarea) {
+  -webkit-tap-highlight-color:transparent;
+}
+html.bt-ios :where(button,a,[role="button"]) { touch-action:manipulation; }
+html.bt-ios :where(input,select,textarea) { font-size:16px; }
+html.bt-ios .topbar {
+  padding-top:max(8px,env(safe-area-inset-top));
+  padding-left:max(12px,env(safe-area-inset-left));
+  padding-right:max(12px,env(safe-area-inset-right));
+}
+html.bt-ios .app-nav {
+  position:fixed !important; top:auto !important; bottom:0 !important;
+  left:0 !important; right:0 !important; z-index:10050 !important;
+  padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right)) !important;
+  min-height:calc(62px + env(safe-area-inset-bottom));
+  box-sizing:border-box !important;
+  background:rgba(20,14,37,.98) !important;
+  -webkit-backdrop-filter:blur(18px);
+}
+html.bt-ios .app-nav button {
+  min-height:48px !important; min-width:44px !important;
+  padding:9px 6px !important; flex:1 1 0 !important;
+}
+html.bt-ios .app-nav-more-panel {
+  max-height:calc(var(--bt-ios-vh, 100dvh) - 110px - env(safe-area-inset-top)) !important;
+  padding-bottom:max(10px,env(safe-area-inset-bottom)) !important;
+  -webkit-overflow-scrolling:touch;
+}
+html.bt-ios .app-view { scroll-margin-top:calc(env(safe-area-inset-top) + 12px); }
+html.bt-ios main.shell, html.bt-ios .shell {
+  padding-left:max(12px,env(safe-area-inset-left));
+  padding-right:max(12px,env(safe-area-inset-right));
+}
+html.bt-ios :where(dialog,.modal[role="dialog"],.modal[aria-modal="true"]) {
+  max-height:calc(var(--bt-ios-vh, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
+  max-width:calc(100vw - 20px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+html.bt-ios :where(dialog[open],.modal[open]) { margin-top:auto; margin-bottom:auto; }
+html.bt-ios #btDmPanel {
+  top:calc(env(safe-area-inset-top) + 12px) !important;
+  max-height:calc(var(--bt-ios-vh, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px) !important;
+}
+html.bt-ios #btDmWindow:not([hidden]) {
+  max-height:calc(var(--bt-ios-vh, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px) !important;
+}
+html.bt-ios #btDmWindow.bt-dm-maximized {
+  top:var(--bt-ios-vv-top, 0px) !important;
+  bottom:auto !important;
+  height:var(--bt-ios-vh, 100dvh) !important;
+  max-height:var(--bt-ios-vh, 100dvh) !important;
+  padding-top:env(safe-area-inset-top) !important;
+  padding-bottom:env(safe-area-inset-bottom) !important;
+}
+html.bt-ios #btDmWindow #btDmMessages,
+html.bt-ios #btRoomConversationLayer,
+html.bt-ios #btChatroomPage {
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+html.bt-ios #btRoomConversationLayer,
+html.bt-ios #btRoomConversationLayer #onlineTambayan {
+  height:var(--bt-ios-vh, 100dvh) !important;
+}
+html.bt-ios #btChatroomPage {
+  height:var(--bt-ios-vh, 100dvh);
+  padding-top:calc(12px + env(safe-area-inset-top));
+  padding-bottom:calc(20px + env(safe-area-inset-bottom));
+}
+html.bt-ios .app-nav :focus-visible,
+html.bt-ios :where(button,a,input,select,textarea):focus-visible {
+  scroll-margin-block:90px;
+}
+html.bt-ios.bt-ios-keyboard-open body { padding-bottom:env(safe-area-inset-bottom) !important; }
+html.bt-ios.bt-ios-keyboard-open .app-nav { transform:translateY(110%); pointer-events:none; }
+html.bt-ios.bt-ios-keyboard-open #btDmWindow.bt-dm-maximized {
+  height:var(--bt-ios-vh, 100dvh) !important; max-height:var(--bt-ios-vh, 100dvh) !important;
+}
+@media (max-width:430px) {
+  html.bt-ios .topbar { gap:8px; align-items:center; }
+  html.bt-ios .topbar .brand { min-width:0; }
+  html.bt-ios .topbar .brand small { letter-spacing:1px; }
+  html.bt-ios .top-actions { gap:6px; }
+  html.bt-ios .top-actions > * { flex:0 0 auto; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html.bt-ios .app-nav, html.bt-ios .app-nav button { transition:none !important; }
+}
+
+/* Tambayan Hearts standalone world */
+html.bt-ios .app {
+  min-height:var(--bt-ios-vh, 100dvh);
+  padding-top:calc(12px + env(safe-area-inset-top));
+  padding-bottom:calc(18px + env(safe-area-inset-bottom));
+  padding-left:max(12px,env(safe-area-inset-left));
+  padding-right:max(12px,env(safe-area-inset-right));
+}
+html.bt-ios .top { flex-wrap:wrap; align-items:flex-start; padding-top:4px; }
+html.bt-ios .top-right { flex-wrap:wrap; justify-content:flex-end; }
+html.bt-ios .layout { grid-template-columns:minmax(0,1fr) !important; }
+html.bt-ios .main, html.bt-ios .side { min-width:0; width:100%; }
+html.bt-ios .panel { min-width:0; }
+html.bt-ios .canvas-wrap { padding-left:8px; padding-right:8px; }
+html.bt-ios .game-canvas { touch-action:pan-y; }
+html.bt-ios :where(.soft-btn,.action-btn,.tab,.pill,.back) { min-height:44px; }
+html.bt-ios .controls { gap:8px; }
+html.bt-ios .world-head { flex-wrap:wrap; align-items:flex-start; }
+html.bt-ios .world-head .hint { text-align:left; }
+html.bt-ios .pet-actions, html.bt-ios .activity-actions { flex-wrap:wrap; }
+html.bt-ios .modal, html.bt-ios .overlay, html.bt-ios .drawer {
+  max-height:var(--bt-ios-vh, 100dvh);
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* Expedition and Whispering Forest full-screen controls */
+html.bt-ios .game, html.bt-ios .world {
+  height:var(--bt-ios-vh, 100dvh) !important;
+  min-height:var(--bt-ios-vh, 100dvh) !important;
+}
+html.bt-ios .hud {
+  top:calc(8px + env(safe-area-inset-top)) !important;
+  left:max(8px,env(safe-area-inset-left)) !important;
+  right:max(8px,env(safe-area-inset-right)) !important;
+  gap:6px;
+}
+html.bt-ios .controls {
+  bottom:calc(10px + env(safe-area-inset-bottom)) !important;
+  left:max(10px,env(safe-area-inset-left)) !important;
+}
+html.bt-ios .buttons {
+  bottom:calc(10px + env(safe-area-inset-bottom)) !important;
+  right:max(10px,env(safe-area-inset-right)) !important;
+}
+html.bt-ios .nearby {
+  bottom:calc(110px + env(safe-area-inset-bottom)) !important;
+}
+html.bt-ios .toast {
+  bottom:calc(185px + env(safe-area-inset-bottom)) !important;
+}
+html.bt-ios .objective, html.bt-ios .quest {
+  top:calc(64px + env(safe-area-inset-top)) !important;
+  max-width:calc(100vw - 24px);
+}
+html.bt-ios .topbar, html.bt-ios .hud, html.bt-ios .quest, html.bt-ios .objective {
+  max-width:100vw;
+}
+html.bt-ios .hud .glass { min-width:0; }
+html.bt-ios .hud .stats { flex-wrap:wrap; justify-content:flex-end; }
