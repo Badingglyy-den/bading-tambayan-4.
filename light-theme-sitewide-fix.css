@@ -1,0 +1,415 @@
+/* SITE-WIDE LIGHT THEME READABILITY — Cloud, Peach, Matcha
+   Final shared layer: improve contrast across every section, not just Comfort Corner.
+   Keeps intentionally dark game scenes and their artwork intact. */
+html body[data-theme="cloud"]{
+  --bt-text:#292238;--bt-muted:#51465f;--bt-accent:#68428e;--bt-accent-strong:#8a65ad;
+  --bt-border:#67517d55;--bt-surface:#fffdfd;--bt-surface-raised:#eee6f4;
+  color:#292238!important;
+}
+html body[data-theme="peach"]{
+  --bt-text:#38231c;--bt-muted:#63483d;--bt-accent:#91472f;--bt-accent-strong:#b76548;
+  --bt-border:#87553e55;--bt-surface:#fffaf5;--bt-surface-raised:#f5e1d5;
+  color:#38231c!important;
+}
+html body[data-theme="matcha"]{
+  --bt-text:#243326;--bt-muted:#485c46;--bt-accent:#456b3d;--bt-accent-strong:#668958;
+  --bt-border:#4c684755;--bt-surface:#fbfdf6;--bt-surface-raised:#e4ecd9;
+  color:#243326!important;
+}
+
+/* Default text roles across all website sections and feature panels. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(h1,h2,h3,h4,h5,h6,strong,b,legend,summary,figcaption,dt,dd){
+  color:var(--bt-text)!important;-webkit-text-fill-color:var(--bt-text)!important;
+  opacity:1!important;text-shadow:none;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(p,li,label,small,span,div,blockquote,time){
+  text-shadow:none;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(.muted,.hint,.help-text,.form-hint,.form-note,.empty-state,.section-note,
+ .footer,.entry-meta,.stat span,.stat small,.diary-form label,.modal label,
+ .shop-item p,.feed-item small,.prompt-box p,.daily-challenge-copy p,
+ .shared-spaces-intro-copy,.comfort-journal-footer){
+  color:var(--bt-muted)!important;-webkit-text-fill-color:var(--bt-muted)!important;
+  opacity:1!important;
+}
+
+/* Shared surfaces: cards, panels, menus, dialogs and content containers. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(.panel,.content-panel,.theme-panel,.shop-panel,.collection-panel,
+ .achievements-panel,.settings-card,.settings-panel,.profile-card,.account-card,
+ .section-card,.diary-form,.diary-list-panel,.hangout-card,.lounge-section,
+ .game-card,.tool-card,.stat,.world-card,.shop-item,.kind-item,.daily-challenge-card){
+  color:var(--bt-text);border-color:var(--bt-border);
+}
+html body[data-theme="cloud"] :is(.panel,.content-panel,.theme-panel,.shop-panel,
+ .collection-panel,.achievements-panel,.settings-card,.settings-panel,.profile-card,
+ .account-card,.section-card,.diary-form,.diary-list-panel,.hangout-card,.lounge-section){
+  background-color:#fffdfd;
+}
+html body[data-theme="peach"] :is(.panel,.content-panel,.theme-panel,.shop-panel,
+ .collection-panel,.achievements-panel,.settings-card,.settings-panel,.profile-card,
+ .account-card,.section-card,.diary-form,.diary-list-panel,.hangout-card,.lounge-section){
+  background-color:#fffaf5;
+}
+html body[data-theme="matcha"] :is(.panel,.content-panel,.theme-panel,.shop-panel,
+ .collection-panel,.achievements-panel,.settings-card,.settings-panel,.profile-card,
+ .account-card,.section-card,.diary-form,.diary-list-panel,.hangout-card,.lounge-section){
+  background-color:#fbfdf6;
+}
+
+/* Keep individual cards subtly tinted, with enough separation from the page. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(.game-card,.tool-card,.stat,.world-card,.shop-item,.kind-item,.daily-challenge-card,
+ .collection-pill,.chip,.theme-choice,.soft-btn,.secondary-btn,.choice-btn,.icon-btn){
+  background-color:var(--bt-surface-raised);color:var(--bt-text)!important;
+  border-color:var(--bt-border)!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(.topbar,.subnav,.site-nav,.mobile-nav,.bottom-nav){
+  background:color-mix(in srgb,var(--bt-surface) 96%,transparent)!important;
+  color:var(--bt-text)!important;border-color:var(--bt-border)!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(.topbar,.subnav,.site-nav,.mobile-nav,.bottom-nav) *{
+  color:var(--bt-text)!important;-webkit-text-fill-color:var(--bt-text)!important;
+}
+
+/* Inputs, selects, placeholders, tabs and secondary controls. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(input,textarea,select,option){
+  background:var(--bt-surface-raised)!important;color:var(--bt-text)!important;
+  -webkit-text-fill-color:var(--bt-text)!important;border-color:var(--bt-border)!important;
+  caret-color:var(--bt-text);
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(input,textarea,select)::placeholder{
+  color:var(--bt-muted)!important;-webkit-text-fill-color:var(--bt-muted)!important;opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(.soft-btn,.secondary-btn,.choice-btn,.theme-choice,.icon-btn,.tab){
+  color:var(--bt-text)!important;-webkit-text-fill-color:var(--bt-text)!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(.primary-btn,.small-btn){
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) a:not(.primary-btn):not(.small-btn){
+  color:var(--bt-accent);
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(.eyebrow,.world-kicker,.tiny-link,.entry-actions button,.tool-card strong){
+  color:var(--bt-accent)!important;-webkit-text-fill-color:var(--bt-accent)!important;
+}
+
+/* Preserve purpose-built dark chat and immersive horror-game scenes. */
+html body[data-theme] #onlineTambayan .online-message-content,
+html body[data-theme] #onlineTambayan .online-message-content *{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html body[data-theme] #onlineTambayan .online-compose,
+html body[data-theme] #onlineTambayan .online-compose input,
+html body[data-theme] #onlineTambayan #onlineMessageInput{
+  background:#171126!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ :is(#nullWorld,.null-world,.null-game,.null-world-screen,.null-game-screen){
+  color:inherit;
+}
+
+
+/* DARK FEATURE SURFACES — preserve light-on-dark typography in the light themes.
+   These feature areas intentionally keep their own dark visual treatment. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #home > .stats-grid,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #home #mystery + .tool-grid .tool-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #home #hangout + .hangout-layout .lounge-section .tool-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-mailbox,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-wing,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .advanced-op-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-shell,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-hero,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-command,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-destinations,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-exploration,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-briefing,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-planet-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #cosmicFrontier .cosmic-find,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #dopamineDistrict .dopamine-hero,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #dopamineDistrict .dop-sensory-room,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #dopamineDistrict .dop-hunt-scene[data-hunt-theme="final"]{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) :is(
+  .mystery-mailbox,.mystery-wing,.advanced-op-card,#rageRoom .rage-shell,
+  #rageRoom .rage-hero,#rageRoom .rage-card,#cosmicFrontier .cosmic-command,
+  #cosmicFrontier .cosmic-destinations,#cosmicFrontier .cosmic-exploration,
+  #cosmicFrontier .cosmic-briefing,#cosmicFrontier .cosmic-planet-card,
+  #cosmicFrontier .cosmic-find,#dopamineDistrict .dopamine-hero,
+  #dopamineDistrict .dop-sensory-room,#dopamineDistrict .dop-hunt-scene[data-hunt-theme="final"]
+) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,span,strong,b,em,i,summary,figcaption,blockquote,output){
+  color:#f7f2ff!important;
+  -webkit-text-fill-color:#f7f2ff!important;
+  opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) :is(
+  .mystery-mailbox,.mystery-wing,.advanced-op-card,#rageRoom .rage-shell,
+  #rageRoom .rage-hero,#rageRoom .rage-card,#cosmicFrontier .cosmic-command,
+  #cosmicFrontier .cosmic-destinations,#cosmicFrontier .cosmic-exploration,
+  #cosmicFrontier .cosmic-briefing,#cosmicFrontier .cosmic-planet-card,
+  #cosmicFrontier .cosmic-find,#dopamineDistrict .dopamine-hero,
+  #dopamineDistrict .dop-sensory-room,#dopamineDistrict .dop-hunt-scene[data-hunt-theme="final"]
+) :is(.eyebrow,.muted,.hint,.help-text,.form-hint,.form-note,.mystery-small-note,
+  .mystery-room-index,.mystery-paper-label,.mystery-progress-line,.rage-muted,
+  .rage-status,.cosmic-briefing-foot,.cosmic-selection-status,.cosmic-footer){
+  color:#d9cde8!important;
+  -webkit-text-fill-color:#d9cde8!important;
+}
+
+/* The mystery mailbox letter and stationery are deliberately parchment-light. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-mailbox .mailbox-letter,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-mailbox .mailbox-letter *{
+  color:#403346!important;-webkit-text-fill-color:#403346!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-mailbox .mailbox-open-btn,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-mailbox .mailbox-replies button,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .mystery-wing .mystery-action-button{
+  color:#302438!important;-webkit-text-fill-color:#302438!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #dopamineDistrict .dopamine-hero :is(h2,p,strong,small){
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #dopamineDistrict .dop-sensory-room *,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-shell *{
+  color:#f7f2ff!important;-webkit-text-fill-color:#f7f2ff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #rageRoom .rage-btn{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+
+
+/* FINAL CONTRAST OVERRIDES — dark immersive Dreamscape and map panels.
+   The shared light-theme heading rules above must not turn these panels' text
+   near-black. Keep their intentionally dark surfaces and restore pale text. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #home :is(.verse-map-panel,.hidden-entrance,.hidden-room-card,.hidden-room){
+  color:#f7f1ff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #home :is(.verse-map-panel,.hidden-entrance,.hidden-room-card,.hidden-room)
+ :is(h1,h2,h3,h4,h5,h6,p,li,label,small,span,strong,b,em,i,blockquote,figcaption){
+  color:#f4eaff!important;
+  -webkit-text-fill-color:#f4eaff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #home .verse-map-panel :is(.map-caption,.map-location,.map-location strong,.map-location small){
+  color:#f4eaff!important;
+  -webkit-text-fill-color:#f4eaff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #home .hidden-entrance a,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #home .hidden-entrance .tiny-link{
+  color:#d7b2ff!important;
+  -webkit-text-fill-color:#d7b2ff!important;
+}
+
+/* Dreamscape screens intentionally use midnight/violet environments even while
+   the surrounding site uses a light palette. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #dreamscapeOverlay{
+  color:#f7f2ff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #dreamscapeOverlay :is(h1,h2,h3,h4,h5,h6,p,li,label,small,span,strong,b,em,i,summary,figcaption,blockquote,output){
+  color:#f4efff!important;
+  -webkit-text-fill-color:#f4efff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #dreamscapeOverlay :is(.dream-kicker,.dream-control-hint,.dream-footnote,.dream-muted,.dream-realm-card small,.dream-notice){
+  color:#d9cde8!important;
+  -webkit-text-fill-color:#d9cde8!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #dreamscapeOverlay :is(.dream-primary,.dream-interact){
+  color:#241735!important;
+  -webkit-text-fill-color:#241735!important;
+}
+
+
+/* TAMBAYAN LOUNGE — restore readable type on its midnight section backgrounds.
+   Keep the pastel welcome panel and light activity/tool cards dark-texted. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout{
+  color:#f7f2ff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout :is(h1,h2,h3,h4,p,.section-note,.eyebrow){
+  color:#f4efff!important;
+  -webkit-text-fill-color:#f4efff!important;
+  opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout > .lounge-section{
+  color:#f7f2ff!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout > .lounge-section > :is(h1,h2,h3,h4,p,small,label,.eyebrow,.section-note,.garden-intro,.shared-spaces-intro-copy,.gc-intro,.game-corner-intro,.lounge-section-copy){
+  color:#f4efff!important;
+  -webkit-text-fill-color:#f4efff!important;
+  opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout > .lounge-section :is(.eyebrow,.section-note,.garden-intro,.shared-spaces-intro-copy,.gc-intro,.game-corner-intro,.lounge-section-copy,.muted,.hint,.help-text,.form-note,.form-hint){
+  color:#d9cde8!important;
+  -webkit-text-fill-color:#d9cde8!important;
+  opacity:1!important;
+}
+/* Activity cards and the pastel welcome panel are intentionally light surfaces. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout .lounge-welcome,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout .lounge-welcome *{
+  color:#30263a!important;
+  -webkit-text-fill-color:#30263a!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout .tool-card,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) .hangout-layout .tool-card *{
+  color:#30263a!important;
+  -webkit-text-fill-color:#30263a!important;
+}
+
+
+/* Lounge's mixed-surface typography is now owned by this stylesheet;
+   background-aware-contrast.js deliberately skips this world. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout .lounge-section,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout .lounge-section :is(h1,h2,h3,h4,h5,h6,p,li,label,small,span,strong,b,em,blockquote,figcaption,.eyebrow,.garden-intro,.shared-spaces-intro-copy,.form-note,.form-hint,.hint,.muted,.gc-intro){
+  color:#f4efff!important;
+  -webkit-text-fill-color:#f4efff!important;
+  opacity:1!important;
+}
+/* Light/pastel Lounge surfaces retain dark ink for comfortable contrast. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout :is(.lounge-welcome,.tool-card,.garden-spot,.garden-path-button,.garden-landscape,.shared-space-card),
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) #hangout :is(.lounge-welcome,.tool-card,.garden-spot,.garden-path-button,.garden-landscape,.shared-space-card) *{
+  color:#30263a!important;
+  -webkit-text-fill-color:#30263a!important;
+  opacity:1!important;
+}
+
+
+/* FINAL TARGETED FIX: Tambayan Lounge section heading sits OUTSIDE #hangout.
+   It needs its own light-on-midnight text treatment in all three light themes. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ .section-heading#hangout,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ .section-heading#hangout :is(h1,h2,h3,h4,p,span,.eyebrow,.section-note){
+  color:#f4efff!important;
+  -webkit-text-fill-color:#f4efff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ .section-heading#hangout :is(.eyebrow,.section-note){
+  color:#d9cde8!important;
+  -webkit-text-fill-color:#d9cde8!important;
+}
+
+/* Dreamscape controls: dark glass buttons use pale text; luminous/pastel action
+   buttons use dark ink. Realm tiles remain pale-text on their dark glass. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #dreamscapeOverlay button:not(.dream-primary):not(.dream-interact){
+  color:#f8f1ff!important;
+  -webkit-text-fill-color:#f8f1ff!important;
+  opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #dreamscapeOverlay :is(.dream-primary,.dream-interact){
+  color:#241735!important;
+  -webkit-text-fill-color:#241735!important;
+  opacity:1!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+ #dreamscapeOverlay button:disabled{
+  opacity:.55!important;
+}
+
+
+/* WORLD 06 HEADER — highest-priority override.
+   This heading is a standalone .section-heading#hangout immediately before
+   .hangout-layout, so target the header itself and every nested text node.
+   Do not rely on the lounge-layout selectors below it. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout *,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout *::before,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout *::after{
+  color:#f7f2ff!important;
+  -webkit-text-fill-color:#f7f2ff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout .eyebrow,
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"]) section.section-heading#hangout .section-note{
+  color:#e0d2f2!important;
+  -webkit-text-fill-color:#e0d2f2!important;
+}
+
+/* WORLD 06 HEADER — use each light palette's own ink, accent and muted
+   tokens. This header sits outside .hangout-layout, so it needs an explicit
+   theme-aware rule instead of the old pale-on-dark treatment. */
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+  section.section-heading#hangout h2{
+  color:var(--bt-text,#30283a)!important;
+  -webkit-text-fill-color:var(--bt-text,#30283a)!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+  section.section-heading#hangout .eyebrow{
+  color:var(--bt-accent,#76549b)!important;
+  -webkit-text-fill-color:var(--bt-accent,#76549b)!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body:is([data-theme="cloud"],[data-theme="peach"],[data-theme="matcha"])
+  section.section-heading#hangout .section-note{
+  color:var(--bt-muted,#655a70)!important;
+  -webkit-text-fill-color:var(--bt-muted,#655a70)!important;
+  opacity:1!important;
+}
+
+
+/* FINAL OVERRIDE — dark ink for the World 06 title on light palettes. */
+html body[data-theme="cloud"] section.section-heading#hangout > div > h2,
+html body[data-theme="peach"] section.section-heading#hangout > div > h2,
+html body[data-theme="matcha"] section.section-heading#hangout > div > h2{
+  color:#30283a!important;
+  -webkit-text-fill-color:#30283a!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+}
+
+
+/* MYSTERY MAILBOX — keep ink dark on the warm paper letter.
+   The global theme contrast rules must not turn this light card's text white. */
+html body[data-theme] #home .mystery-mailbox .mailbox-letter,
+html body[data-theme] #home .mystery-mailbox .mailbox-letter :is(h1,h2,h3,h4,h5,h6,p,small,span,strong,b,li,label){
+  color:#403346!important;
+  -webkit-text-fill-color:#403346!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body[data-theme] #home .mystery-mailbox .mailbox-letter-top,
+html body[data-theme] #home .mystery-mailbox .mailbox-letter-from small,
+html body[data-theme] #home .mystery-mailbox .mailbox-reply-area>p:first-child,
+html body[data-theme] #home .mystery-mailbox .mailbox-archive-heading{
+  color:#765f6a!important;
+  -webkit-text-fill-color:#765f6a!important;
+}
+html body[data-theme] #home .mystery-mailbox .mailbox-letter-message{
+  color:#594b58!important;
+  -webkit-text-fill-color:#594b58!important;
+}

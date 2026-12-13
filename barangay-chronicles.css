@@ -1,0 +1,358 @@
+/* Barangay Chronicles — a distinctly Filipino, scene-first neighborhood */
+#btBarangayChronicles{--bc-ink:#38251e;--bc-paper:#fff8e9;color:var(--bc-ink);overflow:hidden}
+#btBarangayChronicles .bc-shell{border:1px solid #e9c99b;border-radius:24px;background:#fff8e9;box-shadow:0 18px 48px #39200f18;overflow:hidden}
+#btBarangayChronicles .bc-hero{padding:clamp(18px,3vw,30px);background:linear-gradient(120deg,#fff0cf,#f8d9a9 55%,#e9b987);position:relative}
+#btBarangayChronicles .bc-kicker{font-size:11px;font-weight:1000;letter-spacing:.16em;color:#8a4526;text-transform:uppercase}
+#btBarangayChronicles .bc-hero h2{margin:7px 0 5px;color:#532b20;font-size:clamp(25px,4vw,38px);line-height:1.04}
+#btBarangayChronicles .bc-hero p{max-width:680px;margin:0;color:#684533;line-height:1.55}
+#btBarangayChronicles .bc-scene-wrap{padding:12px;background:#d9f0e7}
+#btBarangayChronicles .bc-scene{position:relative;isolation:isolate;min-height:clamp(320px,48vw,510px);border:5px solid #fff;border-radius:19px;overflow:hidden;background:linear-gradient(#9bd8e8 0 38%,#f4d99b 38% 42%,#9bc879 42% 100%);box-shadow:0 10px 24px #355b4430}
+#btBarangayChronicles .bc-sky{position:absolute;inset:0 0 58%;background:linear-gradient(#87cde5,#d5f0df)}
+#btBarangayChronicles .bc-sun{position:absolute;right:9%;top:9%;width:58px;height:58px;border-radius:50%;background:#ffe69a;box-shadow:0 0 0 14px #ffe69a40,0 0 45px #fff1a8}
+#btBarangayChronicles .bc-cloud{position:absolute;top:15%;left:15%;width:90px;height:25px;border-radius:30px;background:#ffffffb8;box-shadow:25px -13px 0 -3px #ffffffb8,52px 0 0 -5px #ffffffb8}
+#btBarangayChronicles .bc-hills{position:absolute;left:-5%;right:-5%;top:29%;height:23%;background:#79b66c;clip-path:polygon(0 70%,15% 8%,29% 61%,48% 0,67% 67%,83% 16%,100% 73%,100% 100%,0 100%)}
+#btBarangayChronicles .bc-ground{position:absolute;inset:48% 0 0;background:linear-gradient(165deg,#94c879,#70ad67)}
+#btBarangayChronicles .bc-road{position:absolute;left:-5%;right:-5%;bottom:9%;height:23%;background:#b9a58b;transform:rotate(-4deg);border-top:7px solid #e5d4b9;border-bottom:7px solid #e5d4b9}
+#btBarangayChronicles .bc-road:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:4px dashed #fff0c9}
+#btBarangayChronicles .bc-store{position:absolute;left:7%;top:36%;width:24%;height:34%;min-width:120px;background:#f6bd64;border:4px solid #78442c;border-radius:7px 7px 3px 3px;box-shadow:7px 8px 0 #4b50384a;cursor:pointer}
+#btBarangayChronicles .bc-store:before{content:"";position:absolute;left:-8%;right:-8%;top:-18%;height:23%;background:#c84c3b;border:3px solid #78442c;clip-path:polygon(0 100%,12% 0,88% 0,100% 100%)}
+#btBarangayChronicles .bc-store:after{content:"SARI-SARI STORE";position:absolute;left:0;right:0;top:9%;text-align:center;font-size:clamp(8px,1.1vw,12px);font-weight:1000;color:#542d20}
+#btBarangayChronicles .bc-store-window{position:absolute;left:12%;right:12%;top:36%;bottom:9%;background:repeating-linear-gradient(90deg,#8bc5c0 0 17%,#fff2cf 17% 21%);border:3px solid #78442c}
+#btBarangayChronicles .bc-carinderia{position:absolute;right:7%;top:37%;width:25%;height:31%;min-width:130px;background:#f4e6c4;border:4px solid #87523a;box-shadow:7px 8px 0 #4b50384a;cursor:pointer}
+#btBarangayChronicles .bc-carinderia:before{content:"KAINAN NI ALING NENA";position:absolute;top:8%;left:0;right:0;text-align:center;font-weight:1000;font-size:clamp(8px,1.1vw,12px);color:#6b3526}
+#btBarangayChronicles .bc-carinderia:after{content:"🍲  🍚  🥘";position:absolute;left:0;right:0;top:43%;text-align:center;font-size:clamp(15px,2vw,23px)}
+#btBarangayChronicles .bc-court{position:absolute;left:37%;top:48%;width:25%;height:25%;background:#d98a56;border:4px solid #f8e4bc;transform:skewY(-5deg);box-shadow:0 7px 0 #5e583b66;cursor:pointer}
+#btBarangayChronicles .bc-court:before{content:"BARANGAY COURT";position:absolute;inset:40% 0 auto;text-align:center;color:#fff6dc;font-size:clamp(8px,1.1vw,12px);font-weight:1000}
+#btBarangayChronicles .bc-court:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #fff6dc}
+#btBarangayChronicles .bc-trike{position:absolute;left:40%;bottom:10%;font-size:clamp(38px,6vw,66px);filter:drop-shadow(2px 5px 2px #35452d66);animation:bc-trike-bob 2.8s ease-in-out infinite;pointer-events:none}
+#btBarangayChronicles .bc-basket{position:absolute;right:22%;top:22%;font-size:clamp(30px,4vw,44px);filter:drop-shadow(2px 4px 2px #35452d55);pointer-events:none}
+#btBarangayChronicles .bc-tree{position:absolute;bottom:29%;font-size:clamp(35px,5vw,56px);filter:drop-shadow(2px 4px 2px #35452d55);pointer-events:none}
+#btBarangayChronicles .bc-tree.one{left:1%}#btBarangayChronicles .bc-tree.two{right:1%;bottom:26%}
+#btBarangayChronicles .bc-wire{position:absolute;left:0;right:0;top:29%;height:1px;background:#554d43;transform:rotate(-5deg);box-shadow:0 12px #554d43,0 24px #554d43}
+#btBarangayChronicles .bc-hotspot{position:absolute;z-index:3;border:2px solid #fff4d9;border-radius:999px;background:#613a2de8;color:white;padding:7px 11px;font-size:11px;font-weight:900;box-shadow:0 4px 12px #38201455;cursor:pointer;transition:transform .18s,background .18s}
+#btBarangayChronicles .bc-hotspot:hover,#btBarangayChronicles .bc-hotspot:focus-visible{transform:translateY(-3px) scale(1.04);background:#9b4d32;outline:3px solid #fff}
+#btBarangayChronicles .bc-hotspot.store{left:8%;top:70%}#btBarangayChronicles .bc-hotspot.kainan{right:6%;top:70%}#btBarangayChronicles .bc-hotspot.court{left:39%;top:76%}#btBarangayChronicles .bc-hotspot.kanto{left:43%;top:88%}
+#btBarangayChronicles .bc-lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);gap:14px;padding:16px;background:#fff8e9}
+#btBarangayChronicles .bc-card{border:1px solid #e7d2b5;border-radius:17px;background:#fffdf7;padding:15px;min-width:0}
+#btBarangayChronicles .bc-card h3{margin:0 0 7px;color:#593526;font-size:17px}
+#btBarangayChronicles .bc-dialogue{min-height:105px;color:#654d3d;line-height:1.55}
+#btBarangayChronicles .bc-speaker{font-weight:1000;color:#9a4e2f;margin-bottom:5px}
+#btBarangayChronicles .bc-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#btBarangayChronicles .bc-choice{border:1px solid #d5a978;border-radius:12px;padding:9px 12px;background:#fff0d9;color:#603722;font-weight:850;cursor:pointer}
+#btBarangayChronicles .bc-choice:hover{background:#ffe0b3}
+#btBarangayChronicles .bc-notice{font-size:13px;line-height:1.5;color:#735642}
+#btBarangayChronicles .bc-resident{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed #e5d2b9}
+#btBarangayChronicles .bc-face{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#f6dfbb;font-size:25px;flex:0 0 auto}
+#btBarangayChronicles .bc-resident strong{display:block;color:#573525;font-size:13px}
+#btBarangayChronicles .bc-resident small{color:#886f5b}
+@keyframes bc-trike-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@media(max-width:680px){#btBarangayChronicles .bc-lower{grid-template-columns:1fr}#btBarangayChronicles .bc-scene{min-height:390px}#btBarangayChronicles .bc-store{left:4%;width:29%;min-width:0}#btBarangayChronicles .bc-carinderia{right:4%;width:29%;min-width:0}#btBarangayChronicles .bc-court{left:36%;width:28%}#btBarangayChronicles .bc-hotspot{font-size:10px;padding:6px 8px}#btBarangayChronicles .bc-hotspot.kanto{left:38%}}
+@media(prefers-reduced-motion:reduce){#btBarangayChronicles .bc-trike{animation:none}}
+
+
+/* Visual polish pass: illustrated district, richer hierarchy and responsive scenery */
+#btBarangayChronicles .bc-shell{border:1px solid #e6c79f;border-radius:27px;background:linear-gradient(180deg,#fff8eb,#fffdf8);box-shadow:0 22px 60px #56351d20}
+#btBarangayChronicles .bc-hero{padding:clamp(20px,3.5vw,36px);background:radial-gradient(circle at 88% 12%,#fff8d5 0 5%,transparent 5.5%),linear-gradient(115deg,#fff1d4,#f5d5aa 55%,#e8b98e);border-bottom:1px solid #e8c9a4}
+#btBarangayChronicles .bc-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#btBarangayChronicles .bc-weather{font-size:11px;font-weight:900;color:#8b5a3d;background:#fff8e7b8;border:1px solid #f2d9ae;padding:7px 11px;border-radius:99px}
+#btBarangayChronicles .bc-weather i{font-style:normal;color:#d18b4c;padding:0 4px}
+#btBarangayChronicles .bc-hero h2{font-size:clamp(29px,5vw,46px);letter-spacing:-.04em;text-shadow:0 2px #fff8e8}
+#btBarangayChronicles .bc-hero h2 span{font-size:.72em}
+#btBarangayChronicles .bc-hero p{font-size:clamp(14px,1.5vw,16px);max-width:690px}
+#btBarangayChronicles .bc-hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+#btBarangayChronicles .bc-hero-tags span{font-size:11px;font-weight:850;color:#71452f;background:#fff8e9b8;border:1px solid #e9c79b;border-radius:99px;padding:7px 10px}
+#btBarangayChronicles .bc-scene-wrap{padding:clamp(10px,2vw,18px);background:linear-gradient(145deg,#d9eee0,#c8e3d8)}
+#btBarangayChronicles .bc-scene{height:clamp(390px,52vw,620px);min-height:0;border:6px solid #fff;border-radius:23px;background:#9bc878;box-shadow:0 15px 32px #31553a35;overflow:hidden}
+#btBarangayChronicles .bc-landscape{position:absolute;inset:0;width:100%;height:100%;display:block}
+#btBarangayChronicles .bc-scene-caption{position:absolute;z-index:2;top:13px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#btBarangayChronicles .bc-scene-caption span{font-size:10px;font-weight:950;letter-spacing:.04em;color:#fffdf1;background:#543a2bc9;padding:8px 11px;border-radius:99px;box-shadow:0 3px 10px #35221733}
+#btBarangayChronicles .bc-hotspot{z-index:4;border:1px solid #fff3d7;border-radius:13px;background:linear-gradient(145deg,#68432fef,#432d25f2);padding:10px 13px;font-size:clamp(10px,1.15vw,13px);box-shadow:0 7px 17px #30201655,inset 0 1px #ffffff50;backdrop-filter:blur(7px)}
+#btBarangayChronicles .bc-hotspot b{padding-left:5px;color:#ffe4a6}
+#btBarangayChronicles .bc-hotspot:hover,#btBarangayChronicles .bc-hotspot:focus-visible{transform:translateY(-4px);background:linear-gradient(145deg,#a45a37,#70402e);outline:3px solid #fff8df}
+#btBarangayChronicles .bc-hotspot.store{left:10%;top:58%}
+#btBarangayChronicles .bc-hotspot.kainan{right:9%;top:57%}
+#btBarangayChronicles .bc-hotspot.court{left:43%;top:67%}
+#btBarangayChronicles .bc-hotspot.kanto{left:48%;bottom:8%;top:auto}
+#btBarangayChronicles .bc-lower{gap:16px;padding:clamp(12px,2vw,20px);background:linear-gradient(180deg,#fffaf0,#fffdf8)}
+#btBarangayChronicles .bc-card{border:1px solid #ead7bb;border-radius:20px;background:#fffefa;padding:clamp(14px,2vw,20px);box-shadow:0 8px 22px #6743210c}
+#btBarangayChronicles .bc-card-heading{display:flex;align-items:center;gap:11px;margin-bottom:15px}
+#btBarangayChronicles .bc-round-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#ffe7bb,#f5d1a2);font-size:21px;box-shadow:inset 0 1px #fff}
+#btBarangayChronicles .bc-card-heading h3{margin:3px 0 0;font-size:18px;color:#593526}
+#btBarangayChronicles .bc-live{margin-left:auto;font-size:9px;font-weight:1000;letter-spacing:.1em;color:#39815a;background:#e8f5e8;padding:7px 9px;border-radius:99px}
+#btBarangayChronicles .bc-live:first-letter{color:#45a76a}
+#btBarangayChronicles .bc-dialogue{min-height:105px;padding:15px;border-radius:15px;background:linear-gradient(135deg,#fff5e4,#fffaf1);border:1px solid #f0dfc4}
+#btBarangayChronicles .bc-speaker{font-size:14px;color:#a24e32}
+#btBarangayChronicles .bc-dialogue #bc-line{font-size:14px}
+#btBarangayChronicles .bc-choice{border-radius:13px;background:#fff1dc;border:1px solid #e8c89d;box-shadow:0 3px 0 #e3c59c;color:#623b27;transition:transform .16s,box-shadow .16s}
+#btBarangayChronicles .bc-choice:hover{transform:translateY(-2px);box-shadow:0 5px 0 #e3c59c;background:#ffe5bd}
+#btBarangayChronicles .bc-residents-card .bc-card-heading{margin-bottom:8px}
+#btBarangayChronicles .bc-resident{gap:11px;padding:12px 0;border-top:1px solid #f0e5d5}
+#btBarangayChronicles .bc-face{width:46px;height:46px;border:2px solid white;box-shadow:0 3px 9px #543a2420}
+#btBarangayChronicles .bc-nena{background:linear-gradient(145deg,#f7d7a7,#efad86)}
+#btBarangayChronicles .bc-jun{background:linear-gradient(145deg,#c4e0d0,#83b8a2)}
+#btBarangayChronicles .bc-baby{background:linear-gradient(145deg,#e4d2f0,#b6a0d1)}
+#btBarangayChronicles .bc-resident strong{font-size:13px;color:#543525}
+#btBarangayChronicles .bc-resident small{display:block;margin-top:2px;font-size:11px}
+#btBarangayChronicles .bc-status{margin-left:auto;white-space:nowrap;font-size:9px;font-weight:900;color:#8b6a4e;background:#f8f0e3;padding:6px 8px;border-radius:99px}
+#btBarangayChronicles .bc-notice{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#f4f0df;color:#76583c}
+@media(max-width:680px){
+ #btBarangayChronicles .bc-scene{height:430px;border-width:4px}
+ #btBarangayChronicles .bc-scene-caption span{font-size:9px;padding:7px 9px}
+ #btBarangayChronicles .bc-hotspot{padding:8px 9px;border-radius:11px;font-size:10px}
+ #btBarangayChronicles .bc-hotspot.store{left:4%;top:58%}
+ #btBarangayChronicles .bc-hotspot.kainan{right:4%;top:58%}
+ #btBarangayChronicles .bc-hotspot.court{left:36%;top:70%}
+ #btBarangayChronicles .bc-hotspot.kanto{left:38%;bottom:7%}
+ #btBarangayChronicles .bc-status{display:none}
+}
+@media(max-width:390px){#btBarangayChronicles .bc-scene{height:390px}#btBarangayChronicles .bc-hotspot{font-size:9px;padding:7px 8px}}
+
+
+/* Living barangay: gentle movement keeps the illustrated neighborhood feeling active. */
+#btBarangayChronicles .bc-landscape .bc-clouds{animation:bc-cloud-drift 24s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+#btBarangayChronicles .bc-landscape .bc-moving-trike{animation:bc-trike-cruise 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#btBarangayChronicles .bc-landscape .bc-walking-neighbors{animation:bc-neighbor-step 1.15s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes bc-cloud-drift{from{translate:-9px 0}to{translate:18px 2px}}
+@keyframes bc-trike-cruise{0%,100%{translate:0 0}50%{translate:24px -2px}}
+@keyframes bc-neighbor-step{from{translate:0 0}to{translate:0 -5px}}
+@media(prefers-reduced-motion:reduce){
+ #btBarangayChronicles .bc-landscape .bc-clouds,
+ #btBarangayChronicles .bc-landscape .bc-moving-trike,
+ #btBarangayChronicles .bc-landscape .bc-walking-neighbors{animation:none!important}
+}
+
+/* Resident cards are conversation invitations, not static labels. */
+#btBarangayChronicles .bc-resident{width:100%;font:inherit;text-align:left;color:inherit;background:linear-gradient(100deg,#fffaf0,#fffefa);border:0;border-top:1px solid #f0e5d5;cursor:pointer;transition:background .18s,transform .18s}
+#btBarangayChronicles .bc-resident:hover,#btBarangayChronicles .bc-resident:focus-visible{background:#fff0d9;transform:translateX(3px);outline:2px solid #e6c18e;outline-offset:-2px}
+#btBarangayChronicles .bc-resident-copy{display:block;min-width:0;flex:1}
+#btBarangayChronicles .bc-resident .bc-status{color:#8a4b2e;background:#f8e9d2}
+#btBarangayChronicles .bc-resident:focus-visible{border-radius:12px}
+
+
+/* Dedicated resident destinations: each neighbor has a distinct illustrated place. */
+#btBarangayChronicles .bc-shell[hidden]{display:none!important}
+#btBarangayChronicles .bc-resident-screen{--screen-ink:#493126;overflow:hidden;border:1px solid #e5cba8;border-radius:26px;background:#fffaf0;box-shadow:0 20px 55px #4a2c1b20;animation:bc-screen-enter .32s ease both}
+#btBarangayChronicles .bc-screen-back{margin:16px 16px 0;border:1px solid #dfc39d;border-radius:999px;padding:10px 15px;background:#fffdf6;color:#69452f;font-weight:900;cursor:pointer}
+#btBarangayChronicles .bc-screen-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:clamp(20px,4vw,38px);background:linear-gradient(120deg,#fff0d2,#f5d6ad)}
+#btBarangayChronicles .bc-screen-copy{max-width:650px}
+#btBarangayChronicles .bc-screen-copy h2{margin:8px 0 3px;color:#573525;font-size:clamp(29px,5vw,48px);letter-spacing:-.04em}
+#btBarangayChronicles .bc-screen-copy p{margin:8px 0 0;color:#70513c;line-height:1.6}
+#btBarangayChronicles .bc-screen-copy .bc-screen-role{font-weight:950;color:#a35a36}
+#btBarangayChronicles .bc-screen-portrait{width:clamp(92px,15vw,150px);height:clamp(92px,15vw,150px);display:grid;place-items:center;flex:0 0 auto;border:7px solid #fff9ed;border-radius:38% 38% 32% 32%;background:linear-gradient(145deg,#f9dba9,#eab887);font-size:clamp(54px,9vw,88px);box-shadow:0 12px 30px #583b2528}
+#btBarangayChronicles .bc-screen-art{height:clamp(210px,30vw,330px);position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(#a9dce5 0 60%,#a9c87d 60% 100%)}
+#btBarangayChronicles .bc-art-sun{position:absolute;right:12%;top:12%;width:62px;height:62px;border-radius:50%;background:#ffe69d;box-shadow:0 0 0 15px #ffe69d55}
+#btBarangayChronicles .bc-art-building{position:absolute;left:12%;bottom:17%;width:38%;height:57%;border:7px solid #80523a;border-bottom-width:10px;border-radius:9px 9px 0 0;background:linear-gradient(90deg,#f3c27d 0 33%,#ffe4ae 33% 66%,#e9a978 66%);box-shadow:inset 0 15px #ffffff45,0 12px 0 #547b4c55}
+#btBarangayChronicles .bc-art-building:before{content:"";position:absolute;left:-8%;right:-8%;top:-22%;height:25%;background:#b65343;clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 4px 2px #58382d55)}
+#btBarangayChronicles .bc-art-counter{position:absolute;left:42%;bottom:24%;width:36%;height:22%;border:6px solid #80523a;border-radius:9px;background:repeating-linear-gradient(90deg,#f8e8c8 0 22px,#c17d50 22px 27px);box-shadow:0 9px 0 #68452e55}
+#btBarangayChronicles .bc-art-props{position:absolute;z-index:2;left:43%;right:10%;top:18%;display:flex;justify-content:space-around;align-items:center;gap:10px}
+#btBarangayChronicles .bc-art-props span{display:grid;place-items:center;width:clamp(42px,6vw,68px);height:clamp(42px,6vw,68px);border:3px solid #fff8e9;border-radius:18px;background:#fff9e4;font-size:clamp(24px,4vw,39px);box-shadow:0 7px 15px #42301c28}
+#btBarangayChronicles .bc-art-ground{position:absolute;z-index:-1;left:-5%;right:-5%;bottom:-30%;height:50%;border-radius:50%;background:#789e5d}
+#btBarangayChronicles .bc-screen-jun .bc-screen-hero{background:linear-gradient(120deg,#e2f0df,#a9d2c0)}
+#btBarangayChronicles .bc-screen-jun .bc-screen-portrait{background:linear-gradient(145deg,#d6ebd8,#8dbda6)}
+#btBarangayChronicles .bc-screen-jun .bc-screen-art{background:linear-gradient(#91cddd 0 56%,#d4c49a 56% 68%,#a8c77b 68%)}
+#btBarangayChronicles .bc-screen-jun .bc-art-building{left:10%;width:27%;height:38%;bottom:25%;background:#f1c18a}
+#btBarangayChronicles .bc-screen-jun .bc-art-counter{left:42%;width:42%;height:14%;bottom:25%;border-radius:50px 50px 10px 10px;background:#d95c49}
+#btBarangayChronicles .bc-screen-jun .bc-art-counter:before{content:"";position:absolute;left:10%;right:10%;top:-75%;height:80%;border:7px solid #654a34;border-bottom:0;border-radius:50% 50% 0 0;background:#9ccbd0}
+#btBarangayChronicles .bc-screen-jun .bc-art-props{top:16%}
+#btBarangayChronicles .bc-screen-baby .bc-screen-hero{background:linear-gradient(120deg,#f1e8f6,#d9c9e8)}
+#btBarangayChronicles .bc-screen-baby .bc-screen-portrait{background:linear-gradient(145deg,#f3e0ee,#c5abd5)}
+#btBarangayChronicles .bc-screen-baby .bc-screen-art{background:linear-gradient(#b7d9d2 0 58%,#92b879 58%)}
+#btBarangayChronicles .bc-screen-baby .bc-art-building{left:18%;width:45%;height:60%;background:linear-gradient(90deg,#e4b99e,#f5d9b8);border-color:#7a5747}
+#btBarangayChronicles .bc-screen-baby .bc-art-counter{left:57%;width:24%;height:18%;bottom:23%;background:#b87953}
+#btBarangayChronicles .bc-screen-baby .bc-art-props{left:52%;right:8%;top:17%;flex-wrap:wrap}
+#btBarangayChronicles .bc-screen-body{padding:clamp(16px,3vw,28px);background:linear-gradient(#fffaf0,#fffdf8)}
+#btBarangayChronicles .bc-screen-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:15px}
+#btBarangayChronicles .bc-screen-heading h3{margin:5px 0 0;color:#573525;font-size:clamp(19px,2.6vw,25px)}
+#btBarangayChronicles .bc-screen-stamp{white-space:nowrap;border-radius:99px;padding:7px 10px;background:#f4ead8;color:#8a5b3b;font-size:10px;font-weight:950}
+#btBarangayChronicles .bc-activity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#btBarangayChronicles .bc-activity{display:flex;align-items:center;gap:11px;min-width:0;min-height:94px;padding:14px;border:1px solid #ead5b7;border-radius:17px;background:#fffefa;color:#573b2b;text-align:left;cursor:pointer;box-shadow:0 5px 14px #55371a0c;transition:transform .18s,background .18s,border-color .18s}
+#btBarangayChronicles .bc-activity:hover,#btBarangayChronicles .bc-activity.is-selected{transform:translateY(-3px);border-color:#d49d65;background:#fff1d9}
+#btBarangayChronicles .bc-activity-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:#f8e7c9;font-size:24px}
+#btBarangayChronicles .bc-activity strong{display:block;font-size:13px}
+#btBarangayChronicles .bc-activity small{display:block;margin-top:4px;color:#8b7058;font-size:11px;line-height:1.4}
+#btBarangayChronicles .bc-activity>b{margin-left:auto;color:#b16a3d}
+#btBarangayChronicles .bc-screen-result{margin-top:16px;padding:17px 19px;border:1px solid #e8d3b3;border-radius:16px;background:linear-gradient(110deg,#fff2dc,#fffaf1);color:#684a35;line-height:1.6}
+#btBarangayChronicles .bc-screen-result strong{color:#98512f}
+#btBarangayChronicles .bc-screen-result p{margin:5px 0 0}
+@keyframes bc-screen-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){
+ #btBarangayChronicles .bc-screen-hero{align-items:flex-start;padding:19px;gap:12px}
+ #btBarangayChronicles .bc-screen-portrait{border-width:4px;border-radius:27px}
+ #btBarangayChronicles .bc-screen-art{height:235px}
+ #btBarangayChronicles .bc-activity-grid{grid-template-columns:1fr}
+ #btBarangayChronicles .bc-activity{min-height:76px}
+ #btBarangayChronicles .bc-screen-heading{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){#btBarangayChronicles .bc-resident-screen{animation:none}}
+
+
+/* Explore-first entry and dedicated destination screens. */
+#btBarangayChronicles .bc-explore-entry{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin:16px 0;padding:17px 20px;border:1px solid #e8c99b;border-radius:18px;background:linear-gradient(105deg,#fff0d2,#f9d9ad);color:#70452e;font-weight:950;font-size:16px;box-shadow:0 8px 22px #68432214;cursor:pointer}
+#btBarangayChronicles .bc-explore-entry span{font-size:12px;color:#9a6846}
+#btBarangayChronicles .bc-explore-entry[hidden]{display:none!important}
+#btBarangayChronicles .bc-location-screen{overflow:hidden;border:1px solid #e6d1b4;border-radius:26px;background:#fffaf1;box-shadow:0 20px 55px #4a2c1b20;animation:bc-screen-enter .32s ease both}
+#btBarangayChronicles .bc-location-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(20px,4vw,36px);background:linear-gradient(120deg,#e9f4df,#c8dfb3);color:#34533c}
+#btBarangayChronicles .bc-location-hero h2{margin:8px 0;font-size:clamp(28px,5vw,44px);letter-spacing:-.04em;color:#31513a}
+#btBarangayChronicles .bc-location-hero p{max-width:650px;margin:0;line-height:1.6;color:#536c51}
+#btBarangayChronicles .bc-location-icon{display:grid;place-items:center;flex:0 0 auto;width:90px;height:90px;border-radius:28px;background:#ffffffa8;font-size:54px;box-shadow:0 10px 24px #34533c18}
+#btBarangayChronicles .bc-location-art{height:clamp(180px,25vw,270px);position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#a9d8e3 0 65%,#8ab76e 65%)}
+#btBarangayChronicles .bc-location-sun{position:absolute;right:12%;top:12%;width:54px;height:54px;border-radius:50%;background:#ffe69d;box-shadow:0 0 0 14px #ffe69d55}
+#btBarangayChronicles .bc-location-ground{position:absolute;bottom:-48%;left:-10%;width:120%;height:75%;border-radius:50%;background:#83ae69}
+#btBarangayChronicles .bc-location-feature{z-index:1;display:grid;place-items:center;width:clamp(110px,18vw,165px);height:clamp(110px,18vw,165px);border:8px solid #fff8e9;border-radius:38px;background:linear-gradient(145deg,#f8e4b9,#e8b879);font-size:clamp(60px,10vw,95px);box-shadow:0 18px 35px #3e543b35;animation:bc-location-float 3s ease-in-out infinite}
+#btBarangayChronicles .bc-location-deco{position:absolute;z-index:2;font-size:clamp(32px,5vw,55px);filter:drop-shadow(0 6px 5px #35442b30)}
+#btBarangayChronicles .bc-location-deco.one{left:18%;bottom:23%}
+#btBarangayChronicles .bc-location-deco.two{right:18%;bottom:26%}
+#btBarangayChronicles .bc-location-content{padding:clamp(16px,3vw,28px)}
+#btBarangayChronicles .bc-location-section{margin-bottom:20px;padding:18px;border:1px solid #ead9c0;border-radius:19px;background:#fffefa}
+#btBarangayChronicles .bc-location-section h3{margin:5px 0;color:#62452f;font-size:21px}
+#btBarangayChronicles .bc-location-section p{margin:5px 0 12px;color:#806b55;font-size:13px}
+#btBarangayChronicles .bc-location-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#btBarangayChronicles .bc-location-option{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px;padding:14px;border:1px solid #ead8bd;border-radius:15px;background:#fffaf0;color:#62452f;text-align:left;cursor:pointer}
+#btBarangayChronicles .bc-location-option>span{font-size:27px}
+#btBarangayChronicles .bc-location-option strong{font-size:13px}
+#btBarangayChronicles .bc-location-option small{color:#927b62;line-height:1.4}
+#btBarangayChronicles .bc-location-option.is-selected{border-color:#c98c4d;background:#fff0d6;box-shadow:0 0 0 2px #eac99b55}
+#btBarangayChronicles .bc-location-extra{background:linear-gradient(120deg,#fff5df,#fffefa)}
+#btBarangayChronicles .bc-shoot-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#65482f}
+#btBarangayChronicles .bc-shoot-button,#btBarangayChronicles .bc-reset-button,#btBarangayChronicles .bc-location-start{border:0;border-radius:999px;padding:11px 17px;background:#b85d43;color:white;font-weight:900;cursor:pointer}
+#btBarangayChronicles .bc-reset-button{background:#eadfcf;color:#684b34}
+#btBarangayChronicles .bc-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#btBarangayChronicles .bc-checklist label{padding:12px;border-radius:12px;background:#f5f0e5;color:#614a37;font-weight:750}
+#btBarangayChronicles .bc-checklist input{margin-right:7px;accent-color:#548c62}
+#btBarangayChronicles .bc-location-result{margin:14px 0;padding:16px;border:1px solid #e8d3b3;border-radius:16px;background:#fff2dc;color:#684a35;line-height:1.6}
+#btBarangayChronicles .bc-location-result p{margin:5px 0 0}
+#btBarangayChronicles .bc-location-start{width:100%;padding:15px;background:linear-gradient(100deg,#a64f3e,#c47745)}
+@keyframes bc-location-float{50%{transform:translateY(-7px) rotate(-2deg)}}
+#btBarangayChronicles .bc-location-terminal .bc-location-hero{background:linear-gradient(120deg,#dceef0,#b8d9d5)}
+#btBarangayChronicles .bc-location-terminal .bc-location-icon{background:#ffffffb8}
+#btBarangayChronicles .bc-location-terminal .bc-location-feature{background:linear-gradient(145deg,#f5d78f,#d89a4e)}
+@media(max-width:680px){#btBarangayChronicles .bc-location-options{grid-template-columns:1fr}#btBarangayChronicles .bc-location-option{min-height:82px}#btBarangayChronicles .bc-location-hero{align-items:flex-start}#btBarangayChronicles .bc-location-icon{width:64px;height:64px;border-radius:20px;font-size:38px}#btBarangayChronicles .bc-checklist{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#btBarangayChronicles .bc-location-feature{animation:none}}
+
+#btBarangayChronicles .bc-scene-wrap[hidden],#btBarangayChronicles .bc-lower[hidden]{display:none!important}
+
+/* New barangay destinations and changing neighborhood events. */
+#btBarangayChronicles .bc-hotspot.market{left:25%;bottom:8%;top:auto}
+#btBarangayChronicles .bc-hotspot.jeepney{right:3%;bottom:8%;top:auto}
+#btBarangayChronicles .bc-event-card{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:15px 18px;border:1px solid #e5c99c;border-radius:18px;background:linear-gradient(110deg,#fff1d5,#fffaf0);color:#69482f;box-shadow:0 7px 20px #68432210}
+#btBarangayChronicles .bc-event-mark{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:15px;background:#f3dba9;font-size:25px}
+#btBarangayChronicles .bc-event-card .bc-kicker{display:block;margin-bottom:3px;color:#a36c3d;font-size:9px;font-weight:950;letter-spacing:.1em}
+#btBarangayChronicles .bc-event-card strong{display:block;color:#68452d;font-size:15px}
+#btBarangayChronicles .bc-event-card p{margin:4px 0 0;color:#866c52;font-size:12px;line-height:1.5}
+#btBarangayChronicles .bc-event-tag{margin-left:auto;padding:6px 9px;border-radius:99px;background:#e7f0d9;color:#54734b;font-size:9px;font-weight:950;letter-spacing:.08em}
+#btBarangayChronicles .bc-location-market .bc-location-hero{background:linear-gradient(120deg,#fae8bd,#eacb91)}
+#btBarangayChronicles .bc-location-market .bc-location-icon{background:#fff8e6}
+#btBarangayChronicles .bc-location-market .bc-location-feature{background:linear-gradient(145deg,#a9ca7c,#e3b45f)}
+#btBarangayChronicles .bc-location-jeepney .bc-location-hero{background:linear-gradient(120deg,#f6d7a3,#edb96e)}
+#btBarangayChronicles .bc-location-jeepney .bc-location-icon{background:#fff5dc}
+#btBarangayChronicles .bc-location-jeepney .bc-location-feature{background:linear-gradient(145deg,#f7d45f,#d95d48)}
+@media(max-width:680px){
+ #btBarangayChronicles .bc-hotspot.market{left:3%;bottom:7%;top:auto}
+ #btBarangayChronicles .bc-hotspot.jeepney{right:3%;bottom:22%;top:auto}
+ #btBarangayChronicles .bc-hotspot.kanto{left:39%;bottom:7%}
+ #btBarangayChronicles .bc-event-card{align-items:flex-start;padding:13px}
+ #btBarangayChronicles .bc-event-tag{font-size:8px}
+}
+
+/* Destination scenes have their own illustrated atmosphere. */
+#btBarangayChronicles .bc-location-market .bc-location-art{background:linear-gradient(#91cddd 0 56%,#a8c77b 56% 100%)}
+#btBarangayChronicles .bc-location-market .bc-location-art:before{content:"";position:absolute;left:12%;right:12%;bottom:20%;height:44%;border:8px solid #80533a;border-bottom:0;border-radius:16px 16px 0 0;background:repeating-linear-gradient(90deg,#d85e4b 0 34px,#fff0c8 34px 68px);box-shadow:0 10px 20px #4b392633}
+#btBarangayChronicles .bc-location-market .bc-location-art:after{content:"🥬  🍅  🥭  🧺";position:absolute;left:18%;right:18%;bottom:23%;z-index:1;padding:12px 8px;border-radius:10px;background:#f4dfb6;color:#63472f;text-align:center;font-size:clamp(18px,3vw,28px);letter-spacing:3px}
+#btBarangayChronicles .bc-location-market .bc-location-feature{position:absolute;right:13%;top:15%;width:85px;height:85px;border:5px solid #fff8e9;border-radius:50%;font-size:43px}
+#btBarangayChronicles .bc-location-jeepney .bc-location-art{background:linear-gradient(#8dcbdc 0 58%,#9dbd75 58% 100%)}
+#btBarangayChronicles .bc-location-jeepney .bc-location-art:before{content:"";position:absolute;left:12%;right:12%;bottom:18%;height:36%;border:7px solid #664a35;border-radius:35px 45px 15px 15px;background:linear-gradient(#e7bd51 0 62%,#d94e43 62% 100%);box-shadow:0 13px 20px #3e392d44}
+#btBarangayChronicles .bc-location-jeepney .bc-location-art:after{content:"🪟  🪟  🪟  🪟";position:absolute;left:19%;right:19%;bottom:39%;z-index:1;padding:5px 7px;background:#8bc8d0;border:4px solid #664a35;border-radius:7px;text-align:center;font-size:clamp(15px,2.5vw,24px);letter-spacing:3px}
+#btBarangayChronicles .bc-location-jeepney .bc-location-feature{position:absolute;right:15%;top:8%;width:70px;height:70px;border:5px solid #fff8e9;border-radius:50%;font-size:35px}
+@media(max-width:680px){
+ #btBarangayChronicles .bc-location-market .bc-location-art:before{left:6%;right:6%;height:42%}
+ #btBarangayChronicles .bc-location-market .bc-location-art:after{left:10%;right:10%;font-size:18px}
+ #btBarangayChronicles .bc-location-jeepney .bc-location-art:before{left:5%;right:5%;height:33%}
+ #btBarangayChronicles .bc-location-jeepney .bc-location-art:after{left:11%;right:11%;font-size:16px}
+}
+
+
+/* Barangay Chronicles contrast repair: keep text readable on pale cards
+   even when site-wide theme button/text rules are active. */
+#btBarangayChronicles,
+#btBarangayChronicles .bc-shell,
+#btBarangayChronicles .bc-resident-screen,
+#btBarangayChronicles .bc-location-screen{
+  color-scheme:light;
+  color:#38251e!important;
+}
+#btBarangayChronicles .bc-card,
+#btBarangayChronicles .bc-dialogue,
+#btBarangayChronicles .bc-event-card,
+#btBarangayChronicles .bc-screen-body,
+#btBarangayChronicles .bc-location-content,
+#btBarangayChronicles .bc-location-section,
+#btBarangayChronicles .bc-screen-result,
+#btBarangayChronicles .bc-location-result{
+  color:#493326!important;
+}
+#btBarangayChronicles .bc-card h3,
+#btBarangayChronicles .bc-card p,
+#btBarangayChronicles .bc-card strong,
+#btBarangayChronicles .bc-card small,
+#btBarangayChronicles .bc-card label,
+#btBarangayChronicles .bc-event-card strong,
+#btBarangayChronicles .bc-event-card p,
+#btBarangayChronicles .bc-screen-copy h2,
+#btBarangayChronicles .bc-screen-copy p,
+#btBarangayChronicles .bc-screen-heading h3,
+#btBarangayChronicles .bc-screen-result,
+#btBarangayChronicles .bc-screen-result p,
+#btBarangayChronicles .bc-screen-result strong,
+#btBarangayChronicles .bc-location-hero h2,
+#btBarangayChronicles .bc-location-hero p,
+#btBarangayChronicles .bc-location-section h3,
+#btBarangayChronicles .bc-location-section p,
+#btBarangayChronicles .bc-location-result,
+#btBarangayChronicles .bc-location-result p{
+  color:#493326!important;
+}
+#btBarangayChronicles .bc-location-option,
+#btBarangayChronicles .bc-location-option strong,
+#btBarangayChronicles .bc-location-option small,
+#btBarangayChronicles .bc-activity,
+#btBarangayChronicles .bc-activity strong,
+#btBarangayChronicles .bc-activity small,
+#btBarangayChronicles .bc-screen-back,
+#btBarangayChronicles .bc-choice,
+#btBarangayChronicles .bc-resident,
+#btBarangayChronicles .bc-resident strong,
+#btBarangayChronicles .bc-resident small{
+  color:#493326!important;
+}
+#btBarangayChronicles .bc-screen-role,
+#btBarangayChronicles .bc-screen-stamp,
+#btBarangayChronicles .bc-speaker,
+#btBarangayChronicles .bc-kicker{
+  color:#87452d!important;
+}
+#btBarangayChronicles .bc-location-start,
+#btBarangayChronicles .bc-shoot-button{
+  color:#fff!important;
+}
+#btBarangayChronicles .bc-reset-button{
+  color:#493326!important;
+}
+#btBarangayChronicles .bc-location-option,
+#btBarangayChronicles .bc-activity,
+#btBarangayChronicles .bc-screen-back{
+  background-color:#fffaf0!important;
+}
+#btBarangayChronicles .bc-location-section,
+#btBarangayChronicles .bc-screen-body,
+#btBarangayChronicles .bc-card{
+  background-color:#fffefa!important;
+}
+#btBarangayChronicles .bc-checklist label{
+  background:#f3ecdf!important;
+  color:#493326!important;
+}
+#btBarangayChronicles .bc-location-option.is-selected,
+#btBarangayChronicles .bc-activity.is-selected{
+  background:#fff0d6!important;
+  color:#493326!important;
+}

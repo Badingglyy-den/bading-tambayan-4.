@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17112f">
+<meta name="description" content="Take a peek inside Tambayan Universe. Explore the worlds before joining.">
+<title>Guest Preview · Tambayan Universe</title>
+<style>
+:root{color-scheme:dark;--ink:#fbf7ff;--muted:#c8bdd9;--violet:#c49aff;--pink:#ffb9d7;--gold:#f6d99c;--line:#ffffff20;--panel:#ffffff0b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 12% 0%,#67429b77,transparent 38%),radial-gradient(ellipse at 94% 25%,#a34e8750,transparent 32%),linear-gradient(145deg,#100b20,#17102c 55%,#0c1226);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.38;background-image:radial-gradient(2px 2px at 12% 18%,#fff 45%,transparent 55%),radial-gradient(1px 1px at 76% 12%,#fff 45%,transparent 55%),radial-gradient(2px 2px at 88% 65%,#fff 45%,transparent 55%),radial-gradient(1px 1px at 34% 78%,#fff 45%,transparent 55%),radial-gradient(1px 1px at 58% 38%,#fff 45%,transparent 55%);background-size:290px 260px}
+button{font:inherit}
+.wrap{width:min(1120px,calc(100% - 36px));margin:auto;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid #ffffff12}
+.brand{font-weight:900;letter-spacing:.04em;font-size:14px}.brand span{color:var(--pink)}
+.preview-tag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#eadcff;border:1px solid #d8baff55;border-radius:99px;padding:8px 12px;background:#ffffff0b}
+.hero{padding:66px 0 54px;display:grid;grid-template-columns:1.08fr .92fr;gap:42px;align-items:center}
+.eyebrow{color:var(--pink);font-size:10px;letter-spacing:.22em;font-weight:900;text-transform:uppercase}
+.hero h1{font-size:clamp(42px,6.3vw,76px);line-height:.99;letter-spacing:-.06em;margin:16px 0 18px}.hero h1 em{font-family:Georgia,serif;color:#d7b7ff;font-weight:500}
+.lead{color:var(--muted);font-size:16px;line-height:1.8;max-width:610px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{border:0;border-radius:14px;padding:14px 20px;font-weight:850;cursor:pointer;color:#21142f;background:linear-gradient(135deg,#e3c7ff,#ffbfdb);box-shadow:0 10px 30px #b47ce733;transition:transform .2s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn.secondary{color:var(--ink);background:#ffffff0d;border:1px solid var(--line);box-shadow:none}
+.btn:focus-visible,.world-card:focus-visible,.close:focus-visible{outline:3px solid white;outline-offset:3px}
+.portal{min-height:340px;border:1px solid #d7baff44;border-radius:34px;background:radial-gradient(circle at 50% 45%,#a56be655,transparent 55%),linear-gradient(145deg,#ffffff12,#ffffff04);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:inset 0 0 70px #c69aff0c,0 30px 80px #0005}
+.portal:before,.portal:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #e4caff30;border-radius:50%;animation:orbit 24s linear infinite}
+.portal:after{width:350px;height:350px;animation-direction:reverse;animation-duration:34s}
+.orb{width:174px;height:174px;border-radius:50%;display:grid;place-items:center;border:1px solid #f0d9ff99;background:radial-gradient(circle at 35% 28%,#fff5,transparent 28%),linear-gradient(145deg,#a77be8,#5c3c98 65%,#30234d);box-shadow:0 0 55px #c38bff88,inset 0 0 35px #fff3;font-size:48px;z-index:1;animation:float 5s ease-in-out infinite}
+.portal small{position:absolute;bottom:25px;letter-spacing:.24em;color:#e5d5fa;font-size:9px}
+.portal-label{position:absolute;top:24px;left:24px;color:#e9d9ff;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+@keyframes orbit{to{transform:rotate(360deg)}}@keyframes float{50%{transform:translateY(-9px)}}
+.section{padding:36px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px}.section h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em;margin:8px 0}.sub{color:var(--muted);line-height:1.7;margin:0;max-width:690px}
+.world-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+.world-card{position:relative;min-height:190px;overflow:hidden;text-align:left;border:1px solid var(--line);border-radius:22px;padding:20px;color:var(--ink);background:linear-gradient(145deg,#ffffff12,#ffffff06);cursor:pointer;transition:transform .22s,border-color .22s,background .22s}
+.world-card:before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-70px;top:-75px;background:var(--glow,#a879ff);filter:blur(60px);opacity:.2;pointer-events:none}
+.world-card:hover{transform:translateY(-4px);border-color:#d7baff88;background:linear-gradient(145deg,#ffffff18,#ffffff08)}
+.world-top{display:flex;align-items:center;justify-content:space-between;position:relative}
+.world-icon{font-size:28px;filter:drop-shadow(0 5px 12px #0005)}
+.world-number{font-size:9px;letter-spacing:.16em;color:#d9c9eb}
+.world-card strong{display:block;font-size:17px;margin:18px 0 6px;position:relative}
+.world-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.55;max-width:290px;position:relative}
+.world-lock{position:absolute;right:17px;bottom:16px;font-size:10px;letter-spacing:.1em;color:#e5caff;background:#ffffff0d;border:1px solid #ffffff16;border-radius:99px;padding:6px 9px}
+.tease-strip{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:28px}
+.tease-panel{border:1px solid var(--line);border-radius:24px;padding:24px;background:linear-gradient(145deg,#ffffff10,#ffffff06);min-width:0}
+.tease-panel h3{font-size:22px;margin:8px 0}.tease-panel p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+.reveal-list{display:grid;gap:10px;margin-top:17px}
+.reveal{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:14px;background:#ffffff09;border:1px solid #ffffff0d}
+.reveal-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#c49aff18;font-size:18px;flex:0 0 auto}
+.reveal b{display:block;font-size:12px}.reveal small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.membership{display:grid;gap:9px;margin-top:16px}
+.member-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border-radius:13px;background:#ffffff09;font-size:12px}
+.member-row b{font-size:9px;letter-spacing:.12em;color:#e3c4ff;white-space:nowrap}
+.join-banner{margin:38px 0 20px;padding:30px;border:1px solid #f3bddd44;border-radius:26px;background:radial-gradient(circle at 85% 10%,#d38bd52a,transparent 38%),linear-gradient(110deg,#8b5ab833,#d76f9b1c);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.join-banner h2{margin:7px 0;font-size:clamp(24px,4vw,34px)}.join-banner p{margin:0;color:var(--muted);line-height:1.6;font-size:13px;max-width:600px}
+.foot{padding:24px 0 38px;text-align:center;color:#a99abf;font-size:11px;line-height:1.7}
+.dialog-backdrop{position:fixed;inset:0;background:#090611c9;backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.dialog-backdrop.open{display:flex}
+.dialog{width:min(470px,100%);border:1px solid #d9baff55;border-radius:25px;padding:26px;background:radial-gradient(circle at 100% 0%,#9a68b52b,transparent 40%),#1b1430;box-shadow:0 25px 90px #0009;position:relative}
+.close{position:absolute;right:15px;top:15px;border:1px solid #ffffff22;border-radius:50%;width:34px;height:34px;background:#ffffff0d;color:white;cursor:pointer;font-size:18px}
+.dialog-icon{font-size:32px}.dialog h3{font-size:25px;margin:10px 38px 8px 0}.dialog p{color:var(--muted);font-size:13px;line-height:1.7}.dialog .btn{width:100%;margin-top:10px}
+.dialog-note{font-size:10px!important;color:#a99abf!important;text-align:center;margin-bottom:0}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding:42px 0;gap:25px}.portal{min-height:245px}.orb{width:140px;height:140px;font-size:40px}.world-grid{grid-template-columns:repeat(2,1fr)}.tease-strip{grid-template-columns:1fr}.join-banner{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.wrap{width:calc(100% - 24px)}.top{padding:17px 0}.brand{font-size:12px}.preview-tag{font-size:8px;padding:7px 9px}.hero h1{font-size:clamp(40px,12vw,58px)}.lead{font-size:14px}.portal{min-height:210px;border-radius:25px}.portal:before{width:205px;height:205px}.portal:after{width:260px;height:260px}.orb{width:120px;height:120px}.section{padding:26px 0}.world-grid{grid-template-columns:1fr;gap:10px}.world-card{min-height:150px;padding:18px}.world-card strong{margin-top:12px}.tease-panel{padding:19px}.join-banner{padding:22px}.actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">✦ TAMBAYAN <span>UNIVERSE</span></div><div class="preview-tag">Guest experience · Preview</div></header>
+<main>
+<section class="hero">
+<div><div class="eyebrow">A little peek before you belong</div><h1>Come on in.<br><em>Stay curious.</em></h1><p class="lead">Eleven worlds. Hidden discoveries. Little adventures, big feelings, creative chaos, and a community waiting to meet you. Take a look around — the real journey begins when you join.</p><div class="actions"><button class="btn" id="explore" type="button">Explore the universe <span aria-hidden="true">↗</span></button><button class="btn secondary" data-join type="button">I want my own account ✦</button></div></div>
+<div class="portal" aria-label="Glowing universe portal"><span class="portal-label">Your invitation awaits</span><div class="orb">✦</div><small>11 WORLDS · ONE LITTLE UNIVERSE</small></div>
+</section>
+<section class="section" id="worlds"><div class="section-head"><div><div class="eyebrow">The universe at a glance</div><h2>Eleven worlds. Which one calls you?</h2><p class="sub">Every doorway has its own personality. Tap a world to uncover a little hint — the actual experience is reserved for members.</p></div></div>
+<div class="world-grid">
+<button class="world-card" style="--glow:#9a79ff" data-world="Chaos Arcade" data-icon="🎮" data-tease="Quick games, brain teasers, skill tests, and challenges that get trickier as you go. Your next high score is waiting — but the arcade floor is for members." type="button"><span class="world-top"><span class="world-icon">🎮</span><span class="world-number">WORLD 01</span></span><strong>Chaos Arcade</strong><p>Fast challenges. Clever twists. A little friendly chaos.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+<button class="world-card" style="--glow:#7ab8d9" data-world="Comfort Corner" data-icon="☁️" data-tease="A softer space for calming moments, gentle prompts, and little resets when life gets loud. Your quiet corner is waiting inside." type="button"><span class="world-top"><span class="world-icon">☁️</span><span class="world-number">WORLD 02</span></span><strong>Comfort Corner</strong><p>Slow down, breathe, and find a softer moment.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+<button class="world-card" style="--glow:#68cbb6" data-world="Experiment Lab" data-icon="🧪" data-tease="Curiosity gets to run wild here: experiments, interactive tools, odd discoveries, and unexpected results. The lab doors are sealed for visitors." type="button"><span class="world-top"><span class="world-icon">🧪</span><span class="world-number">WORLD 03</span></span><strong>Experiment Lab</strong><p>Test ideas, explore tools, and discover the unexpected.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+<button class="world-card" style="--glow:#b38be8" data-world="Mystery Library" data-icon="🔮" data-tease="Strange files, hidden clues, connected cases, and stories that reward a curious mind. Some shelves are locked for a reason." type="button"><span class="world-top"><span class="world-icon">🔮</span><span class="world-number">WORLD 04</span></span><strong>Mystery Library</strong><p>Follow the clues. Open the files. Find what was hidden.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+<button class="world-card" style="--glow:#d58bb3" data-world="Confession Room" data-icon="📔" data-tease="A private-feeling space for thoughts, reflections, and words you want to put somewhere safe. Your personal pages stay yours as a member." type="button"><span class="world-top"><span class="world-icon">📔</span><span class="world-number">WORLD 05</span></span><strong>Confession Room</strong><p>Write it out. Reflect. Keep the moments that matter.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+<button class="world-card" style="--glow:#e6bd79" data-world="Tambayan Lounge" data-icon="🌟" data-tease="Shared activities, community moments, daily surprises, and a place to feel part of something. Visitors can peek at the vibe, but joining is how you take part." type="button"><span class="world-top"><span class="world-icon">🌟</span><span class="world-number">WORLD 06</span></span><strong>Tambayan Lounge</strong><p>Community energy, shared moments, and daily surprises.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+<button class="world-card" style="--glow:#ed806e" data-world="Rage Room" data-icon="🔥" data-tease="A playful pressure-release zone with interactive chaos, satisfying destruction, and room to let off steam. The full experience is inside." type="button"><span class="world-top"><span class="world-icon">🔥</span><span class="world-number">WORLD 07</span></span><strong>Rage Room</strong><p>Let the pressure out. Reset. Start fresh.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+<button class="world-card" style="--glow:#6f9fe7" data-world="Cosmic Frontier" data-icon="🚀" data-tease="A wider horizon with cosmic exploration, discoveries, and places that invite you to keep wandering. Your next destination is not open to guests." type="button"><span class="world-top"><span class="world-icon">🚀</span><span class="world-number">WORLD 08</span></span><strong>Cosmic Frontier</strong><p>Look beyond the map. There is more out there.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+<button class="world-card" style="--glow:#d16dbd" data-world="Dopamine District" data-icon="🪩" data-tease="A bold, focus-friendly district packed with interactive challenges, unusual rooms, and details to discover. Follow the next interesting thing — once you're in." type="button"><span class="world-top"><span class="world-icon">🪩</span><span class="world-number">WORLD 09</span></span><strong>Dopamine District</strong><p>Unexpected tasks, strange rooms, and satisfying discoveries.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+<button class="world-card" style="--glow:#8d7bb7" data-world="The Null" data-icon="◉" data-tease="An unsettling dimension of interconnected locations, evolving environments, evidence, and multiple possible endings. Something notices when you get closer. This investigation is for members." type="button"><span class="world-top"><span class="world-icon">◉</span><span class="world-number">WORLD 10 · FINAL</span></span><strong>The Null</strong><p>Explore the unknown. Every discovery changes the case.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+<button class="world-card" style="--glow:#a4a0ef" data-world="The Dreamscape" data-icon="☁️" data-tease="A collection of dream realms and atmospheric places to wander, uncover, and experience. The map only reveals its full shape to members." type="button"><span class="world-top"><span class="world-icon">☁️</span><span class="world-number">WORLD 11</span></span><strong>The Dreamscape</strong><p>Step into dream realms where imagination leads.</p><span class="world-lock">🔒 MEMBERS ONLY</span></button>
+</div>
+</section>
+<section class="section tease-strip">
+<div class="tease-panel"><div class="eyebrow">A few things behind the doors</div><h3>Little secrets. Big reasons to stay.</h3><p>Some of the universe's best moments are not visible from the outside. Here are a few things waiting beyond the guest preview.</p>
+<div class="reveal-list">
+<div class="reveal"><span class="reveal-icon">🗝️</span><div><b>Secret hunts & hidden clues</b><small>Discover things that are easy to miss.</small></div></div>
+<div class="reveal"><span class="reveal-icon">🏆</span><div><b>Stars, XP & achievements</b><small>Build your own journey as you explore.</small></div></div>
+<div class="reveal"><span class="reveal-icon">🎁</span><div><b>Collectibles & unlockables</b><small>Find little rewards along the way.</small></div></div>
+<div class="reveal"><span class="reveal-icon">🌙</span><div><b>Changing worlds & surprises</b><small>There is always a reason to return.</small></div></div>
+</div></div>
+<div class="tease-panel"><div class="eyebrow">Your membership unlocks</div><h3>More than a peek.</h3><p>Guest access is intentionally limited to this showroom. The actual worlds and personal features stay behind your account.</p>
+<div class="membership">
+<div class="member-row"><span>Explore and play inside worlds</span><b>MEMBERS</b></div>
+<div class="member-row"><span>Personal profile & avatar studio</span><b>MEMBERS</b></div>
+<div class="member-row"><span>Daily challenges & rewards</span><b>MEMBERS</b></div>
+<div class="member-row"><span>Community posts & live chat</span><b>MEMBERS</b></div>
+<div class="member-row"><span>Inbox & private messages</span><b>MEMBERS</b></div>
+<div class="member-row"><span>Saved progress & collections</span><b>MEMBERS</b></div>
+</div></div>
+</section>
+<section class="join-banner"><div><div class="eyebrow">Your invitation is right here</div><h2>Curiosity brought you here.<br>Make the universe yours.</h2><p>Create your account to unlock the worlds, keep your discoveries, earn rewards, and become part of the tambayan.</p></div><button class="btn" data-join type="button">Join the universe ✦</button></section>
+</main>
+<footer class="foot">Tambayan Universe · Guest showroom preview<br>You are viewing a separate preview. No account, profile, messages, progress, or private app data is accessed or changed here.</footer>
+</div>
+<div class="dialog-backdrop" id="teaserModal" role="dialog" aria-modal="true" aria-labelledby="teaserTitle">
+<div class="dialog"><button class="close" id="closeModal" aria-label="Close" type="button">×</button><div class="dialog-icon" id="teaserIcon">🔒</div><div class="eyebrow">A glimpse behind the door</div><h3 id="teaserTitle">A world awaits</h3><p id="teaserCopy"></p><button class="btn" data-join type="button">Create an account to enter ✦</button><p class="dialog-note">Guest preview only · The actual world remains locked.</p></div>
+</div>
+<div class="dialog-backdrop" id="joinModal" role="dialog" aria-modal="true" aria-labelledby="joinTitle">
+<div class="dialog"><button class="close" id="closeJoin" aria-label="Close" type="button">×</button><div class="dialog-icon">💜</div><div class="eyebrow">Your next chapter</div><h3 id="joinTitle">Ready to make it yours?</h3><p>This guest showroom is separate from the real app. To create your account, open the official Tambayan Universe app below. On its welcome screen, choose <strong>Create an account</strong>, then complete the sign-up form. Your account and all member features are managed in the official app — not on this preview page.</p><a class="btn" id="goSignup" href="https://badingglyy-den.github.io/bading-tambayan-4./" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:16px">Create my account on the official app ✦ ↗</a><button class="btn secondary" id="understood" type="button">Stay on the guest preview</button><p class="dialog-note">Your guest preview stays open in this tab. Account creation happens on the official app.</p></div>
+</div>
+<script>
+(function(){
+ const teaser=document.getElementById("teaserModal"),join=document.getElementById("joinModal");
+ const worldTitle=document.getElementById("teaserTitle"),worldCopy=document.getElementById("teaserCopy"),worldIcon=document.getElementById("teaserIcon");
+ function open(box){box.classList.add("open");document.body.style.overflow="hidden";const close=box.querySelector(".close");if(close)close.focus()}
+ function close(box){box.classList.remove("open");if(!teaser.classList.contains("open")&&!join.classList.contains("open"))document.body.style.overflow=""}
+ document.querySelectorAll("[data-world]").forEach(card=>card.addEventListener("click",()=>{
+  worldTitle.textContent=card.dataset.world;worldCopy.textContent=card.dataset.tease;worldIcon.textContent=card.dataset.icon||"🔒";open(teaser);
+ }));
+ document.querySelectorAll("[data-join]").forEach(button=>button.addEventListener("click",()=>open(join)));
+ document.getElementById("closeModal").addEventListener("click",()=>close(teaser));
+ document.getElementById("closeJoin").addEventListener("click",()=>close(join));
+ document.getElementById("understood").addEventListener("click",()=>close(join));
+ [teaser,join].forEach(box=>box.addEventListener("click",event=>{if(event.target===box)close(box)}));
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"){close(teaser);close(join)}});
+ document.getElementById("explore").addEventListener("click",()=>document.getElementById("worlds").scrollIntoView({behavior:"smooth"}));
+})();
+</script>
+</body>
+</html>
