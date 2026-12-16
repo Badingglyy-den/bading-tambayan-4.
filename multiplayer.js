@@ -5115,7 +5115,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const roomId = currentRoom.id;
     const path = `${roomId}/${currentUser.id}/${crypto.randomUUID()}.${extension}`;
     const { error: uploadError } = await client.storage.from("chat-voice").upload(path, blob, {
-      contentType: mime, upsert: false
+      contentType: mime, cacheControl: "1800", upsert: false
     });
     if (uploadError) throw uploadError;
     const { data: insertedMessage, error } = await client.from("messages").insert({
