@@ -37,6 +37,10 @@
   var dmTypingHideTimer = null;
   var dmTypingActive = false;
   var dmTypingLastSentAt = 0;
+  // Keep private signed media URLs stable within this tab so the browser can
+  // reuse its HTTP cache when the same conversation is reopened.
+  var signedMediaUrlCache = new Map();
+  var signedMediaUrlCacheUserId = null;
 
   // iOS/iPadOS can offer Camera and Photo Library from one native photo picker.
   // Keep the dedicated Camera shortcut on Android and other platforms.
@@ -2364,6 +2368,96 @@
   }
   let client = null;
   let currentUser = null;
+
+  function syncSignedMediaUrlCacheUser() {
+    const userId = currentUser?.id || "";
+    if (signedMediaUrlCacheUserId !== userId) {
+      signedMediaUrlCache.clear();
+      signedMediaUrlCacheUserId = userId;
+    }
+  }
+
+  function peekSignedMediaUrl(bucket, path) {
+    syncSignedMediaUrlCacheUser();
+    const key = bucket + ":" + path;
+    const entry = signedMediaUrlCache.get(key);
+    if (!entry) return "";
+    // Signed URLs are issued for one hour; stop reusing them with a safety margin.
+    if (entry.expiresAt <= Date.now() + 60_000) {
+      signedMediaUrlCache.delete(key);
+      return "";
+    }
+    return entry.url;
+  }
+
+  function rememberSignedMediaUrl(bucket, path, url) {
+    if (!url) return;
+    syncSignedMediaUrlCacheUser();
+    signedMediaUrlCache.set(bucket + ":" + path, {
+      url,
+      expiresAt: Date.now() + 50 * 60 * 1000
+    });
+  }
+
+  async function getCachedSignedMediaUrl(bucket, path) {
+    const cached = peekSignedMediaUrl(bucket, path);
+    if (cached) return { data: { signedUrl: cached }, error: null };
+    const result = await client.storage.from(bucket).createSignedUrl(path, 3600);
+    if (!result.error && result.data?.signedUrl) {
+      rememberSignedMediaUrl(bucket, path, result.data.signedUrl);
+    }
+    return result;
+  }
+
+  // Private thumbnails are separate objects; originals remain untouched.
+  const mediaThumbnailMissing = new Set();
+  const mediaThumbnailGenerating = new Set();
+  function mediaThumbnailPath(path) { return String(path || "") + ".thumb.webp"; }
+
+  async function getMediaDisplayUrl(bucket, path, originalUrl) {
+    if (!originalUrl || /\.gif$/i.test(String(path || ""))) return { url: originalUrl, isThumbnail: false };
+    const thumbPath = mediaThumbnailPath(path), key = bucket + ":" + thumbPath;
+    if (mediaThumbnailMissing.has(key)) return { url: originalUrl, isThumbnail: false };
+    const result = await getCachedSignedMediaUrl(bucket, thumbPath);
+    if (!result.error && result.data?.signedUrl) return { url: result.data.signedUrl, isThumbnail: true };
+    mediaThumbnailMissing.add(key);
+    return { url: originalUrl, isThumbnail: false };
+  }
+
+  async function createMediaThumbnailFromImage(image, bucket, path) {
+    if (!client || !image?.naturalWidth || !image?.naturalHeight || /\.gif$/i.test(String(path || ""))) return;
+    const thumbPath = mediaThumbnailPath(path), key = bucket + ":" + thumbPath;
+    if (mediaThumbnailGenerating.has(key) || peekSignedMediaUrl(bucket, thumbPath)) return;
+    mediaThumbnailGenerating.add(key);
+    try {
+      const scale = Math.min(1, 480 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.64));
+      if (!blob) return;
+      const { error } = await client.storage.from(bucket).upload(thumbPath, blob, {
+        contentType: "image/webp", cacheControl: "1800", upsert: false
+      });
+      if (!error) {
+        mediaThumbnailMissing.delete(key);
+        const signed = await client.storage.from(bucket).createSignedUrl(thumbPath, 3600);
+        if (!signed.error && signed.data?.signedUrl) rememberSignedMediaUrl(bucket, thumbPath, signed.data.signedUrl);
+      }
+    } catch (error) {
+      console.debug("Private media thumbnail was not generated:", error?.message || error);
+    } finally { mediaThumbnailGenerating.delete(key); }
+  }
+
+  function generateMediaThumbnailAfterLoad(image, bucket, path, isThumbnail) {
+    if (isThumbnail) return;
+    const generate = () => { void createMediaThumbnailFromImage(image, bucket, path); };
+    if (image.complete && image.naturalWidth) generate();
+    else image.addEventListener("load", generate, { once: true });
+  }
   if (window.tambayanProgress) window.tambayanProgress.accountProgressReady = false;
   let currentRoom = null;
   let replyToMessage = null;
@@ -2575,6 +2669,27 @@ async function flushPlayerProgressSync() {
   await queuePlayerProgressSave(window.tambayanProgress.getState());
 }
 
+async function compressMainProfilePhotoBlob(sourceBlob) {
+  if (!sourceBlob || !String(sourceBlob.type || "").startsWith("image/")) {
+    throw new Error("The profile photo is not a supported image.");
+  }
+  const bitmap = await createImageBitmap(sourceBlob);
+  const scale = Math.min(1, 768 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    bitmap.close?.();
+    throw new Error("Your browser couldn't prepare that profile photo.");
+  }
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const compressed = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.78));
+  if (!compressed) throw new Error("Your browser couldn't compress that profile photo.");
+  return compressed;
+}
+
 async function restoreMainProfilePhotoFromCloudProgress(progress) {
   if (!client || !currentUser || !progress || typeof progress !== "object") return false;
 
@@ -2598,12 +2713,13 @@ async function restoreMainProfilePhotoFromCloudProgress(progress) {
     throw new Error("The saved profile photo is not a valid JPEG within the 8 MB limit.");
   }
 
+  const optimizedPhotoBlob = await compressMainProfilePhotoBlob(photoBlob);
   const photoPath = currentUser.id + "/main-profile.jpg";
   const { error: uploadError } = await client.storage.from("profile-photos")
-    .upload(photoPath, photoBlob, {
+    .upload(photoPath, optimizedPhotoBlob, {
       contentType: "image/jpeg",
       upsert: true,
-      cacheControl: "3600"
+      cacheControl: "31536000"
     });
   if (uploadError) throw uploadError;
 
@@ -3144,10 +3260,12 @@ if (accountEmailDisplay) {
     let photoUrl = "";
     if (photoData.startsWith("data:image/")) {
       const response = await fetch(photoData);
+      if (!response.ok) throw new Error("Could not read the selected profile photo.");
       const photoBlob = await response.blob();
+      const optimizedPhotoBlob = await compressMainProfilePhotoBlob(photoBlob);
       const photoPath = currentUser.id + "/main-profile.jpg";
       const { error: uploadError } = await client.storage.from("profile-photos")
-        .upload(photoPath, photoBlob, { contentType: "image/jpeg", upsert: true, cacheControl: "3600" });
+        .upload(photoPath, optimizedPhotoBlob, { contentType: "image/jpeg", upsert: true, cacheControl: "31536000" });
       if (uploadError) throw uploadError;
       const publicUrl = client.storage.from("profile-photos").getPublicUrl(photoPath).data?.publicUrl || "";
       photoUrl = publicUrl + "?v=" + Date.now();
@@ -4529,9 +4647,14 @@ renderRoomList();
     for (const item of items) {
       const card = document.createElement("button"); card.type = "button"; card.className = "bt-ma-card";
       const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
-      media.className = "bt-ma-thumb"; media.src = item.url; media.alt = item.kind === "videos" ? "Shared video" : "Shared photo";
-      if (item.kind === "videos") { media.muted = true; media.playsInline = true; media.preload = "metadata"; }
-      else media.loading = "lazy";
+      media.className = "bt-ma-thumb"; media.alt = item.kind === "videos" ? "Shared video" : "Shared photo";
+      if (item.kind === "videos") { media.src = item.url; media.muted = true; media.playsInline = true; media.preload = "none"; }
+      else {
+        media.crossOrigin = "anonymous";
+        media.src = item.url;
+        media.loading = "lazy"; media.decoding = "async";
+        generateMediaThumbnailAfterLoad(media, item.bucket || "dm-media", item.path || "", item.isThumbnail);
+      }
       const meta = document.createElement("span"); meta.className = "bt-ma-meta";
       const sender = document.createElement("b"); sender.textContent = item.sender || "Tambay";
       const date = document.createElement("small"); date.textContent = item.created_at ? new Date(item.created_at).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "";
@@ -4544,7 +4667,7 @@ renderRoomList();
     const modal = document.getElementById("btMediaAlbum"); if (!modal) return;
     const viewer = modal.querySelector(".bt-ma-viewer"); const stage = viewer.querySelector(".bt-ma-viewer-stage"); stage.replaceChildren();
     const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
-    media.className = "bt-ma-viewer-media"; media.src = item.url; media.alt = "Shared " + (item.kind === "videos" ? "video" : "photo");
+    media.className = "bt-ma-viewer-media"; media.src = item.kind === "videos" ? item.url : (item.fullUrl || item.url); media.alt = "Shared " + (item.kind === "videos" ? "video" : "photo");
     if (item.kind === "videos") { media.controls = true; media.autoplay = true; media.playsInline = true; }
     stage.appendChild(media);
     viewer.querySelector(".bt-ma-viewer-caption").textContent = (item.sender || "Tambay") + " · " + (item.created_at ? new Date(item.created_at).toLocaleString() : "");
@@ -4604,15 +4727,44 @@ renderRoomList();
       }
       rows.sort((a,b)=>(Date.parse(b.created_at||"")||0)-(Date.parse(a.created_at||"")||0));
       const paths=rows.map(row=>String(row.content).slice(row.content.indexOf("]]")+2));
-      const {data:signed,error:signedError}=paths.length?await client.storage.from(bucket).createSignedUrls(paths,3600):{data:[],error:null};
+      const signedByPath = new Map();
+      const missingPaths = [];
+      for (const path of paths) {
+        const cached = peekSignedMediaUrl(bucket, path);
+        if (cached) signedByPath.set(path, cached);
+        else if (!missingPaths.includes(path)) missingPaths.push(path);
+      }
+      const {data:signed,error:signedError}=missingPaths.length?await client.storage.from(bucket).createSignedUrls(missingPaths,3600):{data:[],error:null};
       if(signedError)throw signedError;
+      for (const entry of signed || []) {
+        if (entry?.path && entry?.signedUrl) {
+          signedByPath.set(entry.path, entry.signedUrl);
+          rememberSignedMediaUrl(bucket, entry.path, entry.signedUrl);
+        }
+      }
+      const photoPaths = rows.filter(row => String(row.content || "").startsWith("[[PHOTO]]"))
+        .map(row => String(row.content).slice(9));
+      const thumbnailByPath = new Map();
+      if (photoPaths.length) {
+        const { data: thumbEntries } = await client.storage.from(bucket)
+          .createSignedUrls(photoPaths.map(mediaThumbnailPath), 3600);
+        for (const entry of thumbEntries || []) {
+          if (entry?.path && entry?.signedUrl) {
+            thumbnailByPath.set(entry.path, entry.signedUrl);
+            rememberSignedMediaUrl(bucket, entry.path, entry.signedUrl);
+          }
+        }
+      }
       for(let i=0;i<rows.length;i++) {
-        const row=rows[i],raw=String(row.content||""),path=raw.slice(raw.indexOf("]]")+2),signedUrl=(signed||[]).find(entry=>entry.path===path)?.signedUrl;
+        const row=rows[i],raw=String(row.content||""),path=raw.slice(raw.indexOf("]]")+2),signedUrl=signedByPath.get(path);
         if(!signedUrl)continue;
         let sender="You";
         if(kind==="dm") sender=row.sender_id===currentUser.id?"You":(dmActivePeer?.profile?.display_name||"Them");
         else {const p=await getMessageProfile(row.user_id);sender=row.user_id===currentUser.id?"You":(p.display_name||"Tambay");}
-        btMediaAlbumItems.push({id:row.id,kind:raw.startsWith("[[VIDEO]]")?"videos":"photos",url:signedUrl,sender,created_at:row.created_at});
+        const isPhoto = raw.startsWith("[[PHOTO]]");
+        const thumbUrl = isPhoto ? thumbnailByPath.get(mediaThumbnailPath(path)) : "";
+        btMediaAlbumItems.push({id:row.id,kind:raw.startsWith("[[VIDEO]]")?"videos":"photos",
+          url:thumbUrl || signedUrl,fullUrl:signedUrl,isThumbnail:!!thumbUrl,bucket,path,sender,created_at:row.created_at});
       }
       if(btMediaAlbumScope?.kind!==kind||btMediaAlbumScope?.id!==String(id))return;
       renderMediaAlbumGrid();
@@ -4788,13 +4940,13 @@ renderRoomList();
 
 if (String(message.content || "").startsWith("[[VOICE]]")) {
   const path = message.content.slice(9);
-  const { data, error } = await client.storage.from("chat-voice").createSignedUrl(path, 3600);
+  const { data, error } = await getCachedSignedMediaUrl("chat-voice", path);
   contentEl.textContent = "";
   if (!error && data?.signedUrl) {
     const voice = document.createElement("div");
     voice.className = "bt-dm-voice-card";
     const audio = document.createElement("audio");
-    audio.preload = "metadata";
+    audio.preload = "none";
     audio.src = data.signedUrl;
     audio.className = "bt-dm-audio-engine";
     const play = document.createElement("button");
@@ -4867,26 +5019,30 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   } else contentEl.textContent = "✨ Sticker";
 } else if (String(message.content || "").startsWith("[[VIDEO]]")) {
   const path = message.content.slice(9);
-  const { data, error } = await client.storage.from("chat-photos").createSignedUrl(path, 3600);
+  const { data, error } = await getCachedSignedMediaUrl("chat-photos", path);
   contentEl.textContent = "";
   if (!error && data?.signedUrl) {
-    const video = document.createElement("video"); video.src = data.signedUrl; video.controls = true; video.playsInline = true; video.preload = "metadata"; video.className = "online-chat-photo"; contentEl.appendChild(video);
+    const video = document.createElement("video"); video.src = data.signedUrl; video.controls = true; video.playsInline = true; video.preload = "none"; video.className = "online-chat-photo"; contentEl.appendChild(video);
   } else contentEl.textContent = "🎬 Video unavailable";
 } else if (String(message.content || "").startsWith("[[PHOTO]]")) {
   const path = message.content.slice(9);
 
-  const { data, error } = await client.storage
-    .from("chat-photos")
-    .createSignedUrl(path, 3600);
+  const { data, error } = await getCachedSignedMediaUrl("chat-photos", path);
 
   contentEl.textContent = "";
 
   if (!error && data?.signedUrl) {
+    const originalUrl = data.signedUrl;
+    const display = await getMediaDisplayUrl("chat-photos", path, originalUrl);
     const img = document.createElement("img");
-    img.src = data.signedUrl;
+    img.crossOrigin = "anonymous";
+    img.src = display.url;
     img.alt = "Chat photo";
+    img.loading = "lazy";
+    img.decoding = "async";
     img.className = "online-chat-photo";
-    img.onclick = () => showPhotoPreview(data.signedUrl);
+    img.onclick = () => showPhotoPreview(originalUrl);
+    generateMediaThumbnailAfterLoad(img, "chat-photos", path, display.isThumbnail);
     contentEl.appendChild(img);
   } else {
     contentEl.textContent = "📷 Photo unavailable";
@@ -5089,7 +5245,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const roomId = currentRoom.id;
     const path = `${roomId}/${currentUser.id}/${crypto.randomUUID()}.${extension}`;
     const { error: uploadError } = await client.storage.from("chat-voice").upload(path, blob, {
-      contentType: mime, upsert: false
+      contentType: mime, cacheControl: "1800", upsert: false
     });
     if (uploadError) throw uploadError;
     const { data: insertedMessage, error } = await client.from("messages").insert({
@@ -5216,13 +5372,14 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   }
 
   const roomId = currentRoom.id;
-  const extension = file.type.split("/")[1].replace("jpeg", "jpg");
-  const path = `${roomId}/${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+  const prepared = await prepareChatPhotoForUpload(file);
+  const path = `${roomId}/${currentUser.id}/${crypto.randomUUID()}.${prepared.extension}`;
 
   const { error: uploadError } = await client.storage
     .from("chat-photos")
-    .upload(path, file, {
-      contentType: file.type,
+    .upload(path, prepared.blob, {
+      contentType: prepared.contentType,
+      cacheControl: "1800",
       upsert: false
     });
 
@@ -5359,7 +5516,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const path = String(message.content).slice(9); const button = item.querySelector(".online-delete-photo-button"); if (button) button.disabled = true;
     try {
       const result = await client.from("messages").delete().eq("id", message.id).eq("user_id", currentUser.id); if (result.error) throw result.error;
-      const storageResult = await client.storage.from("chat-photos").remove([path]); item.remove(); messageIds.delete(String(message.id));
+      const storageResult = await client.storage.from("chat-photos").remove([path, mediaThumbnailPath(path)]); item.remove(); messageIds.delete(String(message.id));
       status(storageResult.error ? "Photo removed from chat; storage cleanup needs attention." : "Photo deleted for everyone.");
     } catch (error) { if (button) button.disabled = false; status(error.message || "Photo could not be deleted.", true); }
   }
@@ -10156,18 +10313,20 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       } else { const body=document.createElement("span"); body.textContent="✨ Sticker"; item.appendChild(body); }
     } else if(raw.startsWith("[[VIDEO]]")) {
       const path=raw.slice(9);
-      const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
-      if(!error && data?.signedUrl) { const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.playsInline=true; video.preload="metadata"; video.className="bt-dm-photo"; item.appendChild(video); }
+      const {data,error}=await getCachedSignedMediaUrl("dm-media", path);
+      if(!error && data?.signedUrl) { const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.playsInline=true; video.preload="none"; video.className="bt-dm-photo"; item.appendChild(video); }
       else { const failed=document.createElement("span"); failed.textContent="🎬 Video unavailable"; item.appendChild(failed); }
     } else if(raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) {
       const path=raw.slice(raw.indexOf("]]")+2);
-      const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
+      const {data,error}=await getCachedSignedMediaUrl("dm-media", path);
       if(!error && data?.signedUrl) {
         if(raw.startsWith("[[PHOTO]]")) {
-          const img=document.createElement("img"); img.src=data.signedUrl; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(data.signedUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(data.signedUrl);}}; item.appendChild(img);
+          const originalUrl = data.signedUrl;
+          const display = await getMediaDisplayUrl("dm-media", path, originalUrl);
+          const img=document.createElement("img"); img.crossOrigin="anonymous"; img.src=display.url; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.decoding="async"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(originalUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(originalUrl);}}; generateMediaThumbnailAfterLoad(img,"dm-media",path,display.isThumbnail); item.appendChild(img);
         } else {
           const voice=document.createElement("div"); voice.className="bt-dm-voice-card";
-          const audio=document.createElement("audio"); audio.preload="metadata"; audio.src=data.signedUrl; audio.className="bt-dm-audio-engine";
+          const audio=document.createElement("audio"); audio.preload="none"; audio.src=data.signedUrl; audio.className="bt-dm-audio-engine";
           const play=document.createElement("button"); play.type="button"; play.className="bt-dm-voice-play"; play.textContent="▶";
           play.setAttribute("aria-label","Play voice message");
           const info=document.createElement("span"); info.className="bt-dm-voice-info"; info.textContent="Voice message · Tap to play";
@@ -10268,16 +10427,41 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   }
 
-  async function uploadDmMedia(file, kind, conversationIdOverride = "") {
+  async function prepareChatPhotoForUpload(file) {
+  if (!file || !/^image\/(jpeg|png|webp|gif)$/i.test(file.type || "")) {
+    throw new Error("Please choose a JPG, PNG, WebP, or GIF photo.");
+  }
+  // Keep animated GIFs intact rather than flattening them to a still image.
+  if (file.type === "image/gif") {
+    return { blob: file, contentType: "image/gif", extension: "gif" };
+  }
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    bitmap.close?.();
+    throw new Error("Your browser couldn't prepare that photo.");
+  }
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.76));
+  if (!blob) throw new Error("Your browser couldn't compress that photo.");
+  return { blob, contentType: "image/webp", extension: "webp" };
+}
+
+async function uploadDmMedia(file, kind, conversationIdOverride = "") {
     if (!client || !currentUser) throw new Error("Please sign in again before sending media.");
     if (!file) throw new Error("No media file was selected.");
     const conversationId = String(conversationIdOverride || dmActiveConversation || "");
     if (!conversationId) throw new Error("Open a private conversation before sending a photo.");
     if(file.size>10*1024*1024) throw new Error("Media must be 10MB or smaller.");
     const replyTo=dmReplyTo;
-    const ext=(file.name.split(".").pop()|| (kind==="photo"?"jpg":"webm")).replace(/[^a-z0-9]/gi,"").toLowerCase();
-    const path=conversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-    const {error:uploadError}=await client.storage.from("dm-media").upload(path,file,{contentType:file.type||undefined,upsert:false});
+    const prepared=kind==="photo"?await prepareChatPhotoForUpload(file):{blob:file,contentType:file.type||"audio/webm",extension:(file.name.split(".").pop()||"webm").replace(/[^a-z0-9]/gi,"").toLowerCase()};
+    const path=conversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+prepared.extension;
+    const {error:uploadError}=await client.storage.from("dm-media").upload(path,prepared.blob,{contentType:prepared.contentType,cacheControl:"1800",upsert:false});
     if(uploadError) throw uploadError;
     const content=(kind==="photo"?"[[PHOTO]]":"[[VOICE]]")+path;
     const {data,error}=await client.from("dm_messages").insert({conversation_id:conversationId,sender_id:currentUser.id,content,reply_to:replyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();

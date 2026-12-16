@@ -1594,13 +1594,13 @@
     const safe = images.slice(0, 4).filter(url => typeof url === "string" && /^https:\/\//i.test(url));
     if (!safe.length) return "";
     return '<div class="community-post-images '+(safe.length===1?'single':'')+'">'+safe.map((url,index)=>
-      '<button type="button" class="community-image-open" data-community-image="'+escapeText(url)+'" aria-label="View photo '+(index+1)+'"><img src="'+escapeText(url)+'" alt="Photo shared in the Public Tambayan" loading="lazy"></button>'
+      '<button type="button" class="community-image-open" data-community-image="'+escapeText(url)+'" aria-label="View photo '+(index+1)+'"><img src="'+escapeText(url)+'" alt="Photo shared in the Public Tambayan" loading="lazy" decoding="async"></button>'
     ).join("")+'</div>';
   }
 
   function communityAvatarMarkup(value, className="community-avatar") {
     const raw = String(value || "💜");
-    if (/^https:\/\//i.test(raw)) return '<span class="'+className+'"><img src="'+escapeText(raw)+'" alt="" loading="lazy"></span>';
+    if (/^https:\/\//i.test(raw)) return '<span class="'+className+'"><img src="'+escapeText(raw)+'" alt="" loading="lazy" decoding="async"></span>';
     return '<span class="'+className+'">'+escapeText(raw)+'</span>';
   }
 
@@ -1611,14 +1611,14 @@
     const side = Math.min(bitmap.width, bitmap.height);
     const sx = Math.round((bitmap.width-side)/2), sy = Math.round((bitmap.height-side)/2);
     const canvas = document.createElement("canvas");
-    canvas.width = 640; canvas.height = 640;
+    canvas.width = 384; canvas.height = 384;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Your browser couldn't prepare that photo.");
-    ctx.drawImage(bitmap,sx,sy,side,side,0,0,640,640); bitmap.close?.();
-    const blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.86));
+    ctx.drawImage(bitmap,sx,sy,side,side,0,0,384,384); bitmap.close?.();
+    const blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.76));
     if (!blob) throw new Error("That photo couldn't be compressed.");
     const path = currentUser.id + "/community-avatar.jpg";
-    const {error} = await client.storage.from("profile-photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"3600",upsert:true});
+    const {error} = await client.storage.from("profile-photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:true});
     if(error) throw error;
     const {data} = client.storage.from("profile-photos").getPublicUrl(path);
     return data.publicUrl + "?v=" + Date.now();
@@ -1628,7 +1628,7 @@
     if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Please choose a JPG, PNG, or WebP image.");
     if (file.size > 5 * 1024 * 1024) throw new Error("Each photo must be 5 MB or smaller.");
     const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, 960 / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -1636,7 +1636,7 @@
     if (!ctx) throw new Error("Your browser couldn't prepare that photo.");
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close?.();
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.84));
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.74));
     if (!blob) throw new Error("That photo couldn't be compressed. Please try another.");
     return blob;
   }
@@ -2285,6 +2285,17 @@
     setTimeout(() => { if (!focus()) setTimeout(focus, 700); }, 350);
   }
 
+  let communityInitializedUserId = null;
+  let communityPendingSession = null;
+  let communityVisibilityObserver = null;
+  let communityScrollFallbackAttached = false;
+
+  function isCommunitySectionInView() {
+    if (!section || section.hidden || !section.getClientRects().length) return false;
+    const rect = section.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < window.innerHeight;
+  }
+
   async function startWithSession(session) {
     currentUser = session?.user || null;
 
@@ -2293,6 +2304,34 @@
       return;
     }
 
+    communityPendingSession = session;
+    if (communityInitializedUserId === currentUser.id) return;
+
+    // Public Tambayan is below the main Lounge. Do not fetch its feed or
+    // directory during ordinary app startup; initialize when the section is
+    // actually brought into view.
+    if (!isCommunitySectionInView()) {
+      if ("IntersectionObserver" in window) {
+        if (!communityVisibilityObserver) {
+          communityVisibilityObserver = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting) && communityPendingSession) {
+              startWithSession(communityPendingSession);
+            }
+          }, { rootMargin: "80px" });
+          communityVisibilityObserver.observe(section);
+        }
+      } else if (!communityScrollFallbackAttached) {
+        communityScrollFallbackAttached = true;
+        window.addEventListener("scroll", () => {
+          if (isCommunitySectionInView() && communityPendingSession) {
+            startWithSession(communityPendingSession);
+          }
+        }, { passive: true });
+      }
+      return;
+    }
+
+    communityInitializedUserId = currentUser.id;
     try {
       await loadMembership();
       await refreshAll();
@@ -2302,6 +2341,7 @@
         status("You're browsing as a visitor. Join if you'd like to participate.");
       }
     } catch (error) {
+      communityInitializedUserId = null;
       console.error("Community initialization failed:", error);
       status(error.message || "Community couldn't initialize.", true);
     }
