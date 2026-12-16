@@ -10296,7 +10296,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
   }
 
   async function prepareChatPhotoForUpload(file) {
-  if (!file || !/^image\\/(jpeg|png|webp|gif)$/i.test(file.type || "")) {
+  if (!file || !/^image\/(jpeg|png|webp|gif)$/i.test(file.type || "")) {
     throw new Error("Please choose a JPG, PNG, WebP, or GIF photo.");
   }
   // Keep animated GIFs intact rather than flattening them to a still image.
