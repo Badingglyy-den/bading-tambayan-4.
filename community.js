@@ -2285,6 +2285,17 @@
     setTimeout(() => { if (!focus()) setTimeout(focus, 700); }, 350);
   }
 
+  let communityInitializedUserId = null;
+  let communityPendingSession = null;
+  let communityVisibilityObserver = null;
+  let communityScrollFallbackAttached = false;
+
+  function isCommunitySectionInView() {
+    if (!section || section.hidden || !section.getClientRects().length) return false;
+    const rect = section.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < window.innerHeight;
+  }
+
   async function startWithSession(session) {
     currentUser = session?.user || null;
 
@@ -2293,6 +2304,34 @@
       return;
     }
 
+    communityPendingSession = session;
+    if (communityInitializedUserId === currentUser.id) return;
+
+    // Public Tambayan is below the main Lounge. Do not fetch its feed or
+    // directory during ordinary app startup; initialize when the section is
+    // actually brought into view.
+    if (!isCommunitySectionInView()) {
+      if ("IntersectionObserver" in window) {
+        if (!communityVisibilityObserver) {
+          communityVisibilityObserver = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting) && communityPendingSession) {
+              startWithSession(communityPendingSession);
+            }
+          }, { rootMargin: "80px" });
+          communityVisibilityObserver.observe(section);
+        }
+      } else if (!communityScrollFallbackAttached) {
+        communityScrollFallbackAttached = true;
+        window.addEventListener("scroll", () => {
+          if (isCommunitySectionInView() && communityPendingSession) {
+            startWithSession(communityPendingSession);
+          }
+        }, { passive: true });
+      }
+      return;
+    }
+
+    communityInitializedUserId = currentUser.id;
     try {
       await loadMembership();
       await refreshAll();
@@ -2302,6 +2341,7 @@
         status("You're browsing as a visitor. Join if you'd like to participate.");
       }
     } catch (error) {
+      communityInitializedUserId = null;
       console.error("Community initialization failed:", error);
       status(error.message || "Community couldn't initialize.", true);
     }
