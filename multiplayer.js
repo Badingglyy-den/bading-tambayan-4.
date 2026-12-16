@@ -37,6 +37,10 @@
   var dmTypingHideTimer = null;
   var dmTypingActive = false;
   var dmTypingLastSentAt = 0;
+  // Keep private signed media URLs stable within this tab so the browser can
+  // reuse its HTTP cache when the same conversation is reopened.
+  var signedMediaUrlCache = new Map();
+  var signedMediaUrlCacheUserId = null;
 
   // iOS/iPadOS can offer Camera and Photo Library from one native photo picker.
   // Keep the dedicated Camera shortcut on Android and other platforms.
@@ -2364,6 +2368,46 @@
   }
   let client = null;
   let currentUser = null;
+
+  function syncSignedMediaUrlCacheUser() {
+    const userId = currentUser?.id || "";
+    if (signedMediaUrlCacheUserId !== userId) {
+      signedMediaUrlCache.clear();
+      signedMediaUrlCacheUserId = userId;
+    }
+  }
+
+  function peekSignedMediaUrl(bucket, path) {
+    syncSignedMediaUrlCacheUser();
+    const key = bucket + ":" + path;
+    const entry = signedMediaUrlCache.get(key);
+    if (!entry) return "";
+    // Signed URLs are issued for one hour; stop reusing them with a safety margin.
+    if (entry.expiresAt <= Date.now() + 60_000) {
+      signedMediaUrlCache.delete(key);
+      return "";
+    }
+    return entry.url;
+  }
+
+  function rememberSignedMediaUrl(bucket, path, url) {
+    if (!url) return;
+    syncSignedMediaUrlCacheUser();
+    signedMediaUrlCache.set(bucket + ":" + path, {
+      url,
+      expiresAt: Date.now() + 50 * 60 * 1000
+    });
+  }
+
+  async function getCachedSignedMediaUrl(bucket, path) {
+    const cached = peekSignedMediaUrl(bucket, path);
+    if (cached) return { data: { signedUrl: cached }, error: null };
+    const result = await client.storage.from(bucket).createSignedUrl(path, 3600);
+    if (!result.error && result.data?.signedUrl) {
+      rememberSignedMediaUrl(bucket, path, result.data.signedUrl);
+    }
+    return result;
+  }
   if (window.tambayanProgress) window.tambayanProgress.accountProgressReady = false;
   let currentRoom = null;
   let replyToMessage = null;
@@ -4628,10 +4672,23 @@ renderRoomList();
       }
       rows.sort((a,b)=>(Date.parse(b.created_at||"")||0)-(Date.parse(a.created_at||"")||0));
       const paths=rows.map(row=>String(row.content).slice(row.content.indexOf("]]")+2));
-      const {data:signed,error:signedError}=paths.length?await client.storage.from(bucket).createSignedUrls(paths,3600):{data:[],error:null};
+      const signedByPath = new Map();
+      const missingPaths = [];
+      for (const path of paths) {
+        const cached = peekSignedMediaUrl(bucket, path);
+        if (cached) signedByPath.set(path, cached);
+        else if (!missingPaths.includes(path)) missingPaths.push(path);
+      }
+      const {data:signed,error:signedError}=missingPaths.length?await client.storage.from(bucket).createSignedUrls(missingPaths,3600):{data:[],error:null};
       if(signedError)throw signedError;
+      for (const entry of signed || []) {
+        if (entry?.path && entry?.signedUrl) {
+          signedByPath.set(entry.path, entry.signedUrl);
+          rememberSignedMediaUrl(bucket, entry.path, entry.signedUrl);
+        }
+      }
       for(let i=0;i<rows.length;i++) {
-        const row=rows[i],raw=String(row.content||""),path=raw.slice(raw.indexOf("]]")+2),signedUrl=(signed||[]).find(entry=>entry.path===path)?.signedUrl;
+        const row=rows[i],raw=String(row.content||""),path=raw.slice(raw.indexOf("]]")+2),signedUrl=signedByPath.get(path);
         if(!signedUrl)continue;
         let sender="You";
         if(kind==="dm") sender=row.sender_id===currentUser.id?"You":(dmActivePeer?.profile?.display_name||"Them");
@@ -4812,7 +4869,7 @@ renderRoomList();
 
 if (String(message.content || "").startsWith("[[VOICE]]")) {
   const path = message.content.slice(9);
-  const { data, error } = await client.storage.from("chat-voice").createSignedUrl(path, 3600);
+  const { data, error } = await getCachedSignedMediaUrl("chat-voice", path);
   contentEl.textContent = "";
   if (!error && data?.signedUrl) {
     const voice = document.createElement("div");
@@ -4891,7 +4948,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   } else contentEl.textContent = "✨ Sticker";
 } else if (String(message.content || "").startsWith("[[VIDEO]]")) {
   const path = message.content.slice(9);
-  const { data, error } = await client.storage.from("chat-photos").createSignedUrl(path, 3600);
+  const { data, error } = await getCachedSignedMediaUrl("chat-photos", path);
   contentEl.textContent = "";
   if (!error && data?.signedUrl) {
     const video = document.createElement("video"); video.src = data.signedUrl; video.controls = true; video.playsInline = true; video.preload = "none"; video.className = "online-chat-photo"; contentEl.appendChild(video);
@@ -10183,7 +10240,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       } else { const body=document.createElement("span"); body.textContent="✨ Sticker"; item.appendChild(body); }
     } else if(raw.startsWith("[[VIDEO]]")) {
       const path=raw.slice(9);
-      const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
+      const {data,error}=await getCachedSignedMediaUrl("dm-media", path);
       if(!error && data?.signedUrl) { const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.playsInline=true; video.preload="none"; video.className="bt-dm-photo"; item.appendChild(video); }
       else { const failed=document.createElement("span"); failed.textContent="🎬 Video unavailable"; item.appendChild(failed); }
     } else if(raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) {
