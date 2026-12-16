@@ -1611,11 +1611,11 @@
     const side = Math.min(bitmap.width, bitmap.height);
     const sx = Math.round((bitmap.width-side)/2), sy = Math.round((bitmap.height-side)/2);
     const canvas = document.createElement("canvas");
-    canvas.width = 480; canvas.height = 480;
+    canvas.width = 384; canvas.height = 384;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Your browser couldn't prepare that photo.");
-    ctx.drawImage(bitmap,sx,sy,side,side,0,0,480,480); bitmap.close?.();
-    const blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.82));
+    ctx.drawImage(bitmap,sx,sy,side,side,0,0,384,384); bitmap.close?.();
+    const blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.76));
     if (!blob) throw new Error("That photo couldn't be compressed.");
     const path = currentUser.id + "/community-avatar.jpg";
     const {error} = await client.storage.from("profile-photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:true});
@@ -1628,7 +1628,7 @@
     if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Please choose a JPG, PNG, or WebP image.");
     if (file.size > 5 * 1024 * 1024) throw new Error("Each photo must be 5 MB or smaller.");
     const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1440 / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, 960 / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -1636,7 +1636,7 @@
     if (!ctx) throw new Error("Your browser couldn't prepare that photo.");
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close?.();
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.80));
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.74));
     if (!blob) throw new Error("That photo couldn't be compressed. Please try another.");
     return blob;
   }
