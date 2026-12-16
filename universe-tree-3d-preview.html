@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10172a">
+<title>Universe Tree · 3D Preview</title>
+<style>
+:root{color-scheme:light;--ink:#394b50;--muted:#71858a;--glass:rgba(255,255,255,.88);--line:rgba(112,151,145,.25);--mint:#8ed7b9;--gold:#f4d78f}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d9eee5;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vignette{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 28%,transparent 68%,rgba(91,133,120,.15));}
+.top{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) clamp(14px,3vw,34px) 12px}
+.brand{display:flex;align-items:center;gap:11px}.mark{width:42px;height:42px;border:1px solid #bdebd8;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#a9f4d6,#4e9c91);color:#123b3c;font-size:22px;box-shadow:0 8px 28px #55c9b355}.brand b{display:block;font:600 17px Georgia,serif;letter-spacing:.01em}.brand small{display:block;margin-top:3px;color:#c0d1db;font-size:9px;letter-spacing:.18em;font-weight:800}
+.topright{display:flex;gap:8px;align-items:center}.pill,.btn{border:1px solid var(--line);border-radius:999px;padding:9px 13px;background:var(--glass);backdrop-filter:blur(8px);color:var(--ink);font-size:11px;font-weight:800}.pill{color:#477e6b}.btn{cursor:pointer}.btn:hover,.portal-chip:hover{border-color:#a8efd5;background:#e5f4eb}
+.hud{position:fixed;z-index:3;left:clamp(14px,3vw,34px);top:94px;max-width:300px;pointer-events:none}.eyebrow{font-size:9px;letter-spacing:.22em;font-weight:900;color:#528f77}.hud h1{font:500 clamp(30px,5vw,55px)/.98 Georgia,serif;margin:9px 0 10px;max-width:360px;text-shadow:0 2px 12px #ffffff88}.hud p{font-size:12px;line-height:1.6;color:#526c70;margin:0;max-width:280px}
+.help{position:fixed;z-index:3;right:clamp(14px,3vw,34px);top:94px;width:185px;padding:13px 14px;border:1px solid var(--line);border-radius:17px;background:var(--glass);backdrop-filter:blur(14px);font-size:10px;color:#526b6c}.help b{display:block;color:#39565a;margin-bottom:6px}.help span{display:block;margin-top:4px;color:#70878a}
+.bottom{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:10px clamp(12px,2.4vw,28px) calc(12px + env(safe-area-inset-bottom));display:grid;gap:9px;background:linear-gradient(0deg,rgba(242,250,245,.97),rgba(242,250,245,.88) 76%,transparent)}
+.bottomhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.bottomhead b{font:500 16px Georgia,serif}.bottomhead small{font-size:9px;color:#71878a;letter-spacing:.12em}
+.portals{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:thin}.portal-chip{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-width:120px;padding:9px 11px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.9);color:#40595b;cursor:pointer;text-align:left}.portal-chip .ico{font-size:18px}.portal-chip b{display:block;font-size:10px}.portal-chip small{display:block;color:#758b8d;font-size:8px;margin-top:2px}.portal-chip.active{border-color:#a9f0d5;background:rgba(174,226,197,.55);box-shadow:0 3px 12px #7bb99a33}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px}.status{font-size:10px;color:#c5d5e3}.actionbtn{border:1px solid #b6f1d8;border-radius:12px;padding:10px 15px;background:linear-gradient(130deg,#c5f5df,#83c9bd);color:#12363a;font-weight:900;font-size:11px;cursor:pointer}
+#toast{position:fixed;z-index:8;left:50%;bottom:150px;transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:11px 15px;border:1px solid #b8f4da;border-radius:99px;background:#fff;color:#42685c;font-size:11px;font-weight:800;transition:.22s}#toast.show{opacity:1;transform:translate(-50%,0)}
+#modal{position:fixed;z-index:10;inset:0;display:none;place-items:center;padding:20px;background:#edf7f0dd;backdrop-filter:blur(8px)}#modal.open{display:grid}.modalcard{width:min(420px,100%);padding:23px;border:1px solid #b4e9d0;border-radius:22px;background:linear-gradient(145deg,#ffffff,#eaf6ee);box-shadow:0 25px 90px #0009}.modalcard .symbol{font-size:36px}.modalcard h2{font:500 28px Georgia,serif;margin:8px 0}.modalcard p{font-size:12px;line-height:1.65;color:#5f7778}.modalrow{display:flex;gap:9px;margin-top:18px}.modalrow button{flex:1}
+#touchpad{position:fixed;z-index:5;left:15px;bottom:145px;display:none;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:5px;opacity:.88}
+#touchpad button{border:1px solid #d3f5e2aa;border-radius:12px;background:#102c3acc;color:white;font-size:17px;touch-action:none}
+#touchpad button[data-dir=up]{grid-column:2}#touchpad button[data-dir=left]{grid-column:1;grid-row:2}#touchpad button[data-dir=down]{grid-column:2;grid-row:2}#touchpad button[data-dir=right]{grid-column:3;grid-row:2}
+#wardrobe{position:fixed;z-index:9;inset:0;display:none;place-items:center;padding:18px;background:#edf7f0dd;backdrop-filter:blur(8px)}#wardrobe.open{display:grid}.wardrobe-card{width:min(920px,100%);max-height:min(90vh,820px);overflow:auto;padding:20px;border:1px solid #b4e9d0;border-radius:22px;background:linear-gradient(145deg,#18394a,#101b31);box-shadow:0 25px 90px #0009}.wardrobe-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.wardrobe-head h2{font:500 27px Georgia,serif;margin:6px 0}.wardrobe-head p{font-size:11px;color:#718789;margin:5px 0 15px}.wardrobe-close{border:1px solid var(--line);border-radius:50%;width:36px;height:36px;background:#ffffff12;color:white;font-size:19px}.wardrobe-layout{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,1.35fr);gap:18px;align-items:start}.preview-panel{position:sticky;top:0;overflow:hidden;border:1px solid #ffffff24;border-radius:18px;background:linear-gradient(160deg,#d9f1e7,#b7dcca);color:#36575a}.preview-panel canvas{display:block;width:100%;height:300px;touch-action:pan-y}.preview-caption{padding:11px 14px;background:#f7fcf6}.preview-caption b{display:block;font:500 17px Georgia,serif}.preview-caption small{display:block;margin-top:4px;color:#71898a;font-size:10px}.wardrobe-options{min-width:0}.gender-filters{display:flex;gap:7px;margin:0 0 10px}.gender-filter{border:1px solid #ffffff35;border-radius:999px;padding:7px 12px;background:#f5faf6;color:#496565;font-size:10px;font-weight:800;cursor:pointer}.gender-filter.active{background:#2b685b;color:#fff;border-color:#b9f3d8}.character-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.character-choice{min-width:0;border:1px solid #ffffff24;border-radius:14px;padding:9px 5px;background:#f4faf6;color:#425b5c;cursor:pointer;text-align:center}.character-choice.selected{border-color:#a9f0d5;background:#d9f0e2;box-shadow:0 0 18px #70e4c333}.character-choice .face{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 6px;border-radius:14px;background:linear-gradient(145deg,#ffffff2a,#ffffff08);font-size:24px}.character-choice b{display:block;font-size:10px}.character-choice small{display:block;color:#7a9090;font-size:8px;margin-top:3px}.character-choice em{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:99px;background:#e4eee8;color:#56746c;font-size:8px;font-style:normal;font-weight:900}.wardrobe-section{margin-top:17px}.wardrobe-section strong{display:block;font-size:11px;margin-bottom:8px;color:#527b6b}.swatches{display:flex;flex-wrap:wrap;gap:8px}.swatch{border:1px solid #ffffff35;border-radius:999px;padding:8px 11px;background:#f5faf6;color:#496565;font-size:10px;font-weight:800;cursor:pointer}.swatch.selected{border-color:#b9f3d8;background:#2b685b}.swatch-dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:5px;border:1px solid #ffffff66}.saved-looks{display:grid;gap:6px;margin:2px 0 8px}.saved-looks small{color:#a7b9b4;font-size:10px}.saved-look-row{display:flex;gap:6px;align-items:center}.saved-load{flex:1;text-align:left}.saved-delete{width:34px;height:34px;border:1px solid #ffffff35;border-radius:10px;background:#fff;color:#9b5364;font-size:18px;cursor:pointer}.save-look{margin-top:8px;border-style:dashed}.wardrobe-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:19px}.wardrobe-foot small{color:#748b8a;font-size:9px}.wardrobe-foot button{border:1px solid #b6f1d8;border-radius:12px;padding:10px 16px;background:linear-gradient(130deg,#c5f5df,#83c9bd);color:#12363a;font-weight:900;font-size:11px;cursor:pointer}
+#fallback{display:none;position:fixed;inset:0;z-index:20;place-items:center;padding:25px;text-align:center;background:#e6f3eb}
+@media(max-width:700px){.wardrobe-layout{grid-template-columns:1fr;gap:12px}.preview-panel{position:relative}.preview-panel canvas{height:190px}.character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wardrobe-card{padding:15px}.wardrobe-head h2{font-size:23px}.wardrobe-foot{align-items:flex-start;flex-direction:column}.wardrobe-foot button{width:100%}}
+@media(max-width:700px){.top{padding-top:calc(10px + env(safe-area-inset-top))}.brand b{font-size:14px}.mark{width:36px;height:36px}.topright{gap:5px}.topright .pill{display:none}.topright .btn{padding:8px 9px;font-size:10px}.hud{top:76px;max-width:230px}.hud h1{font-size:34px}.hud p{font-size:10px;max-width:215px}.help{top:78px;right:12px;width:130px;padding:10px;font-size:9px}.help span:nth-child(3){display:none}.bottom{gap:6px}.bottomhead b{font-size:14px}.bottomhead small{font-size:8px}.portal-chip{min-width:108px;padding:8px}.actions .status{max-width:58%;font-size:9px}.actionbtn{padding:9px 12px;font-size:10px}#touchpad{display:grid;bottom:145px;transform:scale(.9);transform-origin:bottom left}#toast{bottom:205px}}
+@media(max-height:650px) and (min-width:701px){.hud{top:76px}.hud h1{font-size:38px}.help{top:76px}.bottom{gap:5px}.portal-chip{padding:7px 9px}}
+#rotate-tip{position:fixed;z-index:3;left:50%;top:78px;transform:translateX(-50%);padding:7px 11px;border:1px solid #b9e7d3;border-radius:99px;background:#ffffffdf;color:#52786d;font-size:9px;font-weight:800;white-space:nowrap;box-shadow:0 4px 18px #477e6b18}
+.preview-panel canvas{touch-action:none;cursor:grab}.preview-panel canvas:active{cursor:grabbing}
+@media(orientation:landscape) and (max-height:600px){
+ .top{padding:6px 14px;gap:8px}.mark{width:30px;height:30px;font-size:17px;border-radius:10px}.brand{gap:7px}.brand b{font-size:13px}.brand small{font-size:7px}.topright{gap:5px}.topright .pill{display:none}.topright .btn{padding:6px 9px;font-size:9px}
+ .hud{top:52px;left:14px;max-width:185px}.hud .eyebrow{font-size:7px}.hud h1{font-size:24px;line-height:1;margin:5px 0}.hud p{font-size:9px;line-height:1.35;max-width:170px}
+ .help{top:52px;right:12px;width:130px;padding:8px 10px;font-size:8px}.help span{margin-top:2px}
+ .bottom{padding:5px 12px calc(5px + env(safe-area-inset-bottom));gap:4px;background:linear-gradient(0deg,rgba(242,250,245,.97),rgba(242,250,245,.9) 85%,transparent)}
+ .bottomhead b{font-size:12px}.bottomhead small{font-size:7px}.portals{gap:5px;padding:0 1px 3px}.portal-chip{min-width:94px;padding:5px 7px;border-radius:10px;gap:5px}.portal-chip .ico{font-size:14px}.portal-chip b{font-size:8px}.portal-chip small{font-size:7px;margin-top:1px}
+ .actions .status{font-size:8px}.actionbtn{padding:6px 10px;font-size:9px;border-radius:9px}
+ #touchpad{display:grid;left:10px;bottom:94px;transform:scale(.68);transform-origin:bottom left}
+ #toast{bottom:110px;font-size:9px;padding:8px 12px}
+ #rotate-tip{display:none}
+ #wardrobe{padding:7px;overflow:auto}.wardrobe-card{width:min(900px,100%);max-height:calc(100dvh - 14px);padding:10px 13px;border-radius:15px}
+ .wardrobe-head{gap:7px}.wardrobe-head h2{font-size:19px;margin:2px 0}.wardrobe-head p{font-size:8px;margin:2px 0 6px}.wardrobe-close{width:29px;height:29px}
+ .wardrobe-layout{grid-template-columns:minmax(190px,.75fr) minmax(0,1.5fr);gap:10px}.preview-panel{position:relative}.preview-panel canvas{height:145px}
+ .preview-caption{padding:6px 9px}.preview-caption b{font-size:13px}.preview-caption small{font-size:8px;margin-top:2px}
+ .gender-filters{margin-bottom:5px}.gender-filter{padding:5px 9px;font-size:8px}.character-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.character-choice{padding:5px 3px;border-radius:9px}.character-choice .face{width:28px;height:28px;font-size:16px;margin-bottom:3px}.character-choice b{font-size:8px}.character-choice small{font-size:7px}.character-choice em{font-size:6px;margin-top:2px;padding:2px 5px}
+ .wardrobe-section{margin-top:7px}.wardrobe-section strong{font-size:9px;margin-bottom:4px}.swatches{gap:4px}.swatch{padding:5px 7px;font-size:8px}
+ .saved-looks{gap:4px}.saved-looks small{font-size:8px}.saved-delete{width:27px;height:27px}.save-look{margin-top:4px}
+ .wardrobe-foot{margin-top:8px;gap:6px}.wardrobe-foot small{font-size:8px}.wardrobe-foot button{padding:7px 11px;font-size:9px}
+}
+
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Interactive 3D Universe Tree world"></canvas><div class="vignette"></div><div id="rotate-tip">↻ Rotate your phone for a wider world view</div>
+<header class="top"><div class="brand"><span class="mark">✦</span><span><b>The Universe Tree</b><small>THE HEART OF THE TAMBAYANVERSE</small></span></div><div class="topright"><span class="pill">✧ 3D WORLD PREVIEW</span><button class="btn" id="wardrobeOpen">✦ My character</button><button class="btn" id="resetView">Reset view ↺</button><button class="btn" id="fullscreen">⛶ Fullscreen</button></div></header>
+<section class="hud"><div class="eyebrow">A WORLD BETWEEN WORLDS</div><h1>Where every little light belongs.</h1><p>Explore the sanctuary, discover the ten gates, and meet the living heart that connects our universe.</p></section>
+<aside class="help"><b>Explore the sanctuary</b><span>Drag to look around</span><span>WASD / arrows to walk</span><span>Tap a gate to discover it</span></aside>
+<div id="touchpad"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div>
+<footer class="bottom"><div class="bottomhead"><b>Choose a world gate</b><small>10 WORLDS · ONE UNIVERSE</small></div><div class="portals" id="portalList"></div><div class="actions"><span class="status" id="status">The sanctuary is awake. Find a gate to explore.</span><button class="actionbtn" id="nurture">✦ Nurture the tree</button></div></footer>
+<div id="toast"></div><div id="wardrobe"><div class="wardrobe-card"><div class="wardrobe-head"><div><div class="eyebrow">YOUR UNIVERSE IDENTITY</div><h2>Customize your character</h2><p>Choose a girl or boy, then watch every change on the live 3D preview.</p></div><button class="wardrobe-close" id="wardrobeX" aria-label="Close">×</button></div><div class="wardrobe-layout"><section class="preview-panel"><canvas id="characterPreview" aria-label="Live 3D character preview"></canvas><div class="preview-caption"><b id="previewName">Star Girl</b><small id="previewDetails">Girl · Starlight costume · Espresso hair</small></div></section><section class="wardrobe-options"><div class="gender-filters" id="genderFilters"><button class="gender-filter active" data-filter="all">All</button><button class="gender-filter" data-filter="girl">Girls</button><button class="gender-filter" data-filter="boy">Boys</button></div><div class="character-grid" id="characterChoices"></div><div class="wardrobe-section"><strong>Costume collection</strong><div class="swatches" id="costumeChoices"></div></div><div class="wardrobe-section"><strong>Hairstyle</strong><div class="swatches" id="hairstyleChoices"></div></div><div class="wardrobe-section"><strong>Hair color</strong><div class="swatches" id="hairChoices"></div></div><div class="wardrobe-section"><strong>Saved looks</strong><div class="saved-looks" id="savedLooks"><small>No saved looks yet.</small></div><button class="swatch save-look" id="saveLook">＋ Save current look</button></div></section></div><div class="wardrobe-foot"><small id="wardrobeSummary">Saved looks stay on this device and browser.</small><button id="wardrobeDone">Wear this look ✦</button></div></div></div><div id="modal"><div class="modalcard"><div class="symbol" id="modalIcon">✧</div><div class="eyebrow">WORLD GATE DISCOVERED</div><h2 id="modalTitle">A new world</h2><p id="modalText"></p><div class="modalrow"><button class="btn" id="closeModal">Stay here</button><button class="actionbtn" id="visitGate">Approach gate ↗</button></div></div></div>
+<div id="fallback"><div><h2>Your browser couldn't start the 3D scene.</h2><p>Try opening this preview in an updated Chrome or Safari browser with hardware acceleration enabled.</p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#scene'),toastEl=document.querySelector('#toast');
+const worlds=[
+{name:'Daily Dispatch',icon:'📜',color:0xf4c96c,desc:'A lively corner for daily adventures, shared challenges, and little discoveries.'},
+{name:'Chaos Arcade',icon:'🕹️',color:0xff668d,desc:'Enter the arcade for clever puzzles, unpredictable games, and chaotic fun.'},
+{name:'Mystery Library',icon:'📚',color:0xa88aff,desc:'A quiet portal filled with strange books, hidden clues, and untold stories.'},
+{name:'Unforgotten Attic',icon:'🎼',color:0x79c9ed,desc:'Explore keepsakes, music, memories, and things worth holding on to.'},
+{name:'Community Garden',icon:'🌷',color:0x86e2a9,desc:'Grow kindness together and see what blooms when everyone contributes.'},
+{name:'Public Tambayan',icon:'💬',color:0xffa9c8,desc:'A shared gathering place for conversations, posts, and familiar faces.'},
+{name:'Rage Room',icon:'⚡',color:0xff875e,desc:'Let off steam in a playful world built for smashing, releasing, and resetting.'},
+{name:'Dopamine District',icon:'🧩',color:0x70d8df,desc:'A colorful playground of focus games, quick challenges, and satisfying discoveries.'},
+{name:'Cosmic Frontier',icon:'🚀',color:0x8faeff,desc:'Travel beyond the familiar and explore the strange edges of the universe.'},
+{name:'The Null',icon:'◈',color:0xb9a0ff,desc:'A mysterious dimension with hidden rooms, unsettling clues, and secrets still waiting.'}
+];
+let renderer,scene,camera,clock,tree,avatar,previewRenderer,previewScene,previewCamera,previewAvatar,portalMeshes=[],portalGroups=[],dragging=false,lastX=0,lastY=0,previewDragging=false,previewLastX=0,previewRotation=-.12,camTheta=.18,camPhi=1.05,camRadius=17,selected=0,toastTimer,walk={};let nurtureCount=Number(sessionStorage.getItem('bt_tree_3d_nurtures')||0);
+const characters=[{name:'Star Girl',gender:'girl',role:'The bright-hearted explorer',icon:'🌟',skin:0xffd8bb,hair:0x49354e,style:'bob',accessory:'star'},{name:'Moon Gardener',gender:'girl',role:'The gentle keeper',icon:'🌙',skin:0x9c674e,hair:0x182d45,style:'long',accessory:'flower'},{name:'Arcade Girl',gender:'girl',role:'The bold challenger',icon:'⚡',skin:0xf2c49c,hair:0x9a4c35,style:'spikes',accessory:'headset'},{name:'Crystal Princess',gender:'girl',role:'The magic seeker',icon:'🔮',skin:0xe9b8a5,hair:0x6a78b8,style:'bun',accessory:'crown'},{name:'Null Adventurer',gender:'girl',role:'The fearless seeker',icon:'🪐',skin:0x704c48,hair:0x20283a,style:'hood',accessory:'visor'},{name:'Sky Runner',gender:'boy',role:'The fearless trailblazer',icon:'☀️',skin:0xe8bd9c,hair:0x392b27,style:'short',accessory:'star'},{name:'Forest Scout',gender:'boy',role:'The curious nature lover',icon:'🍃',skin:0x9c674e,hair:0x182d45,style:'sidepart',accessory:'flower'},{name:'Arcade Ace',gender:'boy',role:'The quick-thinking challenger',icon:'🎮',skin:0xf2c49c,hair:0x9a4c35,style:'undercut',accessory:'headset'},{name:'Crystal Keeper',gender:'boy',role:'The calm magic seeker',icon:'💎',skin:0xe9b8a5,hair:0x6a78b8,style:'curly',accessory:'crown'},{name:'Shadow Scout',gender:'boy',role:'The mysterious explorer',icon:'🌌',skin:0x704c48,hair:0x20283a,style:'hood',accessory:'visor'}];
+const costumes=[{name:'Starlight',coat:0x8c6bd6,accent:0xf3d995,legs:0x5c527d,shoe:0x35445d},{name:'Forest Keeper',coat:0x398c70,accent:0xe5d18c,legs:0x345e50,shoe:0x463f35},{name:'Arcade Pop',coat:0xe65c91,accent:0x78e7e1,legs:0x364c82,shoe:0x283650},{name:'Crystal Royal',coat:0x547bc8,accent:0xd6c4ff,legs:0x414a82,shoe:0x30395c},{name:'Shadow Scout',coat:0x41465d,accent:0x8ff4d1,legs:0x292f43,shoe:0x202738}];
+const hairColors=[{name:'Espresso',color:0x49354e},{name:'Midnight',color:0x20283a},{name:'Rose',color:0xb65f78},{name:'Silver',color:0xc4c9d8},{name:'Lavender',color:0x8270bd},{name:'Golden',color:0xc18a42}];
+let look={character:0,costume:0,hair:0,hairstyle:null};
+const hairstyles=[{name:"Signature",style:null},{name:"Bob",style:"bob"},{name:"Long",style:"long"},{name:"Ponytail",style:"spikes"},{name:"Bun",style:"bun"},{name:"Side swept",style:"sidepart"},{name:"Curly",style:"curly"},{name:"Short",style:"short"},{name:"Undercut",style:"undercut"}];
+const SAVED_LOOKS_KEY="bt_universe_tree_saved_looks_v1";
+function readSavedLooks(){try{const v=JSON.parse(localStorage.getItem(SAVED_LOOKS_KEY)||"[]");return Array.isArray(v)?v.slice(0,8):[];}catch(e){return[];}}
+let savedLooks=readSavedLooks();
+function persistSavedLooks(){try{localStorage.setItem(SAVED_LOOKS_KEY,JSON.stringify(savedLooks));}catch(e){showToast("This browser could not save looks. Check storage settings.");}}
+const mat=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const shared={grass:mat(0x8acb9c),grass2:mat(0xa8dcae),stone:mat(0xb7c9bd),bark:mat(0x9b7658),leaf:mat(0x79c98e),leaf2:mat(0xb0dfa0),gold:mat(0xf2d58e,.55,.05),path:mat(0xe6d7b8),water:mat(0x79d6d1,.5,.05),white:mat(0xf7fbef)};
+function mesh(geo,material,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cylinder(r1,r2,h,material,parent,x,y,z,seg=8){return mesh(new THREE.CylinderGeometry(r1,r2,h,seg),material,parent,x,y,z)}
+function sphere(r,material,parent,x,y,z,detail=1){return mesh(new THREE.IcosahedronGeometry(r,detail),material,parent,x,y,z)}
+function makeTree(){
+ const g=new THREE.Group();scene.add(g);tree=g;
+ cylinder(.75,1.18,5.8,shared.bark,g,0,4.0,0,9);
+ // layered crown, clustered like a stylized 3D adventure game
+ const crowns=[[-1.5,6.3,.1,1.75,0x398a70],[0,7.5,0,2.15,0x56ad82],[1.55,6.4,-.2,1.7,0x3b9475],[-.65,8.7,-.25,1.5,0x76c998],[.85,8.8,.35,1.35,0x63b98d],[0,9.8,0,1.2,0x9bdfad]];
+ crowns.forEach(([x,y,z,r,c],i)=>sphere(r,mat(c),g,x,y,z,2));
+ // sweeping boughs
+ for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const start=new THREE.Vector3(0,4.8,0),end=new THREE.Vector3(Math.cos(a)*2.9,7.2+(i%2)*.5,Math.sin(a)*2.9);const d=end.clone().sub(start);const b=mesh(new THREE.CylinderGeometry(.13,.3,d.length(),7),shared.bark,g);b.position.copy(start.clone().add(end).multiplyScalar(.5));b.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());}
+ // roots
+ for(let i=0;i<9;i++){const a=i*Math.PI*2/9;const root=mesh(new THREE.CylinderGeometry(.06,.34,2.4,7),shared.bark,g,Math.cos(a)*.8,.8,Math.sin(a)*.8);root.rotation.z=Math.cos(a)*.55;root.rotation.x=Math.sin(a)*.55;}
+ const heart=sphere(.55,mat(0xf8e6a2,.3,.35),g,0,5.5,.15,2);heart.material.emissive=new THREE.Color(0xc88e37);heart.material.emissiveIntensity=.65;
+ const ring=mesh(new THREE.TorusGeometry(1.65,.045,8,80),mat(0x9be8ca,.3,.5),g,0,3.25,0);ring.rotation.x=Math.PI/2;
+ return g;
+}
+function makeIsland(){
+ const base=mesh(new THREE.CylinderGeometry(10.2,8.5,2.0,12,1),shared.stone,scene,0,-.2,0);base.material=mat(0x455f61);
+ const top=mesh(new THREE.CylinderGeometry(10.15,10.2,.5,12),shared.grass,scene,0,.85,0);
+ const rim=mesh(new THREE.TorusGeometry(9.9,.13,8,72),shared.gold,scene,0,.92,0);rim.rotation.x=Math.PI/2;
+ // floating rock teeth
+ for(let i=0;i<14;i++){const a=i*Math.PI*2/14;const rock=sphere(.8,mat(i%2?0x526b73:0x3e5862),scene,Math.cos(a)*9.1,-1.3,Math.sin(a)*9.1,1);rock.scale.set(.8,1.3,.8);}
+ // radial stepping stones
+ for(let i=0;i<10;i++){const a=i*Math.PI*2/10;const p=mesh(new THREE.CylinderGeometry(.7,.78,.18,8),shared.path,scene,Math.cos(a)*6.2,1.18,Math.sin(a)*6.2);p.rotation.y=a;}
+ // water falls around floating island
+ for(let i=0;i<5;i++){const a=i*Math.PI*2/5+.2;const w=mesh(new THREE.CylinderGeometry(.17,.3,4.3,8),shared.water,scene,Math.cos(a)*8.5,-2.7,Math.sin(a)*8.5);w.material.transparent=true;w.material.opacity=.6;}
+}
+function makePortal(i,w){
+ const a=i*Math.PI*2/worlds.length-Math.PI/2,rad=7.65,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+ const group=new THREE.Group();group.position.set(x,1.65,z);group.rotation.y=-a;scene.add(group);
+ const platform=mesh(new THREE.CylinderGeometry(1.05,1.2,.3,10),mat(0x425c67),group,0,-.95,0);
+ const rim=mesh(new THREE.TorusGeometry(.93,.12,10,36),mat(w.color,.35,.3),group,0,.25,0);rim.material.emissive=new THREE.Color(w.color);rim.material.emissiveIntensity=.75;
+ const inner=mesh(new THREE.CircleGeometry(.82,32),new THREE.MeshBasicMaterial({color:w.color,transparent:true,opacity:.19,side:THREE.DoubleSide}),group,0,.25,-.035);
+ const arch=mesh(new THREE.TorusGeometry(.78,.045,8,36),mat(0xf0e5c4,.3,.3),group,0,.25,0);
+ const orb=sphere(.18,mat(w.color,.25,.4),group,0,1.5,0,2);orb.material.emissive=new THREE.Color(w.color);orb.material.emissiveIntensity=.65;
+ const pl=sphere(.17,mat(w.color),scene,x*.76,1.5,z*.76,1);pl.material.emissive=new THREE.Color(w.color);pl.material.emissiveIntensity=.45;
+ group.userData={index:i,orb,rim,inner};portalMeshes.push(rim,arch,inner,orb);portalGroups.push(group);
+ // little flags / stones frame each gate
+ for(let k=0;k<2;k++){const post=cylinder(.08,.1,1.5,shared.gold,group,(k?1:-1)*1.12,-.1,0,6);post.rotation.z=(k?-.12:.12);}
+}
+function makeDecor(){
+ // smaller stylized trees, mushrooms, lanterns and crystals
+ for(let i=0;i<24;i++){const a=i*2.399,rad=3.7+(i%4)*1.2,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+ if(i%3===0){cylinder(.13,.2,.9,shared.bark,scene,x,1.55,z,6);sphere(.62,i%2?shared.leaf:shared.leaf2,scene,x,2.3,z,1);}
+ else if(i%3===1){const crystal=mesh(new THREE.OctahedronGeometry(.5),mat(i%2?0x87e5d0:0x8eabff,.28,.3),scene,x,1.8,z);crystal.material.emissive=crystal.material.color;crystal.material.emissiveIntensity=.3;}
+ else {cylinder(.09,.1,.7,shared.gold,scene,x,1.4,z,6);sphere(.22,mat(0xffe2a1,.3,.1),scene,x,1.85,z,2);}
+ }
+ // drifting cloud-islands in the far background
+ for(let i=0;i<7;i++){const a=i*6.28/7;const x=Math.cos(a)*17,z=Math.sin(a)*17;const rock=sphere(2.1,mat(0x435f70),scene,x,-1.4,z,1);rock.scale.set(1.4,.55,1);sphere(.8,mat(0x568c80),scene,x, -.4,z,1);}
+}
+function makeAvatar(){
+ const cfg=characters[look.character],outfit=costumes[look.costume],style=look.hairstyle||cfg.style,g=new THREE.Group();scene.add(g);
+ const skin=mat(cfg.skin,.82),hairMat=mat(hairColors[look.hair].color,.76),coat=mat(outfit.coat,.72),accent=mat(outfit.accent,.48,.12),legs=mat(outfit.legs,.82),shoe=mat(outfit.shoe,.68),dark=mat(0x292d3a,.8),metal=mat(0xd8c18a,.34,.55);
+ const part=(geo,material,x,y,z,rx=0,ry=0,rz=0)=>{const m=mesh(geo,material,g,x,y,z);m.rotation.set(rx,ry,rz);return m;};
+ const smooth=(r,material,x,y,z,sx=1,sy=1,sz=1)=>{const m=part(new THREE.SphereGeometry(r,24,18),material,x,y,z);m.scale.set(sx,sy,sz);return m;};
+ // Refined, modern fantasy-RPG proportions: smaller head, longer limbs, clean silhouette.
+ smooth(.265,skin,0,2.24,0,1,.99,.9);
+ // Quiet facial details, kept subtle rather than oversized/cartoon-like.
+ smooth(.023,mat(0xf8eee4,.5),-.087,2.255,.237,1,1,.55);
+ smooth(.023,mat(0xf8eee4,.5),.087,2.255,.237,1,1,.55);
+ smooth(.012,mat(0x4b6470,.4),-.085,2.253,.251);
+ smooth(.012,mat(0x4b6470,.4),.089,2.253,.251);
+ part(new THREE.CapsuleGeometry(.009,.035,3,6),mat(0x8f6264,.8),0,2.16,.241);
+ // Feminine hairstyles are shaped as soft, layered silhouettes with restrained strand detail.
+ const cap=smooth(.276,hairMat,0,2.405,-.025,1.02,.72,.98);
+ if(style==='short'){
+  smooth(.12,hairMat,-.205,2.34,-.005,1,1.05,1);smooth(.12,hairMat,.205,2.34,-.005,1,1.05,1);
+  part(new THREE.CapsuleGeometry(.06,.13,5,9),hairMat,-.07,2.48,.16,0,0,-.18);
+ }else if(style==='sidepart'){
+  smooth(.12,hairMat,-.21,2.33,-.015,1,1.1,1);smooth(.12,hairMat,.21,2.33,-.015,1,1.1,1);
+  part(new THREE.CapsuleGeometry(.075,.2,5,9),hairMat,.07,2.48,.14,0,0,.3);
+ }else if(style==='undercut'){
+  smooth(.105,hairMat,-.21,2.33,-.015,1,1,1);smooth(.105,hairMat,.21,2.33,-.015,1,1,1);
+  part(new THREE.CapsuleGeometry(.07,.2,5,9),hairMat,0,2.51,-.03,0,0,-.08);
+ }else if(style==='curly'){
+  for(let i=0;i<7;i++){const a=i*Math.PI*2/7;smooth(.105,hairMat,Math.cos(a)*.19,2.48+Math.sin(a)*.1,.005,1,1,1);}
+ }else if(style==='long'){
+  smooth(.13,hairMat,-.225,2.13,-.015,.9,1.55,.95);smooth(.13,hairMat,.225,2.13,-.015,.9,1.55,.95);
+  part(new THREE.CapsuleGeometry(.055,.22,5,10),hairMat,-.12,2.39,.19,0,0,-.22);
+ }else if(style==='spikes'){
+  // A soft high ponytail with a swept fringe and rounded locks.
+  smooth(.13,hairMat,.02,2.65,-.23,1,1.25,1);
+  part(new THREE.CapsuleGeometry(.075,.27,6,10),hairMat,.08,2.48,-.27,-.18,0,-.16);
+  for(let i=0;i<3;i++)part(new THREE.CapsuleGeometry(.045,.15,5,9),hairMat,-.16+i*.09,2.54,.07,0,0,(i-1)*-.18);
+  part(new THREE.CapsuleGeometry(.07,.17,5,9),hairMat,-.12,2.35,.19,0,0,-.25);
+ }else if(style==='bun'){
+  smooth(.105,hairMat,0,2.63,-.13,1,1,.95);
+  smooth(.075,hairMat,-.19,2.48,-.12,1,1,1);smooth(.075,hairMat,.19,2.48,-.12,1,1,1);
+  part(new THREE.CapsuleGeometry(.052,.18,5,9),hairMat,-.1,2.42,.19,0,0,-.25);
+ }else if(style==='hood'){
+  const hood=smooth(.315,mat(0x30394b,.9),0,2.32,-.11,1.08,1.12,.82);
+  smooth(.105,hairMat,-.245,2.12,-.005,.8,1.65,.85);smooth(.105,hairMat,.245,2.12,-.005,.8,1.65,.85);
+  part(new THREE.TorusGeometry(.255,.022,7,32,Math.PI),accent,0,2.25,.045,0,0,Math.PI);
+ }else{
+  smooth(.115,hairMat,-.205,2.31,.04,1,1.15,1);smooth(.115,hairMat,.205,2.31,.04,1,1.15,1);
+  part(new THREE.CapsuleGeometry(.065,.17,5,9),hairMat,-.095,2.43,.18,0,0,-.25);
+ }
+ // Neck and tailored jacket: narrow shoulders, fitted torso, restrained panel work.
+ cylinder(.075,.085,.16,skin,g,0,1.91,0,12);
+ const torso=part(new THREE.CapsuleGeometry(.245,.47,7,14),coat,0,1.53,0);torso.scale.set(cfg.gender==='boy'?1.12:1,.98,.82);
+ part(new THREE.BoxGeometry(.075,.53,.022),accent,0,1.52,.204);
+ part(new THREE.TorusGeometry(.155,.025,7,28),accent,0,1.78,0,Math.PI/2,0,0);
+ part(new THREE.BoxGeometry(.43,.045,.045),accent,0,1.25,.02);
+ // Girls wear a softly flared adventure skirt; boys keep the tailored trouser silhouette.
+ if(cfg.gender==='girl'){
+  const skirt=part(new THREE.CylinderGeometry(.225,.355,.39,16,1,false),coat,0,1.08,0);skirt.scale.z=.88;
+  part(new THREE.TorusGeometry(.235,.025,7,24),accent,0,1.27,0,Math.PI/2,0,0);
+ }
+ // subtle belt and a compact clasp
+ part(new THREE.BoxGeometry(.39,.055,.04),legs,0,1.25,.19);
+ part(new THREE.BoxGeometry(.075,.075,.025),metal,0,1.25,.218);
+ // Slim articulated arms, sleeves and gloves
+ const makeArm=(x)=>{const pivot=new THREE.Group();pivot.position.set(x,1.72,0);g.add(pivot);
+  mesh(new THREE.CapsuleGeometry(.09,.34,6,10),coat,pivot,0,-.205,0);
+  mesh(new THREE.CapsuleGeometry(.072,.22,5,9),skin,pivot,0,-.49,.012);
+  mesh(new THREE.SphereGeometry(.078,14,12),skin,pivot,0,-.62,.025);
+  mesh(new THREE.TorusGeometry(.083,.012,6,18),accent,pivot,0,-.39,0);
+  return pivot;};
+ const leftArm=makeArm(-.315),rightArm=makeArm(.315);
+ // Longer, clean trouser lines and practical boots
+ const makeLeg=(x)=>{const pivot=new THREE.Group();pivot.position.set(x,1.02,0);g.add(pivot);
+  mesh(new THREE.CapsuleGeometry(.105,.49,6,10),legs,pivot,0,-.29,0);
+  mesh(new THREE.CapsuleGeometry(.105,.17,5,9),shoe,pivot,0,-.57,.045);
+  mesh(new THREE.BoxGeometry(.22,.035,.29),accent,pivot,0,-.48,.045);
+  return pivot;};
+ const leftLeg=makeLeg(-.135),rightLeg=makeLeg(.135);
+ // Short shoulder mantle, not a broad cape; the cloth moves gently while walking.
+ const cape=part(new THREE.BoxGeometry(.52,.43,.035),mat(outfit.accent,.88),0,1.72,-.205,.08,0,0);
+ cape.scale.set(.9,1,.7);
+ // Each traveler gets one understated signature detail.
+ if(cfg.accessory==='star'){part(new THREE.OctahedronGeometry(.075),metal,.19,1.58,.224,.2,.2,.2);}
+ if(cfg.accessory==='flower'){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;smooth(.035,accent,.19+Math.cos(a)*.055,2.56+Math.sin(a)*.055,.01);}smooth(.025,metal,.19,2.56,.035);}
+ if(cfg.accessory==='headset'){part(new THREE.TorusGeometry(.285,.018,6,28,Math.PI),dark,0,2.36,-.025,0,0,Math.PI);smooth(.055,accent,-.27,2.22,.015);smooth(.055,accent,.27,2.22,.015);}
+ if(cfg.accessory==='crown'){part(new THREE.TorusGeometry(.19,.018,6,24),metal,0,2.59,-.01);smooth(.035,mat(0xb9d9ed,.3,.2),0,2.625,.015);}
+ if(cfg.accessory==='visor'){part(new THREE.BoxGeometry(.39,.065,.045),mat(0x8bd8d0,.28,.25),0,2.245,.235);}
+ // Costume variations use silhouette and small fabric details rather than loud decoration.
+ if(look.costume===1){part(new THREE.CapsuleGeometry(.025,.27,4,8),accent,-.17,1.54,.218,0,0,-.35);}
+ if(look.costume===2){part(new THREE.BoxGeometry(.13,.045,.025),accent,.12,1.47,.22);}
+ if(look.costume===3){part(new THREE.TorusGeometry(.19,.014,6,24),metal,0,1.52,.215);}
+ if(look.costume===4){part(new THREE.BoxGeometry(.09,.25,.035),accent,.19,1.55,.2,0,0,-.18);}
+ const glow=smooth(.07,mat(0x9ff3d1,.25,.2),0,.12,0);glow.material.emissive=new THREE.Color(0x65e7bf);glow.material.emissiveIntensity=.5;
+ avatar=g;avatar.userData={leftArm,rightArm,leftLeg,rightLeg,cape};avatar.scale.setScalar(1.12);avatar.position.set(0,1.1,5.1);
+}
+function initCharacterPreview(){
+ const el=document.querySelector('#characterPreview');
+ previewRenderer=new THREE.WebGLRenderer({canvas:el,alpha:true,antialias:false,powerPreference:'low-power'});
+ previewRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1));previewRenderer.outputColorSpace=THREE.SRGBColorSpace;
+ previewScene=new THREE.Scene();previewScene.background=new THREE.Color(0xcce9dc);
+ previewScene.add(new THREE.HemisphereLight(0xffffff,0x789d8d,2.2));
+ const key=new THREE.DirectionalLight(0xfff3db,2.4);key.position.set(-3,6,5);previewScene.add(key);
+ const fill=new THREE.DirectionalLight(0xb9e9df,1.1);fill.position.set(4,2,-3);previewScene.add(fill);
+ const stand=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.35,.18,32),mat(0x82b99c));stand.position.y=-.13;previewScene.add(stand);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(1.18,.035,8,48),mat(0xf1d99b));rim.rotation.x=Math.PI/2;rim.position.y=-.025;previewScene.add(rim);
+ previewCamera=new THREE.PerspectiveCamera(34,1,.1,30);previewCamera.position.set(3.5,2.55,6.2);previewCamera.lookAt(0,1.7,0);
+ updateCharacterPreview();resizeCharacterPreview();
+}
+function resizeCharacterPreview(){if(!previewRenderer)return;const el=document.querySelector('#characterPreview'),w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);previewRenderer.setSize(w,h,false);previewCamera.aspect=w/h;previewCamera.updateProjectionMatrix();}
+function updateCharacterPreview(){if(!previewScene||!avatar)return;if(previewAvatar)previewScene.remove(previewAvatar);previewAvatar=avatar.clone(true);previewAvatar.position.set(0,0,0);previewAvatar.rotation.set(0,previewRotation,0);previewScene.add(previewAvatar);const cfg=characters[look.character];document.querySelector('#previewName').textContent=cfg.name;document.querySelector('#previewDetails').textContent=(cfg.gender==='girl'?'Girl':'Boy')+' · '+costumes[look.costume].name+' costume · '+hairColors[look.hair].name+' hair';resizeCharacterPreview();}
+function rebuildAvatar(){const old=avatar?.position.clone();if(avatar)scene.remove(avatar);makeAvatar();if(old)avatar.position.copy(old);updateCamera();updateCharacterPreview();renderWardrobeSelection();}
+
+function makeSky(){scene.background=new THREE.Color(0xc9e9df);scene.fog=new THREE.Fog(0xc9e9df,34,78);const hemi=new THREE.HemisphereLight(0xffffff,0x91b69f,2.15);scene.add(hemi);const sun=new THREE.DirectionalLight(0xfff4d9,2.1);sun.position.set(-8,16,10);sun.castShadow=false;scene.add(sun);const glow=new THREE.PointLight(0x8ff4d1,35,25);glow.position.set(0,7,0);scene.add(glow);
+ // low-poly floating cloud puffs
+ for(let i=0;i<14;i++){const a=i*2.4,cloud=new THREE.Group();cloud.position.set(Math.cos(a)*24,8+(i%4)*1.3,Math.sin(a)*24);scene.add(cloud);for(let j=0;j<4;j++){const puff=sphere(1.2,mat(0xd2e6dc),cloud,(j-1.5)*.8,Math.sin(j)*.3,0,1);puff.scale.y=.55;}}}
+function build(){renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=1;
+ scene=new THREE.Scene();clock=new THREE.Clock();camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,120);makeSky();makeIsland();makeTree();makeDecor();makeAvatar();worlds.forEach(makePortal);updateCamera();initCharacterPreview();render();}
+function updateCamera(){const target=avatar?new THREE.Vector3(avatar.position.x,avatar.position.y+1.55,avatar.position.z):new THREE.Vector3(0,3.2,0);camera.position.set(target.x+camRadius*Math.sin(camPhi)*Math.sin(camTheta),target.y+camRadius*Math.cos(camPhi),target.z+camRadius*Math.sin(camPhi)*Math.cos(camTheta));camera.lookAt(target);}
+function render(){requestAnimationFrame(render);const t=clock.getElapsedTime();tree.rotation.y=Math.sin(t*.12)*.035;tree.children.forEach((o,i)=>{if(o.geometry?.type==='IcosahedronGeometry'&&o.position.y>5)o.position.y+=Math.sin(t*.8+i)*.0008;});portalGroups.forEach((g,i)=>{g.userData.orb.position.y=1.5+Math.sin(t*1.6+i)*.13;g.userData.rim.material.emissiveIntensity=.7+Math.sin(t*2+i)*.3;});if(avatar){const speed=.075,dx=(walk.right?1:0)-(walk.left?1:0),dz=(walk.down?1:0)-(walk.up?1:0),moving=!!(dx||dz),parts=avatar.userData;if(moving){const v=new THREE.Vector3(dx,0,dz).normalize().multiplyScalar(speed);avatar.position.add(v);avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-8.5,8.5);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-8.5,8.5);avatar.rotation.y=Math.atan2(dx,dz);avatar.position.y=1.1+Math.abs(Math.sin(t*11))*.055;}else{avatar.position.y=1.1+Math.sin(t*1.8)*.012;}const swing=moving?Math.sin(t*11)*.62:Math.sin(t*1.8)*.035;parts.leftArm.rotation.x=swing;parts.rightArm.rotation.x=-swing;parts.leftLeg.rotation.x=-swing;parts.rightLeg.rotation.x=swing;parts.cape.rotation.x=-.18+(moving?Math.sin(t*11)*.08:Math.sin(t*1.8)*.025);updateCamera();}renderer.render(scene,camera);if(previewRenderer&&document.querySelector('#wardrobe').classList.contains('open')&&previewAvatar){if(!previewDragging)previewAvatar.rotation.y=previewRotation+Math.sin(t*.45)*.045;previewRenderer.render(previewScene,previewCamera);}}
+function resize(){if(renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight);}resizeCharacterPreview();}
+function showToast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2300);}
+function openWorld(i){selected=i;const w=worlds[i];document.querySelector('#modalIcon').textContent=w.icon;document.querySelector('#modalTitle').textContent=w.name;document.querySelector('#modalText').textContent=w.desc+' This is a visual preview gate; entering the existing world will be connected in a later integration phase.';document.querySelector('#modal').classList.add('open');document.querySelectorAll('.portal-chip').forEach((b,j)=>b.classList.toggle('active',i===j));}
+function approach(){const g=portalGroups[selected];avatar.position.set(g.position.x*.72,1.1,g.position.z*.72);document.querySelector('#modal').classList.remove('open');showToast('You approached '+worlds[selected].name+' ✦');}
+let characterFilter='all';
+function renderWardrobeSelection(){
+ const grid=document.querySelector('#characterChoices');grid.innerHTML='';
+ characters.forEach((c,i)=>{if(characterFilter!=='all'&&c.gender!==characterFilter)return;const b=document.createElement('button');b.className='character-choice'+(look.character===i?' selected':'');b.innerHTML='<span class="face">'+c.icon+'</span><b>'+c.name+'</b><em>'+(c.gender==='girl'?'GIRL':'BOY')+'</em><small>'+c.role+'</small>';b.onclick=()=>{look.character=i;look.hair=0;rebuildAvatar();};grid.appendChild(b);});
+ document.querySelectorAll('.gender-filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===characterFilter));
+ const costumeBox=document.querySelector('#costumeChoices');costumeBox.innerHTML='';
+ costumes.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(look.costume===i?' selected':'');b.textContent=c.name;b.onclick=()=>{look.costume=i;rebuildAvatar();};costumeBox.appendChild(b);});
+ const styleBox=document.querySelector("#hairstyleChoices");styleBox.innerHTML="";
+ hairstyles.forEach((h,i)=>{const b=document.createElement("button");b.className="swatch"+((look.hairstyle===h.style)?" selected":"");b.textContent=h.name;b.onclick=()=>{look.hairstyle=h.style;rebuildAvatar();};styleBox.appendChild(b);});
+ const hairBox=document.querySelector('#hairChoices');hairBox.innerHTML='';
+ hairColors.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(look.hair===i?' selected':'');b.innerHTML='<span class="swatch-dot" style="background:#'+c.color.toString(16).padStart(6,'0')+'"></span>'+c.name;b.onclick=()=>{look.hair=i;rebuildAvatar();};hairBox.appendChild(b);});
+ document.querySelector("#wardrobeSummary").textContent=characters[look.character].name+" · "+costumes[look.costume].name+" · "+(hairstyles.find(h=>h.style===look.hairstyle)?.name||"Signature hair")+" · "+hairColors[look.hair].name+" hair";
+ const savedBox=document.querySelector("#savedLooks");savedBox.innerHTML="";
+ if(!savedLooks.length){const empty=document.createElement("small");empty.textContent="No saved looks yet. Save a favorite combination.";savedBox.appendChild(empty);}
+ savedLooks.forEach((item,i)=>{const row=document.createElement("div");row.className="saved-look-row";const load=document.createElement("button");load.className="swatch saved-load";load.textContent=item.name+" · "+(characters[item.look.character]?.name||"Traveler");load.onclick=()=>{look={...item.look};rebuildAvatar();showToast(item.name+" loaded ✨");};const del=document.createElement("button");del.className="saved-delete";del.type="button";del.textContent="×";del.setAttribute("aria-label","Delete "+item.name);del.onclick=()=>{savedLooks.splice(i,1);persistSavedLooks();renderWardrobeSelection();};row.append(load,del);savedBox.appendChild(row);});
+}
+document.querySelectorAll('.gender-filter').forEach(b=>b.onclick=()=>{characterFilter=b.dataset.filter;renderWardrobeSelection();});
+
+const previewCanvas=document.querySelector('#characterPreview');
+previewCanvas.addEventListener('pointerdown',e=>{previewDragging=true;previewLastX=e.clientX;previewCanvas.setPointerCapture(e.pointerId);});
+previewCanvas.addEventListener('pointermove',e=>{if(!previewDragging)return;const dx=e.clientX-previewLastX;previewLastX=e.clientX;previewRotation+=dx*.012;if(previewAvatar)previewAvatar.rotation.y=previewRotation;});
+const stopPreviewDrag=()=>{previewDragging=false;};
+previewCanvas.addEventListener('pointerup',stopPreviewDrag);previewCanvas.addEventListener('pointercancel',stopPreviewDrag);previewCanvas.addEventListener('lostpointercapture',stopPreviewDrag);
+document.querySelector('#wardrobeOpen').onclick=()=>{renderWardrobeSelection();resizeCharacterPreview();document.querySelector('#wardrobe').classList.add('open');};
+document.querySelector('#wardrobeX').onclick=()=>document.querySelector('#wardrobe').classList.remove('open');
+document.querySelector("#saveLook").onclick=()=>{const name="Look "+(savedLooks.length+1);if(savedLooks.length>=8){showToast("You can keep up to 8 saved looks.");return;}savedLooks.push({name,look:{...look}});persistSavedLooks();renderWardrobeSelection();showToast(name+" saved on this device ✨");};
+document.querySelector('#wardrobeDone').onclick=()=>{document.querySelector('#wardrobe').classList.remove('open');showToast('Your character is ready to explore ✨');};
+worlds.forEach((w,i)=>{const b=document.createElement('button');b.className='portal-chip';b.innerHTML='<span class="ico">'+w.icon+'</span><span><b>'+w.name+'</b><small>World gate '+String(i+1).padStart(2,'0')+'</small></span>';b.addEventListener('click',()=>openWorld(i));document.querySelector('#portalList').appendChild(b);});
+document.querySelector('#closeModal').onclick=()=>document.querySelector('#modal').classList.remove('open');document.querySelector('#visitGate').onclick=approach;
+document.querySelector('#nurture').onclick=()=>{nurtureCount++;sessionStorage.setItem('bt_tree_3d_nurtures',String(nurtureCount));const s=document.querySelector('#status');s.textContent='Your light has reached the tree · '+nurtureCount+' nurture'+(nurtureCount===1?'':'s')+' in this preview session';tree.scale.setScalar(1+Math.min(nurtureCount,12)*.004);showToast('A little more light for the tree ✨');};
+document.querySelector('#resetView').onclick=()=>{camTheta=.18;camPhi=1.05;camRadius=17;avatar.position.set(0,1.1,5.1);avatar.rotation.set(0,0,0);updateCamera();};
+document.querySelector('#fullscreen').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen?.();}else{await document.exitFullscreen?.();}}catch(e){showToast('Fullscreen is not available in this browser.');}};
+document.addEventListener('fullscreenchange',()=>{document.querySelector('#fullscreen').textContent=document.fullscreenElement?'⤢ Exit fullscreen':'⛶ Fullscreen';resize();});
+const keys={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};addEventListener('keydown',e=>{if(keys[e.key]){walk[keys[e.key]]=true;e.preventDefault();}});addEventListener('keyup',e=>{if(keys[e.key])walk[keys[e.key]]=false;});document.querySelectorAll('#touchpad button').forEach(b=>{const dir=b.dataset.dir;const on=e=>{e.preventDefault();walk[dir]=true;},off=e=>{e.preventDefault();walk[dir]=false;};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off));});
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;camTheta-=dx*.006;camPhi=THREE.MathUtils.clamp(camPhi+dy*.004,.45,1.42);updateCamera();});canvas.addEventListener('pointerup',e=>{dragging=false;const r=renderer.domElement.getBoundingClientRect();const mouse=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(portalMeshes,false)[0];if(hit){const g=portalGroups.find(x=>x.children.includes(hit.object)||hit.object.parent===x);if(g)openWorld(g.userData.index);}});canvas.addEventListener('pointercancel',()=>dragging=false);canvas.addEventListener('wheel',e=>{camRadius=THREE.MathUtils.clamp(camRadius+e.deltaY*.012,11,25);updateCamera();},{passive:true});addEventListener('resize',resize);addEventListener('orientationchange',()=>requestAnimationFrame(resize));
+try{build();}catch(err){console.error(err);document.querySelector('#fallback').style.display='grid';}
+</script>
+</body></html>
