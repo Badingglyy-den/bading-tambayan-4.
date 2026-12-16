@@ -2408,6 +2408,56 @@
     }
     return result;
   }
+
+  // Private thumbnails are separate objects; originals remain untouched.
+  const mediaThumbnailMissing = new Set();
+  const mediaThumbnailGenerating = new Set();
+  function mediaThumbnailPath(path) { return String(path || "") + ".thumb.webp"; }
+
+  async function getMediaDisplayUrl(bucket, path, originalUrl) {
+    if (!originalUrl || /\.gif$/i.test(String(path || ""))) return { url: originalUrl, isThumbnail: false };
+    const thumbPath = mediaThumbnailPath(path), key = bucket + ":" + thumbPath;
+    if (mediaThumbnailMissing.has(key)) return { url: originalUrl, isThumbnail: false };
+    const result = await getCachedSignedMediaUrl(bucket, thumbPath);
+    if (!result.error && result.data?.signedUrl) return { url: result.data.signedUrl, isThumbnail: true };
+    mediaThumbnailMissing.add(key);
+    return { url: originalUrl, isThumbnail: false };
+  }
+
+  async function createMediaThumbnailFromImage(image, bucket, path) {
+    if (!client || !image?.naturalWidth || !image?.naturalHeight || /\.gif$/i.test(String(path || ""))) return;
+    const thumbPath = mediaThumbnailPath(path), key = bucket + ":" + thumbPath;
+    if (mediaThumbnailGenerating.has(key) || peekSignedMediaUrl(bucket, thumbPath)) return;
+    mediaThumbnailGenerating.add(key);
+    try {
+      const scale = Math.min(1, 480 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.64));
+      if (!blob) return;
+      const { error } = await client.storage.from(bucket).upload(thumbPath, blob, {
+        contentType: "image/webp", cacheControl: "1800", upsert: false
+      });
+      if (!error) {
+        mediaThumbnailMissing.delete(key);
+        const signed = await client.storage.from(bucket).createSignedUrl(thumbPath, 3600);
+        if (!signed.error && signed.data?.signedUrl) rememberSignedMediaUrl(bucket, thumbPath, signed.data.signedUrl);
+      }
+    } catch (error) {
+      console.debug("Private media thumbnail was not generated:", error?.message || error);
+    } finally { mediaThumbnailGenerating.delete(key); }
+  }
+
+  function generateMediaThumbnailAfterLoad(image, bucket, path, isThumbnail) {
+    if (isThumbnail) return;
+    const generate = () => { void createMediaThumbnailFromImage(image, bucket, path); };
+    if (image.complete && image.naturalWidth) generate();
+    else image.addEventListener("load", generate, { once: true });
+  }
   if (window.tambayanProgress) window.tambayanProgress.accountProgressReady = false;
   let currentRoom = null;
   let replyToMessage = null;
@@ -4599,7 +4649,10 @@ renderRoomList();
       const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
       media.className = "bt-ma-thumb"; media.src = item.url; media.alt = item.kind === "videos" ? "Shared video" : "Shared photo";
       if (item.kind === "videos") { media.muted = true; media.playsInline = true; media.preload = "none"; }
-      else { media.loading = "lazy"; media.decoding = "async"; }
+      else {
+        media.loading = "lazy"; media.decoding = "async";
+        generateMediaThumbnailAfterLoad(media, item.bucket || "dm-media", item.path || "", item.isThumbnail);
+      }
       const meta = document.createElement("span"); meta.className = "bt-ma-meta";
       const sender = document.createElement("b"); sender.textContent = item.sender || "Tambay";
       const date = document.createElement("small"); date.textContent = item.created_at ? new Date(item.created_at).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "";
@@ -4612,7 +4665,7 @@ renderRoomList();
     const modal = document.getElementById("btMediaAlbum"); if (!modal) return;
     const viewer = modal.querySelector(".bt-ma-viewer"); const stage = viewer.querySelector(".bt-ma-viewer-stage"); stage.replaceChildren();
     const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
-    media.className = "bt-ma-viewer-media"; media.src = item.url; media.alt = "Shared " + (item.kind === "videos" ? "video" : "photo");
+    media.className = "bt-ma-viewer-media"; media.src = item.kind === "videos" ? item.url : (item.fullUrl || item.url); media.alt = "Shared " + (item.kind === "videos" ? "video" : "photo");
     if (item.kind === "videos") { media.controls = true; media.autoplay = true; media.playsInline = true; }
     stage.appendChild(media);
     viewer.querySelector(".bt-ma-viewer-caption").textContent = (item.sender || "Tambay") + " · " + (item.created_at ? new Date(item.created_at).toLocaleString() : "");
@@ -4687,13 +4740,29 @@ renderRoomList();
           rememberSignedMediaUrl(bucket, entry.path, entry.signedUrl);
         }
       }
+      const photoPaths = rows.filter(row => String(row.content || "").startsWith("[[PHOTO]]"))
+        .map(row => String(row.content).slice(9));
+      const thumbnailByPath = new Map();
+      if (photoPaths.length) {
+        const { data: thumbEntries } = await client.storage.from(bucket)
+          .createSignedUrls(photoPaths.map(mediaThumbnailPath), 3600);
+        for (const entry of thumbEntries || []) {
+          if (entry?.path && entry?.signedUrl) {
+            thumbnailByPath.set(entry.path, entry.signedUrl);
+            rememberSignedMediaUrl(bucket, entry.path, entry.signedUrl);
+          }
+        }
+      }
       for(let i=0;i<rows.length;i++) {
         const row=rows[i],raw=String(row.content||""),path=raw.slice(raw.indexOf("]]")+2),signedUrl=signedByPath.get(path);
         if(!signedUrl)continue;
         let sender="You";
         if(kind==="dm") sender=row.sender_id===currentUser.id?"You":(dmActivePeer?.profile?.display_name||"Them");
         else {const p=await getMessageProfile(row.user_id);sender=row.user_id===currentUser.id?"You":(p.display_name||"Tambay");}
-        btMediaAlbumItems.push({id:row.id,kind:raw.startsWith("[[VIDEO]]")?"videos":"photos",url:signedUrl,sender,created_at:row.created_at});
+        const isPhoto = raw.startsWith("[[PHOTO]]");
+        const thumbUrl = isPhoto ? thumbnailByPath.get(mediaThumbnailPath(path)) : "";
+        btMediaAlbumItems.push({id:row.id,kind:raw.startsWith("[[VIDEO]]")?"videos":"photos",
+          url:thumbUrl || signedUrl,fullUrl:signedUrl,isThumbnail:!!thumbUrl,bucket,path,sender,created_at:row.created_at});
       }
       if(btMediaAlbumScope?.kind!==kind||btMediaAlbumScope?.id!==String(id))return;
       renderMediaAlbumGrid();
@@ -4961,13 +5030,16 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   contentEl.textContent = "";
 
   if (!error && data?.signedUrl) {
+    const originalUrl = data.signedUrl;
+    const display = await getMediaDisplayUrl("chat-photos", path, originalUrl);
     const img = document.createElement("img");
-    img.src = data.signedUrl;
+    img.src = display.url;
     img.alt = "Chat photo";
     img.loading = "lazy";
     img.decoding = "async";
     img.className = "online-chat-photo";
-    img.onclick = () => showPhotoPreview(data.signedUrl);
+    img.onclick = () => showPhotoPreview(originalUrl);
+    generateMediaThumbnailAfterLoad(img, "chat-photos", path, display.isThumbnail);
     contentEl.appendChild(img);
   } else {
     contentEl.textContent = "📷 Photo unavailable";
@@ -5441,7 +5513,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const path = String(message.content).slice(9); const button = item.querySelector(".online-delete-photo-button"); if (button) button.disabled = true;
     try {
       const result = await client.from("messages").delete().eq("id", message.id).eq("user_id", currentUser.id); if (result.error) throw result.error;
-      const storageResult = await client.storage.from("chat-photos").remove([path]); item.remove(); messageIds.delete(String(message.id));
+      const storageResult = await client.storage.from("chat-photos").remove([path, mediaThumbnailPath(path)]); item.remove(); messageIds.delete(String(message.id));
       status(storageResult.error ? "Photo removed from chat; storage cleanup needs attention." : "Photo deleted for everyone.");
     } catch (error) { if (button) button.disabled = false; status(error.message || "Photo could not be deleted.", true); }
   }
@@ -10246,7 +10318,9 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const {data,error}=await getCachedSignedMediaUrl("dm-media", path);
       if(!error && data?.signedUrl) {
         if(raw.startsWith("[[PHOTO]]")) {
-          const img=document.createElement("img"); img.src=data.signedUrl; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.decoding="async"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(data.signedUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(data.signedUrl);}}; item.appendChild(img);
+          const originalUrl = data.signedUrl;
+          const display = await getMediaDisplayUrl("dm-media", path, originalUrl);
+          const img=document.createElement("img"); img.src=display.url; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.decoding="async"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(originalUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(originalUrl);}}; generateMediaThumbnailAfterLoad(img,"dm-media",path,display.isThumbnail); item.appendChild(img);
         } else {
           const voice=document.createElement("div"); voice.className="bt-dm-voice-card";
           const audio=document.createElement("audio"); audio.preload="none"; audio.src=data.signedUrl; audio.className="bt-dm-audio-engine";
