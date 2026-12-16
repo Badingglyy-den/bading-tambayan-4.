@@ -4956,9 +4956,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
 } else if (String(message.content || "").startsWith("[[PHOTO]]")) {
   const path = message.content.slice(9);
 
-  const { data, error } = await client.storage
-    .from("chat-photos")
-    .createSignedUrl(path, 3600);
+  const { data, error } = await getCachedSignedMediaUrl("chat-photos", path);
 
   contentEl.textContent = "";
 
@@ -10245,7 +10243,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       else { const failed=document.createElement("span"); failed.textContent="🎬 Video unavailable"; item.appendChild(failed); }
     } else if(raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) {
       const path=raw.slice(raw.indexOf("]]")+2);
-      const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
+      const {data,error}=await getCachedSignedMediaUrl("dm-media", path);
       if(!error && data?.signedUrl) {
         if(raw.startsWith("[[PHOTO]]")) {
           const img=document.createElement("img"); img.src=data.signedUrl; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.decoding="async"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(data.signedUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(data.signedUrl);}}; item.appendChild(img);
