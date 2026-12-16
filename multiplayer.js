@@ -5249,7 +5249,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     .from("chat-photos")
     .upload(path, prepared.blob, {
       contentType: prepared.contentType,
-      cacheControl: "31536000",
+      cacheControl: "1800",
       upsert: false
     });
 
@@ -10329,7 +10329,7 @@ async function uploadDmMedia(file, kind, conversationIdOverride = "") {
     const replyTo=dmReplyTo;
     const prepared=kind==="photo"?await prepareChatPhotoForUpload(file):{blob:file,contentType:file.type||"audio/webm",extension:(file.name.split(".").pop()||"webm").replace(/[^a-z0-9]/gi,"").toLowerCase()};
     const path=conversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+prepared.extension;
-    const {error:uploadError}=await client.storage.from("dm-media").upload(path,prepared.blob,{contentType:prepared.contentType,cacheControl:"31536000",upsert:false});
+    const {error:uploadError}=await client.storage.from("dm-media").upload(path,prepared.blob,{contentType:prepared.contentType,cacheControl:"1800",upsert:false});
     if(uploadError) throw uploadError;
     const content=(kind==="photo"?"[[PHOTO]]":"[[VOICE]]")+path;
     const {data,error}=await client.from("dm_messages").insert({conversation_id:conversationId,sender_id:currentUser.id,content,reply_to:replyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
