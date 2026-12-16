@@ -4647,9 +4647,11 @@ renderRoomList();
     for (const item of items) {
       const card = document.createElement("button"); card.type = "button"; card.className = "bt-ma-card";
       const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
-      media.className = "bt-ma-thumb"; media.src = item.url; media.alt = item.kind === "videos" ? "Shared video" : "Shared photo";
-      if (item.kind === "videos") { media.muted = true; media.playsInline = true; media.preload = "none"; }
+      media.className = "bt-ma-thumb"; media.alt = item.kind === "videos" ? "Shared video" : "Shared photo";
+      if (item.kind === "videos") { media.src = item.url; media.muted = true; media.playsInline = true; media.preload = "none"; }
       else {
+        media.crossOrigin = "anonymous";
+        media.src = item.url;
         media.loading = "lazy"; media.decoding = "async";
         generateMediaThumbnailAfterLoad(media, item.bucket || "dm-media", item.path || "", item.isThumbnail);
       }
@@ -5033,6 +5035,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const originalUrl = data.signedUrl;
     const display = await getMediaDisplayUrl("chat-photos", path, originalUrl);
     const img = document.createElement("img");
+    img.crossOrigin = "anonymous";
     img.src = display.url;
     img.alt = "Chat photo";
     img.loading = "lazy";
@@ -10320,7 +10323,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
         if(raw.startsWith("[[PHOTO]]")) {
           const originalUrl = data.signedUrl;
           const display = await getMediaDisplayUrl("dm-media", path, originalUrl);
-          const img=document.createElement("img"); img.src=display.url; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.decoding="async"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(originalUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(originalUrl);}}; generateMediaThumbnailAfterLoad(img,"dm-media",path,display.isThumbnail); item.appendChild(img);
+          const img=document.createElement("img"); img.crossOrigin="anonymous"; img.src=display.url; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.decoding="async"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(originalUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(originalUrl);}}; generateMediaThumbnailAfterLoad(img,"dm-media",path,display.isThumbnail); item.appendChild(img);
         } else {
           const voice=document.createElement("div"); voice.className="bt-dm-voice-card";
           const audio=document.createElement("audio"); audio.preload="none"; audio.src=data.signedUrl; audio.className="bt-dm-audio-engine";
