@@ -4555,7 +4555,7 @@ renderRoomList();
       const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
       media.className = "bt-ma-thumb"; media.src = item.url; media.alt = item.kind === "videos" ? "Shared video" : "Shared photo";
       if (item.kind === "videos") { media.muted = true; media.playsInline = true; media.preload = "metadata"; }
-      else media.loading = "lazy";
+      else { media.loading = "lazy"; media.decoding = "async"; }
       const meta = document.createElement("span"); meta.className = "bt-ma-meta";
       const sender = document.createElement("b"); sender.textContent = item.sender || "Tambay";
       const date = document.createElement("small"); date.textContent = item.created_at ? new Date(item.created_at).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "";
@@ -4818,7 +4818,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const voice = document.createElement("div");
     voice.className = "bt-dm-voice-card";
     const audio = document.createElement("audio");
-    audio.preload = "metadata";
+    audio.preload = "none";
     audio.src = data.signedUrl;
     audio.className = "bt-dm-audio-engine";
     const play = document.createElement("button");
@@ -4894,7 +4894,7 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   const { data, error } = await client.storage.from("chat-photos").createSignedUrl(path, 3600);
   contentEl.textContent = "";
   if (!error && data?.signedUrl) {
-    const video = document.createElement("video"); video.src = data.signedUrl; video.controls = true; video.playsInline = true; video.preload = "metadata"; video.className = "online-chat-photo"; contentEl.appendChild(video);
+    const video = document.createElement("video"); video.src = data.signedUrl; video.controls = true; video.playsInline = true; video.preload = "none"; video.className = "online-chat-photo"; contentEl.appendChild(video);
   } else contentEl.textContent = "🎬 Video unavailable";
 } else if (String(message.content || "").startsWith("[[PHOTO]]")) {
   const path = message.content.slice(9);
@@ -4909,6 +4909,8 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
     const img = document.createElement("img");
     img.src = data.signedUrl;
     img.alt = "Chat photo";
+    img.loading = "lazy";
+    img.decoding = "async";
     img.className = "online-chat-photo";
     img.onclick = () => showPhotoPreview(data.signedUrl);
     contentEl.appendChild(img);
@@ -5240,13 +5242,14 @@ if (String(message.content || "").startsWith("[[VOICE]]")) {
   }
 
   const roomId = currentRoom.id;
-  const extension = file.type.split("/")[1].replace("jpeg", "jpg");
-  const path = `${roomId}/${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+  const prepared = await prepareChatPhotoForUpload(file);
+  const path = `${roomId}/${currentUser.id}/${crypto.randomUUID()}.${prepared.extension}`;
 
   const { error: uploadError } = await client.storage
     .from("chat-photos")
-    .upload(path, file, {
-      contentType: file.type,
+    .upload(path, prepared.blob, {
+      contentType: prepared.contentType,
+      cacheControl: "31536000",
       upsert: false
     });
 
@@ -10181,7 +10184,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     } else if(raw.startsWith("[[VIDEO]]")) {
       const path=raw.slice(9);
       const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
-      if(!error && data?.signedUrl) { const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.playsInline=true; video.preload="metadata"; video.className="bt-dm-photo"; item.appendChild(video); }
+      if(!error && data?.signedUrl) { const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.playsInline=true; video.preload="none"; video.className="bt-dm-photo"; item.appendChild(video); }
       else { const failed=document.createElement("span"); failed.textContent="🎬 Video unavailable"; item.appendChild(failed); }
     } else if(raw.startsWith("[[PHOTO]]") || raw.startsWith("[[VOICE]]")) {
       const path=raw.slice(raw.indexOf("]]")+2);
@@ -10191,7 +10194,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
           const img=document.createElement("img"); img.src=data.signedUrl; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(data.signedUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(data.signedUrl);}}; item.appendChild(img);
         } else {
           const voice=document.createElement("div"); voice.className="bt-dm-voice-card";
-          const audio=document.createElement("audio"); audio.preload="metadata"; audio.src=data.signedUrl; audio.className="bt-dm-audio-engine";
+          const audio=document.createElement("audio"); audio.preload="none"; audio.src=data.signedUrl; audio.className="bt-dm-audio-engine";
           const play=document.createElement("button"); play.type="button"; play.className="bt-dm-voice-play"; play.textContent="▶";
           play.setAttribute("aria-label","Play voice message");
           const info=document.createElement("span"); info.className="bt-dm-voice-info"; info.textContent="Voice message · Tap to play";
@@ -10292,16 +10295,41 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
     }
   }
 
-  async function uploadDmMedia(file, kind, conversationIdOverride = "") {
+  async function prepareChatPhotoForUpload(file) {
+  if (!file || !/^image\\/(jpeg|png|webp|gif)$/i.test(file.type || "")) {
+    throw new Error("Please choose a JPG, PNG, WebP, or GIF photo.");
+  }
+  // Keep animated GIFs intact rather than flattening them to a still image.
+  if (file.type === "image/gif") {
+    return { blob: file, contentType: "image/gif", extension: "gif" };
+  }
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    bitmap.close?.();
+    throw new Error("Your browser couldn't prepare that photo.");
+  }
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.76));
+  if (!blob) throw new Error("Your browser couldn't compress that photo.");
+  return { blob, contentType: "image/webp", extension: "webp" };
+}
+
+async function uploadDmMedia(file, kind, conversationIdOverride = "") {
     if (!client || !currentUser) throw new Error("Please sign in again before sending media.");
     if (!file) throw new Error("No media file was selected.");
     const conversationId = String(conversationIdOverride || dmActiveConversation || "");
     if (!conversationId) throw new Error("Open a private conversation before sending a photo.");
     if(file.size>10*1024*1024) throw new Error("Media must be 10MB or smaller.");
     const replyTo=dmReplyTo;
-    const ext=(file.name.split(".").pop()|| (kind==="photo"?"jpg":"webm")).replace(/[^a-z0-9]/gi,"").toLowerCase();
-    const path=conversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-    const {error:uploadError}=await client.storage.from("dm-media").upload(path,file,{contentType:file.type||undefined,upsert:false});
+    const prepared=kind==="photo"?await prepareChatPhotoForUpload(file):{blob:file,contentType:file.type||"audio/webm",extension:(file.name.split(".").pop()||"webm").replace(/[^a-z0-9]/gi,"").toLowerCase()};
+    const path=conversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+prepared.extension;
+    const {error:uploadError}=await client.storage.from("dm-media").upload(path,prepared.blob,{contentType:prepared.contentType,cacheControl:"31536000",upsert:false});
     if(uploadError) throw uploadError;
     const content=(kind==="photo"?"[[PHOTO]]":"[[VOICE]]")+path;
     const {data,error}=await client.from("dm_messages").insert({conversation_id:conversationId,sender_id:currentUser.id,content,reply_to:replyTo}).select("id,conversation_id,sender_id,content,created_at,reply_to").single();
