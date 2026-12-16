@@ -4598,7 +4598,7 @@ renderRoomList();
       const card = document.createElement("button"); card.type = "button"; card.className = "bt-ma-card";
       const media = item.kind === "videos" ? document.createElement("video") : document.createElement("img");
       media.className = "bt-ma-thumb"; media.src = item.url; media.alt = item.kind === "videos" ? "Shared video" : "Shared photo";
-      if (item.kind === "videos") { media.muted = true; media.playsInline = true; media.preload = "metadata"; }
+      if (item.kind === "videos") { media.muted = true; media.playsInline = true; media.preload = "none"; }
       else { media.loading = "lazy"; media.decoding = "async"; }
       const meta = document.createElement("span"); meta.className = "bt-ma-meta";
       const sender = document.createElement("b"); sender.textContent = item.sender || "Tambay";
@@ -10248,7 +10248,7 @@ $("onlineCameraInput").addEventListener("change", handleRoomPhotoSelection);
       const {data,error}=await client.storage.from("dm-media").createSignedUrl(path,3600);
       if(!error && data?.signedUrl) {
         if(raw.startsWith("[[PHOTO]]")) {
-          const img=document.createElement("img"); img.src=data.signedUrl; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(data.signedUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(data.signedUrl);}}; item.appendChild(img);
+          const img=document.createElement("img"); img.src=data.signedUrl; img.alt="Private photo — tap to enlarge"; img.loading="lazy"; img.decoding="async"; img.className="bt-dm-photo"; img.tabIndex=0; img.setAttribute("role","button"); img.setAttribute("aria-label","View photo full size"); img.onclick=()=>showDmPhotoPreview(data.signedUrl); img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDmPhotoPreview(data.signedUrl);}}; item.appendChild(img);
         } else {
           const voice=document.createElement("div"); voice.className="bt-dm-voice-card";
           const audio=document.createElement("audio"); audio.preload="none"; audio.src=data.signedUrl; audio.className="bt-dm-audio-engine";
