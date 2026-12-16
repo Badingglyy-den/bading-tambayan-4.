@@ -2575,6 +2575,27 @@ async function flushPlayerProgressSync() {
   await queuePlayerProgressSave(window.tambayanProgress.getState());
 }
 
+async function compressMainProfilePhotoBlob(sourceBlob) {
+  if (!sourceBlob || !String(sourceBlob.type || "").startsWith("image/")) {
+    throw new Error("The profile photo is not a supported image.");
+  }
+  const bitmap = await createImageBitmap(sourceBlob);
+  const scale = Math.min(1, 768 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    bitmap.close?.();
+    throw new Error("Your browser couldn't prepare that profile photo.");
+  }
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const compressed = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.78));
+  if (!compressed) throw new Error("Your browser couldn't compress that profile photo.");
+  return compressed;
+}
+
 async function restoreMainProfilePhotoFromCloudProgress(progress) {
   if (!client || !currentUser || !progress || typeof progress !== "object") return false;
 
@@ -2598,12 +2619,13 @@ async function restoreMainProfilePhotoFromCloudProgress(progress) {
     throw new Error("The saved profile photo is not a valid JPEG within the 8 MB limit.");
   }
 
+  const optimizedPhotoBlob = await compressMainProfilePhotoBlob(photoBlob);
   const photoPath = currentUser.id + "/main-profile.jpg";
   const { error: uploadError } = await client.storage.from("profile-photos")
-    .upload(photoPath, photoBlob, {
+    .upload(photoPath, optimizedPhotoBlob, {
       contentType: "image/jpeg",
       upsert: true,
-      cacheControl: "3600"
+      cacheControl: "31536000"
     });
   if (uploadError) throw uploadError;
 
@@ -3144,10 +3166,12 @@ if (accountEmailDisplay) {
     let photoUrl = "";
     if (photoData.startsWith("data:image/")) {
       const response = await fetch(photoData);
+      if (!response.ok) throw new Error("Could not read the selected profile photo.");
       const photoBlob = await response.blob();
+      const optimizedPhotoBlob = await compressMainProfilePhotoBlob(photoBlob);
       const photoPath = currentUser.id + "/main-profile.jpg";
       const { error: uploadError } = await client.storage.from("profile-photos")
-        .upload(photoPath, photoBlob, { contentType: "image/jpeg", upsert: true, cacheControl: "3600" });
+        .upload(photoPath, optimizedPhotoBlob, { contentType: "image/jpeg", upsert: true, cacheControl: "31536000" });
       if (uploadError) throw uploadError;
       const publicUrl = client.storage.from("profile-photos").getPublicUrl(photoPath).data?.publicUrl || "";
       photoUrl = publicUrl + "?v=" + Date.now();
