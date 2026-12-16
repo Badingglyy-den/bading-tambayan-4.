@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#241a39"><title>Tambayan Café — Expanded Pixel Preview</title>
+<style>
+:root{color-scheme:dark;--ink:#fff7ed;--muted:#d8c7e7;--plum:#342449;--pink:#f4b8d3;--gold:#f5d58b}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#59436d,#241a39 65%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:14px}.wrap{max-width:1020px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.brand{display:flex;align-items:center;gap:10px}.mark{width:42px;height:42px;border:3px solid #f8d6e5;background:#a96c9a;display:grid;place-items:center;box-shadow:4px 4px 0 #171124;font-size:22px}.eyebrow{font-size:10px;letter-spacing:.16em;color:#e8cce5;text-transform:uppercase}.brand h1{font-size:clamp(20px,4vw,29px);margin:1px 0;font-weight:900;letter-spacing:-.04em}.pill{border:1px solid #8e77a8;background:#342449;border-radius:999px;padding:8px 12px;font-size:11px;color:#f8e9f5;white-space:nowrap}.stage{border:3px solid #f3d5e5;border-radius:13px;overflow:hidden;box-shadow:0 14px 38px #100b1d99;background:#20192b}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#2e2241;border-top:2px solid #60496c;font-size:12px}.hint{color:#e6d6ee}.objective{color:#f8d9a0;font-weight:800}.rooms{display:flex;gap:7px;overflow-x:auto;padding:11px 1px 3px;scrollbar-width:thin}.rooms button,.action,.dpad button{border:1px solid #987ca8;background:#57406c;color:white;border-radius:9px;font-weight:800;touch-action:manipulation}.rooms button{padding:9px 12px;white-space:nowrap;font-size:12px}.rooms button.active{background:#f0c2da;color:#392344;border-color:#ffe2ee}.rooms button:disabled{opacity:.48}.panel{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#39294c;border:1px solid #765b85;border-radius:12px;padding:13px;margin-top:9px}.panel strong{display:block;font-size:14px}.panel p{margin:4px 0 0;color:#ddcde7;font-size:12px;line-height:1.4}.controls{display:flex;align-items:center;gap:7px}.dpad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,36px);gap:4px}.dpad button{font-size:17px;box-shadow:0 3px 0 #21162e}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.action{padding:0 14px;height:76px;background:#9a5f8d;border-color:#e8a9ca;font-size:12px;min-width:75px}.action:active,.dpad button:active{transform:translateY(2px)}.modal{position:fixed;inset:0;background:#120c1dcc;display:none;place-items:center;padding:18px;z-index:5}.modal.show{display:grid}.dialog{width:min(440px,100%);background:#38294b;border:2px solid #e8c3dc;border-radius:15px;padding:20px;box-shadow:0 18px 60px #090611}.tag{color:#f5cfe2;font-size:11px;letter-spacing:.14em;text-transform:uppercase}.dialog h2{margin:7px 0 8px;font-size:24px}.dialog p{color:#e6d7ec;line-height:1.55;margin:0 0 14px}.choices{display:flex;flex-wrap:wrap;gap:8px}.choices button{background:#f0c2da;color:#392344;border:0;border-radius:9px;padding:10px 13px;font-weight:850}.foot{color:#bba9c9;font-size:11px;text-align:center;margin:12px 0 4px}@media(min-width:700px){body{padding:24px}.dpad{display:none}.action{height:44px}}@media(max-width:430px){body{padding:9px}.top{align-items:flex-start}.pill{font-size:9px;padding:7px 8px}.hud{font-size:10px}.panel{grid-template-columns:1fr}.controls{justify-content:space-between}.dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,38px)}.action{height:80px}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand"><div class="mark">☕</div><div><div class="eyebrow">A little corner of the Tambayanverse</div><h1>Tambayan Café</h1></div></div><div class="pill">✦ MODERN PIXEL ART PREVIEW</div></header>
+<section class="stage"><canvas id="game" width="640" height="400" aria-label="Explore the pixel art Tambayan Cafe"></canvas><div class="hud"><span class="hint" id="hint">A new day, a new little adventure.</span><span class="objective" id="objective">✦ 0 / 5 discoveries</span></div></section>
+<nav class="rooms" aria-label="Café areas"><button class="active" data-room="cafe">☕ Main Café</button><button data-room="bakery">🥐 Little Bakery</button><button data-room="garden">🌷 Secret Garden</button><button data-room="lounge">📚 Upstairs Lounge</button><button data-room="secret" id="secretTab" disabled>🔒 Secret Room</button></nav>
+<section class="panel"><div><strong id="roomTitle">Explore the Main Café</strong><p id="instructions">Move with WASD / arrow keys or the touch pad. Walk near a glowing spot and press INTERACT (E). Visit the other rooms using the tabs.</p></div><div class="controls"><div class="dpad" aria-label="Movement controls"><button class="up" data-move="up">▲</button><button class="left" data-move="left">◀</button><button class="down" data-move="down">▼</button><button class="right" data-move="right">▶</button></div><button class="action" id="interact">INTERACT<br>↵</button></div></section><div class="foot">Preview only · No account, network calls, database writes, or saved progress</div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog"><div class="tag" id="modalTag">Café moment</div><h2 id="modalTitle">Welcome in!</h2><p id="modalText"></p><div class="choices" id="choices"></div></div></div>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d'),hint=document.getElementById('hint'),objective=document.getElementById('objective');const T=20;let room='cafe',player={x:15,y:15,face:'down',movingUntil:0},discoveries=new Set(),drink='None',recipe=false,note=false,flower=false,book=false,secretOpen=false,tick=0,weather='rain';const $=id=>document.getElementById(id);
+const roomInfo={cafe:['Main Café','A warm little hub with friendly faces and a window seat.'],bakery:['The Little Bakery','Mix, bake, and decorate a tiny treat.'],garden:['Secret Garden','A quiet courtyard with flowers, fireflies, and hidden surprises.'],lounge:['Upstairs Lounge','A bookish hideaway for music, reading, and slow afternoons.'],secret:['The Secret Room','A tucked-away room full of old café memories.']};
+const spots={
+cafe:[{id:'counter',x:25,y:7,label:'Coffee counter',title:'A little pick-me-up',text:'The barista gives you a cheerful wave. Choose something lovely.'},{id:'board',x:6,y:7,label:'Community board',title:'The Tambayan board',text:'A tiny note says: “You belong here. Leave a little kindness wherever you go.”'},{id:'seat',x:15,y:11,label:'Window seat',title:'Your own little corner',text:'Rain taps softly on the window. This seat has the best view in the café.'},{id:'doorBakery',x:3,y:17,label:'Bakery doorway',title:'The smell of fresh bread',text:'You can almost smell warm cinnamon rolls. Try the Little Bakery tab above.'}],
+bakery:[{id:'oven',x:25,y:9,label:'Warm oven',title:'Fresh from the oven',text:'A tray of tiny pastries is ready. The baker offers to teach you a simple recipe.'},{id:'mix',x:8,y:14,label:'Mixing table',title:'A little baking project',text:'Flour, sugar, berries, and a bowl. What shall we make?'},{id:'menu',x:16,y:6,label:'Recipe book',title:'The recipe book',text:'The first page has a strawberry cloud bun recipe. More recipes will be discovered as the café grows.'}],
+garden:[{id:'flowers',x:17,y:12,label:'Flower patch',title:'A secret in the flowers',text:'A tiny glowing star is tucked beneath the petals.'},{id:'pond',x:26,y:7,label:'Little pond',title:'The wishing pond',text:'The water shimmers. Someone left a coin beside the stepping stones.'},{id:'bench',x:7,y:15,label:'Garden bench',title:'A breath of fresh air',text:'The breeze carries the scent of jasmine. You can hear the café music from here.'}],
+lounge:[{id:'books',x:9,y:8,label:'Bookshelf',title:'Stories above the café',text:'A slim journal is tucked between two novels. Its cover reads: “For the days you need a little comfort.”'},{id:'piano',x:25,y:12,label:'Old piano',title:'A familiar melody',text:'The old piano plays a few gentle notes. The lounge feels like a tiny safe haven.'},{id:'window',x:17,y:5,label:'Sky window',title:'Cloud watching',text:'From up here, the rooftops look like a pastel patchwork.'}],
+secret:[{id:'memory',x:17,y:10,label:'Memory cabinet',title:'The café keepsake cabinet',text:'Inside are little memories left by visitors: a ribbon, a ticket stub, and a handwritten thank-you.'},{id:'star',x:26,y:15,label:'Glowing keepsake',title:'A little universe',text:'You found the café’s hidden star. The secret room is yours to revisit in this preview.'}]};
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}function txt(s,x,y,col='#fff'){ctx.fillStyle=col;ctx.font='bold 9px monospace';ctx.fillText(s,x,y)}
+function plant(x,y){rect(x-12,y,24,12,'#a96d70');rect(x-8,y-12,16,12,'#6b8c65');rect(x-14,y-21,11,11,'#7ca078');rect(x+3,y-26,12,15,'#527c5d');rect(x-2,y-34,9,11,'#87a878')}
+function table(x,y){rect(x-24,y+18,48,8,'#6f4b50');rect(x-19,y+4,38,18,'#b77e6c');rect(x-15,y+7,30,11,'#e5b8a5');rect(x-3,y+22,6,15,'#704c50');rect(x-32,y+10,9,16,'#7e5c70');rect(x+23,y+10,9,16,'#7e5c70')}
+function drawBase(wall,floor){rect(0,0,640,400,'#30243a');for(let y=0;y<5;y++)for(let x=0;x<32;x++)rect(x*20,y*20,20,20,(x+y)%2?wall:wall+'');for(let y=5;y<20;y++)for(let x=0;x<32;x++)rect(x*20,y*20,20,20,(x+y)%2?floor:'#d4adb0');rect(0,96,640,8,'#593d58')}
+function drawCafe(){drawBase('#8e6d86','#c69a9d');for(let x of [3,12,21]){rect(x*20,20,100,62,'#493e62');rect(x*20+5,25,90,52,'#9a9ab6');rect(x*20+8,29,84,44,'#b7c6d4');rect(x*20+48,25,4,52,'#72536e');rect(x*20+5,49,90,4,'#72536e')}rect(270,15,78,60,'#4e3b58');rect(276,21,66,48,'#d8b2bd');rect(281,26,56,38,'#718c79');txt('TAMBA',287,43);txt('YAN',296,54);rect(440,91,174,48,'#51394f');rect(446,96,162,35,'#b77e6c');rect(446,96,162,7,'#e5b28f');rect(454,109,146,20,'#865b55');txt('ORDER HERE',511,123,'#fff1dd');rect(470,70,40,26,'#9c9db3');rect(476,75,28,16,'#d5d4dc');rect(55,94,92,45,'#62434f');rect(60,99,82,35,'#d9b58c');rect(66,104,18,13,'#f4d4df');txt('KIND NOTES',68,130,'#5c3b50');rect(236,220,168,105,'#ad7696');rect(244,228,152,89,'#e4b3c6');rect(254,238,132,69,'#bd8caf');table(180,200);table(470,205);table(350,145);plant(45,280);plant(600,285);plant(205,104);plant(395,104);rect(32,168,75,14,'#6b4854');rect(38,139,63,30,'#9b6e66');for(let i=0;i<6;i++)rect(42+i*9,143,6,22,['#d7a4b5','#e7c88e','#9cb69b','#b3a1d0','#d7a4b5','#e7c88e'][i]);}
+function drawBakery(){drawBase('#9a7180','#d5b38f');rect(35,22,175,65,'#5d4056');rect(42,29,161,51,'#d7b0a1');txt('TODAY\'S SPECIAL',70,45,'#58384f');txt('CINNAMON CLOUDS',58,61,'#58384f');rect(390,94,210,58,'#63434e');rect(398,101,194,44,'#c28c72');rect(410,110,170,28,'#5b3e48');for(let i=0;i<5;i++){rect(420+i*30,112,22,17,'#edc48f');rect(425+i*30,115,12,6,'#f6dfb5')}rect(70,205,190,80,'#83565b');rect(78,212,174,64,'#e4c39e');for(let i=0;i<4;i++){rect(90+i*39,222,28,25,['#d88983','#e6b879','#d9a3bd','#d88983'][i]);}rect(430,210,140,70,'#6c4a54');rect(438,218,124,54,'#b77e6c');txt('MIX + MAKE',466,248,'#fff1dd');plant(40,335);plant(600,335)}
+function drawGarden(){drawBase('#607e69','#71956f');rect(0,0,640,400,'#56765e');for(let i=0;i<28;i++){let x=(i*97)%630,y=110+(i*53)%270;rect(x,y,16,9,'#7e9f70');rect(x+4,y-8,8,12,['#e9a9c7','#f2d18b','#c9b1ed'][i%3]);}rect(130,90,390,225,'#638c68');rect(140,100,370,205,'#8eaa79');rect(250,145,150,100,'#78a6a2');rect(258,153,134,84,'#a7c9bd');for(let i=0;i<10;i++){let x=270+i*12;rect(x,180+(i%3)*9,4,3,'#e9e4be')}rect(80,285,110,18,'#8a655e');rect(95,270,80,18,'#b78678');plant(50,320);plant(570,330);txt('THE SECRET GARDEN',225,65,'#fff1d4')}
+function drawLounge(){drawBase('#79658b','#b89eaa');rect(35,25,155,90,'#5a435f');rect(43,33,139,74,'#d7c1b5');for(let i=0;i<6;i++){rect(50+i*21,39,15,59,['#a76c83','#d2a66f','#819b82','#9b88b8','#b67e75','#c8a0ba'][i])}rect(400,30,185,62,'#55425e');rect(408,38,169,46,'#c8b1c5');rect(465,175,130,90,'#72536e');rect(475,185,110,65,'#a17c9a');rect(500,260,80,15,'#5d455e');rect(510,250,60,12,'#e4c7d5');rect(70,215,160,50,'#6a4d66');rect(80,202,140,25,'#a57c9a');rect(90,210,120,12,'#d9b7c8');plant(35,345);plant(600,345);txt('UPSTAIRS LOUNGE',245,65,'#fff0e5')}
+function drawSecret(){drawBase('#453c59','#75647c');rect(55,55,530,280,'#51415e');rect(65,65,510,260,'#8c7188');for(let i=0;i<5;i++){rect(95+i*91,95,72,175,'#60475f');rect(102+i*91,102,58,160,'#b28b9f');rect(110+i*91,114,42,12,['#f3d59c','#d9a9c5','#b7c5a4','#d4b8ed','#f3d59c'][i]);}rect(235,285,170,16,'#513c57');rect(250,265,140,24,'#b78a9e');txt('KEEPSAKES',282,280,'#fff0e5')}
+function draw(){
+ ctx.clearRect(0,0,640,400);
+ ({cafe:drawCafe,bakery:drawBakery,garden:drawGarden,lounge:drawLounge,secret:drawSecret}[room])();
+ drawRoomDetails();
+ if(room==='cafe') drawHuman(340+Math.sin(tick/22)*5,198,['#70465e','#d99b80','#e8c6a7','#6e9a83','#f2d9c6'],tick);
+ if(room==='bakery') drawHuman(342,215,['#59445b','#d79b7d','#f1c5a6','#b76f76','#f4dfc8'],tick);
+ if(room==='garden') drawHuman(485,250,['#493b55','#c98770','#e9bd9e','#6c9270','#e9d4b5'],tick);
+ if(room==='lounge') drawHuman(315+Math.sin(tick/30)*3,208,['#51384f','#e0a887','#f1c6a8','#8c6ca1','#f4e4d7'],tick);
+ if(room==='secret') drawHuman(320,258,['#493047','#d69a7d','#f0c3a3','#956b9b','#e9d5c7'],tick);
+ drawAmbientEffects();
+ const px=player.x*20,py=player.y*20;
+ drawAvatar(px,py);
+ let s=nearSpot();
+ if(s){
+  rect(px-39,py-38,78,15,'#39264e');
+  rect(px-37,py-36,74,11,'#f4d3e5');
+  txt('E  '+s.label.slice(0,14),px-34,py-27,'#50364f');
+ }
+}
+
+// Larger, readable character sprites with distinct silhouettes and outfit details.
+function drawAvatar(cx,baseY){
+ const bob=(tick%36<18)?0:1;
+ const walking=tick<player.movingUntil;
+ const step=walking&&Math.floor(tick/3)%2===0;
+ const ox=cx-21,oy=baseY-73+bob;
+ const px=(x,y,w,h,color)=>rect(ox+x*3,oy+y*3,w*3,h*3,color);
+ rect(cx-17,baseY-2,34,5,'#45364c');
+ // Back hair, long side locks and crown
+ px(2,0,10,5,'#39283e');px(1,3,2,9,'#39283e');px(11,3,2,10,'#39283e');
+ px(3,1,8,3,'#68435f');px(2,5,2,6,'#68435f');px(11,5,2,7,'#68435f');
+ // Ears, face and neck
+ px(3,5,1,3,'#d99579');px(11,5,1,3,'#d99579');
+ px(4,4,7,7,'#efbd9c');px(6,10,3,2,'#d99579');
+ // Fringe and hair highlights
+ px(3,3,9,2,'#39283e');px(4,4,3,2,'#51364f');px(8,3,3,2,'#51364f');
+ px(3,6,2,3,'#39283e');px(11,6,2,4,'#39283e');
+ px(5,4,2,1,'#93617d');
+ // Eyes, brows, nose and smile
+ const eye=player.face==='left'?5:player.face==='right'?9:6;
+ px(eye,7,1,1,'#302536');px(eye+3,7,1,1,'#302536');
+ px(eye,6,2,1,'#65404a');px(eye+3,6,2,1,'#65404a');
+ px(8,9,1,1,'#c77f70');px(7,10,2,1,'#a95f68');
+ // Cream blouse and plum cardigan with clear shoulders
+ px(3,12,9,5,'#8c5b9a');px(2,13,2,4,'#70477f');px(11,13,2,4,'#70477f');
+ px(5,12,5,5,'#f3dfce');px(6,12,3,2,'#e8b6cf');
+ px(7,14,1,1,'#c98eaa');px(7,16,1,1,'#e9c37f');
+ // Arms and hands
+ px(1,14,2,4,'#8c5b9a');px(12,14,2,4,'#8c5b9a');
+ px(1,18,2,2,'#efbd9c');px(12,18,2,2,'#efbd9c');
+ // Waist, pleated skirt and trim
+ px(4,17,8,1,'#68466f');px(3,18,10,3,'#b8759d');
+ px(4,20,8,1,'#e7b8d1');px(5,19,1,1,'#f5d9e7');px(9,19,1,1,'#f5d9e7');
+ // Legs with alternating walking pose
+ if(step){px(5,21,3,3,'#efbd9c');px(9,21,3,2,'#efbd9c');}
+ else{px(5,21,3,3,'#efbd9c');px(9,21,3,3,'#efbd9c');}
+ px(5,23,3,1,'#f8e9dc');px(9,23,3,1,'#f8e9dc');
+ px(4,24,4,2,'#49334d');px(9,24,4,2,'#49334d');
+ px(5,24,2,1,'#e5aeca');px(10,24,2,1,'#e5aeca');
+}
+
+function drawHuman(cx,baseY,palette,phase){
+ const [hair,skin,shirt,bottom,apron]=palette;
+ const sway=Math.round(Math.sin((phase+cx)/13));
+ const ox=Math.round(cx-18),oy=baseY-73+sway;
+ const p=(x,y,w,h,col)=>rect(ox+x*3,oy+y*3,w*3,h*3,col);
+ rect(cx-14,baseY-2,28,4,'#46364a');
+ // Hair and head
+ p(3,0,8,4,hair);p(2,2,2,8,hair);p(10,2,2,8,hair);
+ p(4,4,6,6,skin);p(3,5,1,3,skin);p(10,5,1,3,skin);
+ p(4,3,7,2,hair);p(5,7,1,1,'#34283b');p(8,7,1,1,'#34283b');
+ // Neck and shoulders
+ p(6,10,3,2,skin);p(3,12,9,6,shirt);
+ p(5,12,5,5,apron);p(2,13,2,5,shirt);p(11,13,2,5,shirt);
+ // Hands and lower clothing
+ p(2,18,2,2,skin);p(11,18,2,2,skin);
+ p(4,18,8,3,bottom);p(5,21,2,2,skin);p(9,21,2,2,skin);
+ p(4,23,4,2,'#49334d');p(9,23,4,2,'#49334d');
+}
+
+function drawRoomDetails(){
+ // Floorboards, wall trim and warm pools of light give each room depth.
+ ctx.save();
+ ctx.globalAlpha=.16;
+ for(let y=112;y<400;y+=32){
+  rect(0,y,640,1,'#6f4a58');
+  for(let x=(y%64===0?20:80);x<640;x+=160) rect(x,y,1,32,'#76535c');
+ }
+ ctx.restore();
+ // Ceiling lamps and warm light spill
+ const lamps=room==='garden'?[130,320,510]:[120,320,520];
+ lamps.forEach((x,i)=>{
+  const y=room==='garden'?105:76;
+  ctx.save();
+  const glow=ctx.createRadialGradient(x,y+10,2,x,y+10,58);
+  glow.addColorStop(0,'rgba(255,224,164,.23)');
+  glow.addColorStop(1,'rgba(255,224,164,0)');
+  ctx.fillStyle=glow;ctx.fillRect(x-58,y-48,116,116);
+  rect(x-2,y-15,4,12,'#61455e');rect(x-12,y-5,24,5,'#f1d69c');
+  rect(x-8,y-1,16,3,'#fff0c4');
+  ctx.restore();
+ });
+ // Room-specific handcrafted details
+ if(room==='cafe'){
+  // Framed menu, pastry display, stools and a patterned central rug
+  rect(468,18,126,47,'#65465d');rect(474,24,114,35,'#f0d5b6');
+  txt('TODAY  /  MENU',489,38,'#65465d');txt('LATTE  •  CAKE',488,51,'#805469');
+  rect(452,143,182,7,'#e4b38f');rect(460,150,166,14,'#76515a');
+  for(let i=0;i<5;i++){rect(470+i*29,151,18,10,['#e8b77d','#d78d9c','#e6c994','#c58da9','#e8b77d'][i]);}
+  rect(245,333,150,34,'#9d6688');rect(251,339,138,22,'#d8a0b5');
+  for(let x=260;x<385;x+=20) rect(x,343,8,3,'#f1d3c6');
+  // Steam curls rising from the service counter
+  for(let i=0;i<3;i++){
+   const sx=505+i*25,sy=135-Math.sin(tick/9+i)*5;
+   ctx.fillStyle='rgba(255,244,225,.48)';
+   ctx.beginPath();ctx.arc(sx,sy,3+i*.5,0,Math.PI*2);ctx.fill();
+   ctx.fillRect(sx-1,sy-9,2,7);
+  }
+ }else if(room==='bakery'){
+  rect(275,25,180,52,'#f0d8b9');rect(283,33,164,36,'#8a5c68');
+  txt('FRESHLY BAKED',309,47,'#fff0dc');txt('EVERY LITTLE DAY',304,60,'#f3d3b5');
+  // Hanging copper pans
+  [80,145,510,565].forEach((x,i)=>{rect(x,95,2,16,'#74515a');rect(x-9,109,20,5,'#d6a36f');});
+ }else if(room==='garden'){
+  // Flower beds, stepping stones and a tiny lantern
+  for(let i=0;i<7;i++){let x=110+i*70;rect(x,315,38,8,'#55734f');rect(x+8,307,7,8,'#e6b6c5');rect(x+20,302,7,10,'#f1d28d');}
+  rect(285,250,14,8,'#c8b6a0');rect(330,270,14,8,'#c8b6a0');rect(375,250,14,8,'#c8b6a0');
+  ctx.save();ctx.globalAlpha=.5;ctx.fillStyle='#ffe5a4';ctx.beginPath();ctx.arc(550,180,24+Math.sin(tick/8)*3,0,Math.PI*2);ctx.fill();ctx.restore();
+ }else if(room==='lounge'){
+  // Cushions, reading lamp and a low tea table
+  rect(95,274,110,10,'#d8a9bf');rect(108,264,28,12,'#f0d3dc');rect(160,264,28,12,'#b9a2ce');
+  rect(420,280,92,34,'#6d4b67');rect(430,270,72,14,'#d6b1c7');
+  rect(525,210,4,45,'#67475e');rect(510,205,34,7,'#e8c58c');
+ }else if(room==='secret'){
+  // Keepsake display cases and tiny framed photographs
+  for(let i=0;i<4;i++){let x=95+i*118;rect(x,285,72,5,'#e9c99b');rect(x+5,250,62,34,'#61445f');rect(x+9,254,54,26,['#d4a5b8','#b6c6a4','#e8c58c','#b6a9d2'][i]);rect(x+30,260,12,12,'#f5e4c7');}
+ }
+}
+
+function drawAmbientEffects(){
+ // Soft vignette and subtle sparkle motes; all effects are canvas-only.
+ const vignette=ctx.createRadialGradient(320,190,110,320,190,430);
+ vignette.addColorStop(0,'rgba(20,12,28,0)');
+ vignette.addColorStop(1,'rgba(20,12,28,.28)');
+ ctx.fillStyle=vignette;ctx.fillRect(0,0,640,400);
+ if(room==='garden'||room==='secret'){
+  for(let i=0;i<9;i++){
+   const x=(i*79+tick*.35)%620+10;
+   const y=90+(i*43)%260+Math.sin(tick/12+i)*5;
+   ctx.fillStyle='rgba(255,235,164,.8)';ctx.fillRect(x,y,3,3);
+  }
+ }
+}function nearSpot(){return spots[room].find(s=>Math.hypot(player.x-s.x,player.y-s.y)<2.5)}
+function modal(tag,title,body,buttons){$('modalTag').textContent=tag;$('modalTitle').textContent=title;$('modalText').textContent=body;let box=$('choices');box.innerHTML='';buttons.forEach(([label,fn])=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;box.appendChild(b)});$('modal').classList.add('show')}
+function close(){ $('modal').classList.remove('show') }function finish(msg){$('modalText').textContent=msg;$('choices').innerHTML='';let b=document.createElement('button');b.textContent='Lovely 💜';b.onclick=close;$('choices').appendChild(b);hint.textContent=msg;update()}
+function update(){objective.textContent='✦ '+discoveries.size+' / 5 discoveries';$('secretTab').disabled=!secretOpen}
+function interact(){let s=nearSpot();if(!s){hint.textContent='Wander closer to a glowing spot.';return}if(s.id==='counter')modal(s.label,s.title,s.text,[['Strawberry latte 🍓',()=>{drink='Strawberry latte';discoveries.add('drink');finish('Your strawberry latte is ready! A tiny heart appears in the foam.')}],['Honey cloud coffee ☁️',()=>{drink='Honey cloud coffee';discoveries.add('drink');finish('Your honey cloud coffee is ready. Sweet and lovely.')}],['Hot cocoa 🍫',()=>{drink='Hot cocoa';discoveries.add('drink');finish('A warm cup of cocoa with marshmallows. Cozy!')}]]);else if(s.id==='board')modal(s.label,s.title,s.text,[['Pin a kind note 💌',()=>{note=true;discoveries.add('note');finish('Your note is pinned: “You make this little universe brighter.”')}]]);else if(s.id==='seat')modal(s.label,s.title,s.text,[['Take a quiet moment ✨',()=>{discoveries.add('rest');finish('You settle in. The rain, music, and café lights make everything feel softer.')}]]);else if(s.id==='doorBakery')switchRoom('bakery');else if(s.id==='oven')modal(s.label,s.title,s.text,[['Take a pastry 🥐',()=>{discoveries.add('pastry');finish('A warm cinnamon cloud bun! The baker shares the recipe card with you.')}]]);else if(s.id==='mix')modal(s.label,s.title,s.text,[['Make berry buns 🍓',()=>{recipe=true;discoveries.add('bake');finish('You mixed, kneaded, and baked a batch of berry buns. Delicious!')}]]);else if(s.id==='menu')modal(s.label,s.title,s.text,[['Learn this recipe',()=>finish('Recipe unlocked in your preview notebook: flour, milk, berries, and a little patience.')] ]);else if(s.id==='flowers')modal(s.label,s.title,s.text,[['Search the petals 🌷',()=>{flower=true;discoveries.add('flower');secretOpen=true;finish('A tiny star appears! You hear a soft click somewhere inside the café. The Secret Room is now unlocked.')}]]);else if(s.id==='pond')modal(s.label,s.title,s.text,[['Make a wish ✨',()=>finish('Your wish floats across the pond like a little light. Keep it safe.')] ]);else if(s.id==='bench')modal(s.label,s.title,s.text,[['Rest here',()=>{discoveries.add('garden');finish('You take a quiet breath. Sometimes that is the whole adventure.')}]]);else if(s.id==='books')modal(s.label,s.title,s.text,[['Read the journal 📖',()=>{book=true;discoveries.add('journal');secretOpen=true;finish('The journal mentions a keepsake room behind the old shelves. A hidden latch clicks open.')}]]);else if(s.id==='piano')modal(s.label,s.title,s.text,[['Play a few notes 🎵',()=>finish('A gentle little melody fills the lounge. The café feels a little more like home.')] ]);else if(s.id==='window')modal(s.label,s.title,s.text,[['Watch the clouds',()=>finish('One cloud looks just like a sleepy cat. You smile.')] ]);else if(s.id==='memory')modal(s.label,s.title,s.text,[['Open the cabinet',()=>{discoveries.add('memory');finish('A handwritten card reads: “Thank you for making this place feel like home.”')}]]);else if(s.id==='star')modal(s.label,s.title,s.text,[['Collect the star ✦',()=>{discoveries.add('star');finish('The café star glows in your hands. You have explored every corner of this little sample!')}]]);update()}
+function switchRoom(next){if(next==='secret'&&!secretOpen)return;room=next;player={x:15,y:16,face:'down',movingUntil:0};document.querySelectorAll('[data-room]').forEach(b=>b.classList.toggle('active',b.dataset.room===room));$('roomTitle').textContent='Explore '+roomInfo[room][0];$('instructions').textContent=roomInfo[room][1]+' Move with WASD / arrows or touch controls; interact near objects.';hint.textContent=roomInfo[room][1];draw()}
+document.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>switchRoom(b.dataset.room)));
+function move(d){if($('modal').classList.contains('show'))return;let dx=0,dy=0;if(d==='up')dy=-.8;if(d==='down')dy=.8;if(d==='left')dx=-.8;if(d==='right')dx=.8;player.face=d;player.movingUntil=tick+8;player.x=Math.max(1.2,Math.min(30.8,player.x+dx));player.y=Math.max(5.5,Math.min(18.5,player.y+dy));hint.textContent=nearSpot()?'Something nearby — press INTERACT!':'Explore at your own pace.';draw()}
+document.addEventListener('keydown',e=>{let k=e.key.toLowerCase(),d=({arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'})[k];if(d){e.preventDefault();move(d)}if(k==='e'||k===' '||k==='enter'){e.preventDefault();interact()}if(k==='escape')close()});
+document.querySelectorAll('[data-move]').forEach(b=>{let timer;const start=e=>{e.preventDefault();move(b.dataset.move);timer=setInterval(()=>move(b.dataset.move),150)},stop=()=>clearInterval(timer);b.addEventListener('pointerdown',start);b.addEventListener('pointerup',stop);b.addEventListener('pointerleave',stop);b.addEventListener('pointercancel',stop)});
+$('interact').addEventListener('click',interact);$('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+// Premium art pass: layered pixel architecture, readable silhouettes and animated set dressing.
+function px(x,y,w,h,color){rect(Math.round(x),Math.round(y),Math.round(w),Math.round(h),color)}
+function tileFloor(base,alt,accent){
+  px(0,0,640,400,base);
+  for(let y=106;y<400;y+=24){
+    px(0,y,640,2,accent);
+    for(let x=((y/24)%2)*28;x<640;x+=56){px(x,y+3,1,20,'rgba(77,48,63,.17)');}
+    for(let x=0;x<640;x+=112){px(x+((y/24)%2)*28,y+12,40,1,'rgba(255,230,206,.13)');}
+  }
+  for(let y=112;y<400;y+=48) for(let x=8;x<640;x+=80){
+    px(x,y,3,2,'rgba(255,237,217,.18)');
+  }
+}
+function wallPanel(color,trim){
+  px(0,0,640,108,color);px(0,99,640,10,trim);px(0,0,640,5,'rgba(255,255,255,.12)');
+  for(let x=18;x<640;x+=80){px(x,10,2,83,'rgba(40,26,48,.12)');px(x+3,10,1,83,'rgba(255,230,222,.10)');}
+}
+function windowFrame(x,y,w,h,sky,light){
+  px(x-5,y-5,w+10,h+10,'#49334e');px(x,y,w,h,'#d9b8a8');px(x+4,y+4,w-8,h-8,sky);
+  px(x+7,y+8,w-14,h-16,'rgba(255,255,255,.16)');
+  px(x+w*.48,y+3,5,h-6,'#76546a');px(x+3,y+h*.53,w-6,4,'#76546a');
+  px(x-8,y+h,w+16,7,'#684653');px(x-3,y+h+7,w+6,4,'#bd8b83');
+  px(x+8,y+9,Math.max(8,w*.22),3,light);
+}
+function rug(x,y,w,h,a,b){
+  px(x+5,y+5,w,h,'rgba(48,29,51,.24)');px(x,y,w,h,a);px(x+5,y+5,w-10,h-10,b);
+  px(x+10,y+10,w-20,h-20,a);
+  for(let xx=x+13;xx<x+w-12;xx+=16){px(xx,y+10,5,3,b);px(xx,y+h-13,5,3,b);}
+  for(let yy=y+13;yy<y+h-12;yy+=14){px(x+10,yy,3,5,b);px(x+w-13,yy,3,5,b);}
+}
+function plantArt(x,y,flower='#e9a9c5'){
+  px(x-13,y+1,28,13,'#754b54');px(x-10,y-3,22,6,'#a66c70');px(x-8,y-17,5,17,'#4f795b');
+  px(x+1,y-23,5,22,'#5d8b61');px(x-16,y-12,13,5,'#6d9b68');px(x+5,y-14,13,5,'#7ca873');
+  px(x-13,y-26,8,8,flower);px(x+4,y-31,9,9,'#f3d28d');px(x-3,y-37,7,8,'#c6a8df');
+  px(x-3,y-23,3,3,'#fff0c8');
+}
+function lampArt(x,y){
+  px(x-2,y-22,4,18,'#76536a');px(x-13,y-8,26,7,'#76536a');px(x-10,y-11,20,4,'#f1c98c');
+  px(x-7,y-5,14,3,'#fff0c7');
+  const g=ctx.createRadialGradient(x,y,2,x,y,34);g.addColorStop(0,'rgba(255,221,155,.2)');g.addColorStop(1,'rgba(255,221,155,0)');
+  ctx.fillStyle=g;ctx.fillRect(x-34,y-34,68,68);
+}
+function pastry(x,y,kind=0){
+  const colors=['#e8b77e','#d88d9b','#c9a6d9','#f1d28e'];
+  px(x-10,y+5,22,4,'#81575b');px(x-8,y,18,7,colors[kind%4]);px(x-5,y-3,12,5,'#f5d7a8');
+  px(x-2,y-5,5,3,'#fff0ce');px(x+4,y+1,3,2,'#fff5dc');
+}
+function tableArt(x,y,style=0){
+  px(x-27,y+20,54,8,'#59404b');px(x-21,y+5,42,19,style?'#91616a':'#b67e70');
+  px(x-17,y+8,34,12,style?'#c18c8a':'#e3b5a1');px(x-23,y+6,46,3,'#f0c7a5');
+  px(x-3,y+24,7,18,'#704c52');px(x-32,y+12,8,17,'#745268');px(x+24,y+12,8,17,'#745268');
+  px(x-29,y+11,5,4,'#d69eb0');px(x+25,y+11,5,4,'#d69eb0');
+}
+function bookshelf(x,y,w,h){
+  px(x,y,w,h,'#4c354b');px(x+5,y+5,w-10,h-10,'#9a6d72');
+  for(let row=0;row<3;row++){
+    const yy=y+10+row*(h-20)/3;px(x+8,yy+24,w-16,4,'#e0b58d');
+    for(let i=0;i<Math.floor((w-20)/13);i++){
+      const colors=['#8c638b','#d09a82','#738e78','#c9a5bd','#d7b77f'];
+      const bh=14+(i*7+row*3)%10;
+      px(x+10+i*13,yy+24-bh,9,bh,colors[(i+row)%colors.length]);
+      px(x+11+i*13,yy+24-bh+3,2,bh-5,'rgba(255,238,215,.25)');
+    }
+  }
+}
+function characterArt(cx,ground,pal,kind='visitor',phase=0){
+  const [hair,skin,top,bottom,accent]=pal, bob=Math.round(Math.sin(phase/8)*1.3);
+  const x=Math.round(cx-16), y=Math.round(ground-66+bob);
+  px(cx-13,ground-1,26,4,'rgba(49,31,48,.28)');
+  // Hair silhouette and face, intentionally large enough to read at phone scale.
+  px(x+7,y,20,13,hair);px(x+5,y+5,4,13,hair);px(x+25,y+5,4,13,hair);
+  px(x+9,y+5,17,17,skin);px(x+7,y+9,3,7,skin);px(x+26,y+9,3,7,skin);
+  px(x+8,y+3,20,6,hair);px(x+9,y+8,7,5,accent);px(x+22,y+7,6,5,hair);
+  px(x+13,y+14,2,2,'#33263b');px(x+22,y+14,2,2,'#33263b');
+  px(x+15,y+19,6,2,'#b96f70');px(x+16,y+21,4,1,'#f2c6a8');
+  px(x+14,y+25,10,5,skin);
+  // Neck, sleeves, torso and outfit accents
+  px(x+7,y+30,22,20,top);px(x+3,y+32,6,16,top);px(x+27,y+32,6,16,top);
+  px(x+12,y+30,12,17,accent);px(x+17,y+33,3,14,'rgba(255,245,226,.55)');
+  px(x+3,y+46,6,5,skin);px(x+27,y+46,6,5,skin);
+  px(x+8,y+49,21,10,bottom);px(x+11,y+51,4,5,'rgba(255,235,220,.35)');
+  px(x+10,y+59,6,5,skin);px(x+22,y+59,6,5,skin);
+  px(x+8,y+63,10,4,'#49344b');px(x+21,y+63,10,4,'#49344b');
+  px(x+9,y+63,5,1,'#e6b0c0');px(x+22,y+63,5,1,'#e6b0c0');
+  if(kind==='barista'){px(x+7,y+33,23,4,'#f2d7c2');px(x+15,y+38,7,9,'#f4e4d1');px(x+17,y+39,3,5,'#bd7891');}
+  if(kind==='player'){px(x+8,y+27,20,4,'#e7b6d0');px(x+15,y+37,5,3,'#f1d28d');}
+}
+function sceneCafe(){
+  wallPanel('#87637c','#4f394f');tileFloor('#bd8f99','#cda1a0','#9d7180');
+  windowFrame(28,20,124,65,'#a9c2d1','#fff0c9');windowFrame(192,18,120,67,'#b9c8d4','#fff0c9');
+  windowFrame(356,20,112,65,'#a6bdc8','#fff0c9');
+  // Rain trails and distant rooftop silhouettes
+  for(let i=0;i<17;i++){let x=35+i*24,y=29+(i*17)%43;px(x,y,2,8,'rgba(255,255,255,.26)');}
+  px(28,71,124,14,'#71858e');px(31,66,18,7,'#879ba0');px(72,59,20,13,'#82969d');
+  px(192,66,120,15,'#75888e');px(356,66,112,17,'#7c9292');
+  // Counter and brass espresso machine
+  px(445,94,174,67,'#503849');px(438,91,184,9,'#e1b58c');px(449,102,162,52,'#a66d6c');
+  px(457,109,146,39,'#704955');px(466,112,36,28,'#d5a2a1');px(470,116,28,19,'#75536c');
+  px(510,108,48,32,'#d8b58e');px(515,112,38,24,'#f0d7b4');px(520,117,28,14,'#7c5265');
+  px(566,108,34,36,'#77506a');px(570,113,26,27,'#d9b28c');px(575,117,16,19,'#684958');
+  px(454,151,156,6,'#e8bd9a');
+  // Cake display and menu board
+  px(469,16,145,54,'#4d354b');px(475,22,133,42,'#ecd4b5');txt('TAMBA YAN  /  MENU',487,36,'#65445a');txt('LATTE  •  CLOUD CAKE',486,51,'#80576a');
+  px(460,163,160,22,'#694653');px(466,158,148,8,'#e9c49b');for(let i=0;i<5;i++)pastry(480+i*27,164,i);
+  // Cozy seating arrangement and patterned rug
+  rug(213,248,218,105,'#9b6789','#d8a0b4');tableArt(180,220);tableArt(476,230,1);tableArt(345,167);
+  px(99,210,92,48,'#68485f');px(105,202,80,20,'#d6a2b2');px(110,208,70,8,'#f0c8c8');
+  px(440,265,104,47,'#694b68');px(448,255,88,18,'#c18ca4');px(456,260,72,8,'#e9c2cc');
+  // Kindness wall, framed photos and hanging plants
+  px(25,112,145,61,'#594052');px(31,118,133,49,'#d8b28e');txt('KINDNESS WALL',53,132,'#65465a');
+  for(let i=0;i<4;i++){px(39+i*30,140,22,19,['#e6c5bd','#b9c7b0','#d5b4cf','#e8cf9d'][i]);px(43+i*30,144,14,11,'#fff0dc');}
+  plantArt(35,320);plantArt(602,326,'#f1d18c');plantArt(215,109,'#c9a7df');
+  lampArt(340,111);lampArt(560,210);
+  // Warm pendant lights
+  [115,320,525].forEach((x,i)=>{px(x-2,0,4,20,'#594056');px(x-15,17,30,7,'#edc88e');px(x-10,23,20,4,'#fff0c5');});
+}
+function sceneBakery(){
+  wallPanel('#946b79','#593d51');tileFloor('#d0a77e','#dfb78c','#a77c70');
+  windowFrame(30,22,116,62,'#d0b4b3','#fff0cb');windowFrame(480,23,120,62,'#d6b8ae','#fff0cb');
+  px(190,18,245,60,'#563b50');px(197,24,231,48,'#f0d8b7');txt('FRESH FROM OUR OVEN',226,42,'#69465a');txt('BERRY BUNS  •  TARTS',228,58,'#9a6570');
+  // tiled oven alcove
+  px(395,95,210,155,'#5b3d4e');px(405,105,190,135,'#b4776e');px(417,117,166,108,'#4d3446');
+  px(427,129,146,87,'#292535');px(434,136,132,73,'#6e4247');px(442,144,116,57,'#e19c6c');
+  px(448,151,104,43,'#f1bd83');for(let i=0;i<4;i++)pastry(462+i*25,177,i);
+  px(443,205,114,6,'#d9a17b');px(492,220,16,10,'#efcf9d');
+  // Long prep counter, flour sacks, jars and tools
+  px(37,206,310,84,'#684652');px(44,198,296,16,'#e8c49b');px(51,214,282,65,'#d9b18c');
+  for(let i=0;i<5;i++){px(59+i*53,222,38,44,['#f0d7b5','#c88d83','#a9b68f','#d8a8bd','#f0d7b5'][i]);px(64+i*53,228,28,31,'#f7e8cf');}
+  px(77,182,72,14,'#8b5c61');px(83,174,60,12,'#d9a9a0');px(91,165,42,11,'#f1d8b7');
+  // Hanging pans and ingredient shelves
+  bookshelf(210,103,142,77);[82,147,505,563].forEach((x)=>{px(x,100,3,22,'#70505a');px(x-10,120,22,5,'#d6a46e');px(x-6,125,14,3,'#79525a');});
+  tableArt(500,292,1);plantArt(34,348);plantArt(610,350);
+  lampArt(305,190);
+}
+function sceneGarden(){
+  px(0,0,640,400,'#5b8065');
+  // Layered hedges, distant trees and a dusky sky
+  px(0,0,640,115,'#789b87');px(0,0,640,12,'#58775f');
+  for(let i=0;i<11;i++){let x=i*62-10;px(x,43,56,80,['#52785f','#608965','#6c946c'][i%3]);px(x+8,30,40,30,'#719b72');px(x+15,24,22,18,'#86aa7c');}
+  px(0,111,640,289,'#72956e');
+  for(let i=0;i<24;i++){let x=(i*89)%640,y=130+(i*47)%240;px(x,y,28,13,'#64865f');px(x+5,y-6,14,8,'#8baa72');}
+  // Stone path and reflective koi pond
+  px(228,112,186,194,'#577b70');px(238,122,166,174,'#8caa91');px(260,153,122,110,'#659b9c');px(267,160,108,96,'#a6c9bd');
+  px(280,172,84,4,'rgba(255,255,255,.35)');px(289,203,61,3,'rgba(255,255,255,.28)');
+  for(let i=0;i<4;i++){px(277+i*18,184+(i%2)*19,8,3,'#e3e5c7');}
+  // stepping stones lead to the garden bench
+  [[192,280],[215,310],[246,337],[280,356],[324,356],[368,337],[399,310]].forEach(([x,y],i)=>{px(x,y,28,13,'#c9b9a1');px(x+3,y+2,20,3,'#e8d8bd');});
+  // Flower beds, layered petals and trellis
+  px(24,264,150,54,'#496b50');px(32,257,135,10,'#8ca878');
+  px(452,270,157,54,'#496b50');px(460,263,140,10,'#8ca878');
+  for(let i=0;i<9;i++){let x=40+i*15;px(x,242-(i%3)*9,5,19,'#4b7957');px(x-4,237-(i%3)*9,13,8,['#e6a7c1','#f2d18b','#c9b0e3'][i%3]);px(x,239-(i%3)*9,4,4,'#fff0c9');}
+  for(let i=0;i<9;i++){let x=467+i*15;px(x,245-(i%3)*7,5,17,'#4b7957');px(x-4,240-(i%3)*7,13,8,['#f1d18b','#d9a5c4','#c5b4e7'][i%3]);}
+  // Bench, lanterns and a tiny arched gate
+  px(58,180,105,9,'#684b50');px(66,168,88,15,'#b77d72');px(70,174,80,5,'#e4b39a');px(73,189,7,36,'#674a50');px(143,189,7,36,'#674a50');
+  px(530,126,70,100,'#594052');px(538,134,54,92,'#c4a68e');px(548,145,34,81,'#63866e');px(557,148,16,78,'#8cac7e');
+  lampArt(186,220);lampArt(454,218);plantArt(34,365);plantArt(601,368);
+  txt('THE SECRET GARDEN',245,72,'#fff1d2');
+}
+function sceneLounge(){
+  wallPanel('#776181','#4b3855');tileFloor('#b49aa8','#c6a7b1','#88677e');
+  windowFrame(36,19,154,70,'#b8c9d0','#fff1d0');windowFrame(438,20,160,70,'#b7c7d1','#fff1d0');
+  // Tall library wall with detailed spines
+  bookshelf(214,20,192,151);
+  // Sofa and cushions
+  px(55,230,184,73,'#65465f');px(64,217,166,30,'#b77f9e');px(72,225,150,13,'#e2b7c7');
+  px(69,270,13,34,'#68485d');px(211,270,13,34,'#68485d');
+  px(84,222,40,19,'#e8c5d2');px(147,222,42,19,'#a99ac2');
+  // Piano, keys and music book
+  px(432,193,164,83,'#4b354c');px(440,184,148,17,'#987087');px(446,205,137,58,'#77516b');
+  px(452,212,126,22,'#f0dfcf');for(let i=0;i<12;i++)px(454+i*10,212,2,22,'#8b6c78');
+  for(let i=0;i<7;i++)px(460+i*17,212,7,12,'#49384e');
+  px(473,168,66,12,'#e8c49c');px(480,160,50,10,'#f5e5c9');
+  // Tea table and lamp, soft throw
+  rug(257,263,145,78,'#806080','#c8a0b5');tableArt(329,270,1);
+  px(282,252,38,10,'#f0d4c5');px(295,244,18,9,'#dca9b8');
+  lampArt(570,158);plantArt(35,354);plantArt(606,355);
+  txt('UPSTAIRS LOUNGE',249,187,'#fff0df');
+}
+function sceneSecret(){
+  wallPanel('#51435f','#332b46');tileFloor('#796780','#8d7790','#5c4b68');
+  px(38,35,564,305,'#3f344f');px(48,45,544,285,'#8e718b');
+  // arched alcoves and display cabinets
+  for(let i=0;i<5;i++){
+    const x=65+i*105;
+    px(x,75,82,205,'#4e3a56');px(x+6,81,70,193,'#c2a0a9');
+    px(x+12,89,58,5,'#f1d49d');px(x+12,96,58,3,'#8a6678');
+    px(x+16,122,50,64,['#e5c4a9','#b9c7aa','#d8b3d0','#e8d09a','#b7c6d4'][i]);
+    px(x+22,133,38,42,'#f2dfc7');px(x+31,142,20,22,['#c68c9b','#849d80','#a18eb6','#d5aa75','#8ca5b1'][i]);
+    px(x+12,211,58,7,'#e5c18e');px(x+17,218,48,35,'#654b67');
+  }
+  // Central keepsake plinth and constellation ceiling
+  px(240,296,160,18,'#4d3b58');px(254,278,132,20,'#b8899d');px(270,258,100,22,'#e6c5b4');
+  px(302,229,36,28,'#f1d18e');px(312,219,16,12,'#fff1c6');px(317,214,6,6,'#fff');
+  for(let i=0;i<24;i++){let x=(i*71)%610+12,y=15+(i*31)%40;px(x,y,2,2,'#f8dfac');}
+  lampArt(320,190);txt('THE LITTLE THINGS WE KEEP',208,66,'#fff0df');
+}
+function drawCafe(){sceneCafe()}
+function drawBakery(){sceneBakery()}
+function drawGarden(){sceneGarden()}
+function drawLounge(){sceneLounge()}
+function drawSecret(){sceneSecret()}
+function drawAvatar(cx,baseY){
+  const palette=['#3b293e','#d99a7d','#8b5b9a','#b8759d','#f2dfce'];
+  characterArt(cx,baseY,palette,'player',tick);
+}
+function drawHuman(cx,baseY,palette,phase){
+  characterArt(cx,baseY,palette,'barista',phase);
+}
+function drawRoomDetails(){
+  // Room-specific animated glints, soft light and architectural depth.
+  ctx.save();
+  const shade=ctx.createRadialGradient(320,180,100,320,180,430);
+  shade.addColorStop(0,'rgba(20,12,28,0)');shade.addColorStop(1,'rgba(20,12,28,.25)');
+  ctx.fillStyle=shade;ctx.fillRect(0,0,640,400);
+  if(room==='cafe'||room==='bakery'){
+    for(let i=0;i<3;i++){
+      const x=500+i*25,y=132-Math.sin(tick/8+i)*5;
+      ctx.fillStyle='rgba(255,245,228,.5)';ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();
+    }
+  }
+  if(room==='garden'||room==='secret'){
+    for(let i=0;i<14;i++){
+      const x=(i*79+tick*.32)%625+6,y=70+(i*43)%280+Math.sin(tick/12+i)*5;
+      ctx.fillStyle='rgba(255,235,164,.82)';ctx.fillRect(x,y,2,2);
+    }
+  }
+  ctx.restore();
+}
+
+function animate(){tick++;if(tick%3===0)draw();requestAnimationFrame(animate)}update();draw();animate();
+})();</script></body></html>
