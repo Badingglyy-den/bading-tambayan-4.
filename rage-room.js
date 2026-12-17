@@ -121,8 +121,11 @@
     if(!file.type.startsWith("image/")){status("ragePhotoStatus","Please choose an image file.");photoInput.value="";return;}
     if(file.size>12*1024*1024){status("ragePhotoStatus","That photo is quite large. Please choose one under 12 MB.");photoInput.value="";return;}
     status("ragePhotoStatus","Preparing your tiny Polaroid…");
-    try{const blob=await resizePhoto(file);await photoDbAction("readwrite",blob);showPolaroid(blob);status("ragePhotoStatus","Your Polaroid is attached to the doll and saved on this device.");}
-    catch(_){status("ragePhotoStatus","Could not save this photo. Check your browser storage and try again.");}
+    try{const blob=await resizePhoto(file);showPolaroid(blob);status("ragePhotoStatus","Your Polaroid is attached to the doll. Saving a local copy…");
+      try{await photoDbAction("readwrite",blob);status("ragePhotoStatus","Your Polaroid is attached to the doll and saved on this device.");}
+      catch(_){status("ragePhotoStatus","Your Polaroid is visible for now, but this browser could not save it. It may disappear after you close or refresh the app.");}
+    }
+    catch(_){status("ragePhotoStatus","Could not open this picture. Please choose another image and try again.");}
     photoInput.value="";
   });
   const captionInput=$("ragePolaroidCaptionInput");
