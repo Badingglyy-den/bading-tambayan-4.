@@ -7,6 +7,60 @@
   const safeRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch(_){return fallback}};
   const safeWrite=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(_){return false}};
   const journalKey="btRagePrivateJournalV1",draftKey="btRageAnonymousDraftsV1";
+  const photoDbName="btRagePolaroidDB",photoStoreName="keepsakes",photoCaptionKey="btRagePolaroidCaptionV1";
+  let photoObjectUrl="";
+  function openPhotoDb(){
+    return new Promise((resolve,reject)=>{
+      if(!("indexedDB" in window)){reject(new Error("IndexedDB is unavailable"));return;}
+      const request=indexedDB.open(photoDbName,1);
+      request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(photoStoreName))request.result.createObjectStore(photoStoreName);};
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Could not open local photo storage"));
+    });
+  }
+  async function photoDbAction(mode,value){
+    const db=await openPhotoDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(photoStoreName,mode),store=tx.objectStore(photoStoreName);
+      const request=mode==="readonly"?store.get("doll-photo"):store.put(value,"doll-photo");
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Photo storage failed"));
+      tx.oncomplete=()=>db.close();tx.onerror=()=>{db.close();reject(tx.error||new Error("Photo storage failed"));};
+    });
+  }
+  async function deleteSavedPhoto(){
+    const db=await openPhotoDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(photoStoreName,"readwrite");tx.objectStore(photoStoreName).delete("doll-photo");
+      tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not remove photo"));};
+    });
+  }
+  function showPolaroid(blob){
+    const frame=$("ragePolaroid"),image=$("ragePolaroidImage");if(!frame||!image)return;
+    if(photoObjectUrl)URL.revokeObjectURL(photoObjectUrl);
+    if(!blob){photoObjectUrl="";image.removeAttribute("src");frame.hidden=true;return;}
+    photoObjectUrl=URL.createObjectURL(blob);image.src=photoObjectUrl;frame.hidden=false;
+    const caption=$("ragePolaroidCaption");
+    if(caption)caption.textContent=localStorage.getItem(photoCaptionKey)||"";
+  }
+  async function loadPolaroid(){
+    try{const blob=await photoDbAction("readonly");if(blob instanceof Blob)showPolaroid(blob);}
+    catch(_){status("ragePhotoStatus","Local photo storage is unavailable in this browser.");}
+  }
+  function resizePhoto(file){
+    return new Promise((resolve,reject)=>{
+      const image=new Image(),url=URL.createObjectURL(file);
+      image.onload=()=>{
+        const scale=Math.min(1,900/Math.max(image.naturalWidth,image.naturalHeight));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+        const context=canvas.getContext("2d");
+        if(!context){URL.revokeObjectURL(url);reject(new Error("Image processing is unavailable"));return;}
+        context.drawImage(image,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);
+        canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not prepare this picture")),"image/jpeg",0.82);
+      };
+      image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("This picture could not be opened"));};
+      image.src=url;
+    });
+  }
   let hits=0,pins=0,smashes=0;
   const status=(id,msg)=>{const el=$(id);if(el)el.textContent=msg};
   const escapeHTML=value=>String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -61,12 +115,31 @@
     smashes=0;updateSmashCount();$("ragePlateEmpty").hidden=true;$("rageRefillPlates").hidden=true;
     status("rageSmashStatus","12 fresh plates are ready. Pick your target.");
   }
+  const photoInput=$("ragePolaroidInput");
+  if(photoInput)photoInput.addEventListener("change",async()=>{
+    const file=photoInput.files&&photoInput.files[0];if(!file)return;
+    if(!file.type.startsWith("image/")){status("ragePhotoStatus","Please choose an image file.");photoInput.value="";return;}
+    if(file.size>12*1024*1024){status("ragePhotoStatus","That photo is quite large. Please choose one under 12 MB.");photoInput.value="";return;}
+    status("ragePhotoStatus","Preparing your tiny Polaroid…");
+    try{const blob=await resizePhoto(file);await photoDbAction("readwrite",blob);showPolaroid(blob);status("ragePhotoStatus","Your Polaroid is attached to the doll and saved on this device.");}
+    catch(_){status("ragePhotoStatus","Could not save this photo. Check your browser storage and try again.");}
+    photoInput.value="";
+  });
+  const captionInput=$("ragePolaroidCaptionInput");
+  if(captionInput){
+    captionInput.value=localStorage.getItem(photoCaptionKey)||"";
+    captionInput.addEventListener("input",()=>{try{localStorage.setItem(photoCaptionKey,captionInput.value.slice(0,48));}catch(_){}const caption=$("ragePolaroidCaption");if(caption)caption.textContent=captionInput.value.slice(0,48);});
+  }
   root.addEventListener("click",event=>{
     const doll=event.target.closest("#rageDoll");
     if(doll){placePin(doll,event);return;}
     const plate=event.target.closest("[data-plate]");
     if(plate){smashPlate(plate);return;}
     const b=event.target.closest("button");if(!b)return;
+    if(b.id==="rageRemovePolaroid"){
+      deleteSavedPhoto().then(()=>{showPolaroid(null);status("ragePhotoStatus","The Polaroid was removed from the doll.");}).catch(()=>status("ragePhotoStatus","Could not remove the saved photo."));
+      return;
+    }
     if(b.id==="rageClearPins"){$("ragePinboard").innerHTML="";pins=0;updatePinCount();status("ragePinStatus","The doll is reset. Start again whenever you're ready.");return;}
     if(b.id==="ragePunchTarget"){punchBag();return;}
     if(b.id==="rageRefillPlates"){refillPlates();return;}
@@ -76,5 +149,5 @@
     if(b.dataset.deleteDraft!==undefined){const notes=safeRead(draftKey,[]);notes.splice(Number(b.dataset.deleteDraft),1);safeWrite(draftKey,notes);renderDrafts();return;}
     if(b.id==="rageLetGo"){const text=$("rageVentInput").value.trim();if(!text){status("rageVentStatus","Write something first, then let it go.");return;}const paper=$("rageBurnPaper");paper.hidden=false;paper.textContent="🔥 "+text;paper.classList.remove("burning");void paper.offsetWidth;paper.classList.add("burning");$("rageVentInput").value="";status("rageVentStatus","Released. Your note was not posted or saved.");setTimeout(()=>{paper.hidden=true;paper.textContent="";},1800);return;}
   });
-  updatePinCount();updateSmashCount();renderJournal();renderDrafts();
+  updatePinCount();updateSmashCount();renderJournal();renderDrafts();loadPolaroid();
 })();
