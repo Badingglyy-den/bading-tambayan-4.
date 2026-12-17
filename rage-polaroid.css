@@ -26,3 +26,11 @@
 #rageRoom .rage-bag-polaroid img{height:48px}
 #rageRoom .rage-bag-polaroid .rage-polaroid-caption{font-size:6px;min-height:7px;max-height:15px}
 #rageRoom .rage-bag-polaroid-tools{margin-top:12px}
+
+/* Playful theatrical red-ink splashes appear at each Rage Room impact. */
+#rageRoom .rage-ink-layer{position:absolute;inset:0;z-index:6;overflow:hidden;border-radius:inherit;pointer-events:none}
+#rageRoom .rage-ink-mark{position:absolute;display:block;width:var(--ink-size,28px);height:calc(var(--ink-size,28px)*.78);transform:translate(-50%,-50%) rotate(var(--ink-tilt,0deg));border-radius:48% 52% 57% 43%;opacity:.86;background:radial-gradient(ellipse at 48% 48%,#a90020 0 19%,#c20d2d 34%,#8e001c 53%,transparent 72%);filter:drop-shadow(0 1px 1px #35000b80);animation:rageInkPop .18s ease-out both}
+#rageRoom .rage-ink-mark::before,#rageRoom .rage-ink-mark::after{content:"";position:absolute;inset:-25%;background:radial-gradient(circle at 18% 28%,#b5092a 0 3px,transparent 3.8px),radial-gradient(circle at 82% 24%,#8f001b 0 2px,transparent 2.8px),radial-gradient(circle at 72% 82%,#c20d2d 0 2.5px,transparent 3.2px),radial-gradient(circle at 24% 78%,#99001d 0 1.8px,transparent 2.5px)}
+#rageRoom .rage-ink-mark::after{inset:15%;opacity:.75;transform:rotate(24deg) scale(.7)}
+@keyframes rageInkPop{from{opacity:0;scale:.35}to{opacity:.86;scale:1}}
+@media(prefers-reduced-motion:reduce){#rageRoom .rage-ink-mark{animation:none}}
