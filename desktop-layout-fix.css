@@ -496,3 +496,133 @@ html.touch-mobile body .hangout-form input:nth-child(2) { width: 100% !important
 html.touch-mobile body #onlineTambayan .online-compose { width: 100% !important; max-width: 100% !important; }
 html.touch-mobile body .world-card { min-width: 0 !important; }
 html.touch-mobile body img, html.touch-mobile body video, html.touch-mobile body canvas { max-width: 100%; }
+
+
+/* DESKTOP MAP REPAIR
+   Keep every world destination in its own grid cell on mouse/trackpad desktops.
+   Touch devices and the existing mobile map retain their current layouts. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  body .verse-map-panel .map-sky {
+    height: clamp(680px, 62vw, 760px) !important;
+    min-height: 680px !important;
+    box-sizing: border-box !important;
+  }
+
+  body .verse-map-panel .map-center {
+    top: 18px !important;
+    left: 50% !important;
+    width: 112px !important;
+    height: 112px !important;
+    transform: translateX(-50%) !important;
+    z-index: 3 !important;
+  }
+
+  body .verse-map-panel .map-center > span {
+    font-size: 23px !important;
+  }
+
+  body .verse-map-panel .map-center strong {
+    font-size: 11px !important;
+  }
+
+  body .verse-map-panel .map-center small {
+    font-size: 7px !important;
+  }
+
+  body .verse-map-panel .map-destinations {
+    position: absolute !important;
+    inset: 145px 26px 22px !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    justify-items: center !important;
+    gap: 12px 14px !important;
+    z-index: 5 !important;
+  }
+
+  body .verse-map-panel .map-destinations > a.map-location {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+    width: min(100%, 190px) !important;
+    min-width: 0 !important;
+    min-height: 112px !important;
+    height: 100% !important;
+    max-height: 138px !important;
+    margin: 0 !important;
+    padding: 10px 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    border: 1px solid rgba(120, 83, 43, .55) !important;
+    border-radius: 16px !important;
+    background: linear-gradient(155deg, rgba(255, 246, 220, .94), rgba(222, 197, 148, .92)) !important;
+    box-shadow: 0 5px 14px rgba(72, 48, 24, .2), inset 0 1px 0 rgba(255,255,255,.65) !important;
+    color: #49351f !important;
+    text-align: center !important;
+    text-decoration: none !important;
+    animation: none !important;
+    backdrop-filter: blur(5px) !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body .verse-map-panel .map-destinations > a.map-location > span {
+    width: 38px !important;
+    height: 38px !important;
+    flex: 0 0 38px !important;
+    display: grid !important;
+    place-items: center !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    font-size: 23px !important;
+  }
+
+  body .verse-map-panel .map-destinations > a.map-location strong {
+    max-width: 100% !important;
+    color: #49351f !important;
+    font-size: clamp(10px, .85vw, 12px) !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+  }
+
+  body .verse-map-panel .map-destinations > a.map-location small {
+    color: #765632 !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+  }
+
+  body .verse-map-panel .map-destinations > a.map-location:hover,
+  body .verse-map-panel .map-destinations > a.map-location:focus-visible {
+    transform: translateY(-3px) !important;
+    border-color: #79552f !important;
+    box-shadow: 0 9px 20px rgba(72, 48, 24, .28), inset 0 1px 0 rgba(255,255,255,.75) !important;
+    outline: 2px solid rgba(121, 85, 47, .55) !important;
+    outline-offset: 2px !important;
+  }
+
+  body .verse-map-panel .map-orbit {
+    pointer-events: none !important;
+    opacity: .3 !important;
+  }
+}
+
+/* Give smaller desktop windows a little more room without changing phone/tablet rules. */
+@media (min-width: 901px) and (max-width: 1100px) and (hover: hover) and (pointer: fine) {
+  body .verse-map-panel .map-destinations {
+    inset-inline: 14px !important;
+    gap: 10px !important;
+  }
+
+  body .verse-map-panel .map-destinations > a.map-location {
+    min-height: 104px !important;
+    padding: 8px 5px !important;
+  }
+}
