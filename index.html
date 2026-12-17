@@ -2351,10 +2351,18 @@ body .verse-map-panel .map-location:hover{
               <div class="rage-chain"></div>
               <button id="ragePunchTarget" class="rage-punch-bag" type="button" aria-label="Punch the virtual hanging bag">
                 <span class="bag-seam"></span><span class="bag-mark">HIT</span>
+                <span class="rage-polaroid rage-bag-polaroid" id="rageBagPolaroid" hidden aria-hidden="true"><img id="rageBagPolaroidImage" alt=""><span class="rage-polaroid-caption" id="rageBagPolaroidCaption"></span></span>
               </button>
               <span class="rage-impact" id="ragePunchImpact" aria-hidden="true">POW!</span>
               <span class="rage-stage-hint">TAP THE BAG TO PUNCH</span>
             </div>
+            <div class="rage-polaroid-tools rage-bag-polaroid-tools">
+              <label class="rage-btn rage-photo-upload" for="rageBagPolaroidInput">＋ Attach a Polaroid</label>
+              <input id="rageBagPolaroidInput" type="file" accept="image/*" hidden>
+              <input id="rageBagPolaroidCaptionInput" class="rage-polaroid-caption-input" type="text" maxlength="48" placeholder="A tiny note (optional)" aria-label="Punching bag Polaroid caption">
+              <button class="rage-btn secondary" id="rageRemoveBagPolaroid" type="button">Remove photo</button>
+            </div>
+            <p class="rage-status rage-photo-status" id="rageBagPhotoStatus" aria-live="polite">Your punching bag photo stays on this device only. It is not uploaded.</p>
             <div class="rage-meter"><span id="ragePunchMeter"></span></div>
             <p class="rage-status" id="ragePunchStatus" aria-live="polite">Build your combo one hit at a time.</p>
           </article>
