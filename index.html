@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://lieisalrqexbqvgjwekv.supabase.co" crossorigin>
   <link rel="stylesheet" href="style.css?v=20261210-nonogram-pixel-reveal2">
-  <link rel="stylesheet" href="rage-polaroid.css?v=1">
+  <link rel="stylesheet" href="rage-polaroid.css?v=2">
   <link rel="stylesheet" href="sticker-system.css?v=8">
   <link rel="stylesheet" href="meme-system.css?v=3">
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
@@ -2351,10 +2351,18 @@ body .verse-map-panel .map-location:hover{
               <div class="rage-chain"></div>
               <button id="ragePunchTarget" class="rage-punch-bag" type="button" aria-label="Punch the virtual hanging bag">
                 <span class="bag-seam"></span><span class="bag-mark">HIT</span>
+                <span class="rage-polaroid rage-bag-polaroid" id="rageBagPolaroid" hidden aria-hidden="true"><img id="rageBagPolaroidImage" alt=""><span class="rage-polaroid-caption" id="rageBagPolaroidCaption"></span></span>
               </button>
               <span class="rage-impact" id="ragePunchImpact" aria-hidden="true">POW!</span>
               <span class="rage-stage-hint">TAP THE BAG TO PUNCH</span>
             </div>
+            <div class="rage-polaroid-tools rage-bag-polaroid-tools">
+              <label class="rage-btn rage-photo-upload" for="rageBagPolaroidInput">＋ Attach a Polaroid</label>
+              <input id="rageBagPolaroidInput" type="file" accept="image/*" hidden>
+              <input id="rageBagPolaroidCaptionInput" class="rage-polaroid-caption-input" type="text" maxlength="48" placeholder="A tiny note (optional)" aria-label="Punching bag Polaroid caption">
+              <button class="rage-btn secondary" id="rageRemoveBagPolaroid" type="button">Remove photo</button>
+            </div>
+            <p class="rage-status rage-photo-status" id="rageBagPhotoStatus" aria-live="polite">Your punching bag photo stays on this device only. It is not uploaded.</p>
             <div class="rage-meter"><span id="ragePunchMeter"></span></div>
             <p class="rage-status" id="ragePunchStatus" aria-live="polite">Build your combo one hit at a time.</p>
           </article>
@@ -2954,7 +2962,7 @@ body .verse-map-panel .map-location:hover{
   <script defer src="sticker-system.js?v=10"></script>
   <script defer src="meme-system.js?v=3"></script>
   <script defer src="owner-members.js?v=20261206-owner-auth-preview-fix1"></script>
-  <script defer src="rage-room.js?v=2"></script>
+  <script defer src="rage-room.js?v=3"></script>
   <script defer src="cosmic-frontier.js?v=20261130-account-save1"></script>
   <!-- Public Community module -->
   <script defer src="community.js?v=20261217-storage-egress2"></script>

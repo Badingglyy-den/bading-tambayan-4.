@@ -18,3 +18,11 @@
  #rageRoom .rage-polaroid-tools .rage-btn{min-height:42px;padding:0 11px}
  #rageRoom .rage-polaroid-caption-input{flex-basis:100%;font-size:16px}
 }
+/* Keep the punching-bag keepsake visible on the bag without blocking punches. */
+#rageRoom .rage-bag-polaroid{
+  top:55%;left:50%;width:70px;max-width:calc(100% - 18px);
+  padding:4px 4px 9px;transform:translate(-50%,-50%) rotate(-6deg);
+}
+#rageRoom .rage-bag-polaroid img{height:48px}
+#rageRoom .rage-bag-polaroid .rage-polaroid-caption{font-size:6px;min-height:7px;max-height:15px}
+#rageRoom .rage-bag-polaroid-tools{margin-top:12px}
