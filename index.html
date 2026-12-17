@@ -31,6 +31,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://lieisalrqexbqvgjwekv.supabase.co" crossorigin>
   <link rel="stylesheet" href="style.css?v=20261210-nonogram-pixel-reveal2">
+  <link rel="stylesheet" href="rage-polaroid.css?v=1">
   <link rel="stylesheet" href="sticker-system.css?v=8">
   <link rel="stylesheet" href="meme-system.css?v=3">
     <link rel="stylesheet" href="visual-cleanup.css?v=1">
@@ -2327,10 +2328,18 @@ body .verse-map-panel .map-location:hover{
               <button id="rageDoll" class="rage-doll" type="button" aria-label="Tap the doll to place a virtual pin">
                 <span class="doll-thread"></span><span class="doll-head"><i></i><b></b><em></em></span>
                 <span class="doll-body"></span><span class="doll-arm left"></span><span class="doll-arm right"></span><span class="doll-leg left"></span><span class="doll-leg right"></span>
+                <span class="rage-polaroid" id="ragePolaroid" hidden aria-hidden="true"><img id="ragePolaroidImage" alt=""><span class="rage-polaroid-caption" id="ragePolaroidCaption"></span></span>
                 <span class="rage-needle-layer" id="ragePinboard" aria-hidden="true"></span>
               </button>
               <span class="rage-stage-hint">TAP THE DOLL TO PLACE A PIN</span>
             </div>
+            <div class="rage-polaroid-tools">
+              <label class="rage-btn rage-photo-upload" for="ragePolaroidInput">＋ Attach a Polaroid</label>
+              <input id="ragePolaroidInput" type="file" accept="image/*" hidden>
+              <input id="ragePolaroidCaptionInput" class="rage-polaroid-caption-input" type="text" maxlength="48" placeholder="A tiny note (optional)" aria-label="Polaroid caption">
+              <button class="rage-btn secondary" id="rageRemovePolaroid" type="button">Remove photo</button>
+            </div>
+            <p class="rage-status rage-photo-status" id="ragePhotoStatus" aria-live="polite">Your photo stays on this device only. It is not uploaded.</p>
             <div class="rage-actions"><button class="rage-btn secondary" id="rageClearPins" type="button">↺ Reset doll</button></div>
             <p class="rage-status" id="ragePinStatus" aria-live="polite">Your pins stay on the doll until you reset it.</p>
           </article>
