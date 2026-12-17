@@ -82,7 +82,24 @@
   }
   function updatePinCount(){const el=$("ragePinCount");if(el)el.textContent=pins+" "+(pins===1?"pin":"pins");}
   function updateSmashCount(){const el=$("rageSmashCount");if(el)el.textContent=smashes+" / 12 smashed";}
+  function addImpactInk(target,event){
+    const layer=$(target==="bag"?"rageBagInkLayer":"rageDollInkLayer");
+    if(!layer)return;
+    const surface=$(target==="bag"?"ragePunchTarget":"rageDoll");
+    const rect=surface.getBoundingClientRect();
+    const x=event&&Number.isFinite(event.clientX)?((event.clientX-rect.left)/rect.width)*100:50;
+    const y=event&&Number.isFinite(event.clientY)?((event.clientY-rect.top)/rect.height)*100:50;
+    const mark=document.createElement("span");
+    mark.className="rage-ink-mark";
+    mark.style.left=Math.max(4,Math.min(96,x))+"%";
+    mark.style.top=Math.max(4,Math.min(96,y))+"%";
+    mark.style.setProperty("--ink-size",(18+Math.random()*24)+"px");
+    mark.style.setProperty("--ink-tilt",(Math.random()*90-45)+"deg");
+    mark.setAttribute("aria-hidden","true");
+    layer.append(mark);
+  }
   function placePin(doll,event){
+    addImpactInk("doll",event);
     const rect=doll.getBoundingClientRect();
     const x=event.clientX?((event.clientX-rect.left)/rect.width)*100:50;
     const y=event.clientY?((event.clientY-rect.top)/rect.height)*100:48;
@@ -98,7 +115,8 @@
     doll.classList.remove("doll-tapped");void doll.offsetWidth;doll.classList.add("doll-tapped");
     setTimeout(()=>doll.classList.remove("doll-tapped"),220);
   }
-  function punchBag(){
+  function punchBag(event){
+    addImpactInk("bag",event);
     hits++;
     const bag=$("ragePunchTarget");
     bag.classList.remove("punching");void bag.offsetWidth;bag.classList.add("punching");
@@ -160,8 +178,8 @@
       deleteSavedPhoto("bag-photo").then(()=>{showPolaroid(null,"bag");status("rageBagPhotoStatus","The Polaroid was removed from the punching bag.");}).catch(()=>status("rageBagPhotoStatus","Could not remove the saved photo."));
       return;
     }
-    if(b.id==="rageClearPins"){$("ragePinboard").innerHTML="";pins=0;updatePinCount();status("ragePinStatus","The doll is reset. Start again whenever you're ready.");return;}
-    if(b.id==="ragePunchTarget"){punchBag();return;}
+    if(b.id==="rageClearPins"){$("ragePinboard").innerHTML="";$("rageDollInkLayer").innerHTML="";pins=0;updatePinCount();status("ragePinStatus","The doll is reset. Start again whenever you're ready.");return;}
+    if(b.id==="ragePunchTarget"){punchBag(event);return;}
     if(b.id==="rageRefillPlates"){refillPlates();return;}
     if(b.id==="rageSaveJournal"){const text=$("rageJournalInput").value.trim();if(!text){status("rageJournalStatus","Write a little something first.");return;}const notes=safeRead(journalKey,[]);notes.unshift({text,date:new Date().toLocaleString()});if(!safeWrite(journalKey,notes)){status("rageJournalStatus","Storage is full. Copy your note somewhere safe.");return;}$("rageJournalInput").value="";status("rageJournalStatus","Saved privately on this device.");renderJournal();return;}
     if(b.id==="rageSaveDraft"){const text=$("rageVentInput").value.trim();if(!text){status("rageVentStatus","Write your vent first.");return;}const notes=safeRead(draftKey,[]);notes.unshift({text,date:Date.now()});if(!safeWrite(draftKey,notes)){status("rageVentStatus","Could not save. Device storage may be full.");return;}$("rageVentInput").value="";status("rageVentStatus","Saved as a private draft. It has NOT been published.");renderDrafts();return;}
