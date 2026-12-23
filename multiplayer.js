@@ -2641,6 +2641,59 @@ window.addEventListener("pageshow", refreshRoomChatheadUnreadCounts);
     if (!client?.auth) throw new Error("The account service couldn't initialize. Please try again.");
     return client;
   }
+  // Handle Supabase email callbacks explicitly. Supabase's automatic URL
+  // detection remains enabled for PKCE codes and access-token fragments; this
+  // adds support for token_hash links and makes callback failures visible.
+  function setAuthCallbackNotice(message, error = false, pending = false) {
+    window.btAuthCallbackNotice = { message, error, pending };
+    const field = document.getElementById("accountStatus");
+    if (field) field.textContent = message;
+  }
+
+  async function processAuthCallback(authClient) {
+    const url = new URL(window.location.href);
+    const hashParams = new URLSearchParams(url.hash.replace(/^#/, ""));
+    const getParam = key => url.searchParams.get(key) || hashParams.get(key);
+    const errorCode = getParam("error_code") || getParam("error");
+    const errorDescription = getParam("error_description");
+    const tokenHash = getParam("token_hash");
+    const type = getParam("type");
+
+    if (errorCode) {
+      const detail = String(errorDescription || errorCode).replace(/\+/g, " ").slice(0, 220);
+      setAuthCallbackNotice("The email link could not be completed: " + detail + ". Please use the newest confirmation email.", true);
+      return;
+    }
+
+    if (tokenHash && ["signup", "email", "invite"].includes(type)) {
+      try {
+        const { error } = await authClient.auth.verifyOtp({ token_hash: tokenHash, type });
+        if (error) throw error;
+        setAuthCallbackNotice("Email confirmed successfully! You can now log in to Tambayan Universe. 💜");
+        // Remove one-time verification material from the visible address bar.
+        url.searchParams.delete("token_hash");
+        url.searchParams.delete("type");
+        hashParams.delete("token_hash");
+        hashParams.delete("type");
+        const remainingHash = hashParams.toString();
+        const cleanUrl = url.pathname + (url.searchParams.toString() ? "?" + url.searchParams.toString() : "") + (remainingHash ? "#" + remainingHash : "");
+        window.history.replaceState({}, document.title, cleanUrl);
+      } catch (error) {
+        setAuthCallbackNotice("We couldn't complete that email confirmation: " + String(error?.message || error).slice(0, 180) + ". Please use the newest confirmation email.", true);
+      }
+      return;
+    }
+
+    // PKCE code and legacy access-token callbacks are consumed by the
+    // Supabase client because detectSessionInUrl is enabled at initialization.
+    if (url.searchParams.has("code") ||
+        (["signup", "email"].includes(type) && (hashParams.has("access_token") || hashParams.has("refresh_token")))) {
+      setAuthCallbackNotice("Checking your email confirmation…", false, true);
+    } else if (type === "signup" || type === "email") {
+      setAuthCallbackNotice("This link opened Tambayan Universe but did not include confirmation details. Please use the newest confirmation email, or contact support if the issue continues.", true);
+    }
+  }
+
   let progressSyncTimer = null;
 let progressSyncReady = false;
 
@@ -2905,6 +2958,7 @@ function handleProgressSaved(event) {
       }
       client = window.tambayanSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: "sb-lieisalrqexbqvgjwekv-auth-token" } });
       window.tambayanSupabaseClient = client;
+      await processAuthCallback(client);
       const { data: sessionData, error: sessionError } = await withStartupTimeout(
         client.auth.getSession(),
         "Account session restoration"
@@ -2913,6 +2967,15 @@ function handleProgressSaved(event) {
 if (sessionError) throw sessionError;
 
 currentUser = sessionData.session?.user || null;
+if (window.btAuthCallbackNotice?.pending) {
+  const confirmed = Boolean(currentUser?.email_confirmed_at);
+  setAuthCallbackNotice(
+    confirmed
+      ? "Email confirmed successfully! Your Tambayan Universe account is ready. 💜"
+      : "We couldn't confirm the email from that link. Please use the newest confirmation email and try again.",
+    !confirmed
+  );
+}
 document.documentElement.dataset.btAuthState = currentUser && !currentUser.is_anonymous ? "signed-in" : "signed-out";
 if (!currentUser || currentUser.is_anonymous) {
   const chipName = $("accountOpen")?.querySelector(".account-chip-name");
@@ -2984,7 +3047,7 @@ if (!currentUser || currentUser.is_anonymous) {
       $("accountNewPasswordLabel").style.display = "none";
       $("accountNewPassword").style.display = "none";
       $("accountChangePassword").style.display = "none";
-      $("accountStatus").textContent = "";
+      $("accountStatus").textContent = window.btAuthCallbackNotice?.message || "";
       dialog.showModal();
       window.setTimeout(() => $("accountEmail")?.focus(), 80);
     }
@@ -5778,7 +5841,11 @@ $("gateSignup").onclick = () => {
     const accountDialog = $("accountDialog");
     if (accountDialog?.open) accountDialog.close();
   } catch (error) {
-    message.textContent = error.message;
+    if (error?.code === "email_not_confirmed" || /email not confirmed/i.test(String(error?.message || ""))) {
+      message.textContent = "Your email is not confirmed yet. If tapping the confirmation email only opens the app, the link hasn't completed verification. Please don't create another account or keep requesting emails; use the newest confirmation link.";
+    } else {
+      message.textContent = error.message;
+    }
   }
 };
   $("accountSignup").onclick = async () => {
